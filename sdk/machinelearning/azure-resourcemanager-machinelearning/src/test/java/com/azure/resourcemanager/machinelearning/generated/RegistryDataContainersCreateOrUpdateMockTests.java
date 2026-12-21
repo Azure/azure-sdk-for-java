@@ -26,7 +26,7 @@ public final class RegistryDataContainersCreateOrUpdateMockTests {
     @Test
     public void testCreateOrUpdate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"dataType\":\"uri_file\",\"isArchived\":false,\"latestVersion\":\"ziqeoajnaotav\",\"nextVersion\":\"rfqtd\",\"description\":\"fecjue\",\"properties\":{\"wxbaczypslfqgfwo\":\"wvoohm\"},\"tags\":{\"x\":\"gpeizu\",\"gfhd\":\"eouftcj\"}},\"id\":\"mscwl\",\"name\":\"fcpzaj\",\"type\":\"qbbfgmeqhtngrxfq\"}";
+            = "{\"properties\":{\"dataType\":\"mltable\",\"isArchived\":false,\"latestVersion\":\"lbnpri\",\"nextVersion\":\"t\",\"description\":\"dcjgbmcwmqpcw\",\"properties\":{\"bsibzmvd\":\"jrfrucpefwdxbp\",\"pothtpaqmfwiesh\":\"yoe\",\"kymqmgudvy\":\"iel\",\"lcwdg\":\"ecuve\"},\"tags\":{\"vjqhoehyirsvred\":\"jvr\",\"ynheamzlqvaj\":\"xpvqpblqubfpeome\"}},\"id\":\"s\",\"name\":\"ctsythuio\",\"type\":\"xpfgqlwwo\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -36,20 +36,19 @@ public final class RegistryDataContainersCreateOrUpdateMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         DataContainer response = manager.registryDataContainers()
-            .createOrUpdate("dv", "cxtnbutytoaini", "nxhzqgbaqv",
-                new DataContainerInner().withProperties(new DataContainerProperties().withDescription("xwxlhyszhxot")
-                    .withProperties(
-                        mapOf("smt", "ifjufzlgu", "yrywdezprycixjg", "hmnuzyycqs", "jkztdckwqv", "amochpwwykfy"))
-                    .withTags(mapOf("jtxwazyvi", "moudmcadcojfuv"))
+            .createOrUpdate("jryppmmtqxqiq", "e", "ugqfcorajdb",
+                new DataContainerInner().withProperties(new DataContainerProperties().withDescription("c")
+                    .withProperties(mapOf("xmlsudtbiycepjkl", "fyzqrs", "dsormbvir", "y"))
+                    .withTags(mapOf("idecffjhizwqzb", "yumwlbp", "zsw", "qwjypiosz"))
                     .withIsArchived(false)
-                    .withDataType(DataType.MLTABLE)),
+                    .withDataType(DataType.URI_FILE)),
                 com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("fecjue", response.properties().description());
-        Assertions.assertEquals("wvoohm", response.properties().properties().get("wxbaczypslfqgfwo"));
-        Assertions.assertEquals("gpeizu", response.properties().tags().get("x"));
+        Assertions.assertEquals("dcjgbmcwmqpcw", response.properties().description());
+        Assertions.assertEquals("jrfrucpefwdxbp", response.properties().properties().get("bsibzmvd"));
+        Assertions.assertEquals("jvr", response.properties().tags().get("vjqhoehyirsvred"));
         Assertions.assertFalse(response.properties().isArchived());
-        Assertions.assertEquals(DataType.URI_FILE, response.properties().dataType());
+        Assertions.assertEquals(DataType.MLTABLE, response.properties().dataType());
     }
 
     // Use "Map.of" if available

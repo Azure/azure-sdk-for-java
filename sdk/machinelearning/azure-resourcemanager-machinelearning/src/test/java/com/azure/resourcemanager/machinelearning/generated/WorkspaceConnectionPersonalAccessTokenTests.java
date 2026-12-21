@@ -12,14 +12,15 @@ public final class WorkspaceConnectionPersonalAccessTokenTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         WorkspaceConnectionPersonalAccessToken model
-            = BinaryData.fromString("{\"pat\":\"oufq\"}").toObject(WorkspaceConnectionPersonalAccessToken.class);
-        Assertions.assertEquals("oufq", model.pat());
+            = BinaryData.fromString("{\"pat\":\"gefxlieggo\"}").toObject(WorkspaceConnectionPersonalAccessToken.class);
+        Assertions.assertEquals("gefxlieggo", model.pat());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        WorkspaceConnectionPersonalAccessToken model = new WorkspaceConnectionPersonalAccessToken().withPat("oufq");
+        WorkspaceConnectionPersonalAccessToken model
+            = new WorkspaceConnectionPersonalAccessToken().withPat("gefxlieggo");
         model = BinaryData.fromObject(model).toObject(WorkspaceConnectionPersonalAccessToken.class);
-        Assertions.assertEquals("oufq", model.pat());
+        Assertions.assertEquals("gefxlieggo", model.pat());
     }
 }

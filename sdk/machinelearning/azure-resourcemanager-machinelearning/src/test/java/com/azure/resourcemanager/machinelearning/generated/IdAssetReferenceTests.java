@@ -11,15 +11,15 @@ import org.junit.jupiter.api.Assertions;
 public final class IdAssetReferenceTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        IdAssetReference model = BinaryData.fromString("{\"referenceType\":\"Id\",\"assetId\":\"kjbsah\"}")
-            .toObject(IdAssetReference.class);
-        Assertions.assertEquals("kjbsah", model.assetId());
+        IdAssetReference model
+            = BinaryData.fromString("{\"referenceType\":\"Id\",\"assetId\":\"dew\"}").toObject(IdAssetReference.class);
+        Assertions.assertEquals("dew", model.assetId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        IdAssetReference model = new IdAssetReference().withAssetId("kjbsah");
+        IdAssetReference model = new IdAssetReference().withAssetId("dew");
         model = BinaryData.fromObject(model).toObject(IdAssetReference.class);
-        Assertions.assertEquals("kjbsah", model.assetId());
+        Assertions.assertEquals("dew", model.assetId());
     }
 }

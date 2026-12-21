@@ -12,17 +12,17 @@ public final class DataPathAssetReferenceTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         DataPathAssetReference model
-            = BinaryData.fromString("{\"referenceType\":\"DataPath\",\"datastoreId\":\"dt\",\"path\":\"elqacslmot\"}")
+            = BinaryData.fromString("{\"referenceType\":\"DataPath\",\"datastoreId\":\"sxkrpl\",\"path\":\"aze\"}")
                 .toObject(DataPathAssetReference.class);
-        Assertions.assertEquals("dt", model.datastoreId());
-        Assertions.assertEquals("elqacslmot", model.path());
+        Assertions.assertEquals("sxkrpl", model.datastoreId());
+        Assertions.assertEquals("aze", model.path());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        DataPathAssetReference model = new DataPathAssetReference().withDatastoreId("dt").withPath("elqacslmot");
+        DataPathAssetReference model = new DataPathAssetReference().withDatastoreId("sxkrpl").withPath("aze");
         model = BinaryData.fromObject(model).toObject(DataPathAssetReference.class);
-        Assertions.assertEquals("dt", model.datastoreId());
-        Assertions.assertEquals("elqacslmot", model.path());
+        Assertions.assertEquals("sxkrpl", model.datastoreId());
+        Assertions.assertEquals("aze", model.path());
     }
 }

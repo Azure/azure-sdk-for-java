@@ -27,7 +27,7 @@ public final class WorkspacesResyncKeysMockTests {
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        manager.workspaces().resyncKeys("plxzbnsshvqnpszb", "uybutcdzjfjt", com.azure.core.util.Context.NONE);
+        manager.workspaces().resyncKeys("qkvadmjhymud", "maajzd", com.azure.core.util.Context.NONE);
 
     }
 }

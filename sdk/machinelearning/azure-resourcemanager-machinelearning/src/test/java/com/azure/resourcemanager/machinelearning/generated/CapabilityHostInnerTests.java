@@ -17,45 +17,44 @@ public final class CapabilityHostInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CapabilityHostInner model = BinaryData.fromString(
-            "{\"properties\":{\"acaEnvironmentConnections\":[\"yrneizjcpeo\"],\"aiServicesConnections\":[\"nmg\",\"ro\",\"xddbhfhpfpaz\"],\"capabilityHostKind\":\"Agents\",\"customerSubnet\":\"wjxhpdulon\",\"provisioningState\":\"Canceled\",\"storageConnections\":[\"qwtehtuevr\",\"rljyoogwxhnsdu\",\"gwbsreurf\"],\"threadStorageConnections\":[\"uarenlv\",\"htkln\",\"nafvvkyfedev\"],\"vectorStoreConnections\":[\"slcqxypokkh\"],\"messages\":[\"q\",\"ymc\",\"ngnbdxxew\",\"ninvudbchaqdt\"],\"description\":\"ec\",\"properties\":{\"xzvtzna\":\"tmxxdtddmflhuy\"},\"tags\":{\"nwvroevytlyokrr\":\"annovvoxczytpr\",\"uxvnsasbcrymodi\":\"o\",\"lmv\":\"rxklobdxnazpmk\",\"zxlioh\":\"vfxzopjh\"}},\"id\":\"dd\",\"name\":\"fg\",\"type\":\"qbawpcbbnzqcykn\"}")
+            "{\"properties\":{\"acaEnvironmentConnections\":[\"pfseykgs\",\"ngpszngafpg\"],\"aiServicesConnections\":[\"vecjujcn\"],\"capabilityHostKind\":\"Agents\",\"customerSubnet\":\"yedmzrgj\",\"provisioningState\":\"Canceled\",\"storageConnections\":[\"bnoit\"],\"threadStorageConnections\":[\"ztrgdgxvcoq\"],\"vectorStoreConnections\":[\"wugyx\"],\"messages\":[\"tweialwvskbuhzac\",\"qtyltcoqcujp\",\"sxzakuejkm\",\"bizt\"],\"description\":\"fqcvovj\",\"properties\":{\"e\":\"csjml\",\"iuxegth\":\"yeji\",\"erppt\":\"rtudawlpjfel\"},\"tags\":{\"alwcjgckbb\":\"qnzmnhiil\",\"fa\":\"ccgzpraoxnyu\"}},\"id\":\"gftipwc\",\"name\":\"byubhiqdxyurnpn\",\"type\":\"hza\"}")
             .toObject(CapabilityHostInner.class);
-        Assertions.assertEquals("ec", model.properties().description());
-        Assertions.assertEquals("tmxxdtddmflhuy", model.properties().properties().get("xzvtzna"));
-        Assertions.assertEquals("annovvoxczytpr", model.properties().tags().get("nwvroevytlyokrr"));
-        Assertions.assertEquals("yrneizjcpeo", model.properties().acaEnvironmentConnections().get(0));
-        Assertions.assertEquals("nmg", model.properties().aiServicesConnections().get(0));
+        Assertions.assertEquals("fqcvovj", model.properties().description());
+        Assertions.assertEquals("csjml", model.properties().properties().get("e"));
+        Assertions.assertEquals("qnzmnhiil", model.properties().tags().get("alwcjgckbb"));
+        Assertions.assertEquals("pfseykgs", model.properties().acaEnvironmentConnections().get(0));
+        Assertions.assertEquals("vecjujcn", model.properties().aiServicesConnections().get(0));
         Assertions.assertEquals(CapabilityHostKind.AGENTS, model.properties().capabilityHostKind());
-        Assertions.assertEquals("wjxhpdulon", model.properties().customerSubnet());
-        Assertions.assertEquals("qwtehtuevr", model.properties().storageConnections().get(0));
-        Assertions.assertEquals("uarenlv", model.properties().threadStorageConnections().get(0));
-        Assertions.assertEquals("slcqxypokkh", model.properties().vectorStoreConnections().get(0));
+        Assertions.assertEquals("yedmzrgj", model.properties().customerSubnet());
+        Assertions.assertEquals("bnoit", model.properties().storageConnections().get(0));
+        Assertions.assertEquals("ztrgdgxvcoq", model.properties().threadStorageConnections().get(0));
+        Assertions.assertEquals("wugyx", model.properties().vectorStoreConnections().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         CapabilityHostInner model
-            = new CapabilityHostInner().withProperties(new CapabilityHostProperties().withDescription("ec")
-                .withProperties(mapOf("xzvtzna", "tmxxdtddmflhuy"))
-                .withTags(mapOf("nwvroevytlyokrr", "annovvoxczytpr", "uxvnsasbcrymodi", "o", "lmv", "rxklobdxnazpmk",
-                    "zxlioh", "vfxzopjh"))
-                .withAcaEnvironmentConnections(Arrays.asList("yrneizjcpeo"))
-                .withAiServicesConnections(Arrays.asList("nmg", "ro", "xddbhfhpfpaz"))
+            = new CapabilityHostInner().withProperties(new CapabilityHostProperties().withDescription("fqcvovj")
+                .withProperties(mapOf("e", "csjml", "iuxegth", "yeji", "erppt", "rtudawlpjfel"))
+                .withTags(mapOf("alwcjgckbb", "qnzmnhiil", "fa", "ccgzpraoxnyu"))
+                .withAcaEnvironmentConnections(Arrays.asList("pfseykgs", "ngpszngafpg"))
+                .withAiServicesConnections(Arrays.asList("vecjujcn"))
                 .withCapabilityHostKind(CapabilityHostKind.AGENTS)
-                .withCustomerSubnet("wjxhpdulon")
-                .withStorageConnections(Arrays.asList("qwtehtuevr", "rljyoogwxhnsdu", "gwbsreurf"))
-                .withThreadStorageConnections(Arrays.asList("uarenlv", "htkln", "nafvvkyfedev"))
-                .withVectorStoreConnections(Arrays.asList("slcqxypokkh")));
+                .withCustomerSubnet("yedmzrgj")
+                .withStorageConnections(Arrays.asList("bnoit"))
+                .withThreadStorageConnections(Arrays.asList("ztrgdgxvcoq"))
+                .withVectorStoreConnections(Arrays.asList("wugyx")));
         model = BinaryData.fromObject(model).toObject(CapabilityHostInner.class);
-        Assertions.assertEquals("ec", model.properties().description());
-        Assertions.assertEquals("tmxxdtddmflhuy", model.properties().properties().get("xzvtzna"));
-        Assertions.assertEquals("annovvoxczytpr", model.properties().tags().get("nwvroevytlyokrr"));
-        Assertions.assertEquals("yrneizjcpeo", model.properties().acaEnvironmentConnections().get(0));
-        Assertions.assertEquals("nmg", model.properties().aiServicesConnections().get(0));
+        Assertions.assertEquals("fqcvovj", model.properties().description());
+        Assertions.assertEquals("csjml", model.properties().properties().get("e"));
+        Assertions.assertEquals("qnzmnhiil", model.properties().tags().get("alwcjgckbb"));
+        Assertions.assertEquals("pfseykgs", model.properties().acaEnvironmentConnections().get(0));
+        Assertions.assertEquals("vecjujcn", model.properties().aiServicesConnections().get(0));
         Assertions.assertEquals(CapabilityHostKind.AGENTS, model.properties().capabilityHostKind());
-        Assertions.assertEquals("wjxhpdulon", model.properties().customerSubnet());
-        Assertions.assertEquals("qwtehtuevr", model.properties().storageConnections().get(0));
-        Assertions.assertEquals("uarenlv", model.properties().threadStorageConnections().get(0));
-        Assertions.assertEquals("slcqxypokkh", model.properties().vectorStoreConnections().get(0));
+        Assertions.assertEquals("yedmzrgj", model.properties().customerSubnet());
+        Assertions.assertEquals("bnoit", model.properties().storageConnections().get(0));
+        Assertions.assertEquals("ztrgdgxvcoq", model.properties().threadStorageConnections().get(0));
+        Assertions.assertEquals("wugyx", model.properties().vectorStoreConnections().get(0));
     }
 
     // Use "Map.of" if available

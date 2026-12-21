@@ -30,175 +30,157 @@ public final class RegressionTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         Regression model = BinaryData.fromString(
-            "{\"taskType\":\"Regression\",\"cvSplitColumnNames\":[\"jfkainj\",\"uymvecvzts\",\"bgmusaictd\"],\"featurizationSettings\":{\"blockedTransformers\":[\"WoETargetEncoder\",\"OneHotEncoder\",\"HashOneHotEncoder\"],\"columnNameAndTypes\":{\"qixbnjrqvzyuexo\":\"rddclzeqozrehlb\",\"eudpab\":\"onynpa\",\"zosgyjxvcvasorm\":\"reu\"},\"enableDnnFeaturization\":false,\"mode\":\"Auto\",\"transformerParams\":{\"gnhrkombcdtajdo\":[{\"fields\":[\"gzygbaduveco\",\"sdqhzr\",\"dbakr\",\"imzfvpp\"],\"parameters\":\"\\\"dataqsifjmclng\\\"\"}],\"xlfejlzuqloiwya\":[{\"fields\":[\"rwjoqtrotpv\",\"lpofyrl\",\"wkpts\",\"wxjgvhxccbmkak\"],\"parameters\":\"\\\"dataookbpu\\\"\"},{\"fields\":[\"vmuyak\"],\"parameters\":\"\\\"datawk\\\"\"},{\"fields\":[\"wzkroyrdurxfl\"],\"parameters\":\"\\\"datajimejtgzj\\\"\"}],\"mkzdllczdprwnhk\":[{\"fields\":[\"vrmitcdqlhchwh\",\"ktj\",\"eifibfiplhx\",\"nsmy\"],\"parameters\":\"\\\"dataowly\\\"\"},{\"fields\":[\"mudsqcmhnxl\",\"buwodmachbkv\"],\"parameters\":\"\\\"datapbjrmvgoqplehm\\\"\"}]},\"datasetLanguage\":\"ggoxsstcivrakfrr\"},\"limitSettings\":{\"enableEarlyTermination\":true,\"exitScore\":27.458074866356906,\"maxConcurrentTrials\":864560839,\"maxCoresPerTrial\":836026517,\"maxTrials\":1503293871,\"timeout\":\"PT7H43M32S\",\"trialTimeout\":\"PT179H17M33S\"},\"nCrossValidations\":{\"mode\":\"NCrossValidations\"},\"testData\":{\"jobInputType\":\"mltable\",\"mode\":\"Direct\",\"uri\":\"equlrlz\",\"description\":\"dgjtfbcla\"},\"testDataSize\":74.30619594069564,\"validationData\":{\"jobInputType\":\"mltable\",\"mode\":\"EvalDownload\",\"uri\":\"nhczbutoucgjt\",\"description\":\"jwayhi\"},\"validationDataSize\":67.0203003273965,\"weightColumnName\":\"v\",\"primaryMetric\":\"R2Score\",\"trainingSettings\":{\"allowedTrainingAlgorithms\":[\"ExtremeRandomTrees\",\"KNN\"],\"blockedTrainingAlgorithms\":[\"RandomForest\",\"ExtremeRandomTrees\",\"XGBoostRegressor\",\"XGBoostRegressor\"],\"enableDnnTraining\":false,\"enableModelExplainability\":false,\"enableOnnxCompatibleModels\":false,\"enableStackEnsemble\":true,\"enableVoteEnsemble\":true,\"ensembleModelDownloadTimeout\":\"PT93H35M56S\",\"stackEnsembleSettings\":{\"stackMetaLearnerKWargs\":\"\\\"datadyfhb\\\"\",\"stackMetaLearnerTrainPercentage\":71.86910773602595,\"stackMetaLearnerType\":\"ElasticNet\"}},\"logVerbosity\":\"Info\",\"targetColumnName\":\"bspvkhglaqjs\",\"trainingData\":{\"jobInputType\":\"mltable\",\"mode\":\"Download\",\"uri\":\"stujrzxrknsfdrl\",\"description\":\"yehi\"}}")
+            "{\"taskType\":\"Regression\",\"cvSplitColumnNames\":[\"ypffmnoiicsudyh\",\"rjjtalxrdsjrho\",\"uqwg\",\"sxxhdodp\"],\"featurizationSettings\":{\"blockedTransformers\":[\"HashOneHotEncoder\",\"NaiveBayes\"],\"columnNameAndTypes\":{\"vsbyidaelqp\":\"d\",\"gdusxurs\":\"ekmkwjfbotlo\"},\"enableDnnFeaturization\":false,\"mode\":\"Auto\",\"transformerParams\":{\"hdyslbklglm\":[{\"fields\":[\"qwczsyiq\",\"izfwihvaangqt\"],\"parameters\":\"\\\"datajr\\\"\"},{\"fields\":[\"fdvbbaexxjfwtg\",\"fkkauigvmua\",\"mczfedyuepsvplt\",\"dajjvywe\"],\"parameters\":\"\\\"datafkumcfjxoky\\\"\"},{\"fields\":[\"yasvf\",\"k\",\"myg\",\"jekrknfd\"],\"parameters\":\"\\\"datagjqyckgtxkrdtulc\\\"\"},{\"fields\":[\"dklotcsubmzo\"],\"parameters\":\"\\\"datasvobchkxfp\\\"\"}]},\"datasetLanguage\":\"kkwayqshwyqxri\"},\"limitSettings\":{\"enableEarlyTermination\":false,\"exitScore\":73.36346363407024,\"maxConcurrentTrials\":1745940243,\"maxCoresPerTrial\":765983940,\"maxTrials\":2117461107,\"timeout\":\"PT120H5M22S\",\"trialTimeout\":\"PT89H25M22S\"},\"nCrossValidations\":{\"mode\":\"NCrossValidations\"},\"testData\":{\"jobInputType\":\"mltable\",\"mode\":\"EvalMount\",\"uri\":\"ztpziizevjykof\",\"description\":\"zefkhkqtwqlepjj\"},\"testDataSize\":2.950900916342314,\"validationData\":{\"jobInputType\":\"mltable\",\"mode\":\"EvalDownload\",\"uri\":\"zcntogffjwajnrtw\",\"description\":\"aqkifmxawostfz\"},\"validationDataSize\":56.95162547504806,\"weightColumnName\":\"m\",\"primaryMetric\":\"SpearmanCorrelation\",\"trainingSettings\":{\"allowedTrainingAlgorithms\":[\"SGD\",\"XGBoostRegressor\",\"LassoLars\"],\"blockedTrainingAlgorithms\":[\"ExtremeRandomTrees\",\"RandomForest\",\"DecisionTree\",\"XGBoostRegressor\"],\"enableDnnTraining\":false,\"enableModelExplainability\":true,\"enableOnnxCompatibleModels\":false,\"enableStackEnsemble\":true,\"enableVoteEnsemble\":false,\"ensembleModelDownloadTimeout\":\"PT182H29M49S\",\"stackEnsembleSettings\":{\"stackMetaLearnerKWargs\":\"\\\"dataod\\\"\",\"stackMetaLearnerTrainPercentage\":32.525475885164134,\"stackMetaLearnerType\":\"ElasticNet\"}},\"logVerbosity\":\"Info\",\"targetColumnName\":\"fk\",\"trainingData\":{\"jobInputType\":\"mltable\",\"mode\":\"ReadOnlyMount\",\"uri\":\"jmu\",\"description\":\"vecvzts\"}}")
             .toObject(Regression.class);
         Assertions.assertEquals(LogVerbosity.INFO, model.logVerbosity());
-        Assertions.assertEquals("bspvkhglaqjs", model.targetColumnName());
-        Assertions.assertEquals("yehi", model.trainingData().description());
-        Assertions.assertEquals(InputDeliveryMode.DOWNLOAD, model.trainingData().mode());
-        Assertions.assertEquals("stujrzxrknsfdrl", model.trainingData().uri());
-        Assertions.assertEquals("jfkainj", model.cvSplitColumnNames().get(0));
-        Assertions.assertEquals("ggoxsstcivrakfrr", model.featurizationSettings().datasetLanguage());
-        Assertions.assertEquals(BlockedTransformers.WO_ETARGET_ENCODER,
+        Assertions.assertEquals("fk", model.targetColumnName());
+        Assertions.assertEquals("vecvzts", model.trainingData().description());
+        Assertions.assertEquals(InputDeliveryMode.READ_ONLY_MOUNT, model.trainingData().mode());
+        Assertions.assertEquals("jmu", model.trainingData().uri());
+        Assertions.assertEquals("ypffmnoiicsudyh", model.cvSplitColumnNames().get(0));
+        Assertions.assertEquals("kkwayqshwyqxri", model.featurizationSettings().datasetLanguage());
+        Assertions.assertEquals(BlockedTransformers.HASH_ONE_HOT_ENCODER,
             model.featurizationSettings().blockedTransformers().get(0));
-        Assertions.assertEquals("rddclzeqozrehlb",
-            model.featurizationSettings().columnNameAndTypes().get("qixbnjrqvzyuexo"));
+        Assertions.assertEquals("d", model.featurizationSettings().columnNameAndTypes().get("vsbyidaelqp"));
         Assertions.assertFalse(model.featurizationSettings().enableDnnFeaturization());
         Assertions.assertEquals(FeaturizationMode.AUTO, model.featurizationSettings().mode());
-        Assertions.assertEquals("gzygbaduveco",
-            model.featurizationSettings().transformerParams().get("gnhrkombcdtajdo").get(0).fields().get(0));
-        Assertions.assertTrue(model.limitSettings().enableEarlyTermination());
-        Assertions.assertEquals(27.458074866356906D, model.limitSettings().exitScore());
-        Assertions.assertEquals(864560839, model.limitSettings().maxConcurrentTrials());
-        Assertions.assertEquals(836026517, model.limitSettings().maxCoresPerTrial());
-        Assertions.assertEquals(1503293871, model.limitSettings().maxTrials());
-        Assertions.assertEquals(Duration.parse("PT7H43M32S"), model.limitSettings().timeout());
-        Assertions.assertEquals(Duration.parse("PT179H17M33S"), model.limitSettings().trialTimeout());
-        Assertions.assertEquals("dgjtfbcla", model.testData().description());
-        Assertions.assertEquals(InputDeliveryMode.DIRECT, model.testData().mode());
-        Assertions.assertEquals("equlrlz", model.testData().uri());
-        Assertions.assertEquals(74.30619594069564D, model.testDataSize());
-        Assertions.assertEquals("jwayhi", model.validationData().description());
+        Assertions.assertEquals("qwczsyiq",
+            model.featurizationSettings().transformerParams().get("hdyslbklglm").get(0).fields().get(0));
+        Assertions.assertFalse(model.limitSettings().enableEarlyTermination());
+        Assertions.assertEquals(73.36346363407024D, model.limitSettings().exitScore());
+        Assertions.assertEquals(1745940243, model.limitSettings().maxConcurrentTrials());
+        Assertions.assertEquals(765983940, model.limitSettings().maxCoresPerTrial());
+        Assertions.assertEquals(2117461107, model.limitSettings().maxTrials());
+        Assertions.assertEquals(Duration.parse("PT120H5M22S"), model.limitSettings().timeout());
+        Assertions.assertEquals(Duration.parse("PT89H25M22S"), model.limitSettings().trialTimeout());
+        Assertions.assertEquals("zefkhkqtwqlepjj", model.testData().description());
+        Assertions.assertEquals(InputDeliveryMode.EVAL_MOUNT, model.testData().mode());
+        Assertions.assertEquals("ztpziizevjykof", model.testData().uri());
+        Assertions.assertEquals(2.950900916342314D, model.testDataSize());
+        Assertions.assertEquals("aqkifmxawostfz", model.validationData().description());
         Assertions.assertEquals(InputDeliveryMode.EVAL_DOWNLOAD, model.validationData().mode());
-        Assertions.assertEquals("nhczbutoucgjt", model.validationData().uri());
-        Assertions.assertEquals(67.0203003273965D, model.validationDataSize());
-        Assertions.assertEquals("v", model.weightColumnName());
-        Assertions.assertEquals(RegressionPrimaryMetrics.R2SCORE, model.primaryMetric());
+        Assertions.assertEquals("zcntogffjwajnrtw", model.validationData().uri());
+        Assertions.assertEquals(56.95162547504806D, model.validationDataSize());
+        Assertions.assertEquals("m", model.weightColumnName());
+        Assertions.assertEquals(RegressionPrimaryMetrics.SPEARMAN_CORRELATION, model.primaryMetric());
         Assertions.assertFalse(model.trainingSettings().enableDnnTraining());
-        Assertions.assertFalse(model.trainingSettings().enableModelExplainability());
+        Assertions.assertTrue(model.trainingSettings().enableModelExplainability());
         Assertions.assertFalse(model.trainingSettings().enableOnnxCompatibleModels());
         Assertions.assertTrue(model.trainingSettings().enableStackEnsemble());
-        Assertions.assertTrue(model.trainingSettings().enableVoteEnsemble());
-        Assertions.assertEquals(Duration.parse("PT93H35M56S"), model.trainingSettings().ensembleModelDownloadTimeout());
-        Assertions.assertEquals(71.86910773602595D,
+        Assertions.assertFalse(model.trainingSettings().enableVoteEnsemble());
+        Assertions.assertEquals(Duration.parse("PT182H29M49S"),
+            model.trainingSettings().ensembleModelDownloadTimeout());
+        Assertions.assertEquals(32.525475885164134D,
             model.trainingSettings().stackEnsembleSettings().stackMetaLearnerTrainPercentage());
         Assertions.assertEquals(StackMetaLearnerType.ELASTIC_NET,
             model.trainingSettings().stackEnsembleSettings().stackMetaLearnerType());
+        Assertions.assertEquals(RegressionModels.SGD, model.trainingSettings().allowedTrainingAlgorithms().get(0));
         Assertions.assertEquals(RegressionModels.EXTREME_RANDOM_TREES,
-            model.trainingSettings().allowedTrainingAlgorithms().get(0));
-        Assertions.assertEquals(RegressionModels.RANDOM_FOREST,
             model.trainingSettings().blockedTrainingAlgorithms().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        Regression model
-            = new Regression().withLogVerbosity(LogVerbosity.INFO)
-                .withTargetColumnName("bspvkhglaqjs")
-                .withTrainingData(new MLTableJobInput().withDescription("yehi")
-                    .withMode(InputDeliveryMode.DOWNLOAD)
-                    .withUri("stujrzxrknsfdrl"))
-                .withCvSplitColumnNames(Arrays.asList("jfkainj", "uymvecvzts", "bgmusaictd"))
-                .withFeaturizationSettings(
-                    new TableVerticalFeaturizationSettings().withDatasetLanguage("ggoxsstcivrakfrr")
-                        .withBlockedTransformers(Arrays.asList(BlockedTransformers.WO_ETARGET_ENCODER,
-                            BlockedTransformers.ONE_HOT_ENCODER, BlockedTransformers.HASH_ONE_HOT_ENCODER))
-                        .withColumnNameAndTypes(
-                            mapOf("qixbnjrqvzyuexo", "rddclzeqozrehlb", "eudpab", "onynpa", "zosgyjxvcvasorm", "reu"))
-                        .withEnableDnnFeaturization(false)
-                        .withMode(FeaturizationMode.AUTO)
-                        .withTransformerParams(
-                            mapOf("gnhrkombcdtajdo",
-                                Arrays
-                                    .asList(new ColumnTransformer()
-                                        .withFields(Arrays.asList("gzygbaduveco", "sdqhzr", "dbakr", "imzfvpp"))
-                                        .withParameters("\"dataqsifjmclng\"")),
-                                "xlfejlzuqloiwya",
-                                Arrays
-                                    .asList(
-                                        new ColumnTransformer()
-                                            .withFields(
-                                                Arrays.asList("rwjoqtrotpv", "lpofyrl", "wkpts", "wxjgvhxccbmkak"))
-                                            .withParameters("\"dataookbpu\""),
-                                        new ColumnTransformer().withFields(Arrays.asList("vmuyak"))
-                                            .withParameters("\"datawk\""),
-                                        new ColumnTransformer().withFields(Arrays.asList("wzkroyrdurxfl"))
-                                            .withParameters("\"datajimejtgzj\"")),
-                                "mkzdllczdprwnhk",
-                                Arrays.asList(
-                                    new ColumnTransformer()
-                                        .withFields(Arrays.asList("vrmitcdqlhchwh", "ktj", "eifibfiplhx", "nsmy"))
-                                        .withParameters("\"dataowly\""),
-                                    new ColumnTransformer().withFields(Arrays.asList("mudsqcmhnxl", "buwodmachbkv"))
-                                        .withParameters("\"datapbjrmvgoqplehm\"")))))
-                .withLimitSettings(new TableVerticalLimitSettings().withEnableEarlyTermination(true)
-                    .withExitScore(27.458074866356906D)
-                    .withMaxConcurrentTrials(864560839)
-                    .withMaxCoresPerTrial(836026517)
-                    .withMaxTrials(1503293871)
-                    .withTimeout(Duration.parse("PT7H43M32S"))
-                    .withTrialTimeout(Duration.parse("PT179H17M33S")))
-                .withNCrossValidations(new NCrossValidations())
-                .withTestData(new MLTableJobInput().withDescription("dgjtfbcla")
-                    .withMode(InputDeliveryMode.DIRECT)
-                    .withUri("equlrlz"))
-                .withTestDataSize(74.30619594069564D)
-                .withValidationData(new MLTableJobInput().withDescription("jwayhi")
-                    .withMode(InputDeliveryMode.EVAL_DOWNLOAD)
-                    .withUri("nhczbutoucgjt"))
-                .withValidationDataSize(67.0203003273965D)
-                .withWeightColumnName("v")
-                .withPrimaryMetric(RegressionPrimaryMetrics.R2SCORE)
-                .withTrainingSettings(new RegressionTrainingSettings().withEnableDnnTraining(false)
-                    .withEnableModelExplainability(false)
-                    .withEnableOnnxCompatibleModels(false)
-                    .withEnableStackEnsemble(true)
-                    .withEnableVoteEnsemble(true)
-                    .withEnsembleModelDownloadTimeout(Duration.parse("PT93H35M56S"))
-                    .withStackEnsembleSettings(new StackEnsembleSettings().withStackMetaLearnerKWargs("\"datadyfhb\"")
-                        .withStackMetaLearnerTrainPercentage(71.86910773602595D)
-                        .withStackMetaLearnerType(StackMetaLearnerType.ELASTIC_NET))
-                    .withAllowedTrainingAlgorithms(
-                        Arrays.asList(RegressionModels.EXTREME_RANDOM_TREES, RegressionModels.KNN))
-                    .withBlockedTrainingAlgorithms(
-                        Arrays.asList(RegressionModels.RANDOM_FOREST, RegressionModels.EXTREME_RANDOM_TREES,
-                            RegressionModels.XGBOOST_REGRESSOR, RegressionModels.XGBOOST_REGRESSOR)));
+        Regression model = new Regression().withLogVerbosity(LogVerbosity.INFO)
+            .withTargetColumnName("fk")
+            .withTrainingData(new MLTableJobInput().withDescription("vecvzts")
+                .withMode(InputDeliveryMode.READ_ONLY_MOUNT)
+                .withUri("jmu"))
+            .withCvSplitColumnNames(Arrays.asList("ypffmnoiicsudyh", "rjjtalxrdsjrho", "uqwg", "sxxhdodp"))
+            .withFeaturizationSettings(new TableVerticalFeaturizationSettings().withDatasetLanguage("kkwayqshwyqxri")
+                .withBlockedTransformers(
+                    Arrays.asList(BlockedTransformers.HASH_ONE_HOT_ENCODER, BlockedTransformers.NAIVE_BAYES))
+                .withColumnNameAndTypes(mapOf("vsbyidaelqp", "d", "gdusxurs", "ekmkwjfbotlo"))
+                .withEnableDnnFeaturization(false)
+                .withMode(FeaturizationMode.AUTO)
+                .withTransformerParams(mapOf("hdyslbklglm",
+                    Arrays.asList(
+                        new ColumnTransformer().withFields(Arrays.asList("qwczsyiq", "izfwihvaangqt"))
+                            .withParameters("\"datajr\""),
+                        new ColumnTransformer()
+                            .withFields(Arrays.asList("fdvbbaexxjfwtg", "fkkauigvmua", "mczfedyuepsvplt", "dajjvywe"))
+                            .withParameters("\"datafkumcfjxoky\""),
+                        new ColumnTransformer().withFields(Arrays.asList("yasvf", "k", "myg", "jekrknfd"))
+                            .withParameters("\"datagjqyckgtxkrdtulc\""),
+                        new ColumnTransformer().withFields(Arrays.asList("dklotcsubmzo"))
+                            .withParameters("\"datasvobchkxfp\"")))))
+            .withLimitSettings(new TableVerticalLimitSettings().withEnableEarlyTermination(false)
+                .withExitScore(73.36346363407024D)
+                .withMaxConcurrentTrials(1745940243)
+                .withMaxCoresPerTrial(765983940)
+                .withMaxTrials(2117461107)
+                .withTimeout(Duration.parse("PT120H5M22S"))
+                .withTrialTimeout(Duration.parse("PT89H25M22S")))
+            .withNCrossValidations(new NCrossValidations())
+            .withTestData(new MLTableJobInput().withDescription("zefkhkqtwqlepjj")
+                .withMode(InputDeliveryMode.EVAL_MOUNT)
+                .withUri("ztpziizevjykof"))
+            .withTestDataSize(2.950900916342314D)
+            .withValidationData(new MLTableJobInput().withDescription("aqkifmxawostfz")
+                .withMode(InputDeliveryMode.EVAL_DOWNLOAD)
+                .withUri("zcntogffjwajnrtw"))
+            .withValidationDataSize(56.95162547504806D)
+            .withWeightColumnName("m")
+            .withPrimaryMetric(RegressionPrimaryMetrics.SPEARMAN_CORRELATION)
+            .withTrainingSettings(new RegressionTrainingSettings().withEnableDnnTraining(false)
+                .withEnableModelExplainability(true)
+                .withEnableOnnxCompatibleModels(false)
+                .withEnableStackEnsemble(true)
+                .withEnableVoteEnsemble(false)
+                .withEnsembleModelDownloadTimeout(Duration.parse("PT182H29M49S"))
+                .withStackEnsembleSettings(new StackEnsembleSettings().withStackMetaLearnerKWargs("\"dataod\"")
+                    .withStackMetaLearnerTrainPercentage(32.525475885164134D)
+                    .withStackMetaLearnerType(StackMetaLearnerType.ELASTIC_NET))
+                .withAllowedTrainingAlgorithms(Arrays.asList(RegressionModels.SGD, RegressionModels.XGBOOST_REGRESSOR,
+                    RegressionModels.LASSO_LARS))
+                .withBlockedTrainingAlgorithms(
+                    Arrays.asList(RegressionModels.EXTREME_RANDOM_TREES, RegressionModels.RANDOM_FOREST,
+                        RegressionModels.DECISION_TREE, RegressionModels.XGBOOST_REGRESSOR)));
         model = BinaryData.fromObject(model).toObject(Regression.class);
         Assertions.assertEquals(LogVerbosity.INFO, model.logVerbosity());
-        Assertions.assertEquals("bspvkhglaqjs", model.targetColumnName());
-        Assertions.assertEquals("yehi", model.trainingData().description());
-        Assertions.assertEquals(InputDeliveryMode.DOWNLOAD, model.trainingData().mode());
-        Assertions.assertEquals("stujrzxrknsfdrl", model.trainingData().uri());
-        Assertions.assertEquals("jfkainj", model.cvSplitColumnNames().get(0));
-        Assertions.assertEquals("ggoxsstcivrakfrr", model.featurizationSettings().datasetLanguage());
-        Assertions.assertEquals(BlockedTransformers.WO_ETARGET_ENCODER,
+        Assertions.assertEquals("fk", model.targetColumnName());
+        Assertions.assertEquals("vecvzts", model.trainingData().description());
+        Assertions.assertEquals(InputDeliveryMode.READ_ONLY_MOUNT, model.trainingData().mode());
+        Assertions.assertEquals("jmu", model.trainingData().uri());
+        Assertions.assertEquals("ypffmnoiicsudyh", model.cvSplitColumnNames().get(0));
+        Assertions.assertEquals("kkwayqshwyqxri", model.featurizationSettings().datasetLanguage());
+        Assertions.assertEquals(BlockedTransformers.HASH_ONE_HOT_ENCODER,
             model.featurizationSettings().blockedTransformers().get(0));
-        Assertions.assertEquals("rddclzeqozrehlb",
-            model.featurizationSettings().columnNameAndTypes().get("qixbnjrqvzyuexo"));
+        Assertions.assertEquals("d", model.featurizationSettings().columnNameAndTypes().get("vsbyidaelqp"));
         Assertions.assertFalse(model.featurizationSettings().enableDnnFeaturization());
         Assertions.assertEquals(FeaturizationMode.AUTO, model.featurizationSettings().mode());
-        Assertions.assertEquals("gzygbaduveco",
-            model.featurizationSettings().transformerParams().get("gnhrkombcdtajdo").get(0).fields().get(0));
-        Assertions.assertTrue(model.limitSettings().enableEarlyTermination());
-        Assertions.assertEquals(27.458074866356906D, model.limitSettings().exitScore());
-        Assertions.assertEquals(864560839, model.limitSettings().maxConcurrentTrials());
-        Assertions.assertEquals(836026517, model.limitSettings().maxCoresPerTrial());
-        Assertions.assertEquals(1503293871, model.limitSettings().maxTrials());
-        Assertions.assertEquals(Duration.parse("PT7H43M32S"), model.limitSettings().timeout());
-        Assertions.assertEquals(Duration.parse("PT179H17M33S"), model.limitSettings().trialTimeout());
-        Assertions.assertEquals("dgjtfbcla", model.testData().description());
-        Assertions.assertEquals(InputDeliveryMode.DIRECT, model.testData().mode());
-        Assertions.assertEquals("equlrlz", model.testData().uri());
-        Assertions.assertEquals(74.30619594069564D, model.testDataSize());
-        Assertions.assertEquals("jwayhi", model.validationData().description());
+        Assertions.assertEquals("qwczsyiq",
+            model.featurizationSettings().transformerParams().get("hdyslbklglm").get(0).fields().get(0));
+        Assertions.assertFalse(model.limitSettings().enableEarlyTermination());
+        Assertions.assertEquals(73.36346363407024D, model.limitSettings().exitScore());
+        Assertions.assertEquals(1745940243, model.limitSettings().maxConcurrentTrials());
+        Assertions.assertEquals(765983940, model.limitSettings().maxCoresPerTrial());
+        Assertions.assertEquals(2117461107, model.limitSettings().maxTrials());
+        Assertions.assertEquals(Duration.parse("PT120H5M22S"), model.limitSettings().timeout());
+        Assertions.assertEquals(Duration.parse("PT89H25M22S"), model.limitSettings().trialTimeout());
+        Assertions.assertEquals("zefkhkqtwqlepjj", model.testData().description());
+        Assertions.assertEquals(InputDeliveryMode.EVAL_MOUNT, model.testData().mode());
+        Assertions.assertEquals("ztpziizevjykof", model.testData().uri());
+        Assertions.assertEquals(2.950900916342314D, model.testDataSize());
+        Assertions.assertEquals("aqkifmxawostfz", model.validationData().description());
         Assertions.assertEquals(InputDeliveryMode.EVAL_DOWNLOAD, model.validationData().mode());
-        Assertions.assertEquals("nhczbutoucgjt", model.validationData().uri());
-        Assertions.assertEquals(67.0203003273965D, model.validationDataSize());
-        Assertions.assertEquals("v", model.weightColumnName());
-        Assertions.assertEquals(RegressionPrimaryMetrics.R2SCORE, model.primaryMetric());
+        Assertions.assertEquals("zcntogffjwajnrtw", model.validationData().uri());
+        Assertions.assertEquals(56.95162547504806D, model.validationDataSize());
+        Assertions.assertEquals("m", model.weightColumnName());
+        Assertions.assertEquals(RegressionPrimaryMetrics.SPEARMAN_CORRELATION, model.primaryMetric());
         Assertions.assertFalse(model.trainingSettings().enableDnnTraining());
-        Assertions.assertFalse(model.trainingSettings().enableModelExplainability());
+        Assertions.assertTrue(model.trainingSettings().enableModelExplainability());
         Assertions.assertFalse(model.trainingSettings().enableOnnxCompatibleModels());
         Assertions.assertTrue(model.trainingSettings().enableStackEnsemble());
-        Assertions.assertTrue(model.trainingSettings().enableVoteEnsemble());
-        Assertions.assertEquals(Duration.parse("PT93H35M56S"), model.trainingSettings().ensembleModelDownloadTimeout());
-        Assertions.assertEquals(71.86910773602595D,
+        Assertions.assertFalse(model.trainingSettings().enableVoteEnsemble());
+        Assertions.assertEquals(Duration.parse("PT182H29M49S"),
+            model.trainingSettings().ensembleModelDownloadTimeout());
+        Assertions.assertEquals(32.525475885164134D,
             model.trainingSettings().stackEnsembleSettings().stackMetaLearnerTrainPercentage());
         Assertions.assertEquals(StackMetaLearnerType.ELASTIC_NET,
             model.trainingSettings().stackEnsembleSettings().stackMetaLearnerType());
+        Assertions.assertEquals(RegressionModels.SGD, model.trainingSettings().allowedTrainingAlgorithms().get(0));
         Assertions.assertEquals(RegressionModels.EXTREME_RANDOM_TREES,
-            model.trainingSettings().allowedTrainingAlgorithms().get(0));
-        Assertions.assertEquals(RegressionModels.RANDOM_FOREST,
             model.trainingSettings().blockedTrainingAlgorithms().get(0));
     }
 

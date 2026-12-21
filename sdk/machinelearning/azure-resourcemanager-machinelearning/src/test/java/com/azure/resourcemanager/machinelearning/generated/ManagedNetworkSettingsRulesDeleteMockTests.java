@@ -27,8 +27,7 @@ public final class ManagedNetworkSettingsRulesDeleteMockTests {
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        manager.managedNetworkSettingsRules()
-            .delete("zhdjbyf", "fuajnhpyyleku", "iw", com.azure.core.util.Context.NONE);
+        manager.managedNetworkSettingsRules().delete("shkv", "pbzq", "wt", com.azure.core.util.Context.NONE);
 
     }
 }

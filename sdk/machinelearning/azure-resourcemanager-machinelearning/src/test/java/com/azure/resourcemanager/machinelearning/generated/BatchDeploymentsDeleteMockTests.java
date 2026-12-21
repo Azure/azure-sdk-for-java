@@ -28,7 +28,7 @@ public final class BatchDeploymentsDeleteMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         manager.batchDeployments()
-            .delete("oijoxcbpkiwse", "cbtaxdrpanhsxwhx", "ztdacrqcwkk", "qy", com.azure.core.util.Context.NONE);
+            .delete("gnbnypluzypkfcd", "uxilzv", "otnoilqcdvhyef", "h", com.azure.core.util.Context.NONE);
 
     }
 }

@@ -11,7 +11,7 @@ public final class SystemServiceTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SystemService model = BinaryData
-            .fromString("{\"systemServiceType\":\"xef\",\"publicIpAddress\":\"lblmrtuxyprhfcae\",\"version\":\"ifq\"}")
+            .fromString("{\"systemServiceType\":\"rlprda\",\"publicIpAddress\":\"cd\",\"version\":\"bnygdjc\"}")
             .toObject(SystemService.class);
     }
 }

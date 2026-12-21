@@ -19,43 +19,43 @@ public final class AadAuthTypeWorkspaceConnectionPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AadAuthTypeWorkspaceConnectionProperties model = BinaryData.fromString(
-            "{\"authType\":\"AAD\",\"category\":\"AzureContainerAppEnvironment\",\"createdByWorkspaceArmId\":\"uvulaqcwggchx\",\"error\":\"qgfb\",\"expiryTime\":\"2021-04-28T03:54:59Z\",\"group\":\"ServicesAndApps\",\"isSharedToAll\":true,\"metadata\":{\"bipiunn\":\"phirl\",\"mipvwkaujttwy\":\"pkwzzzkueruwcj\",\"bwofxxdplr\":\"ox\"},\"peRequirement\":\"Required\",\"peStatus\":\"NotApplicable\",\"sharedUserList\":[\"hcbtuxlbpxrhrfj\",\"nrazwefiktlhq\",\"shtos\"],\"target\":\"ixyzsecigzzdwj\",\"useWorkspaceManagedIdentity\":true}")
+            "{\"authType\":\"AAD\",\"category\":\"Cassandra\",\"createdByWorkspaceArmId\":\"uduklbjoafmj\",\"error\":\"xul\",\"expiryTime\":\"2021-05-26T00:08:24Z\",\"group\":\"ServicesAndApps\",\"isSharedToAll\":false,\"metadata\":{\"uq\":\"eiancsqoac\",\"szglvyakesz\":\"gsapleqfgkxen\",\"aqcwggchxvlqgf\":\"uuvu\"},\"peRequirement\":\"Required\",\"peStatus\":\"Active\",\"sharedUserList\":[\"aovphirlzbipi\"],\"target\":\"nepk\",\"useWorkspaceManagedIdentity\":true}")
             .toObject(AadAuthTypeWorkspaceConnectionProperties.class);
-        Assertions.assertEquals(ConnectionCategory.AZURE_CONTAINER_APP_ENVIRONMENT, model.category());
-        Assertions.assertEquals("qgfb", model.error());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-04-28T03:54:59Z"), model.expiryTime());
-        Assertions.assertTrue(model.isSharedToAll());
-        Assertions.assertEquals("phirl", model.metadata().get("bipiunn"));
+        Assertions.assertEquals(ConnectionCategory.CASSANDRA, model.category());
+        Assertions.assertEquals("xul", model.error());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-05-26T00:08:24Z"), model.expiryTime());
+        Assertions.assertFalse(model.isSharedToAll());
+        Assertions.assertEquals("eiancsqoac", model.metadata().get("uq"));
         Assertions.assertEquals(ManagedPERequirement.REQUIRED, model.peRequirement());
-        Assertions.assertEquals(ManagedPEStatus.NOT_APPLICABLE, model.peStatus());
-        Assertions.assertEquals("hcbtuxlbpxrhrfj", model.sharedUserList().get(0));
-        Assertions.assertEquals("ixyzsecigzzdwj", model.target());
+        Assertions.assertEquals(ManagedPEStatus.ACTIVE, model.peStatus());
+        Assertions.assertEquals("aovphirlzbipi", model.sharedUserList().get(0));
+        Assertions.assertEquals("nepk", model.target());
         Assertions.assertTrue(model.useWorkspaceManagedIdentity());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        AadAuthTypeWorkspaceConnectionProperties model = new AadAuthTypeWorkspaceConnectionProperties()
-            .withCategory(ConnectionCategory.AZURE_CONTAINER_APP_ENVIRONMENT)
-            .withError("qgfb")
-            .withExpiryTime(OffsetDateTime.parse("2021-04-28T03:54:59Z"))
-            .withIsSharedToAll(true)
-            .withMetadata(mapOf("bipiunn", "phirl", "mipvwkaujttwy", "pkwzzzkueruwcj", "bwofxxdplr", "ox"))
-            .withPeRequirement(ManagedPERequirement.REQUIRED)
-            .withPeStatus(ManagedPEStatus.NOT_APPLICABLE)
-            .withSharedUserList(Arrays.asList("hcbtuxlbpxrhrfj", "nrazwefiktlhq", "shtos"))
-            .withTarget("ixyzsecigzzdwj")
-            .withUseWorkspaceManagedIdentity(true);
+        AadAuthTypeWorkspaceConnectionProperties model
+            = new AadAuthTypeWorkspaceConnectionProperties().withCategory(ConnectionCategory.CASSANDRA)
+                .withError("xul")
+                .withExpiryTime(OffsetDateTime.parse("2021-05-26T00:08:24Z"))
+                .withIsSharedToAll(false)
+                .withMetadata(mapOf("uq", "eiancsqoac", "szglvyakesz", "gsapleqfgkxen", "aqcwggchxvlqgf", "uuvu"))
+                .withPeRequirement(ManagedPERequirement.REQUIRED)
+                .withPeStatus(ManagedPEStatus.ACTIVE)
+                .withSharedUserList(Arrays.asList("aovphirlzbipi"))
+                .withTarget("nepk")
+                .withUseWorkspaceManagedIdentity(true);
         model = BinaryData.fromObject(model).toObject(AadAuthTypeWorkspaceConnectionProperties.class);
-        Assertions.assertEquals(ConnectionCategory.AZURE_CONTAINER_APP_ENVIRONMENT, model.category());
-        Assertions.assertEquals("qgfb", model.error());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-04-28T03:54:59Z"), model.expiryTime());
-        Assertions.assertTrue(model.isSharedToAll());
-        Assertions.assertEquals("phirl", model.metadata().get("bipiunn"));
+        Assertions.assertEquals(ConnectionCategory.CASSANDRA, model.category());
+        Assertions.assertEquals("xul", model.error());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-05-26T00:08:24Z"), model.expiryTime());
+        Assertions.assertFalse(model.isSharedToAll());
+        Assertions.assertEquals("eiancsqoac", model.metadata().get("uq"));
         Assertions.assertEquals(ManagedPERequirement.REQUIRED, model.peRequirement());
-        Assertions.assertEquals(ManagedPEStatus.NOT_APPLICABLE, model.peStatus());
-        Assertions.assertEquals("hcbtuxlbpxrhrfj", model.sharedUserList().get(0));
-        Assertions.assertEquals("ixyzsecigzzdwj", model.target());
+        Assertions.assertEquals(ManagedPEStatus.ACTIVE, model.peStatus());
+        Assertions.assertEquals("aovphirlzbipi", model.sharedUserList().get(0));
+        Assertions.assertEquals("nepk", model.target());
         Assertions.assertTrue(model.useWorkspaceManagedIdentity());
     }
 

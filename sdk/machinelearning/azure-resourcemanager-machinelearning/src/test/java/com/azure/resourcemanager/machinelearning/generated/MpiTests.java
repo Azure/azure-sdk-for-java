@@ -11,15 +11,15 @@ import org.junit.jupiter.api.Assertions;
 public final class MpiTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        Mpi model = BinaryData.fromString("{\"distributionType\":\"Mpi\",\"processCountPerInstance\":345450514}")
+        Mpi model = BinaryData.fromString("{\"distributionType\":\"Mpi\",\"processCountPerInstance\":836206697}")
             .toObject(Mpi.class);
-        Assertions.assertEquals(345450514, model.processCountPerInstance());
+        Assertions.assertEquals(836206697, model.processCountPerInstance());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        Mpi model = new Mpi().withProcessCountPerInstance(345450514);
+        Mpi model = new Mpi().withProcessCountPerInstance(836206697);
         model = BinaryData.fromObject(model).toObject(Mpi.class);
-        Assertions.assertEquals(345450514, model.processCountPerInstance());
+        Assertions.assertEquals(836206697, model.processCountPerInstance());
     }
 }

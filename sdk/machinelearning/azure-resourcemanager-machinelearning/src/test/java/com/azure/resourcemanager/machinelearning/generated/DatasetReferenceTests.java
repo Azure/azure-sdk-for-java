@@ -12,16 +12,16 @@ public final class DatasetReferenceTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         DatasetReference model
-            = BinaryData.fromString("{\"name\":\"ri\",\"id\":\"zob\"}").toObject(DatasetReference.class);
-        Assertions.assertEquals("ri", model.name());
-        Assertions.assertEquals("zob", model.id());
+            = BinaryData.fromString("{\"name\":\"uzivensrpmeyyvp\",\"id\":\"atlb\"}").toObject(DatasetReference.class);
+        Assertions.assertEquals("uzivensrpmeyyvp", model.name());
+        Assertions.assertEquals("atlb", model.id());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        DatasetReference model = new DatasetReference().withName("ri").withId("zob");
+        DatasetReference model = new DatasetReference().withName("uzivensrpmeyyvp").withId("atlb");
         model = BinaryData.fromObject(model).toObject(DatasetReference.class);
-        Assertions.assertEquals("ri", model.name());
-        Assertions.assertEquals("zob", model.id());
+        Assertions.assertEquals("uzivensrpmeyyvp", model.name());
+        Assertions.assertEquals("atlb", model.id());
     }
 }

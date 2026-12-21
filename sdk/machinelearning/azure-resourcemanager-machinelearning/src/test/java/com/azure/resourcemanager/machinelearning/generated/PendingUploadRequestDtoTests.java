@@ -13,18 +13,18 @@ public final class PendingUploadRequestDtoTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         PendingUploadRequestDto model
-            = BinaryData.fromString("{\"pendingUploadId\":\"dkow\",\"pendingUploadType\":\"None\"}")
+            = BinaryData.fromString("{\"pendingUploadId\":\"yrcmjdmspofap\",\"pendingUploadType\":\"None\"}")
                 .toObject(PendingUploadRequestDto.class);
-        Assertions.assertEquals("dkow", model.pendingUploadId());
+        Assertions.assertEquals("yrcmjdmspofap", model.pendingUploadId());
         Assertions.assertEquals(PendingUploadType.NONE, model.pendingUploadType());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        PendingUploadRequestDto model
-            = new PendingUploadRequestDto().withPendingUploadId("dkow").withPendingUploadType(PendingUploadType.NONE);
+        PendingUploadRequestDto model = new PendingUploadRequestDto().withPendingUploadId("yrcmjdmspofap")
+            .withPendingUploadType(PendingUploadType.NONE);
         model = BinaryData.fromObject(model).toObject(PendingUploadRequestDto.class);
-        Assertions.assertEquals("dkow", model.pendingUploadId());
+        Assertions.assertEquals("yrcmjdmspofap", model.pendingUploadId());
         Assertions.assertEquals(PendingUploadType.NONE, model.pendingUploadType());
     }
 }

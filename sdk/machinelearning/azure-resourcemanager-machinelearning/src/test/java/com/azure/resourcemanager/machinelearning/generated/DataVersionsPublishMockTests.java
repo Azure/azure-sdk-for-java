@@ -29,10 +29,10 @@ public final class DataVersionsPublishMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         manager.dataVersions()
-            .publish("wypphtjtntcwgpd", "bglaecctokfspvjr", "spkvrmp", "ftyptwjwiyyeo",
-                new DestinationAsset().withDestinationName("mc")
-                    .withDestinationVersion("jmvphwf")
-                    .withRegistryName("gslvfzzioxbgom"),
+            .publish("gpycei", "harhbdxsbyp", "s", "hwfjudapbqpsezsg",
+                new DestinationAsset().withDestinationName("pftfcb")
+                    .withDestinationVersion("srdp")
+                    .withRegistryName("dyzaciasfzrgu"),
                 com.azure.core.util.Context.NONE);
 
     }

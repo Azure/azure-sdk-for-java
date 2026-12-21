@@ -27,7 +27,8 @@ public final class RegistryModelContainersDeleteMockTests {
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        manager.registryModelContainers().delete("leiwfi", "behv", "aghltndsazgnyfh", com.azure.core.util.Context.NONE);
+        manager.registryModelContainers()
+            .delete("bozezxz", "inrguk", "obovqlltqlqufkr", com.azure.core.util.Context.NONE);
 
     }
 }

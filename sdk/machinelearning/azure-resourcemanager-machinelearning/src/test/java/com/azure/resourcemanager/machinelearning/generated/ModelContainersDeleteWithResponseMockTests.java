@@ -28,7 +28,7 @@ public final class ModelContainersDeleteWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         manager.modelContainers()
-            .deleteWithResponse("ymxsfqeaxdqelu", "msaqhviawgqrwu", "vvzfzn", com.azure.core.util.Context.NONE);
+            .deleteWithResponse("nzalgm", "upjhltyl", "uudvbgvzlzjsb", com.azure.core.util.Context.NONE);
 
     }
 }

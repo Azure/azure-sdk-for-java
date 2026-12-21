@@ -13,19 +13,19 @@ public final class WorkspaceHubConfigTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         WorkspaceHubConfig model = BinaryData.fromString(
-            "{\"additionalWorkspaceStorageAccounts\":[\"bacfionlebxetq\",\"tzxdpnqbqqwx\"],\"defaultWorkspaceResourceGroup\":\"feallnwsu\"}")
+            "{\"additionalWorkspaceStorageAccounts\":[\"keyyi\",\"nj\",\"dlwtgrhpdj\"],\"defaultWorkspaceResourceGroup\":\"umasxazjpq\"}")
             .toObject(WorkspaceHubConfig.class);
-        Assertions.assertEquals("bacfionlebxetq", model.additionalWorkspaceStorageAccounts().get(0));
-        Assertions.assertEquals("feallnwsu", model.defaultWorkspaceResourceGroup());
+        Assertions.assertEquals("keyyi", model.additionalWorkspaceStorageAccounts().get(0));
+        Assertions.assertEquals("umasxazjpq", model.defaultWorkspaceResourceGroup());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         WorkspaceHubConfig model = new WorkspaceHubConfig()
-            .withAdditionalWorkspaceStorageAccounts(Arrays.asList("bacfionlebxetq", "tzxdpnqbqqwx"))
-            .withDefaultWorkspaceResourceGroup("feallnwsu");
+            .withAdditionalWorkspaceStorageAccounts(Arrays.asList("keyyi", "nj", "dlwtgrhpdj"))
+            .withDefaultWorkspaceResourceGroup("umasxazjpq");
         model = BinaryData.fromObject(model).toObject(WorkspaceHubConfig.class);
-        Assertions.assertEquals("bacfionlebxetq", model.additionalWorkspaceStorageAccounts().get(0));
-        Assertions.assertEquals("feallnwsu", model.defaultWorkspaceResourceGroup());
+        Assertions.assertEquals("keyyi", model.additionalWorkspaceStorageAccounts().get(0));
+        Assertions.assertEquals("umasxazjpq", model.defaultWorkspaceResourceGroup());
     }
 }

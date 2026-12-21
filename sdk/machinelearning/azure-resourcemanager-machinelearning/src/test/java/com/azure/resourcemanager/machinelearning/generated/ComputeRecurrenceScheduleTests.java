@@ -14,25 +14,25 @@ public final class ComputeRecurrenceScheduleTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ComputeRecurrenceSchedule model = BinaryData.fromString(
-            "{\"hours\":[431624165,1641250632,1672412357,1828914077],\"minutes\":[1600186528,668586269,978397335],\"monthDays\":[665558564,1666533013,483272924],\"weekDays\":[\"Saturday\",\"Sunday\"]}")
+            "{\"hours\":[1238188244,103851083],\"minutes\":[888481082,486968815],\"monthDays\":[1202264314,573031539],\"weekDays\":[\"Sunday\",\"Saturday\",\"Thursday\"]}")
             .toObject(ComputeRecurrenceSchedule.class);
-        Assertions.assertEquals(431624165, model.hours().get(0));
-        Assertions.assertEquals(1600186528, model.minutes().get(0));
-        Assertions.assertEquals(665558564, model.monthDays().get(0));
-        Assertions.assertEquals(ComputeWeekDay.SATURDAY, model.weekDays().get(0));
+        Assertions.assertEquals(1238188244, model.hours().get(0));
+        Assertions.assertEquals(888481082, model.minutes().get(0));
+        Assertions.assertEquals(1202264314, model.monthDays().get(0));
+        Assertions.assertEquals(ComputeWeekDay.SUNDAY, model.weekDays().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ComputeRecurrenceSchedule model
-            = new ComputeRecurrenceSchedule().withHours(Arrays.asList(431624165, 1641250632, 1672412357, 1828914077))
-                .withMinutes(Arrays.asList(1600186528, 668586269, 978397335))
-                .withMonthDays(Arrays.asList(665558564, 1666533013, 483272924))
-                .withWeekDays(Arrays.asList(ComputeWeekDay.SATURDAY, ComputeWeekDay.SUNDAY));
+            = new ComputeRecurrenceSchedule().withHours(Arrays.asList(1238188244, 103851083))
+                .withMinutes(Arrays.asList(888481082, 486968815))
+                .withMonthDays(Arrays.asList(1202264314, 573031539))
+                .withWeekDays(Arrays.asList(ComputeWeekDay.SUNDAY, ComputeWeekDay.SATURDAY, ComputeWeekDay.THURSDAY));
         model = BinaryData.fromObject(model).toObject(ComputeRecurrenceSchedule.class);
-        Assertions.assertEquals(431624165, model.hours().get(0));
-        Assertions.assertEquals(1600186528, model.minutes().get(0));
-        Assertions.assertEquals(665558564, model.monthDays().get(0));
-        Assertions.assertEquals(ComputeWeekDay.SATURDAY, model.weekDays().get(0));
+        Assertions.assertEquals(1238188244, model.hours().get(0));
+        Assertions.assertEquals(888481082, model.minutes().get(0));
+        Assertions.assertEquals(1202264314, model.monthDays().get(0));
+        Assertions.assertEquals(ComputeWeekDay.SUNDAY, model.weekDays().get(0));
     }
 }

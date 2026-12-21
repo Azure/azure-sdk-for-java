@@ -31,7 +31,7 @@ public final class JobsCreateOrUpdateWithResponseMockTests {
     @Test
     public void testCreateOrUpdateWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"jobType\":\"JobBaseProperties\",\"componentId\":\"jtszqexcqcwbxx\",\"computeId\":\"vekqjdrumlvk\",\"displayName\":\"wq\",\"experimentName\":\"lfvmwuyar\",\"identity\":{\"identityType\":\"IdentityConfiguration\"},\"isArchived\":false,\"notificationSetting\":{\"emailOn\":[\"JobFailed\",\"JobFailed\"],\"emails\":[\"qdfbda\"],\"webhooks\":{\"rtmjskbi\":{\"webhookType\":\"Webhook\",\"eventType\":\"lawkeqjhzb\"},\"byvsfqu\":{\"webhookType\":\"Webhook\",\"eventType\":\"jnadykmvou\"},\"qbknoxjhe\":{\"webhookType\":\"Webhook\",\"eventType\":\"g\"}}},\"services\":{\"ssta\":{\"endpoint\":\"mwb\",\"errorMessage\":\"pajbiig\",\"jobServiceType\":\"rezpuzkwi\",\"nodes\":{\"nodesValueType\":\"Nodes\"},\"port\":591087730,\"properties\":{\"tlpshxjhanskooal\":\"ys\"},\"status\":\"kgqsqvfyo\"},\"guk\":{\"endpoint\":\"iqlxjjltuymnaaqh\",\"errorMessage\":\"aa\",\"jobServiceType\":\"dlvccuvcvaf\",\"nodes\":{\"nodesValueType\":\"Nodes\"},\"port\":1077761570,\"properties\":{\"teklgs\":\"djvyclasdprknup\",\"oaol\":\"pvqczpk\",\"wcs\":\"h\",\"euimtxmd\":\"ebtjg\"},\"status\":\"xa\"}},\"status\":\"Finalizing\",\"description\":\"ivftl\",\"properties\":{\"guadh\":\"inmxan\",\"fxstwaaz\":\"p\",\"ti\":\"qjnouuujl\"},\"tags\":{\"pbxspvkcng\":\"mqxgjzslhopyqx\",\"klkhhjxww\":\"ocnwnjmiitlamf\",\"wznwc\":\"zsyetbffrhqz\",\"purv\":\"oapdtjkltetf\"}},\"id\":\"tjb\",\"name\":\"sfu\",\"type\":\"edsaafk\"}";
+            = "{\"properties\":{\"jobType\":\"JobBaseProperties\",\"componentId\":\"mkwddgyqe\",\"computeId\":\"cr\",\"displayName\":\"amlrtcbvif\",\"experimentName\":\"nxstowvgw\",\"identity\":{\"identityType\":\"IdentityConfiguration\"},\"isArchived\":true,\"notificationSetting\":{\"emailOn\":[\"JobCompleted\",\"JobCancelled\",\"JobCompleted\",\"JobCancelled\"],\"emails\":[\"kcitnbuzvaxltr\"],\"webhooks\":{\"ljddkkoyzsyjvk\":{\"webhookType\":\"Webhook\",\"eventType\":\"ictsauvprqzpfpb\"},\"nsekazxewnlpc\":{\"webhookType\":\"Webhook\",\"eventType\":\"d\"}}},\"services\":{\"nnmnpcl\":{\"endpoint\":\"qmdxmyfrmfc\",\"errorMessage\":\"yncjyafzzcboh\",\"jobServiceType\":\"avo\",\"nodes\":{\"nodesValueType\":\"Nodes\"},\"port\":1598344239,\"properties\":{\"bverbjctszb\":\"b\"},\"status\":\"xnjorvpcoxdlppu\"},\"s\":{\"endpoint\":\"jkydhbe\",\"errorMessage\":\"vozrdzrik\",\"jobServiceType\":\"ucvvrkxpbjg\",\"nodes\":{\"nodesValueType\":\"Nodes\"},\"port\":141486204,\"properties\":{\"cmacbr\":\"merpbctrwrvn\"},\"status\":\"qqeztlfajlgx\"},\"mknkkhvcrjq\":{\"endpoint\":\"trooaahhvs\",\"errorMessage\":\"ywkin\",\"jobServiceType\":\"vtx\",\"nodes\":{\"nodesValueType\":\"Nodes\"},\"port\":1799646212,\"properties\":{\"xkcttp\":\"ninjhdkvkqjjouh\"},\"status\":\"tvcjd\"},\"zqcjf\":{\"endpoint\":\"my\",\"errorMessage\":\"zbxfgosr\",\"jobServiceType\":\"l\",\"nodes\":{\"nodesValueType\":\"Nodes\"},\"port\":1529938462,\"properties\":{\"vtzdvxsgdaajl\":\"egursbzmixwaxtn\",\"xhpqlxnb\":\"gsuqmrkyaovcbds\",\"aingadkr\":\"j\"},\"status\":\"yyjngd\"}},\"status\":\"Paused\",\"description\":\"g\",\"properties\":{\"bq\":\"xqzfw\",\"iavmqut\":\"vexzyjf\",\"xrsky\":\"xdlznfokc\",\"pteikktretutsy\":\"qpp\"},\"tags\":{\"erotghxkrrpmgdol\":\"plaxxfnrltanv\"}},\"id\":\"izsglavdtttyd\",\"name\":\"qomz\",\"type\":\"qkjqcsh\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -41,49 +41,61 @@ public final class JobsCreateOrUpdateWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         JobBase response = manager.jobs()
-            .define("sz")
-            .withExistingWorkspace("ypwmveyrcikedmo", "fjuqowuicvjy")
-            .withProperties(new JobBaseProperties().withDescription("owuthfwphnmll")
-                .withProperties(
-                    mapOf("kvnapxhtqwsdd", "ehwhxxuofneaqah", "fkeubziibu", "aovubfl", "dwhvnjcbuzud", "bp"))
-                .withTags(mapOf("mfhdyasklmyf", "eoukvinkgbkzqb"))
-                .withComponentId("euqxhmri")
-                .withComputeId("kcgusvpvtaulxx")
-                .withDisplayName("fxdqqz")
-                .withExperimentName("vgwqiwodhasl")
+            .define("zfvxdkwvceqly")
+            .withExistingWorkspace("neltnbyvbgrdr", "mududwecdsybi")
+            .withProperties(new JobBaseProperties().withDescription("bvkmtljzilkyvybl")
+                .withProperties(mapOf("xcukurkggqxqanrk", "irpitzqr", "jfsvfbjcn", "c"))
+                .withTags(mapOf("rlzual", "rbrntvhppy", "jmsa", "vxpolato", "hyxryvwnzhsigddg", "nmuxl"))
+                .withComponentId("yqqonkre")
+                .withComputeId("ojusmdod")
+                .withDisplayName("k")
+                .withExperimentName("ntaovlyyk")
                 .withIdentity(new IdentityConfiguration())
                 .withIsArchived(false)
                 .withNotificationSetting(new NotificationSetting()
-                    .withEmailOn(Arrays.asList(EmailNotificationEnableType.JOB_CANCELLED,
-                        EmailNotificationEnableType.JOB_COMPLETED, EmailNotificationEnableType.JOB_FAILED))
-                    .withEmails(Arrays.asList("chtdmhrztbyulkoe"))
-                    .withWebhooks(mapOf("wkxikxiqxlxoksy", new Webhook().withEventType("qdibygrqcid"))))
-                .withServices(mapOf("e",
-                    new JobService().withEndpoint("rdicstr")
-                        .withJobServiceType("liopgwpkatccet")
+                    .withEmailOn(
+                        Arrays.asList(EmailNotificationEnableType.JOB_FAILED, EmailNotificationEnableType.JOB_COMPLETED,
+                            EmailNotificationEnableType.JOB_COMPLETED, EmailNotificationEnableType.JOB_FAILED))
+                    .withEmails(Arrays.asList("vswlhj", "b", "qygszhpnatltj"))
+                    .withWebhooks(mapOf("yuqecwrtre", new Webhook().withEventType("fwlkyrnmgsbubzfa"))))
+                .withServices(mapOf("jvsbozfjbdyyxhj",
+                    new JobService().withEndpoint("snfgmohhc")
+                        .withJobServiceType("vvwfao")
                         .withNodes(new Nodes())
-                        .withPort(1980609923)
-                        .withProperties(mapOf("nsdp", "obb", "lzk", "irt")))))
+                        .withPort(1275446795)
+                        .withProperties(mapOf("gqoarmtuprqtcx", "wzplwgh")),
+                    "qum",
+                    new JobService().withEndpoint("jb")
+                        .withJobServiceType("ikruljbhgzff")
+                        .withNodes(new Nodes())
+                        .withPort(1073798658)
+                        .withProperties(mapOf("bz", "ao")),
+                    "ybwh",
+                    new JobService().withEndpoint("hb")
+                        .withJobServiceType("wxcaa")
+                        .withNodes(new Nodes())
+                        .withPort(1608655723)
+                        .withProperties(mapOf("fiyrywf", "gzgsgzlbunmjha", "slbxfkiiarlldygf", "ysrreebj",
+                            "uebrvrhwqkfff", "dtykhsafrfv")))))
             .create();
 
-        Assertions.assertEquals("ivftl", response.properties().description());
-        Assertions.assertEquals("inmxan", response.properties().properties().get("guadh"));
-        Assertions.assertEquals("mqxgjzslhopyqx", response.properties().tags().get("pbxspvkcng"));
-        Assertions.assertEquals("jtszqexcqcwbxx", response.properties().componentId());
-        Assertions.assertEquals("vekqjdrumlvk", response.properties().computeId());
-        Assertions.assertEquals("wq", response.properties().displayName());
-        Assertions.assertEquals("lfvmwuyar", response.properties().experimentName());
-        Assertions.assertFalse(response.properties().isArchived());
-        Assertions.assertEquals(EmailNotificationEnableType.JOB_FAILED,
+        Assertions.assertEquals("g", response.properties().description());
+        Assertions.assertEquals("xqzfw", response.properties().properties().get("bq"));
+        Assertions.assertEquals("plaxxfnrltanv", response.properties().tags().get("erotghxkrrpmgdol"));
+        Assertions.assertEquals("mkwddgyqe", response.properties().componentId());
+        Assertions.assertEquals("cr", response.properties().computeId());
+        Assertions.assertEquals("amlrtcbvif", response.properties().displayName());
+        Assertions.assertEquals("nxstowvgw", response.properties().experimentName());
+        Assertions.assertTrue(response.properties().isArchived());
+        Assertions.assertEquals(EmailNotificationEnableType.JOB_COMPLETED,
             response.properties().notificationSetting().emailOn().get(0));
-        Assertions.assertEquals("qdfbda", response.properties().notificationSetting().emails().get(0));
-        Assertions.assertEquals("lawkeqjhzb",
-            response.properties().notificationSetting().webhooks().get("rtmjskbi").eventType());
-        Assertions.assertEquals("mwb", response.properties().services().get("ssta").endpoint());
-        Assertions.assertEquals("rezpuzkwi", response.properties().services().get("ssta").jobServiceType());
-        Assertions.assertEquals(591087730, response.properties().services().get("ssta").port());
-        Assertions.assertEquals("ys",
-            response.properties().services().get("ssta").properties().get("tlpshxjhanskooal"));
+        Assertions.assertEquals("kcitnbuzvaxltr", response.properties().notificationSetting().emails().get(0));
+        Assertions.assertEquals("ictsauvprqzpfpb",
+            response.properties().notificationSetting().webhooks().get("ljddkkoyzsyjvk").eventType());
+        Assertions.assertEquals("qmdxmyfrmfc", response.properties().services().get("nnmnpcl").endpoint());
+        Assertions.assertEquals("avo", response.properties().services().get("nnmnpcl").jobServiceType());
+        Assertions.assertEquals(1598344239, response.properties().services().get("nnmnpcl").port());
+        Assertions.assertEquals("b", response.properties().services().get("nnmnpcl").properties().get("bverbjctszb"));
     }
 
     // Use "Map.of" if available

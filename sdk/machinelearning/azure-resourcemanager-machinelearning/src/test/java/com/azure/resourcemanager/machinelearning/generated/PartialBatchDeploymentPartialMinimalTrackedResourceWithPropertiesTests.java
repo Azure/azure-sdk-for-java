@@ -14,23 +14,23 @@ import org.junit.jupiter.api.Assertions;
 public final class PartialBatchDeploymentPartialMinimalTrackedResourceWithPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        PartialBatchDeploymentPartialMinimalTrackedResourceWithProperties model = BinaryData
-            .fromString("{\"properties\":{\"description\":\"xmfcsserxhtv\"},\"tags\":{\"sxypruuu\":\"hlwntsjgq\"}}")
+        PartialBatchDeploymentPartialMinimalTrackedResourceWithProperties model = BinaryData.fromString(
+            "{\"properties\":{\"description\":\"q\"},\"tags\":{\"phvxz\":\"wiguyxlyk\",\"pejtl\":\"wxh\",\"rxhxkn\":\"exaonwivkcq\"}}")
             .toObject(PartialBatchDeploymentPartialMinimalTrackedResourceWithProperties.class);
-        Assertions.assertEquals("xmfcsserxhtv", model.properties().description());
-        Assertions.assertEquals("hlwntsjgq", model.tags().get("sxypruuu"));
+        Assertions.assertEquals("q", model.properties().description());
+        Assertions.assertEquals("wiguyxlyk", model.tags().get("phvxz"));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         PartialBatchDeploymentPartialMinimalTrackedResourceWithProperties model
             = new PartialBatchDeploymentPartialMinimalTrackedResourceWithProperties()
-                .withProperties(new PartialBatchDeployment().withDescription("xmfcsserxhtv"))
-                .withTags(mapOf("sxypruuu", "hlwntsjgq"));
+                .withProperties(new PartialBatchDeployment().withDescription("q"))
+                .withTags(mapOf("phvxz", "wiguyxlyk", "pejtl", "wxh", "rxhxkn", "exaonwivkcq"));
         model = BinaryData.fromObject(model)
             .toObject(PartialBatchDeploymentPartialMinimalTrackedResourceWithProperties.class);
-        Assertions.assertEquals("xmfcsserxhtv", model.properties().description());
-        Assertions.assertEquals("hlwntsjgq", model.tags().get("sxypruuu"));
+        Assertions.assertEquals("q", model.properties().description());
+        Assertions.assertEquals("wiguyxlyk", model.tags().get("phvxz"));
     }
 
     // Use "Map.of" if available

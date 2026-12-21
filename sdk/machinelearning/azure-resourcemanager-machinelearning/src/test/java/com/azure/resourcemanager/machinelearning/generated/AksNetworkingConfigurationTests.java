@@ -12,24 +12,24 @@ public final class AksNetworkingConfigurationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AksNetworkingConfiguration model = BinaryData.fromString(
-            "{\"subnetId\":\"mzezbjesylslu\",\"serviceCidr\":\"qfygpny\",\"dnsServiceIP\":\"dzuqscag\",\"dockerBridgeCidr\":\"voupr\"}")
+            "{\"subnetId\":\"sdnidmjqmvy\",\"serviceCidr\":\"kiqlarhqtwvcaze\",\"dnsServiceIP\":\"zdzffzjw\",\"dockerBridgeCidr\":\"smpc\"}")
             .toObject(AksNetworkingConfiguration.class);
-        Assertions.assertEquals("mzezbjesylslu", model.subnetId());
-        Assertions.assertEquals("qfygpny", model.serviceCidr());
-        Assertions.assertEquals("dzuqscag", model.dnsServiceIp());
-        Assertions.assertEquals("voupr", model.dockerBridgeCidr());
+        Assertions.assertEquals("sdnidmjqmvy", model.subnetId());
+        Assertions.assertEquals("kiqlarhqtwvcaze", model.serviceCidr());
+        Assertions.assertEquals("zdzffzjw", model.dnsServiceIp());
+        Assertions.assertEquals("smpc", model.dockerBridgeCidr());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        AksNetworkingConfiguration model = new AksNetworkingConfiguration().withSubnetId("mzezbjesylslu")
-            .withServiceCidr("qfygpny")
-            .withDnsServiceIp("dzuqscag")
-            .withDockerBridgeCidr("voupr");
+        AksNetworkingConfiguration model = new AksNetworkingConfiguration().withSubnetId("sdnidmjqmvy")
+            .withServiceCidr("kiqlarhqtwvcaze")
+            .withDnsServiceIp("zdzffzjw")
+            .withDockerBridgeCidr("smpc");
         model = BinaryData.fromObject(model).toObject(AksNetworkingConfiguration.class);
-        Assertions.assertEquals("mzezbjesylslu", model.subnetId());
-        Assertions.assertEquals("qfygpny", model.serviceCidr());
-        Assertions.assertEquals("dzuqscag", model.dnsServiceIp());
-        Assertions.assertEquals("voupr", model.dockerBridgeCidr());
+        Assertions.assertEquals("sdnidmjqmvy", model.subnetId());
+        Assertions.assertEquals("kiqlarhqtwvcaze", model.serviceCidr());
+        Assertions.assertEquals("zdzffzjw", model.dnsServiceIp());
+        Assertions.assertEquals("smpc", model.dockerBridgeCidr());
     }
 }

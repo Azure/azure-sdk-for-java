@@ -21,43 +21,43 @@ public final class ForecastingSettingsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ForecastingSettings model = BinaryData.fromString(
-            "{\"countryOrRegionForHolidays\":\"nncfmaciqgjjrlhi\",\"cvStepSize\":1986709347,\"featureLags\":\"Auto\",\"forecastHorizon\":{\"mode\":\"ForecastHorizon\"},\"frequency\":\"bouguxtndopgjt\",\"seasonality\":{\"mode\":\"Seasonality\"},\"shortSeriesHandlingConfig\":\"Drop\",\"targetAggregateFunction\":\"Max\",\"targetLags\":{\"mode\":\"TargetLags\"},\"targetRollingWindowSize\":{\"mode\":\"TargetRollingWindowSize\"},\"timeColumnName\":\"dl\",\"timeSeriesIdColumnNames\":[\"eaqbkixv\"],\"useStl\":\"SeasonTrend\"}")
+            "{\"countryOrRegionForHolidays\":\"jyrkwfug\",\"cvStepSize\":932903430,\"featureLags\":\"None\",\"forecastHorizon\":{\"mode\":\"ForecastHorizon\"},\"frequency\":\"umnqdurhzzfopu\",\"seasonality\":{\"mode\":\"Seasonality\"},\"shortSeriesHandlingConfig\":\"Auto\",\"targetAggregateFunction\":\"Max\",\"targetLags\":{\"mode\":\"TargetLags\"},\"targetRollingWindowSize\":{\"mode\":\"TargetRollingWindowSize\"},\"timeColumnName\":\"jo\",\"timeSeriesIdColumnNames\":[\"ibittoztjdqum\",\"vfmwcaddtg\",\"txegtvgwyurbelfn\",\"zryizwbxg\"],\"useStl\":\"SeasonTrend\"}")
             .toObject(ForecastingSettings.class);
-        Assertions.assertEquals("nncfmaciqgjjrlhi", model.countryOrRegionForHolidays());
-        Assertions.assertEquals(1986709347, model.cvStepSize());
-        Assertions.assertEquals(FeatureLags.AUTO, model.featureLags());
-        Assertions.assertEquals("bouguxtndopgjt", model.frequency());
-        Assertions.assertEquals(ShortSeriesHandlingConfiguration.DROP, model.shortSeriesHandlingConfig());
+        Assertions.assertEquals("jyrkwfug", model.countryOrRegionForHolidays());
+        Assertions.assertEquals(932903430, model.cvStepSize());
+        Assertions.assertEquals(FeatureLags.NONE, model.featureLags());
+        Assertions.assertEquals("umnqdurhzzfopu", model.frequency());
+        Assertions.assertEquals(ShortSeriesHandlingConfiguration.AUTO, model.shortSeriesHandlingConfig());
         Assertions.assertEquals(TargetAggregationFunction.MAX, model.targetAggregateFunction());
-        Assertions.assertEquals("dl", model.timeColumnName());
-        Assertions.assertEquals("eaqbkixv", model.timeSeriesIdColumnNames().get(0));
+        Assertions.assertEquals("jo", model.timeColumnName());
+        Assertions.assertEquals("ibittoztjdqum", model.timeSeriesIdColumnNames().get(0));
         Assertions.assertEquals(UseStl.SEASON_TREND, model.useStl());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ForecastingSettings model = new ForecastingSettings().withCountryOrRegionForHolidays("nncfmaciqgjjrlhi")
-            .withCvStepSize(1986709347)
-            .withFeatureLags(FeatureLags.AUTO)
+        ForecastingSettings model = new ForecastingSettings().withCountryOrRegionForHolidays("jyrkwfug")
+            .withCvStepSize(932903430)
+            .withFeatureLags(FeatureLags.NONE)
             .withForecastHorizon(new ForecastHorizon())
-            .withFrequency("bouguxtndopgjt")
+            .withFrequency("umnqdurhzzfopu")
             .withSeasonality(new Seasonality())
-            .withShortSeriesHandlingConfig(ShortSeriesHandlingConfiguration.DROP)
+            .withShortSeriesHandlingConfig(ShortSeriesHandlingConfiguration.AUTO)
             .withTargetAggregateFunction(TargetAggregationFunction.MAX)
             .withTargetLags(new TargetLags())
             .withTargetRollingWindowSize(new TargetRollingWindowSize())
-            .withTimeColumnName("dl")
-            .withTimeSeriesIdColumnNames(Arrays.asList("eaqbkixv"))
+            .withTimeColumnName("jo")
+            .withTimeSeriesIdColumnNames(Arrays.asList("ibittoztjdqum", "vfmwcaddtg", "txegtvgwyurbelfn", "zryizwbxg"))
             .withUseStl(UseStl.SEASON_TREND);
         model = BinaryData.fromObject(model).toObject(ForecastingSettings.class);
-        Assertions.assertEquals("nncfmaciqgjjrlhi", model.countryOrRegionForHolidays());
-        Assertions.assertEquals(1986709347, model.cvStepSize());
-        Assertions.assertEquals(FeatureLags.AUTO, model.featureLags());
-        Assertions.assertEquals("bouguxtndopgjt", model.frequency());
-        Assertions.assertEquals(ShortSeriesHandlingConfiguration.DROP, model.shortSeriesHandlingConfig());
+        Assertions.assertEquals("jyrkwfug", model.countryOrRegionForHolidays());
+        Assertions.assertEquals(932903430, model.cvStepSize());
+        Assertions.assertEquals(FeatureLags.NONE, model.featureLags());
+        Assertions.assertEquals("umnqdurhzzfopu", model.frequency());
+        Assertions.assertEquals(ShortSeriesHandlingConfiguration.AUTO, model.shortSeriesHandlingConfig());
         Assertions.assertEquals(TargetAggregationFunction.MAX, model.targetAggregateFunction());
-        Assertions.assertEquals("dl", model.timeColumnName());
-        Assertions.assertEquals("eaqbkixv", model.timeSeriesIdColumnNames().get(0));
+        Assertions.assertEquals("jo", model.timeColumnName());
+        Assertions.assertEquals("ibittoztjdqum", model.timeSeriesIdColumnNames().get(0));
         Assertions.assertEquals(UseStl.SEASON_TREND, model.useStl());
     }
 }

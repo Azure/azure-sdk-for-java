@@ -20,44 +20,44 @@ public final class WorkspaceConnectionUpdateParameterTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         WorkspaceConnectionUpdateParameter model = BinaryData.fromString(
-            "{\"properties\":{\"authType\":\"WorkspaceConnectionPropertiesV2\",\"category\":\"Informix\",\"createdByWorkspaceArmId\":\"ywhxpsba\",\"error\":\"alezaydpuzudege\",\"expiryTime\":\"2021-02-13T15:34:39Z\",\"group\":\"Database\",\"isSharedToAll\":true,\"metadata\":{\"zkah\":\"osmhssfnw\",\"cufthdgwuzrono\":\"ecknfm\",\"odcikgxk\":\"vhzfkdnwy\"},\"peRequirement\":\"NotApplicable\",\"peStatus\":\"NotApplicable\",\"sharedUserList\":[\"ekebawnxzs\",\"wyfixi\",\"gcjf\",\"iwu\"],\"target\":\"jkakrxifqnffo\",\"useWorkspaceManagedIdentity\":false}}")
+            "{\"properties\":{\"authType\":\"WorkspaceConnectionPropertiesV2\",\"category\":\"Xero\",\"createdByWorkspaceArmId\":\"wuzrono\",\"error\":\"hz\",\"expiryTime\":\"2021-07-31T14:15:32Z\",\"group\":\"File\",\"isSharedToAll\":false,\"metadata\":{\"zfzdjekeb\":\"cikgxkk\",\"xz\":\"w\"},\"peRequirement\":\"Required\",\"peStatus\":\"NotApplicable\",\"sharedUserList\":[\"irgcjfai\",\"ulp\",\"kakrxifqnffo\",\"xsqtzngxbs\"],\"target\":\"ewg\",\"useWorkspaceManagedIdentity\":true}}")
             .toObject(WorkspaceConnectionUpdateParameter.class);
-        Assertions.assertEquals(ConnectionCategory.INFORMIX, model.properties().category());
-        Assertions.assertEquals("alezaydpuzudege", model.properties().error());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-02-13T15:34:39Z"), model.properties().expiryTime());
-        Assertions.assertTrue(model.properties().isSharedToAll());
-        Assertions.assertEquals("osmhssfnw", model.properties().metadata().get("zkah"));
-        Assertions.assertEquals(ManagedPERequirement.NOT_APPLICABLE, model.properties().peRequirement());
+        Assertions.assertEquals(ConnectionCategory.XERO, model.properties().category());
+        Assertions.assertEquals("hz", model.properties().error());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-07-31T14:15:32Z"), model.properties().expiryTime());
+        Assertions.assertFalse(model.properties().isSharedToAll());
+        Assertions.assertEquals("cikgxkk", model.properties().metadata().get("zfzdjekeb"));
+        Assertions.assertEquals(ManagedPERequirement.REQUIRED, model.properties().peRequirement());
         Assertions.assertEquals(ManagedPEStatus.NOT_APPLICABLE, model.properties().peStatus());
-        Assertions.assertEquals("ekebawnxzs", model.properties().sharedUserList().get(0));
-        Assertions.assertEquals("jkakrxifqnffo", model.properties().target());
-        Assertions.assertFalse(model.properties().useWorkspaceManagedIdentity());
+        Assertions.assertEquals("irgcjfai", model.properties().sharedUserList().get(0));
+        Assertions.assertEquals("ewg", model.properties().target());
+        Assertions.assertTrue(model.properties().useWorkspaceManagedIdentity());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         WorkspaceConnectionUpdateParameter model = new WorkspaceConnectionUpdateParameter()
-            .withProperties(new WorkspaceConnectionPropertiesV2().withCategory(ConnectionCategory.INFORMIX)
-                .withError("alezaydpuzudege")
-                .withExpiryTime(OffsetDateTime.parse("2021-02-13T15:34:39Z"))
-                .withIsSharedToAll(true)
-                .withMetadata(mapOf("zkah", "osmhssfnw", "cufthdgwuzrono", "ecknfm", "odcikgxk", "vhzfkdnwy"))
-                .withPeRequirement(ManagedPERequirement.NOT_APPLICABLE)
+            .withProperties(new WorkspaceConnectionPropertiesV2().withCategory(ConnectionCategory.XERO)
+                .withError("hz")
+                .withExpiryTime(OffsetDateTime.parse("2021-07-31T14:15:32Z"))
+                .withIsSharedToAll(false)
+                .withMetadata(mapOf("zfzdjekeb", "cikgxkk", "xz", "w"))
+                .withPeRequirement(ManagedPERequirement.REQUIRED)
                 .withPeStatus(ManagedPEStatus.NOT_APPLICABLE)
-                .withSharedUserList(Arrays.asList("ekebawnxzs", "wyfixi", "gcjf", "iwu"))
-                .withTarget("jkakrxifqnffo")
-                .withUseWorkspaceManagedIdentity(false));
+                .withSharedUserList(Arrays.asList("irgcjfai", "ulp", "kakrxifqnffo", "xsqtzngxbs"))
+                .withTarget("ewg")
+                .withUseWorkspaceManagedIdentity(true));
         model = BinaryData.fromObject(model).toObject(WorkspaceConnectionUpdateParameter.class);
-        Assertions.assertEquals(ConnectionCategory.INFORMIX, model.properties().category());
-        Assertions.assertEquals("alezaydpuzudege", model.properties().error());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-02-13T15:34:39Z"), model.properties().expiryTime());
-        Assertions.assertTrue(model.properties().isSharedToAll());
-        Assertions.assertEquals("osmhssfnw", model.properties().metadata().get("zkah"));
-        Assertions.assertEquals(ManagedPERequirement.NOT_APPLICABLE, model.properties().peRequirement());
+        Assertions.assertEquals(ConnectionCategory.XERO, model.properties().category());
+        Assertions.assertEquals("hz", model.properties().error());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-07-31T14:15:32Z"), model.properties().expiryTime());
+        Assertions.assertFalse(model.properties().isSharedToAll());
+        Assertions.assertEquals("cikgxkk", model.properties().metadata().get("zfzdjekeb"));
+        Assertions.assertEquals(ManagedPERequirement.REQUIRED, model.properties().peRequirement());
         Assertions.assertEquals(ManagedPEStatus.NOT_APPLICABLE, model.properties().peStatus());
-        Assertions.assertEquals("ekebawnxzs", model.properties().sharedUserList().get(0));
-        Assertions.assertEquals("jkakrxifqnffo", model.properties().target());
-        Assertions.assertFalse(model.properties().useWorkspaceManagedIdentity());
+        Assertions.assertEquals("irgcjfai", model.properties().sharedUserList().get(0));
+        Assertions.assertEquals("ewg", model.properties().target());
+        Assertions.assertTrue(model.properties().useWorkspaceManagedIdentity());
     }
 
     // Use "Map.of" if available

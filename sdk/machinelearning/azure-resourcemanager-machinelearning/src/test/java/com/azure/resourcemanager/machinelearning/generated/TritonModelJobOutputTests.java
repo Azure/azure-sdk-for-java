@@ -13,24 +13,24 @@ public final class TritonModelJobOutputTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         TritonModelJobOutput model = BinaryData.fromString(
-            "{\"jobOutputType\":\"triton_model\",\"assetName\":\"l\",\"mode\":\"Direct\",\"uri\":\"wnnra\",\"description\":\"ibb\"}")
+            "{\"jobOutputType\":\"triton_model\",\"assetName\":\"jegprk\",\"mode\":\"Direct\",\"uri\":\"rjmwvvbtuqkxxi\",\"description\":\"gxql\"}")
             .toObject(TritonModelJobOutput.class);
-        Assertions.assertEquals("ibb", model.description());
-        Assertions.assertEquals("l", model.assetName());
+        Assertions.assertEquals("gxql", model.description());
+        Assertions.assertEquals("jegprk", model.assetName());
         Assertions.assertEquals(OutputDeliveryMode.DIRECT, model.mode());
-        Assertions.assertEquals("wnnra", model.uri());
+        Assertions.assertEquals("rjmwvvbtuqkxxi", model.uri());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        TritonModelJobOutput model = new TritonModelJobOutput().withDescription("ibb")
-            .withAssetName("l")
+        TritonModelJobOutput model = new TritonModelJobOutput().withDescription("gxql")
+            .withAssetName("jegprk")
             .withMode(OutputDeliveryMode.DIRECT)
-            .withUri("wnnra");
+            .withUri("rjmwvvbtuqkxxi");
         model = BinaryData.fromObject(model).toObject(TritonModelJobOutput.class);
-        Assertions.assertEquals("ibb", model.description());
-        Assertions.assertEquals("l", model.assetName());
+        Assertions.assertEquals("gxql", model.description());
+        Assertions.assertEquals("jegprk", model.assetName());
         Assertions.assertEquals(OutputDeliveryMode.DIRECT, model.mode());
-        Assertions.assertEquals("wnnra", model.uri());
+        Assertions.assertEquals("rjmwvvbtuqkxxi", model.uri());
     }
 }

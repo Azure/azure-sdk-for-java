@@ -12,14 +12,14 @@ public final class FeaturesetSpecificationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         FeaturesetSpecification model
-            = BinaryData.fromString("{\"path\":\"ksibjgsjjxx\"}").toObject(FeaturesetSpecification.class);
-        Assertions.assertEquals("ksibjgsjjxx", model.path());
+            = BinaryData.fromString("{\"path\":\"l\"}").toObject(FeaturesetSpecification.class);
+        Assertions.assertEquals("l", model.path());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        FeaturesetSpecification model = new FeaturesetSpecification().withPath("ksibjgsjjxx");
+        FeaturesetSpecification model = new FeaturesetSpecification().withPath("l");
         model = BinaryData.fromObject(model).toObject(FeaturesetSpecification.class);
-        Assertions.assertEquals("ksibjgsjjxx", model.path());
+        Assertions.assertEquals("l", model.path());
     }
 }

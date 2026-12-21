@@ -22,52 +22,52 @@ public final class MonitorDefinitionTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         MonitorDefinition model = BinaryData.fromString(
-            "{\"alertNotificationSettings\":{\"emailNotificationSettings\":{\"emails\":[\"jcwjjxsgmbawvif\",\"xkecifhocj\",\"wkloozr\",\"txvcm\"]}},\"computeConfiguration\":{\"computeType\":\"MonitorComputeConfigurationBase\"},\"monitoringTarget\":{\"deploymentId\":\"nlcpxxviry\",\"modelId\":\"ngjgvrquvpyg\",\"taskType\":\"Classification\"},\"signals\":{\"pxvjnzd\":{\"signalType\":\"MonitoringSignalBase\",\"notificationTypes\":[\"AmlNotification\",\"AmlNotification\",\"AmlNotification\"],\"properties\":{\"x\":\"ljtiahxmfqryarv\",\"hz\":\"qbglcjkaysp\",\"gblioskkfmkm\":\"dubtlmj\",\"dlrslskk\":\"djxyxgbkkqvjcteo\"}},\"zdajlskzptjxu\":{\"signalType\":\"MonitoringSignalBase\",\"notificationTypes\":[\"AmlNotification\"],\"properties\":{\"gyte\":\"hpcnabxzfsn\",\"kwwwnckn\":\"vzilmhiv\"}},\"abzfivf\":{\"signalType\":\"MonitoringSignalBase\",\"notificationTypes\":[\"AmlNotification\",\"AmlNotification\"],\"properties\":{\"xqlehmc\":\"t\",\"n\":\"cje\",\"qnttmbq\":\"ehokamvfej\"}}}}")
+            "{\"alertNotificationSettings\":{\"emailNotificationSettings\":{\"emails\":[\"nkefgmwdhcebuvc\",\"ldbglzout\"]}},\"computeConfiguration\":{\"computeType\":\"MonitorComputeConfigurationBase\"},\"monitoringTarget\":{\"deploymentId\":\"qgz\",\"modelId\":\"ajclyzgsnorbjg\",\"taskType\":\"Classification\"},\"signals\":{\"rswhbuubpyro\":{\"signalType\":\"MonitoringSignalBase\",\"notificationTypes\":[\"AmlNotification\",\"AmlNotification\"],\"properties\":{\"diqayfl\":\"xkhlobvvjbhv\",\"snuudtelvhyibdr\":\"iyu\"}},\"yhwqw\":{\"signalType\":\"MonitoringSignalBase\",\"notificationTypes\":[\"AmlNotification\",\"AmlNotification\",\"AmlNotification\",\"AmlNotification\"],\"properties\":{\"czevjnn\":\"fqch\",\"mhzcgkrepdqh\":\"tagfyvrtpqp\"}},\"gpkrie\":{\"signalType\":\"MonitoringSignalBase\",\"notificationTypes\":[\"AmlNotification\"],\"properties\":{\"ohtwhlpuzj\":\"bckmzeoxinhgr\",\"angp\":\"ceezn\",\"phmsexroq\":\"bfaxyxzlbc\",\"nfee\":\"ndktxfv\"}}}}")
             .toObject(MonitorDefinition.class);
-        Assertions.assertEquals("jcwjjxsgmbawvif",
+        Assertions.assertEquals("nkefgmwdhcebuvc",
             model.alertNotificationSettings().emailNotificationSettings().emails().get(0));
-        Assertions.assertEquals("nlcpxxviry", model.monitoringTarget().deploymentId());
-        Assertions.assertEquals("ngjgvrquvpyg", model.monitoringTarget().modelId());
+        Assertions.assertEquals("qgz", model.monitoringTarget().deploymentId());
+        Assertions.assertEquals("ajclyzgsnorbjg", model.monitoringTarget().modelId());
         Assertions.assertEquals(ModelTaskType.CLASSIFICATION, model.monitoringTarget().taskType());
         Assertions.assertEquals(MonitoringNotificationType.AML_NOTIFICATION,
-            model.signals().get("pxvjnzd").notificationTypes().get(0));
-        Assertions.assertEquals("ljtiahxmfqryarv", model.signals().get("pxvjnzd").properties().get("x"));
+            model.signals().get("rswhbuubpyro").notificationTypes().get(0));
+        Assertions.assertEquals("xkhlobvvjbhv", model.signals().get("rswhbuubpyro").properties().get("diqayfl"));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         MonitorDefinition model = new MonitorDefinition()
-            .withAlertNotificationSettings(
-                new MonitorNotificationSettings().withEmailNotificationSettings(new MonitorEmailNotificationSettings()
-                    .withEmails(Arrays.asList("jcwjjxsgmbawvif", "xkecifhocj", "wkloozr", "txvcm"))))
+            .withAlertNotificationSettings(new MonitorNotificationSettings().withEmailNotificationSettings(
+                new MonitorEmailNotificationSettings().withEmails(Arrays.asList("nkefgmwdhcebuvc", "ldbglzout"))))
             .withComputeConfiguration(new MonitorComputeConfigurationBase())
-            .withMonitoringTarget(new MonitoringTarget().withDeploymentId("nlcpxxviry")
-                .withModelId("ngjgvrquvpyg")
+            .withMonitoringTarget(new MonitoringTarget().withDeploymentId("qgz")
+                .withModelId("ajclyzgsnorbjg")
                 .withTaskType(ModelTaskType.CLASSIFICATION))
-            .withSignals(mapOf("pxvjnzd",
-                new MonitoringSignalBase()
-                    .withNotificationTypes(Arrays.asList(MonitoringNotificationType.AML_NOTIFICATION,
-                        MonitoringNotificationType.AML_NOTIFICATION, MonitoringNotificationType.AML_NOTIFICATION))
-                    .withProperties(mapOf("x", "ljtiahxmfqryarv", "hz", "qbglcjkaysp", "gblioskkfmkm", "dubtlmj",
-                        "dlrslskk", "djxyxgbkkqvjcteo")),
-                "zdajlskzptjxu",
-                new MonitoringSignalBase()
-                    .withNotificationTypes(Arrays.asList(MonitoringNotificationType.AML_NOTIFICATION))
-                    .withProperties(mapOf("gyte", "hpcnabxzfsn", "kwwwnckn", "vzilmhiv")),
-                "abzfivf",
+            .withSignals(mapOf("rswhbuubpyro",
                 new MonitoringSignalBase()
                     .withNotificationTypes(Arrays.asList(MonitoringNotificationType.AML_NOTIFICATION,
                         MonitoringNotificationType.AML_NOTIFICATION))
-                    .withProperties(mapOf("xqlehmc", "t", "n", "cje", "qnttmbq", "ehokamvfej"))));
+                    .withProperties(mapOf("diqayfl", "xkhlobvvjbhv", "snuudtelvhyibdr", "iyu")),
+                "yhwqw",
+                new MonitoringSignalBase()
+                    .withNotificationTypes(Arrays.asList(MonitoringNotificationType.AML_NOTIFICATION,
+                        MonitoringNotificationType.AML_NOTIFICATION, MonitoringNotificationType.AML_NOTIFICATION,
+                        MonitoringNotificationType.AML_NOTIFICATION))
+                    .withProperties(mapOf("czevjnn", "fqch", "mhzcgkrepdqh", "tagfyvrtpqp")),
+                "gpkrie",
+                new MonitoringSignalBase()
+                    .withNotificationTypes(Arrays.asList(MonitoringNotificationType.AML_NOTIFICATION))
+                    .withProperties(mapOf("ohtwhlpuzj", "bckmzeoxinhgr", "angp", "ceezn", "phmsexroq", "bfaxyxzlbc",
+                        "nfee", "ndktxfv"))));
         model = BinaryData.fromObject(model).toObject(MonitorDefinition.class);
-        Assertions.assertEquals("jcwjjxsgmbawvif",
+        Assertions.assertEquals("nkefgmwdhcebuvc",
             model.alertNotificationSettings().emailNotificationSettings().emails().get(0));
-        Assertions.assertEquals("nlcpxxviry", model.monitoringTarget().deploymentId());
-        Assertions.assertEquals("ngjgvrquvpyg", model.monitoringTarget().modelId());
+        Assertions.assertEquals("qgz", model.monitoringTarget().deploymentId());
+        Assertions.assertEquals("ajclyzgsnorbjg", model.monitoringTarget().modelId());
         Assertions.assertEquals(ModelTaskType.CLASSIFICATION, model.monitoringTarget().taskType());
         Assertions.assertEquals(MonitoringNotificationType.AML_NOTIFICATION,
-            model.signals().get("pxvjnzd").notificationTypes().get(0));
-        Assertions.assertEquals("ljtiahxmfqryarv", model.signals().get("pxvjnzd").properties().get("x"));
+            model.signals().get("rswhbuubpyro").notificationTypes().get(0));
+        Assertions.assertEquals("xkhlobvvjbhv", model.signals().get("rswhbuubpyro").properties().get("diqayfl"));
     }
 
     // Use "Map.of" if available

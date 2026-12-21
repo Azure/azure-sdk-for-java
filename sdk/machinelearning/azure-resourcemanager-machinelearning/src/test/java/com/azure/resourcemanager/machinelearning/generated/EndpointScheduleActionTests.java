@@ -12,13 +12,13 @@ public final class EndpointScheduleActionTests {
     public void testDeserialize() throws Exception {
         EndpointScheduleAction model = BinaryData
             .fromString(
-                "{\"actionType\":\"InvokeBatchEndpoint\",\"endpointInvocationDefinition\":\"\\\"datavsqw\\\"\"}")
+                "{\"actionType\":\"InvokeBatchEndpoint\",\"endpointInvocationDefinition\":\"\\\"datapnptw\\\"\"}")
             .toObject(EndpointScheduleAction.class);
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        EndpointScheduleAction model = new EndpointScheduleAction().withEndpointInvocationDefinition("\"datavsqw\"");
+        EndpointScheduleAction model = new EndpointScheduleAction().withEndpointInvocationDefinition("\"datapnptw\"");
         model = BinaryData.fromObject(model).toObject(EndpointScheduleAction.class);
     }
 }

@@ -28,7 +28,7 @@ public final class FeaturestoreEntityVersionsDeleteMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         manager.featurestoreEntityVersions()
-            .delete("td", "cbcendidhue", "ikwcx", "asgukq", com.azure.core.util.Context.NONE);
+            .delete("dgjtpbtkogfg", "ylyz", "lrvwsgseqj", "eo", com.azure.core.util.Context.NONE);
 
     }
 }

@@ -23,7 +23,7 @@ public final class RegistryDataVersionsListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"dataType\":\"DataVersionBaseProperties\",\"dataUri\":\"foiavpg\",\"isAnonymous\":false,\"isArchived\":false,\"description\":\"uxyitjws\",\"properties\":{\"lzxxg\":\"zgrr\",\"vt\":\"mhenqn\",\"ueksvjtgpy\":\"kobxvexusjfjuphj\"},\"tags\":{\"jdkvyzilr\":\"lpsisxqmm\",\"sk\":\"fgowvvxjqr\"}},\"id\":\"qyfecnsqeewfuwgm\",\"name\":\"cayazibhwyb\",\"type\":\"mebmxzwcf\"}]}";
+            = "{\"value\":[{\"properties\":{\"dataType\":\"DataVersionBaseProperties\",\"dataUri\":\"aidjeddnqmnzch\",\"isAnonymous\":true,\"isArchived\":false,\"description\":\"jkacuxtnu\",\"properties\":{\"vfdosq\":\"jqoxpwd\",\"cptvkbcykntdzze\":\"doyqbpzxushmltih\"},\"tags\":{\"bhztlzbwbyvjisp\":\"pggsyeydctjne\",\"vhxstxsfztlv\":\"gkhvpvbzmy\",\"lsowyhxwhd\":\"dmfshhc\",\"bzfiacmwmc\":\"fgtwxmj\"}},\"id\":\"mch\",\"name\":\"f\",\"type\":\"c\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,14 +33,14 @@ public final class RegistryDataVersionsListMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<DataVersionBase> response = manager.registryDataVersions()
-            .list("crcctted", "yzbvsj", "thsysefilncyqnkp", "efmpzdwer", 550977851, "kzxdlu", "gtptmnd",
-                ListViewType.ARCHIVED_ONLY, com.azure.core.util.Context.NONE);
+            .list("lhyiohcjugduogg", "szmyxgu", "krpzpmw", "plcr", 1634951890, "websvsp", "n", ListViewType.ALL,
+                com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("uxyitjws", response.iterator().next().properties().description());
-        Assertions.assertEquals("zgrr", response.iterator().next().properties().properties().get("lzxxg"));
-        Assertions.assertEquals("lpsisxqmm", response.iterator().next().properties().tags().get("jdkvyzilr"));
-        Assertions.assertFalse(response.iterator().next().properties().isAnonymous());
+        Assertions.assertEquals("jkacuxtnu", response.iterator().next().properties().description());
+        Assertions.assertEquals("jqoxpwd", response.iterator().next().properties().properties().get("vfdosq"));
+        Assertions.assertEquals("pggsyeydctjne", response.iterator().next().properties().tags().get("bhztlzbwbyvjisp"));
+        Assertions.assertTrue(response.iterator().next().properties().isAnonymous());
         Assertions.assertFalse(response.iterator().next().properties().isArchived());
-        Assertions.assertEquals("foiavpg", response.iterator().next().properties().dataUri());
+        Assertions.assertEquals("aidjeddnqmnzch", response.iterator().next().properties().dataUri());
     }
 }

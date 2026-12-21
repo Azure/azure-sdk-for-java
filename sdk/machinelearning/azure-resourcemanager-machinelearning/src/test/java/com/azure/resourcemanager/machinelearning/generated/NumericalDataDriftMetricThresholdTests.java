@@ -14,19 +14,19 @@ public final class NumericalDataDriftMetricThresholdTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NumericalDataDriftMetricThreshold model = BinaryData.fromString(
-            "{\"dataType\":\"Numerical\",\"metric\":\"PopulationStabilityIndex\",\"threshold\":{\"value\":26.406868258247272}}")
+            "{\"dataType\":\"Numerical\",\"metric\":\"NormalizedWassersteinDistance\",\"threshold\":{\"value\":96.67086305673426}}")
             .toObject(NumericalDataDriftMetricThreshold.class);
-        Assertions.assertEquals(26.406868258247272D, model.threshold().value());
-        Assertions.assertEquals(NumericalDataDriftMetric.POPULATION_STABILITY_INDEX, model.metric());
+        Assertions.assertEquals(96.67086305673426D, model.threshold().value());
+        Assertions.assertEquals(NumericalDataDriftMetric.NORMALIZED_WASSERSTEIN_DISTANCE, model.metric());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         NumericalDataDriftMetricThreshold model = new NumericalDataDriftMetricThreshold()
-            .withThreshold(new MonitoringThreshold().withValue(26.406868258247272D))
-            .withMetric(NumericalDataDriftMetric.POPULATION_STABILITY_INDEX);
+            .withThreshold(new MonitoringThreshold().withValue(96.67086305673426D))
+            .withMetric(NumericalDataDriftMetric.NORMALIZED_WASSERSTEIN_DISTANCE);
         model = BinaryData.fromObject(model).toObject(NumericalDataDriftMetricThreshold.class);
-        Assertions.assertEquals(26.406868258247272D, model.threshold().value());
-        Assertions.assertEquals(NumericalDataDriftMetric.POPULATION_STABILITY_INDEX, model.metric());
+        Assertions.assertEquals(96.67086305673426D, model.threshold().value());
+        Assertions.assertEquals(NumericalDataDriftMetric.NORMALIZED_WASSERSTEIN_DISTANCE, model.metric());
     }
 }

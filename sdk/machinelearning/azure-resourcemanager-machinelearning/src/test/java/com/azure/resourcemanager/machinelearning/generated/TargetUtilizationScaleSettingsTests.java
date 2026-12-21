@@ -13,24 +13,24 @@ public final class TargetUtilizationScaleSettingsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         TargetUtilizationScaleSettings model = BinaryData.fromString(
-            "{\"scaleType\":\"TargetUtilization\",\"maxInstances\":1022688865,\"minInstances\":1730110722,\"pollingInterval\":\"PT139H8M54S\",\"targetUtilizationPercentage\":668332562}")
+            "{\"scaleType\":\"TargetUtilization\",\"maxInstances\":1382978370,\"minInstances\":39607027,\"pollingInterval\":\"PT135H6M55S\",\"targetUtilizationPercentage\":1136798703}")
             .toObject(TargetUtilizationScaleSettings.class);
-        Assertions.assertEquals(1022688865, model.maxInstances());
-        Assertions.assertEquals(1730110722, model.minInstances());
-        Assertions.assertEquals(Duration.parse("PT139H8M54S"), model.pollingInterval());
-        Assertions.assertEquals(668332562, model.targetUtilizationPercentage());
+        Assertions.assertEquals(1382978370, model.maxInstances());
+        Assertions.assertEquals(39607027, model.minInstances());
+        Assertions.assertEquals(Duration.parse("PT135H6M55S"), model.pollingInterval());
+        Assertions.assertEquals(1136798703, model.targetUtilizationPercentage());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        TargetUtilizationScaleSettings model = new TargetUtilizationScaleSettings().withMaxInstances(1022688865)
-            .withMinInstances(1730110722)
-            .withPollingInterval(Duration.parse("PT139H8M54S"))
-            .withTargetUtilizationPercentage(668332562);
+        TargetUtilizationScaleSettings model = new TargetUtilizationScaleSettings().withMaxInstances(1382978370)
+            .withMinInstances(39607027)
+            .withPollingInterval(Duration.parse("PT135H6M55S"))
+            .withTargetUtilizationPercentage(1136798703);
         model = BinaryData.fromObject(model).toObject(TargetUtilizationScaleSettings.class);
-        Assertions.assertEquals(1022688865, model.maxInstances());
-        Assertions.assertEquals(1730110722, model.minInstances());
-        Assertions.assertEquals(Duration.parse("PT139H8M54S"), model.pollingInterval());
-        Assertions.assertEquals(668332562, model.targetUtilizationPercentage());
+        Assertions.assertEquals(1382978370, model.maxInstances());
+        Assertions.assertEquals(39607027, model.minInstances());
+        Assertions.assertEquals(Duration.parse("PT135H6M55S"), model.pollingInterval());
+        Assertions.assertEquals(1136798703, model.targetUtilizationPercentage());
     }
 }

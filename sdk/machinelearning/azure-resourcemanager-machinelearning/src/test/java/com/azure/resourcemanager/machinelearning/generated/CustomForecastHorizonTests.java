@@ -12,14 +12,14 @@ public final class CustomForecastHorizonTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CustomForecastHorizon model
-            = BinaryData.fromString("{\"mode\":\"Custom\",\"value\":1866979213}").toObject(CustomForecastHorizon.class);
-        Assertions.assertEquals(1866979213, model.value());
+            = BinaryData.fromString("{\"mode\":\"Custom\",\"value\":399994482}").toObject(CustomForecastHorizon.class);
+        Assertions.assertEquals(399994482, model.value());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        CustomForecastHorizon model = new CustomForecastHorizon().withValue(1866979213);
+        CustomForecastHorizon model = new CustomForecastHorizon().withValue(399994482);
         model = BinaryData.fromObject(model).toObject(CustomForecastHorizon.class);
-        Assertions.assertEquals(1866979213, model.value());
+        Assertions.assertEquals(399994482, model.value());
     }
 }

@@ -27,7 +27,7 @@ public final class FeaturesetContainersDeleteMockTests {
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        manager.featuresetContainers().delete("knaqszbwgp", "dmwiwevveswg", "hbq", com.azure.core.util.Context.NONE);
+        manager.featuresetContainers().delete("mtykxszdekfxcsqm", "do", "ktkdpcz", com.azure.core.util.Context.NONE);
 
     }
 }

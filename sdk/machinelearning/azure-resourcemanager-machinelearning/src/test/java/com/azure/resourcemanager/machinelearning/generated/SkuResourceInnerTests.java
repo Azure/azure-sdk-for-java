@@ -14,13 +14,13 @@ public final class SkuResourceInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SkuResourceInner model = BinaryData.fromString(
-            "{\"capacity\":{\"default\":1972496452,\"maximum\":1164062166,\"minimum\":1779656050,\"scaleType\":\"Manual\"},\"resourceType\":\"qhtkbt\",\"sku\":{\"name\":\"l\",\"tier\":\"Premium\"}}")
+            "{\"capacity\":{\"default\":232166666,\"maximum\":1754649015,\"minimum\":1256940600,\"scaleType\":\"Automatic\"},\"resourceType\":\"hdpbo\",\"sku\":{\"name\":\"stkfvvdshxcdeds\",\"tier\":\"Premium\"}}")
             .toObject(SkuResourceInner.class);
-        Assertions.assertEquals(1972496452, model.capacity().defaultProperty());
-        Assertions.assertEquals(1164062166, model.capacity().maximum());
-        Assertions.assertEquals(1779656050, model.capacity().minimum());
-        Assertions.assertEquals(SkuScaleType.MANUAL, model.capacity().scaleType());
-        Assertions.assertEquals("l", model.sku().name());
+        Assertions.assertEquals(232166666, model.capacity().defaultProperty());
+        Assertions.assertEquals(1754649015, model.capacity().maximum());
+        Assertions.assertEquals(1256940600, model.capacity().minimum());
+        Assertions.assertEquals(SkuScaleType.AUTOMATIC, model.capacity().scaleType());
+        Assertions.assertEquals("stkfvvdshxcdeds", model.sku().name());
         Assertions.assertEquals(SkuTier.PREMIUM, model.sku().tier());
     }
 }

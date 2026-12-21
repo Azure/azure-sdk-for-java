@@ -14,22 +14,22 @@ public final class ScaleSettingsInformationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ScaleSettingsInformation model = BinaryData.fromString(
-            "{\"scaleSettings\":{\"maxNodeCount\":110945789,\"minNodeCount\":217502713,\"nodeIdleTimeBeforeScaleDown\":\"PT196H14M23S\"}}")
+            "{\"scaleSettings\":{\"maxNodeCount\":1527344561,\"minNodeCount\":231756392,\"nodeIdleTimeBeforeScaleDown\":\"PT87H55M52S\"}}")
             .toObject(ScaleSettingsInformation.class);
-        Assertions.assertEquals(110945789, model.scaleSettings().maxNodeCount());
-        Assertions.assertEquals(217502713, model.scaleSettings().minNodeCount());
-        Assertions.assertEquals(Duration.parse("PT196H14M23S"), model.scaleSettings().nodeIdleTimeBeforeScaleDown());
+        Assertions.assertEquals(1527344561, model.scaleSettings().maxNodeCount());
+        Assertions.assertEquals(231756392, model.scaleSettings().minNodeCount());
+        Assertions.assertEquals(Duration.parse("PT87H55M52S"), model.scaleSettings().nodeIdleTimeBeforeScaleDown());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ScaleSettingsInformation model
-            = new ScaleSettingsInformation().withScaleSettings(new ScaleSettings().withMaxNodeCount(110945789)
-                .withMinNodeCount(217502713)
-                .withNodeIdleTimeBeforeScaleDown(Duration.parse("PT196H14M23S")));
+            = new ScaleSettingsInformation().withScaleSettings(new ScaleSettings().withMaxNodeCount(1527344561)
+                .withMinNodeCount(231756392)
+                .withNodeIdleTimeBeforeScaleDown(Duration.parse("PT87H55M52S")));
         model = BinaryData.fromObject(model).toObject(ScaleSettingsInformation.class);
-        Assertions.assertEquals(110945789, model.scaleSettings().maxNodeCount());
-        Assertions.assertEquals(217502713, model.scaleSettings().minNodeCount());
-        Assertions.assertEquals(Duration.parse("PT196H14M23S"), model.scaleSettings().nodeIdleTimeBeforeScaleDown());
+        Assertions.assertEquals(1527344561, model.scaleSettings().maxNodeCount());
+        Assertions.assertEquals(231756392, model.scaleSettings().minNodeCount());
+        Assertions.assertEquals(Duration.parse("PT87H55M52S"), model.scaleSettings().nodeIdleTimeBeforeScaleDown());
     }
 }

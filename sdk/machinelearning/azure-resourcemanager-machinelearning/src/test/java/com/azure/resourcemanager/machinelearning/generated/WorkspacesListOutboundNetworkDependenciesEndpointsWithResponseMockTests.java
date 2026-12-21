@@ -21,7 +21,7 @@ public final class WorkspacesListOutboundNetworkDependenciesEndpointsWithRespons
     @Test
     public void testListOutboundNetworkDependenciesEndpointsWithResponse() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"category\":\"urnowobwxrxmyo\",\"endpoints\":[{},{},{},{}]}},{\"properties\":{\"category\":\"fjfouqjpzheahuv\",\"endpoints\":[{},{},{},{}]}},{\"properties\":{\"category\":\"va\",\"endpoints\":[{},{},{},{}]}}]}";
+            = "{\"value\":[{\"properties\":{\"category\":\"oawea\",\"endpoints\":[{},{}]}},{\"properties\":{\"category\":\"buhruetc\",\"endpoints\":[{},{}]}},{\"properties\":{\"category\":\"zzdckhs\",\"endpoints\":[{},{},{}]}}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,10 +31,10 @@ public final class WorkspacesListOutboundNetworkDependenciesEndpointsWithRespons
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         ExternalFqdnResponse response = manager.workspaces()
-            .listOutboundNetworkDependenciesEndpointsWithResponse("ubuhruetcnxriqz", "dckhsq",
+            .listOutboundNetworkDependenciesEndpointsWithResponse("hsdbfbm", "ivixzhpjg",
                 com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("urnowobwxrxmyo", response.value().get(0).properties().category());
+        Assertions.assertEquals("oawea", response.value().get(0).properties().category());
     }
 }

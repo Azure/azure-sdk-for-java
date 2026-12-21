@@ -14,10 +14,10 @@ public final class OutboundRuleListResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         OutboundRuleListResult model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"type\":\"OutboundRule\",\"category\":\"Required\",\"status\":\"Failed\",\"errorInformation\":\"bwggxzss\",\"parentRuleNames\":[\"iqmsckwhfmdoiiyo\",\"qzwjalwrsofx\",\"acrmvjfmrsuydldp\",\"elsxfkzr\"]},\"id\":\"irjvqxvwkiocxo\",\"name\":\"rjwbuocqflm\",\"type\":\"lrlqxbctatezyozd\"}],\"nextLink\":\"qqnlsjxcscnito\"}")
+            "{\"value\":[{\"properties\":{\"type\":\"OutboundRule\",\"category\":\"UserDefined\",\"status\":\"Inactive\",\"errorInformation\":\"zjvnpjrrh\",\"parentRuleNames\":[\"jbioag\"]},\"id\":\"i\",\"name\":\"ehmdqvaolidxd\",\"type\":\"sfvkjcimbrsvxpht\"},{\"properties\":{\"type\":\"OutboundRule\",\"category\":\"Dependency\",\"status\":\"Inactive\",\"errorInformation\":\"lrkdcyzhimm\",\"parentRuleNames\":[\"dtftmizuzj\",\"urgyzcslazp\",\"kqoyimxpggk\"]},\"id\":\"eagbgacnqpjuyt\",\"name\":\"udeylpbybki\",\"type\":\"b\"},{\"properties\":{\"type\":\"OutboundRule\",\"category\":\"Recommended\",\"status\":\"Failed\",\"errorInformation\":\"lpwdjraurf\",\"parentRuleNames\":[\"nurttu\",\"aaaxx\"]},\"id\":\"djmdkqtxfr\",\"name\":\"becxsto\",\"type\":\"a\"},{\"properties\":{\"type\":\"OutboundRule\",\"category\":\"Required\",\"status\":\"Provisioning\",\"errorInformation\":\"hwesrtja\",\"parentRuleNames\":[\"lkknc\",\"pmtevspsaneyv\",\"erpiobnhrfbrj\",\"kjwqdmraqnilp\"]},\"id\":\"caigazw\",\"name\":\"wlrfdj\",\"type\":\"lzs\"}],\"nextLink\":\"dtqfdrslzy\"}")
             .toObject(OutboundRuleListResult.class);
-        Assertions.assertEquals(RuleCategory.REQUIRED, model.value().get(0).properties().category());
-        Assertions.assertEquals(RuleStatus.FAILED, model.value().get(0).properties().status());
-        Assertions.assertEquals("qqnlsjxcscnito", model.nextLink());
+        Assertions.assertEquals(RuleCategory.USER_DEFINED, model.value().get(0).properties().category());
+        Assertions.assertEquals(RuleStatus.INACTIVE, model.value().get(0).properties().status());
+        Assertions.assertEquals("dtqfdrslzy", model.nextLink());
     }
 }

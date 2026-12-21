@@ -21,7 +21,7 @@ public final class RegistryModelVersionsGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"flavors\":{\"nqumj\":{\"data\":{\"bjvmdkgvu\":\"wxdqtjhtgnc\",\"suu\":\"ym\",\"uiaizzjotm\":\"wuox\",\"xxcruleimswxoi\":\"gzjrkslqbafdb\"}},\"ahvby\":{\"data\":{\"ptnqsnpafks\":\"zetuvfpsijpm\",\"qol\":\"rrvjwbeeolmob\",\"dwzvhtgfdy\":\"fk\",\"cjmsrorjbyyxkc\":\"aphlwmivazfnb\"}}},\"jobName\":\"t\",\"modelType\":\"vwvengicyc\",\"modelUri\":\"khgjyho\",\"provisioningState\":\"Canceled\",\"stage\":\"hbjchvskqxgbi\",\"datasets\":[{\"name\":\"vlklaurlysseocpp\",\"id\":\"fjnjg\"},{\"name\":\"gmcj\",\"id\":\"zukbwypcvqfzvyo\"},{\"name\":\"erizf\",\"id\":\"lkovopqpfcdp\"}],\"isAnonymous\":true,\"isArchived\":true,\"description\":\"mrlg\",\"properties\":{\"mvrejkvcimq\":\"sxfptv\"},\"tags\":{\"c\":\"wfhhwt\"}},\"id\":\"faycbvgotbjnx\",\"name\":\"ziotxnpovf\",\"type\":\"xl\"}";
+            = "{\"properties\":{\"flavors\":{\"zekg\":{\"data\":{\"qaavjkrepqasviy\":\"qyxkloabco\",\"neouxpdnlbp\":\"bvolivianklqclft\",\"ohnroa\":\"bc\"}}},\"jobName\":\"rwxf\",\"modelType\":\"xg\",\"modelUri\":\"fiyuofegrzf\",\"provisioningState\":\"Failed\",\"stage\":\"ookwnz\",\"datasets\":[{\"name\":\"vhu\",\"id\":\"lodcqsylkk\"}],\"isAnonymous\":false,\"isArchived\":true,\"description\":\"eljcauegymcmnsm\",\"properties\":{\"ghlbi\":\"tx\"},\"tags\":{\"xpvbv\":\"dayipgshkioecmby\"}},\"id\":\"hfuxu\",\"name\":\"pddebokzds\",\"type\":\"hhdixnzapz\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,21 +31,21 @@ public final class RegistryModelVersionsGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         ModelVersion response = manager.registryModelVersions()
-            .getWithResponse("qznobsdgyheyayk", "utflhego", "efsahmdcoeexw", "zszjqzmqjhghih",
-                com.azure.core.util.Context.NONE)
+            .getWithResponse("ysdgkbax", "gwvtkrqiyu", "d", "jjqztrpjmeip", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("mrlg", response.properties().description());
-        Assertions.assertEquals("sxfptv", response.properties().properties().get("mvrejkvcimq"));
-        Assertions.assertEquals("wfhhwt", response.properties().tags().get("c"));
-        Assertions.assertTrue(response.properties().isAnonymous());
+        Assertions.assertEquals("eljcauegymcmnsm", response.properties().description());
+        Assertions.assertEquals("tx", response.properties().properties().get("ghlbi"));
+        Assertions.assertEquals("dayipgshkioecmby", response.properties().tags().get("xpvbv"));
+        Assertions.assertFalse(response.properties().isAnonymous());
         Assertions.assertTrue(response.properties().isArchived());
-        Assertions.assertEquals("wxdqtjhtgnc", response.properties().flavors().get("nqumj").data().get("bjvmdkgvu"));
-        Assertions.assertEquals("t", response.properties().jobName());
-        Assertions.assertEquals("vwvengicyc", response.properties().modelType());
-        Assertions.assertEquals("khgjyho", response.properties().modelUri());
-        Assertions.assertEquals("hbjchvskqxgbi", response.properties().stage());
-        Assertions.assertEquals("vlklaurlysseocpp", response.properties().datasets().get(0).name());
-        Assertions.assertEquals("fjnjg", response.properties().datasets().get(0).id());
+        Assertions.assertEquals("qyxkloabco",
+            response.properties().flavors().get("zekg").data().get("qaavjkrepqasviy"));
+        Assertions.assertEquals("rwxf", response.properties().jobName());
+        Assertions.assertEquals("xg", response.properties().modelType());
+        Assertions.assertEquals("fiyuofegrzf", response.properties().modelUri());
+        Assertions.assertEquals("ookwnz", response.properties().stage());
+        Assertions.assertEquals("vhu", response.properties().datasets().get(0).name());
+        Assertions.assertEquals("lodcqsylkk", response.properties().datasets().get(0).id());
     }
 }

@@ -13,17 +13,17 @@ public final class TensorFlowTests {
     public void testDeserialize() throws Exception {
         TensorFlow model = BinaryData
             .fromString(
-                "{\"distributionType\":\"TensorFlow\",\"parameterServerCount\":77151180,\"workerCount\":1763673930}")
+                "{\"distributionType\":\"TensorFlow\",\"parameterServerCount\":1709639364,\"workerCount\":1467747594}")
             .toObject(TensorFlow.class);
-        Assertions.assertEquals(77151180, model.parameterServerCount());
-        Assertions.assertEquals(1763673930, model.workerCount());
+        Assertions.assertEquals(1709639364, model.parameterServerCount());
+        Assertions.assertEquals(1467747594, model.workerCount());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        TensorFlow model = new TensorFlow().withParameterServerCount(77151180).withWorkerCount(1763673930);
+        TensorFlow model = new TensorFlow().withParameterServerCount(1709639364).withWorkerCount(1467747594);
         model = BinaryData.fromObject(model).toObject(TensorFlow.class);
-        Assertions.assertEquals(77151180, model.parameterServerCount());
-        Assertions.assertEquals(1763673930, model.workerCount());
+        Assertions.assertEquals(1709639364, model.parameterServerCount());
+        Assertions.assertEquals(1467747594, model.workerCount());
     }
 }

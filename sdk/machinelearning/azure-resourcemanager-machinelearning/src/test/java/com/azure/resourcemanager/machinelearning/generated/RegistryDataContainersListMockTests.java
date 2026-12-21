@@ -24,7 +24,7 @@ public final class RegistryDataContainersListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"dataType\":\"mltable\",\"isArchived\":true,\"latestVersion\":\"twuaqqqtmpgrzc\",\"nextVersion\":\"twedllpnoeb\",\"description\":\"hyiohcj\",\"properties\":{\"uykrpzpmwzplcrz\":\"uoggxszmyx\",\"n\":\"websvsp\"},\"tags\":{\"cfeqjkacuxtn\":\"idjeddnqmnzchr\",\"pwdhvfdos\":\"ckojqo\",\"mltihscptvkbcyk\":\"vdoyqbpzxus\",\"pggsyeydctjne\":\"tdzzeer\"}},\"id\":\"hztlzbw\",\"name\":\"yvjispkgkhvpvbz\",\"type\":\"yo\"}]}";
+            = "{\"value\":[{\"properties\":{\"dataType\":\"mltable\",\"isArchived\":true,\"latestVersion\":\"m\",\"nextVersion\":\"s\",\"description\":\"xhfuwygssssj\",\"properties\":{\"vdcciyzrdj\":\"epylmssdv\"},\"tags\":{\"kyx\":\"wk\",\"eynxkxqnwcekqsb\":\"ksdelrwqmffvbht\"}},\"id\":\"adfapzebjegwwgve\",\"name\":\"bywuuvei\",\"type\":\"jbpzdwhxputka\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -34,12 +34,11 @@ public final class RegistryDataContainersListMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<DataContainer> response = manager.registryDataContainers()
-            .list("acmazilqgvmi", "roqpybzykm", "k", ListViewType.ARCHIVED_ONLY, com.azure.core.util.Context.NONE);
+            .list("onmo", "gawlojwvrovjvjj", "ypcnbucb", ListViewType.ARCHIVED_ONLY, com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("hyiohcj", response.iterator().next().properties().description());
-        Assertions.assertEquals("uoggxszmyx",
-            response.iterator().next().properties().properties().get("uykrpzpmwzplcrz"));
-        Assertions.assertEquals("idjeddnqmnzchr", response.iterator().next().properties().tags().get("cfeqjkacuxtn"));
+        Assertions.assertEquals("xhfuwygssssj", response.iterator().next().properties().description());
+        Assertions.assertEquals("epylmssdv", response.iterator().next().properties().properties().get("vdcciyzrdj"));
+        Assertions.assertEquals("wk", response.iterator().next().properties().tags().get("kyx"));
         Assertions.assertTrue(response.iterator().next().properties().isArchived());
         Assertions.assertEquals(DataType.MLTABLE, response.iterator().next().properties().dataType());
     }

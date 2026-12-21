@@ -12,8 +12,8 @@ public final class ListWorkspaceQuotasTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ListWorkspaceQuotas model = BinaryData.fromString(
-            "{\"value\":[{\"id\":\"mu\",\"amlWorkspaceLocation\":\"wblxph\",\"type\":\"zfrfaw\",\"name\":{\"value\":\"svr\",\"localizedValue\":\"jynihtibu\"},\"limit\":1958946952602655606,\"unit\":\"Count\"},{\"id\":\"uctblfehbgcgyoh\",\"amlWorkspaceLocation\":\"meqljxdumhycxo\",\"type\":\"bldxa\",\"name\":{\"value\":\"fjwcngkwxjsjquvo\",\"localizedValue\":\"fzdtsrpjuvgz\"},\"limit\":1639650200780004007,\"unit\":\"Count\"},{\"id\":\"bylgmg\",\"amlWorkspaceLocation\":\"uqczouanb\",\"type\":\"lvcxglxoqw\",\"name\":{\"value\":\"ilqbzbwbgwzhb\",\"localizedValue\":\"ljey\"},\"limit\":7702613241815745975,\"unit\":\"Count\"},{\"id\":\"lhrwyakzuafapwx\",\"amlWorkspaceLocation\":\"deatjiobnirg\",\"type\":\"xtqdnwtg\",\"name\":{\"value\":\"mznupbmtbsetkods\",\"localizedValue\":\"hedaakghcrzmm\"},\"limit\":4424546312197429156,\"unit\":\"Count\"}],\"nextLink\":\"gdiwmlgstm\"}")
+            "{\"value\":[{\"id\":\"ljdkxhmewyaolc\",\"amlWorkspaceLocation\":\"x\",\"type\":\"d\",\"name\":{\"value\":\"ytbpkrpkhqetpo\",\"localizedValue\":\"efno\"},\"limit\":5378054411039810387,\"unit\":\"Count\"},{\"id\":\"iyrxowvhufcmu\",\"amlWorkspaceLocation\":\"wblxph\",\"type\":\"zfrfaw\",\"name\":{\"value\":\"svr\",\"localizedValue\":\"jynihtibu\"},\"limit\":1958946952602655606,\"unit\":\"Count\"},{\"id\":\"uctblfehbgcgyoh\",\"amlWorkspaceLocation\":\"meqljxdumhycxo\",\"type\":\"bldxa\",\"name\":{\"value\":\"fjwcngkwxjsjquvo\",\"localizedValue\":\"fzdtsrpjuvgz\"},\"limit\":1639650200780004007,\"unit\":\"Count\"}],\"nextLink\":\"bylgmg\"}")
             .toObject(ListWorkspaceQuotas.class);
-        Assertions.assertEquals("gdiwmlgstm", model.nextLink());
+        Assertions.assertEquals("bylgmg", model.nextLink());
     }
 }

@@ -18,22 +18,22 @@ public final class RegistryRegionArmDetailsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RegistryRegionArmDetails model = BinaryData.fromString(
-            "{\"acrDetails\":[{\"systemCreatedAcrAccount\":{\"acrAccountName\":\"dy\",\"acrAccountSku\":\"tdooaoj\",\"armResourceId\":{\"resourceId\":\"odko\"}}},{\"systemCreatedAcrAccount\":{\"acrAccountName\":\"wnujhemmsbvdk\",\"acrAccountSku\":\"odtji\",\"armResourceId\":{\"resourceId\":\"jlfltkacjvefkdlf\"}}},{\"systemCreatedAcrAccount\":{\"acrAccountName\":\"ggkfpagaowpul\",\"acrAccountSku\":\"blylsyxkqjnsj\",\"armResourceId\":{\"resourceId\":\"tiagx\"}}}],\"location\":\"sz\",\"storageAccountDetails\":[{\"systemCreatedStorageAccount\":{\"allowBlobPublicAccess\":true,\"armResourceId\":{\"resourceId\":\"f\"},\"storageAccountHnsEnabled\":true,\"storageAccountName\":\"v\",\"storageAccountType\":\"qi\"}},{\"systemCreatedStorageAccount\":{\"allowBlobPublicAccess\":true,\"armResourceId\":{\"resourceId\":\"jjxd\"},\"storageAccountHnsEnabled\":true,\"storageAccountName\":\"ukzclewyhmlwpaz\",\"storageAccountType\":\"pofncck\"}},{\"systemCreatedStorageAccount\":{\"allowBlobPublicAccess\":true,\"armResourceId\":{\"resourceId\":\"hxx\"},\"storageAccountHnsEnabled\":false,\"storageAccountName\":\"a\",\"storageAccountType\":\"feqztppriol\"}}]}")
+            "{\"acrDetails\":[{\"systemCreatedAcrAccount\":{\"acrAccountName\":\"aulx\",\"acrAccountSku\":\"smjbnkppxyn\",\"armResourceId\":{\"resourceId\":\"svxeizzgwklnsr\"}}},{\"systemCreatedAcrAccount\":{\"acrAccountName\":\"eycxcktpiymertee\",\"acrAccountSku\":\"mx\",\"armResourceId\":{\"resourceId\":\"kk\"}}}],\"location\":\"ddrtkgdojb\",\"storageAccountDetails\":[{\"systemCreatedStorageAccount\":{\"allowBlobPublicAccess\":false,\"armResourceId\":{\"resourceId\":\"de\"},\"storageAccountHnsEnabled\":false,\"storageAccountName\":\"cuijpxt\",\"storageAccountType\":\"uwprtujwsawd\"}},{\"systemCreatedStorageAccount\":{\"allowBlobPublicAccess\":true,\"armResourceId\":{\"resourceId\":\"xvititvtz\"},\"storageAccountHnsEnabled\":false,\"storageAccountName\":\"vo\",\"storageAccountType\":\"fglecdmdqbwp\"}},{\"systemCreatedStorageAccount\":{\"allowBlobPublicAccess\":false,\"armResourceId\":{\"resourceId\":\"fjacbslhhxudb\"},\"storageAccountHnsEnabled\":true,\"storageAccountName\":\"htnsi\",\"storageAccountType\":\"dhzmmesckdlp\"}}]}")
             .toObject(RegistryRegionArmDetails.class);
-        Assertions.assertEquals("dy", model.acrDetails().get(0).systemCreatedAcrAccount().acrAccountName());
-        Assertions.assertEquals("tdooaoj", model.acrDetails().get(0).systemCreatedAcrAccount().acrAccountSku());
-        Assertions.assertEquals("odko",
+        Assertions.assertEquals("aulx", model.acrDetails().get(0).systemCreatedAcrAccount().acrAccountName());
+        Assertions.assertEquals("smjbnkppxyn", model.acrDetails().get(0).systemCreatedAcrAccount().acrAccountSku());
+        Assertions.assertEquals("svxeizzgwklnsr",
             model.acrDetails().get(0).systemCreatedAcrAccount().armResourceId().resourceId());
-        Assertions.assertEquals("sz", model.location());
+        Assertions.assertEquals("ddrtkgdojb", model.location());
         Assertions
-            .assertTrue(model.storageAccountDetails().get(0).systemCreatedStorageAccount().allowBlobPublicAccess());
-        Assertions.assertEquals("f",
+            .assertFalse(model.storageAccountDetails().get(0).systemCreatedStorageAccount().allowBlobPublicAccess());
+        Assertions.assertEquals("de",
             model.storageAccountDetails().get(0).systemCreatedStorageAccount().armResourceId().resourceId());
         Assertions
-            .assertTrue(model.storageAccountDetails().get(0).systemCreatedStorageAccount().storageAccountHnsEnabled());
-        Assertions.assertEquals("v",
+            .assertFalse(model.storageAccountDetails().get(0).systemCreatedStorageAccount().storageAccountHnsEnabled());
+        Assertions.assertEquals("cuijpxt",
             model.storageAccountDetails().get(0).systemCreatedStorageAccount().storageAccountName());
-        Assertions.assertEquals("qi",
+        Assertions.assertEquals("uwprtujwsawd",
             model.storageAccountDetails().get(0).systemCreatedStorageAccount().storageAccountType());
     }
 
@@ -41,52 +41,48 @@ public final class RegistryRegionArmDetailsTests {
     public void testSerialize() throws Exception {
         RegistryRegionArmDetails model = new RegistryRegionArmDetails()
             .withAcrDetails(Arrays.asList(
-                new AcrDetails().withSystemCreatedAcrAccount(new SystemCreatedAcrAccount().withAcrAccountName("dy")
-                    .withAcrAccountSku("tdooaoj")
-                    .withArmResourceId(new ArmResourceId().withResourceId("odko"))),
+                new AcrDetails().withSystemCreatedAcrAccount(new SystemCreatedAcrAccount().withAcrAccountName("aulx")
+                    .withAcrAccountSku("smjbnkppxyn")
+                    .withArmResourceId(new ArmResourceId().withResourceId("svxeizzgwklnsr"))),
                 new AcrDetails()
-                    .withSystemCreatedAcrAccount(new SystemCreatedAcrAccount().withAcrAccountName("wnujhemmsbvdk")
-                        .withAcrAccountSku("odtji")
-                        .withArmResourceId(new ArmResourceId().withResourceId("jlfltkacjvefkdlf"))),
-                new AcrDetails()
-                    .withSystemCreatedAcrAccount(new SystemCreatedAcrAccount().withAcrAccountName("ggkfpagaowpul")
-                        .withAcrAccountSku("blylsyxkqjnsj")
-                        .withArmResourceId(new ArmResourceId().withResourceId("tiagx")))))
-            .withLocation("sz")
+                    .withSystemCreatedAcrAccount(new SystemCreatedAcrAccount().withAcrAccountName("eycxcktpiymertee")
+                        .withAcrAccountSku("mx")
+                        .withArmResourceId(new ArmResourceId().withResourceId("kk")))))
+            .withLocation("ddrtkgdojb")
             .withStorageAccountDetails(Arrays.asList(
                 new StorageAccountDetails()
-                    .withSystemCreatedStorageAccount(new SystemCreatedStorageAccount().withAllowBlobPublicAccess(true)
-                        .withArmResourceId(new ArmResourceId().withResourceId("f"))
-                        .withStorageAccountHnsEnabled(true)
-                        .withStorageAccountName("v")
-                        .withStorageAccountType("qi")),
-                new StorageAccountDetails()
-                    .withSystemCreatedStorageAccount(new SystemCreatedStorageAccount().withAllowBlobPublicAccess(true)
-                        .withArmResourceId(new ArmResourceId().withResourceId("jjxd"))
-                        .withStorageAccountHnsEnabled(true)
-                        .withStorageAccountName("ukzclewyhmlwpaz")
-                        .withStorageAccountType("pofncck")),
-                new StorageAccountDetails()
-                    .withSystemCreatedStorageAccount(new SystemCreatedStorageAccount().withAllowBlobPublicAccess(true)
-                        .withArmResourceId(new ArmResourceId().withResourceId("hxx"))
+                    .withSystemCreatedStorageAccount(new SystemCreatedStorageAccount().withAllowBlobPublicAccess(false)
+                        .withArmResourceId(new ArmResourceId().withResourceId("de"))
                         .withStorageAccountHnsEnabled(false)
-                        .withStorageAccountName("a")
-                        .withStorageAccountType("feqztppriol"))));
+                        .withStorageAccountName("cuijpxt")
+                        .withStorageAccountType("uwprtujwsawd")),
+                new StorageAccountDetails()
+                    .withSystemCreatedStorageAccount(new SystemCreatedStorageAccount().withAllowBlobPublicAccess(true)
+                        .withArmResourceId(new ArmResourceId().withResourceId("xvititvtz"))
+                        .withStorageAccountHnsEnabled(false)
+                        .withStorageAccountName("vo")
+                        .withStorageAccountType("fglecdmdqbwp")),
+                new StorageAccountDetails()
+                    .withSystemCreatedStorageAccount(new SystemCreatedStorageAccount().withAllowBlobPublicAccess(false)
+                        .withArmResourceId(new ArmResourceId().withResourceId("fjacbslhhxudb"))
+                        .withStorageAccountHnsEnabled(true)
+                        .withStorageAccountName("htnsi")
+                        .withStorageAccountType("dhzmmesckdlp"))));
         model = BinaryData.fromObject(model).toObject(RegistryRegionArmDetails.class);
-        Assertions.assertEquals("dy", model.acrDetails().get(0).systemCreatedAcrAccount().acrAccountName());
-        Assertions.assertEquals("tdooaoj", model.acrDetails().get(0).systemCreatedAcrAccount().acrAccountSku());
-        Assertions.assertEquals("odko",
+        Assertions.assertEquals("aulx", model.acrDetails().get(0).systemCreatedAcrAccount().acrAccountName());
+        Assertions.assertEquals("smjbnkppxyn", model.acrDetails().get(0).systemCreatedAcrAccount().acrAccountSku());
+        Assertions.assertEquals("svxeizzgwklnsr",
             model.acrDetails().get(0).systemCreatedAcrAccount().armResourceId().resourceId());
-        Assertions.assertEquals("sz", model.location());
+        Assertions.assertEquals("ddrtkgdojb", model.location());
         Assertions
-            .assertTrue(model.storageAccountDetails().get(0).systemCreatedStorageAccount().allowBlobPublicAccess());
-        Assertions.assertEquals("f",
+            .assertFalse(model.storageAccountDetails().get(0).systemCreatedStorageAccount().allowBlobPublicAccess());
+        Assertions.assertEquals("de",
             model.storageAccountDetails().get(0).systemCreatedStorageAccount().armResourceId().resourceId());
         Assertions
-            .assertTrue(model.storageAccountDetails().get(0).systemCreatedStorageAccount().storageAccountHnsEnabled());
-        Assertions.assertEquals("v",
+            .assertFalse(model.storageAccountDetails().get(0).systemCreatedStorageAccount().storageAccountHnsEnabled());
+        Assertions.assertEquals("cuijpxt",
             model.storageAccountDetails().get(0).systemCreatedStorageAccount().storageAccountName());
-        Assertions.assertEquals("qi",
+        Assertions.assertEquals("uwprtujwsawd",
             model.storageAccountDetails().get(0).systemCreatedStorageAccount().storageAccountType());
     }
 }

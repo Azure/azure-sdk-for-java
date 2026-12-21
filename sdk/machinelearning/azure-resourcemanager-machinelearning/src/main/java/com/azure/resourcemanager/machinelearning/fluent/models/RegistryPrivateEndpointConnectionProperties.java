@@ -9,6 +9,7 @@ import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.machinelearning.models.PrivateEndpointResource;
+import com.azure.resourcemanager.machinelearning.models.RegistryPrivateEndpointConnectionProvisioningState;
 import com.azure.resourcemanager.machinelearning.models.RegistryPrivateLinkServiceConnectionState;
 import java.io.IOException;
 import java.util.List;
@@ -37,7 +38,7 @@ public final class RegistryPrivateEndpointConnectionProperties
     /*
      * One of null, "Succeeded", "Provisioning", "Failed". While not approved, it's null.
      */
-    private String provisioningState;
+    private RegistryPrivateEndpointConnectionProvisioningState provisioningState;
 
     /**
      * Creates an instance of RegistryPrivateEndpointConnectionProperties class.
@@ -112,20 +113,8 @@ public final class RegistryPrivateEndpointConnectionProperties
      * 
      * @return the provisioningState value.
      */
-    public String provisioningState() {
+    public RegistryPrivateEndpointConnectionProvisioningState provisioningState() {
         return this.provisioningState;
-    }
-
-    /**
-     * Set the provisioningState property: One of null, "Succeeded", "Provisioning", "Failed". While not approved, it's
-     * null.
-     * 
-     * @param provisioningState the provisioningState value to set.
-     * @return the RegistryPrivateEndpointConnectionProperties object itself.
-     */
-    public RegistryPrivateEndpointConnectionProperties withProvisioningState(String provisioningState) {
-        this.provisioningState = provisioningState;
-        return this;
     }
 
     /**
@@ -138,7 +127,6 @@ public final class RegistryPrivateEndpointConnectionProperties
         jsonWriter.writeJsonField("privateEndpoint", this.privateEndpoint);
         jsonWriter.writeJsonField("registryPrivateLinkServiceConnectionState",
             this.registryPrivateLinkServiceConnectionState);
-        jsonWriter.writeStringField("provisioningState", this.provisioningState);
         return jsonWriter.writeEndObject();
     }
 
@@ -164,7 +152,8 @@ public final class RegistryPrivateEndpointConnectionProperties
                     deserializedRegistryPrivateEndpointConnectionProperties.registryPrivateLinkServiceConnectionState
                         = RegistryPrivateLinkServiceConnectionState.fromJson(reader);
                 } else if ("provisioningState".equals(fieldName)) {
-                    deserializedRegistryPrivateEndpointConnectionProperties.provisioningState = reader.getString();
+                    deserializedRegistryPrivateEndpointConnectionProperties.provisioningState
+                        = RegistryPrivateEndpointConnectionProvisioningState.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }

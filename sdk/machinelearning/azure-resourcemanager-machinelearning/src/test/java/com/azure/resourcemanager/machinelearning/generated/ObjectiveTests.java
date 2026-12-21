@@ -13,16 +13,16 @@ public final class ObjectiveTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         Objective model
-            = BinaryData.fromString("{\"goal\":\"Minimize\",\"primaryMetric\":\"oqjum\"}").toObject(Objective.class);
-        Assertions.assertEquals(Goal.MINIMIZE, model.goal());
-        Assertions.assertEquals("oqjum", model.primaryMetric());
+            = BinaryData.fromString("{\"goal\":\"Maximize\",\"primaryMetric\":\"n\"}").toObject(Objective.class);
+        Assertions.assertEquals(Goal.MAXIMIZE, model.goal());
+        Assertions.assertEquals("n", model.primaryMetric());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        Objective model = new Objective().withGoal(Goal.MINIMIZE).withPrimaryMetric("oqjum");
+        Objective model = new Objective().withGoal(Goal.MAXIMIZE).withPrimaryMetric("n");
         model = BinaryData.fromObject(model).toObject(Objective.class);
-        Assertions.assertEquals(Goal.MINIMIZE, model.goal());
-        Assertions.assertEquals("oqjum", model.primaryMetric());
+        Assertions.assertEquals(Goal.MAXIMIZE, model.goal());
+        Assertions.assertEquals("n", model.primaryMetric());
     }
 }

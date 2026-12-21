@@ -15,30 +15,30 @@ public final class ComponentVersionInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ComponentVersionInner model = BinaryData.fromString(
-            "{\"properties\":{\"componentSpec\":\"\\\"dataseinqfiuf\\\"\",\"provisioningState\":\"Canceled\",\"isAnonymous\":true,\"isArchived\":true,\"description\":\"nepttwqmsni\",\"properties\":{\"k\":\"dmqnrojlpij\"},\"tags\":{\"ratiz\":\"rddh\",\"zq\":\"ronasxift\",\"tw\":\"zh\"}},\"id\":\"gogczhonnxkrlgny\",\"name\":\"mossxkkgthrrghxj\",\"type\":\"dhqxvcx\"}")
+            "{\"properties\":{\"componentSpec\":\"\\\"datatlt\\\"\",\"provisioningState\":\"Canceled\",\"isAnonymous\":true,\"isArchived\":false,\"description\":\"atbhjmznn\",\"properties\":{\"vlagun\":\"qeqala\"},\"tags\":{\"av\":\"febwlnbmhyreeudz\",\"lmjjyuo\":\"pdqmjxlyyzglgouw\"}},\"id\":\"tob\",\"name\":\"xkjeytunlbfj\",\"type\":\"wrus\"}")
             .toObject(ComponentVersionInner.class);
-        Assertions.assertEquals("nepttwqmsni", model.properties().description());
-        Assertions.assertEquals("dmqnrojlpij", model.properties().properties().get("k"));
-        Assertions.assertEquals("rddh", model.properties().tags().get("ratiz"));
+        Assertions.assertEquals("atbhjmznn", model.properties().description());
+        Assertions.assertEquals("qeqala", model.properties().properties().get("vlagun"));
+        Assertions.assertEquals("febwlnbmhyreeudz", model.properties().tags().get("av"));
         Assertions.assertTrue(model.properties().isAnonymous());
-        Assertions.assertTrue(model.properties().isArchived());
+        Assertions.assertFalse(model.properties().isArchived());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ComponentVersionInner model
-            = new ComponentVersionInner().withProperties(new ComponentVersionProperties().withDescription("nepttwqmsni")
-                .withProperties(mapOf("k", "dmqnrojlpij"))
-                .withTags(mapOf("ratiz", "rddh", "zq", "ronasxift", "tw", "zh"))
+            = new ComponentVersionInner().withProperties(new ComponentVersionProperties().withDescription("atbhjmznn")
+                .withProperties(mapOf("vlagun", "qeqala"))
+                .withTags(mapOf("av", "febwlnbmhyreeudz", "lmjjyuo", "pdqmjxlyyzglgouw"))
                 .withIsAnonymous(true)
-                .withIsArchived(true)
-                .withComponentSpec("\"dataseinqfiuf\""));
+                .withIsArchived(false)
+                .withComponentSpec("\"datatlt\""));
         model = BinaryData.fromObject(model).toObject(ComponentVersionInner.class);
-        Assertions.assertEquals("nepttwqmsni", model.properties().description());
-        Assertions.assertEquals("dmqnrojlpij", model.properties().properties().get("k"));
-        Assertions.assertEquals("rddh", model.properties().tags().get("ratiz"));
+        Assertions.assertEquals("atbhjmznn", model.properties().description());
+        Assertions.assertEquals("qeqala", model.properties().properties().get("vlagun"));
+        Assertions.assertEquals("febwlnbmhyreeudz", model.properties().tags().get("av"));
         Assertions.assertTrue(model.properties().isAnonymous());
-        Assertions.assertTrue(model.properties().isArchived());
+        Assertions.assertFalse(model.properties().isArchived());
     }
 
     // Use "Map.of" if available

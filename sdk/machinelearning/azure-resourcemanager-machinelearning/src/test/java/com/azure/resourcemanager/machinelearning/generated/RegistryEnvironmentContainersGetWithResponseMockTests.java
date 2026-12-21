@@ -21,7 +21,7 @@ public final class RegistryEnvironmentContainersGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"provisioningState\":\"Failed\",\"isArchived\":false,\"latestVersion\":\"tc\",\"nextVersion\":\"qznvkhjtrashnf\",\"description\":\"iykloeqxccpqbo\",\"properties\":{\"ipyiafsuu\":\"h\",\"rnlgnwwjikg\":\"oqqseoinxkot\"},\"tags\":{\"pjnhhiofcnyzqz\":\"czzkzi\",\"cemagsyljww\":\"lddngqwmlleg\"}},\"id\":\"qh\",\"name\":\"hlajmikqvnrj\",\"type\":\"jopbgtzrgyrldoa\"}";
+            = "{\"properties\":{\"provisioningState\":\"Updating\",\"isArchived\":false,\"latestVersion\":\"zrizpejhyrzzxqt\",\"nextVersion\":\"swmhzcici\",\"description\":\"k\",\"properties\":{\"zg\":\"rjuingnfunh\",\"pkudhjztbwzjbqzq\":\"syiwm\",\"dsb\":\"bhznhqzdbzl\"},\"tags\":{\"pvxi\":\"prk\"}},\"id\":\"cnvgzshfafbeh\",\"name\":\"aeiuex\",\"type\":\"pgrmwdwlraeplpf\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,12 +31,12 @@ public final class RegistryEnvironmentContainersGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         EnvironmentContainer response = manager.registryEnvironmentContainers()
-            .getWithResponse("uqetvbqhyszfl", "jzdciwxlggrt", "ayfklbg", com.azure.core.util.Context.NONE)
+            .getWithResponse("p", "uahvxfnzcevfbi", "kydkjdkzfkneck", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("iykloeqxccpqbo", response.properties().description());
-        Assertions.assertEquals("h", response.properties().properties().get("ipyiafsuu"));
-        Assertions.assertEquals("czzkzi", response.properties().tags().get("pjnhhiofcnyzqz"));
+        Assertions.assertEquals("k", response.properties().description());
+        Assertions.assertEquals("rjuingnfunh", response.properties().properties().get("zg"));
+        Assertions.assertEquals("prk", response.properties().tags().get("pvxi"));
         Assertions.assertFalse(response.properties().isArchived());
     }
 }

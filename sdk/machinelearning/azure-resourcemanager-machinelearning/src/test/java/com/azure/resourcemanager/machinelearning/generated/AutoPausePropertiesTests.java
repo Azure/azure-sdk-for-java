@@ -11,17 +11,17 @@ import org.junit.jupiter.api.Assertions;
 public final class AutoPausePropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        AutoPauseProperties model = BinaryData.fromString("{\"delayInMinutes\":924667430,\"enabled\":false}")
+        AutoPauseProperties model = BinaryData.fromString("{\"delayInMinutes\":1748313347,\"enabled\":true}")
             .toObject(AutoPauseProperties.class);
-        Assertions.assertEquals(924667430, model.delayInMinutes());
-        Assertions.assertFalse(model.enabled());
+        Assertions.assertEquals(1748313347, model.delayInMinutes());
+        Assertions.assertTrue(model.enabled());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        AutoPauseProperties model = new AutoPauseProperties().withDelayInMinutes(924667430).withEnabled(false);
+        AutoPauseProperties model = new AutoPauseProperties().withDelayInMinutes(1748313347).withEnabled(true);
         model = BinaryData.fromObject(model).toObject(AutoPauseProperties.class);
-        Assertions.assertEquals(924667430, model.delayInMinutes());
-        Assertions.assertFalse(model.enabled());
+        Assertions.assertEquals(1748313347, model.delayInMinutes());
+        Assertions.assertTrue(model.enabled());
     }
 }

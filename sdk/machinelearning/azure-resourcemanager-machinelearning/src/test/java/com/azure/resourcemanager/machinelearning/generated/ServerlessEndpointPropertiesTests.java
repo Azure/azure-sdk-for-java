@@ -16,22 +16,22 @@ public final class ServerlessEndpointPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ServerlessEndpointProperties model = BinaryData.fromString(
-            "{\"authMode\":\"Key\",\"contentSafety\":{\"contentSafetyStatus\":\"Enabled\"},\"endpointState\":\"DeletionFailed\",\"inferenceEndpoint\":{\"headers\":{\"vvh\":\"erxxxoteehkhowgo\",\"pspfeylqlo\":\"owpcbapnpxraqawb\",\"yglxrkgjnm\":\"vvujex\"},\"uri\":\"paslavxjfiuofpi\"},\"marketplaceSubscriptionId\":\"dzlvssqywj\",\"modelSettings\":{\"modelId\":\"ck\"},\"provisioningState\":\"Failed\"}")
+            "{\"authMode\":\"KeyAndAAD\",\"contentSafety\":{\"contentSafetyStatus\":\"Enabled\"},\"endpointState\":\"Deleting\",\"inferenceEndpoint\":{\"headers\":{\"kaszfjsxscbdu\":\"eeprnejzl\"},\"uri\":\"apgrcqe\"},\"marketplaceSubscriptionId\":\"vrdjomln\",\"modelSettings\":{\"modelId\":\"v\"},\"provisioningState\":\"Deleting\"}")
             .toObject(ServerlessEndpointProperties.class);
-        Assertions.assertEquals(ServerlessInferenceEndpointAuthMode.KEY, model.authMode());
+        Assertions.assertEquals(ServerlessInferenceEndpointAuthMode.KEY_AND_AAD, model.authMode());
         Assertions.assertEquals(ContentSafetyStatus.ENABLED, model.contentSafety().contentSafetyStatus());
-        Assertions.assertEquals("ck", model.modelSettings().modelId());
+        Assertions.assertEquals("v", model.modelSettings().modelId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ServerlessEndpointProperties model
-            = new ServerlessEndpointProperties().withAuthMode(ServerlessInferenceEndpointAuthMode.KEY)
+            = new ServerlessEndpointProperties().withAuthMode(ServerlessInferenceEndpointAuthMode.KEY_AND_AAD)
                 .withContentSafety(new ContentSafety().withContentSafetyStatus(ContentSafetyStatus.ENABLED))
-                .withModelSettings(new ModelSettings().withModelId("ck"));
+                .withModelSettings(new ModelSettings().withModelId("v"));
         model = BinaryData.fromObject(model).toObject(ServerlessEndpointProperties.class);
-        Assertions.assertEquals(ServerlessInferenceEndpointAuthMode.KEY, model.authMode());
+        Assertions.assertEquals(ServerlessInferenceEndpointAuthMode.KEY_AND_AAD, model.authMode());
         Assertions.assertEquals(ContentSafetyStatus.ENABLED, model.contentSafety().contentSafetyStatus());
-        Assertions.assertEquals("ck", model.modelSettings().modelId());
+        Assertions.assertEquals("v", model.modelSettings().modelId());
     }
 }

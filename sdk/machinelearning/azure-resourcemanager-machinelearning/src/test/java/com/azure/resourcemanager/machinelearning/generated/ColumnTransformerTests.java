@@ -12,19 +12,18 @@ import org.junit.jupiter.api.Assertions;
 public final class ColumnTransformerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        ColumnTransformer model = BinaryData
-            .fromString(
-                "{\"fields\":[\"hsusmmor\",\"mzhwilzzhni\",\"mriprlk\"],\"parameters\":\"\\\"dataeyttlrcxiv\\\"\"}")
+        ColumnTransformer model = BinaryData.fromString(
+            "{\"fields\":[\"pequlrlzaudgjtf\",\"clakku\",\"ddwnhczb\",\"toucgj\"],\"parameters\":\"\\\"datarjwayhicqq\\\"\"}")
             .toObject(ColumnTransformer.class);
-        Assertions.assertEquals("hsusmmor", model.fields().get(0));
+        Assertions.assertEquals("pequlrlzaudgjtf", model.fields().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ColumnTransformer model
-            = new ColumnTransformer().withFields(Arrays.asList("hsusmmor", "mzhwilzzhni", "mriprlk"))
-                .withParameters("\"dataeyttlrcxiv\"");
+            = new ColumnTransformer().withFields(Arrays.asList("pequlrlzaudgjtf", "clakku", "ddwnhczb", "toucgj"))
+                .withParameters("\"datarjwayhicqq\"");
         model = BinaryData.fromObject(model).toObject(ColumnTransformer.class);
-        Assertions.assertEquals("hsusmmor", model.fields().get(0));
+        Assertions.assertEquals("pequlrlzaudgjtf", model.fields().get(0));
     }
 }

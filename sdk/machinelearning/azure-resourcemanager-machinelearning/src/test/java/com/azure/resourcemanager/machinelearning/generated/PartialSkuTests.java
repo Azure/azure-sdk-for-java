@@ -13,27 +13,27 @@ public final class PartialSkuTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         PartialSku model = BinaryData.fromString(
-            "{\"capacity\":572432734,\"family\":\"trmaequiahxicslf\",\"name\":\"qzpiyyl\",\"size\":\"lnswhcc\",\"tier\":\"Free\"}")
+            "{\"capacity\":1730791386,\"family\":\"tzolbaemwmdxmeb\",\"name\":\"scjpahlxv\",\"size\":\"bfqxnmwmqtibxyi\",\"tier\":\"Free\"}")
             .toObject(PartialSku.class);
-        Assertions.assertEquals(572432734, model.capacity());
-        Assertions.assertEquals("trmaequiahxicslf", model.family());
-        Assertions.assertEquals("qzpiyyl", model.name());
-        Assertions.assertEquals("lnswhcc", model.size());
+        Assertions.assertEquals(1730791386, model.capacity());
+        Assertions.assertEquals("tzolbaemwmdxmeb", model.family());
+        Assertions.assertEquals("scjpahlxv", model.name());
+        Assertions.assertEquals("bfqxnmwmqtibxyi", model.size());
         Assertions.assertEquals(SkuTier.FREE, model.tier());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        PartialSku model = new PartialSku().withCapacity(572432734)
-            .withFamily("trmaequiahxicslf")
-            .withName("qzpiyyl")
-            .withSize("lnswhcc")
+        PartialSku model = new PartialSku().withCapacity(1730791386)
+            .withFamily("tzolbaemwmdxmeb")
+            .withName("scjpahlxv")
+            .withSize("bfqxnmwmqtibxyi")
             .withTier(SkuTier.FREE);
         model = BinaryData.fromObject(model).toObject(PartialSku.class);
-        Assertions.assertEquals(572432734, model.capacity());
-        Assertions.assertEquals("trmaequiahxicslf", model.family());
-        Assertions.assertEquals("qzpiyyl", model.name());
-        Assertions.assertEquals("lnswhcc", model.size());
+        Assertions.assertEquals(1730791386, model.capacity());
+        Assertions.assertEquals("tzolbaemwmdxmeb", model.family());
+        Assertions.assertEquals("scjpahlxv", model.name());
+        Assertions.assertEquals("bfqxnmwmqtibxyi", model.size());
         Assertions.assertEquals(SkuTier.FREE, model.tier());
     }
 }

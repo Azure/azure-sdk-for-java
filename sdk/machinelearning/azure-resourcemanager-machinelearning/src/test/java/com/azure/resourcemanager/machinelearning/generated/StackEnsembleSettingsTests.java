@@ -13,19 +13,19 @@ public final class StackEnsembleSettingsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         StackEnsembleSettings model = BinaryData.fromString(
-            "{\"stackMetaLearnerKWargs\":\"\\\"datay\\\"\",\"stackMetaLearnerTrainPercentage\":74.64918294398942,\"stackMetaLearnerType\":\"None\"}")
+            "{\"stackMetaLearnerKWargs\":\"\\\"datagnkwm\\\"\",\"stackMetaLearnerTrainPercentage\":75.29413453870744,\"stackMetaLearnerType\":\"LightGBMRegressor\"}")
             .toObject(StackEnsembleSettings.class);
-        Assertions.assertEquals(74.64918294398942D, model.stackMetaLearnerTrainPercentage());
-        Assertions.assertEquals(StackMetaLearnerType.NONE, model.stackMetaLearnerType());
+        Assertions.assertEquals(75.29413453870744D, model.stackMetaLearnerTrainPercentage());
+        Assertions.assertEquals(StackMetaLearnerType.LIGHT_GBMREGRESSOR, model.stackMetaLearnerType());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        StackEnsembleSettings model = new StackEnsembleSettings().withStackMetaLearnerKWargs("\"datay\"")
-            .withStackMetaLearnerTrainPercentage(74.64918294398942D)
-            .withStackMetaLearnerType(StackMetaLearnerType.NONE);
+        StackEnsembleSettings model = new StackEnsembleSettings().withStackMetaLearnerKWargs("\"datagnkwm\"")
+            .withStackMetaLearnerTrainPercentage(75.29413453870744D)
+            .withStackMetaLearnerType(StackMetaLearnerType.LIGHT_GBMREGRESSOR);
         model = BinaryData.fromObject(model).toObject(StackEnsembleSettings.class);
-        Assertions.assertEquals(74.64918294398942D, model.stackMetaLearnerTrainPercentage());
-        Assertions.assertEquals(StackMetaLearnerType.NONE, model.stackMetaLearnerType());
+        Assertions.assertEquals(75.29413453870744D, model.stackMetaLearnerTrainPercentage());
+        Assertions.assertEquals(StackMetaLearnerType.LIGHT_GBMREGRESSOR, model.stackMetaLearnerType());
     }
 }

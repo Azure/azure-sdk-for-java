@@ -14,22 +14,22 @@ public final class AcrDetailsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AcrDetails model = BinaryData.fromString(
-            "{\"systemCreatedAcrAccount\":{\"acrAccountName\":\"jaltolmnc\",\"acrAccountSku\":\"obqwcsdbnwdcfh\",\"armResourceId\":{\"resourceId\":\"dpfuvg\"}}}")
+            "{\"systemCreatedAcrAccount\":{\"acrAccountName\":\"rcxfailcfxwmdb\",\"acrAccountSku\":\"dfgsftufqobrj\",\"armResourceId\":{\"resourceId\":\"cgcckknhxkizvyt\"}}}")
             .toObject(AcrDetails.class);
-        Assertions.assertEquals("jaltolmnc", model.systemCreatedAcrAccount().acrAccountName());
-        Assertions.assertEquals("obqwcsdbnwdcfh", model.systemCreatedAcrAccount().acrAccountSku());
-        Assertions.assertEquals("dpfuvg", model.systemCreatedAcrAccount().armResourceId().resourceId());
+        Assertions.assertEquals("rcxfailcfxwmdb", model.systemCreatedAcrAccount().acrAccountName());
+        Assertions.assertEquals("dfgsftufqobrj", model.systemCreatedAcrAccount().acrAccountSku());
+        Assertions.assertEquals("cgcckknhxkizvyt", model.systemCreatedAcrAccount().armResourceId().resourceId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        AcrDetails model
-            = new AcrDetails().withSystemCreatedAcrAccount(new SystemCreatedAcrAccount().withAcrAccountName("jaltolmnc")
-                .withAcrAccountSku("obqwcsdbnwdcfh")
-                .withArmResourceId(new ArmResourceId().withResourceId("dpfuvg")));
+        AcrDetails model = new AcrDetails()
+            .withSystemCreatedAcrAccount(new SystemCreatedAcrAccount().withAcrAccountName("rcxfailcfxwmdb")
+                .withAcrAccountSku("dfgsftufqobrj")
+                .withArmResourceId(new ArmResourceId().withResourceId("cgcckknhxkizvyt")));
         model = BinaryData.fromObject(model).toObject(AcrDetails.class);
-        Assertions.assertEquals("jaltolmnc", model.systemCreatedAcrAccount().acrAccountName());
-        Assertions.assertEquals("obqwcsdbnwdcfh", model.systemCreatedAcrAccount().acrAccountSku());
-        Assertions.assertEquals("dpfuvg", model.systemCreatedAcrAccount().armResourceId().resourceId());
+        Assertions.assertEquals("rcxfailcfxwmdb", model.systemCreatedAcrAccount().acrAccountName());
+        Assertions.assertEquals("dfgsftufqobrj", model.systemCreatedAcrAccount().acrAccountSku());
+        Assertions.assertEquals("cgcckknhxkizvyt", model.systemCreatedAcrAccount().armResourceId().resourceId());
     }
 }

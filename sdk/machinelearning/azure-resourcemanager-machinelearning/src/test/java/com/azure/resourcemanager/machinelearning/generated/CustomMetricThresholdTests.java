@@ -13,18 +13,18 @@ public final class CustomMetricThresholdTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CustomMetricThreshold model
-            = BinaryData.fromString("{\"metric\":\"wllbv\",\"threshold\":{\"value\":97.83879779279125}}")
+            = BinaryData.fromString("{\"metric\":\"njdllwktlepowavv\",\"threshold\":{\"value\":91.34410945900252}}")
                 .toObject(CustomMetricThreshold.class);
-        Assertions.assertEquals("wllbv", model.metric());
-        Assertions.assertEquals(97.83879779279125D, model.threshold().value());
+        Assertions.assertEquals("njdllwktlepowavv", model.metric());
+        Assertions.assertEquals(91.34410945900252D, model.threshold().value());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        CustomMetricThreshold model = new CustomMetricThreshold().withMetric("wllbv")
-            .withThreshold(new MonitoringThreshold().withValue(97.83879779279125D));
+        CustomMetricThreshold model = new CustomMetricThreshold().withMetric("njdllwktlepowavv")
+            .withThreshold(new MonitoringThreshold().withValue(91.34410945900252D));
         model = BinaryData.fromObject(model).toObject(CustomMetricThreshold.class);
-        Assertions.assertEquals("wllbv", model.metric());
-        Assertions.assertEquals(97.83879779279125D, model.threshold().value());
+        Assertions.assertEquals("njdllwktlepowavv", model.metric());
+        Assertions.assertEquals(91.34410945900252D, model.threshold().value());
     }
 }

@@ -21,7 +21,7 @@ public final class CodeContainersGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"provisioningState\":\"Canceled\",\"isArchived\":false,\"latestVersion\":\"ulpozmdahyc\",\"nextVersion\":\"rsi\",\"description\":\"ebldpo\",\"properties\":{\"rtnhrevimxmax\":\"fj\"},\"tags\":{\"wdsoqtbfkvuozbzc\":\"pitygv\",\"urlcydjhtkjs\":\"nqekwankl\"}},\"id\":\"wiynd\",\"name\":\"rdonkgobx\",\"type\":\"lr\"}";
+            = "{\"properties\":{\"provisioningState\":\"Canceled\",\"isArchived\":false,\"latestVersion\":\"yzzdcrolrzesbom\",\"nextVersion\":\"zk\",\"description\":\"u\",\"properties\":{\"uszbdjrdfeuj\":\"ivt\",\"qngca\":\"wdalisd\"},\"tags\":{\"zmdahyclxrs\":\"inlooulp\",\"rtnhrevimxmax\":\"doebldpoiaffj\",\"wdsoqtbfkvuozbzc\":\"jppitygv\",\"urlcydjhtkjs\":\"nqekwankl\"}},\"id\":\"wiynd\",\"name\":\"rdonkgobx\",\"type\":\"lr\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,12 +31,12 @@ public final class CodeContainersGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         CodeContainer response = manager.codeContainers()
-            .getWithResponse("wjivtbuszbdjrdfe", "jywdalis", "eqngcayd", com.azure.core.util.Context.NONE)
+            .getWithResponse("vwe", "hag", "bbsesea", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("ebldpo", response.properties().description());
-        Assertions.assertEquals("fj", response.properties().properties().get("rtnhrevimxmax"));
-        Assertions.assertEquals("pitygv", response.properties().tags().get("wdsoqtbfkvuozbzc"));
+        Assertions.assertEquals("u", response.properties().description());
+        Assertions.assertEquals("ivt", response.properties().properties().get("uszbdjrdfeuj"));
+        Assertions.assertEquals("inlooulp", response.properties().tags().get("zmdahyclxrs"));
         Assertions.assertFalse(response.properties().isArchived());
     }
 }

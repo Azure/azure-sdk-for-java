@@ -14,10 +14,10 @@ public final class ServiceTagDestinationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ServiceTagDestination model = BinaryData.fromString(
-            "{\"action\":\"Deny\",\"addressPrefixes\":[\"yxwjkcp\",\"bnwbxgjvtbvpyssz\",\"nruj\",\"guhmuouqfpr\"],\"portRanges\":\"wbnguitnwui\",\"protocol\":\"a\",\"serviceTag\":\"ufizuckyf\"}")
+            "{\"action\":\"Deny\",\"addressPrefixes\":[\"wjkcp\",\"bnwbxgjvtbvpyssz\",\"nruj\",\"guhmuouqfpr\"],\"portRanges\":\"wbnguitnwui\",\"protocol\":\"a\",\"serviceTag\":\"ufizuckyf\"}")
             .toObject(ServiceTagDestination.class);
         Assertions.assertEquals(RuleAction.DENY, model.action());
-        Assertions.assertEquals("yxwjkcp", model.addressPrefixes().get(0));
+        Assertions.assertEquals("wjkcp", model.addressPrefixes().get(0));
         Assertions.assertEquals("wbnguitnwui", model.portRanges());
         Assertions.assertEquals("a", model.protocol());
         Assertions.assertEquals("ufizuckyf", model.serviceTag());
@@ -26,13 +26,13 @@ public final class ServiceTagDestinationTests {
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ServiceTagDestination model = new ServiceTagDestination().withAction(RuleAction.DENY)
-            .withAddressPrefixes(Arrays.asList("yxwjkcp", "bnwbxgjvtbvpyssz", "nruj", "guhmuouqfpr"))
+            .withAddressPrefixes(Arrays.asList("wjkcp", "bnwbxgjvtbvpyssz", "nruj", "guhmuouqfpr"))
             .withPortRanges("wbnguitnwui")
             .withProtocol("a")
             .withServiceTag("ufizuckyf");
         model = BinaryData.fromObject(model).toObject(ServiceTagDestination.class);
         Assertions.assertEquals(RuleAction.DENY, model.action());
-        Assertions.assertEquals("yxwjkcp", model.addressPrefixes().get(0));
+        Assertions.assertEquals("wjkcp", model.addressPrefixes().get(0));
         Assertions.assertEquals("wbnguitnwui", model.portRanges());
         Assertions.assertEquals("a", model.protocol());
         Assertions.assertEquals("ufizuckyf", model.serviceTag());

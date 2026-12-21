@@ -28,7 +28,7 @@ public final class RegistryCodeVersionsDeleteMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         manager.registryCodeVersions()
-            .delete("diydwklkuamxho", "tnqeonyizqdw", "gmkztwzlwellh", "ppf", com.azure.core.util.Context.NONE);
+            .delete("eimuipggt", "hxbfhbip", "dziphe", "fefznxcleyamv", com.azure.core.util.Context.NONE);
 
     }
 }

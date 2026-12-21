@@ -16,19 +16,18 @@ public final class RegistryPartialManagedServiceIdentityTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RegistryPartialManagedServiceIdentity model = BinaryData.fromString(
-            "{\"principalId\":\"doakgtdlmkkzevdl\",\"tenantId\":\"wpusdsttwvogv\",\"type\":\"SystemAssigned\",\"userAssignedIdentities\":{\"enuuzkopbm\":{\"principalId\":\"cngqqmoakufgmjz\",\"clientId\":\"rdgrtw\"},\"mlmz\":{\"principalId\":\"rfdwoyu\",\"clientId\":\"ziuiefozbhdm\"}}}")
+            "{\"principalId\":\"ixuigdtopbobj\",\"tenantId\":\"hm\",\"type\":\"None\",\"userAssignedIdentities\":{\"t\":{\"principalId\":\"a\",\"clientId\":\"rzayv\"}}}")
             .toObject(RegistryPartialManagedServiceIdentity.class);
-        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED, model.type());
+        Assertions.assertEquals(ManagedServiceIdentityType.NONE, model.type());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         RegistryPartialManagedServiceIdentity model
-            = new RegistryPartialManagedServiceIdentity().withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED)
-                .withUserAssignedIdentities(
-                    mapOf("enuuzkopbm", new UserAssignedIdentity(), "mlmz", new UserAssignedIdentity()));
+            = new RegistryPartialManagedServiceIdentity().withType(ManagedServiceIdentityType.NONE)
+                .withUserAssignedIdentities(mapOf("t", new UserAssignedIdentity()));
         model = BinaryData.fromObject(model).toObject(RegistryPartialManagedServiceIdentity.class);
-        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED, model.type());
+        Assertions.assertEquals(ManagedServiceIdentityType.NONE, model.type());
     }
 
     // Use "Map.of" if available

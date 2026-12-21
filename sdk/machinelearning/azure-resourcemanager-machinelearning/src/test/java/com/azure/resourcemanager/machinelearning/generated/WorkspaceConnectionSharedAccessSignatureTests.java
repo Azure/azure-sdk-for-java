@@ -11,16 +11,16 @@ import org.junit.jupiter.api.Assertions;
 public final class WorkspaceConnectionSharedAccessSignatureTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        WorkspaceConnectionSharedAccessSignature model = BinaryData.fromString("{\"sas\":\"rerukbuudrizw\"}")
-            .toObject(WorkspaceConnectionSharedAccessSignature.class);
-        Assertions.assertEquals("rerukbuudrizw", model.sas());
+        WorkspaceConnectionSharedAccessSignature model
+            = BinaryData.fromString("{\"sas\":\"smhssfnwh\"}").toObject(WorkspaceConnectionSharedAccessSignature.class);
+        Assertions.assertEquals("smhssfnwh", model.sas());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         WorkspaceConnectionSharedAccessSignature model
-            = new WorkspaceConnectionSharedAccessSignature().withSas("rerukbuudrizw");
+            = new WorkspaceConnectionSharedAccessSignature().withSas("smhssfnwh");
         model = BinaryData.fromObject(model).toObject(WorkspaceConnectionSharedAccessSignature.class);
-        Assertions.assertEquals("rerukbuudrizw", model.sas());
+        Assertions.assertEquals("smhssfnwh", model.sas());
     }
 }

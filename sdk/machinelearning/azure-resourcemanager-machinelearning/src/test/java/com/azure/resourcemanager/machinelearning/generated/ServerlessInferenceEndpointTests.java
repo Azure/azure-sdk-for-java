@@ -10,9 +10,8 @@ import com.azure.resourcemanager.machinelearning.models.ServerlessInferenceEndpo
 public final class ServerlessInferenceEndpointTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        ServerlessInferenceEndpoint model = BinaryData
-            .fromString(
-                "{\"headers\":{\"izwgsoriobijeiyd\":\"kmfngpmillxgjs\",\"okayrg\":\"euynh\"},\"uri\":\"ybriop\"}")
+        ServerlessInferenceEndpoint model = BinaryData.fromString(
+            "{\"headers\":{\"qe\":\"x\",\"zancoinmp\":\"dfedsb\",\"ufbxweiibnto\":\"ymcqidkltvdhq\"},\"uri\":\"ovfnybydhuihao\"}")
             .toObject(ServerlessInferenceEndpoint.class);
     }
 }

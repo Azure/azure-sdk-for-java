@@ -13,14 +13,14 @@ public final class ContentSafetyTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ContentSafety model
-            = BinaryData.fromString("{\"contentSafetyStatus\":\"Enabled\"}").toObject(ContentSafety.class);
-        Assertions.assertEquals(ContentSafetyStatus.ENABLED, model.contentSafetyStatus());
+            = BinaryData.fromString("{\"contentSafetyStatus\":\"Disabled\"}").toObject(ContentSafety.class);
+        Assertions.assertEquals(ContentSafetyStatus.DISABLED, model.contentSafetyStatus());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ContentSafety model = new ContentSafety().withContentSafetyStatus(ContentSafetyStatus.ENABLED);
+        ContentSafety model = new ContentSafety().withContentSafetyStatus(ContentSafetyStatus.DISABLED);
         model = BinaryData.fromObject(model).toObject(ContentSafety.class);
-        Assertions.assertEquals(ContentSafetyStatus.ENABLED, model.contentSafetyStatus());
+        Assertions.assertEquals(ContentSafetyStatus.DISABLED, model.contentSafetyStatus());
     }
 }

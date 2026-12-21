@@ -15,18 +15,18 @@ public final class PartialManagedServiceIdentityTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         PartialManagedServiceIdentity model = BinaryData.fromString(
-            "{\"type\":\"SystemAssigned\",\"userAssignedIdentities\":{\"k\":\"\\\"datahnmnahmnx\\\"\",\"ooxf\":\"\\\"datajqirwrw\\\"\"}}")
+            "{\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentities\":{\"uwyvcacoyvi\":\"\\\"datajelgcmpzqjhhhq\\\"\"}}")
             .toObject(PartialManagedServiceIdentity.class);
-        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED, model.type());
+        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED, model.type());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         PartialManagedServiceIdentity model
-            = new PartialManagedServiceIdentity().withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED)
-                .withUserAssignedIdentities(mapOf("k", "\"datahnmnahmnx\"", "ooxf", "\"datajqirwrw\""));
+            = new PartialManagedServiceIdentity().withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED)
+                .withUserAssignedIdentities(mapOf("uwyvcacoyvi", "\"datajelgcmpzqjhhhq\""));
         model = BinaryData.fromObject(model).toObject(PartialManagedServiceIdentity.class);
-        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED, model.type());
+        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED, model.type());
     }
 
     // Use "Map.of" if available

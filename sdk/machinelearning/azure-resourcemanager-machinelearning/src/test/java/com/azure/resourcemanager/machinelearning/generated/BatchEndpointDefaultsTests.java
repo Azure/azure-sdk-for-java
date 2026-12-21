@@ -12,14 +12,14 @@ public final class BatchEndpointDefaultsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         BatchEndpointDefaults model
-            = BinaryData.fromString("{\"deploymentName\":\"abuiy\"}").toObject(BatchEndpointDefaults.class);
-        Assertions.assertEquals("abuiy", model.deploymentName());
+            = BinaryData.fromString("{\"deploymentName\":\"ukkutvl\"}").toObject(BatchEndpointDefaults.class);
+        Assertions.assertEquals("ukkutvl", model.deploymentName());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        BatchEndpointDefaults model = new BatchEndpointDefaults().withDeploymentName("abuiy");
+        BatchEndpointDefaults model = new BatchEndpointDefaults().withDeploymentName("ukkutvl");
         model = BinaryData.fromObject(model).toObject(BatchEndpointDefaults.class);
-        Assertions.assertEquals("abuiy", model.deploymentName());
+        Assertions.assertEquals("ukkutvl", model.deploymentName());
     }
 }

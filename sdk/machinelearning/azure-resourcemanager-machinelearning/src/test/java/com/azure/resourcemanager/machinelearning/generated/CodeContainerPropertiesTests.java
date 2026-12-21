@@ -14,25 +14,25 @@ public final class CodeContainerPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CodeContainerProperties model = BinaryData.fromString(
-            "{\"provisioningState\":\"Failed\",\"isArchived\":false,\"latestVersion\":\"wtctyqi\",\"nextVersion\":\"bbovplwzbhvgyugu\",\"description\":\"vmkfssxqu\",\"properties\":{\"zkd\":\"plgmgsxnk\"},\"tags\":{\"zb\":\"pvlopwiyighxpkd\",\"upedeojnabckhs\":\"iuebbaumny\"}}")
+            "{\"provisioningState\":\"Canceled\",\"isArchived\":true,\"latestVersion\":\"opwi\",\"nextVersion\":\"ghxpkdw\",\"description\":\"aiuebbaumnyqu\",\"properties\":{\"hsmtxpsiebtfhvp\":\"eojnabc\"},\"tags\":{\"jdhtldwkyzxu\":\"pskrdqmh\",\"svlxotogtwrup\":\"tkncwsc\"}}")
             .toObject(CodeContainerProperties.class);
-        Assertions.assertEquals("vmkfssxqu", model.description());
-        Assertions.assertEquals("plgmgsxnk", model.properties().get("zkd"));
-        Assertions.assertEquals("pvlopwiyighxpkd", model.tags().get("zb"));
-        Assertions.assertFalse(model.isArchived());
+        Assertions.assertEquals("aiuebbaumnyqu", model.description());
+        Assertions.assertEquals("eojnabc", model.properties().get("hsmtxpsiebtfhvp"));
+        Assertions.assertEquals("pskrdqmh", model.tags().get("jdhtldwkyzxu"));
+        Assertions.assertTrue(model.isArchived());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        CodeContainerProperties model = new CodeContainerProperties().withDescription("vmkfssxqu")
-            .withProperties(mapOf("zkd", "plgmgsxnk"))
-            .withTags(mapOf("zb", "pvlopwiyighxpkd", "upedeojnabckhs", "iuebbaumny"))
-            .withIsArchived(false);
+        CodeContainerProperties model = new CodeContainerProperties().withDescription("aiuebbaumnyqu")
+            .withProperties(mapOf("hsmtxpsiebtfhvp", "eojnabc"))
+            .withTags(mapOf("jdhtldwkyzxu", "pskrdqmh", "svlxotogtwrup", "tkncwsc"))
+            .withIsArchived(true);
         model = BinaryData.fromObject(model).toObject(CodeContainerProperties.class);
-        Assertions.assertEquals("vmkfssxqu", model.description());
-        Assertions.assertEquals("plgmgsxnk", model.properties().get("zkd"));
-        Assertions.assertEquals("pvlopwiyighxpkd", model.tags().get("zb"));
-        Assertions.assertFalse(model.isArchived());
+        Assertions.assertEquals("aiuebbaumnyqu", model.description());
+        Assertions.assertEquals("eojnabc", model.properties().get("hsmtxpsiebtfhvp"));
+        Assertions.assertEquals("pskrdqmh", model.tags().get("jdhtldwkyzxu"));
+        Assertions.assertTrue(model.isArchived());
     }
 
     // Use "Map.of" if available

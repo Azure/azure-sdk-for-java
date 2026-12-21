@@ -15,26 +15,26 @@ public final class JobServiceTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         JobService model = BinaryData.fromString(
-            "{\"endpoint\":\"qi\",\"errorMessage\":\"satroia\",\"jobServiceType\":\"sugmocpcjyc\",\"nodes\":{\"nodesValueType\":\"Nodes\"},\"port\":1500726744,\"properties\":{\"cedpksriwmmtmqrx\":\"ttwfldsiuorini\",\"yczyayubtgm\":\"zqv\",\"gpx\":\"xiqahr\"},\"status\":\"bp\"}")
+            "{\"endpoint\":\"ekpdzzmssg\",\"errorMessage\":\"vokyejidbdqzsqun\",\"jobServiceType\":\"wztlvvwsnmrkky\",\"nodes\":{\"nodesValueType\":\"Nodes\"},\"port\":1678070194,\"properties\":{\"uxuva\":\"pwfkc\",\"txluevs\":\"cpfpdofuckcl\",\"qebuuxjxhfxfjwp\":\"lzwilfngojf\"},\"status\":\"ktpmbmxb\"}")
             .toObject(JobService.class);
-        Assertions.assertEquals("qi", model.endpoint());
-        Assertions.assertEquals("sugmocpcjyc", model.jobServiceType());
-        Assertions.assertEquals(1500726744, model.port());
-        Assertions.assertEquals("ttwfldsiuorini", model.properties().get("cedpksriwmmtmqrx"));
+        Assertions.assertEquals("ekpdzzmssg", model.endpoint());
+        Assertions.assertEquals("wztlvvwsnmrkky", model.jobServiceType());
+        Assertions.assertEquals(1678070194, model.port());
+        Assertions.assertEquals("pwfkc", model.properties().get("uxuva"));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        JobService model = new JobService().withEndpoint("qi")
-            .withJobServiceType("sugmocpcjyc")
+        JobService model = new JobService().withEndpoint("ekpdzzmssg")
+            .withJobServiceType("wztlvvwsnmrkky")
             .withNodes(new Nodes())
-            .withPort(1500726744)
-            .withProperties(mapOf("cedpksriwmmtmqrx", "ttwfldsiuorini", "yczyayubtgm", "zqv", "gpx", "xiqahr"));
+            .withPort(1678070194)
+            .withProperties(mapOf("uxuva", "pwfkc", "txluevs", "cpfpdofuckcl", "qebuuxjxhfxfjwp", "lzwilfngojf"));
         model = BinaryData.fromObject(model).toObject(JobService.class);
-        Assertions.assertEquals("qi", model.endpoint());
-        Assertions.assertEquals("sugmocpcjyc", model.jobServiceType());
-        Assertions.assertEquals(1500726744, model.port());
-        Assertions.assertEquals("ttwfldsiuorini", model.properties().get("cedpksriwmmtmqrx"));
+        Assertions.assertEquals("ekpdzzmssg", model.endpoint());
+        Assertions.assertEquals("wztlvvwsnmrkky", model.jobServiceType());
+        Assertions.assertEquals(1678070194, model.port());
+        Assertions.assertEquals("pwfkc", model.properties().get("uxuva"));
     }
 
     // Use "Map.of" if available

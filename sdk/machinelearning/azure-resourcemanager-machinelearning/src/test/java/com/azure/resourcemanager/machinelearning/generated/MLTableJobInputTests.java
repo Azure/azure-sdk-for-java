@@ -13,21 +13,21 @@ public final class MLTableJobInputTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         MLTableJobInput model = BinaryData.fromString(
-            "{\"jobInputType\":\"mltable\",\"mode\":\"ReadWriteMount\",\"uri\":\"pnovyoanfbcs\",\"description\":\"agyw\"}")
+            "{\"jobInputType\":\"mltable\",\"mode\":\"ReadOnlyMount\",\"uri\":\"n\",\"description\":\"maciqgjjrl\"}")
             .toObject(MLTableJobInput.class);
-        Assertions.assertEquals("agyw", model.description());
-        Assertions.assertEquals(InputDeliveryMode.READ_WRITE_MOUNT, model.mode());
-        Assertions.assertEquals("pnovyoanfbcs", model.uri());
+        Assertions.assertEquals("maciqgjjrl", model.description());
+        Assertions.assertEquals(InputDeliveryMode.READ_ONLY_MOUNT, model.mode());
+        Assertions.assertEquals("n", model.uri());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        MLTableJobInput model = new MLTableJobInput().withDescription("agyw")
-            .withMode(InputDeliveryMode.READ_WRITE_MOUNT)
-            .withUri("pnovyoanfbcs");
+        MLTableJobInput model = new MLTableJobInput().withDescription("maciqgjjrl")
+            .withMode(InputDeliveryMode.READ_ONLY_MOUNT)
+            .withUri("n");
         model = BinaryData.fromObject(model).toObject(MLTableJobInput.class);
-        Assertions.assertEquals("agyw", model.description());
-        Assertions.assertEquals(InputDeliveryMode.READ_WRITE_MOUNT, model.mode());
-        Assertions.assertEquals("pnovyoanfbcs", model.uri());
+        Assertions.assertEquals("maciqgjjrl", model.description());
+        Assertions.assertEquals(InputDeliveryMode.READ_ONLY_MOUNT, model.mode());
+        Assertions.assertEquals("n", model.uri());
     }
 }

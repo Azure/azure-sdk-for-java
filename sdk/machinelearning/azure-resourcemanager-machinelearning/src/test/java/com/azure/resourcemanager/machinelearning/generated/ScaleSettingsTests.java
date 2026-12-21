@@ -13,21 +13,21 @@ public final class ScaleSettingsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ScaleSettings model = BinaryData.fromString(
-            "{\"maxNodeCount\":876184671,\"minNodeCount\":77014585,\"nodeIdleTimeBeforeScaleDown\":\"PT223H41M50S\"}")
+            "{\"maxNodeCount\":1808067509,\"minNodeCount\":1805996271,\"nodeIdleTimeBeforeScaleDown\":\"PT213H33M42S\"}")
             .toObject(ScaleSettings.class);
-        Assertions.assertEquals(876184671, model.maxNodeCount());
-        Assertions.assertEquals(77014585, model.minNodeCount());
-        Assertions.assertEquals(Duration.parse("PT223H41M50S"), model.nodeIdleTimeBeforeScaleDown());
+        Assertions.assertEquals(1808067509, model.maxNodeCount());
+        Assertions.assertEquals(1805996271, model.minNodeCount());
+        Assertions.assertEquals(Duration.parse("PT213H33M42S"), model.nodeIdleTimeBeforeScaleDown());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ScaleSettings model = new ScaleSettings().withMaxNodeCount(876184671)
-            .withMinNodeCount(77014585)
-            .withNodeIdleTimeBeforeScaleDown(Duration.parse("PT223H41M50S"));
+        ScaleSettings model = new ScaleSettings().withMaxNodeCount(1808067509)
+            .withMinNodeCount(1805996271)
+            .withNodeIdleTimeBeforeScaleDown(Duration.parse("PT213H33M42S"));
         model = BinaryData.fromObject(model).toObject(ScaleSettings.class);
-        Assertions.assertEquals(876184671, model.maxNodeCount());
-        Assertions.assertEquals(77014585, model.minNodeCount());
-        Assertions.assertEquals(Duration.parse("PT223H41M50S"), model.nodeIdleTimeBeforeScaleDown());
+        Assertions.assertEquals(1808067509, model.maxNodeCount());
+        Assertions.assertEquals(1805996271, model.minNodeCount());
+        Assertions.assertEquals(Duration.parse("PT213H33M42S"), model.nodeIdleTimeBeforeScaleDown());
     }
 }

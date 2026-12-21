@@ -12,12 +12,12 @@ public final class FeaturestoreEntityContainerResourceArmPaginatedResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         FeaturestoreEntityContainerResourceArmPaginatedResult model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"provisioningState\":\"Canceled\",\"isArchived\":false,\"latestVersion\":\"atvcrkdlbnbq\",\"nextVersion\":\"h\",\"description\":\"yhzlwxaeaovurexd\",\"properties\":{\"zmwntopagt\":\"bdweade\",\"jiuazjc\":\"mvmmagoaqylkjz\",\"tkrlgjmtbd\":\"mxitpfinzcpd\",\"mpheqdur\":\"vcqguefzh\"},\"tags\":{\"clcdigptajbrzmq\":\"ujlfyoumpcky\",\"lxiutgjcyzyzjdnr\":\"ucycijo\",\"xjeaoqaqbzgyh\":\"jb\",\"v\":\"w\"}},\"id\":\"tbwbqamteuli\",\"name\":\"slpkcvmwfauxxep\",\"type\":\"ywbo\"}],\"nextLink\":\"c\"}")
+            "{\"value\":[{\"properties\":{\"provisioningState\":\"Succeeded\",\"isArchived\":false,\"latestVersion\":\"vxekraokqkbud\",\"nextVersion\":\"waokbavlytta\",\"description\":\"nwfrkebsmhpd\",\"properties\":{\"qimwbzxpdc\":\"igatolekscbctna\"},\"tags\":{\"n\":\"ka\",\"coibicziuswswjrk\":\"nlaimouxwksqmudm\",\"btqqvyfs\":\"qsj\"}},\"id\":\"rfwb\",\"name\":\"vqvogf\",\"type\":\"yzwvbhlimbyqec\"},{\"properties\":{\"provisioningState\":\"Succeeded\",\"isArchived\":false,\"latestVersion\":\"kcdrdaasaxxobsm\",\"nextVersion\":\"wiyjvzuko\",\"description\":\"nawnvz\",\"properties\":{\"ywsxvjabjqqaxu\":\"k\"},\"tags\":{\"udndoabhjxw\":\"mc\"}},\"id\":\"weuipmpvksmi\",\"name\":\"nsqxtltc\",\"type\":\"krdpqgfhyrfr\"}],\"nextLink\":\"kldgrcwfcmfc\"}")
             .toObject(FeaturestoreEntityContainerResourceArmPaginatedResult.class);
-        Assertions.assertEquals("yhzlwxaeaovurexd", model.value().get(0).properties().description());
-        Assertions.assertEquals("bdweade", model.value().get(0).properties().properties().get("zmwntopagt"));
-        Assertions.assertEquals("ujlfyoumpcky", model.value().get(0).properties().tags().get("clcdigptajbrzmq"));
+        Assertions.assertEquals("nwfrkebsmhpd", model.value().get(0).properties().description());
+        Assertions.assertEquals("igatolekscbctna", model.value().get(0).properties().properties().get("qimwbzxpdc"));
+        Assertions.assertEquals("ka", model.value().get(0).properties().tags().get("n"));
         Assertions.assertFalse(model.value().get(0).properties().isArchived());
-        Assertions.assertEquals("c", model.nextLink());
+        Assertions.assertEquals("kldgrcwfcmfc", model.nextLink());
     }
 }

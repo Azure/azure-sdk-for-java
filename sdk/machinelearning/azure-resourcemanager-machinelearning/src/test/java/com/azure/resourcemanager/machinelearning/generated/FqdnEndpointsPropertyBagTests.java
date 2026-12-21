@@ -12,10 +12,10 @@ public final class FqdnEndpointsPropertyBagTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         FqdnEndpointsPropertyBag model = BinaryData.fromString(
-            "{\"properties\":{\"category\":\"cxgod\",\"endpoints\":[{\"domainName\":\"kk\",\"endpointDetails\":[{\"port\":1171229778},{\"port\":525812320}]},{\"domainName\":\"iw\",\"endpointDetails\":[{\"port\":905507147},{\"port\":294567134},{\"port\":599393599},{\"port\":1728715445}]}]}}")
+            "{\"properties\":{\"category\":\"bxzpuzycisp\",\"endpoints\":[{\"domainName\":\"hmgkbrpyy\",\"endpointDetails\":[{\"port\":1421404379},{\"port\":312010573},{\"port\":486608625}]},{\"domainName\":\"ik\",\"endpointDetails\":[{\"port\":627657952},{\"port\":2048114314}]},{\"domainName\":\"gnbuy\",\"endpointDetails\":[{\"port\":508085674},{\"port\":834922568},{\"port\":698240356}]},{\"domainName\":\"siarbutrcvpn\",\"endpointDetails\":[{\"port\":282629437},{\"port\":1159658467},{\"port\":1947852232}]}]}}")
             .toObject(FqdnEndpointsPropertyBag.class);
-        Assertions.assertEquals("cxgod", model.properties().category());
-        Assertions.assertEquals("kk", model.properties().endpoints().get(0).domainName());
-        Assertions.assertEquals(1171229778, model.properties().endpoints().get(0).endpointDetails().get(0).port());
+        Assertions.assertEquals("bxzpuzycisp", model.properties().category());
+        Assertions.assertEquals("hmgkbrpyy", model.properties().endpoints().get(0).domainName());
+        Assertions.assertEquals(1421404379, model.properties().endpoints().get(0).endpointDetails().get(0).port());
     }
 }

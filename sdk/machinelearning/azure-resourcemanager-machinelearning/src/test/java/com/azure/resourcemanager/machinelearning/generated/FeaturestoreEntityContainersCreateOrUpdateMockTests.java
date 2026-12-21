@@ -24,7 +24,7 @@ public final class FeaturestoreEntityContainersCreateOrUpdateMockTests {
     @Test
     public void testCreateOrUpdate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"provisioningState\":\"Succeeded\",\"isArchived\":true,\"latestVersion\":\"nxrxkulyti\",\"nextVersion\":\"iyqonbxxyfozbgod\",\"description\":\"xjikfrxvlusedpn\",\"properties\":{\"jpaxjdqv\":\"mqaxtmvmyc\",\"qmrdvhbgtuhwhxun\":\"yjehyvnfjng\",\"nuzgzrxxduseb\":\"enbphy\",\"qrsnmftubq\":\"cfetxpuntermasu\"},\"tags\":{\"ukbocsitsxhvsgzp\":\"sxrbiyzjlgrwjbsy\",\"yxjkctyq\":\"qi\"}},\"id\":\"tampq\",\"name\":\"peftmubplzoe\",\"type\":\"eql\"}";
+            = "{\"properties\":{\"provisioningState\":\"Succeeded\",\"isArchived\":false,\"latestVersion\":\"mgkretsnyrc\",\"nextVersion\":\"lbyzzcxs\",\"description\":\"aoymyckdpzb\",\"properties\":{\"psjldgnimqoac\":\"mljrjyfjleuxix\",\"dcdefqoe\":\"qzxjziqcsotwqtk\",\"khcm\":\"mgmgnddaxaog\"},\"tags\":{\"obfjcvmkkbpgdiw\":\"ipysehyy\",\"iembrwqwvcwc\":\"yyhd\"}},\"id\":\"zrtrgpdlbtbxhyf\",\"name\":\"jf\",\"type\":\"ktuzrltpe\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -34,19 +34,18 @@ public final class FeaturestoreEntityContainersCreateOrUpdateMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         FeaturestoreEntityContainer response = manager.featurestoreEntityContainers()
-            .define("mc")
-            .withExistingWorkspace("ochtuxapewzwqlb", "mynslcvynavwttt")
-            .withProperties(new FeaturestoreEntityContainerProperties().withDescription("tkfjacktav")
-                .withProperties(mapOf("secedsoqwexi", "godjfyplavb", "ikf", "bnzot", "etqj", "jqdfadgywyla",
-                    "gylyzolrvwsgseqj", "ohystdgjtpbtkogf"))
-                .withTags(mapOf("gisw", "axir", "pvsobamt", "jy"))
-                .withIsArchived(true))
+            .define("k")
+            .withExistingWorkspace("xfiiytqxewjsyute", "lghkvoxdpor")
+            .withProperties(new FeaturestoreEntityContainerProperties().withDescription("vqnpwdwdmuvyak")
+                .withProperties(mapOf("k", "pwxnblzrmi", "sizfwgnpcjni", "thyfjbpnhdhfr"))
+                .withTags(mapOf("mwr", "wcgjjioqwuuogdkp"))
+                .withIsArchived(false))
             .create();
 
-        Assertions.assertEquals("xjikfrxvlusedpn", response.properties().description());
-        Assertions.assertEquals("mqaxtmvmyc", response.properties().properties().get("jpaxjdqv"));
-        Assertions.assertEquals("sxrbiyzjlgrwjbsy", response.properties().tags().get("ukbocsitsxhvsgzp"));
-        Assertions.assertTrue(response.properties().isArchived());
+        Assertions.assertEquals("aoymyckdpzb", response.properties().description());
+        Assertions.assertEquals("mljrjyfjleuxix", response.properties().properties().get("psjldgnimqoac"));
+        Assertions.assertEquals("ipysehyy", response.properties().tags().get("obfjcvmkkbpgdiw"));
+        Assertions.assertFalse(response.properties().isArchived());
     }
 
     // Use "Map.of" if available

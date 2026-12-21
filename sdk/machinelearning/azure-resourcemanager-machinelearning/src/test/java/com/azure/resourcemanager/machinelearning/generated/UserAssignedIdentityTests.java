@@ -10,8 +10,9 @@ import com.azure.resourcemanager.machinelearning.models.UserAssignedIdentity;
 public final class UserAssignedIdentityTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        UserAssignedIdentity model = BinaryData.fromString("{\"principalId\":\"m\",\"clientId\":\"hrzayvvtpgvdf\"}")
-            .toObject(UserAssignedIdentity.class);
+        UserAssignedIdentity model
+            = BinaryData.fromString("{\"principalId\":\"kanyktzlcuiywg\",\"clientId\":\"wgndrvynhzgpp\"}")
+                .toObject(UserAssignedIdentity.class);
     }
 
     @org.junit.jupiter.api.Test

@@ -13,24 +13,24 @@ public final class SweepJobLimitsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SweepJobLimits model = BinaryData.fromString(
-            "{\"jobLimitsType\":\"Sweep\",\"maxConcurrentTrials\":1379280675,\"maxTotalTrials\":858551690,\"trialTimeout\":\"PT175H21M59S\",\"timeout\":\"PT194H14M43S\"}")
+            "{\"jobLimitsType\":\"Sweep\",\"maxConcurrentTrials\":1530746522,\"maxTotalTrials\":144384079,\"trialTimeout\":\"PT188H50M17S\",\"timeout\":\"PT29H9M21S\"}")
             .toObject(SweepJobLimits.class);
-        Assertions.assertEquals(Duration.parse("PT194H14M43S"), model.timeout());
-        Assertions.assertEquals(1379280675, model.maxConcurrentTrials());
-        Assertions.assertEquals(858551690, model.maxTotalTrials());
-        Assertions.assertEquals(Duration.parse("PT175H21M59S"), model.trialTimeout());
+        Assertions.assertEquals(Duration.parse("PT29H9M21S"), model.timeout());
+        Assertions.assertEquals(1530746522, model.maxConcurrentTrials());
+        Assertions.assertEquals(144384079, model.maxTotalTrials());
+        Assertions.assertEquals(Duration.parse("PT188H50M17S"), model.trialTimeout());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        SweepJobLimits model = new SweepJobLimits().withTimeout(Duration.parse("PT194H14M43S"))
-            .withMaxConcurrentTrials(1379280675)
-            .withMaxTotalTrials(858551690)
-            .withTrialTimeout(Duration.parse("PT175H21M59S"));
+        SweepJobLimits model = new SweepJobLimits().withTimeout(Duration.parse("PT29H9M21S"))
+            .withMaxConcurrentTrials(1530746522)
+            .withMaxTotalTrials(144384079)
+            .withTrialTimeout(Duration.parse("PT188H50M17S"));
         model = BinaryData.fromObject(model).toObject(SweepJobLimits.class);
-        Assertions.assertEquals(Duration.parse("PT194H14M43S"), model.timeout());
-        Assertions.assertEquals(1379280675, model.maxConcurrentTrials());
-        Assertions.assertEquals(858551690, model.maxTotalTrials());
-        Assertions.assertEquals(Duration.parse("PT175H21M59S"), model.trialTimeout());
+        Assertions.assertEquals(Duration.parse("PT29H9M21S"), model.timeout());
+        Assertions.assertEquals(1530746522, model.maxConcurrentTrials());
+        Assertions.assertEquals(144384079, model.maxTotalTrials());
+        Assertions.assertEquals(Duration.parse("PT188H50M17S"), model.trialTimeout());
     }
 }

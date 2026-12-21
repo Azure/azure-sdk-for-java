@@ -13,21 +13,21 @@ public final class CustomModelJobInputTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CustomModelJobInput model = BinaryData.fromString(
-            "{\"jobInputType\":\"custom_model\",\"mode\":\"Direct\",\"uri\":\"igvjrktp\",\"description\":\"eukyaw\"}")
+            "{\"jobInputType\":\"custom_model\",\"mode\":\"Download\",\"uri\":\"lwixvtbou\",\"description\":\"xtndopgjttbasua\"}")
             .toObject(CustomModelJobInput.class);
-        Assertions.assertEquals("eukyaw", model.description());
-        Assertions.assertEquals(InputDeliveryMode.DIRECT, model.mode());
-        Assertions.assertEquals("igvjrktp", model.uri());
+        Assertions.assertEquals("xtndopgjttbasua", model.description());
+        Assertions.assertEquals(InputDeliveryMode.DOWNLOAD, model.mode());
+        Assertions.assertEquals("lwixvtbou", model.uri());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        CustomModelJobInput model = new CustomModelJobInput().withDescription("eukyaw")
-            .withMode(InputDeliveryMode.DIRECT)
-            .withUri("igvjrktp");
+        CustomModelJobInput model = new CustomModelJobInput().withDescription("xtndopgjttbasua")
+            .withMode(InputDeliveryMode.DOWNLOAD)
+            .withUri("lwixvtbou");
         model = BinaryData.fromObject(model).toObject(CustomModelJobInput.class);
-        Assertions.assertEquals("eukyaw", model.description());
-        Assertions.assertEquals(InputDeliveryMode.DIRECT, model.mode());
-        Assertions.assertEquals("igvjrktp", model.uri());
+        Assertions.assertEquals("xtndopgjttbasua", model.description());
+        Assertions.assertEquals(InputDeliveryMode.DOWNLOAD, model.mode());
+        Assertions.assertEquals("lwixvtbou", model.uri());
     }
 }

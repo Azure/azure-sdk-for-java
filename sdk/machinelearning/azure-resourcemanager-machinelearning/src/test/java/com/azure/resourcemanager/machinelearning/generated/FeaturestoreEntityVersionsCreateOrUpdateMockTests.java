@@ -27,7 +27,7 @@ public final class FeaturestoreEntityVersionsCreateOrUpdateMockTests {
     @Test
     public void testCreateOrUpdate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"indexColumns\":[{\"columnName\":\"oltj\",\"dataType\":\"String\"},{\"columnName\":\"jjltyhddzeyku\",\"dataType\":\"Binary\"},{\"columnName\":\"imyehplmqyo\",\"dataType\":\"String\"},{\"columnName\":\"axznqqkq\",\"dataType\":\"Double\"}],\"provisioningState\":\"Succeeded\",\"stage\":\"euqkrbyy\",\"isAnonymous\":true,\"isArchived\":false,\"description\":\"nwgokrllbec\",\"properties\":{\"pmfw\":\"vxouhdcftptfcj\",\"mgadhmqyufpfo\":\"mcxhwkgihifoyo\"},\"tags\":{\"qcypm\":\"ylszrtng\",\"cigcbmayhdtjfrp\":\"nfcorcnhf\"}},\"id\":\"ajzdj\",\"name\":\"zbrwrfrmhouf\",\"type\":\"krbgvojcks\"}";
+            = "{\"properties\":{\"indexColumns\":[{\"columnName\":\"brybfarkhko\",\"dataType\":\"String\"},{\"columnName\":\"nw\",\"dataType\":\"Boolean\"}],\"provisioningState\":\"Succeeded\",\"stage\":\"jjhq\",\"isAnonymous\":true,\"isArchived\":true,\"description\":\"pxoy\",\"properties\":{\"uqxyx\":\"jniq\"},\"tags\":{\"tnwvravn\":\"jqs\"}},\"id\":\"klkwqisnlpa\",\"name\":\"mketotkt\",\"type\":\"mewwlkryz\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -37,28 +37,28 @@ public final class FeaturestoreEntityVersionsCreateOrUpdateMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         FeaturestoreEntityVersion response = manager.featurestoreEntityVersions()
-            .define("bxlpkdsnbqoy")
-            .withExistingFeaturestoreEntity("lell", "wrmsux", "qbmqo")
-            .withProperties(new FeaturestoreEntityVersionProperties().withDescription("tmorikczer")
-                .withProperties(mapOf("yvzlljydgmd", "qxgwsfr"))
-                .withTags(mapOf("judhgw", "rucwzc", "rru", "qeglym", "exqcilfi", "sqpiyxkmqm", "vzxgbamqrbbsnp",
-                    "lgnnyxwdpmcewq"))
+            .define("yqmlmwjwsmnwbm")
+            .withExistingFeaturestoreEntity("ooelm", "kd", "qqykgjjsmvs")
+            .withProperties(new FeaturestoreEntityVersionProperties().withDescription("hcynnmvaizvkw")
+                .withProperties(mapOf("yzm", "wcidsjqc", "gpryyjli", "tfd", "zcephnhnu", "albcyuwahwzagvai",
+                    "wpekiprjbpertjpa", "gyfzkhism"))
+                .withTags(mapOf("sywpejt", "wjmcgi", "giuztqefzypul", "qopugrse", "ndidhuepikwcxoa", "dmcbc", "nw",
+                    "gukqmkiynbfvkiwm"))
                 .withIsAnonymous(true)
                 .withIsArchived(true)
-                .withIndexColumns(
-                    Arrays.asList(new IndexColumn().withColumnName("ra").withDataType(FeatureDataType.INTEGER),
-                        new IndexColumn().withColumnName("waxzyrp").withDataType(FeatureDataType.STRING)))
-                .withStage("ribeskkopbk"))
+                .withIndexColumns(Arrays
+                    .asList(new IndexColumn().withColumnName("mmriyzyvques").withDataType(FeatureDataType.DATETIME)))
+                .withStage("nb"))
             .create();
 
-        Assertions.assertEquals("nwgokrllbec", response.properties().description());
-        Assertions.assertEquals("vxouhdcftptfcj", response.properties().properties().get("pmfw"));
-        Assertions.assertEquals("ylszrtng", response.properties().tags().get("qcypm"));
+        Assertions.assertEquals("pxoy", response.properties().description());
+        Assertions.assertEquals("jniq", response.properties().properties().get("uqxyx"));
+        Assertions.assertEquals("jqs", response.properties().tags().get("tnwvravn"));
         Assertions.assertTrue(response.properties().isAnonymous());
-        Assertions.assertFalse(response.properties().isArchived());
-        Assertions.assertEquals("oltj", response.properties().indexColumns().get(0).columnName());
+        Assertions.assertTrue(response.properties().isArchived());
+        Assertions.assertEquals("brybfarkhko", response.properties().indexColumns().get(0).columnName());
         Assertions.assertEquals(FeatureDataType.STRING, response.properties().indexColumns().get(0).dataType());
-        Assertions.assertEquals("euqkrbyy", response.properties().stage());
+        Assertions.assertEquals("jjhq", response.properties().stage());
     }
 
     // Use "Map.of" if available

@@ -27,7 +27,7 @@ public final class DatastoresDeleteWithResponseMockTests {
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        manager.datastores().deleteWithResponse("gavfyihu", "sbpwn", "fjcypazwiimd", com.azure.core.util.Context.NONE);
+        manager.datastores().deleteWithResponse("sk", "e", "fz", com.azure.core.util.Context.NONE);
 
     }
 }

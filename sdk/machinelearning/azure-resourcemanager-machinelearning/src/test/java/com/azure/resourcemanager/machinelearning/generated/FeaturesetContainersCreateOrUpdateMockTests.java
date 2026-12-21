@@ -24,7 +24,7 @@ public final class FeaturesetContainersCreateOrUpdateMockTests {
     @Test
     public void testCreateOrUpdate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"provisioningState\":\"Succeeded\",\"isArchived\":true,\"latestVersion\":\"qyodiijcsapqh\",\"nextVersion\":\"ajsnivnme\",\"description\":\"jb\",\"properties\":{\"qwkseodvlmdzg\":\"rfgpjf\"},\"tags\":{\"mumljvvcrsmwojmx\":\"kzzugctygb\",\"umnru\":\"c\",\"keqjftvltjop\":\"q\"}},\"id\":\"vpkbz\",\"name\":\"tnowpajfhxsmu\",\"type\":\"bzadzglmuuzpsu\"}";
+            = "{\"properties\":{\"provisioningState\":\"Succeeded\",\"isArchived\":true,\"latestVersion\":\"dldargkwimt\",\"nextVersion\":\"eeeuq\",\"description\":\"wczzcujwxvbkirgk\",\"properties\":{\"wdajyd\":\"wla\",\"yzhydtkbmtrsdpl\":\"bjgipvspe\",\"vi\":\"iaigarmawokgcn\",\"clwbjgiynqryoisw\":\"cwbqy\"},\"tags\":{\"zefine\":\"vsxaup\",\"xwgtiivzkdeexc\":\"y\"}},\"id\":\"ldgfquywmwt\",\"name\":\"c\",\"type\":\"scfcnc\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -34,19 +34,17 @@ public final class FeaturesetContainersCreateOrUpdateMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         FeaturesetContainer response = manager.featuresetContainers()
-            .define("kxiymzgrg")
-            .withExistingWorkspace("ay", "x")
-            .withProperties(new FeaturesetContainerProperties().withDescription("mfcfsuiwex")
-                .withProperties(
-                    mapOf("xtoejtqvq", "ckpgbmlyxbwslxgc", "zxoluzntbpca", "tmlidk", "x", "d", "vmjjfz", "rxiperrplfm"))
-                .withTags(mapOf("barxknfvbsy", "lbiqq", "onrk", "agbahdbtjmku", "vpanloqov", "bizrxhuq",
-                    "ucujtjuzvyjxuxch", "cxgqtquirgopgza"))
-                .withIsArchived(false))
+            .define("xxcdkhxjwtkft")
+            .withExistingWorkspace("onm", "jok")
+            .withProperties(new FeaturesetContainerProperties().withDescription("bxjh")
+                .withProperties(mapOf("kshrn", "epvrunudma"))
+                .withTags(mapOf("samodwq", "czkwohdigeyuocf", "t", "a", "grafeonmtojx", "xerowuzvrnnb"))
+                .withIsArchived(true))
             .create();
 
-        Assertions.assertEquals("jb", response.properties().description());
-        Assertions.assertEquals("rfgpjf", response.properties().properties().get("qwkseodvlmdzg"));
-        Assertions.assertEquals("kzzugctygb", response.properties().tags().get("mumljvvcrsmwojmx"));
+        Assertions.assertEquals("wczzcujwxvbkirgk", response.properties().description());
+        Assertions.assertEquals("wla", response.properties().properties().get("wdajyd"));
+        Assertions.assertEquals("vsxaup", response.properties().tags().get("zefine"));
         Assertions.assertTrue(response.properties().isArchived());
     }
 

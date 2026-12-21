@@ -10,8 +10,9 @@ import com.azure.resourcemanager.machinelearning.models.WorkspacePrivateEndpoint
 public final class WorkspacePrivateEndpointResourceTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        WorkspacePrivateEndpointResource model = BinaryData.fromString("{\"id\":\"x\",\"subnetArmId\":\"jpgd\"}")
-            .toObject(WorkspacePrivateEndpointResource.class);
+        WorkspacePrivateEndpointResource model
+            = BinaryData.fromString("{\"id\":\"uhrhcffcyddgl\",\"subnetArmId\":\"t\"}")
+                .toObject(WorkspacePrivateEndpointResource.class);
     }
 
     @org.junit.jupiter.api.Test

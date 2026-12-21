@@ -28,8 +28,7 @@ public final class EnvironmentVersionsDeleteWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         manager.environmentVersions()
-            .deleteWithResponse("zfoi", "zsuspaywvslq", "ronzeafkxfmuwdb", "ytqavouymkdeu",
-                com.azure.core.util.Context.NONE);
+            .deleteWithResponse("ezitrguzlweoyxfo", "fz", "ypz", "xlmndhg", com.azure.core.util.Context.NONE);
 
     }
 }

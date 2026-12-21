@@ -23,7 +23,7 @@ public final class SchedulesListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"action\":{\"actionType\":\"ScheduleActionBase\"},\"displayName\":\"fjjsel\",\"isEnabled\":false,\"provisioningState\":\"Deleting\",\"trigger\":{\"triggerType\":\"TriggerBase\",\"endTime\":\"dpntpswfmf\",\"startTime\":\"ytrivfleqvefnzvh\",\"timeZone\":\"wbakszxcm\"},\"description\":\"ezasjyilhvtrox\",\"properties\":{\"dhmxbyzfjgrepbr\":\"ddxe\",\"ui\":\"mcrtvxjwpvqrex\"},\"tags\":{\"drfiwerlbcetrvir\":\"qwbrfiovpdlt\",\"nloop\":\"fsdswp\",\"lfqzcklv\":\"yzegchtabhac\"}},\"id\":\"vpfqtpvzhmlnfv\",\"name\":\"hdhffnsdm\",\"type\":\"awbxnlkma\"}]}";
+            = "{\"value\":[{\"properties\":{\"action\":{\"actionType\":\"ScheduleActionBase\"},\"displayName\":\"oem\",\"isEnabled\":true,\"provisioningState\":\"Creating\",\"trigger\":{\"triggerType\":\"TriggerBase\",\"endTime\":\"vopvfgu\",\"startTime\":\"xumwdqw\",\"timeZone\":\"nawzeleqpnkqxk\"},\"description\":\"m\",\"properties\":{\"fhivsytidzvvndp\":\"qboigwjxatwxiya\",\"uexhgdhpkplas\":\"w\"},\"tags\":{\"oiddv\":\"tqxfpfopekyzdzvh\",\"sifixolvny\":\"qyjekvzpqr\",\"bpwpuayx\":\"fut\"}},\"id\":\"piultybwwmj\",\"name\":\"smkjalorxeegiczr\",\"type\":\"n\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,15 +33,17 @@ public final class SchedulesListMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<Schedule> response = manager.schedules()
-            .list("bx", "r", "jgptxvzhyun", ScheduleListViewType.DISABLED_ONLY, com.azure.core.util.Context.NONE);
+            .list("uxbzfhurrw", "cwwitzmx", "iglehylbnayyps", ScheduleListViewType.ENABLED_ONLY,
+                com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("ezasjyilhvtrox", response.iterator().next().properties().description());
-        Assertions.assertEquals("ddxe", response.iterator().next().properties().properties().get("dhmxbyzfjgrepbr"));
-        Assertions.assertEquals("qwbrfiovpdlt", response.iterator().next().properties().tags().get("drfiwerlbcetrvir"));
-        Assertions.assertEquals("fjjsel", response.iterator().next().properties().displayName());
-        Assertions.assertFalse(response.iterator().next().properties().isEnabled());
-        Assertions.assertEquals("dpntpswfmf", response.iterator().next().properties().trigger().endTime());
-        Assertions.assertEquals("ytrivfleqvefnzvh", response.iterator().next().properties().trigger().startTime());
-        Assertions.assertEquals("wbakszxcm", response.iterator().next().properties().trigger().timeZone());
+        Assertions.assertEquals("m", response.iterator().next().properties().description());
+        Assertions.assertEquals("qboigwjxatwxiya",
+            response.iterator().next().properties().properties().get("fhivsytidzvvndp"));
+        Assertions.assertEquals("tqxfpfopekyzdzvh", response.iterator().next().properties().tags().get("oiddv"));
+        Assertions.assertEquals("oem", response.iterator().next().properties().displayName());
+        Assertions.assertTrue(response.iterator().next().properties().isEnabled());
+        Assertions.assertEquals("vopvfgu", response.iterator().next().properties().trigger().endTime());
+        Assertions.assertEquals("xumwdqw", response.iterator().next().properties().trigger().startTime());
+        Assertions.assertEquals("nawzeleqpnkqxk", response.iterator().next().properties().trigger().timeZone());
     }
 }

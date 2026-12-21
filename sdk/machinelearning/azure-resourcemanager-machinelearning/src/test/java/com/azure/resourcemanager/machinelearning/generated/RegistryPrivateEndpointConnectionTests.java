@@ -16,39 +16,36 @@ public final class RegistryPrivateEndpointConnectionTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RegistryPrivateEndpointConnection model = BinaryData.fromString(
-            "{\"id\":\"qidbqfatpxllrxcy\",\"location\":\"oadsuvar\",\"properties\":{\"groupIds\":[\"mjsjqb\",\"hhyxxrw\"],\"privateEndpoint\":{\"subnetArmId\":\"oduhp\",\"id\":\"kgymareqnajxqug\"},\"registryPrivateLinkServiceConnectionState\":{\"actionsRequired\":\"ycubeddgs\",\"description\":\"fwqmzqalkrmn\",\"status\":\"Rejected\"},\"provisioningState\":\"xacqqudfnbyx\"}}")
+            "{\"id\":\"eg\",\"location\":\"alzxwhcan\",\"properties\":{\"groupIds\":[\"yqhlwigdivbkbx\",\"omfaj\"],\"privateEndpoint\":{\"subnetArmId\":\"sqvdaeyygux\",\"id\":\"jsqzhzbezk\"},\"registryPrivateLinkServiceConnectionState\":{\"actionsRequired\":\"sidxasicdd\",\"description\":\"vjskgfmoc\",\"status\":\"Rejected\"},\"provisioningState\":\"Canceled\"}}")
             .toObject(RegistryPrivateEndpointConnection.class);
-        Assertions.assertEquals("qidbqfatpxllrxcy", model.id());
-        Assertions.assertEquals("oadsuvar", model.location());
-        Assertions.assertEquals("mjsjqb", model.groupIds().get(0));
-        Assertions.assertEquals("oduhp", model.privateEndpoint().subnetArmId());
-        Assertions.assertEquals("ycubeddgs", model.registryPrivateLinkServiceConnectionState().actionsRequired());
-        Assertions.assertEquals("fwqmzqalkrmn", model.registryPrivateLinkServiceConnectionState().description());
+        Assertions.assertEquals("eg", model.id());
+        Assertions.assertEquals("alzxwhcan", model.location());
+        Assertions.assertEquals("yqhlwigdivbkbx", model.groupIds().get(0));
+        Assertions.assertEquals("sqvdaeyygux", model.privateEndpoint().subnetArmId());
+        Assertions.assertEquals("sidxasicdd", model.registryPrivateLinkServiceConnectionState().actionsRequired());
+        Assertions.assertEquals("vjskgfmoc", model.registryPrivateLinkServiceConnectionState().description());
         Assertions.assertEquals(PrivateEndpointServiceConnectionStatus.REJECTED,
             model.registryPrivateLinkServiceConnectionState().status());
-        Assertions.assertEquals("xacqqudfnbyx", model.provisioningState());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        RegistryPrivateEndpointConnection model = new RegistryPrivateEndpointConnection().withId("qidbqfatpxllrxcy")
-            .withLocation("oadsuvar")
-            .withGroupIds(Arrays.asList("mjsjqb", "hhyxxrw"))
-            .withPrivateEndpoint(new PrivateEndpointResource().withSubnetArmId("oduhp"))
+        RegistryPrivateEndpointConnection model = new RegistryPrivateEndpointConnection().withId("eg")
+            .withLocation("alzxwhcan")
+            .withGroupIds(Arrays.asList("yqhlwigdivbkbx", "omfaj"))
+            .withPrivateEndpoint(new PrivateEndpointResource().withSubnetArmId("sqvdaeyygux"))
             .withRegistryPrivateLinkServiceConnectionState(
-                new RegistryPrivateLinkServiceConnectionState().withActionsRequired("ycubeddgs")
-                    .withDescription("fwqmzqalkrmn")
-                    .withStatus(PrivateEndpointServiceConnectionStatus.REJECTED))
-            .withProvisioningState("xacqqudfnbyx");
+                new RegistryPrivateLinkServiceConnectionState().withActionsRequired("sidxasicdd")
+                    .withDescription("vjskgfmoc")
+                    .withStatus(PrivateEndpointServiceConnectionStatus.REJECTED));
         model = BinaryData.fromObject(model).toObject(RegistryPrivateEndpointConnection.class);
-        Assertions.assertEquals("qidbqfatpxllrxcy", model.id());
-        Assertions.assertEquals("oadsuvar", model.location());
-        Assertions.assertEquals("mjsjqb", model.groupIds().get(0));
-        Assertions.assertEquals("oduhp", model.privateEndpoint().subnetArmId());
-        Assertions.assertEquals("ycubeddgs", model.registryPrivateLinkServiceConnectionState().actionsRequired());
-        Assertions.assertEquals("fwqmzqalkrmn", model.registryPrivateLinkServiceConnectionState().description());
+        Assertions.assertEquals("eg", model.id());
+        Assertions.assertEquals("alzxwhcan", model.location());
+        Assertions.assertEquals("yqhlwigdivbkbx", model.groupIds().get(0));
+        Assertions.assertEquals("sqvdaeyygux", model.privateEndpoint().subnetArmId());
+        Assertions.assertEquals("sidxasicdd", model.registryPrivateLinkServiceConnectionState().actionsRequired());
+        Assertions.assertEquals("vjskgfmoc", model.registryPrivateLinkServiceConnectionState().description());
         Assertions.assertEquals(PrivateEndpointServiceConnectionStatus.REJECTED,
             model.registryPrivateLinkServiceConnectionState().status());
-        Assertions.assertEquals("xacqqudfnbyx", model.provisioningState());
     }
 }

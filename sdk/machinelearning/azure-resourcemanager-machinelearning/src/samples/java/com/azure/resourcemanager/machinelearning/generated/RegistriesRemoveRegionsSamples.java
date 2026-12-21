@@ -29,7 +29,7 @@ import java.util.Map;
  */
 public final class RegistriesRemoveRegionsSamples {
     /*
-     * x-ms-original-file: 2026-09-01/Registries/removeRegions.json
+     * x-ms-original-file: 2026-11-01/Registries/removeRegions.json
      */
     /**
      * Sample code: Remove regions from registry.
@@ -62,8 +62,7 @@ public final class RegistriesRemoveRegionsSamples {
                             .withRegistryPrivateLinkServiceConnectionState(
                                 new RegistryPrivateLinkServiceConnectionState().withActionsRequired("string")
                                     .withDescription("string")
-                                    .withStatus(PrivateEndpointServiceConnectionStatus.APPROVED))
-                            .withProvisioningState("string")))
+                                    .withStatus(PrivateEndpointServiceConnectionStatus.APPROVED))))
                     .withPublicNetworkAccess("string")
                     .withRegionDetails(Arrays.asList(new RegistryRegionArmDetails()
                         .withAcrDetails(Arrays.asList(new AcrDetails()

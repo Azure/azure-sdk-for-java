@@ -28,7 +28,7 @@ public final class WorkspaceConnectionsDeleteWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         manager.workspaceConnections()
-            .deleteWithResponse("iiommisbf", "bvm", "jcmpoh", com.azure.core.util.Context.NONE);
+            .deleteWithResponse("cetyyvxkwobbw", "sdpyirtrlzkpje", "gzhhfnaqclep", com.azure.core.util.Context.NONE);
 
     }
 }

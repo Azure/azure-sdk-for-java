@@ -13,29 +13,30 @@ public final class ContainerResourceRequirementsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ContainerResourceRequirements model = BinaryData.fromString(
-            "{\"containerResourceLimits\":{\"cpu\":\"iqullqxbdmvr\",\"gpu\":\"mqerndb\",\"memory\":\"yeofltfnnxrkad\"},\"containerResourceRequests\":{\"cpu\":\"n\",\"gpu\":\"muii\",\"memory\":\"ipfohykfkx\"}}")
+            "{\"containerResourceLimits\":{\"cpu\":\"uewihapfjiiknjdi\",\"gpu\":\"liejhpc\",\"memory\":\"iedfsbwcei\"},\"containerResourceRequests\":{\"cpu\":\"zipbwxgoooxzp\",\"gpu\":\"dmskxknpdgzigjsu\",\"memory\":\"whgsaodkww\"}}")
             .toObject(ContainerResourceRequirements.class);
-        Assertions.assertEquals("iqullqxbdmvr", model.containerResourceLimits().cpu());
-        Assertions.assertEquals("mqerndb", model.containerResourceLimits().gpu());
-        Assertions.assertEquals("yeofltfnnxrkad", model.containerResourceLimits().memory());
-        Assertions.assertEquals("n", model.containerResourceRequests().cpu());
-        Assertions.assertEquals("muii", model.containerResourceRequests().gpu());
-        Assertions.assertEquals("ipfohykfkx", model.containerResourceRequests().memory());
+        Assertions.assertEquals("uewihapfjiiknjdi", model.containerResourceLimits().cpu());
+        Assertions.assertEquals("liejhpc", model.containerResourceLimits().gpu());
+        Assertions.assertEquals("iedfsbwcei", model.containerResourceLimits().memory());
+        Assertions.assertEquals("zipbwxgoooxzp", model.containerResourceRequests().cpu());
+        Assertions.assertEquals("dmskxknpdgzigjsu", model.containerResourceRequests().gpu());
+        Assertions.assertEquals("whgsaodkww", model.containerResourceRequests().memory());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ContainerResourceRequirements model = new ContainerResourceRequirements()
             .withContainerResourceLimits(
-                new ContainerResourceSettings().withCpu("iqullqxbdmvr").withGpu("mqerndb").withMemory("yeofltfnnxrkad"))
-            .withContainerResourceRequests(
-                new ContainerResourceSettings().withCpu("n").withGpu("muii").withMemory("ipfohykfkx"));
+                new ContainerResourceSettings().withCpu("uewihapfjiiknjdi").withGpu("liejhpc").withMemory("iedfsbwcei"))
+            .withContainerResourceRequests(new ContainerResourceSettings().withCpu("zipbwxgoooxzp")
+                .withGpu("dmskxknpdgzigjsu")
+                .withMemory("whgsaodkww"));
         model = BinaryData.fromObject(model).toObject(ContainerResourceRequirements.class);
-        Assertions.assertEquals("iqullqxbdmvr", model.containerResourceLimits().cpu());
-        Assertions.assertEquals("mqerndb", model.containerResourceLimits().gpu());
-        Assertions.assertEquals("yeofltfnnxrkad", model.containerResourceLimits().memory());
-        Assertions.assertEquals("n", model.containerResourceRequests().cpu());
-        Assertions.assertEquals("muii", model.containerResourceRequests().gpu());
-        Assertions.assertEquals("ipfohykfkx", model.containerResourceRequests().memory());
+        Assertions.assertEquals("uewihapfjiiknjdi", model.containerResourceLimits().cpu());
+        Assertions.assertEquals("liejhpc", model.containerResourceLimits().gpu());
+        Assertions.assertEquals("iedfsbwcei", model.containerResourceLimits().memory());
+        Assertions.assertEquals("zipbwxgoooxzp", model.containerResourceRequests().cpu());
+        Assertions.assertEquals("dmskxknpdgzigjsu", model.containerResourceRequests().gpu());
+        Assertions.assertEquals("whgsaodkww", model.containerResourceRequests().memory());
     }
 }

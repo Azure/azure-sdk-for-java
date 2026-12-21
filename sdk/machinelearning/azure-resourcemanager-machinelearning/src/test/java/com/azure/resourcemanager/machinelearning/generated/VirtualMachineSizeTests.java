@@ -16,13 +16,13 @@ public final class VirtualMachineSizeTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         VirtualMachineSize model = BinaryData.fromString(
-            "{\"name\":\"qthkwxfugfz\",\"family\":\"yxduyjnqzbr\",\"vCPUs\":1083198172,\"gpus\":33864061,\"osVhdSizeMB\":885544179,\"maxResourceVolumeMB\":1874576933,\"memoryGB\":54.98890792838672,\"lowPriorityCapable\":true,\"premiumIO\":false,\"estimatedVMPrices\":{\"billingCurrency\":\"USD\",\"unitOfMeasure\":\"OneHour\",\"values\":[{\"retailPrice\":71.73499255755058,\"osType\":\"Windows\",\"vmTier\":\"LowPriority\"},{\"retailPrice\":33.0009690436469,\"osType\":\"Windows\",\"vmTier\":\"LowPriority\"},{\"retailPrice\":98.70723208532884,\"osType\":\"Linux\",\"vmTier\":\"LowPriority\"}]},\"supportedComputeTypes\":[\"yvehyk\"]}")
+            "{\"name\":\"xqfg\",\"family\":\"njqswshesgcsqos\",\"vCPUs\":1722754285,\"gpus\":1121462835,\"osVhdSizeMB\":2089712260,\"maxResourceVolumeMB\":156729704,\"memoryGB\":13.963070815467693,\"lowPriorityCapable\":false,\"premiumIO\":true,\"estimatedVMPrices\":{\"billingCurrency\":\"USD\",\"unitOfMeasure\":\"OneHour\",\"values\":[{\"retailPrice\":29.069787151834348,\"osType\":\"Linux\",\"vmTier\":\"Standard\"},{\"retailPrice\":6.634269788532565,\"osType\":\"Linux\",\"vmTier\":\"LowPriority\"},{\"retailPrice\":76.26132104447356,\"osType\":\"Linux\",\"vmTier\":\"Spot\"},{\"retailPrice\":46.19940791552094,\"osType\":\"Windows\",\"vmTier\":\"Spot\"}]},\"supportedComputeTypes\":[\"ty\"]}")
             .toObject(VirtualMachineSize.class);
         Assertions.assertEquals(BillingCurrency.USD, model.estimatedVMPrices().billingCurrency());
         Assertions.assertEquals(UnitOfMeasure.ONE_HOUR, model.estimatedVMPrices().unitOfMeasure());
-        Assertions.assertEquals(71.73499255755058, model.estimatedVMPrices().values().get(0).retailPrice());
-        Assertions.assertEquals(VMPriceOSType.WINDOWS, model.estimatedVMPrices().values().get(0).osType());
-        Assertions.assertEquals(VMTier.LOW_PRIORITY, model.estimatedVMPrices().values().get(0).vmTier());
-        Assertions.assertEquals("yvehyk", model.supportedComputeTypes().get(0));
+        Assertions.assertEquals(29.069787151834348, model.estimatedVMPrices().values().get(0).retailPrice());
+        Assertions.assertEquals(VMPriceOSType.LINUX, model.estimatedVMPrices().values().get(0).osType());
+        Assertions.assertEquals(VMTier.STANDARD, model.estimatedVMPrices().values().get(0).vmTier());
+        Assertions.assertEquals("ty", model.supportedComputeTypes().get(0));
     }
 }

@@ -28,7 +28,7 @@ public final class RegistryEnvironmentContainersDeleteMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         manager.registryEnvironmentContainers()
-            .delete("pvvihgxsdolodfod", "khaogewdhln", "rjtu", com.azure.core.util.Context.NONE);
+            .delete("vtunjdcl", "gvsjfpsyqvgaaym", "kexhi", com.azure.core.util.Context.NONE);
 
     }
 }

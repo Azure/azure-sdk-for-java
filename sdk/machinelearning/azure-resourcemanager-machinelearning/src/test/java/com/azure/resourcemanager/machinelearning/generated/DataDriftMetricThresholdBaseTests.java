@@ -13,16 +13,16 @@ public final class DataDriftMetricThresholdBaseTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         DataDriftMetricThresholdBase model = BinaryData
-            .fromString("{\"dataType\":\"DataDriftMetricThresholdBase\",\"threshold\":{\"value\":18.066863448488746}}")
+            .fromString("{\"dataType\":\"DataDriftMetricThresholdBase\",\"threshold\":{\"value\":30.69927415713756}}")
             .toObject(DataDriftMetricThresholdBase.class);
-        Assertions.assertEquals(18.066863448488746D, model.threshold().value());
+        Assertions.assertEquals(30.69927415713756D, model.threshold().value());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        DataDriftMetricThresholdBase model = new DataDriftMetricThresholdBase()
-            .withThreshold(new MonitoringThreshold().withValue(18.066863448488746D));
+        DataDriftMetricThresholdBase model
+            = new DataDriftMetricThresholdBase().withThreshold(new MonitoringThreshold().withValue(30.69927415713756D));
         model = BinaryData.fromObject(model).toObject(DataDriftMetricThresholdBase.class);
-        Assertions.assertEquals(18.066863448488746D, model.threshold().value());
+        Assertions.assertEquals(30.69927415713756D, model.threshold().value());
     }
 }

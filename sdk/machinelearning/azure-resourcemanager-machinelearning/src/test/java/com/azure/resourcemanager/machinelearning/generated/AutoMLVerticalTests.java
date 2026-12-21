@@ -15,27 +15,27 @@ public final class AutoMLVerticalTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AutoMLVertical model = BinaryData.fromString(
-            "{\"taskType\":\"AutoMLVertical\",\"logVerbosity\":\"Error\",\"targetColumnName\":\"myr\",\"trainingData\":{\"jobInputType\":\"mltable\",\"mode\":\"ReadWriteMount\",\"uri\":\"alzb\",\"description\":\"brqlpbcjtrpz\"}}")
+            "{\"taskType\":\"AutoMLVertical\",\"logVerbosity\":\"Debug\",\"targetColumnName\":\"e\",\"trainingData\":{\"jobInputType\":\"mltable\",\"mode\":\"EvalDownload\",\"uri\":\"uqloiwyayyzivrmi\",\"description\":\"dql\"}}")
             .toObject(AutoMLVertical.class);
-        Assertions.assertEquals(LogVerbosity.ERROR, model.logVerbosity());
-        Assertions.assertEquals("myr", model.targetColumnName());
-        Assertions.assertEquals("brqlpbcjtrpz", model.trainingData().description());
-        Assertions.assertEquals(InputDeliveryMode.READ_WRITE_MOUNT, model.trainingData().mode());
-        Assertions.assertEquals("alzb", model.trainingData().uri());
+        Assertions.assertEquals(LogVerbosity.DEBUG, model.logVerbosity());
+        Assertions.assertEquals("e", model.targetColumnName());
+        Assertions.assertEquals("dql", model.trainingData().description());
+        Assertions.assertEquals(InputDeliveryMode.EVAL_DOWNLOAD, model.trainingData().mode());
+        Assertions.assertEquals("uqloiwyayyzivrmi", model.trainingData().uri());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        AutoMLVertical model = new AutoMLVertical().withLogVerbosity(LogVerbosity.ERROR)
-            .withTargetColumnName("myr")
-            .withTrainingData(new MLTableJobInput().withDescription("brqlpbcjtrpz")
-                .withMode(InputDeliveryMode.READ_WRITE_MOUNT)
-                .withUri("alzb"));
+        AutoMLVertical model = new AutoMLVertical().withLogVerbosity(LogVerbosity.DEBUG)
+            .withTargetColumnName("e")
+            .withTrainingData(new MLTableJobInput().withDescription("dql")
+                .withMode(InputDeliveryMode.EVAL_DOWNLOAD)
+                .withUri("uqloiwyayyzivrmi"));
         model = BinaryData.fromObject(model).toObject(AutoMLVertical.class);
-        Assertions.assertEquals(LogVerbosity.ERROR, model.logVerbosity());
-        Assertions.assertEquals("myr", model.targetColumnName());
-        Assertions.assertEquals("brqlpbcjtrpz", model.trainingData().description());
-        Assertions.assertEquals(InputDeliveryMode.READ_WRITE_MOUNT, model.trainingData().mode());
-        Assertions.assertEquals("alzb", model.trainingData().uri());
+        Assertions.assertEquals(LogVerbosity.DEBUG, model.logVerbosity());
+        Assertions.assertEquals("e", model.targetColumnName());
+        Assertions.assertEquals("dql", model.trainingData().description());
+        Assertions.assertEquals(InputDeliveryMode.EVAL_DOWNLOAD, model.trainingData().mode());
+        Assertions.assertEquals("uqloiwyayyzivrmi", model.trainingData().uri());
     }
 }

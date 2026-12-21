@@ -21,7 +21,7 @@ public final class UsagesListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"id\":\"iparct\",\"amlWorkspaceLocation\":\"eggtdvhok\",\"type\":\"fawhoosrsol\",\"unit\":\"Count\",\"currentValue\":4473309008343233158,\"limit\":5196948039171445999,\"name\":{\"value\":\"qhjpelnudifie\",\"localizedValue\":\"xorsdvu\"}}]}";
+            = "{\"value\":[{\"id\":\"wexbotbrep\",\"amlWorkspaceLocation\":\"rlieeocyarvsfz\",\"type\":\"scootfsgilwis\",\"unit\":\"Count\",\"currentValue\":7930780786241085314,\"limit\":2319453397257362060,\"name\":{\"value\":\"trfvogknocshmp\",\"localizedValue\":\"qtu\"}}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -30,7 +30,7 @@ public final class UsagesListMockTests {
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        PagedIterable<Usage> response = manager.usages().list("eixazebmmjaigax", com.azure.core.util.Context.NONE);
+        PagedIterable<Usage> response = manager.usages().list("hbzetss", com.azure.core.util.Context.NONE);
 
     }
 }

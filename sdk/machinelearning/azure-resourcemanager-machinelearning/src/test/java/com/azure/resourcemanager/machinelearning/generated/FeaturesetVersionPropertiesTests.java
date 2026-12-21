@@ -26,97 +26,95 @@ public final class FeaturesetVersionPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         FeaturesetVersionProperties model = BinaryData.fromString(
-            "{\"entities\":[\"sgb\",\"xantuygdhg\"],\"materializationSettings\":{\"notification\":{\"emailOn\":[\"JobCompleted\",\"JobCompleted\",\"JobFailed\",\"JobFailed\"],\"emails\":[\"ofulopmjnle\"],\"webhooks\":{\"k\":{\"webhookType\":\"Webhook\",\"eventType\":\"bjpi\"},\"uerct\":{\"webhookType\":\"Webhook\",\"eventType\":\"hu\"}}},\"resource\":{\"instanceType\":\"yintqpbrlcy\"},\"schedule\":{\"triggerType\":\"Recurrence\",\"frequency\":\"Week\",\"interval\":2061344653,\"schedule\":{\"hours\":[316550696],\"minutes\":[1725097508,738270947,243797938,1591492757],\"monthDays\":[274075758,1353596804,1766400172,1449137006],\"weekDays\":[\"Friday\",\"Thursday\",\"Thursday\",\"Wednesday\"]},\"endTime\":\"bstvje\",\"startTime\":\"nrmvvfkoxmlghk\",\"timeZone\":\"idvrmaz\"},\"sparkConfiguration\":{\"wvqsgny\":\"wwexymzvlazipbh\",\"patlbijp\":\"uuzivensrpmeyyvp\"},\"storeType\":\"OnlineAndOffline\"},\"provisioningState\":\"Canceled\",\"specification\":{\"path\":\"hfvolmknb\"},\"stage\":\"wcdommpvfqaw\",\"isAnonymous\":false,\"isArchived\":true,\"description\":\"tuiaclkiexhajlfn\",\"properties\":{\"ygbpvnwswmt\":\"qfyuttd\",\"ctwwgzw\":\"k\",\"og\":\"jlmec\"},\"tags\":{\"fg\":\"yvneeza\",\"rkjjjavfqnvhnq\":\"tmoqqtlffhzb\",\"vidbztjhqtfb\":\"ewdogiyetesy\",\"etnjuhpsprkz\":\"vnynkb\"}}")
+            "{\"entities\":[\"synljphuopxodl\",\"iyntorzihle\",\"sjswsrms\"],\"materializationSettings\":{\"notification\":{\"emailOn\":[\"JobFailed\",\"JobCompleted\"],\"emails\":[\"ckqqzqioxiysui\",\"zynkedya\",\"rwyhqmibzyhwitsm\"],\"webhooks\":{\"z\":{\"webhookType\":\"Webhook\",\"eventType\":\"npcdpumnzgm\"},\"rgjhxb\":{\"webhookType\":\"Webhook\",\"eventType\":\"abikns\"},\"m\":{\"webhookType\":\"Webhook\",\"eventType\":\"tlwwrlk\"},\"y\":{\"webhookType\":\"Webhook\",\"eventType\":\"cvokotllxdyhg\"}}},\"resource\":{\"instanceType\":\"gjltdtbnnhado\"},\"schedule\":{\"triggerType\":\"Recurrence\",\"frequency\":\"Day\",\"interval\":948301726,\"schedule\":{\"hours\":[1256948297,1643615653],\"minutes\":[1515797519,600474862,44638091],\"monthDays\":[924007604],\"weekDays\":[\"Thursday\"]},\"endTime\":\"u\",\"startTime\":\"ik\",\"timeZone\":\"ggxkallatmelwuip\"},\"sparkConfiguration\":{\"gvvcnayrhyr\":\"jzkzi\",\"rdvstkwqqtch\":\"xxmueedn\",\"mtdaa\":\"alm\",\"vgpiohgwxrt\":\"gdv\"},\"storeType\":\"Online\"},\"provisioningState\":\"Deleting\",\"specification\":{\"path\":\"gyqagvrvmnpkuk\"},\"stage\":\"i\",\"isAnonymous\":false,\"isArchived\":false,\"description\":\"wi\",\"properties\":{\"zk\":\"jhfjxwm\"},\"tags\":{\"fjawneaivxwczel\":\"qreyfkzi\",\"r\":\"c\",\"xbjhwuaanozjosph\":\"lsfeaenwabfatkld\",\"ag\":\"oulpjrv\"}}")
             .toObject(FeaturesetVersionProperties.class);
-        Assertions.assertEquals("tuiaclkiexhajlfn", model.description());
-        Assertions.assertEquals("qfyuttd", model.properties().get("ygbpvnwswmt"));
-        Assertions.assertEquals("yvneeza", model.tags().get("fg"));
+        Assertions.assertEquals("wi", model.description());
+        Assertions.assertEquals("jhfjxwm", model.properties().get("zk"));
+        Assertions.assertEquals("qreyfkzi", model.tags().get("fjawneaivxwczel"));
         Assertions.assertFalse(model.isAnonymous());
-        Assertions.assertTrue(model.isArchived());
-        Assertions.assertEquals("sgb", model.entities().get(0));
-        Assertions.assertEquals(EmailNotificationEnableType.JOB_COMPLETED,
+        Assertions.assertFalse(model.isArchived());
+        Assertions.assertEquals("synljphuopxodl", model.entities().get(0));
+        Assertions.assertEquals(EmailNotificationEnableType.JOB_FAILED,
             model.materializationSettings().notification().emailOn().get(0));
-        Assertions.assertEquals("ofulopmjnle", model.materializationSettings().notification().emails().get(0));
-        Assertions.assertEquals("bjpi", model.materializationSettings().notification().webhooks().get("k").eventType());
-        Assertions.assertEquals("yintqpbrlcy", model.materializationSettings().resource().instanceType());
-        Assertions.assertEquals("bstvje", model.materializationSettings().schedule().endTime());
-        Assertions.assertEquals("nrmvvfkoxmlghk", model.materializationSettings().schedule().startTime());
-        Assertions.assertEquals("idvrmaz", model.materializationSettings().schedule().timeZone());
-        Assertions.assertEquals(RecurrenceFrequency.WEEK, model.materializationSettings().schedule().frequency());
-        Assertions.assertEquals(2061344653, model.materializationSettings().schedule().interval());
-        Assertions.assertEquals(316550696, model.materializationSettings().schedule().schedule().hours().get(0));
-        Assertions.assertEquals(1725097508, model.materializationSettings().schedule().schedule().minutes().get(0));
-        Assertions.assertEquals(274075758, model.materializationSettings().schedule().schedule().monthDays().get(0));
-        Assertions.assertEquals(WeekDay.FRIDAY,
+        Assertions.assertEquals("ckqqzqioxiysui", model.materializationSettings().notification().emails().get(0));
+        Assertions.assertEquals("npcdpumnzgm",
+            model.materializationSettings().notification().webhooks().get("z").eventType());
+        Assertions.assertEquals("gjltdtbnnhado", model.materializationSettings().resource().instanceType());
+        Assertions.assertEquals("u", model.materializationSettings().schedule().endTime());
+        Assertions.assertEquals("ik", model.materializationSettings().schedule().startTime());
+        Assertions.assertEquals("ggxkallatmelwuip", model.materializationSettings().schedule().timeZone());
+        Assertions.assertEquals(RecurrenceFrequency.DAY, model.materializationSettings().schedule().frequency());
+        Assertions.assertEquals(948301726, model.materializationSettings().schedule().interval());
+        Assertions.assertEquals(1256948297, model.materializationSettings().schedule().schedule().hours().get(0));
+        Assertions.assertEquals(1515797519, model.materializationSettings().schedule().schedule().minutes().get(0));
+        Assertions.assertEquals(924007604, model.materializationSettings().schedule().schedule().monthDays().get(0));
+        Assertions.assertEquals(WeekDay.THURSDAY,
             model.materializationSettings().schedule().schedule().weekDays().get(0));
-        Assertions.assertEquals("wwexymzvlazipbh", model.materializationSettings().sparkConfiguration().get("wvqsgny"));
-        Assertions.assertEquals(MaterializationStoreType.ONLINE_AND_OFFLINE,
-            model.materializationSettings().storeType());
-        Assertions.assertEquals("hfvolmknb", model.specification().path());
-        Assertions.assertEquals("wcdommpvfqaw", model.stage());
+        Assertions.assertEquals("jzkzi", model.materializationSettings().sparkConfiguration().get("gvvcnayrhyr"));
+        Assertions.assertEquals(MaterializationStoreType.ONLINE, model.materializationSettings().storeType());
+        Assertions.assertEquals("gyqagvrvmnpkuk", model.specification().path());
+        Assertions.assertEquals("i", model.stage());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        FeaturesetVersionProperties model
-            = new FeaturesetVersionProperties().withDescription("tuiaclkiexhajlfn")
-                .withProperties(mapOf("ygbpvnwswmt", "qfyuttd", "ctwwgzw", "k", "og", "jlmec"))
-                .withTags(mapOf("fg", "yvneeza", "rkjjjavfqnvhnq", "tmoqqtlffhzb", "vidbztjhqtfb", "ewdogiyetesy",
-                    "etnjuhpsprkz", "vnynkb"))
-                .withIsAnonymous(false)
-                .withIsArchived(true)
-                .withEntities(Arrays.asList("sgb", "xantuygdhg"))
-                .withMaterializationSettings(
-                    new MaterializationSettings()
-                        .withNotification(new NotificationSetting()
-                            .withEmailOn(Arrays.asList(EmailNotificationEnableType.JOB_COMPLETED,
-                                EmailNotificationEnableType.JOB_COMPLETED, EmailNotificationEnableType.JOB_FAILED,
-                                EmailNotificationEnableType.JOB_FAILED))
-                            .withEmails(Arrays.asList("ofulopmjnle"))
-                            .withWebhooks(mapOf("k", new Webhook().withEventType("bjpi"), "uerct",
-                                new Webhook().withEventType("hu"))))
-                        .withResource(new MaterializationComputeResource().withInstanceType("yintqpbrlcy"))
-                        .withSchedule(new RecurrenceTrigger().withEndTime("bstvje")
-                            .withStartTime("nrmvvfkoxmlghk")
-                            .withTimeZone("idvrmaz")
-                            .withFrequency(RecurrenceFrequency.WEEK)
-                            .withInterval(2061344653)
-                            .withSchedule(new RecurrenceSchedule().withHours(Arrays.asList(316550696))
-                                .withMinutes(Arrays.asList(1725097508, 738270947, 243797938, 1591492757))
-                                .withMonthDays(Arrays.asList(274075758, 1353596804, 1766400172, 1449137006))
-                                .withWeekDays(Arrays.asList(WeekDay.FRIDAY, WeekDay.THURSDAY, WeekDay.THURSDAY,
-                                    WeekDay.WEDNESDAY))))
-                        .withSparkConfiguration(mapOf("wvqsgny", "wwexymzvlazipbh", "patlbijp", "uuzivensrpmeyyvp"))
-                        .withStoreType(MaterializationStoreType.ONLINE_AND_OFFLINE))
-                .withSpecification(new FeaturesetSpecification().withPath("hfvolmknb"))
-                .withStage("wcdommpvfqaw");
+        FeaturesetVersionProperties model = new FeaturesetVersionProperties().withDescription("wi")
+            .withProperties(mapOf("zk", "jhfjxwm"))
+            .withTags(
+                mapOf("fjawneaivxwczel", "qreyfkzi", "r", "c", "xbjhwuaanozjosph", "lsfeaenwabfatkld", "ag", "oulpjrv"))
+            .withIsAnonymous(false)
+            .withIsArchived(false)
+            .withEntities(Arrays.asList("synljphuopxodl", "iyntorzihle", "sjswsrms"))
+            .withMaterializationSettings(new MaterializationSettings()
+                .withNotification(new NotificationSetting()
+                    .withEmailOn(Arrays.asList(EmailNotificationEnableType.JOB_FAILED,
+                        EmailNotificationEnableType.JOB_COMPLETED))
+                    .withEmails(Arrays.asList("ckqqzqioxiysui", "zynkedya", "rwyhqmibzyhwitsm"))
+                    .withWebhooks(mapOf("z", new Webhook().withEventType("npcdpumnzgm"), "rgjhxb",
+                        new Webhook().withEventType("abikns"), "m", new Webhook().withEventType("tlwwrlk"), "y",
+                        new Webhook().withEventType("cvokotllxdyhg"))))
+                .withResource(new MaterializationComputeResource().withInstanceType("gjltdtbnnhado"))
+                .withSchedule(new RecurrenceTrigger().withEndTime("u")
+                    .withStartTime("ik")
+                    .withTimeZone("ggxkallatmelwuip")
+                    .withFrequency(RecurrenceFrequency.DAY)
+                    .withInterval(948301726)
+                    .withSchedule(new RecurrenceSchedule().withHours(Arrays.asList(1256948297, 1643615653))
+                        .withMinutes(Arrays.asList(1515797519, 600474862, 44638091))
+                        .withMonthDays(Arrays.asList(924007604))
+                        .withWeekDays(Arrays.asList(WeekDay.THURSDAY))))
+                .withSparkConfiguration(
+                    mapOf("gvvcnayrhyr", "jzkzi", "rdvstkwqqtch", "xxmueedn", "mtdaa", "alm", "vgpiohgwxrt", "gdv"))
+                .withStoreType(MaterializationStoreType.ONLINE))
+            .withSpecification(new FeaturesetSpecification().withPath("gyqagvrvmnpkuk"))
+            .withStage("i");
         model = BinaryData.fromObject(model).toObject(FeaturesetVersionProperties.class);
-        Assertions.assertEquals("tuiaclkiexhajlfn", model.description());
-        Assertions.assertEquals("qfyuttd", model.properties().get("ygbpvnwswmt"));
-        Assertions.assertEquals("yvneeza", model.tags().get("fg"));
+        Assertions.assertEquals("wi", model.description());
+        Assertions.assertEquals("jhfjxwm", model.properties().get("zk"));
+        Assertions.assertEquals("qreyfkzi", model.tags().get("fjawneaivxwczel"));
         Assertions.assertFalse(model.isAnonymous());
-        Assertions.assertTrue(model.isArchived());
-        Assertions.assertEquals("sgb", model.entities().get(0));
-        Assertions.assertEquals(EmailNotificationEnableType.JOB_COMPLETED,
+        Assertions.assertFalse(model.isArchived());
+        Assertions.assertEquals("synljphuopxodl", model.entities().get(0));
+        Assertions.assertEquals(EmailNotificationEnableType.JOB_FAILED,
             model.materializationSettings().notification().emailOn().get(0));
-        Assertions.assertEquals("ofulopmjnle", model.materializationSettings().notification().emails().get(0));
-        Assertions.assertEquals("bjpi", model.materializationSettings().notification().webhooks().get("k").eventType());
-        Assertions.assertEquals("yintqpbrlcy", model.materializationSettings().resource().instanceType());
-        Assertions.assertEquals("bstvje", model.materializationSettings().schedule().endTime());
-        Assertions.assertEquals("nrmvvfkoxmlghk", model.materializationSettings().schedule().startTime());
-        Assertions.assertEquals("idvrmaz", model.materializationSettings().schedule().timeZone());
-        Assertions.assertEquals(RecurrenceFrequency.WEEK, model.materializationSettings().schedule().frequency());
-        Assertions.assertEquals(2061344653, model.materializationSettings().schedule().interval());
-        Assertions.assertEquals(316550696, model.materializationSettings().schedule().schedule().hours().get(0));
-        Assertions.assertEquals(1725097508, model.materializationSettings().schedule().schedule().minutes().get(0));
-        Assertions.assertEquals(274075758, model.materializationSettings().schedule().schedule().monthDays().get(0));
-        Assertions.assertEquals(WeekDay.FRIDAY,
+        Assertions.assertEquals("ckqqzqioxiysui", model.materializationSettings().notification().emails().get(0));
+        Assertions.assertEquals("npcdpumnzgm",
+            model.materializationSettings().notification().webhooks().get("z").eventType());
+        Assertions.assertEquals("gjltdtbnnhado", model.materializationSettings().resource().instanceType());
+        Assertions.assertEquals("u", model.materializationSettings().schedule().endTime());
+        Assertions.assertEquals("ik", model.materializationSettings().schedule().startTime());
+        Assertions.assertEquals("ggxkallatmelwuip", model.materializationSettings().schedule().timeZone());
+        Assertions.assertEquals(RecurrenceFrequency.DAY, model.materializationSettings().schedule().frequency());
+        Assertions.assertEquals(948301726, model.materializationSettings().schedule().interval());
+        Assertions.assertEquals(1256948297, model.materializationSettings().schedule().schedule().hours().get(0));
+        Assertions.assertEquals(1515797519, model.materializationSettings().schedule().schedule().minutes().get(0));
+        Assertions.assertEquals(924007604, model.materializationSettings().schedule().schedule().monthDays().get(0));
+        Assertions.assertEquals(WeekDay.THURSDAY,
             model.materializationSettings().schedule().schedule().weekDays().get(0));
-        Assertions.assertEquals("wwexymzvlazipbh", model.materializationSettings().sparkConfiguration().get("wvqsgny"));
-        Assertions.assertEquals(MaterializationStoreType.ONLINE_AND_OFFLINE,
-            model.materializationSettings().storeType());
-        Assertions.assertEquals("hfvolmknb", model.specification().path());
-        Assertions.assertEquals("wcdommpvfqaw", model.stage());
+        Assertions.assertEquals("jzkzi", model.materializationSettings().sparkConfiguration().get("gvvcnayrhyr"));
+        Assertions.assertEquals(MaterializationStoreType.ONLINE, model.materializationSettings().storeType());
+        Assertions.assertEquals("gyqagvrvmnpkuk", model.specification().path());
+        Assertions.assertEquals("i", model.stage());
     }
 
     // Use "Map.of" if available

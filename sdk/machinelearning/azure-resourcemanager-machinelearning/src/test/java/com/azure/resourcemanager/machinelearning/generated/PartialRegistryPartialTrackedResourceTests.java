@@ -19,38 +19,38 @@ public final class PartialRegistryPartialTrackedResourceTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         PartialRegistryPartialTrackedResource model = BinaryData.fromString(
-            "{\"identity\":{\"principalId\":\"ovsm\",\"tenantId\":\"xwabmqoe\",\"type\":\"None\",\"userAssignedIdentities\":{\"tujitcjedft\":{\"principalId\":\"vtpuqujmqlgk\",\"clientId\":\"tndoaongbjc\"},\"i\":{\"principalId\":\"ae\",\"clientId\":\"ojvdcpzfoqo\"}}},\"sku\":{\"capacity\":1540347463,\"family\":\"rzgszufoxci\",\"name\":\"p\",\"size\":\"oamciodh\",\"tier\":\"Premium\"},\"tags\":{\"toego\":\"khnzbonlw\",\"vbtqgsfraoyzk\":\"dwbwhkszzcmrvexz\",\"yuuximerqfobwyzn\":\"owtlmnguxawqald\",\"fhpagmhrskdsnf\":\"bykutw\"}}")
+            "{\"identity\":{\"principalId\":\"dqns\",\"tenantId\":\"zpbgtgkylkdg\",\"type\":\"SystemAssigned\",\"userAssignedIdentities\":{\"fhpfeoajvgcxtx\":{\"principalId\":\"utlwxezwzhok\",\"clientId\":\"wnhhtqlgehgppip\"},\"txfkfweg\":{\"principalId\":\"sheafid\",\"clientId\":\"ugsresmkssjhoi\"},\"wsldrizetpwbr\":{\"principalId\":\"hpt\",\"clientId\":\"lucbiqtgdqohm\"}}},\"sku\":{\"capacity\":1155046174,\"family\":\"bphbqzmizakakank\",\"name\":\"dnjzh\",\"size\":\"oylhjlmuoyxprimr\",\"tier\":\"Basic\"},\"tags\":{\"eislstvasylwx\":\"ecj\",\"eoohguufuzboyj\":\"zaum\"}}")
             .toObject(PartialRegistryPartialTrackedResource.class);
-        Assertions.assertEquals(ManagedServiceIdentityType.NONE, model.identity().type());
-        Assertions.assertEquals(1540347463, model.sku().capacity());
-        Assertions.assertEquals("rzgszufoxci", model.sku().family());
-        Assertions.assertEquals("p", model.sku().name());
-        Assertions.assertEquals("oamciodh", model.sku().size());
-        Assertions.assertEquals(SkuTier.PREMIUM, model.sku().tier());
-        Assertions.assertEquals("khnzbonlw", model.tags().get("toego"));
+        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED, model.identity().type());
+        Assertions.assertEquals(1155046174, model.sku().capacity());
+        Assertions.assertEquals("bphbqzmizakakank", model.sku().family());
+        Assertions.assertEquals("dnjzh", model.sku().name());
+        Assertions.assertEquals("oylhjlmuoyxprimr", model.sku().size());
+        Assertions.assertEquals(SkuTier.BASIC, model.sku().tier());
+        Assertions.assertEquals("ecj", model.tags().get("eislstvasylwx"));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         PartialRegistryPartialTrackedResource model = new PartialRegistryPartialTrackedResource()
-            .withIdentity(new RegistryPartialManagedServiceIdentity().withType(ManagedServiceIdentityType.NONE)
-                .withUserAssignedIdentities(
-                    mapOf("tujitcjedft", new UserAssignedIdentity(), "i", new UserAssignedIdentity())))
-            .withSku(new PartialSku().withCapacity(1540347463)
-                .withFamily("rzgszufoxci")
-                .withName("p")
-                .withSize("oamciodh")
-                .withTier(SkuTier.PREMIUM))
-            .withTags(mapOf("toego", "khnzbonlw", "vbtqgsfraoyzk", "dwbwhkszzcmrvexz", "yuuximerqfobwyzn",
-                "owtlmnguxawqald", "fhpagmhrskdsnf", "bykutw"));
+            .withIdentity(
+                new RegistryPartialManagedServiceIdentity().withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED)
+                    .withUserAssignedIdentities(mapOf("fhpfeoajvgcxtx", new UserAssignedIdentity(), "txfkfweg",
+                        new UserAssignedIdentity(), "wsldrizetpwbr", new UserAssignedIdentity())))
+            .withSku(new PartialSku().withCapacity(1155046174)
+                .withFamily("bphbqzmizakakank")
+                .withName("dnjzh")
+                .withSize("oylhjlmuoyxprimr")
+                .withTier(SkuTier.BASIC))
+            .withTags(mapOf("eislstvasylwx", "ecj", "eoohguufuzboyj", "zaum"));
         model = BinaryData.fromObject(model).toObject(PartialRegistryPartialTrackedResource.class);
-        Assertions.assertEquals(ManagedServiceIdentityType.NONE, model.identity().type());
-        Assertions.assertEquals(1540347463, model.sku().capacity());
-        Assertions.assertEquals("rzgszufoxci", model.sku().family());
-        Assertions.assertEquals("p", model.sku().name());
-        Assertions.assertEquals("oamciodh", model.sku().size());
-        Assertions.assertEquals(SkuTier.PREMIUM, model.sku().tier());
-        Assertions.assertEquals("khnzbonlw", model.tags().get("toego"));
+        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED, model.identity().type());
+        Assertions.assertEquals(1155046174, model.sku().capacity());
+        Assertions.assertEquals("bphbqzmizakakank", model.sku().family());
+        Assertions.assertEquals("dnjzh", model.sku().name());
+        Assertions.assertEquals("oylhjlmuoyxprimr", model.sku().size());
+        Assertions.assertEquals(SkuTier.BASIC, model.sku().tier());
+        Assertions.assertEquals("ecj", model.tags().get("eislstvasylwx"));
     }
 
     // Use "Map.of" if available

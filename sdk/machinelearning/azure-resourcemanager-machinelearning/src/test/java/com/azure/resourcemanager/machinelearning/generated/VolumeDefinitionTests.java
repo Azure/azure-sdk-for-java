@@ -16,41 +16,40 @@ public final class VolumeDefinitionTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         VolumeDefinition model = BinaryData.fromString(
-            "{\"type\":\"npipe\",\"readOnly\":true,\"source\":\"bsvbwyot\",\"target\":\"nb\",\"consistency\":\"hjgclxaxwcf\",\"bind\":{\"propagation\":\"psdzkuc\",\"createHostPath\":true,\"selinux\":\"doaqipmnxclfrsb\"},\"volume\":{\"nocopy\":false},\"tmpfs\":{\"size\":1040404447}}")
+            "{\"type\":\"tmpfs\",\"readOnly\":false,\"source\":\"feqb\",\"target\":\"dostwygufmwe\",\"consistency\":\"xgwzzkw\",\"bind\":{\"propagation\":\"cjgpvcqzvzrb\",\"createHostPath\":false,\"selinux\":\"hlx\"},\"volume\":{\"nocopy\":false},\"tmpfs\":{\"size\":1131660874}}")
             .toObject(VolumeDefinition.class);
-        Assertions.assertEquals(VolumeDefinitionType.NPIPE, model.type());
-        Assertions.assertTrue(model.readOnly());
-        Assertions.assertEquals("bsvbwyot", model.source());
-        Assertions.assertEquals("nb", model.target());
-        Assertions.assertEquals("hjgclxaxwcf", model.consistency());
-        Assertions.assertEquals("psdzkuc", model.bind().propagation());
-        Assertions.assertTrue(model.bind().createHostPath());
-        Assertions.assertEquals("doaqipmnxclfrsb", model.bind().selinux());
+        Assertions.assertEquals(VolumeDefinitionType.TMPFS, model.type());
+        Assertions.assertFalse(model.readOnly());
+        Assertions.assertEquals("feqb", model.source());
+        Assertions.assertEquals("dostwygufmwe", model.target());
+        Assertions.assertEquals("xgwzzkw", model.consistency());
+        Assertions.assertEquals("cjgpvcqzvzrb", model.bind().propagation());
+        Assertions.assertFalse(model.bind().createHostPath());
+        Assertions.assertEquals("hlx", model.bind().selinux());
         Assertions.assertFalse(model.volume().nocopy());
-        Assertions.assertEquals(1040404447, model.tmpfs().size());
+        Assertions.assertEquals(1131660874, model.tmpfs().size());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        VolumeDefinition model = new VolumeDefinition().withType(VolumeDefinitionType.NPIPE)
-            .withReadOnly(true)
-            .withSource("bsvbwyot")
-            .withTarget("nb")
-            .withConsistency("hjgclxaxwcf")
-            .withBind(
-                new BindOptions().withPropagation("psdzkuc").withCreateHostPath(true).withSelinux("doaqipmnxclfrsb"))
+        VolumeDefinition model = new VolumeDefinition().withType(VolumeDefinitionType.TMPFS)
+            .withReadOnly(false)
+            .withSource("feqb")
+            .withTarget("dostwygufmwe")
+            .withConsistency("xgwzzkw")
+            .withBind(new BindOptions().withPropagation("cjgpvcqzvzrb").withCreateHostPath(false).withSelinux("hlx"))
             .withVolume(new VolumeOptions().withNocopy(false))
-            .withTmpfs(new TmpfsOptions().withSize(1040404447));
+            .withTmpfs(new TmpfsOptions().withSize(1131660874));
         model = BinaryData.fromObject(model).toObject(VolumeDefinition.class);
-        Assertions.assertEquals(VolumeDefinitionType.NPIPE, model.type());
-        Assertions.assertTrue(model.readOnly());
-        Assertions.assertEquals("bsvbwyot", model.source());
-        Assertions.assertEquals("nb", model.target());
-        Assertions.assertEquals("hjgclxaxwcf", model.consistency());
-        Assertions.assertEquals("psdzkuc", model.bind().propagation());
-        Assertions.assertTrue(model.bind().createHostPath());
-        Assertions.assertEquals("doaqipmnxclfrsb", model.bind().selinux());
+        Assertions.assertEquals(VolumeDefinitionType.TMPFS, model.type());
+        Assertions.assertFalse(model.readOnly());
+        Assertions.assertEquals("feqb", model.source());
+        Assertions.assertEquals("dostwygufmwe", model.target());
+        Assertions.assertEquals("xgwzzkw", model.consistency());
+        Assertions.assertEquals("cjgpvcqzvzrb", model.bind().propagation());
+        Assertions.assertFalse(model.bind().createHostPath());
+        Assertions.assertEquals("hlx", model.bind().selinux());
         Assertions.assertFalse(model.volume().nocopy());
-        Assertions.assertEquals(1040404447, model.tmpfs().size());
+        Assertions.assertEquals(1131660874, model.tmpfs().size());
     }
 }

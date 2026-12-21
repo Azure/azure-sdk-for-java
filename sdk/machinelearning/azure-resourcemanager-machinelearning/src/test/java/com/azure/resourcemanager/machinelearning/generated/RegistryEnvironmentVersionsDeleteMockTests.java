@@ -28,7 +28,7 @@ public final class RegistryEnvironmentVersionsDeleteMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         manager.registryEnvironmentVersions()
-            .delete("winrgukqobo", "qllt", "lqufkrnrbnjkcol", "zqlyputawdmdikuf", com.azure.core.util.Context.NONE);
+            .delete("xdvgxtefvsictoqc", "zmznoe", "qdu", "qbz", com.azure.core.util.Context.NONE);
 
     }
 }

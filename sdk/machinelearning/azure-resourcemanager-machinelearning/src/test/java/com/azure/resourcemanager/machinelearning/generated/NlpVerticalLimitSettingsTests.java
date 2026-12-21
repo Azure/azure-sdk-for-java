@@ -13,21 +13,21 @@ public final class NlpVerticalLimitSettingsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NlpVerticalLimitSettings model = BinaryData
-            .fromString("{\"maxConcurrentTrials\":2041266169,\"maxTrials\":907597934,\"timeout\":\"PT136H4M56S\"}")
+            .fromString("{\"maxConcurrentTrials\":1968197615,\"maxTrials\":252288906,\"timeout\":\"PT82H16M56S\"}")
             .toObject(NlpVerticalLimitSettings.class);
-        Assertions.assertEquals(2041266169, model.maxConcurrentTrials());
-        Assertions.assertEquals(907597934, model.maxTrials());
-        Assertions.assertEquals(Duration.parse("PT136H4M56S"), model.timeout());
+        Assertions.assertEquals(1968197615, model.maxConcurrentTrials());
+        Assertions.assertEquals(252288906, model.maxTrials());
+        Assertions.assertEquals(Duration.parse("PT82H16M56S"), model.timeout());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        NlpVerticalLimitSettings model = new NlpVerticalLimitSettings().withMaxConcurrentTrials(2041266169)
-            .withMaxTrials(907597934)
-            .withTimeout(Duration.parse("PT136H4M56S"));
+        NlpVerticalLimitSettings model = new NlpVerticalLimitSettings().withMaxConcurrentTrials(1968197615)
+            .withMaxTrials(252288906)
+            .withTimeout(Duration.parse("PT82H16M56S"));
         model = BinaryData.fromObject(model).toObject(NlpVerticalLimitSettings.class);
-        Assertions.assertEquals(2041266169, model.maxConcurrentTrials());
-        Assertions.assertEquals(907597934, model.maxTrials());
-        Assertions.assertEquals(Duration.parse("PT136H4M56S"), model.timeout());
+        Assertions.assertEquals(1968197615, model.maxConcurrentTrials());
+        Assertions.assertEquals(252288906, model.maxTrials());
+        Assertions.assertEquals(Duration.parse("PT82H16M56S"), model.timeout());
     }
 }

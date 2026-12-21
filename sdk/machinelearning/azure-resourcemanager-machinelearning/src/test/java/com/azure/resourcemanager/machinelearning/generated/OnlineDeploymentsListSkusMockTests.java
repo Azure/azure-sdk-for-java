@@ -24,7 +24,7 @@ public final class OnlineDeploymentsListSkusMockTests {
     @Test
     public void testListSkus() throws Exception {
         String responseStr
-            = "{\"value\":[{\"capacity\":{\"default\":1426953310,\"maximum\":1123638353,\"minimum\":1892390006,\"scaleType\":\"Automatic\"},\"resourceType\":\"yjwjmyubhtmlgjai\",\"sku\":{\"name\":\"ymjdwirglqibj\",\"tier\":\"Free\"}}]}";
+            = "{\"value\":[{\"capacity\":{\"default\":474722702,\"maximum\":347852580,\"minimum\":1927877299,\"scaleType\":\"Automatic\"},\"resourceType\":\"yhhwpufrsprey\",\"sku\":{\"name\":\"qc\",\"tier\":\"Premium\"}}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -34,14 +34,14 @@ public final class OnlineDeploymentsListSkusMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<SkuResource> response = manager.onlineDeployments()
-            .listSkus("rqqiwfysujcv", "clgp", "xrxyr", "wzs", 2096065996, "gebpskbpci",
+            .listSkus("sdudhnhsm", "fg", "mxtxfuhxyk", "fyzevcknglf", 1626734603, "ozzfysffr",
                 com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals(1426953310, response.iterator().next().capacity().defaultProperty());
-        Assertions.assertEquals(1123638353, response.iterator().next().capacity().maximum());
-        Assertions.assertEquals(1892390006, response.iterator().next().capacity().minimum());
+        Assertions.assertEquals(474722702, response.iterator().next().capacity().defaultProperty());
+        Assertions.assertEquals(347852580, response.iterator().next().capacity().maximum());
+        Assertions.assertEquals(1927877299, response.iterator().next().capacity().minimum());
         Assertions.assertEquals(SkuScaleType.AUTOMATIC, response.iterator().next().capacity().scaleType());
-        Assertions.assertEquals("ymjdwirglqibj", response.iterator().next().sku().name());
-        Assertions.assertEquals(SkuTier.FREE, response.iterator().next().sku().tier());
+        Assertions.assertEquals("qc", response.iterator().next().sku().name());
+        Assertions.assertEquals(SkuTier.PREMIUM, response.iterator().next().sku().tier());
     }
 }

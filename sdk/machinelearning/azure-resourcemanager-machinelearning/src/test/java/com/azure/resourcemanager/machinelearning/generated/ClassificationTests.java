@@ -30,153 +30,175 @@ public final class ClassificationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         Classification model = BinaryData.fromString(
-            "{\"taskType\":\"Classification\",\"cvSplitColumnNames\":[\"di\",\"bxnhsqeaeo\",\"qelwgdhuruzytza\",\"ogatmoljiy\"],\"featurizationSettings\":{\"blockedTransformers\":[\"WoETargetEncoder\",\"TfIdf\",\"TextTargetEncoder\"],\"columnNameAndTypes\":{\"lugdybnhrxlelf\":\"kneerzztrknsj\",\"htdm\":\"hkeizcp\",\"c\":\"wjekptycaydbj\"},\"enableDnnFeaturization\":true,\"mode\":\"Off\",\"transformerParams\":{\"bfokxkhu\":[{\"fields\":[\"hsurlgw\",\"kpmmz\",\"stauolawi\",\"bmom\"],\"parameters\":\"\\\"datavvjhvvlrlohewjj\\\"\"},{\"fields\":[\"nkdflqions\",\"aeqkzfzqxjoshoh\",\"otryegp\"],\"parameters\":\"\\\"dataxrmexznlw\\\"\"}]},\"datasetLanguage\":\"erufgjblcdrmy\"},\"limitSettings\":{\"enableEarlyTermination\":false,\"exitScore\":5.908415619005803,\"maxConcurrentTrials\":1660721464,\"maxCoresPerTrial\":633205349,\"maxTrials\":97795981,\"timeout\":\"PT18H53M21S\",\"trialTimeout\":\"PT86H51M38S\"},\"nCrossValidations\":{\"mode\":\"NCrossValidations\"},\"testData\":{\"jobInputType\":\"mltable\",\"mode\":\"Direct\",\"uri\":\"nht\",\"description\":\"do\"},\"testDataSize\":38.37370380197434,\"validationData\":{\"jobInputType\":\"mltable\",\"mode\":\"EvalDownload\",\"uri\":\"nnuxxrkkmhm\",\"description\":\"lwe\"},\"validationDataSize\":87.60982000110748,\"weightColumnName\":\"frhjulrsulwzp\",\"positiveLabel\":\"usnaw\",\"primaryMetric\":\"AveragePrecisionScoreWeighted\",\"trainingSettings\":{\"allowedTrainingAlgorithms\":[\"SGD\"],\"blockedTrainingAlgorithms\":[\"SVM\",\"RandomForest\",\"GradientBoosting\"],\"enableDnnTraining\":true,\"enableModelExplainability\":false,\"enableOnnxCompatibleModels\":false,\"enableStackEnsemble\":true,\"enableVoteEnsemble\":true,\"ensembleModelDownloadTimeout\":\"PT163H38M8S\",\"stackEnsembleSettings\":{\"stackMetaLearnerKWargs\":\"\\\"dataghctxbxmolpcqyde\\\"\",\"stackMetaLearnerTrainPercentage\":41.00364644664779,\"stackMetaLearnerType\":\"None\"}},\"logVerbosity\":\"NotSet\",\"targetColumnName\":\"frjeizikgqaboohx\",\"trainingData\":{\"jobInputType\":\"mltable\",\"mode\":\"ReadOnlyMount\",\"uri\":\"gycqsxrmd\",\"description\":\"wuyqaeo\"}}")
+            "{\"taskType\":\"Classification\",\"cvSplitColumnNames\":[\"trqrejda\"],\"featurizationSettings\":{\"blockedTransformers\":[\"CountVectorizer\",\"WordEmbedding\"],\"columnNameAndTypes\":{\"fsn\":\"ahlfxlmuifmuadj\",\"gztlcgc\":\"skiioshjgczetybn\",\"hfjv\":\"j\",\"ljkxpylrwoxz\":\"ywjzebecuvlbefvw\"},\"enableDnnFeaturization\":false,\"mode\":\"Custom\",\"transformerParams\":{\"tfxcpupuk\":[{\"fields\":[\"ypdvrbkerdkdkga\",\"qwjxi\"],\"parameters\":\"\\\"datafkcefeygz\\\"\"},{\"fields\":[\"oisfmnaybdjn\"],\"parameters\":\"\\\"datamentqo\\\"\"},{\"fields\":[\"hymxymulwivqtow\"],\"parameters\":\"\\\"datalsycoyb\\\"\"},{\"fields\":[\"squbfajcywh\"],\"parameters\":\"\\\"datawmchqo\\\"\"}],\"bfas\":[{\"fields\":[\"zpwdlvwtiwsmo\"],\"parameters\":\"\\\"dataonhqnam\\\"\"},{\"fields\":[\"ltassaekewna\",\"eajbkajlcyizyddc\"],\"parameters\":\"\\\"dataod\\\"\"},{\"fields\":[\"fsxxby\",\"e\"],\"parameters\":\"\\\"datalvgecpwgoljtz\\\"\"},{\"fields\":[\"xsdobygoogxqapjx\",\"azyj\",\"ucsa\"],\"parameters\":\"\\\"datajnosdkv\\\"\"}],\"aahzbhuroolkol\":[{\"fields\":[\"rnzpducdaak\",\"ujktzb\",\"imyfpqdo\",\"kpp\"],\"parameters\":\"\\\"datayytfvpct\\\"\"},{\"fields\":[\"kffffgkuh\"],\"parameters\":\"\\\"datawhvuldbkk\\\"\"},{\"fields\":[\"kj\",\"gawgazmxjqi\",\"h\"],\"parameters\":\"\\\"datajsbcml\\\"\"}]},\"datasetLanguage\":\"hhmo\"},\"limitSettings\":{\"enableEarlyTermination\":false,\"exitScore\":54.35892968216187,\"maxConcurrentTrials\":1997550822,\"maxCoresPerTrial\":259650904,\"maxTrials\":1963488932,\"timeout\":\"PT47H24M37S\",\"trialTimeout\":\"PT57H16M10S\"},\"nCrossValidations\":{\"mode\":\"NCrossValidations\"},\"testData\":{\"jobInputType\":\"mltable\",\"mode\":\"ReadWriteMount\",\"uri\":\"xw\",\"description\":\"okdxkukmkcz\"},\"testDataSize\":76.58888254630357,\"validationData\":{\"jobInputType\":\"mltable\",\"mode\":\"Download\",\"uri\":\"eqshavljqkxyrqol\",\"description\":\"hbbnkgzuk\"},\"validationDataSize\":5.873123857490381,\"weightColumnName\":\"kjthfce\",\"positiveLabel\":\"ncjmlfuyf\",\"primaryMetric\":\"PrecisionScoreWeighted\",\"trainingSettings\":{\"allowedTrainingAlgorithms\":[\"BernoulliNaiveBayes\",\"BernoulliNaiveBayes\",\"DecisionTree\"],\"blockedTrainingAlgorithms\":[\"DecisionTree\",\"LinearSVM\",\"XGBoostClassifier\"],\"enableDnnTraining\":false,\"enableModelExplainability\":false,\"enableOnnxCompatibleModels\":true,\"enableStackEnsemble\":true,\"enableVoteEnsemble\":false,\"ensembleModelDownloadTimeout\":\"PT179H18S\",\"stackEnsembleSettings\":{\"stackMetaLearnerKWargs\":\"\\\"datalqkrs\\\"\",\"stackMetaLearnerTrainPercentage\":61.176413927313064,\"stackMetaLearnerType\":\"LogisticRegression\"}},\"logVerbosity\":\"Warning\",\"targetColumnName\":\"mdtff\",\"trainingData\":{\"jobInputType\":\"mltable\",\"mode\":\"EvalMount\",\"uri\":\"mrkkhmwd\",\"description\":\"lgyqixokw\"}}")
             .toObject(Classification.class);
-        Assertions.assertEquals(LogVerbosity.NOT_SET, model.logVerbosity());
-        Assertions.assertEquals("frjeizikgqaboohx", model.targetColumnName());
-        Assertions.assertEquals("wuyqaeo", model.trainingData().description());
-        Assertions.assertEquals(InputDeliveryMode.READ_ONLY_MOUNT, model.trainingData().mode());
-        Assertions.assertEquals("gycqsxrmd", model.trainingData().uri());
-        Assertions.assertEquals("di", model.cvSplitColumnNames().get(0));
-        Assertions.assertEquals("erufgjblcdrmy", model.featurizationSettings().datasetLanguage());
-        Assertions.assertEquals(BlockedTransformers.WO_ETARGET_ENCODER,
+        Assertions.assertEquals(LogVerbosity.WARNING, model.logVerbosity());
+        Assertions.assertEquals("mdtff", model.targetColumnName());
+        Assertions.assertEquals("lgyqixokw", model.trainingData().description());
+        Assertions.assertEquals(InputDeliveryMode.EVAL_MOUNT, model.trainingData().mode());
+        Assertions.assertEquals("mrkkhmwd", model.trainingData().uri());
+        Assertions.assertEquals("trqrejda", model.cvSplitColumnNames().get(0));
+        Assertions.assertEquals("hhmo", model.featurizationSettings().datasetLanguage());
+        Assertions.assertEquals(BlockedTransformers.COUNT_VECTORIZER,
             model.featurizationSettings().blockedTransformers().get(0));
-        Assertions.assertEquals("kneerzztrknsj",
-            model.featurizationSettings().columnNameAndTypes().get("lugdybnhrxlelf"));
-        Assertions.assertTrue(model.featurizationSettings().enableDnnFeaturization());
-        Assertions.assertEquals(FeaturizationMode.OFF, model.featurizationSettings().mode());
-        Assertions.assertEquals("hsurlgw",
-            model.featurizationSettings().transformerParams().get("bfokxkhu").get(0).fields().get(0));
+        Assertions.assertEquals("ahlfxlmuifmuadj", model.featurizationSettings().columnNameAndTypes().get("fsn"));
+        Assertions.assertFalse(model.featurizationSettings().enableDnnFeaturization());
+        Assertions.assertEquals(FeaturizationMode.CUSTOM, model.featurizationSettings().mode());
+        Assertions.assertEquals("ypdvrbkerdkdkga",
+            model.featurizationSettings().transformerParams().get("tfxcpupuk").get(0).fields().get(0));
         Assertions.assertFalse(model.limitSettings().enableEarlyTermination());
-        Assertions.assertEquals(5.908415619005803D, model.limitSettings().exitScore());
-        Assertions.assertEquals(1660721464, model.limitSettings().maxConcurrentTrials());
-        Assertions.assertEquals(633205349, model.limitSettings().maxCoresPerTrial());
-        Assertions.assertEquals(97795981, model.limitSettings().maxTrials());
-        Assertions.assertEquals(Duration.parse("PT18H53M21S"), model.limitSettings().timeout());
-        Assertions.assertEquals(Duration.parse("PT86H51M38S"), model.limitSettings().trialTimeout());
-        Assertions.assertEquals("do", model.testData().description());
-        Assertions.assertEquals(InputDeliveryMode.DIRECT, model.testData().mode());
-        Assertions.assertEquals("nht", model.testData().uri());
-        Assertions.assertEquals(38.37370380197434D, model.testDataSize());
-        Assertions.assertEquals("lwe", model.validationData().description());
-        Assertions.assertEquals(InputDeliveryMode.EVAL_DOWNLOAD, model.validationData().mode());
-        Assertions.assertEquals("nnuxxrkkmhm", model.validationData().uri());
-        Assertions.assertEquals(87.60982000110748D, model.validationDataSize());
-        Assertions.assertEquals("frhjulrsulwzp", model.weightColumnName());
-        Assertions.assertEquals("usnaw", model.positiveLabel());
-        Assertions.assertEquals(ClassificationPrimaryMetrics.AVERAGE_PRECISION_SCORE_WEIGHTED, model.primaryMetric());
-        Assertions.assertTrue(model.trainingSettings().enableDnnTraining());
+        Assertions.assertEquals(54.35892968216187D, model.limitSettings().exitScore());
+        Assertions.assertEquals(1997550822, model.limitSettings().maxConcurrentTrials());
+        Assertions.assertEquals(259650904, model.limitSettings().maxCoresPerTrial());
+        Assertions.assertEquals(1963488932, model.limitSettings().maxTrials());
+        Assertions.assertEquals(Duration.parse("PT47H24M37S"), model.limitSettings().timeout());
+        Assertions.assertEquals(Duration.parse("PT57H16M10S"), model.limitSettings().trialTimeout());
+        Assertions.assertEquals("okdxkukmkcz", model.testData().description());
+        Assertions.assertEquals(InputDeliveryMode.READ_WRITE_MOUNT, model.testData().mode());
+        Assertions.assertEquals("xw", model.testData().uri());
+        Assertions.assertEquals(76.58888254630357D, model.testDataSize());
+        Assertions.assertEquals("hbbnkgzuk", model.validationData().description());
+        Assertions.assertEquals(InputDeliveryMode.DOWNLOAD, model.validationData().mode());
+        Assertions.assertEquals("eqshavljqkxyrqol", model.validationData().uri());
+        Assertions.assertEquals(5.873123857490381D, model.validationDataSize());
+        Assertions.assertEquals("kjthfce", model.weightColumnName());
+        Assertions.assertEquals("ncjmlfuyf", model.positiveLabel());
+        Assertions.assertEquals(ClassificationPrimaryMetrics.PRECISION_SCORE_WEIGHTED, model.primaryMetric());
+        Assertions.assertFalse(model.trainingSettings().enableDnnTraining());
         Assertions.assertFalse(model.trainingSettings().enableModelExplainability());
-        Assertions.assertFalse(model.trainingSettings().enableOnnxCompatibleModels());
+        Assertions.assertTrue(model.trainingSettings().enableOnnxCompatibleModels());
         Assertions.assertTrue(model.trainingSettings().enableStackEnsemble());
-        Assertions.assertTrue(model.trainingSettings().enableVoteEnsemble());
-        Assertions.assertEquals(Duration.parse("PT163H38M8S"), model.trainingSettings().ensembleModelDownloadTimeout());
-        Assertions.assertEquals(41.00364644664779D,
+        Assertions.assertFalse(model.trainingSettings().enableVoteEnsemble());
+        Assertions.assertEquals(Duration.parse("PT179H18S"), model.trainingSettings().ensembleModelDownloadTimeout());
+        Assertions.assertEquals(61.176413927313064D,
             model.trainingSettings().stackEnsembleSettings().stackMetaLearnerTrainPercentage());
-        Assertions.assertEquals(StackMetaLearnerType.NONE,
+        Assertions.assertEquals(StackMetaLearnerType.LOGISTIC_REGRESSION,
             model.trainingSettings().stackEnsembleSettings().stackMetaLearnerType());
-        Assertions.assertEquals(ClassificationModels.SGD, model.trainingSettings().allowedTrainingAlgorithms().get(0));
-        Assertions.assertEquals(ClassificationModels.SVM, model.trainingSettings().blockedTrainingAlgorithms().get(0));
+        Assertions.assertEquals(ClassificationModels.BERNOULLI_NAIVE_BAYES,
+            model.trainingSettings().allowedTrainingAlgorithms().get(0));
+        Assertions.assertEquals(ClassificationModels.DECISION_TREE,
+            model.trainingSettings().blockedTrainingAlgorithms().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        Classification model
-            = new Classification().withLogVerbosity(LogVerbosity.NOT_SET)
-                .withTargetColumnName("frjeizikgqaboohx")
-                .withTrainingData(new MLTableJobInput().withDescription("wuyqaeo")
-                    .withMode(InputDeliveryMode.READ_ONLY_MOUNT)
-                    .withUri("gycqsxrmd"))
-                .withCvSplitColumnNames(Arrays.asList("di", "bxnhsqeaeo", "qelwgdhuruzytza", "ogatmoljiy"))
-                .withFeaturizationSettings(new TableVerticalFeaturizationSettings().withDatasetLanguage("erufgjblcdrmy")
-                    .withBlockedTransformers(Arrays.asList(BlockedTransformers.WO_ETARGET_ENCODER,
-                        BlockedTransformers.TF_IDF, BlockedTransformers.TEXT_TARGET_ENCODER))
-                    .withColumnNameAndTypes(
-                        mapOf("lugdybnhrxlelf", "kneerzztrknsj", "htdm", "hkeizcp", "c", "wjekptycaydbj"))
-                    .withEnableDnnFeaturization(true)
-                    .withMode(FeaturizationMode.OFF)
-                    .withTransformerParams(mapOf("bfokxkhu", Arrays.asList(
-                        new ColumnTransformer().withFields(Arrays.asList("hsurlgw", "kpmmz", "stauolawi", "bmom"))
-                            .withParameters("\"datavvjhvvlrlohewjj\""),
-                        new ColumnTransformer().withFields(Arrays.asList("nkdflqions", "aeqkzfzqxjoshoh", "otryegp"))
-                            .withParameters("\"dataxrmexznlw\"")))))
-                .withLimitSettings(new TableVerticalLimitSettings().withEnableEarlyTermination(false)
-                    .withExitScore(5.908415619005803D)
-                    .withMaxConcurrentTrials(1660721464)
-                    .withMaxCoresPerTrial(633205349)
-                    .withMaxTrials(97795981)
-                    .withTimeout(Duration.parse("PT18H53M21S"))
-                    .withTrialTimeout(Duration.parse("PT86H51M38S")))
-                .withNCrossValidations(new NCrossValidations())
-                .withTestData(
-                    new MLTableJobInput().withDescription("do").withMode(InputDeliveryMode.DIRECT).withUri("nht"))
-                .withTestDataSize(38.37370380197434D)
-                .withValidationData(new MLTableJobInput().withDescription("lwe")
-                    .withMode(InputDeliveryMode.EVAL_DOWNLOAD)
-                    .withUri("nnuxxrkkmhm"))
-                .withValidationDataSize(87.60982000110748D)
-                .withWeightColumnName("frhjulrsulwzp")
-                .withPositiveLabel("usnaw")
-                .withPrimaryMetric(ClassificationPrimaryMetrics.AVERAGE_PRECISION_SCORE_WEIGHTED)
-                .withTrainingSettings(new ClassificationTrainingSettings().withEnableDnnTraining(true)
-                    .withEnableModelExplainability(false)
-                    .withEnableOnnxCompatibleModels(false)
-                    .withEnableStackEnsemble(true)
-                    .withEnableVoteEnsemble(true)
-                    .withEnsembleModelDownloadTimeout(Duration.parse("PT163H38M8S"))
-                    .withStackEnsembleSettings(
-                        new StackEnsembleSettings().withStackMetaLearnerKWargs("\"dataghctxbxmolpcqyde\"")
-                            .withStackMetaLearnerTrainPercentage(41.00364644664779D)
-                            .withStackMetaLearnerType(StackMetaLearnerType.NONE))
-                    .withAllowedTrainingAlgorithms(Arrays.asList(ClassificationModels.SGD))
-                    .withBlockedTrainingAlgorithms(Arrays.asList(ClassificationModels.SVM,
-                        ClassificationModels.RANDOM_FOREST, ClassificationModels.GRADIENT_BOOSTING)));
+        Classification model = new Classification().withLogVerbosity(LogVerbosity.WARNING)
+            .withTargetColumnName("mdtff")
+            .withTrainingData(new MLTableJobInput().withDescription("lgyqixokw")
+                .withMode(InputDeliveryMode.EVAL_MOUNT)
+                .withUri("mrkkhmwd"))
+            .withCvSplitColumnNames(Arrays.asList("trqrejda"))
+            .withFeaturizationSettings(new TableVerticalFeaturizationSettings().withDatasetLanguage("hhmo")
+                .withBlockedTransformers(
+                    Arrays.asList(BlockedTransformers.COUNT_VECTORIZER, BlockedTransformers.WORD_EMBEDDING))
+                .withColumnNameAndTypes(mapOf("fsn", "ahlfxlmuifmuadj", "gztlcgc", "skiioshjgczetybn", "hfjv", "j",
+                    "ljkxpylrwoxz", "ywjzebecuvlbefvw"))
+                .withEnableDnnFeaturization(false)
+                .withMode(FeaturizationMode.CUSTOM)
+                .withTransformerParams(mapOf("tfxcpupuk", Arrays.asList(
+                    new ColumnTransformer().withFields(Arrays.asList("ypdvrbkerdkdkga", "qwjxi"))
+                        .withParameters("\"datafkcefeygz\""),
+                    new ColumnTransformer().withFields(Arrays.asList("oisfmnaybdjn")).withParameters("\"datamentqo\""),
+                    new ColumnTransformer().withFields(Arrays.asList("hymxymulwivqtow"))
+                        .withParameters("\"datalsycoyb\""),
+                    new ColumnTransformer().withFields(Arrays.asList("squbfajcywh")).withParameters("\"datawmchqo\"")),
+                    "bfas",
+                    Arrays.asList(
+                        new ColumnTransformer().withFields(Arrays.asList("zpwdlvwtiwsmo"))
+                            .withParameters("\"dataonhqnam\""),
+                        new ColumnTransformer().withFields(Arrays.asList("ltassaekewna", "eajbkajlcyizyddc"))
+                            .withParameters("\"dataod\""),
+                        new ColumnTransformer().withFields(Arrays.asList("fsxxby", "e"))
+                            .withParameters("\"datalvgecpwgoljtz\""),
+                        new ColumnTransformer().withFields(Arrays.asList("xsdobygoogxqapjx", "azyj", "ucsa"))
+                            .withParameters("\"datajnosdkv\"")),
+                    "aahzbhuroolkol",
+                    Arrays.asList(
+                        new ColumnTransformer().withFields(Arrays.asList("rnzpducdaak", "ujktzb", "imyfpqdo", "kpp"))
+                            .withParameters("\"datayytfvpct\""),
+                        new ColumnTransformer().withFields(Arrays.asList("kffffgkuh"))
+                            .withParameters("\"datawhvuldbkk\""),
+                        new ColumnTransformer().withFields(Arrays.asList("kj", "gawgazmxjqi", "h"))
+                            .withParameters("\"datajsbcml\"")))))
+            .withLimitSettings(new TableVerticalLimitSettings().withEnableEarlyTermination(false)
+                .withExitScore(54.35892968216187D)
+                .withMaxConcurrentTrials(1997550822)
+                .withMaxCoresPerTrial(259650904)
+                .withMaxTrials(1963488932)
+                .withTimeout(Duration.parse("PT47H24M37S"))
+                .withTrialTimeout(Duration.parse("PT57H16M10S")))
+            .withNCrossValidations(new NCrossValidations())
+            .withTestData(new MLTableJobInput().withDescription("okdxkukmkcz")
+                .withMode(InputDeliveryMode.READ_WRITE_MOUNT)
+                .withUri("xw"))
+            .withTestDataSize(76.58888254630357D)
+            .withValidationData(new MLTableJobInput().withDescription("hbbnkgzuk")
+                .withMode(InputDeliveryMode.DOWNLOAD)
+                .withUri("eqshavljqkxyrqol"))
+            .withValidationDataSize(5.873123857490381D)
+            .withWeightColumnName("kjthfce")
+            .withPositiveLabel("ncjmlfuyf")
+            .withPrimaryMetric(ClassificationPrimaryMetrics.PRECISION_SCORE_WEIGHTED)
+            .withTrainingSettings(new ClassificationTrainingSettings().withEnableDnnTraining(false)
+                .withEnableModelExplainability(false)
+                .withEnableOnnxCompatibleModels(true)
+                .withEnableStackEnsemble(true)
+                .withEnableVoteEnsemble(false)
+                .withEnsembleModelDownloadTimeout(Duration.parse("PT179H18S"))
+                .withStackEnsembleSettings(new StackEnsembleSettings().withStackMetaLearnerKWargs("\"datalqkrs\"")
+                    .withStackMetaLearnerTrainPercentage(61.176413927313064D)
+                    .withStackMetaLearnerType(StackMetaLearnerType.LOGISTIC_REGRESSION))
+                .withAllowedTrainingAlgorithms(Arrays.asList(ClassificationModels.BERNOULLI_NAIVE_BAYES,
+                    ClassificationModels.BERNOULLI_NAIVE_BAYES, ClassificationModels.DECISION_TREE))
+                .withBlockedTrainingAlgorithms(Arrays.asList(ClassificationModels.DECISION_TREE,
+                    ClassificationModels.LINEAR_SVM, ClassificationModels.XGBOOST_CLASSIFIER)));
         model = BinaryData.fromObject(model).toObject(Classification.class);
-        Assertions.assertEquals(LogVerbosity.NOT_SET, model.logVerbosity());
-        Assertions.assertEquals("frjeizikgqaboohx", model.targetColumnName());
-        Assertions.assertEquals("wuyqaeo", model.trainingData().description());
-        Assertions.assertEquals(InputDeliveryMode.READ_ONLY_MOUNT, model.trainingData().mode());
-        Assertions.assertEquals("gycqsxrmd", model.trainingData().uri());
-        Assertions.assertEquals("di", model.cvSplitColumnNames().get(0));
-        Assertions.assertEquals("erufgjblcdrmy", model.featurizationSettings().datasetLanguage());
-        Assertions.assertEquals(BlockedTransformers.WO_ETARGET_ENCODER,
+        Assertions.assertEquals(LogVerbosity.WARNING, model.logVerbosity());
+        Assertions.assertEquals("mdtff", model.targetColumnName());
+        Assertions.assertEquals("lgyqixokw", model.trainingData().description());
+        Assertions.assertEquals(InputDeliveryMode.EVAL_MOUNT, model.trainingData().mode());
+        Assertions.assertEquals("mrkkhmwd", model.trainingData().uri());
+        Assertions.assertEquals("trqrejda", model.cvSplitColumnNames().get(0));
+        Assertions.assertEquals("hhmo", model.featurizationSettings().datasetLanguage());
+        Assertions.assertEquals(BlockedTransformers.COUNT_VECTORIZER,
             model.featurizationSettings().blockedTransformers().get(0));
-        Assertions.assertEquals("kneerzztrknsj",
-            model.featurizationSettings().columnNameAndTypes().get("lugdybnhrxlelf"));
-        Assertions.assertTrue(model.featurizationSettings().enableDnnFeaturization());
-        Assertions.assertEquals(FeaturizationMode.OFF, model.featurizationSettings().mode());
-        Assertions.assertEquals("hsurlgw",
-            model.featurizationSettings().transformerParams().get("bfokxkhu").get(0).fields().get(0));
+        Assertions.assertEquals("ahlfxlmuifmuadj", model.featurizationSettings().columnNameAndTypes().get("fsn"));
+        Assertions.assertFalse(model.featurizationSettings().enableDnnFeaturization());
+        Assertions.assertEquals(FeaturizationMode.CUSTOM, model.featurizationSettings().mode());
+        Assertions.assertEquals("ypdvrbkerdkdkga",
+            model.featurizationSettings().transformerParams().get("tfxcpupuk").get(0).fields().get(0));
         Assertions.assertFalse(model.limitSettings().enableEarlyTermination());
-        Assertions.assertEquals(5.908415619005803D, model.limitSettings().exitScore());
-        Assertions.assertEquals(1660721464, model.limitSettings().maxConcurrentTrials());
-        Assertions.assertEquals(633205349, model.limitSettings().maxCoresPerTrial());
-        Assertions.assertEquals(97795981, model.limitSettings().maxTrials());
-        Assertions.assertEquals(Duration.parse("PT18H53M21S"), model.limitSettings().timeout());
-        Assertions.assertEquals(Duration.parse("PT86H51M38S"), model.limitSettings().trialTimeout());
-        Assertions.assertEquals("do", model.testData().description());
-        Assertions.assertEquals(InputDeliveryMode.DIRECT, model.testData().mode());
-        Assertions.assertEquals("nht", model.testData().uri());
-        Assertions.assertEquals(38.37370380197434D, model.testDataSize());
-        Assertions.assertEquals("lwe", model.validationData().description());
-        Assertions.assertEquals(InputDeliveryMode.EVAL_DOWNLOAD, model.validationData().mode());
-        Assertions.assertEquals("nnuxxrkkmhm", model.validationData().uri());
-        Assertions.assertEquals(87.60982000110748D, model.validationDataSize());
-        Assertions.assertEquals("frhjulrsulwzp", model.weightColumnName());
-        Assertions.assertEquals("usnaw", model.positiveLabel());
-        Assertions.assertEquals(ClassificationPrimaryMetrics.AVERAGE_PRECISION_SCORE_WEIGHTED, model.primaryMetric());
-        Assertions.assertTrue(model.trainingSettings().enableDnnTraining());
+        Assertions.assertEquals(54.35892968216187D, model.limitSettings().exitScore());
+        Assertions.assertEquals(1997550822, model.limitSettings().maxConcurrentTrials());
+        Assertions.assertEquals(259650904, model.limitSettings().maxCoresPerTrial());
+        Assertions.assertEquals(1963488932, model.limitSettings().maxTrials());
+        Assertions.assertEquals(Duration.parse("PT47H24M37S"), model.limitSettings().timeout());
+        Assertions.assertEquals(Duration.parse("PT57H16M10S"), model.limitSettings().trialTimeout());
+        Assertions.assertEquals("okdxkukmkcz", model.testData().description());
+        Assertions.assertEquals(InputDeliveryMode.READ_WRITE_MOUNT, model.testData().mode());
+        Assertions.assertEquals("xw", model.testData().uri());
+        Assertions.assertEquals(76.58888254630357D, model.testDataSize());
+        Assertions.assertEquals("hbbnkgzuk", model.validationData().description());
+        Assertions.assertEquals(InputDeliveryMode.DOWNLOAD, model.validationData().mode());
+        Assertions.assertEquals("eqshavljqkxyrqol", model.validationData().uri());
+        Assertions.assertEquals(5.873123857490381D, model.validationDataSize());
+        Assertions.assertEquals("kjthfce", model.weightColumnName());
+        Assertions.assertEquals("ncjmlfuyf", model.positiveLabel());
+        Assertions.assertEquals(ClassificationPrimaryMetrics.PRECISION_SCORE_WEIGHTED, model.primaryMetric());
+        Assertions.assertFalse(model.trainingSettings().enableDnnTraining());
         Assertions.assertFalse(model.trainingSettings().enableModelExplainability());
-        Assertions.assertFalse(model.trainingSettings().enableOnnxCompatibleModels());
+        Assertions.assertTrue(model.trainingSettings().enableOnnxCompatibleModels());
         Assertions.assertTrue(model.trainingSettings().enableStackEnsemble());
-        Assertions.assertTrue(model.trainingSettings().enableVoteEnsemble());
-        Assertions.assertEquals(Duration.parse("PT163H38M8S"), model.trainingSettings().ensembleModelDownloadTimeout());
-        Assertions.assertEquals(41.00364644664779D,
+        Assertions.assertFalse(model.trainingSettings().enableVoteEnsemble());
+        Assertions.assertEquals(Duration.parse("PT179H18S"), model.trainingSettings().ensembleModelDownloadTimeout());
+        Assertions.assertEquals(61.176413927313064D,
             model.trainingSettings().stackEnsembleSettings().stackMetaLearnerTrainPercentage());
-        Assertions.assertEquals(StackMetaLearnerType.NONE,
+        Assertions.assertEquals(StackMetaLearnerType.LOGISTIC_REGRESSION,
             model.trainingSettings().stackEnsembleSettings().stackMetaLearnerType());
-        Assertions.assertEquals(ClassificationModels.SGD, model.trainingSettings().allowedTrainingAlgorithms().get(0));
-        Assertions.assertEquals(ClassificationModels.SVM, model.trainingSettings().blockedTrainingAlgorithms().get(0));
+        Assertions.assertEquals(ClassificationModels.BERNOULLI_NAIVE_BAYES,
+            model.trainingSettings().allowedTrainingAlgorithms().get(0));
+        Assertions.assertEquals(ClassificationModels.DECISION_TREE,
+            model.trainingSettings().blockedTrainingAlgorithms().get(0));
     }
 
     // Use "Map.of" if available

@@ -10,7 +10,7 @@ import com.azure.resourcemanager.machinelearning.models.UsageName;
 public final class UsageNameTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        UsageName model = BinaryData.fromString("{\"value\":\"fmwtblgm\",\"localizedValue\":\"kqoikxiefwln\"}")
+        UsageName model = BinaryData.fromString("{\"value\":\"todmrahjjidodnv\",\"localizedValue\":\"c\"}")
             .toObject(UsageName.class);
     }
 }

@@ -15,24 +15,24 @@ public final class ClusterUpdateParametersTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ClusterUpdateParameters model = BinaryData.fromString(
-            "{\"properties\":{\"properties\":{\"scaleSettings\":{\"maxNodeCount\":1343641031,\"minNodeCount\":712209785,\"nodeIdleTimeBeforeScaleDown\":\"PT143H47M31S\"}}}}")
+            "{\"properties\":{\"properties\":{\"scaleSettings\":{\"maxNodeCount\":1186206468,\"minNodeCount\":1160016166,\"nodeIdleTimeBeforeScaleDown\":\"PT108H10M47S\"}}}}")
             .toObject(ClusterUpdateParameters.class);
-        Assertions.assertEquals(1343641031, model.properties().scaleSettings().maxNodeCount());
-        Assertions.assertEquals(712209785, model.properties().scaleSettings().minNodeCount());
-        Assertions.assertEquals(Duration.parse("PT143H47M31S"),
+        Assertions.assertEquals(1186206468, model.properties().scaleSettings().maxNodeCount());
+        Assertions.assertEquals(1160016166, model.properties().scaleSettings().minNodeCount());
+        Assertions.assertEquals(Duration.parse("PT108H10M47S"),
             model.properties().scaleSettings().nodeIdleTimeBeforeScaleDown());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ClusterUpdateParameters model = new ClusterUpdateParameters().withProperties(
-            new ScaleSettingsInformation().withScaleSettings(new ScaleSettings().withMaxNodeCount(1343641031)
-                .withMinNodeCount(712209785)
-                .withNodeIdleTimeBeforeScaleDown(Duration.parse("PT143H47M31S"))));
+            new ScaleSettingsInformation().withScaleSettings(new ScaleSettings().withMaxNodeCount(1186206468)
+                .withMinNodeCount(1160016166)
+                .withNodeIdleTimeBeforeScaleDown(Duration.parse("PT108H10M47S"))));
         model = BinaryData.fromObject(model).toObject(ClusterUpdateParameters.class);
-        Assertions.assertEquals(1343641031, model.properties().scaleSettings().maxNodeCount());
-        Assertions.assertEquals(712209785, model.properties().scaleSettings().minNodeCount());
-        Assertions.assertEquals(Duration.parse("PT143H47M31S"),
+        Assertions.assertEquals(1186206468, model.properties().scaleSettings().maxNodeCount());
+        Assertions.assertEquals(1160016166, model.properties().scaleSettings().minNodeCount());
+        Assertions.assertEquals(Duration.parse("PT108H10M47S"),
             model.properties().scaleSettings().nodeIdleTimeBeforeScaleDown());
     }
 }

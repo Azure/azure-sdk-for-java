@@ -11,15 +11,15 @@ import org.junit.jupiter.api.Assertions;
 public final class WebhookTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        Webhook model
-            = BinaryData.fromString("{\"webhookType\":\"Webhook\",\"eventType\":\"pxqwo\"}").toObject(Webhook.class);
-        Assertions.assertEquals("pxqwo", model.eventType());
+        Webhook model = BinaryData.fromString("{\"webhookType\":\"Webhook\",\"eventType\":\"jsllfryvd\"}")
+            .toObject(Webhook.class);
+        Assertions.assertEquals("jsllfryvd", model.eventType());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        Webhook model = new Webhook().withEventType("pxqwo");
+        Webhook model = new Webhook().withEventType("jsllfryvd");
         model = BinaryData.fromObject(model).toObject(Webhook.class);
-        Assertions.assertEquals("pxqwo", model.eventType());
+        Assertions.assertEquals("jsllfryvd", model.eventType());
     }
 }

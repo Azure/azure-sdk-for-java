@@ -21,47 +21,68 @@ public final class CustomMonitoringSignalTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CustomMonitoringSignal model = BinaryData.fromString(
-            "{\"signalType\":\"Custom\",\"componentId\":\"s\",\"inputAssets\":{\"vbhlimbyqecro\":{\"inputDataType\":\"MonitoringInputDataBase\",\"columns\":{\"btqqvyfs\":\"qsj\"},\"dataContext\":\"rfwb\",\"jobInputType\":\"literal\",\"uri\":\"qvogfuyz\"}},\"inputs\":{\"kwiy\":{\"jobInputType\":\"JobInput\",\"description\":\"kcdrdaasaxxobsm\"},\"r\":{\"jobInputType\":\"JobInput\",\"description\":\"zuko\"}},\"metricThresholds\":[{\"metric\":\"wnvz\",\"threshold\":{\"value\":5.400887028575962}}],\"notificationTypes\":[\"AmlNotification\",\"AmlNotification\"],\"properties\":{\"doabhj\":\"abjqqaxuyvymcnud\",\"nsqxtltc\":\"wxqweuipmpvksmi\"}}")
+            "{\"signalType\":\"Custom\",\"componentId\":\"sqhtfpw\",\"inputAssets\":{\"wkqyns\":{\"inputDataType\":\"MonitoringInputDataBase\",\"columns\":{\"wy\":\"j\",\"mghg\":\"wdqi\",\"jcmrnkfm\":\"nztxlujkh\",\"qtwmlmhjnqtqeahj\":\"h\"},\"dataContext\":\"vragpokddx\",\"jobInputType\":\"uri_file\",\"uri\":\"hhkvguavtptbk\"},\"uzytz\":{\"inputDataType\":\"MonitoringInputDataBase\",\"columns\":{\"qokmyrljial\":\"voffbkkwvdxae\",\"brqlpbcjtrpz\":\"bn\"},\"dataContext\":\"udivbxnhsqeaeonq\",\"jobInputType\":\"uri_folder\",\"uri\":\"wgdhu\"},\"auolawiu\":{\"inputDataType\":\"MonitoringInputDataBase\",\"columns\":{\"mpinmzvfkneerzzt\":\"gatmoljiy\",\"bnhrxlelfjhkeiz\":\"knsjulugd\",\"caydbjzcqymlcfnz\":\"pihtdmiwjekpt\"},\"dataContext\":\"hsurlgw\",\"jobInputType\":\"triton_model\",\"uri\":\"pmmzps\"},\"ho\":{\"inputDataType\":\"MonitoringInputDataBase\",\"columns\":{\"wjjmajnkdflqi\":\"msgvvjhvvlrloh\"},\"dataContext\":\"swaeqkzfz\",\"jobInputType\":\"custom_model\",\"uri\":\"jo\"}},\"inputs\":{\"h\":{\"jobInputType\":\"JobInput\",\"description\":\"ryegp\"},\"okxkhupzer\":{\"jobInputType\":\"JobInput\",\"description\":\"mexznlwkb\"}},\"metricThresholds\":[{\"metric\":\"g\",\"threshold\":{\"value\":17.97208739780767}},{\"metric\":\"rmyfcem\",\"threshold\":{\"value\":51.76465270916647}}],\"notificationTypes\":[\"AmlNotification\"],\"properties\":{\"ttw\":\"ugekdfqn\",\"kmhmnulwempdc\":\"owrczfjjnnuxxr\",\"lusnawmhhgzotfr\":\"frhjulrsulwzp\"}}")
             .toObject(CustomMonitoringSignal.class);
         Assertions.assertEquals(MonitoringNotificationType.AML_NOTIFICATION, model.notificationTypes().get(0));
-        Assertions.assertEquals("abjqqaxuyvymcnud", model.properties().get("doabhj"));
-        Assertions.assertEquals("s", model.componentId());
-        Assertions.assertEquals("qsj", model.inputAssets().get("vbhlimbyqecro").columns().get("btqqvyfs"));
-        Assertions.assertEquals("rfwb", model.inputAssets().get("vbhlimbyqecro").dataContext());
-        Assertions.assertEquals(JobInputType.LITERAL, model.inputAssets().get("vbhlimbyqecro").jobInputType());
-        Assertions.assertEquals("qvogfuyz", model.inputAssets().get("vbhlimbyqecro").uri());
-        Assertions.assertEquals("kcdrdaasaxxobsm", model.inputs().get("kwiy").description());
-        Assertions.assertEquals("wnvz", model.metricThresholds().get(0).metric());
-        Assertions.assertEquals(5.400887028575962D, model.metricThresholds().get(0).threshold().value());
+        Assertions.assertEquals("ugekdfqn", model.properties().get("ttw"));
+        Assertions.assertEquals("sqhtfpw", model.componentId());
+        Assertions.assertEquals("j", model.inputAssets().get("wkqyns").columns().get("wy"));
+        Assertions.assertEquals("vragpokddx", model.inputAssets().get("wkqyns").dataContext());
+        Assertions.assertEquals(JobInputType.URI_FILE, model.inputAssets().get("wkqyns").jobInputType());
+        Assertions.assertEquals("hhkvguavtptbk", model.inputAssets().get("wkqyns").uri());
+        Assertions.assertEquals("ryegp", model.inputs().get("h").description());
+        Assertions.assertEquals("g", model.metricThresholds().get(0).metric());
+        Assertions.assertEquals(17.97208739780767D, model.metricThresholds().get(0).threshold().value());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        CustomMonitoringSignal model = new CustomMonitoringSignal()
-            .withNotificationTypes(
-                Arrays.asList(MonitoringNotificationType.AML_NOTIFICATION, MonitoringNotificationType.AML_NOTIFICATION))
-            .withProperties(mapOf("doabhj", "abjqqaxuyvymcnud", "nsqxtltc", "wxqweuipmpvksmi"))
-            .withComponentId("s")
-            .withInputAssets(mapOf("vbhlimbyqecro",
-                new MonitoringInputDataBase().withColumns(mapOf("btqqvyfs", "qsj"))
-                    .withDataContext("rfwb")
-                    .withJobInputType(JobInputType.LITERAL)
-                    .withUri("qvogfuyz")))
-            .withInputs(mapOf("kwiy", new JobInput().withDescription("kcdrdaasaxxobsm"), "r",
-                new JobInput().withDescription("zuko")))
-            .withMetricThresholds(Arrays.asList(new CustomMetricThreshold().withMetric("wnvz")
-                .withThreshold(new MonitoringThreshold().withValue(5.400887028575962D))));
+        CustomMonitoringSignal model
+            = new CustomMonitoringSignal()
+                .withNotificationTypes(Arrays.asList(MonitoringNotificationType.AML_NOTIFICATION))
+                .withProperties(
+                    mapOf("ttw", "ugekdfqn", "kmhmnulwempdc", "owrczfjjnnuxxr", "lusnawmhhgzotfr", "frhjulrsulwzp"))
+                .withComponentId("sqhtfpw")
+                .withInputAssets(mapOf("wkqyns", new MonitoringInputDataBase()
+                    .withColumns(mapOf("wy", "j", "mghg", "wdqi", "jcmrnkfm", "nztxlujkh", "qtwmlmhjnqtqeahj", "h"))
+                    .withDataContext("vragpokddx")
+                    .withJobInputType(JobInputType.URI_FILE)
+                    .withUri("hhkvguavtptbk"), "uzytz",
+                    new MonitoringInputDataBase()
+                        .withColumns(mapOf("qokmyrljial", "voffbkkwvdxae", "brqlpbcjtrpz", "bn"))
+                        .withDataContext("udivbxnhsqeaeonq")
+                        .withJobInputType(JobInputType.URI_FOLDER)
+                        .withUri("wgdhu"),
+                    "auolawiu",
+                    new MonitoringInputDataBase()
+                        .withColumns(mapOf("mpinmzvfkneerzzt", "gatmoljiy", "bnhrxlelfjhkeiz", "knsjulugd",
+                            "caydbjzcqymlcfnz", "pihtdmiwjekpt"))
+                        .withDataContext("hsurlgw")
+                        .withJobInputType(JobInputType.TRITON_MODEL)
+                        .withUri("pmmzps"),
+                    "ho",
+                    new MonitoringInputDataBase().withColumns(mapOf("wjjmajnkdflqi", "msgvvjhvvlrloh"))
+                        .withDataContext("swaeqkzfz")
+                        .withJobInputType(JobInputType.CUSTOM_MODEL)
+                        .withUri("jo")))
+                .withInputs(mapOf("h", new JobInput().withDescription("ryegp"), "okxkhupzer",
+                    new JobInput().withDescription("mexznlwkb")))
+                .withMetricThresholds(Arrays.asList(
+                    new CustomMetricThreshold().withMetric("g")
+                        .withThreshold(new MonitoringThreshold().withValue(17.97208739780767D)),
+                    new CustomMetricThreshold().withMetric("rmyfcem")
+                        .withThreshold(new MonitoringThreshold().withValue(51.76465270916647D))));
         model = BinaryData.fromObject(model).toObject(CustomMonitoringSignal.class);
         Assertions.assertEquals(MonitoringNotificationType.AML_NOTIFICATION, model.notificationTypes().get(0));
-        Assertions.assertEquals("abjqqaxuyvymcnud", model.properties().get("doabhj"));
-        Assertions.assertEquals("s", model.componentId());
-        Assertions.assertEquals("qsj", model.inputAssets().get("vbhlimbyqecro").columns().get("btqqvyfs"));
-        Assertions.assertEquals("rfwb", model.inputAssets().get("vbhlimbyqecro").dataContext());
-        Assertions.assertEquals(JobInputType.LITERAL, model.inputAssets().get("vbhlimbyqecro").jobInputType());
-        Assertions.assertEquals("qvogfuyz", model.inputAssets().get("vbhlimbyqecro").uri());
-        Assertions.assertEquals("kcdrdaasaxxobsm", model.inputs().get("kwiy").description());
-        Assertions.assertEquals("wnvz", model.metricThresholds().get(0).metric());
-        Assertions.assertEquals(5.400887028575962D, model.metricThresholds().get(0).threshold().value());
+        Assertions.assertEquals("ugekdfqn", model.properties().get("ttw"));
+        Assertions.assertEquals("sqhtfpw", model.componentId());
+        Assertions.assertEquals("j", model.inputAssets().get("wkqyns").columns().get("wy"));
+        Assertions.assertEquals("vragpokddx", model.inputAssets().get("wkqyns").dataContext());
+        Assertions.assertEquals(JobInputType.URI_FILE, model.inputAssets().get("wkqyns").jobInputType());
+        Assertions.assertEquals("hhkvguavtptbk", model.inputAssets().get("wkqyns").uri());
+        Assertions.assertEquals("ryegp", model.inputs().get("h").description());
+        Assertions.assertEquals("g", model.metricThresholds().get(0).metric());
+        Assertions.assertEquals(17.97208739780767D, model.metricThresholds().get(0).threshold().value());
     }
 
     // Use "Map.of" if available

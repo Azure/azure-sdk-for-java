@@ -28,7 +28,7 @@ public final class DataContainersDeleteWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         manager.dataContainers()
-            .deleteWithResponse("tlfytbltytv", "pbgcesfddf", "lmowurofofkbcjz", com.azure.core.util.Context.NONE);
+            .deleteWithResponse("tkajqhsnsej", "lislxyljzbkd", "lfjwxgvtkjctv", com.azure.core.util.Context.NONE);
 
     }
 }

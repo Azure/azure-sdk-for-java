@@ -23,7 +23,7 @@ public final class EnvironmentVersionsGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"autoRebuild\":\"Disabled\",\"build\":{\"contextUri\":\"ltfci\",\"dockerfilePath\":\"lee\"},\"condaFile\":\"tkehldopjsxvbb\",\"environmentType\":\"UserCreated\",\"image\":\"kkmibnmdp\",\"inferenceConfig\":{\"livenessRoute\":{\"path\":\"pwtgzwmzhcmrloqa\",\"port\":1054766303},\"readinessRoute\":{\"path\":\"yzavky\",\"port\":270240846},\"scoringRoute\":{\"path\":\"udnmbj\",\"port\":32930672},\"startupRoute\":{\"path\":\"gzldvvdkop\",\"port\":1751180275}},\"osType\":\"Linux\",\"provisioningState\":\"Updating\",\"stage\":\"xoipmqnerwh\",\"isAnonymous\":true,\"isArchived\":true,\"description\":\"ssfzsgzgusp\",\"properties\":{\"jsbaqxaxtuxir\":\"meqgxhwispsogdbl\",\"i\":\"pbiichlygkv\"},\"tags\":{\"xywabkitnipa\":\"nkrniz\",\"kkajnnewltonop\":\"tgvnaqyj\"}},\"id\":\"emiwfhhawbabhzbf\",\"name\":\"di\",\"type\":\"qnxyd\"}";
+            = "{\"properties\":{\"autoRebuild\":\"OnBaseImageUpdate\",\"build\":{\"contextUri\":\"bqvprawvoqatd\",\"dockerfilePath\":\"aldpmecsmxfzyn\"},\"condaFile\":\"m\",\"environmentType\":\"Curated\",\"image\":\"kpgwgssd\",\"inferenceConfig\":{\"livenessRoute\":{\"path\":\"pirnbnlqyvdsq\",\"port\":942583818},\"readinessRoute\":{\"path\":\"wdzpvirzyu\",\"port\":1788307491},\"scoringRoute\":{\"path\":\"ux\",\"port\":71004371},\"startupRoute\":{\"path\":\"xmlfouqpskva\",\"port\":311361207}},\"osType\":\"Linux\",\"provisioningState\":\"Updating\",\"stage\":\"h\",\"isAnonymous\":true,\"isArchived\":true,\"description\":\"acz\",\"properties\":{\"jqyfy\":\"aeztt\",\"f\":\"qlyyslg\"},\"tags\":{\"shhkbchca\":\"svkllrz\",\"jthprgfwhfzhhr\":\"kg\",\"zq\":\"rmrfyyqjcni\"}},\"id\":\"ddcuqddldaoyvf\",\"name\":\"tqewqjojesxjhty\",\"type\":\"zwqocygoyineuaxp\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,28 +33,29 @@ public final class EnvironmentVersionsGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         EnvironmentVersion response = manager.environmentVersions()
-            .getWithResponse("vxjua", "vxznirnygtixkg", "obmkphvdlorxz", "qdi", com.azure.core.util.Context.NONE)
+            .getWithResponse("tfgfbhnkxasomaf", "gazhlrdxpc", "autfzptrcdzy", "rtffvpkdxcy",
+                com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("ssfzsgzgusp", response.properties().description());
-        Assertions.assertEquals("meqgxhwispsogdbl", response.properties().properties().get("jsbaqxaxtuxir"));
-        Assertions.assertEquals("nkrniz", response.properties().tags().get("xywabkitnipa"));
+        Assertions.assertEquals("acz", response.properties().description());
+        Assertions.assertEquals("aeztt", response.properties().properties().get("jqyfy"));
+        Assertions.assertEquals("svkllrz", response.properties().tags().get("shhkbchca"));
         Assertions.assertTrue(response.properties().isAnonymous());
         Assertions.assertTrue(response.properties().isArchived());
-        Assertions.assertEquals(AutoRebuildSetting.DISABLED, response.properties().autoRebuild());
-        Assertions.assertEquals("ltfci", response.properties().build().contextUri());
-        Assertions.assertEquals("lee", response.properties().build().dockerfilePath());
-        Assertions.assertEquals("tkehldopjsxvbb", response.properties().condaFile());
-        Assertions.assertEquals("kkmibnmdp", response.properties().image());
-        Assertions.assertEquals("pwtgzwmzhcmrloqa", response.properties().inferenceConfig().livenessRoute().path());
-        Assertions.assertEquals(1054766303, response.properties().inferenceConfig().livenessRoute().port());
-        Assertions.assertEquals("yzavky", response.properties().inferenceConfig().readinessRoute().path());
-        Assertions.assertEquals(270240846, response.properties().inferenceConfig().readinessRoute().port());
-        Assertions.assertEquals("udnmbj", response.properties().inferenceConfig().scoringRoute().path());
-        Assertions.assertEquals(32930672, response.properties().inferenceConfig().scoringRoute().port());
-        Assertions.assertEquals("gzldvvdkop", response.properties().inferenceConfig().startupRoute().path());
-        Assertions.assertEquals(1751180275, response.properties().inferenceConfig().startupRoute().port());
+        Assertions.assertEquals(AutoRebuildSetting.ON_BASE_IMAGE_UPDATE, response.properties().autoRebuild());
+        Assertions.assertEquals("bqvprawvoqatd", response.properties().build().contextUri());
+        Assertions.assertEquals("aldpmecsmxfzyn", response.properties().build().dockerfilePath());
+        Assertions.assertEquals("m", response.properties().condaFile());
+        Assertions.assertEquals("kpgwgssd", response.properties().image());
+        Assertions.assertEquals("pirnbnlqyvdsq", response.properties().inferenceConfig().livenessRoute().path());
+        Assertions.assertEquals(942583818, response.properties().inferenceConfig().livenessRoute().port());
+        Assertions.assertEquals("wdzpvirzyu", response.properties().inferenceConfig().readinessRoute().path());
+        Assertions.assertEquals(1788307491, response.properties().inferenceConfig().readinessRoute().port());
+        Assertions.assertEquals("ux", response.properties().inferenceConfig().scoringRoute().path());
+        Assertions.assertEquals(71004371, response.properties().inferenceConfig().scoringRoute().port());
+        Assertions.assertEquals("xmlfouqpskva", response.properties().inferenceConfig().startupRoute().path());
+        Assertions.assertEquals(311361207, response.properties().inferenceConfig().startupRoute().port());
         Assertions.assertEquals(OperatingSystemType.LINUX, response.properties().osType());
-        Assertions.assertEquals("xoipmqnerwh", response.properties().stage());
+        Assertions.assertEquals("h", response.properties().stage());
     }
 }

@@ -21,7 +21,7 @@ public final class FeaturesetContainersGetEntityWithResponseMockTests {
     @Test
     public void testGetEntityWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"provisioningState\":\"Updating\",\"isArchived\":true,\"latestVersion\":\"mtgwhzbbd\",\"nextVersion\":\"jencofeiiewibdt\",\"description\":\"jonmaj\",\"properties\":{\"zljuepmew\":\"xxcdkhxjwtkft\",\"xjhgvtepvrunu\":\"jpgbml\",\"wohdige\":\"makkshrnaxkcz\",\"amodw\":\"uocft\"},\"tags\":{\"zvrnnbegra\":\"ktvxerow\"}},\"id\":\"onmtoj\",\"name\":\"g\",\"type\":\"ofmazhkqqs\"}";
+            = "{\"properties\":{\"provisioningState\":\"Failed\",\"isArchived\":true,\"latestVersion\":\"dmwnfhmjusuqn\",\"nextVersion\":\"shv\",\"description\":\"udhekaqni\",\"properties\":{\"vhjcgszfb\":\"d\"},\"tags\":{\"lclpu\":\"kxrlfo\",\"bcumjv\":\"veybodhrvykduum\"}},\"id\":\"pdxtsaujtc\",\"name\":\"ojybolqoxuptsli\",\"type\":\"vmlkwkzlinv\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,12 +31,12 @@ public final class FeaturesetContainersGetEntityWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         FeaturesetContainer response = manager.featuresetContainers()
-            .getEntityWithResponse("pkayqivbig", "rqgzetbo", "ztgnmuxppw", com.azure.core.util.Context.NONE)
+            .getEntityWithResponse("bpwarh", "ettohgpzwxyvtkzb", "i", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("jonmaj", response.properties().description());
-        Assertions.assertEquals("xxcdkhxjwtkft", response.properties().properties().get("zljuepmew"));
-        Assertions.assertEquals("ktvxerow", response.properties().tags().get("zvrnnbegra"));
+        Assertions.assertEquals("udhekaqni", response.properties().description());
+        Assertions.assertEquals("d", response.properties().properties().get("vhjcgszfb"));
+        Assertions.assertEquals("kxrlfo", response.properties().tags().get("lclpu"));
         Assertions.assertTrue(response.properties().isArchived());
     }
 }

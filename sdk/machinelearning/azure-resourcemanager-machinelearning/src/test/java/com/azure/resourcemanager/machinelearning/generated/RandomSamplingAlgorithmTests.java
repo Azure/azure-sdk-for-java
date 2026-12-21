@@ -13,18 +13,18 @@ public final class RandomSamplingAlgorithmTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RandomSamplingAlgorithm model
-            = BinaryData.fromString("{\"samplingAlgorithmType\":\"Random\",\"rule\":\"Sobol\",\"seed\":544073075}")
+            = BinaryData.fromString("{\"samplingAlgorithmType\":\"Random\",\"rule\":\"Sobol\",\"seed\":1496636288}")
                 .toObject(RandomSamplingAlgorithm.class);
         Assertions.assertEquals(RandomSamplingAlgorithmRule.SOBOL, model.rule());
-        Assertions.assertEquals(544073075, model.seed());
+        Assertions.assertEquals(1496636288, model.seed());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         RandomSamplingAlgorithm model
-            = new RandomSamplingAlgorithm().withRule(RandomSamplingAlgorithmRule.SOBOL).withSeed(544073075);
+            = new RandomSamplingAlgorithm().withRule(RandomSamplingAlgorithmRule.SOBOL).withSeed(1496636288);
         model = BinaryData.fromObject(model).toObject(RandomSamplingAlgorithm.class);
         Assertions.assertEquals(RandomSamplingAlgorithmRule.SOBOL, model.rule());
-        Assertions.assertEquals(544073075, model.seed());
+        Assertions.assertEquals(1496636288, model.seed());
     }
 }

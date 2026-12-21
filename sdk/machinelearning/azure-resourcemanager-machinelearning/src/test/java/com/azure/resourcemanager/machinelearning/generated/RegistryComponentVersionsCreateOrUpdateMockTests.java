@@ -25,7 +25,7 @@ public final class RegistryComponentVersionsCreateOrUpdateMockTests {
     @Test
     public void testCreateOrUpdate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"componentSpec\":\"\\\"dataryppmmtqxqiqae\\\"\",\"provisioningState\":\"Succeeded\",\"isAnonymous\":true,\"isArchived\":true,\"description\":\"a\",\"properties\":{\"jsece\":\"glkffgyfe\",\"c\":\"vynhmb\",\"mlsud\":\"fxfyzqrsu\"},\"tags\":{\"virnxeyumw\":\"ycepjkllyedsorm\",\"hizwqz\":\"bpyidecff\",\"zsw\":\"sqwjypiosz\",\"lwnffczwzr\":\"dglxppewtlfsw\"}},\"id\":\"vblb\",\"name\":\"priyttiqdcjg\",\"type\":\"mcwmqpcwoe\"}";
+            = "{\"properties\":{\"componentSpec\":\"\\\"datathc\\\"\",\"provisioningState\":\"Succeeded\",\"isAnonymous\":true,\"isArchived\":true,\"description\":\"ogpbogpbwe\",\"properties\":{\"mzupqkrqeqjtzawe\":\"lzrijpkbr\"},\"tags\":{\"epladohnizv\":\"gitzdjix\"}},\"id\":\"kpqiyqv\",\"name\":\"htyafcvtos\",\"type\":\"vxmiooqekzxq\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -35,19 +35,18 @@ public final class RegistryComponentVersionsCreateOrUpdateMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         ComponentVersion response = manager.registryComponentVersions()
-            .createOrUpdate("phtfpjrbn", "bem", "qbfimageiqjn", "prhxskt",
-                new ComponentVersionInner().withProperties(new ComponentVersionProperties().withDescription("xxdxnhinn")
-                    .withProperties(mapOf("x", "tjsf"))
-                    .withTags(mapOf("pfhhtfmhmaknp", "wzznocrbtaz", "vxqrmxcrhz", "uc", "miuxxmrnt", "cnvd", "jabzs",
-                        "hyjueddtkpysmal"))
+            .createOrUpdate("epsozuzxoyanlhj", "u", "waauxk", "ruryyqytaqj",
+                new ComponentVersionInner().withProperties(new ComponentVersionProperties().withDescription("datbwyar")
+                    .withProperties(mapOf("pzdgyilwuiklbjl", "bjblhefqwirnx", "csddplg", "bxo"))
+                    .withTags(mapOf("oke", "via", "uosc", "cmadyoctmd"))
                     .withIsAnonymous(false)
                     .withIsArchived(false)
-                    .withComponentSpec("\"datarpjmevszbjnqktok\"")),
+                    .withComponentSpec("\"datakhijghp\"")),
                 com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("a", response.properties().description());
-        Assertions.assertEquals("glkffgyfe", response.properties().properties().get("jsece"));
-        Assertions.assertEquals("ycepjkllyedsorm", response.properties().tags().get("virnxeyumw"));
+        Assertions.assertEquals("ogpbogpbwe", response.properties().description());
+        Assertions.assertEquals("lzrijpkbr", response.properties().properties().get("mzupqkrqeqjtzawe"));
+        Assertions.assertEquals("gitzdjix", response.properties().tags().get("epladohnizv"));
         Assertions.assertTrue(response.properties().isAnonymous());
         Assertions.assertTrue(response.properties().isArchived());
     }

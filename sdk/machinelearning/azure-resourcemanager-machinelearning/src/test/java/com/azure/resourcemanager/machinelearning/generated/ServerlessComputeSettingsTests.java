@@ -12,20 +12,19 @@ public final class ServerlessComputeSettingsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ServerlessComputeSettings model = BinaryData
-            .fromString(
-                "{\"serverlessComputeCustomSubnet\":\"qdrabhjybigehoqf\",\"serverlessComputeNoPublicIP\":false}")
+            .fromString("{\"serverlessComputeCustomSubnet\":\"gbmqjqabcypmiv\",\"serverlessComputeNoPublicIP\":false}")
             .toObject(ServerlessComputeSettings.class);
-        Assertions.assertEquals("qdrabhjybigehoqf", model.serverlessComputeCustomSubnet());
+        Assertions.assertEquals("gbmqjqabcypmiv", model.serverlessComputeCustomSubnet());
         Assertions.assertFalse(model.serverlessComputeNoPublicIp());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ServerlessComputeSettings model
-            = new ServerlessComputeSettings().withServerlessComputeCustomSubnet("qdrabhjybigehoqf")
+            = new ServerlessComputeSettings().withServerlessComputeCustomSubnet("gbmqjqabcypmiv")
                 .withServerlessComputeNoPublicIp(false);
         model = BinaryData.fromObject(model).toObject(ServerlessComputeSettings.class);
-        Assertions.assertEquals("qdrabhjybigehoqf", model.serverlessComputeCustomSubnet());
+        Assertions.assertEquals("gbmqjqabcypmiv", model.serverlessComputeCustomSubnet());
         Assertions.assertFalse(model.serverlessComputeNoPublicIp());
     }
 }

@@ -17,7 +17,7 @@ public final class ManagedComputeIdentityTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ManagedComputeIdentity model = BinaryData.fromString(
-            "{\"computeIdentityType\":\"ManagedIdentity\",\"identity\":{\"principalId\":\"lpky\",\"tenantId\":\"glwkzpgajsqj\",\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentities\":{\"mbwxsfg\":{\"principalId\":\"mfuvqarwzxuqr\",\"clientId\":\"lui\"},\"waokbavlytta\":{\"principalId\":\"mbvx\",\"clientId\":\"raokqkbudb\"},\"toleksc\":{\"principalId\":\"nwfrkebsmhpd\",\"clientId\":\"dig\"}}}}")
+            "{\"computeIdentityType\":\"ManagedIdentity\",\"identity\":{\"principalId\":\"oqar\",\"tenantId\":\"yxqicladv\",\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentities\":{\"cjumv\":{\"principalId\":\"u\",\"clientId\":\"cbymsfobjlquvje\"},\"miqwnnrac\":{\"principalId\":\"imioyo\",\"clientId\":\"l\"},\"be\":{\"principalId\":\"bbfqpspklady\",\"clientId\":\"nhautwukexzgpmnm\"},\"qrvwerfwxbsm\":{\"principalId\":\"qilwgdfpfqfpcvs\",\"clientId\":\"l\"}}}}")
             .toObject(ManagedComputeIdentity.class);
         Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED, model.identity().type());
     }
@@ -26,8 +26,9 @@ public final class ManagedComputeIdentityTests {
     public void testSerialize() throws Exception {
         ManagedComputeIdentity model = new ManagedComputeIdentity().withIdentity(
             new ManagedServiceIdentity().withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED)
-                .withUserAssignedIdentities(mapOf("mbwxsfg", new UserAssignedIdentity(), "waokbavlytta",
-                    new UserAssignedIdentity(), "toleksc", new UserAssignedIdentity())));
+                .withUserAssignedIdentities(
+                    mapOf("cjumv", new UserAssignedIdentity(), "miqwnnrac", new UserAssignedIdentity(), "be",
+                        new UserAssignedIdentity(), "qrvwerfwxbsm", new UserAssignedIdentity())));
         model = BinaryData.fromObject(model).toObject(ManagedComputeIdentity.class);
         Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED, model.identity().type());
     }

@@ -14,17 +14,17 @@ public final class OutboundRuleTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         OutboundRule model = BinaryData.fromString(
-            "{\"type\":\"OutboundRule\",\"category\":\"Dependency\",\"status\":\"Deleting\",\"errorInformation\":\"cjdkwtnhxbnjbi\",\"parentRuleNames\":[\"rglssainqpj\",\"nzl\",\"jfm\",\"pee\"]}")
+            "{\"type\":\"OutboundRule\",\"category\":\"Dependency\",\"status\":\"Active\",\"errorInformation\":\"utduqktapspwgcu\",\"parentRuleNames\":[\"umkdosvqwhbmd\",\"bbjfddgmbmbexp\",\"bhtqqrolfpfpsa\",\"gbquxigj\"]}")
             .toObject(OutboundRule.class);
         Assertions.assertEquals(RuleCategory.DEPENDENCY, model.category());
-        Assertions.assertEquals(RuleStatus.DELETING, model.status());
+        Assertions.assertEquals(RuleStatus.ACTIVE, model.status());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        OutboundRule model = new OutboundRule().withCategory(RuleCategory.DEPENDENCY).withStatus(RuleStatus.DELETING);
+        OutboundRule model = new OutboundRule().withCategory(RuleCategory.DEPENDENCY).withStatus(RuleStatus.ACTIVE);
         model = BinaryData.fromObject(model).toObject(OutboundRule.class);
         Assertions.assertEquals(RuleCategory.DEPENDENCY, model.category());
-        Assertions.assertEquals(RuleStatus.DELETING, model.status());
+        Assertions.assertEquals(RuleStatus.ACTIVE, model.status());
     }
 }

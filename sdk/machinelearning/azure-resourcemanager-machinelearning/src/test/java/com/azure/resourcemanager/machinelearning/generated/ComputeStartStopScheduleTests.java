@@ -23,61 +23,63 @@ public final class ComputeStartStopScheduleTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ComputeStartStopSchedule model = BinaryData.fromString(
-            "{\"id\":\"hgcand\",\"provisioningStatus\":\"Failed\",\"status\":\"Disabled\",\"action\":\"Start\",\"triggerType\":\"Cron\",\"recurrence\":{\"frequency\":\"Week\",\"interval\":943819015,\"startTime\":\"ckkpl\",\"timeZone\":\"shvvfkdx\",\"schedule\":{\"hours\":[824539740,2106189452],\"minutes\":[463987154,1498163984,1004413540],\"monthDays\":[1638076770,1917093907,1408425443],\"weekDays\":[\"Monday\",\"Friday\",\"Sunday\"]}},\"cron\":{\"startTime\":\"duydwnwgru\",\"timeZone\":\"qldrd\",\"expression\":\"nsw\"},\"schedule\":{\"id\":\"xqwqnghxnim\",\"provisioningStatus\":\"Provisioning\",\"status\":\"Disabled\"}}")
+            "{\"id\":\"ybzzghvdf\",\"provisioningStatus\":\"Provisioning\",\"status\":\"Disabled\",\"action\":\"Start\",\"triggerType\":\"Recurrence\",\"recurrence\":{\"frequency\":\"Minute\",\"interval\":319568229,\"startTime\":\"ookju\",\"timeZone\":\"xezriw\",\"schedule\":{\"hours\":[1810954584,1144814497,920347324],\"minutes\":[1062947969,48710853,839031644],\"monthDays\":[388548265,378745825],\"weekDays\":[\"Wednesday\"]}},\"cron\":{\"startTime\":\"tibenwsd\",\"timeZone\":\"vdaahlfrcqklpmvz\",\"expression\":\"reszyaqgom\"},\"schedule\":{\"id\":\"f\",\"provisioningStatus\":\"Provisioning\",\"status\":\"Enabled\"}}")
             .toObject(ComputeStartStopSchedule.class);
         Assertions.assertEquals(ScheduleStatus.DISABLED, model.status());
         Assertions.assertEquals(ComputePowerAction.START, model.action());
-        Assertions.assertEquals(ComputeTriggerType.CRON, model.triggerType());
-        Assertions.assertEquals(ComputeRecurrenceFrequency.WEEK, model.recurrence().frequency());
-        Assertions.assertEquals(943819015, model.recurrence().interval());
-        Assertions.assertEquals("ckkpl", model.recurrence().startTime());
-        Assertions.assertEquals("shvvfkdx", model.recurrence().timeZone());
-        Assertions.assertEquals(824539740, model.recurrence().schedule().hours().get(0));
-        Assertions.assertEquals(463987154, model.recurrence().schedule().minutes().get(0));
-        Assertions.assertEquals(1638076770, model.recurrence().schedule().monthDays().get(0));
-        Assertions.assertEquals(ComputeWeekDay.MONDAY, model.recurrence().schedule().weekDays().get(0));
-        Assertions.assertEquals("duydwnwgru", model.cron().startTime());
-        Assertions.assertEquals("qldrd", model.cron().timeZone());
-        Assertions.assertEquals("nsw", model.cron().expression());
-        Assertions.assertEquals("xqwqnghxnim", model.schedule().id());
+        Assertions.assertEquals(ComputeTriggerType.RECURRENCE, model.triggerType());
+        Assertions.assertEquals(ComputeRecurrenceFrequency.MINUTE, model.recurrence().frequency());
+        Assertions.assertEquals(319568229, model.recurrence().interval());
+        Assertions.assertEquals("ookju", model.recurrence().startTime());
+        Assertions.assertEquals("xezriw", model.recurrence().timeZone());
+        Assertions.assertEquals(1810954584, model.recurrence().schedule().hours().get(0));
+        Assertions.assertEquals(1062947969, model.recurrence().schedule().minutes().get(0));
+        Assertions.assertEquals(388548265, model.recurrence().schedule().monthDays().get(0));
+        Assertions.assertEquals(ComputeWeekDay.WEDNESDAY, model.recurrence().schedule().weekDays().get(0));
+        Assertions.assertEquals("tibenwsd", model.cron().startTime());
+        Assertions.assertEquals("vdaahlfrcqklpmvz", model.cron().timeZone());
+        Assertions.assertEquals("reszyaqgom", model.cron().expression());
+        Assertions.assertEquals("f", model.schedule().id());
         Assertions.assertEquals(ScheduleProvisioningState.PROVISIONING, model.schedule().provisioningStatus());
-        Assertions.assertEquals(ScheduleStatus.DISABLED, model.schedule().status());
+        Assertions.assertEquals(ScheduleStatus.ENABLED, model.schedule().status());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ComputeStartStopSchedule model = new ComputeStartStopSchedule().withStatus(ScheduleStatus.DISABLED)
             .withAction(ComputePowerAction.START)
-            .withTriggerType(ComputeTriggerType.CRON)
-            .withRecurrence(new Recurrence().withFrequency(ComputeRecurrenceFrequency.WEEK)
-                .withInterval(943819015)
-                .withStartTime("ckkpl")
-                .withTimeZone("shvvfkdx")
-                .withSchedule(new ComputeRecurrenceSchedule().withHours(Arrays.asList(824539740, 2106189452))
-                    .withMinutes(Arrays.asList(463987154, 1498163984, 1004413540))
-                    .withMonthDays(Arrays.asList(1638076770, 1917093907, 1408425443))
-                    .withWeekDays(Arrays.asList(ComputeWeekDay.MONDAY, ComputeWeekDay.FRIDAY, ComputeWeekDay.SUNDAY))))
-            .withCron(new Cron().withStartTime("duydwnwgru").withTimeZone("qldrd").withExpression("nsw"))
-            .withSchedule(new ScheduleBase().withId("xqwqnghxnim")
+            .withTriggerType(ComputeTriggerType.RECURRENCE)
+            .withRecurrence(new Recurrence().withFrequency(ComputeRecurrenceFrequency.MINUTE)
+                .withInterval(319568229)
+                .withStartTime("ookju")
+                .withTimeZone("xezriw")
+                .withSchedule(
+                    new ComputeRecurrenceSchedule().withHours(Arrays.asList(1810954584, 1144814497, 920347324))
+                        .withMinutes(Arrays.asList(1062947969, 48710853, 839031644))
+                        .withMonthDays(Arrays.asList(388548265, 378745825))
+                        .withWeekDays(Arrays.asList(ComputeWeekDay.WEDNESDAY))))
+            .withCron(
+                new Cron().withStartTime("tibenwsd").withTimeZone("vdaahlfrcqklpmvz").withExpression("reszyaqgom"))
+            .withSchedule(new ScheduleBase().withId("f")
                 .withProvisioningStatus(ScheduleProvisioningState.PROVISIONING)
-                .withStatus(ScheduleStatus.DISABLED));
+                .withStatus(ScheduleStatus.ENABLED));
         model = BinaryData.fromObject(model).toObject(ComputeStartStopSchedule.class);
         Assertions.assertEquals(ScheduleStatus.DISABLED, model.status());
         Assertions.assertEquals(ComputePowerAction.START, model.action());
-        Assertions.assertEquals(ComputeTriggerType.CRON, model.triggerType());
-        Assertions.assertEquals(ComputeRecurrenceFrequency.WEEK, model.recurrence().frequency());
-        Assertions.assertEquals(943819015, model.recurrence().interval());
-        Assertions.assertEquals("ckkpl", model.recurrence().startTime());
-        Assertions.assertEquals("shvvfkdx", model.recurrence().timeZone());
-        Assertions.assertEquals(824539740, model.recurrence().schedule().hours().get(0));
-        Assertions.assertEquals(463987154, model.recurrence().schedule().minutes().get(0));
-        Assertions.assertEquals(1638076770, model.recurrence().schedule().monthDays().get(0));
-        Assertions.assertEquals(ComputeWeekDay.MONDAY, model.recurrence().schedule().weekDays().get(0));
-        Assertions.assertEquals("duydwnwgru", model.cron().startTime());
-        Assertions.assertEquals("qldrd", model.cron().timeZone());
-        Assertions.assertEquals("nsw", model.cron().expression());
-        Assertions.assertEquals("xqwqnghxnim", model.schedule().id());
+        Assertions.assertEquals(ComputeTriggerType.RECURRENCE, model.triggerType());
+        Assertions.assertEquals(ComputeRecurrenceFrequency.MINUTE, model.recurrence().frequency());
+        Assertions.assertEquals(319568229, model.recurrence().interval());
+        Assertions.assertEquals("ookju", model.recurrence().startTime());
+        Assertions.assertEquals("xezriw", model.recurrence().timeZone());
+        Assertions.assertEquals(1810954584, model.recurrence().schedule().hours().get(0));
+        Assertions.assertEquals(1062947969, model.recurrence().schedule().minutes().get(0));
+        Assertions.assertEquals(388548265, model.recurrence().schedule().monthDays().get(0));
+        Assertions.assertEquals(ComputeWeekDay.WEDNESDAY, model.recurrence().schedule().weekDays().get(0));
+        Assertions.assertEquals("tibenwsd", model.cron().startTime());
+        Assertions.assertEquals("vdaahlfrcqklpmvz", model.cron().timeZone());
+        Assertions.assertEquals("reszyaqgom", model.cron().expression());
+        Assertions.assertEquals("f", model.schedule().id());
         Assertions.assertEquals(ScheduleProvisioningState.PROVISIONING, model.schedule().provisioningStatus());
-        Assertions.assertEquals(ScheduleStatus.DISABLED, model.schedule().status());
+        Assertions.assertEquals(ScheduleStatus.ENABLED, model.schedule().status());
     }
 }

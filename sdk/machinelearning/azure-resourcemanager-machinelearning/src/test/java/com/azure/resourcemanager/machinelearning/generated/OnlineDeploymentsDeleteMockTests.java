@@ -28,7 +28,7 @@ public final class OnlineDeploymentsDeleteMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         manager.onlineDeployments()
-            .delete("rraptv", "jenylgebrsnvof", "yzvbploazccgh", "e", com.azure.core.util.Context.NONE);
+            .delete("pxdxgcqmguvd", "oiihrfcowlas", "wifywxjjylaq", "xevfdarvj", com.azure.core.util.Context.NONE);
 
     }
 }

@@ -12,14 +12,14 @@ public final class FeaturizationSettingsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         FeaturizationSettings model
-            = BinaryData.fromString("{\"datasetLanguage\":\"jhfrzgdkkagv\"}").toObject(FeaturizationSettings.class);
-        Assertions.assertEquals("jhfrzgdkkagv", model.datasetLanguage());
+            = BinaryData.fromString("{\"datasetLanguage\":\"cwmhlymgnukxrk\"}").toObject(FeaturizationSettings.class);
+        Assertions.assertEquals("cwmhlymgnukxrk", model.datasetLanguage());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        FeaturizationSettings model = new FeaturizationSettings().withDatasetLanguage("jhfrzgdkkagv");
+        FeaturizationSettings model = new FeaturizationSettings().withDatasetLanguage("cwmhlymgnukxrk");
         model = BinaryData.fromObject(model).toObject(FeaturizationSettings.class);
-        Assertions.assertEquals("jhfrzgdkkagv", model.datasetLanguage());
+        Assertions.assertEquals("cwmhlymgnukxrk", model.datasetLanguage());
     }
 }

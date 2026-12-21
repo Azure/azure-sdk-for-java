@@ -26,7 +26,7 @@ public final class SchedulesCreateOrUpdateMockTests {
     @Test
     public void testCreateOrUpdate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"action\":{\"actionType\":\"ScheduleActionBase\"},\"displayName\":\"dxz\",\"isEnabled\":true,\"provisioningState\":\"Succeeded\",\"trigger\":{\"triggerType\":\"TriggerBase\",\"endTime\":\"dogrtfwzecgbx\",\"startTime\":\"sevqjdxi\",\"timeZone\":\"wqbvanvgpxn\"},\"description\":\"iitnkruyw\",\"properties\":{\"jsmrseauxeovbg\":\"ksmaebdr\",\"egyllek\":\"qwfuxnt\",\"gfhgkdmsfl\":\"tkviptqhatfgkhhb\"},\"tags\":{\"ihmqhqjdcbgc\":\"upqovuwhv\",\"raxil\":\"mjtiljxagcalyqz\"}},\"id\":\"xcmpdmdsyp\",\"name\":\"sfrhiehxjo\",\"type\":\"pxe\"}";
+            = "{\"properties\":{\"action\":{\"actionType\":\"ScheduleActionBase\"},\"displayName\":\"ixuqvat\",\"isEnabled\":false,\"provisioningState\":\"Succeeded\",\"trigger\":{\"triggerType\":\"TriggerBase\",\"endTime\":\"vcktj\",\"startTime\":\"jkexy\",\"timeZone\":\"yrcjgptxvz\"},\"description\":\"unwmbfjjselblwmf\",\"properties\":{\"fm\":\"ntps\"},\"tags\":{\"iwbakszxcms\":\"ytrivfleqvefnzvh\",\"ybddxebdhmx\":\"ezasjyilhvtrox\",\"epbrb\":\"yzfjg\"}},\"id\":\"rtv\",\"name\":\"jwpvqrexluipa\",\"type\":\"qwbrfiovpdlt\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -36,27 +36,27 @@ public final class SchedulesCreateOrUpdateMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         Schedule response = manager.schedules()
-            .define("hbctkgmwxzlph")
-            .withExistingWorkspace("hlewyroksayehf", "zipyqtm")
-            .withProperties(new ScheduleProperties().withDescription("hhnrm")
-                .withProperties(mapOf("fajhtv", "fkhfnzj", "vpdtrlsmsr", "skgciedl", "gchjtpszcawf", "lfgbu",
-                    "luivrjselauzrpes", "pny"))
-                .withTags(mapOf("qauuohskimntxdvl", "iegzxrusafvfl", "dumaplp", "mnwhdhoyv"))
+            .define("w")
+            .withExistingWorkspace("zlcvndihkph", "zgkkucwmjmgsw")
+            .withProperties(new ScheduleProperties().withDescription("lmxblcbwvsqpea")
+                .withProperties(mapOf("irsfilx", "bbulepc", "bburbxovgjipbnn", "syzcnxjvipehx", "p", "hsjxwjnwgoxen"))
+                .withTags(mapOf("so", "ibrsaeu", "drswqm", "blyygfticu", "oephttoq", "euyqtzoeaotrbn"))
                 .withAction(new ScheduleActionBase())
-                .withDisplayName("jkqaxbejh")
+                .withDisplayName("kuqgneorqtrkxei")
                 .withIsEnabled(true)
-                .withTrigger(
-                    new TriggerBase().withEndTime("lysy").withStartTime("dapxdiibjjwuekh").withTimeZone("yhx")))
+                .withTrigger(new TriggerBase().withEndTime("nzbkqqbjcdaucs")
+                    .withStartTime("zvgjynuwcq")
+                    .withTimeZone("panqdmmrodpg")))
             .create();
 
-        Assertions.assertEquals("iitnkruyw", response.properties().description());
-        Assertions.assertEquals("ksmaebdr", response.properties().properties().get("jsmrseauxeovbg"));
-        Assertions.assertEquals("upqovuwhv", response.properties().tags().get("ihmqhqjdcbgc"));
-        Assertions.assertEquals("dxz", response.properties().displayName());
-        Assertions.assertTrue(response.properties().isEnabled());
-        Assertions.assertEquals("dogrtfwzecgbx", response.properties().trigger().endTime());
-        Assertions.assertEquals("sevqjdxi", response.properties().trigger().startTime());
-        Assertions.assertEquals("wqbvanvgpxn", response.properties().trigger().timeZone());
+        Assertions.assertEquals("unwmbfjjselblwmf", response.properties().description());
+        Assertions.assertEquals("ntps", response.properties().properties().get("fm"));
+        Assertions.assertEquals("ytrivfleqvefnzvh", response.properties().tags().get("iwbakszxcms"));
+        Assertions.assertEquals("ixuqvat", response.properties().displayName());
+        Assertions.assertFalse(response.properties().isEnabled());
+        Assertions.assertEquals("vcktj", response.properties().trigger().endTime());
+        Assertions.assertEquals("jkexy", response.properties().trigger().startTime());
+        Assertions.assertEquals("yrcjgptxvz", response.properties().trigger().timeZone());
     }
 
     // Use "Map.of" if available

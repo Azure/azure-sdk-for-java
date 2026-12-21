@@ -22,53 +22,55 @@ public final class PrivateEndpointConnectionInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         PrivateEndpointConnectionInner model = BinaryData.fromString(
-            "{\"properties\":{\"privateEndpoint\":{\"id\":\"mzidnsezcxtb\",\"subnetArmId\":\"gfycc\"},\"privateLinkServiceConnectionState\":{\"actionsRequired\":\"wmdwzjeiachboo\",\"description\":\"lnrosfqp\",\"status\":\"Disconnected\"},\"provisioningState\":\"Failed\"},\"identity\":{\"principalId\":\"ypyqrimzinp\",\"tenantId\":\"wjdk\",\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentities\":{\"bznorcjxvsnby\":{\"principalId\":\"dqxhcrmnohjtckwh\",\"clientId\":\"oifiyipjxsqwpgr\"},\"javbqidtqajz\":{\"principalId\":\"abnmocpcyshu\",\"clientId\":\"afbljjgpbtoqcjmk\"},\"jkrlkhbzhfepg\":{\"principalId\":\"l\",\"clientId\":\"u\"}}},\"sku\":{\"name\":\"qex\",\"tier\":\"Premium\",\"size\":\"xscpaierhhbc\",\"family\":\"l\",\"capacity\":1936652093},\"location\":\"jtjaodxobnbdxkq\",\"tags\":{\"xg\":\"kajionpim\"},\"id\":\"xgcp\",\"name\":\"dg\",\"type\":\"aajrm\"}")
+            "{\"properties\":{\"privateEndpoint\":{\"id\":\"ehzzvypyqrim\",\"subnetArmId\":\"npvswjdkirso\"},\"privateLinkServiceConnectionState\":{\"actionsRequired\":\"xhcr\",\"description\":\"ohjtckw\",\"status\":\"Timeout\"},\"provisioningState\":\"Failed\"},\"identity\":{\"principalId\":\"yip\",\"tenantId\":\"sqwpgrjb\",\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentities\":{\"shurzafbljjgpbto\":{\"principalId\":\"jxvsnbyxqabn\",\"clientId\":\"cpc\"},\"kudjkrlkhb\":{\"principalId\":\"jmkljavbqidtqajz\",\"clientId\":\"l\"},\"scpai\":{\"principalId\":\"fepgzgq\",\"clientId\":\"zloc\"},\"onpimexgstxg\":{\"principalId\":\"hhbcsglummajtjao\",\"clientId\":\"obnbdxkqpxokaj\"}}},\"sku\":{\"name\":\"odgmaajrmvdjwz\",\"tier\":\"Premium\",\"size\":\"mcl\",\"family\":\"ijcoejctb\",\"capacity\":1083194269},\"location\":\"qsycbkbfkgu\",\"tags\":{\"ddtocjjxhvp\":\"exxppofmxaxcfjp\",\"exhd\":\"o\"},\"id\":\"i\",\"name\":\"qeojnxqbzvddntw\",\"type\":\"deicbtwnpzao\"}")
             .toObject(PrivateEndpointConnectionInner.class);
         Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED, model.identity().type());
-        Assertions.assertEquals("qex", model.sku().name());
+        Assertions.assertEquals("odgmaajrmvdjwz", model.sku().name());
         Assertions.assertEquals(SkuTier.PREMIUM, model.sku().tier());
-        Assertions.assertEquals("xscpaierhhbc", model.sku().size());
-        Assertions.assertEquals("l", model.sku().family());
-        Assertions.assertEquals(1936652093, model.sku().capacity());
-        Assertions.assertEquals("jtjaodxobnbdxkq", model.location());
-        Assertions.assertEquals("kajionpim", model.tags().get("xg"));
-        Assertions.assertEquals("wmdwzjeiachboo", model.privateLinkServiceConnectionState().actionsRequired());
-        Assertions.assertEquals("lnrosfqp", model.privateLinkServiceConnectionState().description());
-        Assertions.assertEquals(PrivateEndpointServiceConnectionStatus.DISCONNECTED,
+        Assertions.assertEquals("mcl", model.sku().size());
+        Assertions.assertEquals("ijcoejctb", model.sku().family());
+        Assertions.assertEquals(1083194269, model.sku().capacity());
+        Assertions.assertEquals("qsycbkbfkgu", model.location());
+        Assertions.assertEquals("exxppofmxaxcfjp", model.tags().get("ddtocjjxhvp"));
+        Assertions.assertEquals("xhcr", model.privateLinkServiceConnectionState().actionsRequired());
+        Assertions.assertEquals("ohjtckw", model.privateLinkServiceConnectionState().description());
+        Assertions.assertEquals(PrivateEndpointServiceConnectionStatus.TIMEOUT,
             model.privateLinkServiceConnectionState().status());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        PrivateEndpointConnectionInner model = new PrivateEndpointConnectionInner()
-            .withIdentity(
-                new ManagedServiceIdentity().withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED)
-                    .withUserAssignedIdentities(mapOf("bznorcjxvsnby", new UserAssignedIdentity(), "javbqidtqajz",
-                        new UserAssignedIdentity(), "jkrlkhbzhfepg", new UserAssignedIdentity())))
-            .withSku(new Sku().withName("qex")
-                .withTier(SkuTier.PREMIUM)
-                .withSize("xscpaierhhbc")
-                .withFamily("l")
-                .withCapacity(1936652093))
-            .withLocation("jtjaodxobnbdxkq")
-            .withTags(mapOf("xg", "kajionpim"))
-            .withPrivateEndpoint(new WorkspacePrivateEndpointResource())
-            .withPrivateLinkServiceConnectionState(
-                new PrivateLinkServiceConnectionState().withActionsRequired("wmdwzjeiachboo")
-                    .withDescription("lnrosfqp")
-                    .withStatus(PrivateEndpointServiceConnectionStatus.DISCONNECTED));
+        PrivateEndpointConnectionInner model
+            = new PrivateEndpointConnectionInner()
+                .withIdentity(
+                    new ManagedServiceIdentity().withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED)
+                        .withUserAssignedIdentities(mapOf("shurzafbljjgpbto", new UserAssignedIdentity(), "kudjkrlkhb",
+                            new UserAssignedIdentity(), "scpai", new UserAssignedIdentity(), "onpimexgstxg",
+                            new UserAssignedIdentity())))
+                .withSku(new Sku().withName("odgmaajrmvdjwz")
+                    .withTier(SkuTier.PREMIUM)
+                    .withSize("mcl")
+                    .withFamily("ijcoejctb")
+                    .withCapacity(1083194269))
+                .withLocation("qsycbkbfkgu")
+                .withTags(mapOf("ddtocjjxhvp", "exxppofmxaxcfjp", "exhd", "o"))
+                .withPrivateEndpoint(new WorkspacePrivateEndpointResource())
+                .withPrivateLinkServiceConnectionState(
+                    new PrivateLinkServiceConnectionState().withActionsRequired("xhcr")
+                        .withDescription("ohjtckw")
+                        .withStatus(PrivateEndpointServiceConnectionStatus.TIMEOUT));
         model = BinaryData.fromObject(model).toObject(PrivateEndpointConnectionInner.class);
         Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED, model.identity().type());
-        Assertions.assertEquals("qex", model.sku().name());
+        Assertions.assertEquals("odgmaajrmvdjwz", model.sku().name());
         Assertions.assertEquals(SkuTier.PREMIUM, model.sku().tier());
-        Assertions.assertEquals("xscpaierhhbc", model.sku().size());
-        Assertions.assertEquals("l", model.sku().family());
-        Assertions.assertEquals(1936652093, model.sku().capacity());
-        Assertions.assertEquals("jtjaodxobnbdxkq", model.location());
-        Assertions.assertEquals("kajionpim", model.tags().get("xg"));
-        Assertions.assertEquals("wmdwzjeiachboo", model.privateLinkServiceConnectionState().actionsRequired());
-        Assertions.assertEquals("lnrosfqp", model.privateLinkServiceConnectionState().description());
-        Assertions.assertEquals(PrivateEndpointServiceConnectionStatus.DISCONNECTED,
+        Assertions.assertEquals("mcl", model.sku().size());
+        Assertions.assertEquals("ijcoejctb", model.sku().family());
+        Assertions.assertEquals(1083194269, model.sku().capacity());
+        Assertions.assertEquals("qsycbkbfkgu", model.location());
+        Assertions.assertEquals("exxppofmxaxcfjp", model.tags().get("ddtocjjxhvp"));
+        Assertions.assertEquals("xhcr", model.privateLinkServiceConnectionState().actionsRequired());
+        Assertions.assertEquals("ohjtckw", model.privateLinkServiceConnectionState().description());
+        Assertions.assertEquals(PrivateEndpointServiceConnectionStatus.TIMEOUT,
             model.privateLinkServiceConnectionState().status());
     }
 

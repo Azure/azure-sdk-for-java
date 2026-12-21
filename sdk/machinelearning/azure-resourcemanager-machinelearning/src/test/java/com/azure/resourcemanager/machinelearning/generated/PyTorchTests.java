@@ -12,15 +12,15 @@ public final class PyTorchTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         PyTorch model
-            = BinaryData.fromString("{\"distributionType\":\"PyTorch\",\"processCountPerInstance\":966171929}")
+            = BinaryData.fromString("{\"distributionType\":\"PyTorch\",\"processCountPerInstance\":820382898}")
                 .toObject(PyTorch.class);
-        Assertions.assertEquals(966171929, model.processCountPerInstance());
+        Assertions.assertEquals(820382898, model.processCountPerInstance());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        PyTorch model = new PyTorch().withProcessCountPerInstance(966171929);
+        PyTorch model = new PyTorch().withProcessCountPerInstance(820382898);
         model = BinaryData.fromObject(model).toObject(PyTorch.class);
-        Assertions.assertEquals(966171929, model.processCountPerInstance());
+        Assertions.assertEquals(820382898, model.processCountPerInstance());
     }
 }

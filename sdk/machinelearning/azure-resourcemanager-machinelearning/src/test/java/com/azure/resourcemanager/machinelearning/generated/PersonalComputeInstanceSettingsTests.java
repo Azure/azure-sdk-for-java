@@ -12,19 +12,19 @@ import org.junit.jupiter.api.Assertions;
 public final class PersonalComputeInstanceSettingsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        PersonalComputeInstanceSettings model
-            = BinaryData.fromString("{\"assignedUser\":{\"objectId\":\"fjc\",\"tenantId\":\"lojhhyl\"}}")
-                .toObject(PersonalComputeInstanceSettings.class);
-        Assertions.assertEquals("fjc", model.assignedUser().objectId());
-        Assertions.assertEquals("lojhhyl", model.assignedUser().tenantId());
+        PersonalComputeInstanceSettings model = BinaryData
+            .fromString("{\"assignedUser\":{\"objectId\":\"hjaozvbwfcn\",\"tenantId\":\"hbpoelhscmyhrhj\"}}")
+            .toObject(PersonalComputeInstanceSettings.class);
+        Assertions.assertEquals("hjaozvbwfcn", model.assignedUser().objectId());
+        Assertions.assertEquals("hbpoelhscmyhrhj", model.assignedUser().tenantId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         PersonalComputeInstanceSettings model = new PersonalComputeInstanceSettings()
-            .withAssignedUser(new AssignedUser().withObjectId("fjc").withTenantId("lojhhyl"));
+            .withAssignedUser(new AssignedUser().withObjectId("hjaozvbwfcn").withTenantId("hbpoelhscmyhrhj"));
         model = BinaryData.fromObject(model).toObject(PersonalComputeInstanceSettings.class);
-        Assertions.assertEquals("fjc", model.assignedUser().objectId());
-        Assertions.assertEquals("lojhhyl", model.assignedUser().tenantId());
+        Assertions.assertEquals("hjaozvbwfcn", model.assignedUser().objectId());
+        Assertions.assertEquals("hbpoelhscmyhrhj", model.assignedUser().tenantId());
     }
 }

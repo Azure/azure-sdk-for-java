@@ -11,19 +11,22 @@ import org.junit.jupiter.api.Assertions;
 public final class CronTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        Cron model = BinaryData.fromString("{\"startTime\":\"e\",\"timeZone\":\"wonrz\",\"expression\":\"h\"}")
+        Cron model = BinaryData
+            .fromString(
+                "{\"startTime\":\"idqimlgbbfj\",\"timeZone\":\"gjvxlhmpmhe\",\"expression\":\"yaphqeofytlsnlo\"}")
             .toObject(Cron.class);
-        Assertions.assertEquals("e", model.startTime());
-        Assertions.assertEquals("wonrz", model.timeZone());
-        Assertions.assertEquals("h", model.expression());
+        Assertions.assertEquals("idqimlgbbfj", model.startTime());
+        Assertions.assertEquals("gjvxlhmpmhe", model.timeZone());
+        Assertions.assertEquals("yaphqeofytlsnlo", model.expression());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        Cron model = new Cron().withStartTime("e").withTimeZone("wonrz").withExpression("h");
+        Cron model
+            = new Cron().withStartTime("idqimlgbbfj").withTimeZone("gjvxlhmpmhe").withExpression("yaphqeofytlsnlo");
         model = BinaryData.fromObject(model).toObject(Cron.class);
-        Assertions.assertEquals("e", model.startTime());
-        Assertions.assertEquals("wonrz", model.timeZone());
-        Assertions.assertEquals("h", model.expression());
+        Assertions.assertEquals("idqimlgbbfj", model.startTime());
+        Assertions.assertEquals("gjvxlhmpmhe", model.timeZone());
+        Assertions.assertEquals("yaphqeofytlsnlo", model.expression());
     }
 }

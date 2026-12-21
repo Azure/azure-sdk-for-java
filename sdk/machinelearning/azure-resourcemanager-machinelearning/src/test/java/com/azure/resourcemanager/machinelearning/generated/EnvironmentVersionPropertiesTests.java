@@ -19,69 +19,70 @@ public final class EnvironmentVersionPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         EnvironmentVersionProperties model = BinaryData.fromString(
-            "{\"autoRebuild\":\"Disabled\",\"build\":{\"contextUri\":\"xkizvy\",\"dockerfilePath\":\"rzvul\"},\"condaFile\":\"aaeranokqgukk\",\"environmentType\":\"UserCreated\",\"image\":\"broyla\",\"inferenceConfig\":{\"livenessRoute\":{\"path\":\"lcdisd\",\"port\":2051951333},\"readinessRoute\":{\"path\":\"jbjsvgjrwh\",\"port\":1647149514},\"scoringRoute\":{\"path\":\"ycy\",\"port\":1476350187},\"startupRoute\":{\"path\":\"lxgccknfnwmbtm\",\"port\":1828825458}},\"osType\":\"Windows\",\"provisioningState\":\"Creating\",\"stage\":\"ttzaefed\",\"isAnonymous\":true,\"isArchived\":true,\"description\":\"phkmcrjdqnsdfz\",\"properties\":{\"ylkdghrje\":\"tg\",\"bwnhhtql\":\"utlwxezwzhok\",\"pifhpfeoajvgcxtx\":\"ehgpp\"},\"tags\":{\"gsresmkssj\":\"heafidlt\",\"tillucbiqtg\":\"oiftxfkfwegprh\"}}")
+            "{\"autoRebuild\":\"OnBaseImageUpdate\",\"build\":{\"contextUri\":\"ubyyntw\",\"dockerfilePath\":\"bqtkoievseotgqr\"},\"condaFile\":\"tmuwlauwzi\",\"environmentType\":\"Curated\",\"image\":\"pgcjefuzmuvp\",\"inferenceConfig\":{\"livenessRoute\":{\"path\":\"d\",\"port\":1773574052},\"readinessRoute\":{\"path\":\"rp\",\"port\":360418478},\"scoringRoute\":{\"path\":\"bmnzbtbhjpgl\",\"port\":1458919589},\"startupRoute\":{\"path\":\"ohdneuel\",\"port\":1976701075}},\"osType\":\"Windows\",\"provisioningState\":\"Creating\",\"stage\":\"t\",\"isAnonymous\":true,\"isArchived\":false,\"description\":\"owwquuvxz\",\"properties\":{\"zonosgg\":\"vithh\",\"ljuti\":\"hcohfwdsjnk\",\"wkfvhqcrailvp\":\"swacffgdkzz\",\"wdmhdlxyjrxs\":\"ppfufl\"},\"tags\":{\"pnedgf\":\"fcnihgwq\",\"rhvoods\":\"cvkcvqvpkeqdcv\"}}")
             .toObject(EnvironmentVersionProperties.class);
-        Assertions.assertEquals("phkmcrjdqnsdfz", model.description());
-        Assertions.assertEquals("tg", model.properties().get("ylkdghrje"));
-        Assertions.assertEquals("heafidlt", model.tags().get("gsresmkssj"));
+        Assertions.assertEquals("owwquuvxz", model.description());
+        Assertions.assertEquals("vithh", model.properties().get("zonosgg"));
+        Assertions.assertEquals("fcnihgwq", model.tags().get("pnedgf"));
         Assertions.assertTrue(model.isAnonymous());
-        Assertions.assertTrue(model.isArchived());
-        Assertions.assertEquals(AutoRebuildSetting.DISABLED, model.autoRebuild());
-        Assertions.assertEquals("xkizvy", model.build().contextUri());
-        Assertions.assertEquals("rzvul", model.build().dockerfilePath());
-        Assertions.assertEquals("aaeranokqgukk", model.condaFile());
-        Assertions.assertEquals("broyla", model.image());
-        Assertions.assertEquals("lcdisd", model.inferenceConfig().livenessRoute().path());
-        Assertions.assertEquals(2051951333, model.inferenceConfig().livenessRoute().port());
-        Assertions.assertEquals("jbjsvgjrwh", model.inferenceConfig().readinessRoute().path());
-        Assertions.assertEquals(1647149514, model.inferenceConfig().readinessRoute().port());
-        Assertions.assertEquals("ycy", model.inferenceConfig().scoringRoute().path());
-        Assertions.assertEquals(1476350187, model.inferenceConfig().scoringRoute().port());
-        Assertions.assertEquals("lxgccknfnwmbtm", model.inferenceConfig().startupRoute().path());
-        Assertions.assertEquals(1828825458, model.inferenceConfig().startupRoute().port());
+        Assertions.assertFalse(model.isArchived());
+        Assertions.assertEquals(AutoRebuildSetting.ON_BASE_IMAGE_UPDATE, model.autoRebuild());
+        Assertions.assertEquals("ubyyntw", model.build().contextUri());
+        Assertions.assertEquals("bqtkoievseotgqr", model.build().dockerfilePath());
+        Assertions.assertEquals("tmuwlauwzi", model.condaFile());
+        Assertions.assertEquals("pgcjefuzmuvp", model.image());
+        Assertions.assertEquals("d", model.inferenceConfig().livenessRoute().path());
+        Assertions.assertEquals(1773574052, model.inferenceConfig().livenessRoute().port());
+        Assertions.assertEquals("rp", model.inferenceConfig().readinessRoute().path());
+        Assertions.assertEquals(360418478, model.inferenceConfig().readinessRoute().port());
+        Assertions.assertEquals("bmnzbtbhjpgl", model.inferenceConfig().scoringRoute().path());
+        Assertions.assertEquals(1458919589, model.inferenceConfig().scoringRoute().port());
+        Assertions.assertEquals("ohdneuel", model.inferenceConfig().startupRoute().path());
+        Assertions.assertEquals(1976701075, model.inferenceConfig().startupRoute().port());
         Assertions.assertEquals(OperatingSystemType.WINDOWS, model.osType());
-        Assertions.assertEquals("ttzaefed", model.stage());
+        Assertions.assertEquals("t", model.stage());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        EnvironmentVersionProperties model = new EnvironmentVersionProperties().withDescription("phkmcrjdqnsdfz")
-            .withProperties(mapOf("ylkdghrje", "tg", "bwnhhtql", "utlwxezwzhok", "pifhpfeoajvgcxtx", "ehgpp"))
-            .withTags(mapOf("gsresmkssj", "heafidlt", "tillucbiqtg", "oiftxfkfwegprh"))
+        EnvironmentVersionProperties model = new EnvironmentVersionProperties().withDescription("owwquuvxz")
+            .withProperties(mapOf("zonosgg", "vithh", "ljuti", "hcohfwdsjnk", "wkfvhqcrailvp", "swacffgdkzz",
+                "wdmhdlxyjrxs", "ppfufl"))
+            .withTags(mapOf("pnedgf", "fcnihgwq", "rhvoods", "cvkcvqvpkeqdcv"))
             .withIsAnonymous(true)
-            .withIsArchived(true)
-            .withAutoRebuild(AutoRebuildSetting.DISABLED)
-            .withBuild(new BuildContext().withContextUri("xkizvy").withDockerfilePath("rzvul"))
-            .withCondaFile("aaeranokqgukk")
-            .withImage("broyla")
-            .withInferenceConfig(new InferenceContainerProperties()
-                .withLivenessRoute(new Route().withPath("lcdisd").withPort(2051951333))
-                .withReadinessRoute(new Route().withPath("jbjsvgjrwh").withPort(1647149514))
-                .withScoringRoute(new Route().withPath("ycy").withPort(1476350187))
-                .withStartupRoute(new Route().withPath("lxgccknfnwmbtm").withPort(1828825458)))
+            .withIsArchived(false)
+            .withAutoRebuild(AutoRebuildSetting.ON_BASE_IMAGE_UPDATE)
+            .withBuild(new BuildContext().withContextUri("ubyyntw").withDockerfilePath("bqtkoievseotgqr"))
+            .withCondaFile("tmuwlauwzi")
+            .withImage("pgcjefuzmuvp")
+            .withInferenceConfig(
+                new InferenceContainerProperties().withLivenessRoute(new Route().withPath("d").withPort(1773574052))
+                    .withReadinessRoute(new Route().withPath("rp").withPort(360418478))
+                    .withScoringRoute(new Route().withPath("bmnzbtbhjpgl").withPort(1458919589))
+                    .withStartupRoute(new Route().withPath("ohdneuel").withPort(1976701075)))
             .withOsType(OperatingSystemType.WINDOWS)
-            .withStage("ttzaefed");
+            .withStage("t");
         model = BinaryData.fromObject(model).toObject(EnvironmentVersionProperties.class);
-        Assertions.assertEquals("phkmcrjdqnsdfz", model.description());
-        Assertions.assertEquals("tg", model.properties().get("ylkdghrje"));
-        Assertions.assertEquals("heafidlt", model.tags().get("gsresmkssj"));
+        Assertions.assertEquals("owwquuvxz", model.description());
+        Assertions.assertEquals("vithh", model.properties().get("zonosgg"));
+        Assertions.assertEquals("fcnihgwq", model.tags().get("pnedgf"));
         Assertions.assertTrue(model.isAnonymous());
-        Assertions.assertTrue(model.isArchived());
-        Assertions.assertEquals(AutoRebuildSetting.DISABLED, model.autoRebuild());
-        Assertions.assertEquals("xkizvy", model.build().contextUri());
-        Assertions.assertEquals("rzvul", model.build().dockerfilePath());
-        Assertions.assertEquals("aaeranokqgukk", model.condaFile());
-        Assertions.assertEquals("broyla", model.image());
-        Assertions.assertEquals("lcdisd", model.inferenceConfig().livenessRoute().path());
-        Assertions.assertEquals(2051951333, model.inferenceConfig().livenessRoute().port());
-        Assertions.assertEquals("jbjsvgjrwh", model.inferenceConfig().readinessRoute().path());
-        Assertions.assertEquals(1647149514, model.inferenceConfig().readinessRoute().port());
-        Assertions.assertEquals("ycy", model.inferenceConfig().scoringRoute().path());
-        Assertions.assertEquals(1476350187, model.inferenceConfig().scoringRoute().port());
-        Assertions.assertEquals("lxgccknfnwmbtm", model.inferenceConfig().startupRoute().path());
-        Assertions.assertEquals(1828825458, model.inferenceConfig().startupRoute().port());
+        Assertions.assertFalse(model.isArchived());
+        Assertions.assertEquals(AutoRebuildSetting.ON_BASE_IMAGE_UPDATE, model.autoRebuild());
+        Assertions.assertEquals("ubyyntw", model.build().contextUri());
+        Assertions.assertEquals("bqtkoievseotgqr", model.build().dockerfilePath());
+        Assertions.assertEquals("tmuwlauwzi", model.condaFile());
+        Assertions.assertEquals("pgcjefuzmuvp", model.image());
+        Assertions.assertEquals("d", model.inferenceConfig().livenessRoute().path());
+        Assertions.assertEquals(1773574052, model.inferenceConfig().livenessRoute().port());
+        Assertions.assertEquals("rp", model.inferenceConfig().readinessRoute().path());
+        Assertions.assertEquals(360418478, model.inferenceConfig().readinessRoute().port());
+        Assertions.assertEquals("bmnzbtbhjpgl", model.inferenceConfig().scoringRoute().path());
+        Assertions.assertEquals(1458919589, model.inferenceConfig().scoringRoute().port());
+        Assertions.assertEquals("ohdneuel", model.inferenceConfig().startupRoute().path());
+        Assertions.assertEquals(1976701075, model.inferenceConfig().startupRoute().port());
         Assertions.assertEquals(OperatingSystemType.WINDOWS, model.osType());
-        Assertions.assertEquals("ttzaefed", model.stage());
+        Assertions.assertEquals("t", model.stage());
     }
 
     // Use "Map.of" if available

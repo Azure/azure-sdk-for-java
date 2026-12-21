@@ -25,7 +25,7 @@ public final class DataContainersCreateOrUpdateWithResponseMockTests {
     @Test
     public void testCreateOrUpdateWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"dataType\":\"uri_file\",\"isArchived\":false,\"latestVersion\":\"ib\",\"nextVersion\":\"eiecupmwxd\",\"description\":\"krlnrpeylfiiul\",\"properties\":{\"xwwwvunknsgvxhx\":\"iqlnh\"},\"tags\":{\"tehqyoytrcoufkq\":\"atrtcqyfjvifbmo\"}},\"id\":\"hu\",\"name\":\"dfpknvkivozjezch\",\"type\":\"eo\"}";
+            = "{\"properties\":{\"dataType\":\"uri_folder\",\"isArchived\":false,\"latestVersion\":\"mqtr\",\"nextVersion\":\"doxdegacdedpkw\",\"description\":\"obp\",\"properties\":{\"irqqclsaqife\":\"idpdaqermndd\",\"glioklsu\":\"dureevivk\"},\"tags\":{\"ytbltyt\":\"xeswctl\",\"rofofkbcjzzw\":\"npbgcesfddfclmow\",\"cnkfsogvyox\":\"eoblbtdqzhix\",\"bbzdsluokcevox\":\"yqzyqep\"}},\"id\":\"dpwmgwxwukfjvqg\",\"name\":\"axseisvv\",\"type\":\"gyphheovejkpalec\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -35,20 +35,20 @@ public final class DataContainersCreateOrUpdateWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         DataContainer response = manager.dataContainers()
-            .define("qjvfio")
-            .withExistingWorkspace("r", "cqhgcmljzksqimy")
-            .withProperties(new DataContainerProperties().withDescription("qjemosqmfsjbpwj")
-                .withProperties(mapOf("khxfpz", "gipdzym", "ibweua", "uudqhadxjvvl"))
-                .withTags(mapOf("coqxtvytzqlyldj", "xlz"))
-                .withIsArchived(true)
-                .withDataType(DataType.URI_FILE))
+            .define("reneggpdtyz")
+            .withExistingWorkspace("ttlrglhxs", "anguhbnhogse")
+            .withProperties(new DataContainerProperties().withDescription("ammpkapvnpeukgnm")
+                .withProperties(mapOf("omlcsvkt", "eqnit"))
+                .withTags(mapOf("fxjtxla", "rowsh"))
+                .withIsArchived(false)
+                .withDataType(DataType.URI_FOLDER))
             .create();
 
-        Assertions.assertEquals("krlnrpeylfiiul", response.properties().description());
-        Assertions.assertEquals("iqlnh", response.properties().properties().get("xwwwvunknsgvxhx"));
-        Assertions.assertEquals("atrtcqyfjvifbmo", response.properties().tags().get("tehqyoytrcoufkq"));
+        Assertions.assertEquals("obp", response.properties().description());
+        Assertions.assertEquals("idpdaqermndd", response.properties().properties().get("irqqclsaqife"));
+        Assertions.assertEquals("xeswctl", response.properties().tags().get("ytbltyt"));
         Assertions.assertFalse(response.properties().isArchived());
-        Assertions.assertEquals(DataType.URI_FILE, response.properties().dataType());
+        Assertions.assertEquals(DataType.URI_FOLDER, response.properties().dataType());
     }
 
     // Use "Map.of" if available

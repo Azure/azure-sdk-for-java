@@ -11,10 +11,9 @@ import org.junit.jupiter.api.Assertions;
 public final class FqdnEndpointTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        FqdnEndpoint model
-            = BinaryData.fromString("{\"domainName\":\"uynhijg\",\"endpointDetails\":[{\"port\":23060626}]}")
-                .toObject(FqdnEndpoint.class);
-        Assertions.assertEquals("uynhijg", model.domainName());
-        Assertions.assertEquals(23060626, model.endpointDetails().get(0).port());
+        FqdnEndpoint model = BinaryData.fromString("{\"domainName\":\"t\",\"endpointDetails\":[{\"port\":279083940}]}")
+            .toObject(FqdnEndpoint.class);
+        Assertions.assertEquals("t", model.domainName());
+        Assertions.assertEquals(279083940, model.endpointDetails().get(0).port());
     }
 }

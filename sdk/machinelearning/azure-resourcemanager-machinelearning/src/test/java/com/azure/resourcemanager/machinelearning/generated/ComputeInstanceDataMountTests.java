@@ -17,17 +17,17 @@ public final class ComputeInstanceDataMountTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ComputeInstanceDataMount model = BinaryData.fromString(
-            "{\"source\":\"hlx\",\"sourceType\":\"Datastore\",\"mountName\":\"mdrwynb\",\"mountAction\":\"Unmount\",\"mountMode\":\"ReadOnly\",\"createdBy\":\"ymdvhhplkh\",\"mountPath\":\"dkatveqmgk\",\"mountState\":\"MountRequested\",\"mountedOn\":\"2021-05-08T02:39:47Z\",\"error\":\"xryearmhpwbuklvs\"}")
+            "{\"source\":\"lwgycvtqnzjcyqq\",\"sourceType\":\"URI\",\"mountName\":\"btbw\",\"mountAction\":\"Mount\",\"mountMode\":\"ReadOnly\",\"createdBy\":\"pisjdleajv\",\"mountPath\":\"vl\",\"mountState\":\"MountRequested\",\"mountedOn\":\"2021-07-10T21:52:57Z\",\"error\":\"xipjeopskgocjom\"}")
             .toObject(ComputeInstanceDataMount.class);
-        Assertions.assertEquals("hlx", model.source());
-        Assertions.assertEquals(SourceType.DATASTORE, model.sourceType());
-        Assertions.assertEquals("mdrwynb", model.mountName());
-        Assertions.assertEquals(MountAction.UNMOUNT, model.mountAction());
+        Assertions.assertEquals("lwgycvtqnzjcyqq", model.source());
+        Assertions.assertEquals(SourceType.URI, model.sourceType());
+        Assertions.assertEquals("btbw", model.mountName());
+        Assertions.assertEquals(MountAction.MOUNT, model.mountAction());
         Assertions.assertEquals(MountMode.READ_ONLY, model.mountMode());
-        Assertions.assertEquals("ymdvhhplkh", model.createdBy());
-        Assertions.assertEquals("dkatveqmgk", model.mountPath());
+        Assertions.assertEquals("pisjdleajv", model.createdBy());
+        Assertions.assertEquals("vl", model.mountPath());
         Assertions.assertEquals(MountState.MOUNT_REQUESTED, model.mountState());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-05-08T02:39:47Z"), model.mountedOn());
-        Assertions.assertEquals("xryearmhpwbuklvs", model.error());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-07-10T21:52:57Z"), model.mountedOn());
+        Assertions.assertEquals("xipjeopskgocjom", model.error());
     }
 }

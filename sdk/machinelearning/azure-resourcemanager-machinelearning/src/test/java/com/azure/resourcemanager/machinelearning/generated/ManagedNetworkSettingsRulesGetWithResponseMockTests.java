@@ -23,7 +23,7 @@ public final class ManagedNetworkSettingsRulesGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"type\":\"OutboundRule\",\"category\":\"UserDefined\",\"status\":\"Failed\",\"errorInformation\":\"dmjunntqqguhv\",\"parentRuleNames\":[\"ziminetbzfwfux\",\"tpjcsqkedlclx\"]},\"id\":\"uyff\",\"name\":\"qombdsgqxacidu\",\"type\":\"b\"}";
+            = "{\"properties\":{\"type\":\"OutboundRule\",\"category\":\"UserDefined\",\"status\":\"Provisioning\",\"errorInformation\":\"hrkfpt\",\"parentRuleNames\":[\"mmisbfmbvmajcmpo\"]},\"id\":\"dvfjvbwawyma\",\"name\":\"boindiuyqdjkugcj\",\"type\":\"sqpkmbryh\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,10 +33,10 @@ public final class ManagedNetworkSettingsRulesGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         OutboundRuleBasicResource response = manager.managedNetworkSettingsRules()
-            .getWithResponse("byssprkbzralj", "fncsa", "ylcpgzmxr", com.azure.core.util.Context.NONE)
+            .getWithResponse("zcxxfwpjpgq", "brzkmgylmyc", "mhorrecoiqwnqli", com.azure.core.util.Context.NONE)
             .getValue();
 
         Assertions.assertEquals(RuleCategory.USER_DEFINED, response.properties().category());
-        Assertions.assertEquals(RuleStatus.FAILED, response.properties().status());
+        Assertions.assertEquals(RuleStatus.PROVISIONING, response.properties().status());
     }
 }

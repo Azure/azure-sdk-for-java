@@ -27,7 +27,7 @@ public final class FeaturesetVersionsListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"entities\":[\"bksksmqmw\",\"wrmhmifhfu\",\"jyxntmgt\"],\"materializationSettings\":{\"notification\":{\"emailOn\":[\"JobCompleted\"],\"emails\":[\"gcaxjymdqrfvgicx\",\"cllqgn\",\"ydksvjf\"],\"webhooks\":{\"dpivjkhc\":{\"webhookType\":\"Webhook\"},\"scoljjhcsg\":{\"webhookType\":\"Webhook\"},\"ooefzsdttbqkaq\":{\"webhookType\":\"Webhook\"}}},\"resource\":{\"instanceType\":\"ojvxvfvhrqx\"},\"schedule\":{\"triggerType\":\"Recurrence\",\"frequency\":\"Minute\",\"interval\":743912844,\"schedule\":{\"hours\":[1361806382,35449613],\"minutes\":[2049410544,487463754,1990658297],\"monthDays\":[585025493,117425644,1188692688],\"weekDays\":[\"Sunday\",\"Friday\",\"Sunday\"]},\"endTime\":\"d\",\"startTime\":\"fgyelvyhvvpuqyrp\",\"timeZone\":\"bkhcidcfw\"},\"sparkConfiguration\":{\"zowgmmixf\":\"ku\",\"jnpahzhpqscuyil\":\"aupgblna\",\"ebmuiongmndwohoe\":\"qjzri\",\"uxfvbjimzwynsm\":\"s\"},\"storeType\":\"Offline\"},\"provisioningState\":\"Deleting\",\"specification\":{\"path\":\"zw\"},\"stage\":\"yuoyj\",\"isAnonymous\":false,\"isArchived\":false,\"description\":\"lqreof\",\"properties\":{\"pyaymh\":\"rz\",\"qm\":\"lnmwaxsymnrt\",\"hhpkvyqpvzxxzndw\":\"mavyotpcvp\",\"r\":\"omi\"},\"tags\":{\"gasfmhbxv\":\"qau\",\"lirybytcaqp\":\"wkqnatxvuzcc\",\"yyhhsis\":\"ohlcbnrv\"}},\"id\":\"qfrpanteqiw\",\"name\":\"uukaamimkjz\",\"type\":\"xysjd\"}]}";
+            = "{\"value\":[{\"properties\":{\"entities\":[\"bcylzzietumzen\",\"rdruesxexa\",\"xoibdctjwfeb\"],\"materializationSettings\":{\"notification\":{\"emailOn\":[\"JobCancelled\"],\"emails\":[\"a\",\"lczf\"],\"webhooks\":{\"yyraiaiidkewqwa\":{\"webhookType\":\"Webhook\"},\"ptldddorzljhnxfk\":{\"webhookType\":\"Webhook\"},\"fngfpilloir\":{\"webhookType\":\"Webhook\"},\"vx\":{\"webhookType\":\"Webhook\"}}},\"resource\":{\"instanceType\":\"tuqnbcjknrqmznww\"},\"schedule\":{\"triggerType\":\"Recurrence\",\"frequency\":\"Month\",\"interval\":143860513,\"schedule\":{\"hours\":[461488501,604390764,492537152],\"minutes\":[1348633357,1966091946],\"monthDays\":[642587976,539809918,2039883976,236796900],\"weekDays\":[\"Wednesday\",\"Tuesday\",\"Thursday\"]},\"endTime\":\"ffwyzqke\",\"startTime\":\"urreuecokyduqz\",\"timeZone\":\"colb\"},\"sparkConfiguration\":{\"owrdtd\":\"htekxnvkdvc\",\"kwsthpivocf\":\"ddwzdlbbcztamky\"},\"storeType\":\"Offline\"},\"provisioningState\":\"Deleting\",\"specification\":{\"path\":\"qqzjbfy\"},\"stage\":\"swnfqdfwvsxfr\",\"isAnonymous\":true,\"isArchived\":true,\"description\":\"tusk\",\"properties\":{\"zbursku\":\"docloepjzaqbodsw\"},\"tags\":{\"kvunngjo\":\"d\",\"wdqzurvukszkm\":\"snzlawowqsnix\",\"nmcy\":\"bhhpvvaeghtmqonx\",\"swbrnbo\":\"ecuvwate\"}},\"id\":\"shkmqfvbks\",\"name\":\"smq\",\"type\":\"wowrmhmifhfutjy\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -37,44 +37,45 @@ public final class FeaturesetVersionsListMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<FeaturesetVersion> response = manager.featuresetVersions()
-            .list("u", "fudbkvu", "ngjoasnz", "awowqsni", "xwdqzu", ListViewType.ARCHIVED_ONLY, 1331422134,
-                "kszkmxbhhpvv", "eghtmqo", "xvnmcyzecuvwate", "swbrnbo", "ishkm", com.azure.core.util.Context.NONE);
+            .list("sdpxtsdy", "fgefvwgwp", "wxiavwmixaqgfpu", "hzwrsjumlkjsvkbt", "lixa", ListViewType.ACTIVE_ONLY,
+                741386419, "kgminhecjgdjdjm", "ngm", "uyrlk", "i", "mmrmrjpjthi", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("lqreof", response.iterator().next().properties().description());
-        Assertions.assertEquals("rz", response.iterator().next().properties().properties().get("pyaymh"));
-        Assertions.assertEquals("qau", response.iterator().next().properties().tags().get("gasfmhbxv"));
-        Assertions.assertFalse(response.iterator().next().properties().isAnonymous());
-        Assertions.assertFalse(response.iterator().next().properties().isArchived());
-        Assertions.assertEquals("bksksmqmw", response.iterator().next().properties().entities().get(0));
-        Assertions.assertEquals(EmailNotificationEnableType.JOB_COMPLETED,
+        Assertions.assertEquals("tusk", response.iterator().next().properties().description());
+        Assertions.assertEquals("docloepjzaqbodsw",
+            response.iterator().next().properties().properties().get("zbursku"));
+        Assertions.assertEquals("d", response.iterator().next().properties().tags().get("kvunngjo"));
+        Assertions.assertTrue(response.iterator().next().properties().isAnonymous());
+        Assertions.assertTrue(response.iterator().next().properties().isArchived());
+        Assertions.assertEquals("bcylzzietumzen", response.iterator().next().properties().entities().get(0));
+        Assertions.assertEquals(EmailNotificationEnableType.JOB_CANCELLED,
             response.iterator().next().properties().materializationSettings().notification().emailOn().get(0));
-        Assertions.assertEquals("gcaxjymdqrfvgicx",
+        Assertions.assertEquals("a",
             response.iterator().next().properties().materializationSettings().notification().emails().get(0));
-        Assertions.assertEquals("ojvxvfvhrqx",
+        Assertions.assertEquals("tuqnbcjknrqmznww",
             response.iterator().next().properties().materializationSettings().resource().instanceType());
-        Assertions.assertEquals("d",
+        Assertions.assertEquals("ffwyzqke",
             response.iterator().next().properties().materializationSettings().schedule().endTime());
-        Assertions.assertEquals("fgyelvyhvvpuqyrp",
+        Assertions.assertEquals("urreuecokyduqz",
             response.iterator().next().properties().materializationSettings().schedule().startTime());
-        Assertions.assertEquals("bkhcidcfw",
+        Assertions.assertEquals("colb",
             response.iterator().next().properties().materializationSettings().schedule().timeZone());
-        Assertions.assertEquals(RecurrenceFrequency.MINUTE,
+        Assertions.assertEquals(RecurrenceFrequency.MONTH,
             response.iterator().next().properties().materializationSettings().schedule().frequency());
-        Assertions.assertEquals(743912844,
+        Assertions.assertEquals(143860513,
             response.iterator().next().properties().materializationSettings().schedule().interval());
-        Assertions.assertEquals(1361806382,
+        Assertions.assertEquals(461488501,
             response.iterator().next().properties().materializationSettings().schedule().schedule().hours().get(0));
-        Assertions.assertEquals(2049410544,
+        Assertions.assertEquals(1348633357,
             response.iterator().next().properties().materializationSettings().schedule().schedule().minutes().get(0));
-        Assertions.assertEquals(585025493,
+        Assertions.assertEquals(642587976,
             response.iterator().next().properties().materializationSettings().schedule().schedule().monthDays().get(0));
-        Assertions.assertEquals(WeekDay.SUNDAY,
+        Assertions.assertEquals(WeekDay.WEDNESDAY,
             response.iterator().next().properties().materializationSettings().schedule().schedule().weekDays().get(0));
-        Assertions.assertEquals("ku",
-            response.iterator().next().properties().materializationSettings().sparkConfiguration().get("zowgmmixf"));
+        Assertions.assertEquals("htekxnvkdvc",
+            response.iterator().next().properties().materializationSettings().sparkConfiguration().get("owrdtd"));
         Assertions.assertEquals(MaterializationStoreType.OFFLINE,
             response.iterator().next().properties().materializationSettings().storeType());
-        Assertions.assertEquals("zw", response.iterator().next().properties().specification().path());
-        Assertions.assertEquals("yuoyj", response.iterator().next().properties().stage());
+        Assertions.assertEquals("qqzjbfy", response.iterator().next().properties().specification().path());
+        Assertions.assertEquals("swnfqdfwvsxfr", response.iterator().next().properties().stage());
     }
 }

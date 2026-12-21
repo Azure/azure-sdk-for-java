@@ -12,18 +12,18 @@ import org.junit.jupiter.api.Assertions;
 public final class BatchRetrySettingsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        BatchRetrySettings model = BinaryData.fromString("{\"maxRetries\":1533653283,\"timeout\":\"PT119H50M29S\"}")
+        BatchRetrySettings model = BinaryData.fromString("{\"maxRetries\":932906860,\"timeout\":\"PT193H22M48S\"}")
             .toObject(BatchRetrySettings.class);
-        Assertions.assertEquals(1533653283, model.maxRetries());
-        Assertions.assertEquals(Duration.parse("PT119H50M29S"), model.timeout());
+        Assertions.assertEquals(932906860, model.maxRetries());
+        Assertions.assertEquals(Duration.parse("PT193H22M48S"), model.timeout());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         BatchRetrySettings model
-            = new BatchRetrySettings().withMaxRetries(1533653283).withTimeout(Duration.parse("PT119H50M29S"));
+            = new BatchRetrySettings().withMaxRetries(932906860).withTimeout(Duration.parse("PT193H22M48S"));
         model = BinaryData.fromObject(model).toObject(BatchRetrySettings.class);
-        Assertions.assertEquals(1533653283, model.maxRetries());
-        Assertions.assertEquals(Duration.parse("PT119H50M29S"), model.timeout());
+        Assertions.assertEquals(932906860, model.maxRetries());
+        Assertions.assertEquals(Duration.parse("PT193H22M48S"), model.timeout());
     }
 }

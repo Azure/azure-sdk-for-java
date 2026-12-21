@@ -1,14 +1,25 @@
 # Release History
 
-## 2.2.0-beta.1 (Unreleased)
+## 2.2.0 (2026-12-21)
 
-### Features Added
+- Azure Resource Manager Machine Learning client library for Java. This package contains Microsoft Azure SDK for Machine Learning Management SDK. These APIs allow end users to operate on Azure Machine Learning Workspace resources. Package api-version 2026-11-01. For documentation on how to use this package, please see [Azure Management Libraries for Java](https://aka.ms/azsdk/java/mgmt).
 
 ### Breaking Changes
 
-### Bugs Fixed
+#### `models.RegistryPrivateEndpointConnection` was modified
 
-### Other Changes
+* `withProvisioningState(java.lang.String)` was removed
+* `java.lang.String provisioningState()` -> `models.RegistryPrivateEndpointConnectionProvisioningState provisioningState()`
+
+### Features Added
+
+- Package API version: Microsoft.MachineLearningServices to `2026-11-01`.
+* `models.RegistryPrivateEndpointConnectionProvisioningState` was added
+
+#### `models.CapabilityHosts` was modified
+
+* `list(java.lang.String,java.lang.String,com.azure.core.util.Context)` was added
+* `list(java.lang.String,java.lang.String)` was added
 
 ## 2.1.0 (2026-11-23)
 

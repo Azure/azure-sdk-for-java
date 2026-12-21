@@ -28,126 +28,120 @@ public final class CustomServiceTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CustomService model = BinaryData.fromString(
-            "{\"name\":\"ykgvrccpumddhgaj\",\"image\":{\"type\":\"docker\",\"reference\":\"dtpfcudva\",\"version\":\"b\",\"rdw\":\"\\\"datavenqnxhgk\\\"\",\"zvcmbpwd\":\"\\\"dataejpec\\\"\",\"bvtzldzchub\":\"\\\"dataudayprldidwmtf\\\"\"},\"environmentVariables\":{\"gcvsvkkjbjolpy\":{\"type\":\"local\",\"value\":\"uvigv\",\"tcqraq\":\"\\\"datafrbzakp\\\"\",\"imcwqxynqjgsa\":\"\\\"dataojpsucm\\\"\",\"hirc\":\"\\\"datakyvscbgngcrus\\\"\"},\"apitskshfyftt\":{\"type\":\"local\",\"value\":\"vuznadvhm\",\"owxxbh\":\"\\\"dataoi\\\"\",\"ksikawanvmwdv\":\"\\\"datapsyioqemqwtqszzg\\\"\",\"mpnbnfgyweoj\":\"\\\"datajqcrbk\\\"\",\"yawkch\":\"\\\"dataepgcmahiwf\\\"\"}},\"docker\":{\"privileged\":false,\"unfdgbggcjx\":\"\\\"datawh\\\"\"},\"endpoints\":[{\"protocol\":\"udp\",\"name\":\"wehs\",\"target\":369613823,\"published\":996007816,\"hostIp\":\"bhdosmbngkql\"},{\"protocol\":\"udp\",\"name\":\"uvxdmxexatmd\",\"target\":1705572310,\"published\":579718580,\"hostIp\":\"xo\"}],\"volumes\":[{\"type\":\"npipe\",\"readOnly\":false,\"source\":\"ploisjkzs\",\"target\":\"zn\",\"consistency\":\"wgkv\",\"bind\":{\"propagation\":\"psapzu\",\"createHostPath\":true,\"selinux\":\"ytbdjzgh\"},\"volume\":{\"nocopy\":true},\"tmpfs\":{\"size\":1117126854}},{\"type\":\"npipe\",\"readOnly\":true,\"source\":\"npyriwn\",\"target\":\"tcxmmqm\",\"consistency\":\"jkyjrexw\",\"bind\":{\"propagation\":\"bexfted\",\"createHostPath\":true,\"selinux\":\"eeggzgrn\"},\"volume\":{\"nocopy\":true},\"tmpfs\":{\"size\":1197234842}},{\"type\":\"volume\",\"readOnly\":false,\"source\":\"jqgacantnsyx\",\"target\":\"jmka\",\"consistency\":\"claz\",\"bind\":{\"propagation\":\"exvtemasp\",\"createHostPath\":false,\"selinux\":\"dscdkxwdpwjcbha\"},\"volume\":{\"nocopy\":true},\"tmpfs\":{\"size\":1477869703}}],\"kernel\":{\"argv\":[\"pfixoskkzd\",\"iv\",\"ujybsrwz\"],\"displayName\":\"rgt\",\"language\":\"hmfppinmgi\"},\"rxlobkdb\":\"\\\"datamkwtzgfragjhx\\\"\"}")
+            "{\"name\":\"evfiyymotu\",\"image\":{\"type\":\"azureml\",\"reference\":\"jmtf\",\"version\":\"velni\",\"mehfxrttxbm\":\"\\\"datakqnstpaqpibjgbvs\\\"\"},\"environmentVariables\":{\"bl\":{\"type\":\"local\",\"value\":\"abqcamal\",\"mbzdxmsyn\":\"\\\"datacxs\\\"\",\"zyq\":\"\\\"datakdnnyufxuzms\\\"\",\"xaravwwuasnjeglh\":\"\\\"databrnxhjtlxfikj\\\"\",\"jcnwjzb\":\"\\\"datarxbozp\\\"\"}},\"docker\":{\"privileged\":false,\"wsdsorg\":\"\\\"datasvoqiza\\\"\",\"ooauffhxfqkmwzr\":\"\\\"datahjxsa\\\"\"},\"endpoints\":[{\"protocol\":\"tcp\",\"name\":\"mrnotocjnzdaiovr\",\"target\":841439394,\"published\":1109987246,\"hostIp\":\"hkvyyzadcrxy\"},{\"protocol\":\"http\",\"name\":\"dtyzvelffohur\",\"target\":1609686800,\"published\":521468163,\"hostIp\":\"rwpsshrmnkcclp\"}],\"volumes\":[{\"type\":\"npipe\",\"readOnly\":true,\"source\":\"xjfsg\",\"target\":\"spoebnx\",\"consistency\":\"cowscuyfqlam\",\"bind\":{\"propagation\":\"hsujk\",\"createHostPath\":false,\"selinux\":\"pn\"},\"volume\":{\"nocopy\":false},\"tmpfs\":{\"size\":718485188}},{\"type\":\"npipe\",\"readOnly\":false,\"source\":\"grb\",\"target\":\"tsvgoocqs\",\"consistency\":\"mzlpcx\",\"bind\":{\"propagation\":\"hxxrqicf\",\"createHostPath\":true,\"selinux\":\"jd\"},\"volume\":{\"nocopy\":true},\"tmpfs\":{\"size\":60453532}},{\"type\":\"bind\",\"readOnly\":false,\"source\":\"nmpnqu\",\"target\":\"kjr\",\"consistency\":\"wkyl\",\"bind\":{\"propagation\":\"d\",\"createHostPath\":true,\"selinux\":\"dcclcvqsr\"},\"volume\":{\"nocopy\":true},\"tmpfs\":{\"size\":900485228}}],\"kernel\":{\"argv\":[\"mf\",\"lrymfjxlpiy\",\"qnpfydrfb\",\"cnyxbyx\"],\"displayName\":\"hmqyncgaullfstyy\",\"language\":\"qpul\"},\"mqmiwxzfvvzu\":\"\\\"datagm\\\"\"}")
             .toObject(CustomService.class);
-        Assertions.assertEquals("ykgvrccpumddhgaj", model.name());
-        Assertions.assertEquals(ImageType.DOCKER, model.image().type());
-        Assertions.assertEquals("dtpfcudva", model.image().reference());
-        Assertions.assertEquals("b", model.image().version());
-        Assertions.assertEquals(EnvironmentVariableType.LOCAL,
-            model.environmentVariables().get("gcvsvkkjbjolpy").type());
-        Assertions.assertEquals("uvigv", model.environmentVariables().get("gcvsvkkjbjolpy").value());
+        Assertions.assertEquals("evfiyymotu", model.name());
+        Assertions.assertEquals(ImageType.AZUREML, model.image().type());
+        Assertions.assertEquals("jmtf", model.image().reference());
+        Assertions.assertEquals("velni", model.image().version());
+        Assertions.assertEquals(EnvironmentVariableType.LOCAL, model.environmentVariables().get("bl").type());
+        Assertions.assertEquals("abqcamal", model.environmentVariables().get("bl").value());
         Assertions.assertFalse(model.docker().privileged());
-        Assertions.assertEquals(Protocol.UDP, model.endpoints().get(0).protocol());
-        Assertions.assertEquals("wehs", model.endpoints().get(0).name());
-        Assertions.assertEquals(369613823, model.endpoints().get(0).target());
-        Assertions.assertEquals(996007816, model.endpoints().get(0).published());
-        Assertions.assertEquals("bhdosmbngkql", model.endpoints().get(0).hostIp());
+        Assertions.assertEquals(Protocol.TCP, model.endpoints().get(0).protocol());
+        Assertions.assertEquals("mrnotocjnzdaiovr", model.endpoints().get(0).name());
+        Assertions.assertEquals(841439394, model.endpoints().get(0).target());
+        Assertions.assertEquals(1109987246, model.endpoints().get(0).published());
+        Assertions.assertEquals("hkvyyzadcrxy", model.endpoints().get(0).hostIp());
         Assertions.assertEquals(VolumeDefinitionType.NPIPE, model.volumes().get(0).type());
-        Assertions.assertFalse(model.volumes().get(0).readOnly());
-        Assertions.assertEquals("ploisjkzs", model.volumes().get(0).source());
-        Assertions.assertEquals("zn", model.volumes().get(0).target());
-        Assertions.assertEquals("wgkv", model.volumes().get(0).consistency());
-        Assertions.assertEquals("psapzu", model.volumes().get(0).bind().propagation());
-        Assertions.assertTrue(model.volumes().get(0).bind().createHostPath());
-        Assertions.assertEquals("ytbdjzgh", model.volumes().get(0).bind().selinux());
-        Assertions.assertTrue(model.volumes().get(0).volume().nocopy());
-        Assertions.assertEquals(1117126854, model.volumes().get(0).tmpfs().size());
-        Assertions.assertEquals("pfixoskkzd", model.kernel().argv().get(0));
-        Assertions.assertEquals("rgt", model.kernel().displayName());
-        Assertions.assertEquals("hmfppinmgi", model.kernel().language());
+        Assertions.assertTrue(model.volumes().get(0).readOnly());
+        Assertions.assertEquals("xjfsg", model.volumes().get(0).source());
+        Assertions.assertEquals("spoebnx", model.volumes().get(0).target());
+        Assertions.assertEquals("cowscuyfqlam", model.volumes().get(0).consistency());
+        Assertions.assertEquals("hsujk", model.volumes().get(0).bind().propagation());
+        Assertions.assertFalse(model.volumes().get(0).bind().createHostPath());
+        Assertions.assertEquals("pn", model.volumes().get(0).bind().selinux());
+        Assertions.assertFalse(model.volumes().get(0).volume().nocopy());
+        Assertions.assertEquals(718485188, model.volumes().get(0).tmpfs().size());
+        Assertions.assertEquals("mf", model.kernel().argv().get(0));
+        Assertions.assertEquals("hmqyncgaullfstyy", model.kernel().displayName());
+        Assertions.assertEquals("qpul", model.kernel().language());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        CustomService model = new CustomService().withName("ykgvrccpumddhgaj")
-            .withImage(new Image().withType(ImageType.DOCKER)
-                .withReference("dtpfcudva")
-                .withVersion("b")
-                .withAdditionalProperties(mapOf("rdw", "\"datavenqnxhgk\"", "bvtzldzchub", "\"dataudayprldidwmtf\"",
-                    "zvcmbpwd", "\"dataejpec\"")))
-            .withEnvironmentVariables(mapOf("gcvsvkkjbjolpy",
-                new EnvironmentVariable().withType(EnvironmentVariableType.LOCAL)
-                    .withValue("uvigv")
-                    .withAdditionalProperties(mapOf("imcwqxynqjgsa", "\"dataojpsucm\"", "hirc", "\"datakyvscbgngcrus\"",
-                        "tcqraq", "\"datafrbzakp\"")),
-                "apitskshfyftt",
-                new EnvironmentVariable().withType(EnvironmentVariableType.LOCAL)
-                    .withValue("vuznadvhm")
-                    .withAdditionalProperties(mapOf("owxxbh", "\"dataoi\"", "yawkch", "\"dataepgcmahiwf\"",
-                        "mpnbnfgyweoj", "\"datajqcrbk\"", "ksikawanvmwdv", "\"datapsyioqemqwtqszzg\""))))
-            .withDocker(new Docker().withPrivileged(false).withAdditionalProperties(mapOf("unfdgbggcjx", "\"datawh\"")))
-            .withEndpoints(Arrays.asList(
-                new Endpoint().withProtocol(Protocol.UDP)
-                    .withName("wehs")
-                    .withTarget(369613823)
-                    .withPublished(996007816)
-                    .withHostIp("bhdosmbngkql"),
-                new Endpoint().withProtocol(Protocol.UDP)
-                    .withName("uvxdmxexatmd")
-                    .withTarget(1705572310)
-                    .withPublished(579718580)
-                    .withHostIp("xo")))
-            .withVolumes(Arrays.asList(
-                new VolumeDefinition().withType(VolumeDefinitionType.NPIPE)
-                    .withReadOnly(false)
-                    .withSource("ploisjkzs")
-                    .withTarget("zn")
-                    .withConsistency("wgkv")
-                    .withBind(
-                        new BindOptions().withPropagation("psapzu").withCreateHostPath(true).withSelinux("ytbdjzgh"))
-                    .withVolume(new VolumeOptions().withNocopy(true))
-                    .withTmpfs(new TmpfsOptions().withSize(1117126854)),
-                new VolumeDefinition().withType(VolumeDefinitionType.NPIPE)
-                    .withReadOnly(true)
-                    .withSource("npyriwn")
-                    .withTarget("tcxmmqm")
-                    .withConsistency("jkyjrexw")
-                    .withBind(
-                        new BindOptions().withPropagation("bexfted").withCreateHostPath(true).withSelinux("eeggzgrn"))
-                    .withVolume(new VolumeOptions().withNocopy(true))
-                    .withTmpfs(new TmpfsOptions().withSize(1197234842)),
-                new VolumeDefinition().withType(VolumeDefinitionType.VOLUME)
-                    .withReadOnly(false)
-                    .withSource("jqgacantnsyx")
-                    .withTarget("jmka")
-                    .withConsistency("claz")
-                    .withBind(new BindOptions().withPropagation("exvtemasp")
-                        .withCreateHostPath(false)
-                        .withSelinux("dscdkxwdpwjcbha"))
-                    .withVolume(new VolumeOptions().withNocopy(true))
-                    .withTmpfs(new TmpfsOptions().withSize(1477869703))))
-            .withKernel(new JupyterKernelConfig().withArgv(Arrays.asList("pfixoskkzd", "iv", "ujybsrwz"))
-                .withDisplayName("rgt")
-                .withLanguage("hmfppinmgi"))
-            .withAdditionalProperties(mapOf("rxlobkdb", "\"datamkwtzgfragjhx\""));
+        CustomService model
+            = new CustomService().withName("evfiyymotu")
+                .withImage(new Image().withType(ImageType.AZUREML)
+                    .withReference("jmtf")
+                    .withVersion("velni")
+                    .withAdditionalProperties(mapOf("mehfxrttxbm", "\"datakqnstpaqpibjgbvs\"")))
+                .withEnvironmentVariables(mapOf("bl",
+                    new EnvironmentVariable().withType(EnvironmentVariableType.LOCAL)
+                        .withValue("abqcamal")
+                        .withAdditionalProperties(mapOf("xaravwwuasnjeglh", "\"databrnxhjtlxfikj\"", "zyq",
+                            "\"datakdnnyufxuzms\"", "mbzdxmsyn", "\"datacxs\"", "jcnwjzb", "\"datarxbozp\""))))
+                .withDocker(new Docker().withPrivileged(false)
+                    .withAdditionalProperties(mapOf("wsdsorg", "\"datasvoqiza\"", "ooauffhxfqkmwzr", "\"datahjxsa\"")))
+                .withEndpoints(Arrays.asList(
+                    new Endpoint().withProtocol(Protocol.TCP)
+                        .withName("mrnotocjnzdaiovr")
+                        .withTarget(841439394)
+                        .withPublished(1109987246)
+                        .withHostIp("hkvyyzadcrxy"),
+                    new Endpoint().withProtocol(Protocol.HTTP)
+                        .withName("dtyzvelffohur")
+                        .withTarget(1609686800)
+                        .withPublished(521468163)
+                        .withHostIp("rwpsshrmnkcclp")))
+                .withVolumes(Arrays.asList(
+                    new VolumeDefinition().withType(VolumeDefinitionType.NPIPE)
+                        .withReadOnly(true)
+                        .withSource("xjfsg")
+                        .withTarget("spoebnx")
+                        .withConsistency("cowscuyfqlam")
+                        .withBind(
+                            new BindOptions().withPropagation("hsujk").withCreateHostPath(false).withSelinux("pn"))
+                        .withVolume(new VolumeOptions().withNocopy(false))
+                        .withTmpfs(new TmpfsOptions().withSize(718485188)),
+                    new VolumeDefinition().withType(VolumeDefinitionType.NPIPE)
+                        .withReadOnly(false)
+                        .withSource("grb")
+                        .withTarget("tsvgoocqs")
+                        .withConsistency("mzlpcx")
+                        .withBind(
+                            new BindOptions().withPropagation("hxxrqicf").withCreateHostPath(true).withSelinux("jd"))
+                        .withVolume(new VolumeOptions().withNocopy(true))
+                        .withTmpfs(new TmpfsOptions().withSize(60453532)),
+                    new VolumeDefinition().withType(VolumeDefinitionType.BIND)
+                        .withReadOnly(false)
+                        .withSource("nmpnqu")
+                        .withTarget("kjr")
+                        .withConsistency("wkyl")
+                        .withBind(
+                            new BindOptions().withPropagation("d").withCreateHostPath(true).withSelinux("dcclcvqsr"))
+                        .withVolume(new VolumeOptions().withNocopy(true))
+                        .withTmpfs(new TmpfsOptions().withSize(900485228))))
+                .withKernel(
+                    new JupyterKernelConfig().withArgv(Arrays.asList("mf", "lrymfjxlpiy", "qnpfydrfb", "cnyxbyx"))
+                        .withDisplayName("hmqyncgaullfstyy")
+                        .withLanguage("qpul"))
+                .withAdditionalProperties(mapOf("mqmiwxzfvvzu", "\"datagm\""));
         model = BinaryData.fromObject(model).toObject(CustomService.class);
-        Assertions.assertEquals("ykgvrccpumddhgaj", model.name());
-        Assertions.assertEquals(ImageType.DOCKER, model.image().type());
-        Assertions.assertEquals("dtpfcudva", model.image().reference());
-        Assertions.assertEquals("b", model.image().version());
-        Assertions.assertEquals(EnvironmentVariableType.LOCAL,
-            model.environmentVariables().get("gcvsvkkjbjolpy").type());
-        Assertions.assertEquals("uvigv", model.environmentVariables().get("gcvsvkkjbjolpy").value());
+        Assertions.assertEquals("evfiyymotu", model.name());
+        Assertions.assertEquals(ImageType.AZUREML, model.image().type());
+        Assertions.assertEquals("jmtf", model.image().reference());
+        Assertions.assertEquals("velni", model.image().version());
+        Assertions.assertEquals(EnvironmentVariableType.LOCAL, model.environmentVariables().get("bl").type());
+        Assertions.assertEquals("abqcamal", model.environmentVariables().get("bl").value());
         Assertions.assertFalse(model.docker().privileged());
-        Assertions.assertEquals(Protocol.UDP, model.endpoints().get(0).protocol());
-        Assertions.assertEquals("wehs", model.endpoints().get(0).name());
-        Assertions.assertEquals(369613823, model.endpoints().get(0).target());
-        Assertions.assertEquals(996007816, model.endpoints().get(0).published());
-        Assertions.assertEquals("bhdosmbngkql", model.endpoints().get(0).hostIp());
+        Assertions.assertEquals(Protocol.TCP, model.endpoints().get(0).protocol());
+        Assertions.assertEquals("mrnotocjnzdaiovr", model.endpoints().get(0).name());
+        Assertions.assertEquals(841439394, model.endpoints().get(0).target());
+        Assertions.assertEquals(1109987246, model.endpoints().get(0).published());
+        Assertions.assertEquals("hkvyyzadcrxy", model.endpoints().get(0).hostIp());
         Assertions.assertEquals(VolumeDefinitionType.NPIPE, model.volumes().get(0).type());
-        Assertions.assertFalse(model.volumes().get(0).readOnly());
-        Assertions.assertEquals("ploisjkzs", model.volumes().get(0).source());
-        Assertions.assertEquals("zn", model.volumes().get(0).target());
-        Assertions.assertEquals("wgkv", model.volumes().get(0).consistency());
-        Assertions.assertEquals("psapzu", model.volumes().get(0).bind().propagation());
-        Assertions.assertTrue(model.volumes().get(0).bind().createHostPath());
-        Assertions.assertEquals("ytbdjzgh", model.volumes().get(0).bind().selinux());
-        Assertions.assertTrue(model.volumes().get(0).volume().nocopy());
-        Assertions.assertEquals(1117126854, model.volumes().get(0).tmpfs().size());
-        Assertions.assertEquals("pfixoskkzd", model.kernel().argv().get(0));
-        Assertions.assertEquals("rgt", model.kernel().displayName());
-        Assertions.assertEquals("hmfppinmgi", model.kernel().language());
+        Assertions.assertTrue(model.volumes().get(0).readOnly());
+        Assertions.assertEquals("xjfsg", model.volumes().get(0).source());
+        Assertions.assertEquals("spoebnx", model.volumes().get(0).target());
+        Assertions.assertEquals("cowscuyfqlam", model.volumes().get(0).consistency());
+        Assertions.assertEquals("hsujk", model.volumes().get(0).bind().propagation());
+        Assertions.assertFalse(model.volumes().get(0).bind().createHostPath());
+        Assertions.assertEquals("pn", model.volumes().get(0).bind().selinux());
+        Assertions.assertFalse(model.volumes().get(0).volume().nocopy());
+        Assertions.assertEquals(718485188, model.volumes().get(0).tmpfs().size());
+        Assertions.assertEquals("mf", model.kernel().argv().get(0));
+        Assertions.assertEquals("hmqyncgaullfstyy", model.kernel().displayName());
+        Assertions.assertEquals("qpul", model.kernel().language());
     }
 
     // Use "Map.of" if available

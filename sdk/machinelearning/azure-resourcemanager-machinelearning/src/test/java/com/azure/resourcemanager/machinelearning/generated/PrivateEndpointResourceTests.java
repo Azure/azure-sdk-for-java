@@ -11,15 +11,15 @@ import org.junit.jupiter.api.Assertions;
 public final class PrivateEndpointResourceTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        PrivateEndpointResource model = BinaryData.fromString("{\"subnetArmId\":\"axhexiilivp\",\"id\":\"iirqtd\"}")
+        PrivateEndpointResource model = BinaryData.fromString("{\"subnetArmId\":\"atjeaahh\",\"id\":\"hhnakzybbj\"}")
             .toObject(PrivateEndpointResource.class);
-        Assertions.assertEquals("axhexiilivp", model.subnetArmId());
+        Assertions.assertEquals("atjeaahh", model.subnetArmId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        PrivateEndpointResource model = new PrivateEndpointResource().withSubnetArmId("axhexiilivp");
+        PrivateEndpointResource model = new PrivateEndpointResource().withSubnetArmId("atjeaahh");
         model = BinaryData.fromObject(model).toObject(PrivateEndpointResource.class);
-        Assertions.assertEquals("axhexiilivp", model.subnetArmId());
+        Assertions.assertEquals("atjeaahh", model.subnetArmId());
     }
 }

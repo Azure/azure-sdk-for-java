@@ -12,8 +12,8 @@ public final class ListAmlUserFeatureResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ListAmlUserFeatureResult model = BinaryData.fromString(
-            "{\"value\":[{\"id\":\"mi\",\"displayName\":\"ewzlscgsmepnqv\",\"description\":\"voh\"},{\"id\":\"thhx\",\"displayName\":\"ev\",\"description\":\"deepfhgan\"},{\"id\":\"wxqhpjhubo\",\"displayName\":\"vzgaybvr\",\"description\":\"og\"}],\"nextLink\":\"gxnwfmzvztau\"}")
+            "{\"value\":[{\"id\":\"vjmghpakbqyhl\",\"displayName\":\"rnfbmeqagkn\",\"description\":\"mybnyevztn\"},{\"id\":\"wrhulemmqmbwp\",\"displayName\":\"irxbkitzmnhit\",\"description\":\"jucltjlxsg\"},{\"id\":\"megdzd\",\"displayName\":\"ljubvfjyz\",\"description\":\"ldifnivlu\"},{\"id\":\"g\",\"displayName\":\"acxauh\",\"description\":\"gzxhklsqxtoi\"}],\"nextLink\":\"gkts\"}")
             .toObject(ListAmlUserFeatureResult.class);
-        Assertions.assertEquals("gxnwfmzvztau", model.nextLink());
+        Assertions.assertEquals("gkts", model.nextLink());
     }
 }

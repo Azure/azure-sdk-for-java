@@ -15,26 +15,26 @@ public final class MonitoringInputDataBaseTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         MonitoringInputDataBase model = BinaryData.fromString(
-            "{\"inputDataType\":\"MonitoringInputDataBase\",\"columns\":{\"kkld\":\"dpqgfhyrfr\",\"atxjtiel\":\"rcwfcmfcnrjajq\"},\"dataContext\":\"qgxxgfbb\",\"jobInputType\":\"uri_folder\",\"uri\":\"lpqagyn\"}")
+            "{\"inputDataType\":\"MonitoringInputDataBase\",\"columns\":{\"omxp\":\"qgrvg\",\"bu\":\"pdtsdfjyiesocwi\"},\"dataContext\":\"tmpyzgleofjsb\",\"jobInputType\":\"triton_model\",\"uri\":\"wwzvdaj\"}")
             .toObject(MonitoringInputDataBase.class);
-        Assertions.assertEquals("dpqgfhyrfr", model.columns().get("kkld"));
-        Assertions.assertEquals("qgxxgfbb", model.dataContext());
-        Assertions.assertEquals(JobInputType.URI_FOLDER, model.jobInputType());
-        Assertions.assertEquals("lpqagyn", model.uri());
+        Assertions.assertEquals("qgrvg", model.columns().get("omxp"));
+        Assertions.assertEquals("tmpyzgleofjsb", model.dataContext());
+        Assertions.assertEquals(JobInputType.TRITON_MODEL, model.jobInputType());
+        Assertions.assertEquals("wwzvdaj", model.uri());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         MonitoringInputDataBase model
-            = new MonitoringInputDataBase().withColumns(mapOf("kkld", "dpqgfhyrfr", "atxjtiel", "rcwfcmfcnrjajq"))
-                .withDataContext("qgxxgfbb")
-                .withJobInputType(JobInputType.URI_FOLDER)
-                .withUri("lpqagyn");
+            = new MonitoringInputDataBase().withColumns(mapOf("omxp", "qgrvg", "bu", "pdtsdfjyiesocwi"))
+                .withDataContext("tmpyzgleofjsb")
+                .withJobInputType(JobInputType.TRITON_MODEL)
+                .withUri("wwzvdaj");
         model = BinaryData.fromObject(model).toObject(MonitoringInputDataBase.class);
-        Assertions.assertEquals("dpqgfhyrfr", model.columns().get("kkld"));
-        Assertions.assertEquals("qgxxgfbb", model.dataContext());
-        Assertions.assertEquals(JobInputType.URI_FOLDER, model.jobInputType());
-        Assertions.assertEquals("lpqagyn", model.uri());
+        Assertions.assertEquals("qgrvg", model.columns().get("omxp"));
+        Assertions.assertEquals("tmpyzgleofjsb", model.dataContext());
+        Assertions.assertEquals(JobInputType.TRITON_MODEL, model.jobInputType());
+        Assertions.assertEquals("wwzvdaj", model.uri());
     }
 
     // Use "Map.of" if available

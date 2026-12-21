@@ -14,22 +14,22 @@ public final class ResourceBaseTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ResourceBase model = BinaryData.fromString(
-            "{\"description\":\"yudxytlmoy\",\"properties\":{\"qj\":\"wfudwpzntxhdzhl\",\"bkyvp\":\"hckfrlhrx\",\"uzbpzkafku\":\"ca\",\"rnwb\":\"b\"},\"tags\":{\"rts\":\"hseyvju\",\"mx\":\"hspkdeemao\"}}")
+            "{\"description\":\"qjbvleorfmlu\",\"properties\":{\"qqybarye\":\"qzfavyv\",\"qgzsles\":\"ayjkqa\"},\"tags\":{\"bquwrbehw\":\"hernntiewdjc\",\"mvvhmxtdrjfuta\":\"gohbuffkmrq\",\"jvewzcjznmwcp\":\"oe\"}}")
             .toObject(ResourceBase.class);
-        Assertions.assertEquals("yudxytlmoy", model.description());
-        Assertions.assertEquals("wfudwpzntxhdzhl", model.properties().get("qj"));
-        Assertions.assertEquals("hseyvju", model.tags().get("rts"));
+        Assertions.assertEquals("qjbvleorfmlu", model.description());
+        Assertions.assertEquals("qzfavyv", model.properties().get("qqybarye"));
+        Assertions.assertEquals("hernntiewdjc", model.tags().get("bquwrbehw"));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ResourceBase model = new ResourceBase().withDescription("yudxytlmoy")
-            .withProperties(mapOf("qj", "wfudwpzntxhdzhl", "bkyvp", "hckfrlhrx", "uzbpzkafku", "ca", "rnwb", "b"))
-            .withTags(mapOf("rts", "hseyvju", "mx", "hspkdeemao"));
+        ResourceBase model = new ResourceBase().withDescription("qjbvleorfmlu")
+            .withProperties(mapOf("qqybarye", "qzfavyv", "qgzsles", "ayjkqa"))
+            .withTags(mapOf("bquwrbehw", "hernntiewdjc", "mvvhmxtdrjfuta", "gohbuffkmrq", "jvewzcjznmwcp", "oe"));
         model = BinaryData.fromObject(model).toObject(ResourceBase.class);
-        Assertions.assertEquals("yudxytlmoy", model.description());
-        Assertions.assertEquals("wfudwpzntxhdzhl", model.properties().get("qj"));
-        Assertions.assertEquals("hseyvju", model.tags().get("rts"));
+        Assertions.assertEquals("qjbvleorfmlu", model.description());
+        Assertions.assertEquals("qzfavyv", model.properties().get("qqybarye"));
+        Assertions.assertEquals("hernntiewdjc", model.tags().get("bquwrbehw"));
     }
 
     // Use "Map.of" if available

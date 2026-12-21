@@ -14,31 +14,31 @@ public final class DataVersionBasePropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         DataVersionBaseProperties model = BinaryData.fromString(
-            "{\"dataType\":\"DataVersionBaseProperties\",\"dataUri\":\"pjbabwidfc\",\"isAnonymous\":true,\"isArchived\":true,\"description\":\"nnoxyhkx\",\"properties\":{\"mdjvlpj\":\"drihpfhoqcaaewda\",\"msgeivsiykzk\":\"xkzb\"},\"tags\":{\"zoggculapz\":\"jdxon\"}}")
+            "{\"dataType\":\"DataVersionBaseProperties\",\"dataUri\":\"hhszh\",\"isAnonymous\":true,\"isArchived\":true,\"description\":\"iwubmwmbesldnk\",\"properties\":{\"flcxoga\":\"pp\",\"mkqzeqqkdltfzxmh\":\"konzmnsik\"},\"tags\":{\"tibqdxbxwakb\":\"gureodkwobdag\",\"podxunkb\":\"gqxndlkzgxhuripl\"}}")
             .toObject(DataVersionBaseProperties.class);
-        Assertions.assertEquals("nnoxyhkx", model.description());
-        Assertions.assertEquals("drihpfhoqcaaewda", model.properties().get("mdjvlpj"));
-        Assertions.assertEquals("jdxon", model.tags().get("zoggculapz"));
+        Assertions.assertEquals("iwubmwmbesldnk", model.description());
+        Assertions.assertEquals("pp", model.properties().get("flcxoga"));
+        Assertions.assertEquals("gureodkwobdag", model.tags().get("tibqdxbxwakb"));
         Assertions.assertTrue(model.isAnonymous());
         Assertions.assertTrue(model.isArchived());
-        Assertions.assertEquals("pjbabwidfc", model.dataUri());
+        Assertions.assertEquals("hhszh", model.dataUri());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        DataVersionBaseProperties model = new DataVersionBaseProperties().withDescription("nnoxyhkx")
-            .withProperties(mapOf("mdjvlpj", "drihpfhoqcaaewda", "msgeivsiykzk", "xkzb"))
-            .withTags(mapOf("zoggculapz", "jdxon"))
+        DataVersionBaseProperties model = new DataVersionBaseProperties().withDescription("iwubmwmbesldnk")
+            .withProperties(mapOf("flcxoga", "pp", "mkqzeqqkdltfzxmh", "konzmnsik"))
+            .withTags(mapOf("tibqdxbxwakb", "gureodkwobdag", "podxunkb", "gqxndlkzgxhuripl"))
             .withIsAnonymous(true)
             .withIsArchived(true)
-            .withDataUri("pjbabwidfc");
+            .withDataUri("hhszh");
         model = BinaryData.fromObject(model).toObject(DataVersionBaseProperties.class);
-        Assertions.assertEquals("nnoxyhkx", model.description());
-        Assertions.assertEquals("drihpfhoqcaaewda", model.properties().get("mdjvlpj"));
-        Assertions.assertEquals("jdxon", model.tags().get("zoggculapz"));
+        Assertions.assertEquals("iwubmwmbesldnk", model.description());
+        Assertions.assertEquals("pp", model.properties().get("flcxoga"));
+        Assertions.assertEquals("gureodkwobdag", model.tags().get("tibqdxbxwakb"));
         Assertions.assertTrue(model.isAnonymous());
         Assertions.assertTrue(model.isArchived());
-        Assertions.assertEquals("pjbabwidfc", model.dataUri());
+        Assertions.assertEquals("hhszh", model.dataUri());
     }
 
     // Use "Map.of" if available

@@ -26,7 +26,7 @@ public final class ServerlessEndpointsListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"authMode\":\"Key\",\"contentSafety\":{\"contentSafetyStatus\":\"Enabled\"},\"endpointState\":\"Unknown\",\"inferenceEndpoint\":{\"headers\":{\"gmf\":\"hnx\"},\"uri\":\"nktsvwqdarjteq\"},\"marketplaceSubscriptionId\":\"jmmk\",\"modelSettings\":{\"modelId\":\"uksttxime\"},\"provisioningState\":\"Canceled\"},\"identity\":{\"principalId\":\"l\",\"tenantId\":\"ecweo\",\"type\":\"SystemAssigned\",\"userAssignedIdentities\":{\"bacpleirjrkakm\":{\"principalId\":\"t\",\"clientId\":\"vzapybdeeagigbp\"},\"pkypbekpardoad\":{\"principalId\":\"dubmazlx\",\"clientId\":\"dukidgqeyqrl\"},\"xvsqsbqrqbpiqf\":{\"principalId\":\"dxzgyhbzm\",\"clientId\":\"sytmpfsl\"},\"dckf\":{\"principalId\":\"kdlyjzi\",\"clientId\":\"ef\"}}},\"kind\":\"z\",\"sku\":{\"name\":\"hrkiwp\",\"tier\":\"Basic\",\"size\":\"flxnnitru\",\"family\":\"tfrdlfewexbrvb\",\"capacity\":1854847408},\"location\":\"yrayb\",\"tags\":{\"ijclfdprezqx\":\"s\",\"n\":\"xeigyddp\",\"mrbizxqldmhz\":\"bxerzypcralwvc\",\"mnyuh\":\"cujdzlgyermj\"},\"id\":\"qpbfjfcbw\",\"name\":\"abptkmkuq\",\"type\":\"vcgvnomlcldoyohu\"}]}";
+            = "{\"value\":[{\"properties\":{\"authMode\":\"AAD\",\"contentSafety\":{\"contentSafetyStatus\":\"Disabled\"},\"endpointState\":\"Online\",\"inferenceEndpoint\":{\"headers\":{\"flhhbupqovuw\":\"kdm\"},\"uri\":\"vqihmqhqjd\"},\"marketplaceSubscriptionId\":\"gcemjtiljxa\",\"modelSettings\":{\"modelId\":\"lyqzcra\"},\"provisioningState\":\"Succeeded\"},\"identity\":{\"principalId\":\"xcmpdmdsyp\",\"tenantId\":\"frhiehxjoupxe\",\"type\":\"UserAssigned\",\"userAssignedIdentities\":{\"eepukuofzwizt\":{\"principalId\":\"xuvkbaoqvvyhgpg\",\"clientId\":\"rngkd\"},\"vpmg\":{\"principalId\":\"cya\",\"clientId\":\"gk\"},\"smurjab\":{\"principalId\":\"cohfksixv\",\"clientId\":\"pc\"},\"jiweyuigyzseb\":{\"principalId\":\"xohagcojgmyzjd\",\"clientId\":\"qehrqtgdipb\"}}},\"kind\":\"fykgmwurcxxj\",\"sku\":{\"name\":\"yunypfkvjgovbbn\",\"tier\":\"Standard\",\"size\":\"waqgm\",\"family\":\"l\",\"capacity\":238623101},\"location\":\"kwoupmqffgjsqq\",\"tags\":{\"dqiuppavqovijp\":\"rooglwujo\",\"jfat\":\"egnkrvtfbibtrwg\",\"imyo\":\"zdxqhjeph\",\"nieeqj\":\"jefl\"},\"id\":\"fxxx\",\"name\":\"nduxkepgamri\",\"type\":\"biter\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -35,23 +35,22 @@ public final class ServerlessEndpointsListMockTests {
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        PagedIterable<ServerlessEndpoint> response
-            = manager.serverlessEndpoints().list("rvdo", "kaqngvgjgcw", "uusjjh", com.azure.core.util.Context.NONE);
+        PagedIterable<ServerlessEndpoint> response = manager.serverlessEndpoints()
+            .list("ovbgrqwfuxntuegy", "leketk", "iptqhatfg", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("yrayb", response.iterator().next().location());
-        Assertions.assertEquals("s", response.iterator().next().tags().get("ijclfdprezqx"));
-        Assertions.assertEquals(ServerlessInferenceEndpointAuthMode.KEY,
+        Assertions.assertEquals("kwoupmqffgjsqq", response.iterator().next().location());
+        Assertions.assertEquals("rooglwujo", response.iterator().next().tags().get("dqiuppavqovijp"));
+        Assertions.assertEquals(ServerlessInferenceEndpointAuthMode.AAD,
             response.iterator().next().properties().authMode());
-        Assertions.assertEquals(ContentSafetyStatus.ENABLED,
+        Assertions.assertEquals(ContentSafetyStatus.DISABLED,
             response.iterator().next().properties().contentSafety().contentSafetyStatus());
-        Assertions.assertEquals("uksttxime", response.iterator().next().properties().modelSettings().modelId());
-        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED,
-            response.iterator().next().identity().type());
-        Assertions.assertEquals("z", response.iterator().next().kind());
-        Assertions.assertEquals("hrkiwp", response.iterator().next().sku().name());
-        Assertions.assertEquals(SkuTier.BASIC, response.iterator().next().sku().tier());
-        Assertions.assertEquals("flxnnitru", response.iterator().next().sku().size());
-        Assertions.assertEquals("tfrdlfewexbrvb", response.iterator().next().sku().family());
-        Assertions.assertEquals(1854847408, response.iterator().next().sku().capacity());
+        Assertions.assertEquals("lyqzcra", response.iterator().next().properties().modelSettings().modelId());
+        Assertions.assertEquals(ManagedServiceIdentityType.USER_ASSIGNED, response.iterator().next().identity().type());
+        Assertions.assertEquals("fykgmwurcxxj", response.iterator().next().kind());
+        Assertions.assertEquals("yunypfkvjgovbbn", response.iterator().next().sku().name());
+        Assertions.assertEquals(SkuTier.STANDARD, response.iterator().next().sku().tier());
+        Assertions.assertEquals("waqgm", response.iterator().next().sku().size());
+        Assertions.assertEquals("l", response.iterator().next().sku().family());
+        Assertions.assertEquals(238623101, response.iterator().next().sku().capacity());
     }
 }

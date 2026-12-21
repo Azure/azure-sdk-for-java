@@ -12,8 +12,8 @@ import org.junit.jupiter.api.Assertions;
 public final class SkuSettingTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        SkuSetting model = BinaryData.fromString("{\"name\":\"nawwlq\",\"tier\":\"Basic\"}").toObject(SkuSetting.class);
-        Assertions.assertEquals("nawwlq", model.name());
-        Assertions.assertEquals(SkuTier.BASIC, model.tier());
+        SkuSetting model = BinaryData.fromString("{\"name\":\"frn\",\"tier\":\"Free\"}").toObject(SkuSetting.class);
+        Assertions.assertEquals("frn", model.name());
+        Assertions.assertEquals(SkuTier.FREE, model.tier());
     }
 }

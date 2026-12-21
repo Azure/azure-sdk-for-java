@@ -13,18 +13,18 @@ public final class MedianStoppingPolicyTests {
     public void testDeserialize() throws Exception {
         MedianStoppingPolicy model = BinaryData
             .fromString(
-                "{\"policyType\":\"MedianStopping\",\"delayEvaluation\":437180351,\"evaluationInterval\":1486077161}")
+                "{\"policyType\":\"MedianStopping\",\"delayEvaluation\":920272152,\"evaluationInterval\":976733699}")
             .toObject(MedianStoppingPolicy.class);
-        Assertions.assertEquals(437180351, model.delayEvaluation());
-        Assertions.assertEquals(1486077161, model.evaluationInterval());
+        Assertions.assertEquals(920272152, model.delayEvaluation());
+        Assertions.assertEquals(976733699, model.evaluationInterval());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         MedianStoppingPolicy model
-            = new MedianStoppingPolicy().withDelayEvaluation(437180351).withEvaluationInterval(1486077161);
+            = new MedianStoppingPolicy().withDelayEvaluation(920272152).withEvaluationInterval(976733699);
         model = BinaryData.fromObject(model).toObject(MedianStoppingPolicy.class);
-        Assertions.assertEquals(437180351, model.delayEvaluation());
-        Assertions.assertEquals(1486077161, model.evaluationInterval());
+        Assertions.assertEquals(920272152, model.delayEvaluation());
+        Assertions.assertEquals(976733699, model.evaluationInterval());
     }
 }

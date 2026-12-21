@@ -12,15 +12,15 @@ public final class TopNFeaturesByAttributionTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         TopNFeaturesByAttribution model
-            = BinaryData.fromString("{\"filterType\":\"TopNByAttribution\",\"top\":1054335638}")
+            = BinaryData.fromString("{\"filterType\":\"TopNByAttribution\",\"top\":930182820}")
                 .toObject(TopNFeaturesByAttribution.class);
-        Assertions.assertEquals(1054335638, model.top());
+        Assertions.assertEquals(930182820, model.top());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        TopNFeaturesByAttribution model = new TopNFeaturesByAttribution().withTop(1054335638);
+        TopNFeaturesByAttribution model = new TopNFeaturesByAttribution().withTop(930182820);
         model = BinaryData.fromObject(model).toObject(TopNFeaturesByAttribution.class);
-        Assertions.assertEquals(1054335638, model.top());
+        Assertions.assertEquals(930182820, model.top());
     }
 }

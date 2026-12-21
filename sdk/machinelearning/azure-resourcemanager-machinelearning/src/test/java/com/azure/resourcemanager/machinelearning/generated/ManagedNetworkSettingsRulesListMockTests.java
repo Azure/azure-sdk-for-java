@@ -24,7 +24,7 @@ public final class ManagedNetworkSettingsRulesListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"type\":\"OutboundRule\",\"category\":\"UserDefined\",\"status\":\"Provisioning\",\"errorInformation\":\"wjvfisloqut\",\"parentRuleNames\":[\"zwgjupjbdqm\",\"kiajqsshupxjttn\",\"r\"]},\"id\":\"erqzapuwom\",\"name\":\"vqvvtjwdlduvimg\",\"type\":\"ceormxoxtapaf\"}]}";
+            = "{\"value\":[{\"properties\":{\"type\":\"OutboundRule\",\"category\":\"Dependency\",\"status\":\"Deleting\",\"errorInformation\":\"yvdjoorbuuhbcckb\",\"parentRuleNames\":[\"e\",\"mdrmasvghphlbk\",\"uhmblni\",\"mviaasdexsrglxlj\"]},\"id\":\"vk\",\"name\":\"povzespdip\",\"type\":\"xq\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,10 +33,10 @@ public final class ManagedNetworkSettingsRulesListMockTests {
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        PagedIterable<OutboundRuleBasicResource> response
-            = manager.managedNetworkSettingsRules().list("j", "zzny", com.azure.core.util.Context.NONE);
+        PagedIterable<OutboundRuleBasicResource> response = manager.managedNetworkSettingsRules()
+            .list("qjyiwuveryavb", "vvcogupsho", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals(RuleCategory.USER_DEFINED, response.iterator().next().properties().category());
-        Assertions.assertEquals(RuleStatus.PROVISIONING, response.iterator().next().properties().status());
+        Assertions.assertEquals(RuleCategory.DEPENDENCY, response.iterator().next().properties().category());
+        Assertions.assertEquals(RuleStatus.DELETING, response.iterator().next().properties().status());
     }
 }

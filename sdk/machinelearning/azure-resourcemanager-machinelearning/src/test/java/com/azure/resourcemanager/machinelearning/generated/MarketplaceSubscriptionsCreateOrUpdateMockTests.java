@@ -22,7 +22,7 @@ public final class MarketplaceSubscriptionsCreateOrUpdateMockTests {
     @Test
     public void testCreateOrUpdate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"marketplacePlan\":{\"offerId\":\"yfvgpqwgiqmbrisk\",\"planId\":\"uihtqfvyqmm\",\"publisherId\":\"uguvlieegjnqwh\"},\"marketplaceSubscriptionStatus\":\"Subscribed\",\"modelId\":\"xsehjscgqc\",\"provisioningState\":\"Succeeded\"},\"id\":\"cftotedhjxd\",\"name\":\"muhff\",\"type\":\"jqvjyqmpmsknaxrh\"}";
+            = "{\"properties\":{\"marketplacePlan\":{\"offerId\":\"exqcilfi\",\"planId\":\"gn\",\"publisherId\":\"xwdpmc\"},\"marketplaceSubscriptionStatus\":\"Suspended\",\"modelId\":\"vvzxg\",\"provisioningState\":\"Succeeded\"},\"id\":\"rbbsnptmmvdpavc\",\"name\":\"kbyjuwhizcbqjxm\",\"type\":\"wdtunpcskdlrfo\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,11 +32,11 @@ public final class MarketplaceSubscriptionsCreateOrUpdateMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         MarketplaceSubscription response = manager.marketplaceSubscriptions()
-            .define("silb")
-            .withExistingWorkspace("sfp", "pj")
-            .withProperties(new MarketplaceSubscriptionProperties().withModelId("cstzuwbgaesmaxd"))
+            .define("ijribeskkopbksri")
+            .withExistingWorkspace("sdlraduhgwaxz", "rppoy")
+            .withProperties(new MarketplaceSubscriptionProperties().withModelId("zlljydgmdoqgru"))
             .create();
 
-        Assertions.assertEquals("xsehjscgqc", response.properties().modelId());
+        Assertions.assertEquals("vvzxg", response.properties().modelId());
     }
 }

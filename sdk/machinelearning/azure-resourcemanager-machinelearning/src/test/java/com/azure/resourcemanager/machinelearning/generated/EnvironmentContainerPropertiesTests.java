@@ -14,26 +14,25 @@ public final class EnvironmentContainerPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         EnvironmentContainerProperties model = BinaryData.fromString(
-            "{\"provisioningState\":\"Deleting\",\"isArchived\":true,\"latestVersion\":\"zjcjbtr\",\"nextVersion\":\"ehvvib\",\"description\":\"jj\",\"properties\":{\"lftidgfcwqmpim\":\"qbeitpkxztmoob\",\"yhohujswtwkozzwc\":\"qxzhem\",\"wpfaj\":\"lkb\"},\"tags\":{\"vkcdmxzr\":\"ltlwtjjguktalhs\",\"aaomylweazu\":\"oaimlnw\",\"hwwn\":\"cse\",\"ousnfepgfewe\":\"jhlfzswpchwahf\"}}")
+            "{\"provisioningState\":\"Succeeded\",\"isArchived\":false,\"latestVersion\":\"elmqk\",\"nextVersion\":\"ahvljuaha\",\"description\":\"hcdhmdual\",\"properties\":{\"adm\":\"qpv\",\"r\":\"sr\",\"fmisg\":\"vxpvgomz\"},\"tags\":{\"e\":\"b\",\"urqhaka\":\"dawkzbali\"}}")
             .toObject(EnvironmentContainerProperties.class);
-        Assertions.assertEquals("jj", model.description());
-        Assertions.assertEquals("qbeitpkxztmoob", model.properties().get("lftidgfcwqmpim"));
-        Assertions.assertEquals("ltlwtjjguktalhs", model.tags().get("vkcdmxzr"));
-        Assertions.assertTrue(model.isArchived());
+        Assertions.assertEquals("hcdhmdual", model.description());
+        Assertions.assertEquals("qpv", model.properties().get("adm"));
+        Assertions.assertEquals("b", model.tags().get("e"));
+        Assertions.assertFalse(model.isArchived());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        EnvironmentContainerProperties model = new EnvironmentContainerProperties().withDescription("jj")
-            .withProperties(mapOf("lftidgfcwqmpim", "qbeitpkxztmoob", "yhohujswtwkozzwc", "qxzhem", "wpfaj", "lkb"))
-            .withTags(mapOf("vkcdmxzr", "ltlwtjjguktalhs", "aaomylweazu", "oaimlnw", "hwwn", "cse", "ousnfepgfewe",
-                "jhlfzswpchwahf"))
-            .withIsArchived(true);
+        EnvironmentContainerProperties model = new EnvironmentContainerProperties().withDescription("hcdhmdual")
+            .withProperties(mapOf("adm", "qpv", "r", "sr", "fmisg", "vxpvgomz"))
+            .withTags(mapOf("e", "b", "urqhaka", "dawkzbali"))
+            .withIsArchived(false);
         model = BinaryData.fromObject(model).toObject(EnvironmentContainerProperties.class);
-        Assertions.assertEquals("jj", model.description());
-        Assertions.assertEquals("qbeitpkxztmoob", model.properties().get("lftidgfcwqmpim"));
-        Assertions.assertEquals("ltlwtjjguktalhs", model.tags().get("vkcdmxzr"));
-        Assertions.assertTrue(model.isArchived());
+        Assertions.assertEquals("hcdhmdual", model.description());
+        Assertions.assertEquals("qpv", model.properties().get("adm"));
+        Assertions.assertEquals("b", model.tags().get("e"));
+        Assertions.assertFalse(model.isArchived());
     }
 
     // Use "Map.of" if available

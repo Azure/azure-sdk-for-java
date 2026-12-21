@@ -13,27 +13,27 @@ public final class SharedPrivateLinkResourceTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SharedPrivateLinkResource model = BinaryData.fromString(
-            "{\"name\":\"tzlcuiywgqywgn\",\"properties\":{\"groupId\":\"ynhz\",\"privateLinkResourceId\":\"phrcgyncoc\",\"requestMessage\":\"cfvmmco\",\"status\":\"Disconnected\"}}")
+            "{\"name\":\"llnwsubi\",\"properties\":{\"groupId\":\"ampmngnz\",\"privateLinkResourceId\":\"xaqwoochcbonqv\",\"requestMessage\":\"vlrxnjeaseiph\",\"status\":\"Approved\"}}")
             .toObject(SharedPrivateLinkResource.class);
-        Assertions.assertEquals("tzlcuiywgqywgn", model.name());
-        Assertions.assertEquals("ynhz", model.groupId());
-        Assertions.assertEquals("phrcgyncoc", model.privateLinkResourceId());
-        Assertions.assertEquals("cfvmmco", model.requestMessage());
-        Assertions.assertEquals(PrivateEndpointServiceConnectionStatus.DISCONNECTED, model.status());
+        Assertions.assertEquals("llnwsubi", model.name());
+        Assertions.assertEquals("ampmngnz", model.groupId());
+        Assertions.assertEquals("xaqwoochcbonqv", model.privateLinkResourceId());
+        Assertions.assertEquals("vlrxnjeaseiph", model.requestMessage());
+        Assertions.assertEquals(PrivateEndpointServiceConnectionStatus.APPROVED, model.status());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        SharedPrivateLinkResource model = new SharedPrivateLinkResource().withName("tzlcuiywgqywgn")
-            .withGroupId("ynhz")
-            .withPrivateLinkResourceId("phrcgyncoc")
-            .withRequestMessage("cfvmmco")
-            .withStatus(PrivateEndpointServiceConnectionStatus.DISCONNECTED);
+        SharedPrivateLinkResource model = new SharedPrivateLinkResource().withName("llnwsubi")
+            .withGroupId("ampmngnz")
+            .withPrivateLinkResourceId("xaqwoochcbonqv")
+            .withRequestMessage("vlrxnjeaseiph")
+            .withStatus(PrivateEndpointServiceConnectionStatus.APPROVED);
         model = BinaryData.fromObject(model).toObject(SharedPrivateLinkResource.class);
-        Assertions.assertEquals("tzlcuiywgqywgn", model.name());
-        Assertions.assertEquals("ynhz", model.groupId());
-        Assertions.assertEquals("phrcgyncoc", model.privateLinkResourceId());
-        Assertions.assertEquals("cfvmmco", model.requestMessage());
-        Assertions.assertEquals(PrivateEndpointServiceConnectionStatus.DISCONNECTED, model.status());
+        Assertions.assertEquals("llnwsubi", model.name());
+        Assertions.assertEquals("ampmngnz", model.groupId());
+        Assertions.assertEquals("xaqwoochcbonqv", model.privateLinkResourceId());
+        Assertions.assertEquals("vlrxnjeaseiph", model.requestMessage());
+        Assertions.assertEquals(PrivateEndpointServiceConnectionStatus.APPROVED, model.status());
     }
 }

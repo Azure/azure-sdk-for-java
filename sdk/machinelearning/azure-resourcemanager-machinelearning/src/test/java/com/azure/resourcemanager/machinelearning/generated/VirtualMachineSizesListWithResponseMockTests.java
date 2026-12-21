@@ -25,7 +25,7 @@ public final class VirtualMachineSizesListWithResponseMockTests {
     @Test
     public void testListWithResponse() throws Exception {
         String responseStr
-            = "{\"value\":[{\"name\":\"v\",\"family\":\"qcivmirybwgac\",\"vCPUs\":191522154,\"gpus\":49768025,\"osVhdSizeMB\":1087299410,\"maxResourceVolumeMB\":281060677,\"memoryGB\":58.70947513435239,\"lowPriorityCapable\":false,\"premiumIO\":true,\"estimatedVMPrices\":{\"billingCurrency\":\"USD\",\"unitOfMeasure\":\"OneHour\",\"values\":[{\"retailPrice\":12.167970320519517,\"osType\":\"Windows\",\"vmTier\":\"Standard\"},{\"retailPrice\":62.433566762125416,\"osType\":\"Windows\",\"vmTier\":\"LowPriority\"}]},\"supportedComputeTypes\":[\"uzxxkojjphbo\",\"uovsv\",\"npcxdkmtvpa\"]},{\"name\":\"ubnyhm\",\"family\":\"z\",\"vCPUs\":1075523808,\"gpus\":33174393,\"osVhdSizeMB\":2086021797,\"maxResourceVolumeMB\":1485398434,\"memoryGB\":73.33132689175083,\"lowPriorityCapable\":true,\"premiumIO\":false,\"estimatedVMPrices\":{\"billingCurrency\":\"USD\",\"unitOfMeasure\":\"OneHour\",\"values\":[{\"retailPrice\":74.83391752278614,\"osType\":\"Linux\",\"vmTier\":\"Spot\"}]},\"supportedComputeTypes\":[\"vnooklgre\",\"uqsgertxicemgs\",\"cbbdokph\"]},{\"name\":\"d\",\"family\":\"lbnu\",\"vCPUs\":899749194,\"gpus\":1848675569,\"osVhdSizeMB\":1970238297,\"maxResourceVolumeMB\":1608743609,\"memoryGB\":1.8935998604007298,\"lowPriorityCapable\":true,\"premiumIO\":false,\"estimatedVMPrices\":{\"billingCurrency\":\"USD\",\"unitOfMeasure\":\"OneHour\",\"values\":[{\"retailPrice\":64.29116569492702,\"osType\":\"Linux\",\"vmTier\":\"Spot\"},{\"retailPrice\":48.60736274401389,\"osType\":\"Windows\",\"vmTier\":\"Spot\"}]},\"supportedComputeTypes\":[\"fsk\",\"wesetutqjsojwoi\",\"trnakytzcma\"]}]}";
+            = "{\"value\":[{\"name\":\"tzmwrhccdguns\",\"family\":\"sreojsgkouenpg\",\"vCPUs\":655446347,\"gpus\":1322125438,\"osVhdSizeMB\":22712331,\"maxResourceVolumeMB\":1713181526,\"memoryGB\":71.432115234261,\"lowPriorityCapable\":false,\"premiumIO\":false,\"estimatedVMPrices\":{\"billingCurrency\":\"USD\",\"unitOfMeasure\":\"OneHour\",\"values\":[{\"retailPrice\":9.52739903358345,\"osType\":\"Windows\",\"vmTier\":\"Standard\"},{\"retailPrice\":42.42632905360794,\"osType\":\"Windows\",\"vmTier\":\"LowPriority\"}]},\"supportedComputeTypes\":[\"yrznostngxvrpk\"]}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -35,16 +35,16 @@ public final class VirtualMachineSizesListWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         VirtualMachineSizeListResult response = manager.virtualMachineSizes()
-            .listWithResponse("rqfksjllfgmdo", com.azure.core.util.Context.NONE)
+            .listWithResponse("birbrvzhfjqpxyd", com.azure.core.util.Context.NONE)
             .getValue();
 
         Assertions.assertEquals(BillingCurrency.USD, response.value().get(0).estimatedVMPrices().billingCurrency());
         Assertions.assertEquals(UnitOfMeasure.ONE_HOUR, response.value().get(0).estimatedVMPrices().unitOfMeasure());
-        Assertions.assertEquals(12.167970320519517,
+        Assertions.assertEquals(9.52739903358345,
             response.value().get(0).estimatedVMPrices().values().get(0).retailPrice());
         Assertions.assertEquals(VMPriceOSType.WINDOWS,
             response.value().get(0).estimatedVMPrices().values().get(0).osType());
         Assertions.assertEquals(VMTier.STANDARD, response.value().get(0).estimatedVMPrices().values().get(0).vmTier());
-        Assertions.assertEquals("uzxxkojjphbo", response.value().get(0).supportedComputeTypes().get(0));
+        Assertions.assertEquals("yrznostngxvrpk", response.value().get(0).supportedComputeTypes().get(0));
     }
 }

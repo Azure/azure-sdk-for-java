@@ -12,22 +12,22 @@ import org.junit.jupiter.api.Assertions;
 public final class UriFolderJobInputTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        UriFolderJobInput model = BinaryData.fromString(
-            "{\"jobInputType\":\"uri_folder\",\"mode\":\"ReadOnlyMount\",\"uri\":\"hubt\",\"description\":\"deani\"}")
+        UriFolderJobInput model = BinaryData
+            .fromString(
+                "{\"jobInputType\":\"uri_folder\",\"mode\":\"EvalMount\",\"uri\":\"dh\",\"description\":\"tecaa\"}")
             .toObject(UriFolderJobInput.class);
-        Assertions.assertEquals("deani", model.description());
-        Assertions.assertEquals(InputDeliveryMode.READ_ONLY_MOUNT, model.mode());
-        Assertions.assertEquals("hubt", model.uri());
+        Assertions.assertEquals("tecaa", model.description());
+        Assertions.assertEquals(InputDeliveryMode.EVAL_MOUNT, model.mode());
+        Assertions.assertEquals("dh", model.uri());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        UriFolderJobInput model = new UriFolderJobInput().withDescription("deani")
-            .withMode(InputDeliveryMode.READ_ONLY_MOUNT)
-            .withUri("hubt");
+        UriFolderJobInput model
+            = new UriFolderJobInput().withDescription("tecaa").withMode(InputDeliveryMode.EVAL_MOUNT).withUri("dh");
         model = BinaryData.fromObject(model).toObject(UriFolderJobInput.class);
-        Assertions.assertEquals("deani", model.description());
-        Assertions.assertEquals(InputDeliveryMode.READ_ONLY_MOUNT, model.mode());
-        Assertions.assertEquals("hubt", model.uri());
+        Assertions.assertEquals("tecaa", model.description());
+        Assertions.assertEquals(InputDeliveryMode.EVAL_MOUNT, model.mode());
+        Assertions.assertEquals("dh", model.uri());
     }
 }

@@ -14,14 +14,14 @@ public final class SkuResourceArmPaginatedResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SkuResourceArmPaginatedResult model = BinaryData.fromString(
-            "{\"value\":[{\"capacity\":{\"default\":178352440,\"maximum\":240236691,\"minimum\":211830511,\"scaleType\":\"None\"},\"resourceType\":\"qpldrlefgnaavua\",\"sku\":{\"name\":\"tetaoutnpdctuhs\",\"tier\":\"Standard\"}},{\"capacity\":{\"default\":244814593,\"maximum\":1763830342,\"minimum\":1888236261,\"scaleType\":\"Manual\"},\"resourceType\":\"ldphmtybkcgs\",\"sku\":{\"name\":\"h\",\"tier\":\"Free\"}},{\"capacity\":{\"default\":1592275125,\"maximum\":1076512865,\"minimum\":1694496061,\"scaleType\":\"Manual\"},\"resourceType\":\"lf\",\"sku\":{\"name\":\"atxtjrrlkmdskjhh\",\"tier\":\"Premium\"}},{\"capacity\":{\"default\":1082836943,\"maximum\":667750100,\"minimum\":725206748,\"scaleType\":\"None\"},\"resourceType\":\"slxlhu\",\"sku\":{\"name\":\"krmukmyjmkxett\",\"tier\":\"Standard\"}}],\"nextLink\":\"jfkqidn\"}")
+            "{\"value\":[{\"capacity\":{\"default\":2047778893,\"maximum\":1814484553,\"minimum\":1541972028,\"scaleType\":\"None\"},\"resourceType\":\"ifppuacvfyeowp\",\"sku\":{\"name\":\"x\",\"tier\":\"Standard\"}}],\"nextLink\":\"soy\"}")
             .toObject(SkuResourceArmPaginatedResult.class);
-        Assertions.assertEquals(178352440, model.value().get(0).capacity().defaultProperty());
-        Assertions.assertEquals(240236691, model.value().get(0).capacity().maximum());
-        Assertions.assertEquals(211830511, model.value().get(0).capacity().minimum());
+        Assertions.assertEquals(2047778893, model.value().get(0).capacity().defaultProperty());
+        Assertions.assertEquals(1814484553, model.value().get(0).capacity().maximum());
+        Assertions.assertEquals(1541972028, model.value().get(0).capacity().minimum());
         Assertions.assertEquals(SkuScaleType.NONE, model.value().get(0).capacity().scaleType());
-        Assertions.assertEquals("tetaoutnpdctuhs", model.value().get(0).sku().name());
+        Assertions.assertEquals("x", model.value().get(0).sku().name());
         Assertions.assertEquals(SkuTier.STANDARD, model.value().get(0).sku().tier());
-        Assertions.assertEquals("jfkqidn", model.nextLink());
+        Assertions.assertEquals("soy", model.nextLink());
     }
 }

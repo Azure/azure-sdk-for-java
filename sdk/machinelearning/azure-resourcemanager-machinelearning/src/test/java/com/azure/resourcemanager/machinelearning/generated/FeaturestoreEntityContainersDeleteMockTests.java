@@ -27,7 +27,8 @@ public final class FeaturestoreEntityContainersDeleteMockTests {
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        manager.featurestoreEntityContainers().delete("ceulbyz", "c", "sygaoymyckdp", com.azure.core.util.Context.NONE);
+        manager.featurestoreEntityContainers()
+            .delete("xb", "jbeyqohviawp", "fkrarer", com.azure.core.util.Context.NONE);
 
     }
 }

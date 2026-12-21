@@ -25,7 +25,7 @@ public final class WorkspaceConnectionsListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"authType\":\"WorkspaceConnectionPropertiesV2\",\"category\":\"OpenAI\",\"createdByWorkspaceArmId\":\"wwttqj\",\"error\":\"wuverya\",\"expiryTime\":\"2021-02-22T19:18:57Z\",\"group\":\"Database\",\"isSharedToAll\":true,\"metadata\":{\"yvdjoorbuuhbcckb\":\"pshoofask\",\"masvghphlbkqu\":\"vtelmd\",\"aasdexs\":\"mblnismv\"},\"peRequirement\":\"NotRequired\",\"peStatus\":\"NotApplicable\",\"sharedUserList\":[\"yvkkpovz\"],\"target\":\"pdipdxqnpdjomdda\",\"useWorkspaceManagedIdentity\":false},\"id\":\"jxywwv\",\"name\":\"lkyh\",\"type\":\"n\"}]}";
+            = "{\"value\":[{\"properties\":{\"authType\":\"WorkspaceConnectionPropertiesV2\",\"category\":\"SqlServer\",\"createdByWorkspaceArmId\":\"vnapxh\",\"error\":\"wsddxaovubf\",\"expiryTime\":\"2021-11-01T10:15:13Z\",\"group\":\"NoSQL\",\"isSharedToAll\":true,\"metadata\":{\"cbuzudkqoeoukvi\":\"ibuabpvdwhvn\",\"fhdyasklmy\":\"kgbkzqbo\"},\"peRequirement\":\"Required\",\"peStatus\":\"Inactive\",\"sharedUserList\":[\"detaw\",\"jatvfddqspdutt\",\"jtszqexcqcwbxx\"],\"target\":\"vekqjdrumlvk\",\"useWorkspaceManagedIdentity\":false},\"id\":\"hhlfvmw\",\"name\":\"yarswsvtzotmwxqd\",\"type\":\"bdanfexlawkeqjhz\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -35,20 +35,19 @@ public final class WorkspaceConnectionsListMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<WorkspaceConnectionPropertiesV2BasicResource> response = manager.workspaceConnections()
-            .list("dvfjvbwawyma", "boindiuyqdjkugcj", "sqpkmbryh", "shkv", false, com.azure.core.util.Context.NONE);
+            .list("klowuth", "wphnmllbljeh", "hxxuofn", "a", false, com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals(ConnectionCategory.OPEN_AI, response.iterator().next().properties().category());
-        Assertions.assertEquals("wuverya", response.iterator().next().properties().error());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-02-22T19:18:57Z"),
+        Assertions.assertEquals(ConnectionCategory.SQL_SERVER, response.iterator().next().properties().category());
+        Assertions.assertEquals("wsddxaovubf", response.iterator().next().properties().error());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-11-01T10:15:13Z"),
             response.iterator().next().properties().expiryTime());
         Assertions.assertTrue(response.iterator().next().properties().isSharedToAll());
-        Assertions.assertEquals("pshoofask",
-            response.iterator().next().properties().metadata().get("yvdjoorbuuhbcckb"));
-        Assertions.assertEquals(ManagedPERequirement.NOT_REQUIRED,
-            response.iterator().next().properties().peRequirement());
-        Assertions.assertEquals(ManagedPEStatus.NOT_APPLICABLE, response.iterator().next().properties().peStatus());
-        Assertions.assertEquals("yvkkpovz", response.iterator().next().properties().sharedUserList().get(0));
-        Assertions.assertEquals("pdipdxqnpdjomdda", response.iterator().next().properties().target());
+        Assertions.assertEquals("ibuabpvdwhvn",
+            response.iterator().next().properties().metadata().get("cbuzudkqoeoukvi"));
+        Assertions.assertEquals(ManagedPERequirement.REQUIRED, response.iterator().next().properties().peRequirement());
+        Assertions.assertEquals(ManagedPEStatus.INACTIVE, response.iterator().next().properties().peStatus());
+        Assertions.assertEquals("detaw", response.iterator().next().properties().sharedUserList().get(0));
+        Assertions.assertEquals("vekqjdrumlvk", response.iterator().next().properties().target());
         Assertions.assertFalse(response.iterator().next().properties().useWorkspaceManagedIdentity());
     }
 }

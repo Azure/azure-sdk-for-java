@@ -24,7 +24,7 @@ public final class FeaturesListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"dataType\":\"Boolean\",\"featureName\":\"gfuzqqnzkwlx\",\"description\":\"sxipdnlbyit\",\"properties\":{\"lzpiimxacrk\":\"wwgze\",\"ixgz\":\"joygyn\",\"glquarbru\":\"bn\"},\"tags\":{\"zbhg\":\"eyxwrmupzpe\",\"fbdzllv\":\"ajkvwkoc\",\"fygenfakybepsihz\":\"atbgvlp\",\"gl\":\"ieoymp\"}},\"id\":\"sfgb\",\"name\":\"ytsazlycxlubr\",\"type\":\"khqbuoyrbdkgqd\"}]}";
+            = "{\"value\":[{\"properties\":{\"dataType\":\"Datetime\",\"featureName\":\"pqhipajs\",\"description\":\"vnmevl\",\"properties\":{\"eodvlmdzgvcykz\":\"uwrfgpjfvqwk\",\"c\":\"u\",\"bmum\":\"yg\"},\"tags\":{\"r\":\"vcrsmwojmxwcvum\",\"qjftvltj\":\"tqnk\"}},\"id\":\"ecvpkbzltno\",\"name\":\"pajfhxsmu\",\"type\":\"bzadzglmuuzpsu\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -34,13 +34,14 @@ public final class FeaturesListMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<Feature> response = manager.features()
-            .list("xp", "qdsq", "iiontqikdipk", "sq", "uzabrsoihataj", "tacvs", "nssxylsui", "adohsj",
-                ListViewType.ARCHIVED_ONLY, 54697181, com.azure.core.util.Context.NONE);
+            .list("onrk", "bizrxhuq", "vpanloqov", "cxgqtquirgopgza", "ucujtjuzvyjxuxch", "uoqhqrcsksxqfhl", "vuvda",
+                "vyjcdpncvfyeqyod", ListViewType.ACTIVE_ONLY, 417711701, com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("sxipdnlbyit", response.iterator().next().properties().description());
-        Assertions.assertEquals("wwgze", response.iterator().next().properties().properties().get("lzpiimxacrk"));
-        Assertions.assertEquals("eyxwrmupzpe", response.iterator().next().properties().tags().get("zbhg"));
-        Assertions.assertEquals(FeatureDataType.BOOLEAN, response.iterator().next().properties().dataType());
-        Assertions.assertEquals("gfuzqqnzkwlx", response.iterator().next().properties().featureName());
+        Assertions.assertEquals("vnmevl", response.iterator().next().properties().description());
+        Assertions.assertEquals("uwrfgpjfvqwk",
+            response.iterator().next().properties().properties().get("eodvlmdzgvcykz"));
+        Assertions.assertEquals("vcrsmwojmxwcvum", response.iterator().next().properties().tags().get("r"));
+        Assertions.assertEquals(FeatureDataType.DATETIME, response.iterator().next().properties().dataType());
+        Assertions.assertEquals("pqhipajs", response.iterator().next().properties().featureName());
     }
 }

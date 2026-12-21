@@ -11,19 +11,21 @@ import org.junit.jupiter.api.Assertions;
 public final class BindOptionsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        BindOptions model = BinaryData.fromString("{\"propagation\":\"pu\",\"createHostPath\":true,\"selinux\":\"tb\"}")
-            .toObject(BindOptions.class);
-        Assertions.assertEquals("pu", model.propagation());
+        BindOptions model
+            = BinaryData.fromString("{\"propagation\":\"ynbgovazoymdvhhp\",\"createHostPath\":true,\"selinux\":\"wd\"}")
+                .toObject(BindOptions.class);
+        Assertions.assertEquals("ynbgovazoymdvhhp", model.propagation());
         Assertions.assertTrue(model.createHostPath());
-        Assertions.assertEquals("tb", model.selinux());
+        Assertions.assertEquals("wd", model.selinux());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        BindOptions model = new BindOptions().withPropagation("pu").withCreateHostPath(true).withSelinux("tb");
+        BindOptions model
+            = new BindOptions().withPropagation("ynbgovazoymdvhhp").withCreateHostPath(true).withSelinux("wd");
         model = BinaryData.fromObject(model).toObject(BindOptions.class);
-        Assertions.assertEquals("pu", model.propagation());
+        Assertions.assertEquals("ynbgovazoymdvhhp", model.propagation());
         Assertions.assertTrue(model.createHostPath());
-        Assertions.assertEquals("tb", model.selinux());
+        Assertions.assertEquals("wd", model.selinux());
     }
 }

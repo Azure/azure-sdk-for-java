@@ -28,7 +28,7 @@ public final class PrivateEndpointConnectionsDeleteWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         manager.privateEndpointConnections()
-            .deleteWithResponse("igbjbelnqalbso", "xajsiueai", "qjb", com.azure.core.util.Context.NONE);
+            .deleteWithResponse("mzozb", "htvughu", "iql", com.azure.core.util.Context.NONE);
 
     }
 }

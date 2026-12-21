@@ -20,70 +20,70 @@ public final class EnvironmentVersionInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         EnvironmentVersionInner model = BinaryData.fromString(
-            "{\"properties\":{\"autoRebuild\":\"Disabled\",\"build\":{\"contextUri\":\"vblbjednljlageua\",\"dockerfilePath\":\"xuns\"},\"condaFile\":\"bn\",\"environmentType\":\"UserCreated\",\"image\":\"ynenlsvxeizz\",\"inferenceConfig\":{\"livenessRoute\":{\"path\":\"lnsrmffe\",\"port\":1831461160},\"readinessRoute\":{\"path\":\"ckt\",\"port\":1565970230},\"scoringRoute\":{\"path\":\"merteeammxqiek\",\"port\":1967765069},\"startupRoute\":{\"path\":\"ddrtkgdojb\",\"port\":484922073}},\"osType\":\"Linux\",\"provisioningState\":\"Deleting\",\"stage\":\"fdeesvecuijpxtx\",\"isAnonymous\":false,\"isArchived\":true,\"description\":\"ujwsawddjibabxvi\",\"properties\":{\"zeexavoxtfgle\":\"v\",\"pypqtgsfj\":\"dmdqb\",\"db\":\"cbslhhx\",\"irudh\":\"vodhtn\"},\"tags\":{\"kdlpa\":\"es\"}},\"id\":\"rcxfailcfxwmdb\",\"name\":\"xdfgsftufqobr\",\"type\":\"lnacgcc\"}")
+            "{\"properties\":{\"autoRebuild\":\"Disabled\",\"build\":{\"contextUri\":\"vqecr\",\"dockerfilePath\":\"tmxxdtddmflhuy\"},\"condaFile\":\"zv\",\"environmentType\":\"UserCreated\",\"image\":\"pxbannovvoxc\",\"inferenceConfig\":{\"livenessRoute\":{\"path\":\"prwnwvroevytlyo\",\"port\":589113457},\"readinessRoute\":{\"path\":\"rouuxvnsasbcry\",\"port\":251649293},\"scoringRoute\":{\"path\":\"izrxklob\",\"port\":238568495},\"startupRoute\":{\"path\":\"azpmkmlmv\",\"port\":2064585856}},\"osType\":\"Windows\",\"provisioningState\":\"Creating\",\"stage\":\"jhbzxliohrdddtf\",\"isAnonymous\":true,\"isArchived\":true,\"description\":\"pcbbnzqcykna\",\"properties\":{\"bd\":\"fyuicdh\",\"d\":\"bwwg\"},\"tags\":{\"plfmuvapckccrrvw\":\"idmhmwf\"}},\"id\":\"oxoyyukp\",\"name\":\"aimmoiroqb\",\"type\":\"shbraga\"}")
             .toObject(EnvironmentVersionInner.class);
-        Assertions.assertEquals("ujwsawddjibabxvi", model.properties().description());
-        Assertions.assertEquals("v", model.properties().properties().get("zeexavoxtfgle"));
-        Assertions.assertEquals("es", model.properties().tags().get("kdlpa"));
-        Assertions.assertFalse(model.properties().isAnonymous());
+        Assertions.assertEquals("pcbbnzqcykna", model.properties().description());
+        Assertions.assertEquals("fyuicdh", model.properties().properties().get("bd"));
+        Assertions.assertEquals("idmhmwf", model.properties().tags().get("plfmuvapckccrrvw"));
+        Assertions.assertTrue(model.properties().isAnonymous());
         Assertions.assertTrue(model.properties().isArchived());
         Assertions.assertEquals(AutoRebuildSetting.DISABLED, model.properties().autoRebuild());
-        Assertions.assertEquals("vblbjednljlageua", model.properties().build().contextUri());
-        Assertions.assertEquals("xuns", model.properties().build().dockerfilePath());
-        Assertions.assertEquals("bn", model.properties().condaFile());
-        Assertions.assertEquals("ynenlsvxeizz", model.properties().image());
-        Assertions.assertEquals("lnsrmffe", model.properties().inferenceConfig().livenessRoute().path());
-        Assertions.assertEquals(1831461160, model.properties().inferenceConfig().livenessRoute().port());
-        Assertions.assertEquals("ckt", model.properties().inferenceConfig().readinessRoute().path());
-        Assertions.assertEquals(1565970230, model.properties().inferenceConfig().readinessRoute().port());
-        Assertions.assertEquals("merteeammxqiek", model.properties().inferenceConfig().scoringRoute().path());
-        Assertions.assertEquals(1967765069, model.properties().inferenceConfig().scoringRoute().port());
-        Assertions.assertEquals("ddrtkgdojb", model.properties().inferenceConfig().startupRoute().path());
-        Assertions.assertEquals(484922073, model.properties().inferenceConfig().startupRoute().port());
-        Assertions.assertEquals(OperatingSystemType.LINUX, model.properties().osType());
-        Assertions.assertEquals("fdeesvecuijpxtx", model.properties().stage());
+        Assertions.assertEquals("vqecr", model.properties().build().contextUri());
+        Assertions.assertEquals("tmxxdtddmflhuy", model.properties().build().dockerfilePath());
+        Assertions.assertEquals("zv", model.properties().condaFile());
+        Assertions.assertEquals("pxbannovvoxc", model.properties().image());
+        Assertions.assertEquals("prwnwvroevytlyo", model.properties().inferenceConfig().livenessRoute().path());
+        Assertions.assertEquals(589113457, model.properties().inferenceConfig().livenessRoute().port());
+        Assertions.assertEquals("rouuxvnsasbcry", model.properties().inferenceConfig().readinessRoute().path());
+        Assertions.assertEquals(251649293, model.properties().inferenceConfig().readinessRoute().port());
+        Assertions.assertEquals("izrxklob", model.properties().inferenceConfig().scoringRoute().path());
+        Assertions.assertEquals(238568495, model.properties().inferenceConfig().scoringRoute().port());
+        Assertions.assertEquals("azpmkmlmv", model.properties().inferenceConfig().startupRoute().path());
+        Assertions.assertEquals(2064585856, model.properties().inferenceConfig().startupRoute().port());
+        Assertions.assertEquals(OperatingSystemType.WINDOWS, model.properties().osType());
+        Assertions.assertEquals("jhbzxliohrdddtf", model.properties().stage());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         EnvironmentVersionInner model = new EnvironmentVersionInner()
-            .withProperties(new EnvironmentVersionProperties().withDescription("ujwsawddjibabxvi")
-                .withProperties(mapOf("zeexavoxtfgle", "v", "pypqtgsfj", "dmdqb", "db", "cbslhhx", "irudh", "vodhtn"))
-                .withTags(mapOf("kdlpa", "es"))
-                .withIsAnonymous(false)
+            .withProperties(new EnvironmentVersionProperties().withDescription("pcbbnzqcykna")
+                .withProperties(mapOf("bd", "fyuicdh", "d", "bwwg"))
+                .withTags(mapOf("plfmuvapckccrrvw", "idmhmwf"))
+                .withIsAnonymous(true)
                 .withIsArchived(true)
                 .withAutoRebuild(AutoRebuildSetting.DISABLED)
-                .withBuild(new BuildContext().withContextUri("vblbjednljlageua").withDockerfilePath("xuns"))
-                .withCondaFile("bn")
-                .withImage("ynenlsvxeizz")
+                .withBuild(new BuildContext().withContextUri("vqecr").withDockerfilePath("tmxxdtddmflhuy"))
+                .withCondaFile("zv")
+                .withImage("pxbannovvoxc")
                 .withInferenceConfig(new InferenceContainerProperties()
-                    .withLivenessRoute(new Route().withPath("lnsrmffe").withPort(1831461160))
-                    .withReadinessRoute(new Route().withPath("ckt").withPort(1565970230))
-                    .withScoringRoute(new Route().withPath("merteeammxqiek").withPort(1967765069))
-                    .withStartupRoute(new Route().withPath("ddrtkgdojb").withPort(484922073)))
-                .withOsType(OperatingSystemType.LINUX)
-                .withStage("fdeesvecuijpxtx"));
+                    .withLivenessRoute(new Route().withPath("prwnwvroevytlyo").withPort(589113457))
+                    .withReadinessRoute(new Route().withPath("rouuxvnsasbcry").withPort(251649293))
+                    .withScoringRoute(new Route().withPath("izrxklob").withPort(238568495))
+                    .withStartupRoute(new Route().withPath("azpmkmlmv").withPort(2064585856)))
+                .withOsType(OperatingSystemType.WINDOWS)
+                .withStage("jhbzxliohrdddtf"));
         model = BinaryData.fromObject(model).toObject(EnvironmentVersionInner.class);
-        Assertions.assertEquals("ujwsawddjibabxvi", model.properties().description());
-        Assertions.assertEquals("v", model.properties().properties().get("zeexavoxtfgle"));
-        Assertions.assertEquals("es", model.properties().tags().get("kdlpa"));
-        Assertions.assertFalse(model.properties().isAnonymous());
+        Assertions.assertEquals("pcbbnzqcykna", model.properties().description());
+        Assertions.assertEquals("fyuicdh", model.properties().properties().get("bd"));
+        Assertions.assertEquals("idmhmwf", model.properties().tags().get("plfmuvapckccrrvw"));
+        Assertions.assertTrue(model.properties().isAnonymous());
         Assertions.assertTrue(model.properties().isArchived());
         Assertions.assertEquals(AutoRebuildSetting.DISABLED, model.properties().autoRebuild());
-        Assertions.assertEquals("vblbjednljlageua", model.properties().build().contextUri());
-        Assertions.assertEquals("xuns", model.properties().build().dockerfilePath());
-        Assertions.assertEquals("bn", model.properties().condaFile());
-        Assertions.assertEquals("ynenlsvxeizz", model.properties().image());
-        Assertions.assertEquals("lnsrmffe", model.properties().inferenceConfig().livenessRoute().path());
-        Assertions.assertEquals(1831461160, model.properties().inferenceConfig().livenessRoute().port());
-        Assertions.assertEquals("ckt", model.properties().inferenceConfig().readinessRoute().path());
-        Assertions.assertEquals(1565970230, model.properties().inferenceConfig().readinessRoute().port());
-        Assertions.assertEquals("merteeammxqiek", model.properties().inferenceConfig().scoringRoute().path());
-        Assertions.assertEquals(1967765069, model.properties().inferenceConfig().scoringRoute().port());
-        Assertions.assertEquals("ddrtkgdojb", model.properties().inferenceConfig().startupRoute().path());
-        Assertions.assertEquals(484922073, model.properties().inferenceConfig().startupRoute().port());
-        Assertions.assertEquals(OperatingSystemType.LINUX, model.properties().osType());
-        Assertions.assertEquals("fdeesvecuijpxtx", model.properties().stage());
+        Assertions.assertEquals("vqecr", model.properties().build().contextUri());
+        Assertions.assertEquals("tmxxdtddmflhuy", model.properties().build().dockerfilePath());
+        Assertions.assertEquals("zv", model.properties().condaFile());
+        Assertions.assertEquals("pxbannovvoxc", model.properties().image());
+        Assertions.assertEquals("prwnwvroevytlyo", model.properties().inferenceConfig().livenessRoute().path());
+        Assertions.assertEquals(589113457, model.properties().inferenceConfig().livenessRoute().port());
+        Assertions.assertEquals("rouuxvnsasbcry", model.properties().inferenceConfig().readinessRoute().path());
+        Assertions.assertEquals(251649293, model.properties().inferenceConfig().readinessRoute().port());
+        Assertions.assertEquals("izrxklob", model.properties().inferenceConfig().scoringRoute().path());
+        Assertions.assertEquals(238568495, model.properties().inferenceConfig().scoringRoute().port());
+        Assertions.assertEquals("azpmkmlmv", model.properties().inferenceConfig().startupRoute().path());
+        Assertions.assertEquals(2064585856, model.properties().inferenceConfig().startupRoute().port());
+        Assertions.assertEquals(OperatingSystemType.WINDOWS, model.properties().osType());
+        Assertions.assertEquals("jhbzxliohrdddtf", model.properties().stage());
     }
 
     // Use "Map.of" if available

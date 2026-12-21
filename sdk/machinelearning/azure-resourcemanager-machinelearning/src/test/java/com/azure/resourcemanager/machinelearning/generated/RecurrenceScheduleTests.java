@@ -14,24 +14,24 @@ public final class RecurrenceScheduleTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RecurrenceSchedule model = BinaryData.fromString(
-            "{\"hours\":[621480873],\"minutes\":[983709936],\"monthDays\":[2031976151,1807199058,1209082802,1481014502],\"weekDays\":[\"Monday\"]}")
+            "{\"hours\":[1887957925,279421379],\"minutes\":[1507605571],\"monthDays\":[42218133],\"weekDays\":[\"Tuesday\",\"Friday\",\"Friday\"]}")
             .toObject(RecurrenceSchedule.class);
-        Assertions.assertEquals(621480873, model.hours().get(0));
-        Assertions.assertEquals(983709936, model.minutes().get(0));
-        Assertions.assertEquals(2031976151, model.monthDays().get(0));
-        Assertions.assertEquals(WeekDay.MONDAY, model.weekDays().get(0));
+        Assertions.assertEquals(1887957925, model.hours().get(0));
+        Assertions.assertEquals(1507605571, model.minutes().get(0));
+        Assertions.assertEquals(42218133, model.monthDays().get(0));
+        Assertions.assertEquals(WeekDay.TUESDAY, model.weekDays().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        RecurrenceSchedule model = new RecurrenceSchedule().withHours(Arrays.asList(621480873))
-            .withMinutes(Arrays.asList(983709936))
-            .withMonthDays(Arrays.asList(2031976151, 1807199058, 1209082802, 1481014502))
-            .withWeekDays(Arrays.asList(WeekDay.MONDAY));
+        RecurrenceSchedule model = new RecurrenceSchedule().withHours(Arrays.asList(1887957925, 279421379))
+            .withMinutes(Arrays.asList(1507605571))
+            .withMonthDays(Arrays.asList(42218133))
+            .withWeekDays(Arrays.asList(WeekDay.TUESDAY, WeekDay.FRIDAY, WeekDay.FRIDAY));
         model = BinaryData.fromObject(model).toObject(RecurrenceSchedule.class);
-        Assertions.assertEquals(621480873, model.hours().get(0));
-        Assertions.assertEquals(983709936, model.minutes().get(0));
-        Assertions.assertEquals(2031976151, model.monthDays().get(0));
-        Assertions.assertEquals(WeekDay.MONDAY, model.weekDays().get(0));
+        Assertions.assertEquals(1887957925, model.hours().get(0));
+        Assertions.assertEquals(1507605571, model.minutes().get(0));
+        Assertions.assertEquals(42218133, model.monthDays().get(0));
+        Assertions.assertEquals(WeekDay.TUESDAY, model.weekDays().get(0));
     }
 }

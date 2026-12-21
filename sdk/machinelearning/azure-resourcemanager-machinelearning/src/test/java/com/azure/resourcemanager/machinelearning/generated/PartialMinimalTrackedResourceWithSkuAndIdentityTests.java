@@ -18,38 +18,38 @@ public final class PartialMinimalTrackedResourceWithSkuAndIdentityTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         PartialMinimalTrackedResourceWithSkuAndIdentity model = BinaryData.fromString(
-            "{\"identity\":{\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentities\":{\"a\":\"\\\"dataqkmv\\\"\",\"tfjxtvlx\":\"\\\"dataxvzfffhtjnwos\\\"\",\"wyhjmbjiqegmxdbs\":\"\\\"datazqfcwrriomxee\\\"\"}},\"sku\":{\"capacity\":1779691372,\"family\":\"pyvdkgdets\",\"name\":\"canzb\",\"size\":\"kwuyck\",\"tier\":\"Standard\"},\"tags\":{\"tvbpzujqj\":\"smuffiwjb\"}}")
+            "{\"identity\":{\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentities\":{\"roohguabzogh\":\"\\\"datacyar\\\"\",\"pyc\":\"\\\"datat\\\"\",\"ot\":\"\\\"datahcoeocnhzq\\\"\"}},\"sku\":{\"capacity\":1608619375,\"family\":\"yjzp\",\"name\":\"rl\",\"size\":\"apqinf\",\"tier\":\"Premium\"},\"tags\":{\"l\":\"lqdhmrjzr\",\"ypsjoq\":\"xpjb\"}}")
             .toObject(PartialMinimalTrackedResourceWithSkuAndIdentity.class);
-        Assertions.assertEquals("smuffiwjb", model.tags().get("tvbpzujqj"));
+        Assertions.assertEquals("lqdhmrjzr", model.tags().get("l"));
         Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED, model.identity().type());
-        Assertions.assertEquals(1779691372, model.sku().capacity());
-        Assertions.assertEquals("pyvdkgdets", model.sku().family());
-        Assertions.assertEquals("canzb", model.sku().name());
-        Assertions.assertEquals("kwuyck", model.sku().size());
-        Assertions.assertEquals(SkuTier.STANDARD, model.sku().tier());
+        Assertions.assertEquals(1608619375, model.sku().capacity());
+        Assertions.assertEquals("yjzp", model.sku().family());
+        Assertions.assertEquals("rl", model.sku().name());
+        Assertions.assertEquals("apqinf", model.sku().size());
+        Assertions.assertEquals(SkuTier.PREMIUM, model.sku().tier());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         PartialMinimalTrackedResourceWithSkuAndIdentity model
-            = new PartialMinimalTrackedResourceWithSkuAndIdentity().withTags(mapOf("tvbpzujqj", "smuffiwjb"))
+            = new PartialMinimalTrackedResourceWithSkuAndIdentity().withTags(mapOf("l", "lqdhmrjzr", "ypsjoq", "xpjb"))
                 .withIdentity(new PartialManagedServiceIdentity()
                     .withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED)
-                    .withUserAssignedIdentities(mapOf("a", "\"dataqkmv\"", "tfjxtvlx", "\"dataxvzfffhtjnwos\"",
-                        "wyhjmbjiqegmxdbs", "\"datazqfcwrriomxee\"")))
-                .withSku(new PartialSku().withCapacity(1779691372)
-                    .withFamily("pyvdkgdets")
-                    .withName("canzb")
-                    .withSize("kwuyck")
-                    .withTier(SkuTier.STANDARD));
+                    .withUserAssignedIdentities(
+                        mapOf("roohguabzogh", "\"datacyar\"", "pyc", "\"datat\"", "ot", "\"datahcoeocnhzq\"")))
+                .withSku(new PartialSku().withCapacity(1608619375)
+                    .withFamily("yjzp")
+                    .withName("rl")
+                    .withSize("apqinf")
+                    .withTier(SkuTier.PREMIUM));
         model = BinaryData.fromObject(model).toObject(PartialMinimalTrackedResourceWithSkuAndIdentity.class);
-        Assertions.assertEquals("smuffiwjb", model.tags().get("tvbpzujqj"));
+        Assertions.assertEquals("lqdhmrjzr", model.tags().get("l"));
         Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED, model.identity().type());
-        Assertions.assertEquals(1779691372, model.sku().capacity());
-        Assertions.assertEquals("pyvdkgdets", model.sku().family());
-        Assertions.assertEquals("canzb", model.sku().name());
-        Assertions.assertEquals("kwuyck", model.sku().size());
-        Assertions.assertEquals(SkuTier.STANDARD, model.sku().tier());
+        Assertions.assertEquals(1608619375, model.sku().capacity());
+        Assertions.assertEquals("yjzp", model.sku().family());
+        Assertions.assertEquals("rl", model.sku().name());
+        Assertions.assertEquals("apqinf", model.sku().size());
+        Assertions.assertEquals(SkuTier.PREMIUM, model.sku().tier());
     }
 
     // Use "Map.of" if available

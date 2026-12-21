@@ -11,7 +11,7 @@ public final class UpdateWorkspaceQuotasResultInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         UpdateWorkspaceQuotasResultInner model = BinaryData.fromString(
-            "{\"value\":[{\"id\":\"qwbywaazbaeee\",\"type\":\"ztvn\",\"limit\":8810148642662218011,\"unit\":\"Count\",\"status\":\"InvalidQuotaBelowClusterMinimum\"},{\"id\":\"oljdkxhmew\",\"type\":\"olclzxkrd\",\"limit\":2643177797403346360,\"unit\":\"Count\",\"status\":\"OperationNotSupportedForSku\"}],\"nextLink\":\"pkhqetpoenefn\"}")
+            "{\"value\":[{\"id\":\"pmyhtxg\",\"type\":\"vghcmi\",\"limit\":5810066902475086347,\"unit\":\"Count\",\"status\":\"OperationNotEnabledForRegion\"},{\"id\":\"cyjrtalqe\",\"type\":\"udfyimooaez\",\"limit\":8979292941289265212,\"unit\":\"Count\",\"status\":\"Undefined\"}],\"nextLink\":\"lqwbywaazba\"}")
             .toObject(UpdateWorkspaceQuotasResultInner.class);
     }
 }

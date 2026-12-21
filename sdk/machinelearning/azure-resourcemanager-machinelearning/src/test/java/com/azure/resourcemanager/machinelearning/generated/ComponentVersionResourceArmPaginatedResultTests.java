@@ -12,13 +12,13 @@ public final class ComponentVersionResourceArmPaginatedResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ComponentVersionResourceArmPaginatedResult model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"componentSpec\":\"\\\"dataviylwdshfssnrbgy\\\"\",\"provisioningState\":\"Deleting\",\"isAnonymous\":false,\"isArchived\":false,\"description\":\"ojfmwnco\",\"properties\":{\"tymoxoftp\":\"fhir\"},\"tags\":{\"hxacpqjlihhyu\":\"wycz\",\"x\":\"pskasdvlmfwdg\"}},\"id\":\"ucvpamrs\",\"name\":\"euzvx\",\"type\":\"risjnhnytxifqjz\"},{\"properties\":{\"componentSpec\":\"\\\"datamrhublwpc\\\"\",\"provisioningState\":\"Succeeded\",\"isAnonymous\":true,\"isArchived\":false,\"description\":\"pauutpw\",\"properties\":{\"jqgwzp\":\"ih\",\"xjvfoimwksl\":\"fqntcyp\",\"ceacvlhvygdy\":\"rcizjxvyd\",\"mrtwna\":\"t\"},\"tags\":{\"ojgcyzt\":\"lbiw\"}},\"id\":\"mznbaeqphch\",\"name\":\"nrnrp\",\"type\":\"ehuwrykqgaifmvik\"},{\"properties\":{\"componentSpec\":\"\\\"dataydv\\\"\",\"provisioningState\":\"Deleting\",\"isAnonymous\":false,\"isArchived\":false,\"description\":\"xcv\",\"properties\":{\"v\":\"hnjivo\"},\"tags\":{\"fzg\":\"v\",\"jltduceam\":\"mjdftu\"}},\"id\":\"czu\",\"name\":\"m\",\"type\":\"jw\"}],\"nextLink\":\"wqiok\"}")
+            "{\"value\":[{\"properties\":{\"componentSpec\":\"\\\"databhsy\\\"\",\"provisioningState\":\"Succeeded\",\"isAnonymous\":false,\"isArchived\":true,\"description\":\"enx\",\"properties\":{\"kifmjn\":\"kpak\"},\"tags\":{\"oweyirdhlis\":\"tqabpxuckpgg\",\"mpizru\":\"gwflq\",\"qxpxiwfcngjsaa\":\"n\"}},\"id\":\"ixtmkzjvkviirhgf\",\"name\":\"rwsdp\",\"type\":\"ra\"}],\"nextLink\":\"vzbglbyvi\"}")
             .toObject(ComponentVersionResourceArmPaginatedResult.class);
-        Assertions.assertEquals("ojfmwnco", model.value().get(0).properties().description());
-        Assertions.assertEquals("fhir", model.value().get(0).properties().properties().get("tymoxoftp"));
-        Assertions.assertEquals("wycz", model.value().get(0).properties().tags().get("hxacpqjlihhyu"));
+        Assertions.assertEquals("enx", model.value().get(0).properties().description());
+        Assertions.assertEquals("kpak", model.value().get(0).properties().properties().get("kifmjn"));
+        Assertions.assertEquals("tqabpxuckpgg", model.value().get(0).properties().tags().get("oweyirdhlis"));
         Assertions.assertFalse(model.value().get(0).properties().isAnonymous());
-        Assertions.assertFalse(model.value().get(0).properties().isArchived());
-        Assertions.assertEquals("wqiok", model.nextLink());
+        Assertions.assertTrue(model.value().get(0).properties().isArchived());
+        Assertions.assertEquals("vzbglbyvi", model.nextLink());
     }
 }

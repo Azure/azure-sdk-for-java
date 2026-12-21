@@ -14,31 +14,31 @@ public final class UriFileDataVersionTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         UriFileDataVersion model = BinaryData.fromString(
-            "{\"dataType\":\"uri_file\",\"dataUri\":\"ndtic\",\"isAnonymous\":false,\"isArchived\":true,\"description\":\"lqtmldgxob\",\"properties\":{\"yzriykhy\":\"clnpkci\",\"jlb\":\"wf\"},\"tags\":{\"ynhdwdigum\":\"vkjlmxhom\",\"tj\":\"nraauzz\",\"zwwva\":\"zysdzh\"}}")
+            "{\"dataType\":\"uri_file\",\"dataUri\":\"aen\",\"isAnonymous\":false,\"isArchived\":true,\"description\":\"doy\",\"properties\":{\"sl\":\"fthnzdn\",\"ynduha\":\"nayqi\"},\"tags\":{\"aqolbgycduiertg\":\"lkthu\",\"aolps\":\"cym\"}}")
             .toObject(UriFileDataVersion.class);
-        Assertions.assertEquals("lqtmldgxob", model.description());
-        Assertions.assertEquals("clnpkci", model.properties().get("yzriykhy"));
-        Assertions.assertEquals("vkjlmxhom", model.tags().get("ynhdwdigum"));
+        Assertions.assertEquals("doy", model.description());
+        Assertions.assertEquals("fthnzdn", model.properties().get("sl"));
+        Assertions.assertEquals("lkthu", model.tags().get("aqolbgycduiertg"));
         Assertions.assertFalse(model.isAnonymous());
         Assertions.assertTrue(model.isArchived());
-        Assertions.assertEquals("ndtic", model.dataUri());
+        Assertions.assertEquals("aen", model.dataUri());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        UriFileDataVersion model = new UriFileDataVersion().withDescription("lqtmldgxob")
-            .withProperties(mapOf("yzriykhy", "clnpkci", "jlb", "wf"))
-            .withTags(mapOf("ynhdwdigum", "vkjlmxhom", "tj", "nraauzz", "zwwva", "zysdzh"))
+        UriFileDataVersion model = new UriFileDataVersion().withDescription("doy")
+            .withProperties(mapOf("sl", "fthnzdn", "ynduha", "nayqi"))
+            .withTags(mapOf("aqolbgycduiertg", "lkthu", "aolps", "cym"))
             .withIsAnonymous(false)
             .withIsArchived(true)
-            .withDataUri("ndtic");
+            .withDataUri("aen");
         model = BinaryData.fromObject(model).toObject(UriFileDataVersion.class);
-        Assertions.assertEquals("lqtmldgxob", model.description());
-        Assertions.assertEquals("clnpkci", model.properties().get("yzriykhy"));
-        Assertions.assertEquals("vkjlmxhom", model.tags().get("ynhdwdigum"));
+        Assertions.assertEquals("doy", model.description());
+        Assertions.assertEquals("fthnzdn", model.properties().get("sl"));
+        Assertions.assertEquals("lkthu", model.tags().get("aqolbgycduiertg"));
         Assertions.assertFalse(model.isAnonymous());
         Assertions.assertTrue(model.isArchived());
-        Assertions.assertEquals("ndtic", model.dataUri());
+        Assertions.assertEquals("aen", model.dataUri());
     }
 
     // Use "Map.of" if available

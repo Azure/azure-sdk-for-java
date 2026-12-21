@@ -13,17 +13,20 @@ import org.junit.jupiter.api.Assertions;
 public final class ManagedResourceGroupSettingsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        ManagedResourceGroupSettings model
-            = BinaryData.fromString("{\"assignedIdentities\":[{\"principalId\":\"hlyfjhdgqgg\"}]}")
-                .toObject(ManagedResourceGroupSettings.class);
-        Assertions.assertEquals("hlyfjhdgqgg", model.assignedIdentities().get(0).principalId());
+        ManagedResourceGroupSettings model = BinaryData.fromString(
+            "{\"assignedIdentities\":[{\"principalId\":\"fhqlyvi\"},{\"principalId\":\"uwivkxoy\"},{\"principalId\":\"nbixxrti\"},{\"principalId\":\"cpwpg\"}]}")
+            .toObject(ManagedResourceGroupSettings.class);
+        Assertions.assertEquals("fhqlyvi", model.assignedIdentities().get(0).principalId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ManagedResourceGroupSettings model = new ManagedResourceGroupSettings().withAssignedIdentities(
-            Arrays.asList(new ManagedResourceGroupAssignedIdentities().withPrincipalId("hlyfjhdgqgg")));
+            Arrays.asList(new ManagedResourceGroupAssignedIdentities().withPrincipalId("fhqlyvi"),
+                new ManagedResourceGroupAssignedIdentities().withPrincipalId("uwivkxoy"),
+                new ManagedResourceGroupAssignedIdentities().withPrincipalId("nbixxrti"),
+                new ManagedResourceGroupAssignedIdentities().withPrincipalId("cpwpg")));
         model = BinaryData.fromObject(model).toObject(ManagedResourceGroupSettings.class);
-        Assertions.assertEquals("hlyfjhdgqgg", model.assignedIdentities().get(0).principalId());
+        Assertions.assertEquals("fhqlyvi", model.assignedIdentities().get(0).principalId());
     }
 }

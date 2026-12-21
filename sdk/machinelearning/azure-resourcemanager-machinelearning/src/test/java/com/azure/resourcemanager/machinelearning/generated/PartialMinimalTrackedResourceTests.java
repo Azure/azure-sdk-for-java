@@ -13,18 +13,16 @@ import org.junit.jupiter.api.Assertions;
 public final class PartialMinimalTrackedResourceTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        PartialMinimalTrackedResource model = BinaryData.fromString(
-            "{\"tags\":{\"ipnwj\":\"fbcgwgcloxoebqin\",\"zpofoiyjwpfilk\":\"ujqlafcbahh\",\"ogphuartvtiu\":\"kkholvdndvia\"}}")
-            .toObject(PartialMinimalTrackedResource.class);
-        Assertions.assertEquals("fbcgwgcloxoebqin", model.tags().get("ipnwj"));
+        PartialMinimalTrackedResource model
+            = BinaryData.fromString("{\"tags\":{\"zv\":\"nkyhf\"}}").toObject(PartialMinimalTrackedResource.class);
+        Assertions.assertEquals("nkyhf", model.tags().get("zv"));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        PartialMinimalTrackedResource model = new PartialMinimalTrackedResource().withTags(
-            mapOf("ipnwj", "fbcgwgcloxoebqin", "zpofoiyjwpfilk", "ujqlafcbahh", "ogphuartvtiu", "kkholvdndvia"));
+        PartialMinimalTrackedResource model = new PartialMinimalTrackedResource().withTags(mapOf("zv", "nkyhf"));
         model = BinaryData.fromObject(model).toObject(PartialMinimalTrackedResource.class);
-        Assertions.assertEquals("fbcgwgcloxoebqin", model.tags().get("ipnwj"));
+        Assertions.assertEquals("nkyhf", model.tags().get("zv"));
     }
 
     // Use "Map.of" if available

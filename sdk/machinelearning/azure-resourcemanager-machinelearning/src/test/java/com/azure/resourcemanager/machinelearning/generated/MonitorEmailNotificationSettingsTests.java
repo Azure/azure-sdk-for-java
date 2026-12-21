@@ -13,16 +13,16 @@ public final class MonitorEmailNotificationSettingsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         MonitorEmailNotificationSettings model
-            = BinaryData.fromString("{\"emails\":[\"kvebaqszll\",\"zlsmmdqgmihzpim\",\"qrhnxtminkl\"]}")
+            = BinaryData.fromString("{\"emails\":[\"piw\",\"eiicrmpepkl\",\"maxxijvskwsdgkjg\",\"acwras\"]}")
                 .toObject(MonitorEmailNotificationSettings.class);
-        Assertions.assertEquals("kvebaqszll", model.emails().get(0));
+        Assertions.assertEquals("piw", model.emails().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         MonitorEmailNotificationSettings model = new MonitorEmailNotificationSettings()
-            .withEmails(Arrays.asList("kvebaqszll", "zlsmmdqgmihzpim", "qrhnxtminkl"));
+            .withEmails(Arrays.asList("piw", "eiicrmpepkl", "maxxijvskwsdgkjg", "acwras"));
         model = BinaryData.fromObject(model).toObject(MonitorEmailNotificationSettings.class);
-        Assertions.assertEquals("kvebaqszll", model.emails().get(0));
+        Assertions.assertEquals("piw", model.emails().get(0));
     }
 }

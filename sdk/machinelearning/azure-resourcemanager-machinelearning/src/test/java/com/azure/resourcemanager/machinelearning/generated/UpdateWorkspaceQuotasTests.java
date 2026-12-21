@@ -12,8 +12,8 @@ public final class UpdateWorkspaceQuotasTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         UpdateWorkspaceQuotas model = BinaryData.fromString(
-            "{\"id\":\"fpc\",\"type\":\"xi\",\"limit\":4096462420260630531,\"unit\":\"Count\",\"status\":\"InvalidVMFamilyName\"}")
+            "{\"id\":\"ekfz\",\"type\":\"n\",\"limit\":8810148642662218011,\"unit\":\"Count\",\"status\":\"InvalidQuotaBelowClusterMinimum\"}")
             .toObject(UpdateWorkspaceQuotas.class);
-        Assertions.assertEquals(4096462420260630531L, model.limit());
+        Assertions.assertEquals(8810148642662218011L, model.limit());
     }
 }

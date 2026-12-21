@@ -13,14 +13,16 @@ public final class CustomTargetLagsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CustomTargetLags model
-            = BinaryData.fromString("{\"mode\":\"Custom\",\"values\":[276428339]}").toObject(CustomTargetLags.class);
-        Assertions.assertEquals(276428339, model.values().get(0));
+            = BinaryData.fromString("{\"mode\":\"Custom\",\"values\":[332462416,1349466296,326246793,1349410947]}")
+                .toObject(CustomTargetLags.class);
+        Assertions.assertEquals(332462416, model.values().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        CustomTargetLags model = new CustomTargetLags().withValues(Arrays.asList(276428339));
+        CustomTargetLags model
+            = new CustomTargetLags().withValues(Arrays.asList(332462416, 1349466296, 326246793, 1349410947));
         model = BinaryData.fromObject(model).toObject(CustomTargetLags.class);
-        Assertions.assertEquals(276428339, model.values().get(0));
+        Assertions.assertEquals(332462416, model.values().get(0));
     }
 }

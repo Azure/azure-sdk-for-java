@@ -16,35 +16,35 @@ public final class StaticInputDataTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         StaticInputData model = BinaryData.fromString(
-            "{\"inputDataType\":\"Static\",\"preprocessingComponentId\":\"vqkxiuxqggvq\",\"windowEnd\":\"2021-09-21T18:51:55Z\",\"windowStart\":\"2021-10-31T07:38:57Z\",\"columns\":{\"rqrkijpeuqlsdx\":\"lwcjsqggjhffb\",\"mwwmjswenaww\":\"qztvx\"},\"dataContext\":\"ecleqioulndhzyo\",\"jobInputType\":\"uri_folder\",\"uri\":\"jhtollh\"}")
+            "{\"inputDataType\":\"Static\",\"preprocessingComponentId\":\"bezacfpztga\",\"windowEnd\":\"2021-12-06T04:01:25Z\",\"windowStart\":\"2021-11-11T04:20:34Z\",\"columns\":{\"okctgkppgkqzkc\":\"jga\",\"cqvhoejgoiutgwrm\":\"zmffngdyfcixrh\",\"p\":\"a\"},\"dataContext\":\"azyntacihncogm\",\"jobInputType\":\"mlflow_model\",\"uri\":\"nmliqmvlbhi\"}")
             .toObject(StaticInputData.class);
-        Assertions.assertEquals("lwcjsqggjhffb", model.columns().get("rqrkijpeuqlsdx"));
-        Assertions.assertEquals("ecleqioulndhzyo", model.dataContext());
-        Assertions.assertEquals(JobInputType.URI_FOLDER, model.jobInputType());
-        Assertions.assertEquals("jhtollh", model.uri());
-        Assertions.assertEquals("vqkxiuxqggvq", model.preprocessingComponentId());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-09-21T18:51:55Z"), model.windowEnd());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-10-31T07:38:57Z"), model.windowStart());
+        Assertions.assertEquals("jga", model.columns().get("okctgkppgkqzkc"));
+        Assertions.assertEquals("azyntacihncogm", model.dataContext());
+        Assertions.assertEquals(JobInputType.MLFLOW_MODEL, model.jobInputType());
+        Assertions.assertEquals("nmliqmvlbhi", model.uri());
+        Assertions.assertEquals("bezacfpztga", model.preprocessingComponentId());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-12-06T04:01:25Z"), model.windowEnd());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-11-11T04:20:34Z"), model.windowStart());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        StaticInputData model
-            = new StaticInputData().withColumns(mapOf("rqrkijpeuqlsdx", "lwcjsqggjhffb", "mwwmjswenaww", "qztvx"))
-                .withDataContext("ecleqioulndhzyo")
-                .withJobInputType(JobInputType.URI_FOLDER)
-                .withUri("jhtollh")
-                .withPreprocessingComponentId("vqkxiuxqggvq")
-                .withWindowEnd(OffsetDateTime.parse("2021-09-21T18:51:55Z"))
-                .withWindowStart(OffsetDateTime.parse("2021-10-31T07:38:57Z"));
+        StaticInputData model = new StaticInputData()
+            .withColumns(mapOf("okctgkppgkqzkc", "jga", "cqvhoejgoiutgwrm", "zmffngdyfcixrh", "p", "a"))
+            .withDataContext("azyntacihncogm")
+            .withJobInputType(JobInputType.MLFLOW_MODEL)
+            .withUri("nmliqmvlbhi")
+            .withPreprocessingComponentId("bezacfpztga")
+            .withWindowEnd(OffsetDateTime.parse("2021-12-06T04:01:25Z"))
+            .withWindowStart(OffsetDateTime.parse("2021-11-11T04:20:34Z"));
         model = BinaryData.fromObject(model).toObject(StaticInputData.class);
-        Assertions.assertEquals("lwcjsqggjhffb", model.columns().get("rqrkijpeuqlsdx"));
-        Assertions.assertEquals("ecleqioulndhzyo", model.dataContext());
-        Assertions.assertEquals(JobInputType.URI_FOLDER, model.jobInputType());
-        Assertions.assertEquals("jhtollh", model.uri());
-        Assertions.assertEquals("vqkxiuxqggvq", model.preprocessingComponentId());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-09-21T18:51:55Z"), model.windowEnd());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-10-31T07:38:57Z"), model.windowStart());
+        Assertions.assertEquals("jga", model.columns().get("okctgkppgkqzkc"));
+        Assertions.assertEquals("azyntacihncogm", model.dataContext());
+        Assertions.assertEquals(JobInputType.MLFLOW_MODEL, model.jobInputType());
+        Assertions.assertEquals("nmliqmvlbhi", model.uri());
+        Assertions.assertEquals("bezacfpztga", model.preprocessingComponentId());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-12-06T04:01:25Z"), model.windowEnd());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-11-11T04:20:34Z"), model.windowStart());
     }
 
     // Use "Map.of" if available

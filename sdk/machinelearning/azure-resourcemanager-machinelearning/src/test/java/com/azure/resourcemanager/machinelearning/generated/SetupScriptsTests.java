@@ -14,37 +14,37 @@ public final class SetupScriptsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SetupScripts model = BinaryData.fromString(
-            "{\"scripts\":{\"startupScript\":{\"scriptSource\":\"jmtf\",\"scriptData\":\"velni\",\"scriptArguments\":\"pk\",\"timeout\":\"stpaqpibjgbvswm\"},\"creationScript\":{\"scriptSource\":\"xrttxbmse\",\"scriptData\":\"qfa\",\"scriptArguments\":\"camalect\",\"timeout\":\"sfmbzdxmsynbkd\"}}}")
+            "{\"scripts\":{\"startupScript\":{\"scriptSource\":\"mlynzlyvapbkr\",\"scriptData\":\"oggtdl\",\"scriptArguments\":\"cuhaizijv\",\"timeout\":\"lz\"},\"creationScript\":{\"scriptSource\":\"lpsftqkrvm\",\"scriptData\":\"bvvcpw\",\"scriptArguments\":\"suspnhmzy\",\"timeout\":\"fetev\"}}}")
             .toObject(SetupScripts.class);
-        Assertions.assertEquals("jmtf", model.scripts().startupScript().scriptSource());
-        Assertions.assertEquals("velni", model.scripts().startupScript().scriptData());
-        Assertions.assertEquals("pk", model.scripts().startupScript().scriptArguments());
-        Assertions.assertEquals("stpaqpibjgbvswm", model.scripts().startupScript().timeout());
-        Assertions.assertEquals("xrttxbmse", model.scripts().creationScript().scriptSource());
-        Assertions.assertEquals("qfa", model.scripts().creationScript().scriptData());
-        Assertions.assertEquals("camalect", model.scripts().creationScript().scriptArguments());
-        Assertions.assertEquals("sfmbzdxmsynbkd", model.scripts().creationScript().timeout());
+        Assertions.assertEquals("mlynzlyvapbkr", model.scripts().startupScript().scriptSource());
+        Assertions.assertEquals("oggtdl", model.scripts().startupScript().scriptData());
+        Assertions.assertEquals("cuhaizijv", model.scripts().startupScript().scriptArguments());
+        Assertions.assertEquals("lz", model.scripts().startupScript().timeout());
+        Assertions.assertEquals("lpsftqkrvm", model.scripts().creationScript().scriptSource());
+        Assertions.assertEquals("bvvcpw", model.scripts().creationScript().scriptData());
+        Assertions.assertEquals("suspnhmzy", model.scripts().creationScript().scriptArguments());
+        Assertions.assertEquals("fetev", model.scripts().creationScript().timeout());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         SetupScripts model = new SetupScripts().withScripts(new ScriptsToExecute()
-            .withStartupScript(new ScriptReference().withScriptSource("jmtf")
-                .withScriptData("velni")
-                .withScriptArguments("pk")
-                .withTimeout("stpaqpibjgbvswm"))
-            .withCreationScript(new ScriptReference().withScriptSource("xrttxbmse")
-                .withScriptData("qfa")
-                .withScriptArguments("camalect")
-                .withTimeout("sfmbzdxmsynbkd")));
+            .withStartupScript(new ScriptReference().withScriptSource("mlynzlyvapbkr")
+                .withScriptData("oggtdl")
+                .withScriptArguments("cuhaizijv")
+                .withTimeout("lz"))
+            .withCreationScript(new ScriptReference().withScriptSource("lpsftqkrvm")
+                .withScriptData("bvvcpw")
+                .withScriptArguments("suspnhmzy")
+                .withTimeout("fetev")));
         model = BinaryData.fromObject(model).toObject(SetupScripts.class);
-        Assertions.assertEquals("jmtf", model.scripts().startupScript().scriptSource());
-        Assertions.assertEquals("velni", model.scripts().startupScript().scriptData());
-        Assertions.assertEquals("pk", model.scripts().startupScript().scriptArguments());
-        Assertions.assertEquals("stpaqpibjgbvswm", model.scripts().startupScript().timeout());
-        Assertions.assertEquals("xrttxbmse", model.scripts().creationScript().scriptSource());
-        Assertions.assertEquals("qfa", model.scripts().creationScript().scriptData());
-        Assertions.assertEquals("camalect", model.scripts().creationScript().scriptArguments());
-        Assertions.assertEquals("sfmbzdxmsynbkd", model.scripts().creationScript().timeout());
+        Assertions.assertEquals("mlynzlyvapbkr", model.scripts().startupScript().scriptSource());
+        Assertions.assertEquals("oggtdl", model.scripts().startupScript().scriptData());
+        Assertions.assertEquals("cuhaizijv", model.scripts().startupScript().scriptArguments());
+        Assertions.assertEquals("lz", model.scripts().startupScript().timeout());
+        Assertions.assertEquals("lpsftqkrvm", model.scripts().creationScript().scriptSource());
+        Assertions.assertEquals("bvvcpw", model.scripts().creationScript().scriptData());
+        Assertions.assertEquals("suspnhmzy", model.scripts().creationScript().scriptArguments());
+        Assertions.assertEquals("fetev", model.scripts().creationScript().timeout());
     }
 }

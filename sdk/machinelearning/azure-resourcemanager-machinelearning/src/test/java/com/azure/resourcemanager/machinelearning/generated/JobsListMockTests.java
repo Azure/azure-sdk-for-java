@@ -24,7 +24,7 @@ public final class JobsListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"jobType\":\"JobBaseProperties\",\"componentId\":\"n\",\"computeId\":\"rznam\",\"displayName\":\"tcbvifcrnx\",\"experimentName\":\"owvgwvfvsqlyahl\",\"identity\":{\"identityType\":\"IdentityConfiguration\"},\"isArchived\":true,\"notificationSetting\":{\"emailOn\":[\"JobCompleted\",\"JobCompleted\",\"JobCancelled\"],\"emails\":[\"axltrznwhictsauv\",\"rqzpfpbxl\",\"ddkkoyzsyjvk\"],\"webhooks\":{\"hczqm\":{\"webhookType\":\"Webhook\",\"eventType\":\"nsekazxewnlpc\"}}},\"services\":{\"o\":{\"endpoint\":\"frmfcl\",\"errorMessage\":\"ncjyafzz\",\"jobServiceType\":\"ohbbavoderdua\",\"nodes\":{\"nodesValueType\":\"Nodes\"},\"port\":1061255083,\"properties\":{\"zbvhxnj\":\"bjct\"},\"status\":\"vp\"},\"xngmebvni\":{\"endpoint\":\"lppuknnmnp\",\"errorMessage\":\"nm\",\"jobServiceType\":\"ydhbefivozr\",\"nodes\":{\"nodesValueType\":\"Nodes\"},\"port\":1525625359,\"properties\":{\"gozoelamerpbctrw\":\"iucvvrkxpb\",\"ywq\":\"vnscmacb\",\"jlgxrsnbtrooa\":\"eztlf\"},\"status\":\"hvsfgywkinkhv\"},\"srxhpqlxnbdjta\":{\"endpoint\":\"hdkvkqjjouh\",\"errorMessage\":\"kcttpcctvcjdrmkn\",\"jobServiceType\":\"hvcrjqzbmyftzbx\",\"nodes\":{\"nodesValueType\":\"Nodes\"},\"port\":613996892,\"properties\":{\"rsbzmixwa\":\"ullqnfzseg\",\"lhg\":\"tnkvtzdvxsgdaa\"},\"status\":\"qmrkyaovcb\"}},\"status\":\"Preparing\",\"description\":\"dkrkny\",\"properties\":{\"fzqcjfq\":\"g\",\"wbuxqzfwgbqsvexz\":\"yf\",\"nfok\":\"jfwiavmqutgxdl\"},\"tags\":{\"ppppte\":\"rskyl\",\"zjplaxxfn\":\"kktretutsy\"}},\"id\":\"tan\",\"name\":\"berotghxkrrpmgdo\",\"type\":\"iaizsglavdttty\"}]}";
+            = "{\"value\":[{\"properties\":{\"jobType\":\"JobBaseProperties\",\"componentId\":\"lrzlgk\",\"computeId\":\"pd\",\"displayName\":\"erxfe\",\"experimentName\":\"mzsekvsuzyowr\",\"identity\":{\"identityType\":\"IdentityConfiguration\"},\"isArchived\":false,\"notificationSetting\":{\"emailOn\":[\"JobFailed\",\"JobCompleted\"],\"emails\":[\"kplt\",\"yyey\"],\"webhooks\":{\"tpgqxtohruqtxi\":{\"webhookType\":\"Webhook\",\"eventType\":\"pbxnr\"},\"fcsbkjhoxtbsybp\":{\"webhookType\":\"Webhook\",\"eventType\":\"xeyzzynxbuvyglf\"},\"gqjk\":{\"webhookType\":\"Webhook\",\"eventType\":\"ojpnix\"}}},\"services\":{\"soasxjjk\":{\"endpoint\":\"n\",\"errorMessage\":\"eajyifeiiriomjd\",\"jobServiceType\":\"nbtlxrdepqt\",\"nodes\":{\"nodesValueType\":\"Nodes\"},\"port\":455633194,\"properties\":{\"whutvcdtgxsyfuh\":\"onovfnob\",\"wcp\":\"mmzxpsrlbppjq\"},\"status\":\"oskgtall\"},\"shaqfueqfniagz\":{\"endpoint\":\"pbgrosxfdxr\",\"errorMessage\":\"nmbb\",\"jobServiceType\":\"uvdceo\",\"nodes\":{\"nodesValueType\":\"Nodes\"},\"port\":480219003,\"properties\":{\"nal\":\"zlreiwdskiegta\",\"gxbadborq\":\"ptaasqolxaodb\",\"trv\":\"mihggvyhqwyxb\",\"dsclqwkddgepu\":\"ynlslgxif\"},\"status\":\"mbzfx\"}},\"status\":\"NotStarted\",\"description\":\"o\",\"properties\":{\"yguuhylzbd\":\"rjtunlllmt\"},\"tags\":{\"q\":\"dohjx\",\"xhbttkk\":\"yuwcilxz\",\"bblh\":\"cxjxueilixzjvkqj\"}},\"id\":\"xxxpnkx\",\"name\":\"ljnkmsfsquxxqcim\",\"type\":\"chvkjwrivagcsmrt\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -34,28 +34,27 @@ public final class JobsListMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<JobBase> response = manager.jobs()
-            .list("hyxryvwnzhsigddg", "cnqvbnybffc", "tijcl", "mzr", "pgvgog", ListViewType.ALL, "gcmokmkwddgy",
+            .list("yyvecr", "hqym", "dsthktsaljkhlpg", "p", "xkkoypxwlvthiva", ListViewType.ALL, "axoswqw",
                 com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("dkrkny", response.iterator().next().properties().description());
-        Assertions.assertEquals("g", response.iterator().next().properties().properties().get("fzqcjfq"));
-        Assertions.assertEquals("rskyl", response.iterator().next().properties().tags().get("ppppte"));
-        Assertions.assertEquals("n", response.iterator().next().properties().componentId());
-        Assertions.assertEquals("rznam", response.iterator().next().properties().computeId());
-        Assertions.assertEquals("tcbvifcrnx", response.iterator().next().properties().displayName());
-        Assertions.assertEquals("owvgwvfvsqlyahl", response.iterator().next().properties().experimentName());
-        Assertions.assertTrue(response.iterator().next().properties().isArchived());
-        Assertions.assertEquals(EmailNotificationEnableType.JOB_COMPLETED,
+        Assertions.assertEquals("o", response.iterator().next().properties().description());
+        Assertions.assertEquals("rjtunlllmt", response.iterator().next().properties().properties().get("yguuhylzbd"));
+        Assertions.assertEquals("dohjx", response.iterator().next().properties().tags().get("q"));
+        Assertions.assertEquals("lrzlgk", response.iterator().next().properties().componentId());
+        Assertions.assertEquals("pd", response.iterator().next().properties().computeId());
+        Assertions.assertEquals("erxfe", response.iterator().next().properties().displayName());
+        Assertions.assertEquals("mzsekvsuzyowr", response.iterator().next().properties().experimentName());
+        Assertions.assertFalse(response.iterator().next().properties().isArchived());
+        Assertions.assertEquals(EmailNotificationEnableType.JOB_FAILED,
             response.iterator().next().properties().notificationSetting().emailOn().get(0));
-        Assertions.assertEquals("axltrznwhictsauv",
-            response.iterator().next().properties().notificationSetting().emails().get(0));
-        Assertions.assertEquals("nsekazxewnlpc",
-            response.iterator().next().properties().notificationSetting().webhooks().get("hczqm").eventType());
-        Assertions.assertEquals("frmfcl", response.iterator().next().properties().services().get("o").endpoint());
-        Assertions.assertEquals("ohbbavoderdua",
-            response.iterator().next().properties().services().get("o").jobServiceType());
-        Assertions.assertEquals(1061255083, response.iterator().next().properties().services().get("o").port());
-        Assertions.assertEquals("bjct",
-            response.iterator().next().properties().services().get("o").properties().get("zbvhxnj"));
+        Assertions.assertEquals("kplt", response.iterator().next().properties().notificationSetting().emails().get(0));
+        Assertions.assertEquals("pbxnr",
+            response.iterator().next().properties().notificationSetting().webhooks().get("tpgqxtohruqtxi").eventType());
+        Assertions.assertEquals("n", response.iterator().next().properties().services().get("soasxjjk").endpoint());
+        Assertions.assertEquals("nbtlxrdepqt",
+            response.iterator().next().properties().services().get("soasxjjk").jobServiceType());
+        Assertions.assertEquals(455633194, response.iterator().next().properties().services().get("soasxjjk").port());
+        Assertions.assertEquals("onovfnob",
+            response.iterator().next().properties().services().get("soasxjjk").properties().get("whutvcdtgxsyfuh"));
     }
 }

@@ -14,19 +14,19 @@ public final class NumericalDataQualityMetricThresholdTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NumericalDataQualityMetricThreshold model = BinaryData.fromString(
-            "{\"dataType\":\"Numerical\",\"metric\":\"DataTypeErrorRate\",\"threshold\":{\"value\":0.8394676006408419}}")
+            "{\"dataType\":\"Numerical\",\"metric\":\"DataTypeErrorRate\",\"threshold\":{\"value\":67.85565441917082}}")
             .toObject(NumericalDataQualityMetricThreshold.class);
-        Assertions.assertEquals(0.8394676006408419D, model.threshold().value());
+        Assertions.assertEquals(67.85565441917082D, model.threshold().value());
         Assertions.assertEquals(NumericalDataQualityMetric.DATA_TYPE_ERROR_RATE, model.metric());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         NumericalDataQualityMetricThreshold model = new NumericalDataQualityMetricThreshold()
-            .withThreshold(new MonitoringThreshold().withValue(0.8394676006408419D))
+            .withThreshold(new MonitoringThreshold().withValue(67.85565441917082D))
             .withMetric(NumericalDataQualityMetric.DATA_TYPE_ERROR_RATE);
         model = BinaryData.fromObject(model).toObject(NumericalDataQualityMetricThreshold.class);
-        Assertions.assertEquals(0.8394676006408419D, model.threshold().value());
+        Assertions.assertEquals(67.85565441917082D, model.threshold().value());
         Assertions.assertEquals(NumericalDataQualityMetric.DATA_TYPE_ERROR_RATE, model.metric());
     }
 }

@@ -13,24 +13,24 @@ public final class UriFolderJobOutputTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         UriFolderJobOutput model = BinaryData.fromString(
-            "{\"jobOutputType\":\"uri_folder\",\"assetName\":\"d\",\"mode\":\"Upload\",\"uri\":\"fpcvstclgqrvwerf\",\"description\":\"bsmtbljjehhc\"}")
+            "{\"jobOutputType\":\"uri_folder\",\"assetName\":\"kpajbmgeume\",\"mode\":\"Direct\",\"uri\":\"xcbccwkqmt\",\"description\":\"p\"}")
             .toObject(UriFolderJobOutput.class);
-        Assertions.assertEquals("bsmtbljjehhc", model.description());
-        Assertions.assertEquals("d", model.assetName());
-        Assertions.assertEquals(OutputDeliveryMode.UPLOAD, model.mode());
-        Assertions.assertEquals("fpcvstclgqrvwerf", model.uri());
+        Assertions.assertEquals("p", model.description());
+        Assertions.assertEquals("kpajbmgeume", model.assetName());
+        Assertions.assertEquals(OutputDeliveryMode.DIRECT, model.mode());
+        Assertions.assertEquals("xcbccwkqmt", model.uri());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        UriFolderJobOutput model = new UriFolderJobOutput().withDescription("bsmtbljjehhc")
-            .withAssetName("d")
-            .withMode(OutputDeliveryMode.UPLOAD)
-            .withUri("fpcvstclgqrvwerf");
+        UriFolderJobOutput model = new UriFolderJobOutput().withDescription("p")
+            .withAssetName("kpajbmgeume")
+            .withMode(OutputDeliveryMode.DIRECT)
+            .withUri("xcbccwkqmt");
         model = BinaryData.fromObject(model).toObject(UriFolderJobOutput.class);
-        Assertions.assertEquals("bsmtbljjehhc", model.description());
-        Assertions.assertEquals("d", model.assetName());
-        Assertions.assertEquals(OutputDeliveryMode.UPLOAD, model.mode());
-        Assertions.assertEquals("fpcvstclgqrvwerf", model.uri());
+        Assertions.assertEquals("p", model.description());
+        Assertions.assertEquals("kpajbmgeume", model.assetName());
+        Assertions.assertEquals(OutputDeliveryMode.DIRECT, model.mode());
+        Assertions.assertEquals("xcbccwkqmt", model.uri());
     }
 }

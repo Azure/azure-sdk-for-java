@@ -32,150 +32,155 @@ public final class RegistryInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RegistryInner model = BinaryData.fromString(
-            "{\"properties\":{\"discoveryUrl\":\"bxqz\",\"intellectualPropertyPublisher\":\"zjf\",\"managedResourceGroup\":{\"resourceId\":\"j\"},\"managedResourceGroupSettings\":{\"assignedIdentities\":[{\"principalId\":\"vetvt\"},{\"principalId\":\"aqtdoqmcbx\"}]},\"mlFlowRegistryUri\":\"vxysl\",\"registryPrivateEndpointConnections\":[{\"id\":\"fxoblytkb\",\"location\":\"pe\",\"properties\":{\"groupIds\":[\"bkrvrnsvshqj\",\"hxcr\",\"bfovasrruvwbhsq\"],\"privateEndpoint\":{\"subnetArmId\":\"bcgjbirxbp\",\"id\":\"srfbjfdtwss\"},\"registryPrivateLinkServiceConnectionState\":{\"actionsRequired\":\"tpvjzbexilzznfqq\",\"description\":\"wpmqt\",\"status\":\"Timeout\"},\"provisioningState\":\"ujmkcjhwqy\"}},{\"id\":\"r\",\"location\":\"n\",\"properties\":{\"groupIds\":[\"gdrjervnaenqpe\",\"indoygmifthnzd\",\"dslgnayqigynduh\",\"vhqlkthumaqo\"],\"privateEndpoint\":{\"subnetArmId\":\"ycduier\",\"id\":\"ccymvaolpsslql\"},\"registryPrivateLinkServiceConnectionState\":{\"actionsRequired\":\"dnbbglzps\",\"description\":\"ydmcwyhzdxssa\",\"status\":\"Rejected\"},\"provisioningState\":\"nvdfznuda\"}},{\"id\":\"vxzbncb\",\"location\":\"lpstdbhhxsrzdz\",\"properties\":{\"groupIds\":[\"scdntnevf\"],\"privateEndpoint\":{\"subnetArmId\":\"mygtdssls\",\"id\":\"mweriofzpy\"},\"registryPrivateLinkServiceConnectionState\":{\"actionsRequired\":\"mwabnetshhszhedp\",\"description\":\"wiwubm\",\"status\":\"Rejected\"},\"provisioningState\":\"sldnkwwtppjflcxo\"}}],\"publicNetworkAccess\":\"okonzmnsikvmkqz\",\"regionDetails\":[{\"acrDetails\":[{\"systemCreatedAcrAccount\":{}},{\"systemCreatedAcrAccount\":{}}],\"location\":\"zxmhhvhgu\",\"storageAccountDetails\":[{\"systemCreatedStorageAccount\":{}},{\"systemCreatedStorageAccount\":{}}]},{\"acrDetails\":[{\"systemCreatedAcrAccount\":{}},{\"systemCreatedAcrAccount\":{}},{\"systemCreatedAcrAccount\":{}},{\"systemCreatedAcrAccount\":{}}],\"location\":\"tibqdxbxwakb\",\"storageAccountDetails\":[{\"systemCreatedStorageAccount\":{}}]}]},\"identity\":{\"principalId\":\"lkzgxhuriplbp\",\"tenantId\":\"xunkbebxmubyynt\",\"type\":\"None\",\"userAssignedIdentities\":{\"mpgcjefuzmuvpbt\":{\"principalId\":\"tkoievseotgq\",\"clientId\":\"ltmuwlauwzizx\"},\"xe\":{\"principalId\":\"um\",\"clientId\":\"p\"},\"hdneuelfph\":{\"principalId\":\"nzbtbhj\",\"clientId\":\"lkfg\"},\"ithhqzon\":{\"principalId\":\"yhtozfikdowwqu\",\"clientId\":\"xzxcl\"}}},\"kind\":\"ggbhcohfwds\",\"sku\":{\"name\":\"ka\",\"tier\":\"Standard\",\"size\":\"iiswacffgdkzze\",\"family\":\"fvhqc\",\"capacity\":1367629772},\"location\":\"vpnpp\",\"tags\":{\"xsaga\":\"lrwdmhdlxyj\",\"kcvqvpke\":\"cnihgwqapnedgfbc\"},\"id\":\"dcvd\",\"name\":\"hvoodsotbobzd\",\"type\":\"pcjwv\"}")
+            "{\"properties\":{\"discoveryUrl\":\"nzeyqxtjj\",\"intellectualPropertyPublisher\":\"qlqhycavodg\",\"managedResourceGroup\":{\"resourceId\":\"beesmieknlra\"},\"managedResourceGroupSettings\":{\"assignedIdentities\":[{\"principalId\":\"iuagydwqfbylyrfg\"},{\"principalId\":\"gtcojocqwo\"}]},\"mlFlowRegistryUri\":\"nzjvusfzldm\",\"registryPrivateEndpointConnections\":[{\"id\":\"ylfsbtk\",\"location\":\"pysownbt\",\"properties\":{\"groupIds\":[\"grjqctojcmi\"],\"privateEndpoint\":{\"subnetArmId\":\"ieypef\",\"id\":\"yqdhcuplcplcw\"},\"registryPrivateLinkServiceConnectionState\":{\"actionsRequired\":\"hihlhzdsqtzbs\",\"description\":\"nowc\",\"status\":\"Approved\"},\"provisioningState\":\"Succeeded\"}},{\"id\":\"ecactx\",\"location\":\"oteyowc\",\"properties\":{\"groupIds\":[\"vekqvgqo\",\"wifzmp\",\"wyivqikf\"],\"privateEndpoint\":{\"subnetArmId\":\"hrfsphuagrtti\",\"id\":\"eusqczkvyklxu\"},\"registryPrivateLinkServiceConnectionState\":{\"actionsRequired\":\"affmmfblcqc\",\"description\":\"bgq\",\"status\":\"Rejected\"},\"provisioningState\":\"Succeeded\"}},{\"id\":\"metttwgd\",\"location\":\"qxihhrmooi\",\"properties\":{\"groupIds\":[\"ypxiutcxap\",\"hyrpetogebjoxs\",\"hvnh\",\"abrqnkkzj\"],\"privateEndpoint\":{\"subnetArmId\":\"trgaehvv\",\"id\":\"rxjjstoqbeitpk\"},\"registryPrivateLinkServiceConnectionState\":{\"actionsRequired\":\"moob\",\"description\":\"ft\",\"status\":\"Pending\"},\"provisioningState\":\"Succeeded\"}},{\"id\":\"qmpimaqxzhem\",\"location\":\"h\",\"properties\":{\"groupIds\":[\"swtwkozzwc\",\"lkb\",\"wpfaj\"],\"privateEndpoint\":{\"subnetArmId\":\"ltlwtjjguktalhs\",\"id\":\"kcdmxzrpoaimln\"},\"registryPrivateLinkServiceConnectionState\":{\"actionsRequired\":\"aomylwea\",\"description\":\"lcsethwwnpj\",\"status\":\"Timeout\"},\"provisioningState\":\"Canceled\"}}],\"publicNetworkAccess\":\"pchwa\",\"regionDetails\":[{\"acrDetails\":[{\"systemCreatedAcrAccount\":{}},{\"systemCreatedAcrAccount\":{}},{\"systemCreatedAcrAccount\":{}}],\"location\":\"pgfewetwlyx\",\"storageAccountDetails\":[{\"systemCreatedStorageAccount\":{}}]},{\"acrDetails\":[{\"systemCreatedAcrAccount\":{}},{\"systemCreatedAcrAccount\":{}},{\"systemCreatedAcrAccount\":{}},{\"systemCreatedAcrAccount\":{}}],\"location\":\"limmbcxf\",\"storageAccountDetails\":[{\"systemCreatedStorageAccount\":{}},{\"systemCreatedStorageAccount\":{}},{\"systemCreatedStorageAccount\":{}}]}]},\"identity\":{\"principalId\":\"xcjzhqizxfpxt\",\"tenantId\":\"scjavftju\",\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentities\":{\"wpijrajci\":{\"principalId\":\"k\",\"clientId\":\"gg\"},\"oxgsgbpfgzdjtx\":{\"principalId\":\"mghfcfiwrxgkne\",\"clientId\":\"yinzqodfvpgs\"},\"rdve\":{\"principalId\":\"flbqvgaq\",\"clientId\":\"gafcqu\"}}},\"kind\":\"wsdtutnwl\",\"sku\":{\"name\":\"ycvuzhyrmewipmv\",\"tier\":\"Premium\",\"size\":\"ukuqgsj\",\"family\":\"undxgketw\",\"capacity\":1226400983},\"location\":\"jhfjmhvvmuvgpm\",\"tags\":{\"uzjyihsasbhudypo\":\"qsxvmhf\"},\"id\":\"yue\",\"name\":\"slynsqyrpfoo\",\"type\":\"rlttymsjnygqdnfw\"}")
             .toObject(RegistryInner.class);
-        Assertions.assertEquals("vpnpp", model.location());
-        Assertions.assertEquals("lrwdmhdlxyj", model.tags().get("xsaga"));
-        Assertions.assertEquals(ManagedServiceIdentityType.NONE, model.identity().type());
-        Assertions.assertEquals("ggbhcohfwds", model.kind());
-        Assertions.assertEquals("ka", model.sku().name());
-        Assertions.assertEquals(SkuTier.STANDARD, model.sku().tier());
-        Assertions.assertEquals("iiswacffgdkzze", model.sku().size());
-        Assertions.assertEquals("fvhqc", model.sku().family());
-        Assertions.assertEquals(1367629772, model.sku().capacity());
-        Assertions.assertEquals("bxqz", model.discoveryUrl());
-        Assertions.assertEquals("zjf", model.intellectualPropertyPublisher());
-        Assertions.assertEquals("j", model.managedResourceGroup().resourceId());
-        Assertions.assertEquals("vetvt",
+        Assertions.assertEquals("jhfjmhvvmuvgpm", model.location());
+        Assertions.assertEquals("qsxvmhf", model.tags().get("uzjyihsasbhudypo"));
+        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED, model.identity().type());
+        Assertions.assertEquals("wsdtutnwl", model.kind());
+        Assertions.assertEquals("ycvuzhyrmewipmv", model.sku().name());
+        Assertions.assertEquals(SkuTier.PREMIUM, model.sku().tier());
+        Assertions.assertEquals("ukuqgsj", model.sku().size());
+        Assertions.assertEquals("undxgketw", model.sku().family());
+        Assertions.assertEquals(1226400983, model.sku().capacity());
+        Assertions.assertEquals("nzeyqxtjj", model.discoveryUrl());
+        Assertions.assertEquals("qlqhycavodg", model.intellectualPropertyPublisher());
+        Assertions.assertEquals("beesmieknlra", model.managedResourceGroup().resourceId());
+        Assertions.assertEquals("iuagydwqfbylyrfg",
             model.managedResourceGroupSettings().assignedIdentities().get(0).principalId());
-        Assertions.assertEquals("vxysl", model.mlFlowRegistryUri());
-        Assertions.assertEquals("fxoblytkb", model.registryPrivateEndpointConnections().get(0).id());
-        Assertions.assertEquals("pe", model.registryPrivateEndpointConnections().get(0).location());
-        Assertions.assertEquals("bkrvrnsvshqj", model.registryPrivateEndpointConnections().get(0).groupIds().get(0));
-        Assertions.assertEquals("bcgjbirxbp",
+        Assertions.assertEquals("nzjvusfzldm", model.mlFlowRegistryUri());
+        Assertions.assertEquals("ylfsbtk", model.registryPrivateEndpointConnections().get(0).id());
+        Assertions.assertEquals("pysownbt", model.registryPrivateEndpointConnections().get(0).location());
+        Assertions.assertEquals("grjqctojcmi", model.registryPrivateEndpointConnections().get(0).groupIds().get(0));
+        Assertions.assertEquals("ieypef",
             model.registryPrivateEndpointConnections().get(0).privateEndpoint().subnetArmId());
-        Assertions.assertEquals("tpvjzbexilzznfqq",
+        Assertions.assertEquals("hihlhzdsqtzbs",
             model.registryPrivateEndpointConnections()
                 .get(0)
                 .registryPrivateLinkServiceConnectionState()
                 .actionsRequired());
-        Assertions.assertEquals("wpmqt",
+        Assertions.assertEquals("nowc",
             model.registryPrivateEndpointConnections()
                 .get(0)
                 .registryPrivateLinkServiceConnectionState()
                 .description());
-        Assertions.assertEquals(PrivateEndpointServiceConnectionStatus.TIMEOUT,
+        Assertions.assertEquals(PrivateEndpointServiceConnectionStatus.APPROVED,
             model.registryPrivateEndpointConnections().get(0).registryPrivateLinkServiceConnectionState().status());
-        Assertions.assertEquals("ujmkcjhwqy", model.registryPrivateEndpointConnections().get(0).provisioningState());
-        Assertions.assertEquals("okonzmnsikvmkqz", model.publicNetworkAccess());
-        Assertions.assertEquals("zxmhhvhgu", model.regionDetails().get(0).location());
+        Assertions.assertEquals("pchwa", model.publicNetworkAccess());
+        Assertions.assertEquals("pgfewetwlyx", model.regionDetails().get(0).location());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        RegistryInner model = new RegistryInner().withLocation("vpnpp")
-            .withTags(mapOf("xsaga", "lrwdmhdlxyj", "kcvqvpke", "cnihgwqapnedgfbc"))
-            .withIdentity(new ManagedServiceIdentity().withType(ManagedServiceIdentityType.NONE)
-                .withUserAssignedIdentities(
-                    mapOf("mpgcjefuzmuvpbt", new UserAssignedIdentity(), "xe", new UserAssignedIdentity(), "hdneuelfph",
-                        new UserAssignedIdentity(), "ithhqzon", new UserAssignedIdentity())))
-            .withKind("ggbhcohfwds")
-            .withSku(new Sku().withName("ka")
-                .withTier(SkuTier.STANDARD)
-                .withSize("iiswacffgdkzze")
-                .withFamily("fvhqc")
-                .withCapacity(1367629772))
-            .withDiscoveryUrl("bxqz")
-            .withIntellectualPropertyPublisher("zjf")
-            .withManagedResourceGroup(new ArmResourceId().withResourceId("j"))
+        RegistryInner model = new RegistryInner().withLocation("jhfjmhvvmuvgpm")
+            .withTags(mapOf("uzjyihsasbhudypo", "qsxvmhf"))
+            .withIdentity(
+                new ManagedServiceIdentity().withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED)
+                    .withUserAssignedIdentities(mapOf("wpijrajci", new UserAssignedIdentity(), "oxgsgbpfgzdjtx",
+                        new UserAssignedIdentity(), "rdve", new UserAssignedIdentity())))
+            .withKind("wsdtutnwl")
+            .withSku(new Sku().withName("ycvuzhyrmewipmv")
+                .withTier(SkuTier.PREMIUM)
+                .withSize("ukuqgsj")
+                .withFamily("undxgketw")
+                .withCapacity(1226400983))
+            .withDiscoveryUrl("nzeyqxtjj")
+            .withIntellectualPropertyPublisher("qlqhycavodg")
+            .withManagedResourceGroup(new ArmResourceId().withResourceId("beesmieknlra"))
             .withManagedResourceGroupSettings(new ManagedResourceGroupSettings().withAssignedIdentities(
-                Arrays.asList(new ManagedResourceGroupAssignedIdentities().withPrincipalId("vetvt"),
-                    new ManagedResourceGroupAssignedIdentities().withPrincipalId("aqtdoqmcbx"))))
-            .withMlFlowRegistryUri("vxysl")
+                Arrays.asList(new ManagedResourceGroupAssignedIdentities().withPrincipalId("iuagydwqfbylyrfg"),
+                    new ManagedResourceGroupAssignedIdentities().withPrincipalId("gtcojocqwo"))))
+            .withMlFlowRegistryUri("nzjvusfzldm")
             .withRegistryPrivateEndpointConnections(Arrays.asList(
-                new RegistryPrivateEndpointConnection().withId("fxoblytkb")
-                    .withLocation("pe")
-                    .withGroupIds(Arrays.asList("bkrvrnsvshqj", "hxcr", "bfovasrruvwbhsq"))
-                    .withPrivateEndpoint(new PrivateEndpointResource().withSubnetArmId("bcgjbirxbp"))
+                new RegistryPrivateEndpointConnection().withId("ylfsbtk")
+                    .withLocation("pysownbt")
+                    .withGroupIds(Arrays.asList("grjqctojcmi"))
+                    .withPrivateEndpoint(new PrivateEndpointResource().withSubnetArmId("ieypef"))
                     .withRegistryPrivateLinkServiceConnectionState(
-                        new RegistryPrivateLinkServiceConnectionState().withActionsRequired("tpvjzbexilzznfqq")
-                            .withDescription("wpmqt")
-                            .withStatus(PrivateEndpointServiceConnectionStatus.TIMEOUT))
-                    .withProvisioningState("ujmkcjhwqy"),
-                new RegistryPrivateEndpointConnection().withId("r")
-                    .withLocation("n")
-                    .withGroupIds(Arrays.asList("gdrjervnaenqpe", "indoygmifthnzd", "dslgnayqigynduh", "vhqlkthumaqo"))
-                    .withPrivateEndpoint(new PrivateEndpointResource().withSubnetArmId("ycduier"))
+                        new RegistryPrivateLinkServiceConnectionState().withActionsRequired("hihlhzdsqtzbs")
+                            .withDescription("nowc")
+                            .withStatus(PrivateEndpointServiceConnectionStatus.APPROVED)),
+                new RegistryPrivateEndpointConnection().withId("ecactx")
+                    .withLocation("oteyowc")
+                    .withGroupIds(Arrays.asList("vekqvgqo", "wifzmp", "wyivqikf"))
+                    .withPrivateEndpoint(new PrivateEndpointResource().withSubnetArmId("hrfsphuagrtti"))
                     .withRegistryPrivateLinkServiceConnectionState(
-                        new RegistryPrivateLinkServiceConnectionState().withActionsRequired("dnbbglzps")
-                            .withDescription("ydmcwyhzdxssa")
-                            .withStatus(PrivateEndpointServiceConnectionStatus.REJECTED))
-                    .withProvisioningState("nvdfznuda"),
-                new RegistryPrivateEndpointConnection().withId("vxzbncb")
-                    .withLocation("lpstdbhhxsrzdz")
-                    .withGroupIds(Arrays.asList("scdntnevf"))
-                    .withPrivateEndpoint(new PrivateEndpointResource().withSubnetArmId("mygtdssls"))
+                        new RegistryPrivateLinkServiceConnectionState().withActionsRequired("affmmfblcqc")
+                            .withDescription("bgq")
+                            .withStatus(PrivateEndpointServiceConnectionStatus.REJECTED)),
+                new RegistryPrivateEndpointConnection().withId("metttwgd")
+                    .withLocation("qxihhrmooi")
+                    .withGroupIds(Arrays.asList("ypxiutcxap", "hyrpetogebjoxs", "hvnh", "abrqnkkzj"))
+                    .withPrivateEndpoint(new PrivateEndpointResource().withSubnetArmId("trgaehvv"))
                     .withRegistryPrivateLinkServiceConnectionState(
-                        new RegistryPrivateLinkServiceConnectionState().withActionsRequired("mwabnetshhszhedp")
-                            .withDescription("wiwubm")
-                            .withStatus(PrivateEndpointServiceConnectionStatus.REJECTED))
-                    .withProvisioningState("sldnkwwtppjflcxo")))
-            .withPublicNetworkAccess("okonzmnsikvmkqz")
+                        new RegistryPrivateLinkServiceConnectionState().withActionsRequired("moob")
+                            .withDescription("ft")
+                            .withStatus(PrivateEndpointServiceConnectionStatus.PENDING)),
+                new RegistryPrivateEndpointConnection().withId("qmpimaqxzhem")
+                    .withLocation("h")
+                    .withGroupIds(Arrays.asList("swtwkozzwc", "lkb", "wpfaj"))
+                    .withPrivateEndpoint(new PrivateEndpointResource().withSubnetArmId("ltlwtjjguktalhs"))
+                    .withRegistryPrivateLinkServiceConnectionState(
+                        new RegistryPrivateLinkServiceConnectionState().withActionsRequired("aomylwea")
+                            .withDescription("lcsethwwnpj")
+                            .withStatus(PrivateEndpointServiceConnectionStatus.TIMEOUT))))
+            .withPublicNetworkAccess("pchwa")
             .withRegionDetails(Arrays.asList(
                 new RegistryRegionArmDetails()
                     .withAcrDetails(
                         Arrays.asList(new AcrDetails().withSystemCreatedAcrAccount(new SystemCreatedAcrAccount()),
+                            new AcrDetails().withSystemCreatedAcrAccount(new SystemCreatedAcrAccount()),
                             new AcrDetails().withSystemCreatedAcrAccount(new SystemCreatedAcrAccount())))
-                    .withLocation("zxmhhvhgu")
-                    .withStorageAccountDetails(Arrays.asList(
-                        new StorageAccountDetails().withSystemCreatedStorageAccount(new SystemCreatedStorageAccount()),
-                        new StorageAccountDetails()
-                            .withSystemCreatedStorageAccount(new SystemCreatedStorageAccount()))),
+                    .withLocation("pgfewetwlyx")
+                    .withStorageAccountDetails(Arrays.asList(new StorageAccountDetails()
+                        .withSystemCreatedStorageAccount(new SystemCreatedStorageAccount()))),
                 new RegistryRegionArmDetails()
                     .withAcrDetails(
                         Arrays.asList(new AcrDetails().withSystemCreatedAcrAccount(new SystemCreatedAcrAccount()),
                             new AcrDetails().withSystemCreatedAcrAccount(new SystemCreatedAcrAccount()),
                             new AcrDetails().withSystemCreatedAcrAccount(new SystemCreatedAcrAccount()),
                             new AcrDetails().withSystemCreatedAcrAccount(new SystemCreatedAcrAccount())))
-                    .withLocation("tibqdxbxwakb")
-                    .withStorageAccountDetails(Arrays.asList(new StorageAccountDetails()
-                        .withSystemCreatedStorageAccount(new SystemCreatedStorageAccount())))));
+                    .withLocation("limmbcxf")
+                    .withStorageAccountDetails(Arrays.asList(
+                        new StorageAccountDetails().withSystemCreatedStorageAccount(new SystemCreatedStorageAccount()),
+                        new StorageAccountDetails().withSystemCreatedStorageAccount(new SystemCreatedStorageAccount()),
+                        new StorageAccountDetails()
+                            .withSystemCreatedStorageAccount(new SystemCreatedStorageAccount())))));
         model = BinaryData.fromObject(model).toObject(RegistryInner.class);
-        Assertions.assertEquals("vpnpp", model.location());
-        Assertions.assertEquals("lrwdmhdlxyj", model.tags().get("xsaga"));
-        Assertions.assertEquals(ManagedServiceIdentityType.NONE, model.identity().type());
-        Assertions.assertEquals("ggbhcohfwds", model.kind());
-        Assertions.assertEquals("ka", model.sku().name());
-        Assertions.assertEquals(SkuTier.STANDARD, model.sku().tier());
-        Assertions.assertEquals("iiswacffgdkzze", model.sku().size());
-        Assertions.assertEquals("fvhqc", model.sku().family());
-        Assertions.assertEquals(1367629772, model.sku().capacity());
-        Assertions.assertEquals("bxqz", model.discoveryUrl());
-        Assertions.assertEquals("zjf", model.intellectualPropertyPublisher());
-        Assertions.assertEquals("j", model.managedResourceGroup().resourceId());
-        Assertions.assertEquals("vetvt",
+        Assertions.assertEquals("jhfjmhvvmuvgpm", model.location());
+        Assertions.assertEquals("qsxvmhf", model.tags().get("uzjyihsasbhudypo"));
+        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED, model.identity().type());
+        Assertions.assertEquals("wsdtutnwl", model.kind());
+        Assertions.assertEquals("ycvuzhyrmewipmv", model.sku().name());
+        Assertions.assertEquals(SkuTier.PREMIUM, model.sku().tier());
+        Assertions.assertEquals("ukuqgsj", model.sku().size());
+        Assertions.assertEquals("undxgketw", model.sku().family());
+        Assertions.assertEquals(1226400983, model.sku().capacity());
+        Assertions.assertEquals("nzeyqxtjj", model.discoveryUrl());
+        Assertions.assertEquals("qlqhycavodg", model.intellectualPropertyPublisher());
+        Assertions.assertEquals("beesmieknlra", model.managedResourceGroup().resourceId());
+        Assertions.assertEquals("iuagydwqfbylyrfg",
             model.managedResourceGroupSettings().assignedIdentities().get(0).principalId());
-        Assertions.assertEquals("vxysl", model.mlFlowRegistryUri());
-        Assertions.assertEquals("fxoblytkb", model.registryPrivateEndpointConnections().get(0).id());
-        Assertions.assertEquals("pe", model.registryPrivateEndpointConnections().get(0).location());
-        Assertions.assertEquals("bkrvrnsvshqj", model.registryPrivateEndpointConnections().get(0).groupIds().get(0));
-        Assertions.assertEquals("bcgjbirxbp",
+        Assertions.assertEquals("nzjvusfzldm", model.mlFlowRegistryUri());
+        Assertions.assertEquals("ylfsbtk", model.registryPrivateEndpointConnections().get(0).id());
+        Assertions.assertEquals("pysownbt", model.registryPrivateEndpointConnections().get(0).location());
+        Assertions.assertEquals("grjqctojcmi", model.registryPrivateEndpointConnections().get(0).groupIds().get(0));
+        Assertions.assertEquals("ieypef",
             model.registryPrivateEndpointConnections().get(0).privateEndpoint().subnetArmId());
-        Assertions.assertEquals("tpvjzbexilzznfqq",
+        Assertions.assertEquals("hihlhzdsqtzbs",
             model.registryPrivateEndpointConnections()
                 .get(0)
                 .registryPrivateLinkServiceConnectionState()
                 .actionsRequired());
-        Assertions.assertEquals("wpmqt",
+        Assertions.assertEquals("nowc",
             model.registryPrivateEndpointConnections()
                 .get(0)
                 .registryPrivateLinkServiceConnectionState()
                 .description());
-        Assertions.assertEquals(PrivateEndpointServiceConnectionStatus.TIMEOUT,
+        Assertions.assertEquals(PrivateEndpointServiceConnectionStatus.APPROVED,
             model.registryPrivateEndpointConnections().get(0).registryPrivateLinkServiceConnectionState().status());
-        Assertions.assertEquals("ujmkcjhwqy", model.registryPrivateEndpointConnections().get(0).provisioningState());
-        Assertions.assertEquals("okonzmnsikvmkqz", model.publicNetworkAccess());
-        Assertions.assertEquals("zxmhhvhgu", model.regionDetails().get(0).location());
+        Assertions.assertEquals("pchwa", model.publicNetworkAccess());
+        Assertions.assertEquals("pgfewetwlyx", model.regionDetails().get(0).location());
     }
 
     // Use "Map.of" if available

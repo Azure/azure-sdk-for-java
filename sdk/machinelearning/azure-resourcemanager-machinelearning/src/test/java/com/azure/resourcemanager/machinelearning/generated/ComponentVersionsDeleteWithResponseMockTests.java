@@ -28,7 +28,7 @@ public final class ComponentVersionsDeleteWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         manager.componentVersions()
-            .deleteWithResponse("ykdygjvgs", "jlf", "h", "ngwqxcrbcrgyoim", com.azure.core.util.Context.NONE);
+            .deleteWithResponse("mzxaoxlhmvj", "nn", "sbnuc", "xh", com.azure.core.util.Context.NONE);
 
     }
 }

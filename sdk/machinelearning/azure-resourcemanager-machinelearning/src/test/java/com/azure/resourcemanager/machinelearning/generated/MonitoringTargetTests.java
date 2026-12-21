@@ -13,21 +13,21 @@ public final class MonitoringTargetTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         MonitoringTarget model = BinaryData
-            .fromString("{\"deploymentId\":\"tnanqimwb\",\"modelId\":\"pdcldpka\",\"taskType\":\"Classification\"}")
+            .fromString("{\"deploymentId\":\"ljjehhcifkwdvb\",\"modelId\":\"rek\",\"taskType\":\"Classification\"}")
             .toObject(MonitoringTarget.class);
-        Assertions.assertEquals("tnanqimwb", model.deploymentId());
-        Assertions.assertEquals("pdcldpka", model.modelId());
+        Assertions.assertEquals("ljjehhcifkwdvb", model.deploymentId());
+        Assertions.assertEquals("rek", model.modelId());
         Assertions.assertEquals(ModelTaskType.CLASSIFICATION, model.taskType());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        MonitoringTarget model = new MonitoringTarget().withDeploymentId("tnanqimwb")
-            .withModelId("pdcldpka")
+        MonitoringTarget model = new MonitoringTarget().withDeploymentId("ljjehhcifkwdvb")
+            .withModelId("rek")
             .withTaskType(ModelTaskType.CLASSIFICATION);
         model = BinaryData.fromObject(model).toObject(MonitoringTarget.class);
-        Assertions.assertEquals("tnanqimwb", model.deploymentId());
-        Assertions.assertEquals("pdcldpka", model.modelId());
+        Assertions.assertEquals("ljjehhcifkwdvb", model.deploymentId());
+        Assertions.assertEquals("rek", model.modelId());
         Assertions.assertEquals(ModelTaskType.CLASSIFICATION, model.taskType());
     }
 }

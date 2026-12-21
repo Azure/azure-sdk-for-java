@@ -15,39 +15,39 @@ public final class TrainingSettingsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         TrainingSettings model = BinaryData.fromString(
-            "{\"enableDnnTraining\":false,\"enableModelExplainability\":false,\"enableOnnxCompatibleModels\":false,\"enableStackEnsemble\":true,\"enableVoteEnsemble\":false,\"ensembleModelDownloadTimeout\":\"PT142H43M40S\",\"stackEnsembleSettings\":{\"stackMetaLearnerKWargs\":\"\\\"datatzqnrbctbhpjh\\\"\",\"stackMetaLearnerTrainPercentage\":98.74276775123892,\"stackMetaLearnerType\":\"LightGBMClassifier\"}}")
+            "{\"enableDnnTraining\":true,\"enableModelExplainability\":true,\"enableOnnxCompatibleModels\":false,\"enableStackEnsemble\":false,\"enableVoteEnsemble\":false,\"ensembleModelDownloadTimeout\":\"PT213H54M3S\",\"stackEnsembleSettings\":{\"stackMetaLearnerKWargs\":\"\\\"datasfpnimt\\\"\",\"stackMetaLearnerTrainPercentage\":6.53127757086197,\"stackMetaLearnerType\":\"LogisticRegression\"}}")
             .toObject(TrainingSettings.class);
-        Assertions.assertFalse(model.enableDnnTraining());
-        Assertions.assertFalse(model.enableModelExplainability());
+        Assertions.assertTrue(model.enableDnnTraining());
+        Assertions.assertTrue(model.enableModelExplainability());
         Assertions.assertFalse(model.enableOnnxCompatibleModels());
-        Assertions.assertTrue(model.enableStackEnsemble());
+        Assertions.assertFalse(model.enableStackEnsemble());
         Assertions.assertFalse(model.enableVoteEnsemble());
-        Assertions.assertEquals(Duration.parse("PT142H43M40S"), model.ensembleModelDownloadTimeout());
-        Assertions.assertEquals(98.74276775123892D, model.stackEnsembleSettings().stackMetaLearnerTrainPercentage());
-        Assertions.assertEquals(StackMetaLearnerType.LIGHT_GBMCLASSIFIER,
+        Assertions.assertEquals(Duration.parse("PT213H54M3S"), model.ensembleModelDownloadTimeout());
+        Assertions.assertEquals(6.53127757086197D, model.stackEnsembleSettings().stackMetaLearnerTrainPercentage());
+        Assertions.assertEquals(StackMetaLearnerType.LOGISTIC_REGRESSION,
             model.stackEnsembleSettings().stackMetaLearnerType());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        TrainingSettings model = new TrainingSettings().withEnableDnnTraining(false)
-            .withEnableModelExplainability(false)
+        TrainingSettings model = new TrainingSettings().withEnableDnnTraining(true)
+            .withEnableModelExplainability(true)
             .withEnableOnnxCompatibleModels(false)
-            .withEnableStackEnsemble(true)
+            .withEnableStackEnsemble(false)
             .withEnableVoteEnsemble(false)
-            .withEnsembleModelDownloadTimeout(Duration.parse("PT142H43M40S"))
-            .withStackEnsembleSettings(new StackEnsembleSettings().withStackMetaLearnerKWargs("\"datatzqnrbctbhpjh\"")
-                .withStackMetaLearnerTrainPercentage(98.74276775123892D)
-                .withStackMetaLearnerType(StackMetaLearnerType.LIGHT_GBMCLASSIFIER));
+            .withEnsembleModelDownloadTimeout(Duration.parse("PT213H54M3S"))
+            .withStackEnsembleSettings(new StackEnsembleSettings().withStackMetaLearnerKWargs("\"datasfpnimt\"")
+                .withStackMetaLearnerTrainPercentage(6.53127757086197D)
+                .withStackMetaLearnerType(StackMetaLearnerType.LOGISTIC_REGRESSION));
         model = BinaryData.fromObject(model).toObject(TrainingSettings.class);
-        Assertions.assertFalse(model.enableDnnTraining());
-        Assertions.assertFalse(model.enableModelExplainability());
+        Assertions.assertTrue(model.enableDnnTraining());
+        Assertions.assertTrue(model.enableModelExplainability());
         Assertions.assertFalse(model.enableOnnxCompatibleModels());
-        Assertions.assertTrue(model.enableStackEnsemble());
+        Assertions.assertFalse(model.enableStackEnsemble());
         Assertions.assertFalse(model.enableVoteEnsemble());
-        Assertions.assertEquals(Duration.parse("PT142H43M40S"), model.ensembleModelDownloadTimeout());
-        Assertions.assertEquals(98.74276775123892D, model.stackEnsembleSettings().stackMetaLearnerTrainPercentage());
-        Assertions.assertEquals(StackMetaLearnerType.LIGHT_GBMCLASSIFIER,
+        Assertions.assertEquals(Duration.parse("PT213H54M3S"), model.ensembleModelDownloadTimeout());
+        Assertions.assertEquals(6.53127757086197D, model.stackEnsembleSettings().stackMetaLearnerTrainPercentage());
+        Assertions.assertEquals(StackMetaLearnerType.LOGISTIC_REGRESSION,
             model.stackEnsembleSettings().stackMetaLearnerType());
     }
 }

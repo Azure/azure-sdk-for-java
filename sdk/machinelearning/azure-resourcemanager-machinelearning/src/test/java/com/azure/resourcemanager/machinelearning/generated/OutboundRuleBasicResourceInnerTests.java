@@ -15,18 +15,18 @@ public final class OutboundRuleBasicResourceInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         OutboundRuleBasicResourceInner model = BinaryData.fromString(
-            "{\"properties\":{\"type\":\"OutboundRule\",\"category\":\"Recommended\",\"status\":\"Active\",\"errorInformation\":\"va\",\"parentRuleNames\":[\"iobnhrfbrjokjwq\",\"mraqnilppqcaig\",\"zwfwlrfdjwlzseod\",\"qfdrs\"]},\"id\":\"ymqxserwy\",\"name\":\"uhytjwgetfi\",\"type\":\"wneqjxzizebjr\"}")
+            "{\"properties\":{\"type\":\"OutboundRule\",\"category\":\"Dependency\",\"status\":\"Provisioning\",\"errorInformation\":\"ntjna\",\"parentRuleNames\":[\"vqiiasbt\",\"skkfkuyikm\",\"hhqsxjbjkewrigl\",\"qtrefe\"]},\"id\":\"flxcjffzwncvde\",\"name\":\"xonzt\",\"type\":\"cjptnn\"}")
             .toObject(OutboundRuleBasicResourceInner.class);
-        Assertions.assertEquals(RuleCategory.RECOMMENDED, model.properties().category());
-        Assertions.assertEquals(RuleStatus.ACTIVE, model.properties().status());
+        Assertions.assertEquals(RuleCategory.DEPENDENCY, model.properties().category());
+        Assertions.assertEquals(RuleStatus.PROVISIONING, model.properties().status());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        OutboundRuleBasicResourceInner model = new OutboundRuleBasicResourceInner()
-            .withProperties(new OutboundRule().withCategory(RuleCategory.RECOMMENDED).withStatus(RuleStatus.ACTIVE));
+        OutboundRuleBasicResourceInner model = new OutboundRuleBasicResourceInner().withProperties(
+            new OutboundRule().withCategory(RuleCategory.DEPENDENCY).withStatus(RuleStatus.PROVISIONING));
         model = BinaryData.fromObject(model).toObject(OutboundRuleBasicResourceInner.class);
-        Assertions.assertEquals(RuleCategory.RECOMMENDED, model.properties().category());
-        Assertions.assertEquals(RuleStatus.ACTIVE, model.properties().status());
+        Assertions.assertEquals(RuleCategory.DEPENDENCY, model.properties().category());
+        Assertions.assertEquals(RuleStatus.PROVISIONING, model.properties().status());
     }
 }

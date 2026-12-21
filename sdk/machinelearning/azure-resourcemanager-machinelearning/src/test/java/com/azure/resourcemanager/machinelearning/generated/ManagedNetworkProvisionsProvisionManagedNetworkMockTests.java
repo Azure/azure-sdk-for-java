@@ -22,7 +22,7 @@ import reactor.core.publisher.Mono;
 public final class ManagedNetworkProvisionsProvisionManagedNetworkMockTests {
     @Test
     public void testProvisionManagedNetwork() throws Exception {
-        String responseStr = "{\"sparkReady\":true,\"status\":\"Active\"}";
+        String responseStr = "{\"sparkReady\":false,\"status\":\"Active\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,10 +32,10 @@ public final class ManagedNetworkProvisionsProvisionManagedNetworkMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         ManagedNetworkProvisionStatus response = manager.managedNetworkProvisions()
-            .provisionManagedNetwork("qitiut", "ka", new ManagedNetworkProvisionOptions().withIncludeSpark(false),
+            .provisionManagedNetwork("qkrzvdj", "cevbkk", new ManagedNetworkProvisionOptions().withIncludeSpark(false),
                 com.azure.core.util.Context.NONE);
 
-        Assertions.assertTrue(response.sparkReady());
+        Assertions.assertFalse(response.sparkReady());
         Assertions.assertEquals(ManagedNetworkStatus.ACTIVE, response.status());
     }
 }

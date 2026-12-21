@@ -11,16 +11,15 @@ import org.junit.jupiter.api.Assertions;
 public final class AzureDevOpsWebhookTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        AzureDevOpsWebhook model
-            = BinaryData.fromString("{\"webhookType\":\"AzureDevOps\",\"eventType\":\"ffjxcjrmmuabwib\"}")
-                .toObject(AzureDevOpsWebhook.class);
-        Assertions.assertEquals("ffjxcjrmmuabwib", model.eventType());
+        AzureDevOpsWebhook model = BinaryData.fromString("{\"webhookType\":\"AzureDevOps\",\"eventType\":\"wci\"}")
+            .toObject(AzureDevOpsWebhook.class);
+        Assertions.assertEquals("wci", model.eventType());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        AzureDevOpsWebhook model = new AzureDevOpsWebhook().withEventType("ffjxcjrmmuabwib");
+        AzureDevOpsWebhook model = new AzureDevOpsWebhook().withEventType("wci");
         model = BinaryData.fromObject(model).toObject(AzureDevOpsWebhook.class);
-        Assertions.assertEquals("ffjxcjrmmuabwib", model.eventType());
+        Assertions.assertEquals("wci", model.eventType());
     }
 }

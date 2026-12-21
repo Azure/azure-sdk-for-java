@@ -12,7 +12,7 @@ public final class DeploymentLogsInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         DeploymentLogsInner model
-            = BinaryData.fromString("{\"content\":\"ykyutrymdwmfj\"}").toObject(DeploymentLogsInner.class);
-        Assertions.assertEquals("ykyutrymdwmfj", model.content());
+            = BinaryData.fromString("{\"content\":\"nmqvzvluy\"}").toObject(DeploymentLogsInner.class);
+        Assertions.assertEquals("nmqvzvluy", model.content());
     }
 }

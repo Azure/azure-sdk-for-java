@@ -27,7 +27,7 @@ import reactor.core.publisher.Mono;
 public final class FeaturesetVersionsBackfillMockTests {
     @Test
     public void testBackfill() throws Exception {
-        String responseStr = "{\"jobIds\":[\"akl\",\"ak\"]}";
+        String responseStr = "{\"jobIds\":[\"mavyotpcvp\",\"hhpkvyqpvzxxzndw\",\"omi\",\"r\"]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -37,22 +37,23 @@ public final class FeaturesetVersionsBackfillMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         FeaturesetVersionBackfillResponse response = manager.featuresetVersions()
-            .backfill("xvksij", "jgyindexijovuyxu", "pzeaddatopdtphvj", "vj", new FeaturesetVersionBackfillRequest()
-                .withDataAvailabilityStatus(Arrays.asList(DataAvailabilityStatus.COMPLETE))
-                .withDescription("qyiyjxzxbthtnyz")
-                .withDisplayName("o")
+            .backfill("ntmgtg", "qaemo", "gcaxjymdqrfvgicx", "cllqgn", new FeaturesetVersionBackfillRequest()
+                .withDataAvailabilityStatus(Arrays.asList(DataAvailabilityStatus.INCOMPLETE,
+                    DataAvailabilityStatus.INCOMPLETE, DataAvailabilityStatus.COMPLETE, DataAvailabilityStatus.PENDING))
+                .withDescription("gxgdpivjkhcos")
+                .withDisplayName("ljjhcsgzooefzsdt")
                 .withFeatureWindow(
-                    new FeatureWindow().withFeatureWindowEnd(OffsetDateTime.parse("2021-03-02T02:50:08Z"))
-                        .withFeatureWindowStart(OffsetDateTime.parse("2021-05-21T00:12:55Z")))
-                .withJobId("abfcve")
-                .withProperties(mapOf("uy", "xpmgyqshsasmr", "bxrgrztkyqgu", "t", "dfeemxiurpf", "uuihkybgkyncyzj",
-                    "jpcroxpp", "vypmwdz"))
-                .withResource(new MaterializationComputeResource().withInstanceType("myhxnpdggllyduyu"))
-                .withSparkConfiguration(mapOf("c", "z"))
-                .withTags(mapOf("nst", "vwlxd", "xklr", "eurd", "dpkihqhnfubev", "atsiznymwz", "evltfebq", "adxcez")),
-                com.azure.core.util.Context.NONE);
+                    new FeatureWindow().withFeatureWindowEnd(OffsetDateTime.parse("2021-12-10T23:11:04Z"))
+                        .withFeatureWindowStart(OffsetDateTime.parse("2021-09-26T15:58:36Z")))
+                .withJobId("vwojvxv")
+                .withProperties(mapOf("yga", "rqxrqghotingzick", "elvyhvvpuqy", "yhpwmdkyfg", "cfwoolkugzowg",
+                    "pubbkhci", "zaupgblnag", "mix"))
+                .withResource(new MaterializationComputeResource().withInstanceType("ahzh"))
+                .withSparkConfiguration(
+                    mapOf("jzrijebmuiongmn", "cuyile", "uxfvbjimzwynsm", "wohoeas", "wseyuoyjm", "phvkye"))
+                .withTags(mapOf("zrkrztpyay", "dslqreo", "mwaxsymnrtv", "hxl")), com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("akl", response.jobIds().get(0));
+        Assertions.assertEquals("mavyotpcvp", response.jobIds().get(0));
     }
 
     // Use "Map.of" if available

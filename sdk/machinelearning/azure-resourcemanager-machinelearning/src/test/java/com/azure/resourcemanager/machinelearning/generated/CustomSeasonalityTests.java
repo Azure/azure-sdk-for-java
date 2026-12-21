@@ -12,14 +12,14 @@ public final class CustomSeasonalityTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CustomSeasonality model
-            = BinaryData.fromString("{\"mode\":\"Custom\",\"value\":1750807185}").toObject(CustomSeasonality.class);
-        Assertions.assertEquals(1750807185, model.value());
+            = BinaryData.fromString("{\"mode\":\"Custom\",\"value\":1688534662}").toObject(CustomSeasonality.class);
+        Assertions.assertEquals(1688534662, model.value());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        CustomSeasonality model = new CustomSeasonality().withValue(1750807185);
+        CustomSeasonality model = new CustomSeasonality().withValue(1688534662);
         model = BinaryData.fromObject(model).toObject(CustomSeasonality.class);
-        Assertions.assertEquals(1750807185, model.value());
+        Assertions.assertEquals(1688534662, model.value());
     }
 }

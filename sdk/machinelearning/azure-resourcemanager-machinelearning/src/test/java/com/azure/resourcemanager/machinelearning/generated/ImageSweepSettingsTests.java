@@ -14,10 +14,10 @@ public final class ImageSweepSettingsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ImageSweepSettings model = BinaryData.fromString(
-            "{\"earlyTermination\":{\"policyType\":\"EarlyTerminationPolicy\",\"delayEvaluation\":750088839,\"evaluationInterval\":726879090},\"samplingAlgorithm\":\"Grid\"}")
+            "{\"earlyTermination\":{\"policyType\":\"EarlyTerminationPolicy\",\"delayEvaluation\":546852754,\"evaluationInterval\":162060156},\"samplingAlgorithm\":\"Grid\"}")
             .toObject(ImageSweepSettings.class);
-        Assertions.assertEquals(750088839, model.earlyTermination().delayEvaluation());
-        Assertions.assertEquals(726879090, model.earlyTermination().evaluationInterval());
+        Assertions.assertEquals(546852754, model.earlyTermination().delayEvaluation());
+        Assertions.assertEquals(162060156, model.earlyTermination().evaluationInterval());
         Assertions.assertEquals(SamplingAlgorithmType.GRID, model.samplingAlgorithm());
     }
 
@@ -25,11 +25,11 @@ public final class ImageSweepSettingsTests {
     public void testSerialize() throws Exception {
         ImageSweepSettings model = new ImageSweepSettings()
             .withEarlyTermination(
-                new EarlyTerminationPolicy().withDelayEvaluation(750088839).withEvaluationInterval(726879090))
+                new EarlyTerminationPolicy().withDelayEvaluation(546852754).withEvaluationInterval(162060156))
             .withSamplingAlgorithm(SamplingAlgorithmType.GRID);
         model = BinaryData.fromObject(model).toObject(ImageSweepSettings.class);
-        Assertions.assertEquals(750088839, model.earlyTermination().delayEvaluation());
-        Assertions.assertEquals(726879090, model.earlyTermination().evaluationInterval());
+        Assertions.assertEquals(546852754, model.earlyTermination().delayEvaluation());
+        Assertions.assertEquals(162060156, model.earlyTermination().evaluationInterval());
         Assertions.assertEquals(SamplingAlgorithmType.GRID, model.samplingAlgorithm());
     }
 }

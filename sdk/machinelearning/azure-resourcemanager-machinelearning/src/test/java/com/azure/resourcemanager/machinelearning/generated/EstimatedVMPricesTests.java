@@ -16,12 +16,12 @@ public final class EstimatedVMPricesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         EstimatedVMPrices model = BinaryData.fromString(
-            "{\"billingCurrency\":\"USD\",\"unitOfMeasure\":\"OneHour\",\"values\":[{\"retailPrice\":97.03923989059766,\"osType\":\"Windows\",\"vmTier\":\"Spot\"},{\"retailPrice\":47.040097701912195,\"osType\":\"Linux\",\"vmTier\":\"LowPriority\"}]}")
+            "{\"billingCurrency\":\"USD\",\"unitOfMeasure\":\"OneHour\",\"values\":[{\"retailPrice\":41.97340707139906,\"osType\":\"Linux\",\"vmTier\":\"LowPriority\"},{\"retailPrice\":64.32295730492366,\"osType\":\"Windows\",\"vmTier\":\"Standard\"},{\"retailPrice\":67.70424860019084,\"osType\":\"Windows\",\"vmTier\":\"LowPriority\"},{\"retailPrice\":48.30529783418373,\"osType\":\"Linux\",\"vmTier\":\"Standard\"}]}")
             .toObject(EstimatedVMPrices.class);
         Assertions.assertEquals(BillingCurrency.USD, model.billingCurrency());
         Assertions.assertEquals(UnitOfMeasure.ONE_HOUR, model.unitOfMeasure());
-        Assertions.assertEquals(97.03923989059766, model.values().get(0).retailPrice());
-        Assertions.assertEquals(VMPriceOSType.WINDOWS, model.values().get(0).osType());
-        Assertions.assertEquals(VMTier.SPOT, model.values().get(0).vmTier());
+        Assertions.assertEquals(41.97340707139906, model.values().get(0).retailPrice());
+        Assertions.assertEquals(VMPriceOSType.LINUX, model.values().get(0).osType());
+        Assertions.assertEquals(VMTier.LOW_PRIORITY, model.values().get(0).vmTier());
     }
 }

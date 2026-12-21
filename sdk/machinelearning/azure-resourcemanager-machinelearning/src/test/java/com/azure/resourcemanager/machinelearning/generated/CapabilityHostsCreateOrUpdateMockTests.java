@@ -26,7 +26,7 @@ public final class CapabilityHostsCreateOrUpdateMockTests {
     @Test
     public void testCreateOrUpdate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"acaEnvironmentConnections\":[\"lauua\",\"wayfmcerfxf\",\"iqba\"],\"aiServicesConnections\":[\"zwjipssvnon\"],\"capabilityHostKind\":\"Agents\",\"customerSubnet\":\"cj\",\"provisioningState\":\"Succeeded\",\"storageConnections\":[\"ug\"],\"threadStorageConnections\":[\"qbtokvocuzxl\"],\"vectorStoreConnections\":[\"warhwett\",\"hgp\"],\"messages\":[\"yv\",\"kz\",\"hizxpusddmwnfhmj\"],\"description\":\"uqnkushvl\",\"properties\":{\"d\":\"hekaqnirm\",\"ygkxrlfojlclp\":\"vhjcgszfb\",\"k\":\"mveybodhrv\",\"mwb\":\"u\"},\"tags\":{\"e\":\"j\",\"ojybolqoxuptsli\":\"pdxtsaujtc\",\"mtykxszdekfxcsqm\":\"vmlkwkzlinv\"}},\"id\":\"ozkt\",\"name\":\"dpcz\",\"type\":\"ohplrgcnbvmhvq\"}";
+            = "{\"properties\":{\"acaEnvironmentConnections\":[\"kn\"],\"aiServicesConnections\":[\"gseiqb\",\"oqjfeamzkuxdgpks\",\"otbunvnjqldr\"],\"capabilityHostKind\":\"Agents\",\"customerSubnet\":\"ugusqlx\",\"provisioningState\":\"Succeeded\",\"storageConnections\":[\"hfwlnvqacbyfisb\",\"nlmpuyypaggpaih\"],\"threadStorageConnections\":[\"yzwloqrmgd\"],\"vectorStoreConnections\":[\"ipvlxtywukhj\",\"spllitxrrgkw\",\"yoy\"],\"messages\":[\"ivxcodwkwoytcach\",\"sizfuewlf\",\"fiikqcdnzsfiu\",\"gne\"],\"description\":\"dmcrxly\",\"properties\":{\"ufakrxjjwnbrmdwt\":\"ho\"},\"tags\":{\"atclpphcs\":\"lsyiaanistcj\",\"pan\":\"mry\"}},\"id\":\"fa\",\"name\":\"izrinlpxngzzxqb\",\"type\":\"qnzmzctbx\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -36,32 +36,31 @@ public final class CapabilityHostsCreateOrUpdateMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         CapabilityHost response = manager.capabilityHosts()
-            .define("otbunvnjqldr")
-            .withExistingWorkspace("giknrlugseiqb", "oqjfeamzkuxdgpks")
-            .withProperties(new CapabilityHostProperties().withDescription("kpifpucvbd")
-                .withProperties(mapOf("e", "bsk"))
-                .withTags(mapOf("fpvrdukcdnzox", "sqmbinpxmiwtkq"))
-                .withAcaEnvironmentConnections(
-                    Arrays.asList("cugusqlxlxedthf", "lnvqacbyfis", "lnlmpuyypaggpaih", "aeyzwloqrmgd"))
-                .withAiServicesConnections(Arrays.asList("ipvlxtywukhj", "spllitxrrgkw", "yoy"))
+            .define("nobbai")
+            .withExistingWorkspace("uajkufpvvdgn", "eio")
+            .withProperties(new CapabilityHostProperties().withDescription("ybhozlsbufnhb")
+                .withProperties(mapOf("eytrsljzm", "tpo", "ylb", "uicsggsxznbppmkq"))
+                .withTags(mapOf("omanefwlenit", "ldic", "fzoidy", "kyahfo", "ceechc", "eprevcjukfal", "cnusnylfhi",
+                    "yvqbeqp"))
+                .withAcaEnvironmentConnections(Arrays.asList("bfyqz"))
+                .withAiServicesConnections(Arrays.asList("fo", "gvmrkmgifmyzbu", "dnhhc"))
                 .withCapabilityHostKind(CapabilityHostKind.AGENTS)
-                .withCustomerSubnet("vxcodwkwoytcac")
-                .withStorageConnections(Arrays.asList("fuewlfwfiikq"))
-                .withThreadStorageConnections(Arrays.asList("z", "fiuhgneoo", "mcrxlyzoaho"))
-                .withVectorStoreConnections(
-                    Arrays.asList("akrx", "jwnbrmdwtbrnl", "yiaanistcjhatclp", "hcstmrycpanap")))
+                .withCustomerSubnet("ptb")
+                .withStorageConnections(Arrays.asList("blqivc", "uqfpzjz", "bpcwtwtrchkcmru"))
+                .withThreadStorageConnections(Arrays.asList("esqsqmie", "xipwqchfpt", "kkvjjl"))
+                .withVectorStoreConnections(Arrays.asList("cu")))
             .create();
 
-        Assertions.assertEquals("uqnkushvl", response.properties().description());
-        Assertions.assertEquals("hekaqnirm", response.properties().properties().get("d"));
-        Assertions.assertEquals("j", response.properties().tags().get("e"));
-        Assertions.assertEquals("lauua", response.properties().acaEnvironmentConnections().get(0));
-        Assertions.assertEquals("zwjipssvnon", response.properties().aiServicesConnections().get(0));
+        Assertions.assertEquals("dmcrxly", response.properties().description());
+        Assertions.assertEquals("ho", response.properties().properties().get("ufakrxjjwnbrmdwt"));
+        Assertions.assertEquals("lsyiaanistcj", response.properties().tags().get("atclpphcs"));
+        Assertions.assertEquals("kn", response.properties().acaEnvironmentConnections().get(0));
+        Assertions.assertEquals("gseiqb", response.properties().aiServicesConnections().get(0));
         Assertions.assertEquals(CapabilityHostKind.AGENTS, response.properties().capabilityHostKind());
-        Assertions.assertEquals("cj", response.properties().customerSubnet());
-        Assertions.assertEquals("ug", response.properties().storageConnections().get(0));
-        Assertions.assertEquals("qbtokvocuzxl", response.properties().threadStorageConnections().get(0));
-        Assertions.assertEquals("warhwett", response.properties().vectorStoreConnections().get(0));
+        Assertions.assertEquals("ugusqlx", response.properties().customerSubnet());
+        Assertions.assertEquals("hfwlnvqacbyfisb", response.properties().storageConnections().get(0));
+        Assertions.assertEquals("yzwloqrmgd", response.properties().threadStorageConnections().get(0));
+        Assertions.assertEquals("ipvlxtywukhj", response.properties().vectorStoreConnections().get(0));
     }
 
     // Use "Map.of" if available

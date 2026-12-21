@@ -14,24 +14,24 @@ public final class QuotaBasePropertiesTests {
     public void testDeserialize() throws Exception {
         QuotaBaseProperties model = BinaryData
             .fromString(
-                "{\"id\":\"bcyjrtalqee\",\"type\":\"dfyimooaezk\",\"limit\":1420912326980351005,\"unit\":\"Count\"}")
+                "{\"id\":\"wrsvevcn\",\"type\":\"swxhqhgkhtbzv\",\"limit\":2294980237084104753,\"unit\":\"Count\"}")
             .toObject(QuotaBaseProperties.class);
-        Assertions.assertEquals("bcyjrtalqee", model.id());
-        Assertions.assertEquals("dfyimooaezk", model.type());
-        Assertions.assertEquals(1420912326980351005L, model.limit());
+        Assertions.assertEquals("wrsvevcn", model.id());
+        Assertions.assertEquals("swxhqhgkhtbzv", model.type());
+        Assertions.assertEquals(2294980237084104753L, model.limit());
         Assertions.assertEquals(QuotaUnit.COUNT, model.unit());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        QuotaBaseProperties model = new QuotaBaseProperties().withId("bcyjrtalqee")
-            .withType("dfyimooaezk")
-            .withLimit(1420912326980351005L)
+        QuotaBaseProperties model = new QuotaBaseProperties().withId("wrsvevcn")
+            .withType("swxhqhgkhtbzv")
+            .withLimit(2294980237084104753L)
             .withUnit(QuotaUnit.COUNT);
         model = BinaryData.fromObject(model).toObject(QuotaBaseProperties.class);
-        Assertions.assertEquals("bcyjrtalqee", model.id());
-        Assertions.assertEquals("dfyimooaezk", model.type());
-        Assertions.assertEquals(1420912326980351005L, model.limit());
+        Assertions.assertEquals("wrsvevcn", model.id());
+        Assertions.assertEquals("swxhqhgkhtbzv", model.type());
+        Assertions.assertEquals(2294980237084104753L, model.limit());
         Assertions.assertEquals(QuotaUnit.COUNT, model.unit());
     }
 }

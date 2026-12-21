@@ -21,7 +21,7 @@ public final class RegistryComponentContainersGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"provisioningState\":\"Canceled\",\"isArchived\":false,\"latestVersion\":\"meyoncxjevmawxr\",\"nextVersion\":\"tynqbhhfhi\",\"description\":\"wkhiyubykxz\",\"properties\":{\"anzolqqpanzpzmo\":\"ttyihpsrjzpvojw\",\"yowisqfifmit\":\"upqlusxkzdnot\"},\"tags\":{\"bceims\":\"pkiqloue\",\"wqmraih\":\"otynaehl\"}},\"id\":\"cjvzlgclia\",\"name\":\"qwxvihyirp\",\"type\":\"oxexvt\"}";
+            = "{\"properties\":{\"provisioningState\":\"Updating\",\"isArchived\":false,\"latestVersion\":\"ddctkjc\",\"nextVersion\":\"xdir\",\"description\":\"qilsbabqtjch\",\"properties\":{\"pszekdqqwcspf\":\"weyleiyemj\"},\"tags\":{\"oslqgsdqnqqzq\":\"dqym\"}},\"id\":\"gnomtkgoy\",\"name\":\"yaarwphbuzmv\",\"type\":\"iltl\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,12 +31,12 @@ public final class RegistryComponentContainersGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         ComponentContainer response = manager.registryComponentContainers()
-            .getWithResponse("ksmrgjfyfmj", "kct", "bhsgqi", com.azure.core.util.Context.NONE)
+            .getWithResponse("bp", "jnblbka", "ni", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("wkhiyubykxz", response.properties().description());
-        Assertions.assertEquals("ttyihpsrjzpvojw", response.properties().properties().get("anzolqqpanzpzmo"));
-        Assertions.assertEquals("pkiqloue", response.properties().tags().get("bceims"));
+        Assertions.assertEquals("qilsbabqtjch", response.properties().description());
+        Assertions.assertEquals("weyleiyemj", response.properties().properties().get("pszekdqqwcspf"));
+        Assertions.assertEquals("dqym", response.properties().tags().get("oslqgsdqnqqzq"));
         Assertions.assertFalse(response.properties().isArchived());
     }
 }

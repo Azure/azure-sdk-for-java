@@ -13,24 +13,24 @@ public final class CustomModelJobOutputTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CustomModelJobOutput model = BinaryData.fromString(
-            "{\"jobOutputType\":\"custom_model\",\"assetName\":\"wxeiicrmpepk\",\"mode\":\"Upload\",\"uri\":\"xxij\",\"description\":\"kwsdgkj\"}")
+            "{\"jobOutputType\":\"custom_model\",\"assetName\":\"ujbfwxiplkys\",\"mode\":\"Direct\",\"uri\":\"j\",\"description\":\"xslwhd\"}")
             .toObject(CustomModelJobOutput.class);
-        Assertions.assertEquals("kwsdgkj", model.description());
-        Assertions.assertEquals("wxeiicrmpepk", model.assetName());
-        Assertions.assertEquals(OutputDeliveryMode.UPLOAD, model.mode());
-        Assertions.assertEquals("xxij", model.uri());
+        Assertions.assertEquals("xslwhd", model.description());
+        Assertions.assertEquals("ujbfwxiplkys", model.assetName());
+        Assertions.assertEquals(OutputDeliveryMode.DIRECT, model.mode());
+        Assertions.assertEquals("j", model.uri());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        CustomModelJobOutput model = new CustomModelJobOutput().withDescription("kwsdgkj")
-            .withAssetName("wxeiicrmpepk")
-            .withMode(OutputDeliveryMode.UPLOAD)
-            .withUri("xxij");
+        CustomModelJobOutput model = new CustomModelJobOutput().withDescription("xslwhd")
+            .withAssetName("ujbfwxiplkys")
+            .withMode(OutputDeliveryMode.DIRECT)
+            .withUri("j");
         model = BinaryData.fromObject(model).toObject(CustomModelJobOutput.class);
-        Assertions.assertEquals("kwsdgkj", model.description());
-        Assertions.assertEquals("wxeiicrmpepk", model.assetName());
-        Assertions.assertEquals(OutputDeliveryMode.UPLOAD, model.mode());
-        Assertions.assertEquals("xxij", model.uri());
+        Assertions.assertEquals("xslwhd", model.description());
+        Assertions.assertEquals("ujbfwxiplkys", model.assetName());
+        Assertions.assertEquals(OutputDeliveryMode.DIRECT, model.mode());
+        Assertions.assertEquals("j", model.uri());
     }
 }

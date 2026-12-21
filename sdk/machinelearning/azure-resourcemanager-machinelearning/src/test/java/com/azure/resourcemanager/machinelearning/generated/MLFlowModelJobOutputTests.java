@@ -13,24 +13,24 @@ public final class MLFlowModelJobOutputTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         MLFlowModelJobOutput model = BinaryData.fromString(
-            "{\"jobOutputType\":\"mlflow_model\",\"assetName\":\"acwras\",\"mode\":\"ReadWriteMount\",\"uri\":\"fcvoinwoqar\",\"description\":\"yxqicladv\"}")
+            "{\"jobOutputType\":\"mlflow_model\",\"assetName\":\"vhtbbzjhfvh\",\"mode\":\"Upload\",\"uri\":\"xpcq\",\"description\":\"ihotjecohmxv\"}")
             .toObject(MLFlowModelJobOutput.class);
-        Assertions.assertEquals("yxqicladv", model.description());
-        Assertions.assertEquals("acwras", model.assetName());
-        Assertions.assertEquals(OutputDeliveryMode.READ_WRITE_MOUNT, model.mode());
-        Assertions.assertEquals("fcvoinwoqar", model.uri());
+        Assertions.assertEquals("ihotjecohmxv", model.description());
+        Assertions.assertEquals("vhtbbzjhfvh", model.assetName());
+        Assertions.assertEquals(OutputDeliveryMode.UPLOAD, model.mode());
+        Assertions.assertEquals("xpcq", model.uri());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        MLFlowModelJobOutput model = new MLFlowModelJobOutput().withDescription("yxqicladv")
-            .withAssetName("acwras")
-            .withMode(OutputDeliveryMode.READ_WRITE_MOUNT)
-            .withUri("fcvoinwoqar");
+        MLFlowModelJobOutput model = new MLFlowModelJobOutput().withDescription("ihotjecohmxv")
+            .withAssetName("vhtbbzjhfvh")
+            .withMode(OutputDeliveryMode.UPLOAD)
+            .withUri("xpcq");
         model = BinaryData.fromObject(model).toObject(MLFlowModelJobOutput.class);
-        Assertions.assertEquals("yxqicladv", model.description());
-        Assertions.assertEquals("acwras", model.assetName());
-        Assertions.assertEquals(OutputDeliveryMode.READ_WRITE_MOUNT, model.mode());
-        Assertions.assertEquals("fcvoinwoqar", model.uri());
+        Assertions.assertEquals("ihotjecohmxv", model.description());
+        Assertions.assertEquals("vhtbbzjhfvh", model.assetName());
+        Assertions.assertEquals(OutputDeliveryMode.UPLOAD, model.mode());
+        Assertions.assertEquals("xpcq", model.uri());
     }
 }

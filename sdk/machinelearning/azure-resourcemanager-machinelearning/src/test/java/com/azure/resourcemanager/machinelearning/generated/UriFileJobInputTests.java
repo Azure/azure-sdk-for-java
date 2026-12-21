@@ -13,21 +13,21 @@ public final class UriFileJobInputTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         UriFileJobInput model = BinaryData.fromString(
-            "{\"jobInputType\":\"uri_file\",\"mode\":\"ReadWriteMount\",\"uri\":\"grlpuny\",\"description\":\"lkesmm\"}")
+            "{\"jobInputType\":\"uri_file\",\"mode\":\"EvalDownload\",\"uri\":\"mi\",\"description\":\"ydoccnxshanzb\"}")
             .toObject(UriFileJobInput.class);
-        Assertions.assertEquals("lkesmm", model.description());
-        Assertions.assertEquals(InputDeliveryMode.READ_WRITE_MOUNT, model.mode());
-        Assertions.assertEquals("grlpuny", model.uri());
+        Assertions.assertEquals("ydoccnxshanzb", model.description());
+        Assertions.assertEquals(InputDeliveryMode.EVAL_DOWNLOAD, model.mode());
+        Assertions.assertEquals("mi", model.uri());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        UriFileJobInput model = new UriFileJobInput().withDescription("lkesmm")
-            .withMode(InputDeliveryMode.READ_WRITE_MOUNT)
-            .withUri("grlpuny");
+        UriFileJobInput model = new UriFileJobInput().withDescription("ydoccnxshanzb")
+            .withMode(InputDeliveryMode.EVAL_DOWNLOAD)
+            .withUri("mi");
         model = BinaryData.fromObject(model).toObject(UriFileJobInput.class);
-        Assertions.assertEquals("lkesmm", model.description());
-        Assertions.assertEquals(InputDeliveryMode.READ_WRITE_MOUNT, model.mode());
-        Assertions.assertEquals("grlpuny", model.uri());
+        Assertions.assertEquals("ydoccnxshanzb", model.description());
+        Assertions.assertEquals(InputDeliveryMode.EVAL_DOWNLOAD, model.mode());
+        Assertions.assertEquals("mi", model.uri());
     }
 }

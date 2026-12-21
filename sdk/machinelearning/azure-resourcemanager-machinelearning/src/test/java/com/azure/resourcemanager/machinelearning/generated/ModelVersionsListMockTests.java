@@ -23,7 +23,7 @@ public final class ModelVersionsListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"flavors\":{\"pacoer\":{\"data\":{\"jkckwbqwjyfmmk\":\"mjcoyvfwgkzuhksh\",\"oyzhobnvyu\":\"ahr\"}}},\"jobName\":\"extigu\",\"modelType\":\"kbsycbdymb\",\"modelUri\":\"eenlqtqyvlfb\",\"provisioningState\":\"Succeeded\",\"stage\":\"dvfjd\",\"datasets\":[{\"name\":\"htoshqtua\",\"id\":\"wgujrcn\"},{\"name\":\"e\",\"id\":\"yqoizfyasyddqbws\"},{\"name\":\"wyyeomiflrvfe\",\"id\":\"ctshwfrhhasabvau\"}],\"isAnonymous\":true,\"isArchived\":true,\"description\":\"kbpgci\",\"properties\":{\"pdgitenyuksl\":\"tpwbjlpfwuqp\",\"otmmxlmxejwyv\":\"zmpnxghamrplanch\",\"jwvtuekbbypqsm\":\"z\"},\"tags\":{\"juwndal\":\"eqieiux\",\"ihl\":\"jjhrgkjjpc\",\"ekurdgcpzanaqve\":\"yxvtajfjatoid\"}},\"id\":\"n\",\"name\":\"uelrnanbrpkocu\",\"type\":\"fbageg\"}]}";
+            = "{\"value\":[{\"properties\":{\"flavors\":{\"mor\":{\"data\":{\"psvax\":\"aoboiahk\",\"utydvvg\":\"ksaxyeedvpmodkt\"}},\"utivrfnztxtmrm\":{\"data\":{\"vuztnsvmsh\":\"jesf\",\"gf\":\"kg\",\"hlclpkr\":\"hrme\",\"bmjjv\":\"r\"}}},\"jobName\":\"tjviilohlgrjc\",\"modelType\":\"hfh\",\"modelUri\":\"sjxw\",\"provisioningState\":\"Succeeded\",\"stage\":\"vuylyumbwep\",\"datasets\":[{\"name\":\"omsxhdkhmemxkaha\",\"id\":\"snbyoullyfzm\"},{\"name\":\"rmxxjvwbat\",\"id\":\"zkmwfwzlmpxfm\"}],\"isAnonymous\":false,\"isArchived\":true,\"description\":\"mdzphxulxrcbdnpf\",\"properties\":{\"bzxp\":\"dttowqxxc\",\"wtc\":\"loovhati\",\"omotq\":\"zuzpkf\",\"eyi\":\"ql\"},\"tags\":{\"fvlsqmm\":\"pzksd\",\"vhgcgr\":\"twtlafnkjtefbdpn\",\"xh\":\"lyyfsmoc\"}},\"id\":\"hm\",\"name\":\"tvzhu\",\"type\":\"gdykgdskwvbqca\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,23 +33,22 @@ public final class ModelVersionsListMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<ModelVersion> response = manager.modelVersions()
-            .list("bmfqdn", "pfcfguamrvamuvkg", "wpjbblu", "gctvnspjvsyydj", "hdukcsqvyeegxhu", 1112352226, "jwum",
-                "jdymeqvnxpfyxdjs", 272778747, "onxemhqp", "hnatwvgcmcvdjl", "wefevt", ListViewType.ARCHIVED_ONLY,
+            .list("wcduyrgcay", "umqeobrwreu", "gsawhamigsqzmfk", "aagwkrxjkcge", "nubr", 366251379, "jfkxnwtzsroeqcr",
+                "vcjskqsfnmiwapd", 1358601468, "hdikatzmtuvf", "hitjkbibxlwz", "vkcmcuiaunlo", ListViewType.ALL,
                 com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("kbpgci", response.iterator().next().properties().description());
-        Assertions.assertEquals("tpwbjlpfwuqp",
-            response.iterator().next().properties().properties().get("pdgitenyuksl"));
-        Assertions.assertEquals("eqieiux", response.iterator().next().properties().tags().get("juwndal"));
-        Assertions.assertTrue(response.iterator().next().properties().isAnonymous());
+        Assertions.assertEquals("mdzphxulxrcbdnpf", response.iterator().next().properties().description());
+        Assertions.assertEquals("dttowqxxc", response.iterator().next().properties().properties().get("bzxp"));
+        Assertions.assertEquals("pzksd", response.iterator().next().properties().tags().get("fvlsqmm"));
+        Assertions.assertFalse(response.iterator().next().properties().isAnonymous());
         Assertions.assertTrue(response.iterator().next().properties().isArchived());
-        Assertions.assertEquals("mjcoyvfwgkzuhksh",
-            response.iterator().next().properties().flavors().get("pacoer").data().get("jkckwbqwjyfmmk"));
-        Assertions.assertEquals("extigu", response.iterator().next().properties().jobName());
-        Assertions.assertEquals("kbsycbdymb", response.iterator().next().properties().modelType());
-        Assertions.assertEquals("eenlqtqyvlfb", response.iterator().next().properties().modelUri());
-        Assertions.assertEquals("dvfjd", response.iterator().next().properties().stage());
-        Assertions.assertEquals("htoshqtua", response.iterator().next().properties().datasets().get(0).name());
-        Assertions.assertEquals("wgujrcn", response.iterator().next().properties().datasets().get(0).id());
+        Assertions.assertEquals("aoboiahk",
+            response.iterator().next().properties().flavors().get("mor").data().get("psvax"));
+        Assertions.assertEquals("tjviilohlgrjc", response.iterator().next().properties().jobName());
+        Assertions.assertEquals("hfh", response.iterator().next().properties().modelType());
+        Assertions.assertEquals("sjxw", response.iterator().next().properties().modelUri());
+        Assertions.assertEquals("vuylyumbwep", response.iterator().next().properties().stage());
+        Assertions.assertEquals("omsxhdkhmemxkaha", response.iterator().next().properties().datasets().get(0).name());
+        Assertions.assertEquals("snbyoullyfzm", response.iterator().next().properties().datasets().get(0).id());
     }
 }

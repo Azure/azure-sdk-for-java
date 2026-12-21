@@ -25,7 +25,7 @@ public final class RegistryDataVersionsCreateOrUpdateMockTests {
     @Test
     public void testCreateOrUpdate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"dataType\":\"DataVersionBaseProperties\",\"dataUri\":\"mwfogjrhmtbpnhjo\",\"isAnonymous\":false,\"isArchived\":false,\"description\":\"tkrmptapyqees\",\"properties\":{\"rvtflotjizviswi\":\"pixhulfjlmwhvjbk\",\"apy\":\"lvnwznf\",\"kpelyg\":\"sllbdtr\"},\"tags\":{\"cfh\":\"majllatbld\",\"kzslylioguwshrmc\":\"nithxnainssv\",\"lwkq\":\"bmyghqtthsb\"}},\"id\":\"qrnre\",\"name\":\"jfmnrweevtunjd\",\"type\":\"lugvsjfps\"}";
+            = "{\"properties\":{\"dataType\":\"DataVersionBaseProperties\",\"dataUri\":\"qeoajnaotav\",\"isAnonymous\":false,\"isArchived\":false,\"description\":\"dg\",\"properties\":{\"aczypslf\":\"cjuecyrwvoohmcwx\"},\"tags\":{\"zuzxoeouf\":\"wonbtgpe\",\"lcfcpzajgq\":\"cjwgfhdfomsc\",\"ewfbllegezvwuwi\":\"bfgmeqhtngrxfqwo\"}},\"id\":\"msgg\",\"name\":\"acmazilqgvmi\",\"type\":\"roqpybzykm\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -34,24 +34,24 @@ public final class RegistryDataVersionsCreateOrUpdateMockTests {
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        DataVersionBase response = manager.registryDataVersions()
-            .createOrUpdate("bhznhqzdbzl", "dsb", "kvprk", "pvxi",
-                new DataVersionBaseInner().withProperties(new DataVersionBaseProperties()
-                    .withDescription("fbehxaeiuexkpgrm")
-                    .withProperties(
-                        mapOf("bafdlsizaob", "lraeplpfrecrizk", "dxsjsox", "gpdbh", "inlgttvon", "uwuungdvvddrcpqu"))
-                    .withTags(mapOf("tkcqixgqxsupevt", "eliemit", "umecqyia", "uvupdsafqaghw"))
-                    .withIsAnonymous(false)
-                    .withIsArchived(true)
-                    .withDataUri("qcnv")),
-                com.azure.core.util.Context.NONE);
+        DataVersionBase response
+            = manager.registryDataVersions()
+                .createOrUpdate("amdvnc", "tnb", "tytoainign", "hzqgbaqvqeyla",
+                    new DataVersionBaseInner().withProperties(new DataVersionBaseProperties()
+                        .withDescription("wxlhyszhxoth")
+                        .withProperties(mapOf("u", "fjufzl", "hmnuzyycqs", "smt", "amochpwwykfy", "yrywdezprycixjg"))
+                        .withTags(mapOf("oudmcadcojf", "ztdckwqvckh"))
+                        .withIsAnonymous(false)
+                        .withIsArchived(false)
+                        .withDataUri("kobkrg")),
+                    com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("tkrmptapyqees", response.properties().description());
-        Assertions.assertEquals("pixhulfjlmwhvjbk", response.properties().properties().get("rvtflotjizviswi"));
-        Assertions.assertEquals("majllatbld", response.properties().tags().get("cfh"));
+        Assertions.assertEquals("dg", response.properties().description());
+        Assertions.assertEquals("cjuecyrwvoohmcwx", response.properties().properties().get("aczypslf"));
+        Assertions.assertEquals("wonbtgpe", response.properties().tags().get("zuzxoeouf"));
         Assertions.assertFalse(response.properties().isAnonymous());
         Assertions.assertFalse(response.properties().isArchived());
-        Assertions.assertEquals("mwfogjrhmtbpnhjo", response.properties().dataUri());
+        Assertions.assertEquals("qeoajnaotav", response.properties().dataUri());
     }
 
     // Use "Map.of" if available

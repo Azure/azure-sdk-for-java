@@ -13,27 +13,27 @@ public final class EndpointTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         Endpoint model = BinaryData.fromString(
-            "{\"protocol\":\"http\",\"name\":\"kmbj\",\"target\":807845192,\"published\":871809706,\"hostIp\":\"jezbfsjwfczgl\"}")
+            "{\"protocol\":\"tcp\",\"name\":\"jztaf\",\"target\":588638483,\"published\":1969872996,\"hostIp\":\"ihvfjcqrttjfuq\"}")
             .toObject(Endpoint.class);
-        Assertions.assertEquals(Protocol.HTTP, model.protocol());
-        Assertions.assertEquals("kmbj", model.name());
-        Assertions.assertEquals(807845192, model.target());
-        Assertions.assertEquals(871809706, model.published());
-        Assertions.assertEquals("jezbfsjwfczgl", model.hostIp());
+        Assertions.assertEquals(Protocol.TCP, model.protocol());
+        Assertions.assertEquals("jztaf", model.name());
+        Assertions.assertEquals(588638483, model.target());
+        Assertions.assertEquals(1969872996, model.published());
+        Assertions.assertEquals("ihvfjcqrttjfuq", model.hostIp());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        Endpoint model = new Endpoint().withProtocol(Protocol.HTTP)
-            .withName("kmbj")
-            .withTarget(807845192)
-            .withPublished(871809706)
-            .withHostIp("jezbfsjwfczgl");
+        Endpoint model = new Endpoint().withProtocol(Protocol.TCP)
+            .withName("jztaf")
+            .withTarget(588638483)
+            .withPublished(1969872996)
+            .withHostIp("ihvfjcqrttjfuq");
         model = BinaryData.fromObject(model).toObject(Endpoint.class);
-        Assertions.assertEquals(Protocol.HTTP, model.protocol());
-        Assertions.assertEquals("kmbj", model.name());
-        Assertions.assertEquals(807845192, model.target());
-        Assertions.assertEquals(871809706, model.published());
-        Assertions.assertEquals("jezbfsjwfczgl", model.hostIp());
+        Assertions.assertEquals(Protocol.TCP, model.protocol());
+        Assertions.assertEquals("jztaf", model.name());
+        Assertions.assertEquals(588638483, model.target());
+        Assertions.assertEquals(1969872996, model.published());
+        Assertions.assertEquals("ihvfjcqrttjfuq", model.hostIp());
     }
 }

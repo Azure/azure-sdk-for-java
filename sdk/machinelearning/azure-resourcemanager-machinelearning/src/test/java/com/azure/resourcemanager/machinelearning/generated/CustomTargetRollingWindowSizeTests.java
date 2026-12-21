@@ -11,15 +11,15 @@ import org.junit.jupiter.api.Assertions;
 public final class CustomTargetRollingWindowSizeTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        CustomTargetRollingWindowSize model = BinaryData.fromString("{\"mode\":\"Custom\",\"value\":707752374}")
+        CustomTargetRollingWindowSize model = BinaryData.fromString("{\"mode\":\"Custom\",\"value\":596542652}")
             .toObject(CustomTargetRollingWindowSize.class);
-        Assertions.assertEquals(707752374, model.value());
+        Assertions.assertEquals(596542652, model.value());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        CustomTargetRollingWindowSize model = new CustomTargetRollingWindowSize().withValue(707752374);
+        CustomTargetRollingWindowSize model = new CustomTargetRollingWindowSize().withValue(596542652);
         model = BinaryData.fromObject(model).toObject(CustomTargetRollingWindowSize.class);
-        Assertions.assertEquals(707752374, model.value());
+        Assertions.assertEquals(596542652, model.value());
     }
 }

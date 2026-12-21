@@ -13,22 +13,22 @@ import org.junit.jupiter.api.Assertions;
 public final class ScheduleBaseTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        ScheduleBase model = BinaryData
-            .fromString("{\"id\":\"dtbgblxbuib\",\"provisioningStatus\":\"Completed\",\"status\":\"Enabled\"}")
-            .toObject(ScheduleBase.class);
-        Assertions.assertEquals("dtbgblxbuib", model.id());
-        Assertions.assertEquals(ScheduleProvisioningState.COMPLETED, model.provisioningStatus());
+        ScheduleBase model
+            = BinaryData.fromString("{\"id\":\"cmcqixuan\",\"provisioningStatus\":\"Failed\",\"status\":\"Enabled\"}")
+                .toObject(ScheduleBase.class);
+        Assertions.assertEquals("cmcqixuan", model.id());
+        Assertions.assertEquals(ScheduleProvisioningState.FAILED, model.provisioningStatus());
         Assertions.assertEquals(ScheduleStatus.ENABLED, model.status());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ScheduleBase model = new ScheduleBase().withId("dtbgblxbuib")
-            .withProvisioningStatus(ScheduleProvisioningState.COMPLETED)
+        ScheduleBase model = new ScheduleBase().withId("cmcqixuan")
+            .withProvisioningStatus(ScheduleProvisioningState.FAILED)
             .withStatus(ScheduleStatus.ENABLED);
         model = BinaryData.fromObject(model).toObject(ScheduleBase.class);
-        Assertions.assertEquals("dtbgblxbuib", model.id());
-        Assertions.assertEquals(ScheduleProvisioningState.COMPLETED, model.provisioningStatus());
+        Assertions.assertEquals("cmcqixuan", model.id());
+        Assertions.assertEquals(ScheduleProvisioningState.FAILED, model.provisioningStatus());
         Assertions.assertEquals(ScheduleStatus.ENABLED, model.status());
     }
 }

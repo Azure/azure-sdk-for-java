@@ -11,16 +11,16 @@ import org.junit.jupiter.api.Assertions;
 public final class RouteTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        Route model = BinaryData.fromString("{\"path\":\"pteecjme\",\"port\":1909529560}").toObject(Route.class);
-        Assertions.assertEquals("pteecjme", model.path());
-        Assertions.assertEquals(1909529560, model.port());
+        Route model = BinaryData.fromString("{\"path\":\"bldxeaclgscho\",\"port\":729007822}").toObject(Route.class);
+        Assertions.assertEquals("bldxeaclgscho", model.path());
+        Assertions.assertEquals(729007822, model.port());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        Route model = new Route().withPath("pteecjme").withPort(1909529560);
+        Route model = new Route().withPath("bldxeaclgscho").withPort(729007822);
         model = BinaryData.fromObject(model).toObject(Route.class);
-        Assertions.assertEquals("pteecjme", model.path());
-        Assertions.assertEquals(1909529560, model.port());
+        Assertions.assertEquals("bldxeaclgscho", model.path());
+        Assertions.assertEquals(729007822, model.port());
     }
 }

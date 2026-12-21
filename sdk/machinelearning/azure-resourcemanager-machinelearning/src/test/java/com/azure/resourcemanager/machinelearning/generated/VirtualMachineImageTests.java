@@ -11,14 +11,14 @@ import org.junit.jupiter.api.Assertions;
 public final class VirtualMachineImageTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        VirtualMachineImage model = BinaryData.fromString("{\"id\":\"n\"}").toObject(VirtualMachineImage.class);
-        Assertions.assertEquals("n", model.id());
+        VirtualMachineImage model = BinaryData.fromString("{\"id\":\"vjwyuveox\"}").toObject(VirtualMachineImage.class);
+        Assertions.assertEquals("vjwyuveox", model.id());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        VirtualMachineImage model = new VirtualMachineImage().withId("n");
+        VirtualMachineImage model = new VirtualMachineImage().withId("vjwyuveox");
         model = BinaryData.fromObject(model).toObject(VirtualMachineImage.class);
-        Assertions.assertEquals("n", model.id());
+        Assertions.assertEquals("vjwyuveox", model.id());
     }
 }

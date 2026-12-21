@@ -29,7 +29,7 @@ public final class ComputesDeleteMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         manager.computes()
-            .delete("bsnxmfooi", "pn", "fvqgcuwgkmqcbr", UnderlyingResourceAction.DETACH,
+            .delete("vpyznjwm", "uuzny", "bzzwsesqytktvof", UnderlyingResourceAction.DETACH,
                 com.azure.core.util.Context.NONE);
 
     }

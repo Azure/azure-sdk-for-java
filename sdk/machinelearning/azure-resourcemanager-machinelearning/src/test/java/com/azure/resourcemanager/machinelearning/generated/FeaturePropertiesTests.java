@@ -13,12 +13,12 @@ public final class FeaturePropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         FeatureProperties model = BinaryData.fromString(
-            "{\"dataType\":\"Datetime\",\"featureName\":\"ukranblw\",\"description\":\"qlkccuzgygqwaho\",\"properties\":{\"lvawuwzdufypivls\":\"wgniipr\",\"ifoxxkubvphav\":\"bjpmcubk\",\"vpbbt\":\"mhbrbqgvg\",\"sqyzqedikdfr\":\"efjokn\"},\"tags\":{\"ihfqlggwfiwzc\":\"qmrjg\",\"ephmgtvljvrcmyfq\":\"mjpb\",\"pomyqwcabvnuile\":\"pgxh\",\"fjlrxwtoauk\":\"yaswlpaugmr\"}}")
+            "{\"dataType\":\"Float\",\"featureName\":\"ufgmjzrwrdg\",\"description\":\"wae\",\"properties\":{\"inrfdwoyu\":\"zkopb\",\"l\":\"hziuiefozbhdms\",\"rmaequ\":\"zqhof\"},\"tags\":{\"z\":\"xicslfao\",\"kaivwit\":\"iyylhalnswhccsp\",\"bwemhairs\":\"scywuggwoluhc\"}}")
             .toObject(FeatureProperties.class);
-        Assertions.assertEquals("qlkccuzgygqwaho", model.description());
-        Assertions.assertEquals("wgniipr", model.properties().get("lvawuwzdufypivls"));
-        Assertions.assertEquals("qmrjg", model.tags().get("ihfqlggwfiwzc"));
-        Assertions.assertEquals(FeatureDataType.DATETIME, model.dataType());
-        Assertions.assertEquals("ukranblw", model.featureName());
+        Assertions.assertEquals("wae", model.description());
+        Assertions.assertEquals("zkopb", model.properties().get("inrfdwoyu"));
+        Assertions.assertEquals("xicslfao", model.tags().get("z"));
+        Assertions.assertEquals(FeatureDataType.FLOAT, model.dataType());
+        Assertions.assertEquals("ufgmjzrwrdg", model.featureName());
     }
 }

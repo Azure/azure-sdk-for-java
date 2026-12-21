@@ -19,41 +19,46 @@ public final class DataCollectorTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         DataCollector model = BinaryData.fromString(
-            "{\"collections\":{\"bedenrexkx\":{\"clientId\":\"vpi\",\"dataCollectionMode\":\"Disabled\",\"dataId\":\"pnqn\",\"samplingRate\":3.249824495167153},\"kskmqozzkivyhjrl\":{\"clientId\":\"xvucnul\",\"dataCollectionMode\":\"Enabled\",\"dataId\":\"jevdyznf\",\"samplingRate\":52.53317444582947}},\"requestLogging\":{\"captureHeaders\":[\"ixlqfhefkwabsolr\",\"nqqlmgnl\",\"xsjxtelexhvuqboz\",\"o\"]},\"rollingRate\":\"Hour\"}")
+            "{\"collections\":{\"rxhjnltcet\":{\"clientId\":\"abdsr\",\"dataCollectionMode\":\"Disabled\",\"dataId\":\"glzrs\",\"samplingRate\":62.82961921189556},\"xoebwg\":{\"clientId\":\"vqy\",\"dataCollectionMode\":\"Enabled\",\"dataId\":\"qkwaruwd\",\"samplingRate\":74.49802550866723},\"plssanbtttk\":{\"clientId\":\"bibanbau\",\"dataCollectionMode\":\"Enabled\",\"dataId\":\"vpaklozkxbz\",\"samplingRate\":19.291736808218385}},\"requestLogging\":{\"captureHeaders\":[\"unrswgkpjhboyik\",\"bhuhk\",\"lgw\",\"okhu\"]},\"rollingRate\":\"Minute\"}")
             .toObject(DataCollector.class);
-        Assertions.assertEquals("vpi", model.collections().get("bedenrexkx").clientId());
+        Assertions.assertEquals("abdsr", model.collections().get("rxhjnltcet").clientId());
         Assertions.assertEquals(DataCollectionMode.DISABLED,
-            model.collections().get("bedenrexkx").dataCollectionMode());
-        Assertions.assertEquals("pnqn", model.collections().get("bedenrexkx").dataId());
-        Assertions.assertEquals(3.249824495167153D, model.collections().get("bedenrexkx").samplingRate());
-        Assertions.assertEquals("ixlqfhefkwabsolr", model.requestLogging().captureHeaders().get(0));
-        Assertions.assertEquals(RollingRateType.HOUR, model.rollingRate());
+            model.collections().get("rxhjnltcet").dataCollectionMode());
+        Assertions.assertEquals("glzrs", model.collections().get("rxhjnltcet").dataId());
+        Assertions.assertEquals(62.82961921189556D, model.collections().get("rxhjnltcet").samplingRate());
+        Assertions.assertEquals("unrswgkpjhboyik", model.requestLogging().captureHeaders().get(0));
+        Assertions.assertEquals(RollingRateType.MINUTE, model.rollingRate());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         DataCollector model = new DataCollector()
-            .withCollections(mapOf("bedenrexkx",
-                new Collection().withClientId("vpi")
+            .withCollections(mapOf("rxhjnltcet",
+                new Collection().withClientId("abdsr")
                     .withDataCollectionMode(DataCollectionMode.DISABLED)
-                    .withDataId("pnqn")
-                    .withSamplingRate(3.249824495167153D),
-                "kskmqozzkivyhjrl",
-                new Collection().withClientId("xvucnul")
+                    .withDataId("glzrs")
+                    .withSamplingRate(62.82961921189556D),
+                "xoebwg",
+                new Collection().withClientId("vqy")
                     .withDataCollectionMode(DataCollectionMode.ENABLED)
-                    .withDataId("jevdyznf")
-                    .withSamplingRate(52.53317444582947D)))
-            .withRequestLogging(new RequestLogging()
-                .withCaptureHeaders(Arrays.asList("ixlqfhefkwabsolr", "nqqlmgnl", "xsjxtelexhvuqboz", "o")))
-            .withRollingRate(RollingRateType.HOUR);
+                    .withDataId("qkwaruwd")
+                    .withSamplingRate(74.49802550866723D),
+                "plssanbtttk",
+                new Collection().withClientId("bibanbau")
+                    .withDataCollectionMode(DataCollectionMode.ENABLED)
+                    .withDataId("vpaklozkxbz")
+                    .withSamplingRate(19.291736808218385D)))
+            .withRequestLogging(
+                new RequestLogging().withCaptureHeaders(Arrays.asList("unrswgkpjhboyik", "bhuhk", "lgw", "okhu")))
+            .withRollingRate(RollingRateType.MINUTE);
         model = BinaryData.fromObject(model).toObject(DataCollector.class);
-        Assertions.assertEquals("vpi", model.collections().get("bedenrexkx").clientId());
+        Assertions.assertEquals("abdsr", model.collections().get("rxhjnltcet").clientId());
         Assertions.assertEquals(DataCollectionMode.DISABLED,
-            model.collections().get("bedenrexkx").dataCollectionMode());
-        Assertions.assertEquals("pnqn", model.collections().get("bedenrexkx").dataId());
-        Assertions.assertEquals(3.249824495167153D, model.collections().get("bedenrexkx").samplingRate());
-        Assertions.assertEquals("ixlqfhefkwabsolr", model.requestLogging().captureHeaders().get(0));
-        Assertions.assertEquals(RollingRateType.HOUR, model.rollingRate());
+            model.collections().get("rxhjnltcet").dataCollectionMode());
+        Assertions.assertEquals("glzrs", model.collections().get("rxhjnltcet").dataId());
+        Assertions.assertEquals(62.82961921189556D, model.collections().get("rxhjnltcet").samplingRate());
+        Assertions.assertEquals("unrswgkpjhboyik", model.requestLogging().captureHeaders().get(0));
+        Assertions.assertEquals(RollingRateType.MINUTE, model.rollingRate());
     }
 
     // Use "Map.of" if available

@@ -11,7 +11,7 @@ public final class ComputeInstanceConnectivityEndpointsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ComputeInstanceConnectivityEndpoints model
-            = BinaryData.fromString("{\"publicIpAddress\":\"qsykq\",\"privateIpAddress\":\"qwdr\"}")
+            = BinaryData.fromString("{\"publicIpAddress\":\"dpnyzcwyjsmkaql\",\"privateIpAddress\":\"abnwvpa\"}")
                 .toObject(ComputeInstanceConnectivityEndpoints.class);
     }
 }

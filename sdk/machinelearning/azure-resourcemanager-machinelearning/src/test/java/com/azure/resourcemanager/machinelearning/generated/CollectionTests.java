@@ -13,24 +13,24 @@ public final class CollectionTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         Collection model = BinaryData.fromString(
-            "{\"clientId\":\"carkuzlb\",\"dataCollectionMode\":\"Disabled\",\"dataId\":\"t\",\"samplingRate\":30.79134930102221}")
+            "{\"clientId\":\"yzcqypzqzufg\",\"dataCollectionMode\":\"Disabled\",\"dataId\":\"jyvdwtfxptpqayam\",\"samplingRate\":11.17751955319446}")
             .toObject(Collection.class);
-        Assertions.assertEquals("carkuzlb", model.clientId());
+        Assertions.assertEquals("yzcqypzqzufg", model.clientId());
         Assertions.assertEquals(DataCollectionMode.DISABLED, model.dataCollectionMode());
-        Assertions.assertEquals("t", model.dataId());
-        Assertions.assertEquals(30.79134930102221D, model.samplingRate());
+        Assertions.assertEquals("jyvdwtfxptpqayam", model.dataId());
+        Assertions.assertEquals(11.17751955319446D, model.samplingRate());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        Collection model = new Collection().withClientId("carkuzlb")
+        Collection model = new Collection().withClientId("yzcqypzqzufg")
             .withDataCollectionMode(DataCollectionMode.DISABLED)
-            .withDataId("t")
-            .withSamplingRate(30.79134930102221D);
+            .withDataId("jyvdwtfxptpqayam")
+            .withSamplingRate(11.17751955319446D);
         model = BinaryData.fromObject(model).toObject(Collection.class);
-        Assertions.assertEquals("carkuzlb", model.clientId());
+        Assertions.assertEquals("yzcqypzqzufg", model.clientId());
         Assertions.assertEquals(DataCollectionMode.DISABLED, model.dataCollectionMode());
-        Assertions.assertEquals("t", model.dataId());
-        Assertions.assertEquals(30.79134930102221D, model.samplingRate());
+        Assertions.assertEquals("jyvdwtfxptpqayam", model.dataId());
+        Assertions.assertEquals(11.17751955319446D, model.samplingRate());
     }
 }

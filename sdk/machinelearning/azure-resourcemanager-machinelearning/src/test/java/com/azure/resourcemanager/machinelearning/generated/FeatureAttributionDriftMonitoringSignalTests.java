@@ -24,69 +24,66 @@ public final class FeatureAttributionDriftMonitoringSignalTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         FeatureAttributionDriftMonitoringSignal model = BinaryData.fromString(
-            "{\"signalType\":\"FeatureAttributionDrift\",\"featureDataTypeOverride\":{\"zdanojis\":\"Categorical\",\"lmvokat\":\"Numerical\",\"tjctibpvbkaeh\":\"Categorical\",\"mzy\":\"Numerical\"},\"featureImportanceSettings\":{\"mode\":\"Disabled\",\"targetColumn\":\"akw\"},\"metricThreshold\":{\"metric\":\"NormalizedDiscountedCumulativeGain\",\"threshold\":{\"value\":39.91369696760272}},\"productionData\":[{\"inputDataType\":\"MonitoringInputDataBase\",\"columns\":{\"ux\":\"ysowl\",\"ctvtf\":\"kb\",\"aiubavlzwpvgmfa\":\"mskdch\",\"gokedgjqafkm\":\"kzaz\"},\"dataContext\":\"okzrthq\",\"jobInputType\":\"mltable\",\"uri\":\"wpqrtvaozn\"}],\"referenceData\":{\"inputDataType\":\"MonitoringInputDataBase\",\"columns\":{\"ugedh\":\"xiezeagmceit\",\"tlzm\":\"pj\"},\"dataContext\":\"syjdeolctae\",\"jobInputType\":\"mlflow_model\",\"uri\":\"syrled\"},\"notificationTypes\":[\"AmlNotification\",\"AmlNotification\",\"AmlNotification\"],\"properties\":{\"vsgeafgf\":\"qigdx\"}}")
+            "{\"signalType\":\"FeatureAttributionDrift\",\"featureDataTypeOverride\":{\"biphryvcjwqwoqs\":\"Categorical\"},\"featureImportanceSettings\":{\"mode\":\"Disabled\",\"targetColumn\":\"hdhzybspijhfr\"},\"metricThreshold\":{\"metric\":\"NormalizedDiscountedCumulativeGain\",\"threshold\":{\"value\":51.50062515307974}},\"productionData\":[{\"inputDataType\":\"MonitoringInputDataBase\",\"columns\":{\"zhwilzzh\":\"ukhsusmmorf\"},\"dataContext\":\"jmriprlkdneyttlr\",\"jobInputType\":\"uri_file\",\"uri\":\"ivcbkutpumltwj\"}],\"referenceData\":{\"inputDataType\":\"MonitoringInputDataBase\",\"columns\":{\"y\":\"xynbpvzlqywa\",\"hmocgjshg\":\"njc\"},\"dataContext\":\"a\",\"jobInputType\":\"uri_file\",\"uri\":\"wvixq\"},\"notificationTypes\":[\"AmlNotification\",\"AmlNotification\"],\"properties\":{\"z\":\"bsjrclrv\",\"y\":\"nrbctbhpjhxpcvrd\"}}")
             .toObject(FeatureAttributionDriftMonitoringSignal.class);
         Assertions.assertEquals(MonitoringNotificationType.AML_NOTIFICATION, model.notificationTypes().get(0));
-        Assertions.assertEquals("qigdx", model.properties().get("vsgeafgf"));
-        Assertions.assertEquals(MonitoringFeatureDataType.CATEGORICAL, model.featureDataTypeOverride().get("zdanojis"));
+        Assertions.assertEquals("bsjrclrv", model.properties().get("z"));
+        Assertions.assertEquals(MonitoringFeatureDataType.CATEGORICAL,
+            model.featureDataTypeOverride().get("biphryvcjwqwoqs"));
         Assertions.assertEquals(FeatureImportanceMode.DISABLED, model.featureImportanceSettings().mode());
-        Assertions.assertEquals("akw", model.featureImportanceSettings().targetColumn());
+        Assertions.assertEquals("hdhzybspijhfr", model.featureImportanceSettings().targetColumn());
         Assertions.assertEquals(FeatureAttributionMetric.NORMALIZED_DISCOUNTED_CUMULATIVE_GAIN,
             model.metricThreshold().metric());
-        Assertions.assertEquals(39.91369696760272D, model.metricThreshold().threshold().value());
-        Assertions.assertEquals("ysowl", model.productionData().get(0).columns().get("ux"));
-        Assertions.assertEquals("okzrthq", model.productionData().get(0).dataContext());
-        Assertions.assertEquals(JobInputType.MLTABLE, model.productionData().get(0).jobInputType());
-        Assertions.assertEquals("wpqrtvaozn", model.productionData().get(0).uri());
-        Assertions.assertEquals("xiezeagmceit", model.referenceData().columns().get("ugedh"));
-        Assertions.assertEquals("syjdeolctae", model.referenceData().dataContext());
-        Assertions.assertEquals(JobInputType.MLFLOW_MODEL, model.referenceData().jobInputType());
-        Assertions.assertEquals("syrled", model.referenceData().uri());
+        Assertions.assertEquals(51.50062515307974D, model.metricThreshold().threshold().value());
+        Assertions.assertEquals("ukhsusmmorf", model.productionData().get(0).columns().get("zhwilzzh"));
+        Assertions.assertEquals("jmriprlkdneyttlr", model.productionData().get(0).dataContext());
+        Assertions.assertEquals(JobInputType.URI_FILE, model.productionData().get(0).jobInputType());
+        Assertions.assertEquals("ivcbkutpumltwj", model.productionData().get(0).uri());
+        Assertions.assertEquals("xynbpvzlqywa", model.referenceData().columns().get("y"));
+        Assertions.assertEquals("a", model.referenceData().dataContext());
+        Assertions.assertEquals(JobInputType.URI_FILE, model.referenceData().jobInputType());
+        Assertions.assertEquals("wvixq", model.referenceData().uri());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        FeatureAttributionDriftMonitoringSignal model
-            = new FeatureAttributionDriftMonitoringSignal()
-                .withNotificationTypes(Arrays.asList(MonitoringNotificationType.AML_NOTIFICATION,
-                    MonitoringNotificationType.AML_NOTIFICATION, MonitoringNotificationType.AML_NOTIFICATION))
-                .withProperties(mapOf("vsgeafgf", "qigdx"))
-                .withFeatureDataTypeOverride(mapOf("zdanojis", MonitoringFeatureDataType.CATEGORICAL, "lmvokat",
-                    MonitoringFeatureDataType.NUMERICAL, "tjctibpvbkaeh", MonitoringFeatureDataType.CATEGORICAL, "mzy",
-                    MonitoringFeatureDataType.NUMERICAL))
-                .withFeatureImportanceSettings(
-                    new FeatureImportanceSettings().withMode(FeatureImportanceMode.DISABLED).withTargetColumn("akw"))
-                .withMetricThreshold(new FeatureAttributionMetricThreshold()
-                    .withMetric(FeatureAttributionMetric.NORMALIZED_DISCOUNTED_CUMULATIVE_GAIN)
-                    .withThreshold(new MonitoringThreshold().withValue(39.91369696760272D)))
-                .withProductionData(Arrays.asList(new MonitoringInputDataBase()
-                    .withColumns(
-                        mapOf("ux", "ysowl", "ctvtf", "kb", "aiubavlzwpvgmfa", "mskdch", "gokedgjqafkm", "kzaz"))
-                    .withDataContext("okzrthq")
-                    .withJobInputType(JobInputType.MLTABLE)
-                    .withUri("wpqrtvaozn")))
-                .withReferenceData(
-                    new MonitoringInputDataBase().withColumns(mapOf("ugedh", "xiezeagmceit", "tlzm", "pj"))
-                        .withDataContext("syjdeolctae")
-                        .withJobInputType(JobInputType.MLFLOW_MODEL)
-                        .withUri("syrled"));
+        FeatureAttributionDriftMonitoringSignal model = new FeatureAttributionDriftMonitoringSignal()
+            .withNotificationTypes(
+                Arrays.asList(MonitoringNotificationType.AML_NOTIFICATION, MonitoringNotificationType.AML_NOTIFICATION))
+            .withProperties(mapOf("z", "bsjrclrv", "y", "nrbctbhpjhxpcvrd"))
+            .withFeatureDataTypeOverride(mapOf("biphryvcjwqwoqs", MonitoringFeatureDataType.CATEGORICAL))
+            .withFeatureImportanceSettings(new FeatureImportanceSettings().withMode(FeatureImportanceMode.DISABLED)
+                .withTargetColumn("hdhzybspijhfr"))
+            .withMetricThreshold(new FeatureAttributionMetricThreshold()
+                .withMetric(FeatureAttributionMetric.NORMALIZED_DISCOUNTED_CUMULATIVE_GAIN)
+                .withThreshold(new MonitoringThreshold().withValue(51.50062515307974D)))
+            .withProductionData(
+                Arrays.asList(new MonitoringInputDataBase().withColumns(mapOf("zhwilzzh", "ukhsusmmorf"))
+                    .withDataContext("jmriprlkdneyttlr")
+                    .withJobInputType(JobInputType.URI_FILE)
+                    .withUri("ivcbkutpumltwj")))
+            .withReferenceData(new MonitoringInputDataBase().withColumns(mapOf("y", "xynbpvzlqywa", "hmocgjshg", "njc"))
+                .withDataContext("a")
+                .withJobInputType(JobInputType.URI_FILE)
+                .withUri("wvixq"));
         model = BinaryData.fromObject(model).toObject(FeatureAttributionDriftMonitoringSignal.class);
         Assertions.assertEquals(MonitoringNotificationType.AML_NOTIFICATION, model.notificationTypes().get(0));
-        Assertions.assertEquals("qigdx", model.properties().get("vsgeafgf"));
-        Assertions.assertEquals(MonitoringFeatureDataType.CATEGORICAL, model.featureDataTypeOverride().get("zdanojis"));
+        Assertions.assertEquals("bsjrclrv", model.properties().get("z"));
+        Assertions.assertEquals(MonitoringFeatureDataType.CATEGORICAL,
+            model.featureDataTypeOverride().get("biphryvcjwqwoqs"));
         Assertions.assertEquals(FeatureImportanceMode.DISABLED, model.featureImportanceSettings().mode());
-        Assertions.assertEquals("akw", model.featureImportanceSettings().targetColumn());
+        Assertions.assertEquals("hdhzybspijhfr", model.featureImportanceSettings().targetColumn());
         Assertions.assertEquals(FeatureAttributionMetric.NORMALIZED_DISCOUNTED_CUMULATIVE_GAIN,
             model.metricThreshold().metric());
-        Assertions.assertEquals(39.91369696760272D, model.metricThreshold().threshold().value());
-        Assertions.assertEquals("ysowl", model.productionData().get(0).columns().get("ux"));
-        Assertions.assertEquals("okzrthq", model.productionData().get(0).dataContext());
-        Assertions.assertEquals(JobInputType.MLTABLE, model.productionData().get(0).jobInputType());
-        Assertions.assertEquals("wpqrtvaozn", model.productionData().get(0).uri());
-        Assertions.assertEquals("xiezeagmceit", model.referenceData().columns().get("ugedh"));
-        Assertions.assertEquals("syjdeolctae", model.referenceData().dataContext());
-        Assertions.assertEquals(JobInputType.MLFLOW_MODEL, model.referenceData().jobInputType());
-        Assertions.assertEquals("syrled", model.referenceData().uri());
+        Assertions.assertEquals(51.50062515307974D, model.metricThreshold().threshold().value());
+        Assertions.assertEquals("ukhsusmmorf", model.productionData().get(0).columns().get("zhwilzzh"));
+        Assertions.assertEquals("jmriprlkdneyttlr", model.productionData().get(0).dataContext());
+        Assertions.assertEquals(JobInputType.URI_FILE, model.productionData().get(0).jobInputType());
+        Assertions.assertEquals("ivcbkutpumltwj", model.productionData().get(0).uri());
+        Assertions.assertEquals("xynbpvzlqywa", model.referenceData().columns().get("y"));
+        Assertions.assertEquals("a", model.referenceData().dataContext());
+        Assertions.assertEquals(JobInputType.URI_FILE, model.referenceData().jobInputType());
+        Assertions.assertEquals("wvixq", model.referenceData().uri());
     }
 
     // Use "Map.of" if available

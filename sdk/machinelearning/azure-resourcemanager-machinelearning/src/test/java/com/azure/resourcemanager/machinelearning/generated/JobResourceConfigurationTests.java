@@ -15,30 +15,30 @@ public final class JobResourceConfigurationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         JobResourceConfiguration model = BinaryData.fromString(
-            "{\"dockerArgs\":\"dv\",\"dockerArgsList\":[\"rek\",\"hsqhtf\",\"wpq\"],\"shmSize\":\"ejuwyqwdqigmghgi\",\"instanceCount\":835041714,\"instanceType\":\"lujkhn\",\"properties\":{\"cqtwmlmhjnqtq\":\"\\\"datarnkfmk\\\"\",\"kddx\":\"\\\"dataahjedvragp\\\"\",\"uavt\":\"\\\"datajhhkv\\\"\",\"voffbkkwvdxae\":\"\\\"datatbkewkqynspg\\\"\"}}")
+            "{\"dockerArgs\":\"nhqs\",\"dockerArgsList\":[\"jselpkpbafvafh\",\"by\"],\"shmSize\":\"cbevxrhyzdfw\",\"instanceCount\":2025630449,\"instanceType\":\"pl\",\"properties\":{\"hfnrac\":\"\\\"datamairrh\\\"\",\"g\":\"\\\"datanpq\\\"\",\"ouhdawsigrb\":\"\\\"datauuj\\\"\",\"az\":\"\\\"databxsjybvitvqkj\\\"\"}}")
             .toObject(JobResourceConfiguration.class);
-        Assertions.assertEquals(835041714, model.instanceCount());
-        Assertions.assertEquals("lujkhn", model.instanceType());
-        Assertions.assertEquals("dv", model.dockerArgs());
-        Assertions.assertEquals("rek", model.dockerArgsList().get(0));
-        Assertions.assertEquals("ejuwyqwdqigmghgi", model.shmSize());
+        Assertions.assertEquals(2025630449, model.instanceCount());
+        Assertions.assertEquals("pl", model.instanceType());
+        Assertions.assertEquals("nhqs", model.dockerArgs());
+        Assertions.assertEquals("jselpkpbafvafh", model.dockerArgsList().get(0));
+        Assertions.assertEquals("cbevxrhyzdfw", model.shmSize());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        JobResourceConfiguration model = new JobResourceConfiguration().withInstanceCount(835041714)
-            .withInstanceType("lujkhn")
-            .withProperties(mapOf("cqtwmlmhjnqtq", "\"datarnkfmk\"", "kddx", "\"dataahjedvragp\"", "uavt",
-                "\"datajhhkv\"", "voffbkkwvdxae", "\"datatbkewkqynspg\""))
-            .withDockerArgs("dv")
-            .withDockerArgsList(Arrays.asList("rek", "hsqhtf", "wpq"))
-            .withShmSize("ejuwyqwdqigmghgi");
+        JobResourceConfiguration model = new JobResourceConfiguration().withInstanceCount(2025630449)
+            .withInstanceType("pl")
+            .withProperties(mapOf("hfnrac", "\"datamairrh\"", "g", "\"datanpq\"", "ouhdawsigrb", "\"datauuj\"", "az",
+                "\"databxsjybvitvqkj\""))
+            .withDockerArgs("nhqs")
+            .withDockerArgsList(Arrays.asList("jselpkpbafvafh", "by"))
+            .withShmSize("cbevxrhyzdfw");
         model = BinaryData.fromObject(model).toObject(JobResourceConfiguration.class);
-        Assertions.assertEquals(835041714, model.instanceCount());
-        Assertions.assertEquals("lujkhn", model.instanceType());
-        Assertions.assertEquals("dv", model.dockerArgs());
-        Assertions.assertEquals("rek", model.dockerArgsList().get(0));
-        Assertions.assertEquals("ejuwyqwdqigmghgi", model.shmSize());
+        Assertions.assertEquals(2025630449, model.instanceCount());
+        Assertions.assertEquals("pl", model.instanceType());
+        Assertions.assertEquals("nhqs", model.dockerArgs());
+        Assertions.assertEquals("jselpkpbafvafh", model.dockerArgsList().get(0));
+        Assertions.assertEquals("cbevxrhyzdfw", model.shmSize());
     }
 
     // Use "Map.of" if available

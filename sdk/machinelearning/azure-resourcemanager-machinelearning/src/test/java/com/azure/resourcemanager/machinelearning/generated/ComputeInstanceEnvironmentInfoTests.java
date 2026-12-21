@@ -11,9 +11,10 @@ import org.junit.jupiter.api.Assertions;
 public final class ComputeInstanceEnvironmentInfoTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        ComputeInstanceEnvironmentInfo model = BinaryData.fromString("{\"name\":\"vxgwz\",\"version\":\"wdtlcjgpvc\"}")
-            .toObject(ComputeInstanceEnvironmentInfo.class);
-        Assertions.assertEquals("vxgwz", model.name());
-        Assertions.assertEquals("wdtlcjgpvc", model.version());
+        ComputeInstanceEnvironmentInfo model
+            = BinaryData.fromString("{\"name\":\"cvtamqwzmnobfe\",\"version\":\"psibxovuqo\"}")
+                .toObject(ComputeInstanceEnvironmentInfo.class);
+        Assertions.assertEquals("cvtamqwzmnobfe", model.name());
+        Assertions.assertEquals("psibxovuqo", model.version());
     }
 }

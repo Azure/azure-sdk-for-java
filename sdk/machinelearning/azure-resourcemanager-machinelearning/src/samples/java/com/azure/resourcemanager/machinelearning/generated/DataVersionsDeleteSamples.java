@@ -9,7 +9,7 @@ package com.azure.resourcemanager.machinelearning.generated;
  */
 public final class DataVersionsDeleteSamples {
     /*
-     * x-ms-original-file: 2026-09-01/Workspace/DataVersionBase/delete.json
+     * x-ms-original-file: 2026-11-01/Workspace/DataVersionBase/delete.json
      */
     /**
      * Sample code: Delete Workspace Data Version Base.

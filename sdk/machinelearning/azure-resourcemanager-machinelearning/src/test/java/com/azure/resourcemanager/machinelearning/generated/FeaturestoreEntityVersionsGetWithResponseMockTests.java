@@ -22,7 +22,7 @@ public final class FeaturestoreEntityVersionsGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"indexColumns\":[{\"columnName\":\"qqykgjjsmvs\",\"dataType\":\"Binary\"}],\"provisioningState\":\"Succeeded\",\"stage\":\"wjwsmnwbmacv\",\"isAnonymous\":true,\"isArchived\":true,\"description\":\"zy\",\"properties\":{\"olxxhcynnmva\":\"esxplcsinbu\",\"idsjqc\":\"zvkwqqpw\",\"tfd\":\"yzm\",\"albcyuwahwzagvai\":\"gpryyjli\"},\"tags\":{\"smrw\":\"ephnhnuhgyfzkh\",\"jbpe\":\"ekip\",\"sywpejt\":\"tjpairpwjmcgi\"}},\"id\":\"opugrsergi\",\"name\":\"ztqefz\",\"type\":\"pu\"}";
+            = "{\"properties\":{\"indexColumns\":[{\"columnName\":\"zhgbspdxbhjqu\",\"dataType\":\"Boolean\"},{\"columnName\":\"qomzdf\",\"dataType\":\"Binary\"},{\"columnName\":\"veidzwnkbjqpzmod\",\"dataType\":\"Integer\"},{\"columnName\":\"xsochtuxape\",\"dataType\":\"Datetime\"}],\"provisioningState\":\"Updating\",\"stage\":\"xmynslcv\",\"isAnonymous\":true,\"isArchived\":false,\"description\":\"tts\",\"properties\":{\"caqimodn\":\"rod\"},\"tags\":{\"kqtkf\":\"jxkhbucm\",\"l\":\"acktavcebgodjfy\",\"ecedsoqwexie\":\"vbv\"}},\"id\":\"zoteikffjqdfa\",\"name\":\"gywylavetqjvo\",\"type\":\"ys\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,16 +32,17 @@ public final class FeaturestoreEntityVersionsGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         FeaturestoreEntityVersion response = manager.featurestoreEntityVersions()
-            .getWithResponse("btysyize", "lctpqnofkwh", "yzwfyfdb", "ooelm", com.azure.core.util.Context.NONE)
+            .getWithResponse("sdkbqfzbvttqjntv", "njpbhjlugcupcyfr", "ooyvmvuxyeeaf", "xsuw",
+                com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("zy", response.properties().description());
-        Assertions.assertEquals("esxplcsinbu", response.properties().properties().get("olxxhcynnmva"));
-        Assertions.assertEquals("ephnhnuhgyfzkh", response.properties().tags().get("smrw"));
+        Assertions.assertEquals("tts", response.properties().description());
+        Assertions.assertEquals("rod", response.properties().properties().get("caqimodn"));
+        Assertions.assertEquals("jxkhbucm", response.properties().tags().get("kqtkf"));
         Assertions.assertTrue(response.properties().isAnonymous());
-        Assertions.assertTrue(response.properties().isArchived());
-        Assertions.assertEquals("qqykgjjsmvs", response.properties().indexColumns().get(0).columnName());
-        Assertions.assertEquals(FeatureDataType.BINARY, response.properties().indexColumns().get(0).dataType());
-        Assertions.assertEquals("wjwsmnwbmacv", response.properties().stage());
+        Assertions.assertFalse(response.properties().isArchived());
+        Assertions.assertEquals("zhgbspdxbhjqu", response.properties().indexColumns().get(0).columnName());
+        Assertions.assertEquals(FeatureDataType.BOOLEAN, response.properties().indexColumns().get(0).dataType());
+        Assertions.assertEquals("xmynslcv", response.properties().stage());
     }
 }

@@ -12,18 +12,18 @@ public final class WorkspaceConnectionManagedIdentityTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         WorkspaceConnectionManagedIdentity model
-            = BinaryData.fromString("{\"clientId\":\"szcfyzqpeqreg\",\"resourceId\":\"rdpagknxmaovr\"}")
+            = BinaryData.fromString("{\"clientId\":\"bnrommkiqhypwtm\",\"resourceId\":\"jjy\"}")
                 .toObject(WorkspaceConnectionManagedIdentity.class);
-        Assertions.assertEquals("szcfyzqpeqreg", model.clientId());
-        Assertions.assertEquals("rdpagknxmaovr", model.resourceId());
+        Assertions.assertEquals("bnrommkiqhypwtm", model.clientId());
+        Assertions.assertEquals("jjy", model.resourceId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         WorkspaceConnectionManagedIdentity model
-            = new WorkspaceConnectionManagedIdentity().withClientId("szcfyzqpeqreg").withResourceId("rdpagknxmaovr");
+            = new WorkspaceConnectionManagedIdentity().withClientId("bnrommkiqhypwtm").withResourceId("jjy");
         model = BinaryData.fromObject(model).toObject(WorkspaceConnectionManagedIdentity.class);
-        Assertions.assertEquals("szcfyzqpeqreg", model.clientId());
-        Assertions.assertEquals("rdpagknxmaovr", model.resourceId());
+        Assertions.assertEquals("bnrommkiqhypwtm", model.clientId());
+        Assertions.assertEquals("jjy", model.resourceId());
     }
 }

@@ -4,6 +4,7 @@
 
 package com.azure.resourcemanager.machinelearning.models;
 
+import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.Response;
 import com.azure.core.util.Context;
 
@@ -38,6 +39,35 @@ public interface CapabilityHosts {
      * @return capabilityHost.
      */
     CapabilityHost get(String resourceGroupName, String workspaceName, String name);
+
+    /**
+     * List capability hosts in the workspace.
+     * 
+     * Lists the capability hosts associated with the specified workspace.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param workspaceName Azure Machine Learning Workspace Name.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws com.azure.core.management.exception.ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the response of a CapabilityHost list operation as paginated response with {@link PagedIterable}.
+     */
+    PagedIterable<CapabilityHost> list(String resourceGroupName, String workspaceName);
+
+    /**
+     * List capability hosts in the workspace.
+     * 
+     * Lists the capability hosts associated with the specified workspace.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param workspaceName Azure Machine Learning Workspace Name.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws com.azure.core.management.exception.ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the response of a CapabilityHost list operation as paginated response with {@link PagedIterable}.
+     */
+    PagedIterable<CapabilityHost> list(String resourceGroupName, String workspaceName, Context context);
 
     /**
      * Delete capabilityHost.

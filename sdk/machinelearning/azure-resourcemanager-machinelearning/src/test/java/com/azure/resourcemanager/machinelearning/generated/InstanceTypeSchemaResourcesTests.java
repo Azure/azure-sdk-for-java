@@ -14,21 +14,19 @@ public final class InstanceTypeSchemaResourcesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         InstanceTypeSchemaResources model = BinaryData.fromString(
-            "{\"requests\":{\"yetjxryo\":\"erejrkpzj\",\"pemnrrabo\":\"taeitwhlbecgihz\"},\"limits\":{\"pskpeswyhhmif\":\"wxywpjhspboxhif\",\"y\":\"uajxwwvcmmpeg\",\"exbzbqufpnezsjza\":\"qvcml\",\"dror\":\"m\"}}")
+            "{\"requests\":{\"fddtbfmekjcng\":\"pu\"},\"limits\":{\"aoy\":\"dv\",\"gyxzmxynofxl\":\"xf\",\"ujsjirkrpskcj\":\"txoqxtdn\"}}")
             .toObject(InstanceTypeSchemaResources.class);
-        Assertions.assertEquals("erejrkpzj", model.requests().get("yetjxryo"));
-        Assertions.assertEquals("wxywpjhspboxhif", model.limits().get("pskpeswyhhmif"));
+        Assertions.assertEquals("pu", model.requests().get("fddtbfmekjcng"));
+        Assertions.assertEquals("dv", model.limits().get("aoy"));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        InstanceTypeSchemaResources model = new InstanceTypeSchemaResources()
-            .withRequests(mapOf("yetjxryo", "erejrkpzj", "pemnrrabo", "taeitwhlbecgihz"))
-            .withLimits(mapOf("pskpeswyhhmif", "wxywpjhspboxhif", "y", "uajxwwvcmmpeg", "exbzbqufpnezsjza", "qvcml",
-                "dror", "m"));
+        InstanceTypeSchemaResources model = new InstanceTypeSchemaResources().withRequests(mapOf("fddtbfmekjcng", "pu"))
+            .withLimits(mapOf("aoy", "dv", "gyxzmxynofxl", "xf", "ujsjirkrpskcj", "txoqxtdn"));
         model = BinaryData.fromObject(model).toObject(InstanceTypeSchemaResources.class);
-        Assertions.assertEquals("erejrkpzj", model.requests().get("yetjxryo"));
-        Assertions.assertEquals("wxywpjhspboxhif", model.limits().get("pskpeswyhhmif"));
+        Assertions.assertEquals("pu", model.requests().get("fddtbfmekjcng"));
+        Assertions.assertEquals("dv", model.limits().get("aoy"));
     }
 
     // Use "Map.of" if available

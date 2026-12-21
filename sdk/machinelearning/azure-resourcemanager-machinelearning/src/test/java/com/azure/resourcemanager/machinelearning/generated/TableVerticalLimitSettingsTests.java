@@ -13,33 +13,33 @@ public final class TableVerticalLimitSettingsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         TableVerticalLimitSettings model = BinaryData.fromString(
-            "{\"enableEarlyTermination\":false,\"exitScore\":92.32864512521053,\"maxConcurrentTrials\":1972373952,\"maxCoresPerTrial\":789169678,\"maxTrials\":988609328,\"timeout\":\"PT39H51M5S\",\"trialTimeout\":\"PT138H1M52S\"}")
+            "{\"enableEarlyTermination\":false,\"exitScore\":60.341763018901304,\"maxConcurrentTrials\":1497378101,\"maxCoresPerTrial\":32595127,\"maxTrials\":929869684,\"timeout\":\"PT136H9M56S\",\"trialTimeout\":\"PT213H6M39S\"}")
             .toObject(TableVerticalLimitSettings.class);
         Assertions.assertFalse(model.enableEarlyTermination());
-        Assertions.assertEquals(92.32864512521053D, model.exitScore());
-        Assertions.assertEquals(1972373952, model.maxConcurrentTrials());
-        Assertions.assertEquals(789169678, model.maxCoresPerTrial());
-        Assertions.assertEquals(988609328, model.maxTrials());
-        Assertions.assertEquals(Duration.parse("PT39H51M5S"), model.timeout());
-        Assertions.assertEquals(Duration.parse("PT138H1M52S"), model.trialTimeout());
+        Assertions.assertEquals(60.341763018901304D, model.exitScore());
+        Assertions.assertEquals(1497378101, model.maxConcurrentTrials());
+        Assertions.assertEquals(32595127, model.maxCoresPerTrial());
+        Assertions.assertEquals(929869684, model.maxTrials());
+        Assertions.assertEquals(Duration.parse("PT136H9M56S"), model.timeout());
+        Assertions.assertEquals(Duration.parse("PT213H6M39S"), model.trialTimeout());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         TableVerticalLimitSettings model = new TableVerticalLimitSettings().withEnableEarlyTermination(false)
-            .withExitScore(92.32864512521053D)
-            .withMaxConcurrentTrials(1972373952)
-            .withMaxCoresPerTrial(789169678)
-            .withMaxTrials(988609328)
-            .withTimeout(Duration.parse("PT39H51M5S"))
-            .withTrialTimeout(Duration.parse("PT138H1M52S"));
+            .withExitScore(60.341763018901304D)
+            .withMaxConcurrentTrials(1497378101)
+            .withMaxCoresPerTrial(32595127)
+            .withMaxTrials(929869684)
+            .withTimeout(Duration.parse("PT136H9M56S"))
+            .withTrialTimeout(Duration.parse("PT213H6M39S"));
         model = BinaryData.fromObject(model).toObject(TableVerticalLimitSettings.class);
         Assertions.assertFalse(model.enableEarlyTermination());
-        Assertions.assertEquals(92.32864512521053D, model.exitScore());
-        Assertions.assertEquals(1972373952, model.maxConcurrentTrials());
-        Assertions.assertEquals(789169678, model.maxCoresPerTrial());
-        Assertions.assertEquals(988609328, model.maxTrials());
-        Assertions.assertEquals(Duration.parse("PT39H51M5S"), model.timeout());
-        Assertions.assertEquals(Duration.parse("PT138H1M52S"), model.trialTimeout());
+        Assertions.assertEquals(60.341763018901304D, model.exitScore());
+        Assertions.assertEquals(1497378101, model.maxConcurrentTrials());
+        Assertions.assertEquals(32595127, model.maxCoresPerTrial());
+        Assertions.assertEquals(929869684, model.maxTrials());
+        Assertions.assertEquals(Duration.parse("PT136H9M56S"), model.timeout());
+        Assertions.assertEquals(Duration.parse("PT213H6M39S"), model.trialTimeout());
     }
 }

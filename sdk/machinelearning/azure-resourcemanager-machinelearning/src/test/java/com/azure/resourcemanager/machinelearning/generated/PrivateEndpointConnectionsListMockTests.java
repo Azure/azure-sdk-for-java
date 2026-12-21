@@ -25,7 +25,7 @@ public final class PrivateEndpointConnectionsListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"privateEndpoint\":{\"id\":\"tzshwlwjxr\",\"subnetArmId\":\"iysgh\"},\"privateLinkServiceConnectionState\":{\"actionsRequired\":\"qdl\",\"description\":\"wbd\",\"status\":\"Timeout\"},\"provisioningState\":\"Deleting\"},\"identity\":{\"principalId\":\"mkaadnxbs\",\"tenantId\":\"tpialrqhwcxxccf\",\"type\":\"None\",\"userAssignedIdentities\":{\"clujyww\":{\"principalId\":\"aiyvrexitp\",\"clientId\":\"ikno\"},\"uahokiclrmmudv\":{\"principalId\":\"b\",\"clientId\":\"nawbncljkhmso\"},\"dk\":{\"principalId\":\"t\",\"clientId\":\"c\"}}},\"sku\":{\"name\":\"nwttli\",\"tier\":\"Premium\",\"size\":\"smzg\",\"family\":\"gdjwuybcppdvuo\",\"capacity\":292594764},\"location\":\"bpmkupbnkcw\",\"tags\":{\"yfrtluka\":\"lkbdskr\",\"keonp\":\"qzylempahyuxxe\",\"fuvvy\":\"rnhq\",\"fmesxjeq\":\"phjkx\"},\"id\":\"ynvck\",\"name\":\"tanlvoorvzhd\",\"type\":\"cq\"}]}";
+            = "{\"value\":[{\"properties\":{\"privateEndpoint\":{\"id\":\"magfyinmajj\",\"subnetArmId\":\"l\"},\"privateLinkServiceConnectionState\":{\"actionsRequired\":\"f\",\"description\":\"lcv\",\"status\":\"Approved\"},\"provisioningState\":\"Deleting\"},\"identity\":{\"principalId\":\"afbddmcfqynml\",\"tenantId\":\"gzzohtag\",\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentities\":{\"obovsvhbtdgxgllm\":{\"principalId\":\"qhqgrksy\",\"clientId\":\"osfx\"},\"cjhmvvzeaicm\":{\"principalId\":\"oubvfx\",\"clientId\":\"wem\"},\"ikqlyoorme\":{\"principalId\":\"sjtfqwlbeqczzs\",\"clientId\":\"ropuqgiscgkoci\"},\"cpiadjslvxsu\":{\"principalId\":\"glq\",\"clientId\":\"ykckyhxuzn\"}}},\"sku\":{\"name\":\"dwbibfviacgh\",\"tier\":\"Free\",\"size\":\"bivpz\",\"family\":\"rw\",\"capacity\":1676328119},\"location\":\"mxqyjysrjpyokewv\",\"tags\":{\"uvh\":\"msyezxif\",\"codzdhe\":\"ovfotwvkuhtdx\"},\"id\":\"m\",\"name\":\"vmxiundifuahtk\",\"type\":\"ccrusrzsfoqodya\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -35,20 +35,20 @@ public final class PrivateEndpointConnectionsListMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<PrivateEndpointConnection> response
-            = manager.privateEndpointConnections().list("zbwxuypcuri", "llxtclv", com.azure.core.util.Context.NONE);
+            = manager.privateEndpointConnections().list("vnfyfyftkvzb", "lj", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals(ManagedServiceIdentityType.NONE, response.iterator().next().identity().type());
-        Assertions.assertEquals("nwttli", response.iterator().next().sku().name());
-        Assertions.assertEquals(SkuTier.PREMIUM, response.iterator().next().sku().tier());
-        Assertions.assertEquals("smzg", response.iterator().next().sku().size());
-        Assertions.assertEquals("gdjwuybcppdvuo", response.iterator().next().sku().family());
-        Assertions.assertEquals(292594764, response.iterator().next().sku().capacity());
-        Assertions.assertEquals("bpmkupbnkcw", response.iterator().next().location());
-        Assertions.assertEquals("lkbdskr", response.iterator().next().tags().get("yfrtluka"));
-        Assertions.assertEquals("qdl",
-            response.iterator().next().privateLinkServiceConnectionState().actionsRequired());
-        Assertions.assertEquals("wbd", response.iterator().next().privateLinkServiceConnectionState().description());
-        Assertions.assertEquals(PrivateEndpointServiceConnectionStatus.TIMEOUT,
+        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED,
+            response.iterator().next().identity().type());
+        Assertions.assertEquals("dwbibfviacgh", response.iterator().next().sku().name());
+        Assertions.assertEquals(SkuTier.FREE, response.iterator().next().sku().tier());
+        Assertions.assertEquals("bivpz", response.iterator().next().sku().size());
+        Assertions.assertEquals("rw", response.iterator().next().sku().family());
+        Assertions.assertEquals(1676328119, response.iterator().next().sku().capacity());
+        Assertions.assertEquals("mxqyjysrjpyokewv", response.iterator().next().location());
+        Assertions.assertEquals("msyezxif", response.iterator().next().tags().get("uvh"));
+        Assertions.assertEquals("f", response.iterator().next().privateLinkServiceConnectionState().actionsRequired());
+        Assertions.assertEquals("lcv", response.iterator().next().privateLinkServiceConnectionState().description());
+        Assertions.assertEquals(PrivateEndpointServiceConnectionStatus.APPROVED,
             response.iterator().next().privateLinkServiceConnectionState().status());
     }
 }

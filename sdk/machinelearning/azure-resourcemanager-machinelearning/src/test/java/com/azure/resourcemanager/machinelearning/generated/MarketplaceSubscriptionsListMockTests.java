@@ -22,7 +22,7 @@ public final class MarketplaceSubscriptionsListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"marketplacePlan\":{\"offerId\":\"jzvqp\",\"planId\":\"mtupyjtr\",\"publisherId\":\"zwdsnqhyef\"},\"marketplaceSubscriptionStatus\":\"Subscribed\",\"modelId\":\"d\",\"provisioningState\":\"Canceled\"},\"id\":\"ksdlulytjxhxwtit\",\"name\":\"lnvukvupuplugul\",\"type\":\"nvpdvctqdapy\"}]}";
+            = "{\"value\":[{\"properties\":{\"marketplacePlan\":{\"offerId\":\"ptvitghzqw\",\"planId\":\"parsk\",\"publisherId\":\"q\"},\"marketplaceSubscriptionStatus\":\"Unsubscribed\",\"modelId\":\"cxqm\",\"provisioningState\":\"Updating\"},\"id\":\"cykgulellfwrmsux\",\"name\":\"qbmqo\",\"type\":\"bxlpkdsnbqoy\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,9 +31,9 @@ public final class MarketplaceSubscriptionsListMockTests {
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        PagedIterable<MarketplaceSubscription> response
-            = manager.marketplaceSubscriptions().list("hxoeftfo", "ylx", "k", com.azure.core.util.Context.NONE);
+        PagedIterable<MarketplaceSubscription> response = manager.marketplaceSubscriptions()
+            .list("psvrljlhej", "ccpxb", "witafj", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("d", response.iterator().next().properties().modelId());
+        Assertions.assertEquals("cxqm", response.iterator().next().properties().modelId());
     }
 }

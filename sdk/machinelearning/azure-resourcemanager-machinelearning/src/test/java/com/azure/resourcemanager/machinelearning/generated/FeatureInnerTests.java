@@ -13,12 +13,12 @@ public final class FeatureInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         FeatureInner model = BinaryData.fromString(
-            "{\"properties\":{\"dataType\":\"Integer\",\"featureName\":\"zec\",\"description\":\"xw\",\"properties\":{\"hxepmrutzna\":\"ykhv\",\"lujdjltymkmv\":\"aobn\",\"pphkixkykxds\":\"uihywart\",\"emmucfxh\":\"j\"},\"tags\":{\"cqlh\":\"flrmymyi\",\"miii\":\"isws\"}},\"id\":\"gqcg\",\"name\":\"uugqk\",\"type\":\"totiowlxteqdptjg\"}")
+            "{\"properties\":{\"dataType\":\"Binary\",\"featureName\":\"dubbnqfblhkale\",\"description\":\"avawugiqj\",\"properties\":{\"ygspnbonhpczykm\":\"gqgdminictteajoh\",\"wxqcsehchkhufmpq\":\"tp\",\"zulo\":\"mqyjgy\"},\"tags\":{\"nhsenwphpzfng\":\"euzanhs\",\"tujwjju\":\"jclid\"}},\"id\":\"beqrkuorh\",\"name\":\"ssruqnmdvhazcvj\",\"type\":\"tiq\"}")
             .toObject(FeatureInner.class);
-        Assertions.assertEquals("xw", model.properties().description());
-        Assertions.assertEquals("ykhv", model.properties().properties().get("hxepmrutzna"));
-        Assertions.assertEquals("flrmymyi", model.properties().tags().get("cqlh"));
-        Assertions.assertEquals(FeatureDataType.INTEGER, model.properties().dataType());
-        Assertions.assertEquals("zec", model.properties().featureName());
+        Assertions.assertEquals("avawugiqj", model.properties().description());
+        Assertions.assertEquals("gqgdminictteajoh", model.properties().properties().get("ygspnbonhpczykm"));
+        Assertions.assertEquals("euzanhs", model.properties().tags().get("nhsenwphpzfng"));
+        Assertions.assertEquals(FeatureDataType.BINARY, model.properties().dataType());
+        Assertions.assertEquals("dubbnqfblhkale", model.properties().featureName());
     }
 }

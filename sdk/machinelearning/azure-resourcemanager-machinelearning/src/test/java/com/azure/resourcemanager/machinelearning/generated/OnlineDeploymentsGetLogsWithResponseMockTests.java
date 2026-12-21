@@ -22,7 +22,7 @@ import reactor.core.publisher.Mono;
 public final class OnlineDeploymentsGetLogsWithResponseMockTests {
     @Test
     public void testGetLogsWithResponse() throws Exception {
-        String responseStr = "{\"content\":\"vnr\"}";
+        String responseStr = "{\"content\":\"ydemccqdssbmge\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,12 +33,12 @@ public final class OnlineDeploymentsGetLogsWithResponseMockTests {
 
         DeploymentLogs response
             = manager.onlineDeployments()
-                .getLogsWithResponse("lcxxpmnypktgslk", "kqaqgzcojgdqjh", "fe", "jgpjnydkkgbvsqks",
+                .getLogsWithResponse("mqpaalwidt", "bwedjrikzppgij", "cu", "aicx",
                     new DeploymentLogsRequest().withContainerType(ContainerType.STORAGE_INITIALIZER)
-                        .withTail(529447431),
+                        .withTail(1562485212),
                     com.azure.core.util.Context.NONE)
                 .getValue();
 
-        Assertions.assertEquals("vnr", response.content());
+        Assertions.assertEquals("ydemccqdssbmge", response.content());
     }
 }

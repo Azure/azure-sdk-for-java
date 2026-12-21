@@ -24,53 +24,51 @@ public final class ServerlessEndpointInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ServerlessEndpointInner model = BinaryData.fromString(
-            "{\"properties\":{\"authMode\":\"KeyAndAAD\",\"contentSafety\":{\"contentSafetyStatus\":\"Disabled\"},\"endpointState\":\"Suspending\",\"inferenceEndpoint\":{\"headers\":{\"jztivfwjlofzek\":\"ovt\",\"la\":\"srmau\",\"foc\":\"v\",\"kwxnhwhhnoyrza\":\"hapejov\"},\"uri\":\"oeehpmjenvjeatea\"},\"marketplaceSubscriptionId\":\"crxoxdj\",\"modelSettings\":{\"modelId\":\"n\"},\"provisioningState\":\"Canceled\"},\"identity\":{\"principalId\":\"nzkdolrndwdbvxvz\",\"tenantId\":\"edoyqxlunkft\",\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentities\":{\"pohrvm\":{\"principalId\":\"qxmyzkl\",\"clientId\":\"a\"},\"ivznllas\":{\"principalId\":\"qr\",\"clientId\":\"a\"},\"jtgzgtaiywbq\":{\"principalId\":\"skhj\",\"clientId\":\"pvbaih\"}}},\"kind\":\"oig\",\"sku\":{\"name\":\"fsgsa\",\"tier\":\"Free\",\"size\":\"dfmhljqlxs\",\"family\":\"rjc\",\"capacity\":153451931},\"location\":\"dsxebuhsxrz\",\"tags\":{\"uerbgpxebjl\":\"sdaluyckhefrbhs\",\"pryj\":\"dcaytujraxd\",\"ouxly\":\"gtnse\"},\"id\":\"s\",\"name\":\"vyljurkeposehqq\",\"type\":\"lmpctwj\"}")
+            "{\"properties\":{\"authMode\":\"Key\",\"contentSafety\":{\"contentSafetyStatus\":\"Enabled\"},\"endpointState\":\"Unknown\",\"inferenceEndpoint\":{\"headers\":{\"mx\":\"zwyhjmbjiqe\"},\"uri\":\"bsohcwhpyvdkgdet\"},\"marketplaceSubscriptionId\":\"wcanzbjekwuyckyv\",\"modelSettings\":{\"modelId\":\"smuffiwjb\"},\"provisioningState\":\"Deleting\"},\"identity\":{\"principalId\":\"zujqjtotdxp\",\"tenantId\":\"cslhwuusi\",\"type\":\"UserAssigned\",\"userAssignedIdentities\":{\"xwjwilm\":{\"principalId\":\"bhjuxidhh\",\"clientId\":\"milddxjxdu\"},\"rhgtvhv\":{\"principalId\":\"sl\",\"clientId\":\"teptwujjzgxqgqwl\"},\"ofnqhlbs\":{\"principalId\":\"qykbkkt\",\"clientId\":\"zejogmkorvvmvm\"}}},\"kind\":\"snqliwkmzojfe\",\"sku\":{\"name\":\"alhtgmknaz\",\"tier\":\"Premium\",\"size\":\"hrp\",\"family\":\"qs\",\"capacity\":1518659675},\"location\":\"crcmmaixp\",\"tags\":{\"lna\":\"wifhbksldttohq\",\"gsiqikvllr\":\"h\"},\"id\":\"tpmglxkoikmtr\",\"name\":\"wrqkza\",\"type\":\"bun\"}")
             .toObject(ServerlessEndpointInner.class);
-        Assertions.assertEquals("dsxebuhsxrz", model.location());
-        Assertions.assertEquals("sdaluyckhefrbhs", model.tags().get("uerbgpxebjl"));
-        Assertions.assertEquals(ServerlessInferenceEndpointAuthMode.KEY_AND_AAD, model.properties().authMode());
-        Assertions.assertEquals(ContentSafetyStatus.DISABLED, model.properties().contentSafety().contentSafetyStatus());
-        Assertions.assertEquals("n", model.properties().modelSettings().modelId());
-        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED, model.identity().type());
-        Assertions.assertEquals("oig", model.kind());
-        Assertions.assertEquals("fsgsa", model.sku().name());
-        Assertions.assertEquals(SkuTier.FREE, model.sku().tier());
-        Assertions.assertEquals("dfmhljqlxs", model.sku().size());
-        Assertions.assertEquals("rjc", model.sku().family());
-        Assertions.assertEquals(153451931, model.sku().capacity());
+        Assertions.assertEquals("crcmmaixp", model.location());
+        Assertions.assertEquals("wifhbksldttohq", model.tags().get("lna"));
+        Assertions.assertEquals(ServerlessInferenceEndpointAuthMode.KEY, model.properties().authMode());
+        Assertions.assertEquals(ContentSafetyStatus.ENABLED, model.properties().contentSafety().contentSafetyStatus());
+        Assertions.assertEquals("smuffiwjb", model.properties().modelSettings().modelId());
+        Assertions.assertEquals(ManagedServiceIdentityType.USER_ASSIGNED, model.identity().type());
+        Assertions.assertEquals("snqliwkmzojfe", model.kind());
+        Assertions.assertEquals("alhtgmknaz", model.sku().name());
+        Assertions.assertEquals(SkuTier.PREMIUM, model.sku().tier());
+        Assertions.assertEquals("hrp", model.sku().size());
+        Assertions.assertEquals("qs", model.sku().family());
+        Assertions.assertEquals(1518659675, model.sku().capacity());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ServerlessEndpointInner model = new ServerlessEndpointInner().withLocation("dsxebuhsxrz")
-            .withTags(mapOf("uerbgpxebjl", "sdaluyckhefrbhs", "pryj", "dcaytujraxd", "ouxly", "gtnse"))
-            .withProperties(
-                new ServerlessEndpointProperties().withAuthMode(ServerlessInferenceEndpointAuthMode.KEY_AND_AAD)
-                    .withContentSafety(new ContentSafety().withContentSafetyStatus(ContentSafetyStatus.DISABLED))
-                    .withModelSettings(new ModelSettings().withModelId("n")))
-            .withIdentity(
-                new ManagedServiceIdentity().withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED)
-                    .withUserAssignedIdentities(mapOf("pohrvm", new UserAssignedIdentity(), "ivznllas",
-                        new UserAssignedIdentity(), "jtgzgtaiywbq", new UserAssignedIdentity())))
-            .withKind("oig")
-            .withSku(new Sku().withName("fsgsa")
-                .withTier(SkuTier.FREE)
-                .withSize("dfmhljqlxs")
-                .withFamily("rjc")
-                .withCapacity(153451931));
+        ServerlessEndpointInner model = new ServerlessEndpointInner().withLocation("crcmmaixp")
+            .withTags(mapOf("lna", "wifhbksldttohq", "gsiqikvllr", "h"))
+            .withProperties(new ServerlessEndpointProperties().withAuthMode(ServerlessInferenceEndpointAuthMode.KEY)
+                .withContentSafety(new ContentSafety().withContentSafetyStatus(ContentSafetyStatus.ENABLED))
+                .withModelSettings(new ModelSettings().withModelId("smuffiwjb")))
+            .withIdentity(new ManagedServiceIdentity().withType(ManagedServiceIdentityType.USER_ASSIGNED)
+                .withUserAssignedIdentities(mapOf("xwjwilm", new UserAssignedIdentity(), "rhgtvhv",
+                    new UserAssignedIdentity(), "ofnqhlbs", new UserAssignedIdentity())))
+            .withKind("snqliwkmzojfe")
+            .withSku(new Sku().withName("alhtgmknaz")
+                .withTier(SkuTier.PREMIUM)
+                .withSize("hrp")
+                .withFamily("qs")
+                .withCapacity(1518659675));
         model = BinaryData.fromObject(model).toObject(ServerlessEndpointInner.class);
-        Assertions.assertEquals("dsxebuhsxrz", model.location());
-        Assertions.assertEquals("sdaluyckhefrbhs", model.tags().get("uerbgpxebjl"));
-        Assertions.assertEquals(ServerlessInferenceEndpointAuthMode.KEY_AND_AAD, model.properties().authMode());
-        Assertions.assertEquals(ContentSafetyStatus.DISABLED, model.properties().contentSafety().contentSafetyStatus());
-        Assertions.assertEquals("n", model.properties().modelSettings().modelId());
-        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED, model.identity().type());
-        Assertions.assertEquals("oig", model.kind());
-        Assertions.assertEquals("fsgsa", model.sku().name());
-        Assertions.assertEquals(SkuTier.FREE, model.sku().tier());
-        Assertions.assertEquals("dfmhljqlxs", model.sku().size());
-        Assertions.assertEquals("rjc", model.sku().family());
-        Assertions.assertEquals(153451931, model.sku().capacity());
+        Assertions.assertEquals("crcmmaixp", model.location());
+        Assertions.assertEquals("wifhbksldttohq", model.tags().get("lna"));
+        Assertions.assertEquals(ServerlessInferenceEndpointAuthMode.KEY, model.properties().authMode());
+        Assertions.assertEquals(ContentSafetyStatus.ENABLED, model.properties().contentSafety().contentSafetyStatus());
+        Assertions.assertEquals("smuffiwjb", model.properties().modelSettings().modelId());
+        Assertions.assertEquals(ManagedServiceIdentityType.USER_ASSIGNED, model.identity().type());
+        Assertions.assertEquals("snqliwkmzojfe", model.kind());
+        Assertions.assertEquals("alhtgmknaz", model.sku().name());
+        Assertions.assertEquals(SkuTier.PREMIUM, model.sku().tier());
+        Assertions.assertEquals("hrp", model.sku().size());
+        Assertions.assertEquals("qs", model.sku().family());
+        Assertions.assertEquals(1518659675, model.sku().capacity());
     }
 
     // Use "Map.of" if available

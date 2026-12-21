@@ -12,24 +12,24 @@ public final class BanditPolicyTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         BanditPolicy model = BinaryData.fromString(
-            "{\"policyType\":\"Bandit\",\"slackAmount\":0.3529946568989417,\"slackFactor\":78.00052501065512,\"delayEvaluation\":973943525,\"evaluationInterval\":1169944749}")
+            "{\"policyType\":\"Bandit\",\"slackAmount\":24.778814503462897,\"slackFactor\":43.12129629642939,\"delayEvaluation\":992651203,\"evaluationInterval\":940666078}")
             .toObject(BanditPolicy.class);
-        Assertions.assertEquals(973943525, model.delayEvaluation());
-        Assertions.assertEquals(1169944749, model.evaluationInterval());
-        Assertions.assertEquals(0.3529946568989417D, model.slackAmount());
-        Assertions.assertEquals(78.00052501065512D, model.slackFactor());
+        Assertions.assertEquals(992651203, model.delayEvaluation());
+        Assertions.assertEquals(940666078, model.evaluationInterval());
+        Assertions.assertEquals(24.778814503462897D, model.slackAmount());
+        Assertions.assertEquals(43.12129629642939D, model.slackFactor());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        BanditPolicy model = new BanditPolicy().withDelayEvaluation(973943525)
-            .withEvaluationInterval(1169944749)
-            .withSlackAmount(0.3529946568989417D)
-            .withSlackFactor(78.00052501065512D);
+        BanditPolicy model = new BanditPolicy().withDelayEvaluation(992651203)
+            .withEvaluationInterval(940666078)
+            .withSlackAmount(24.778814503462897D)
+            .withSlackFactor(43.12129629642939D);
         model = BinaryData.fromObject(model).toObject(BanditPolicy.class);
-        Assertions.assertEquals(973943525, model.delayEvaluation());
-        Assertions.assertEquals(1169944749, model.evaluationInterval());
-        Assertions.assertEquals(0.3529946568989417D, model.slackAmount());
-        Assertions.assertEquals(78.00052501065512D, model.slackFactor());
+        Assertions.assertEquals(992651203, model.delayEvaluation());
+        Assertions.assertEquals(940666078, model.evaluationInterval());
+        Assertions.assertEquals(24.778814503462897D, model.slackAmount());
+        Assertions.assertEquals(43.12129629642939D, model.slackFactor());
     }
 }

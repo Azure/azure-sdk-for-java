@@ -21,7 +21,7 @@ public final class MarketplaceSubscriptionsGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"marketplacePlan\":{\"offerId\":\"rgc\",\"planId\":\"nsvbkhhaqs\",\"publisherId\":\"uecmgukywdpu\"},\"marketplaceSubscriptionStatus\":\"Suspended\",\"modelId\":\"cex\",\"provisioningState\":\"Canceled\"},\"id\":\"tqzqnbseujcmtci\",\"name\":\"cabn\",\"type\":\"xhcxct\"}";
+            = "{\"properties\":{\"marketplacePlan\":{\"offerId\":\"tyd\",\"planId\":\"grpqua\",\"publisherId\":\"gjqqbactffxdb\"},\"marketplaceSubscriptionStatus\":\"Unsubscribed\",\"modelId\":\"humwafap\",\"provisioningState\":\"Canceled\"},\"id\":\"jopizqqihvbku\",\"name\":\"qiqddjynpgomz\",\"type\":\"kjpajl\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,9 +31,9 @@ public final class MarketplaceSubscriptionsGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         MarketplaceSubscription response = manager.marketplaceSubscriptions()
-            .getWithResponse("rsnqunniklyxde", "gnzadqmvpehpn", "vkyqhrplfqqnw", com.azure.core.util.Context.NONE)
+            .getWithResponse("pgqqdhtctx", "regykjmpad", "zjohdhczh", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("cex", response.properties().modelId());
+        Assertions.assertEquals("humwafap", response.properties().modelId());
     }
 }

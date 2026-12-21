@@ -12,17 +12,17 @@ public final class OutputPathAssetReferenceTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         OutputPathAssetReference model
-            = BinaryData.fromString("{\"referenceType\":\"OutputPath\",\"jobId\":\"bnfxofvc\",\"path\":\"gdirazf\"}")
+            = BinaryData.fromString("{\"referenceType\":\"OutputPath\",\"jobId\":\"w\",\"path\":\"yoyp\"}")
                 .toObject(OutputPathAssetReference.class);
-        Assertions.assertEquals("bnfxofvc", model.jobId());
-        Assertions.assertEquals("gdirazf", model.path());
+        Assertions.assertEquals("w", model.jobId());
+        Assertions.assertEquals("yoyp", model.path());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        OutputPathAssetReference model = new OutputPathAssetReference().withJobId("bnfxofvc").withPath("gdirazf");
+        OutputPathAssetReference model = new OutputPathAssetReference().withJobId("w").withPath("yoyp");
         model = BinaryData.fromObject(model).toObject(OutputPathAssetReference.class);
-        Assertions.assertEquals("bnfxofvc", model.jobId());
-        Assertions.assertEquals("gdirazf", model.path());
+        Assertions.assertEquals("w", model.jobId());
+        Assertions.assertEquals("yoyp", model.path());
     }
 }

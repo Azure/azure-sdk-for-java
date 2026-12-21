@@ -12,14 +12,14 @@ public final class MonitoringThresholdTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         MonitoringThreshold model
-            = BinaryData.fromString("{\"value\":98.66013417721675}").toObject(MonitoringThreshold.class);
-        Assertions.assertEquals(98.66013417721675D, model.value());
+            = BinaryData.fromString("{\"value\":79.02720843974642}").toObject(MonitoringThreshold.class);
+        Assertions.assertEquals(79.02720843974642D, model.value());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        MonitoringThreshold model = new MonitoringThreshold().withValue(98.66013417721675D);
+        MonitoringThreshold model = new MonitoringThreshold().withValue(79.02720843974642D);
         model = BinaryData.fromObject(model).toObject(MonitoringThreshold.class);
-        Assertions.assertEquals(98.66013417721675D, model.value());
+        Assertions.assertEquals(79.02720843974642D, model.value());
     }
 }

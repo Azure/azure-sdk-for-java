@@ -21,7 +21,7 @@ public final class QuotasListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"id\":\"mrxjdfkqlkaipf\",\"amlWorkspaceLocation\":\"quas\",\"type\":\"wkbiekyvakqahop\",\"name\":{\"value\":\"pk\",\"localizedValue\":\"iedoxvoaoa\"},\"limit\":4107882816824976194,\"unit\":\"Count\"}]}";
+            = "{\"value\":[{\"id\":\"mwfncwlw\",\"amlWorkspaceLocation\":\"kzbo\",\"type\":\"byssprkbzralj\",\"name\":{\"value\":\"csa\",\"localizedValue\":\"lcpgzmxrgppqajd\"},\"limit\":1167238513481408744,\"unit\":\"Count\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -30,7 +30,7 @@ public final class QuotasListMockTests {
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        PagedIterable<ResourceQuota> response = manager.quotas().list("zkhdn", com.azure.core.util.Context.NONE);
+        PagedIterable<ResourceQuota> response = manager.quotas().list("jwkrxm", com.azure.core.util.Context.NONE);
 
     }
 }

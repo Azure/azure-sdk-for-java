@@ -13,24 +13,24 @@ public final class PrivateEndpointDestinationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         PrivateEndpointDestination model = BinaryData.fromString(
-            "{\"serviceResourceId\":\"akeqs\",\"sparkEnabled\":false,\"sparkStatus\":\"Failed\",\"subresourceTarget\":\"qedqytbciqfoufl\"}")
+            "{\"serviceResourceId\":\"gzjaoyfhrtxilne\",\"sparkEnabled\":false,\"sparkStatus\":\"Failed\",\"subresourceTarget\":\"vlejuvfqa\"}")
             .toObject(PrivateEndpointDestination.class);
-        Assertions.assertEquals("akeqs", model.serviceResourceId());
+        Assertions.assertEquals("gzjaoyfhrtxilne", model.serviceResourceId());
         Assertions.assertFalse(model.sparkEnabled());
         Assertions.assertEquals(RuleStatus.FAILED, model.sparkStatus());
-        Assertions.assertEquals("qedqytbciqfoufl", model.subresourceTarget());
+        Assertions.assertEquals("vlejuvfqa", model.subresourceTarget());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        PrivateEndpointDestination model = new PrivateEndpointDestination().withServiceResourceId("akeqs")
+        PrivateEndpointDestination model = new PrivateEndpointDestination().withServiceResourceId("gzjaoyfhrtxilne")
             .withSparkEnabled(false)
             .withSparkStatus(RuleStatus.FAILED)
-            .withSubresourceTarget("qedqytbciqfoufl");
+            .withSubresourceTarget("vlejuvfqa");
         model = BinaryData.fromObject(model).toObject(PrivateEndpointDestination.class);
-        Assertions.assertEquals("akeqs", model.serviceResourceId());
+        Assertions.assertEquals("gzjaoyfhrtxilne", model.serviceResourceId());
         Assertions.assertFalse(model.sparkEnabled());
         Assertions.assertEquals(RuleStatus.FAILED, model.sparkStatus());
-        Assertions.assertEquals("qedqytbciqfoufl", model.subresourceTarget());
+        Assertions.assertEquals("vlejuvfqa", model.subresourceTarget());
     }
 }

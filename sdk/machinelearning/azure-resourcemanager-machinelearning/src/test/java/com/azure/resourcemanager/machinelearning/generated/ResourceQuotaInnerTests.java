@@ -11,7 +11,7 @@ public final class ResourceQuotaInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ResourceQuotaInner model = BinaryData.fromString(
-            "{\"id\":\"tqjisjmol\",\"amlWorkspaceLocation\":\"aqfkakhgkrvtyycv\",\"type\":\"v\",\"name\":{\"value\":\"qawfusqpf\",\"localizedValue\":\"kczbdy\"},\"limit\":1976211081850413134,\"unit\":\"Count\"}")
+            "{\"id\":\"uqczouanb\",\"amlWorkspaceLocation\":\"lvcxglxoqw\",\"type\":\"ti\",\"name\":{\"value\":\"zbwbgwzhbhfljeyo\",\"localizedValue\":\"iovnlhrwyakzuaf\"},\"limit\":699235170978354265,\"unit\":\"Count\"}")
             .toObject(ResourceQuotaInner.class);
     }
 }

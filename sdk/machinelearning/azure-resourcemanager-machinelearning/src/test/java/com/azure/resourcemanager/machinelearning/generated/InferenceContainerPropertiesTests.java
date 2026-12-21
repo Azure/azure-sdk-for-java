@@ -13,33 +13,33 @@ public final class InferenceContainerPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         InferenceContainerProperties model = BinaryData.fromString(
-            "{\"livenessRoute\":{\"path\":\"lllibph\",\"port\":1461058147},\"readinessRoute\":{\"path\":\"mizak\",\"port\":652818557},\"scoringRoute\":{\"path\":\"nkjpdnjzha\",\"port\":2035937639},\"startupRoute\":{\"path\":\"lhjlmuoyxprimr\",\"port\":1631755461}}")
+            "{\"livenessRoute\":{\"path\":\"hxkumasjcaacfdmm\",\"port\":1903849017},\"readinessRoute\":{\"path\":\"g\",\"port\":1542411312},\"scoringRoute\":{\"path\":\"qepvufhbzeh\",\"port\":1840957180},\"startupRoute\":{\"path\":\"oqhnlb\",\"port\":1923932304}}")
             .toObject(InferenceContainerProperties.class);
-        Assertions.assertEquals("lllibph", model.livenessRoute().path());
-        Assertions.assertEquals(1461058147, model.livenessRoute().port());
-        Assertions.assertEquals("mizak", model.readinessRoute().path());
-        Assertions.assertEquals(652818557, model.readinessRoute().port());
-        Assertions.assertEquals("nkjpdnjzha", model.scoringRoute().path());
-        Assertions.assertEquals(2035937639, model.scoringRoute().port());
-        Assertions.assertEquals("lhjlmuoyxprimr", model.startupRoute().path());
-        Assertions.assertEquals(1631755461, model.startupRoute().port());
+        Assertions.assertEquals("hxkumasjcaacfdmm", model.livenessRoute().path());
+        Assertions.assertEquals(1903849017, model.livenessRoute().port());
+        Assertions.assertEquals("g", model.readinessRoute().path());
+        Assertions.assertEquals(1542411312, model.readinessRoute().port());
+        Assertions.assertEquals("qepvufhbzeh", model.scoringRoute().path());
+        Assertions.assertEquals(1840957180, model.scoringRoute().port());
+        Assertions.assertEquals("oqhnlb", model.startupRoute().path());
+        Assertions.assertEquals(1923932304, model.startupRoute().port());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        InferenceContainerProperties model
-            = new InferenceContainerProperties().withLivenessRoute(new Route().withPath("lllibph").withPort(1461058147))
-                .withReadinessRoute(new Route().withPath("mizak").withPort(652818557))
-                .withScoringRoute(new Route().withPath("nkjpdnjzha").withPort(2035937639))
-                .withStartupRoute(new Route().withPath("lhjlmuoyxprimr").withPort(1631755461));
+        InferenceContainerProperties model = new InferenceContainerProperties()
+            .withLivenessRoute(new Route().withPath("hxkumasjcaacfdmm").withPort(1903849017))
+            .withReadinessRoute(new Route().withPath("g").withPort(1542411312))
+            .withScoringRoute(new Route().withPath("qepvufhbzeh").withPort(1840957180))
+            .withStartupRoute(new Route().withPath("oqhnlb").withPort(1923932304));
         model = BinaryData.fromObject(model).toObject(InferenceContainerProperties.class);
-        Assertions.assertEquals("lllibph", model.livenessRoute().path());
-        Assertions.assertEquals(1461058147, model.livenessRoute().port());
-        Assertions.assertEquals("mizak", model.readinessRoute().path());
-        Assertions.assertEquals(652818557, model.readinessRoute().port());
-        Assertions.assertEquals("nkjpdnjzha", model.scoringRoute().path());
-        Assertions.assertEquals(2035937639, model.scoringRoute().port());
-        Assertions.assertEquals("lhjlmuoyxprimr", model.startupRoute().path());
-        Assertions.assertEquals(1631755461, model.startupRoute().port());
+        Assertions.assertEquals("hxkumasjcaacfdmm", model.livenessRoute().path());
+        Assertions.assertEquals(1903849017, model.livenessRoute().port());
+        Assertions.assertEquals("g", model.readinessRoute().path());
+        Assertions.assertEquals(1542411312, model.readinessRoute().port());
+        Assertions.assertEquals("qepvufhbzeh", model.scoringRoute().path());
+        Assertions.assertEquals(1840957180, model.scoringRoute().port());
+        Assertions.assertEquals("oqhnlb", model.startupRoute().path());
+        Assertions.assertEquals(1923932304, model.startupRoute().port());
     }
 }

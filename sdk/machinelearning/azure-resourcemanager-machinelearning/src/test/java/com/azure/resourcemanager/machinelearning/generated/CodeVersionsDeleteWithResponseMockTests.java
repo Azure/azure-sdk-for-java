@@ -28,7 +28,8 @@ public final class CodeVersionsDeleteWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         manager.codeVersions()
-            .deleteWithResponse("lotumbmwgftshfgm", "xuq", "agskoikuqi", "hskxpa", com.azure.core.util.Context.NONE);
+            .deleteWithResponse("tuwcimtcaumv", "udzpsjqrmlujmt", "nlofwuzebfq", "mpjbh",
+                com.azure.core.util.Context.NONE);
 
     }
 }

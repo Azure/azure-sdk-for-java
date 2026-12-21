@@ -12,19 +12,18 @@ import org.junit.jupiter.api.Assertions;
 public final class FeatureImportanceSettingsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        FeatureImportanceSettings model
-            = BinaryData.fromString("{\"mode\":\"Enabled\",\"targetColumn\":\"xpzruzythqkk\"}")
-                .toObject(FeatureImportanceSettings.class);
+        FeatureImportanceSettings model = BinaryData.fromString("{\"mode\":\"Enabled\",\"targetColumn\":\"ynkgfcfd\"}")
+            .toObject(FeatureImportanceSettings.class);
         Assertions.assertEquals(FeatureImportanceMode.ENABLED, model.mode());
-        Assertions.assertEquals("xpzruzythqkk", model.targetColumn());
+        Assertions.assertEquals("ynkgfcfd", model.targetColumn());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         FeatureImportanceSettings model
-            = new FeatureImportanceSettings().withMode(FeatureImportanceMode.ENABLED).withTargetColumn("xpzruzythqkk");
+            = new FeatureImportanceSettings().withMode(FeatureImportanceMode.ENABLED).withTargetColumn("ynkgfcfd");
         model = BinaryData.fromObject(model).toObject(FeatureImportanceSettings.class);
         Assertions.assertEquals(FeatureImportanceMode.ENABLED, model.mode());
-        Assertions.assertEquals("xpzruzythqkk", model.targetColumn());
+        Assertions.assertEquals("ynkgfcfd", model.targetColumn());
     }
 }

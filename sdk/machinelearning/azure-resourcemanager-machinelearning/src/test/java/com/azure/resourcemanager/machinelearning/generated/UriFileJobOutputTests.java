@@ -13,24 +13,24 @@ public final class UriFileJobOutputTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         UriFileJobOutput model = BinaryData.fromString(
-            "{\"jobOutputType\":\"uri_file\",\"assetName\":\"pspkladydgnhautw\",\"mode\":\"Upload\",\"uri\":\"zgpmnma\",\"description\":\"ddqil\"}")
+            "{\"jobOutputType\":\"uri_file\",\"assetName\":\"k\",\"mode\":\"Upload\",\"uri\":\"xieqfky\",\"description\":\"iwvjaqupbyyn\"}")
             .toObject(UriFileJobOutput.class);
-        Assertions.assertEquals("ddqil", model.description());
-        Assertions.assertEquals("pspkladydgnhautw", model.assetName());
+        Assertions.assertEquals("iwvjaqupbyyn", model.description());
+        Assertions.assertEquals("k", model.assetName());
         Assertions.assertEquals(OutputDeliveryMode.UPLOAD, model.mode());
-        Assertions.assertEquals("zgpmnma", model.uri());
+        Assertions.assertEquals("xieqfky", model.uri());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        UriFileJobOutput model = new UriFileJobOutput().withDescription("ddqil")
-            .withAssetName("pspkladydgnhautw")
+        UriFileJobOutput model = new UriFileJobOutput().withDescription("iwvjaqupbyyn")
+            .withAssetName("k")
             .withMode(OutputDeliveryMode.UPLOAD)
-            .withUri("zgpmnma");
+            .withUri("xieqfky");
         model = BinaryData.fromObject(model).toObject(UriFileJobOutput.class);
-        Assertions.assertEquals("ddqil", model.description());
-        Assertions.assertEquals("pspkladydgnhautw", model.assetName());
+        Assertions.assertEquals("iwvjaqupbyyn", model.description());
+        Assertions.assertEquals("k", model.assetName());
         Assertions.assertEquals(OutputDeliveryMode.UPLOAD, model.mode());
-        Assertions.assertEquals("zgpmnma", model.uri());
+        Assertions.assertEquals("xieqfky", model.uri());
     }
 }

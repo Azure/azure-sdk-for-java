@@ -12,15 +12,15 @@ public final class MarketplaceSubscriptionPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         MarketplaceSubscriptionProperties model = BinaryData.fromString(
-            "{\"marketplacePlan\":{\"offerId\":\"xlwyoj\",\"planId\":\"qzdkfn\",\"publisherId\":\"ixh\"},\"marketplaceSubscriptionStatus\":\"Subscribed\",\"modelId\":\"atqxmbjroumzzn\",\"provisioningState\":\"Updating\"}")
+            "{\"marketplacePlan\":{\"offerId\":\"czeuntgx\",\"planId\":\"ca\",\"publisherId\":\"tiekoifuvnyttz\"},\"marketplaceSubscriptionStatus\":\"Unsubscribed\",\"modelId\":\"gyrihlgm\",\"provisioningState\":\"Failed\"}")
             .toObject(MarketplaceSubscriptionProperties.class);
-        Assertions.assertEquals("atqxmbjroumzzn", model.modelId());
+        Assertions.assertEquals("gyrihlgm", model.modelId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        MarketplaceSubscriptionProperties model = new MarketplaceSubscriptionProperties().withModelId("atqxmbjroumzzn");
+        MarketplaceSubscriptionProperties model = new MarketplaceSubscriptionProperties().withModelId("gyrihlgm");
         model = BinaryData.fromObject(model).toObject(MarketplaceSubscriptionProperties.class);
-        Assertions.assertEquals("atqxmbjroumzzn", model.modelId());
+        Assertions.assertEquals("gyrihlgm", model.modelId());
     }
 }

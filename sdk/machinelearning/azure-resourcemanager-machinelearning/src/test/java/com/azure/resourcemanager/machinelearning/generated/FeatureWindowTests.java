@@ -14,18 +14,18 @@ public final class FeatureWindowTests {
     public void testDeserialize() throws Exception {
         FeatureWindow model = BinaryData
             .fromString(
-                "{\"featureWindowEnd\":\"2021-01-05T17:55:45Z\",\"featureWindowStart\":\"2020-12-25T17:27:26Z\"}")
+                "{\"featureWindowEnd\":\"2021-01-15T15:59:06Z\",\"featureWindowStart\":\"2021-10-09T04:02:01Z\"}")
             .toObject(FeatureWindow.class);
-        Assertions.assertEquals(OffsetDateTime.parse("2021-01-05T17:55:45Z"), model.featureWindowEnd());
-        Assertions.assertEquals(OffsetDateTime.parse("2020-12-25T17:27:26Z"), model.featureWindowStart());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-01-15T15:59:06Z"), model.featureWindowEnd());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-10-09T04:02:01Z"), model.featureWindowStart());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        FeatureWindow model = new FeatureWindow().withFeatureWindowEnd(OffsetDateTime.parse("2021-01-05T17:55:45Z"))
-            .withFeatureWindowStart(OffsetDateTime.parse("2020-12-25T17:27:26Z"));
+        FeatureWindow model = new FeatureWindow().withFeatureWindowEnd(OffsetDateTime.parse("2021-01-15T15:59:06Z"))
+            .withFeatureWindowStart(OffsetDateTime.parse("2021-10-09T04:02:01Z"));
         model = BinaryData.fromObject(model).toObject(FeatureWindow.class);
-        Assertions.assertEquals(OffsetDateTime.parse("2021-01-05T17:55:45Z"), model.featureWindowEnd());
-        Assertions.assertEquals(OffsetDateTime.parse("2020-12-25T17:27:26Z"), model.featureWindowStart());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-01-15T15:59:06Z"), model.featureWindowEnd());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-10-09T04:02:01Z"), model.featureWindowStart());
     }
 }

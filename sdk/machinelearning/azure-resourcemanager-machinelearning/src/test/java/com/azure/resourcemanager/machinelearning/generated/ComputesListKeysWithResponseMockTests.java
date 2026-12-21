@@ -29,7 +29,7 @@ public final class ComputesListKeysWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         ComputeSecrets response = manager.computes()
-            .listKeysWithResponse("zzugdorc", "pqvovsirtasep", "plpexhh", com.azure.core.util.Context.NONE)
+            .listKeysWithResponse("outj", "iw", "nwdkgbzjoyypt", com.azure.core.util.Context.NONE)
             .getValue();
 
     }

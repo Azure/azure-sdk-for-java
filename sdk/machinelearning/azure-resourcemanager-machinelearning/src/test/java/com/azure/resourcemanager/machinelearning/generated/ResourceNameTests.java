@@ -10,7 +10,7 @@ import com.azure.resourcemanager.machinelearning.models.ResourceName;
 public final class ResourceNameTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        ResourceName model
-            = BinaryData.fromString("{\"value\":\"bozvo\",\"localizedValue\":\"tclnh\"}").toObject(ResourceName.class);
+        ResourceName model = BinaryData.fromString("{\"value\":\"eatjiobnir\",\"localizedValue\":\"extqd\"}")
+            .toObject(ResourceName.class);
     }
 }

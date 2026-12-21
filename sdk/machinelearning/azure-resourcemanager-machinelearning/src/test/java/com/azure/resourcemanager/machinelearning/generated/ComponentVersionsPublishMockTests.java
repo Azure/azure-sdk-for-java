@@ -29,10 +29,10 @@ public final class ComponentVersionsPublishMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         manager.componentVersions()
-            .publish("aaiaibtvavlya", "tlocnwmefzvzuzq", "rl", "o",
-                new DestinationAsset().withDestinationName("bzgy")
-                    .withDestinationVersion("nfs")
-                    .withRegistryName("qnc"),
+            .publish("ekejchxzjdc", "uzscyfyi", "ecmasjnfgngxaoje", "yvfx",
+                new DestinationAsset().withDestinationName("ckmoaljaxvwxt")
+                    .withDestinationVersion("zhvojyffwflbk")
+                    .withRegistryName("dzuiygtcyzcjef"),
                 com.azure.core.util.Context.NONE);
 
     }

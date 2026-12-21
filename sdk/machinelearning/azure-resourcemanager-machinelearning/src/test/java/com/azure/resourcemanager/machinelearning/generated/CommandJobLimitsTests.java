@@ -12,15 +12,15 @@ import org.junit.jupiter.api.Assertions;
 public final class CommandJobLimitsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        CommandJobLimits model = BinaryData.fromString("{\"jobLimitsType\":\"Command\",\"timeout\":\"PT83H20M50S\"}")
+        CommandJobLimits model = BinaryData.fromString("{\"jobLimitsType\":\"Command\",\"timeout\":\"PT220H58M25S\"}")
             .toObject(CommandJobLimits.class);
-        Assertions.assertEquals(Duration.parse("PT83H20M50S"), model.timeout());
+        Assertions.assertEquals(Duration.parse("PT220H58M25S"), model.timeout());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        CommandJobLimits model = new CommandJobLimits().withTimeout(Duration.parse("PT83H20M50S"));
+        CommandJobLimits model = new CommandJobLimits().withTimeout(Duration.parse("PT220H58M25S"));
         model = BinaryData.fromObject(model).toObject(CommandJobLimits.class);
-        Assertions.assertEquals(Duration.parse("PT83H20M50S"), model.timeout());
+        Assertions.assertEquals(Duration.parse("PT220H58M25S"), model.timeout());
     }
 }

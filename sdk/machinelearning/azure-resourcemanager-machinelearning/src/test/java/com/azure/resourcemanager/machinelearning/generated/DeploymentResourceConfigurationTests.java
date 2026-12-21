@@ -14,21 +14,21 @@ public final class DeploymentResourceConfigurationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         DeploymentResourceConfiguration model = BinaryData.fromString(
-            "{\"instanceCount\":1368173114,\"instanceType\":\"w\",\"properties\":{\"c\":\"\\\"datadujtmvcope\\\"\",\"gtuwkff\":\"\\\"datajurbuhhlkyqltqsr\\\"\",\"sysidfvclglxnf\":\"\\\"datajk\\\"\",\"usqogsfikayia\":\"\\\"dataijtk\\\"\"}}")
+            "{\"instanceCount\":2055673505,\"instanceType\":\"rnnhjxs\",\"properties\":{\"wetp\":\"\\\"datahqkb\\\"\",\"se\":\"\\\"datazycyqiqyhg\\\"\",\"sfledyn\":\"\\\"datazlex\\\"\",\"fbzkk\":\"\\\"datajpziu\\\"\"}}")
             .toObject(DeploymentResourceConfiguration.class);
-        Assertions.assertEquals(1368173114, model.instanceCount());
-        Assertions.assertEquals("w", model.instanceType());
+        Assertions.assertEquals(2055673505, model.instanceCount());
+        Assertions.assertEquals("rnnhjxs", model.instanceType());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        DeploymentResourceConfiguration model = new DeploymentResourceConfiguration().withInstanceCount(1368173114)
-            .withInstanceType("w")
-            .withProperties(mapOf("c", "\"datadujtmvcope\"", "gtuwkff", "\"datajurbuhhlkyqltqsr\"", "sysidfvclglxnf",
-                "\"datajk\"", "usqogsfikayia", "\"dataijtk\""));
+        DeploymentResourceConfiguration model = new DeploymentResourceConfiguration().withInstanceCount(2055673505)
+            .withInstanceType("rnnhjxs")
+            .withProperties(mapOf("wetp", "\"datahqkb\"", "se", "\"datazycyqiqyhg\"", "sfledyn", "\"datazlex\"",
+                "fbzkk", "\"datajpziu\""));
         model = BinaryData.fromObject(model).toObject(DeploymentResourceConfiguration.class);
-        Assertions.assertEquals(1368173114, model.instanceCount());
-        Assertions.assertEquals("w", model.instanceType());
+        Assertions.assertEquals(2055673505, model.instanceCount());
+        Assertions.assertEquals("rnnhjxs", model.instanceType());
     }
 
     // Use "Map.of" if available

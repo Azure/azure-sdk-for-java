@@ -17,46 +17,47 @@ public final class ForecastingTrainingSettingsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ForecastingTrainingSettings model = BinaryData.fromString(
-            "{\"allowedTrainingAlgorithms\":[\"Naive\",\"SeasonalAverage\"],\"blockedTrainingAlgorithms\":[\"Naive\",\"KNN\",\"XGBoostRegressor\",\"LightGBM\"],\"enableDnnTraining\":false,\"enableModelExplainability\":false,\"enableOnnxCompatibleModels\":true,\"enableStackEnsemble\":true,\"enableVoteEnsemble\":true,\"ensembleModelDownloadTimeout\":\"PT143H43M13S\",\"stackEnsembleSettings\":{\"stackMetaLearnerKWargs\":\"\\\"datayezolgjzmicu\\\"\",\"stackMetaLearnerTrainPercentage\":6.976223204061216,\"stackMetaLearnerType\":\"LogisticRegression\"}}")
+            "{\"allowedTrainingAlgorithms\":[\"TCNForecaster\",\"KNN\",\"RandomForest\",\"DecisionTree\"],\"blockedTrainingAlgorithms\":[\"SeasonalAverage\",\"SeasonalAverage\",\"DecisionTree\"],\"enableDnnTraining\":false,\"enableModelExplainability\":false,\"enableOnnxCompatibleModels\":false,\"enableStackEnsemble\":false,\"enableVoteEnsemble\":true,\"ensembleModelDownloadTimeout\":\"PT236H41M41S\",\"stackEnsembleSettings\":{\"stackMetaLearnerKWargs\":\"\\\"datah\\\"\",\"stackMetaLearnerTrainPercentage\":43.61055249519986,\"stackMetaLearnerType\":\"ElasticNetCV\"}}")
             .toObject(ForecastingTrainingSettings.class);
         Assertions.assertFalse(model.enableDnnTraining());
         Assertions.assertFalse(model.enableModelExplainability());
-        Assertions.assertTrue(model.enableOnnxCompatibleModels());
-        Assertions.assertTrue(model.enableStackEnsemble());
+        Assertions.assertFalse(model.enableOnnxCompatibleModels());
+        Assertions.assertFalse(model.enableStackEnsemble());
         Assertions.assertTrue(model.enableVoteEnsemble());
-        Assertions.assertEquals(Duration.parse("PT143H43M13S"), model.ensembleModelDownloadTimeout());
-        Assertions.assertEquals(6.976223204061216D, model.stackEnsembleSettings().stackMetaLearnerTrainPercentage());
-        Assertions.assertEquals(StackMetaLearnerType.LOGISTIC_REGRESSION,
+        Assertions.assertEquals(Duration.parse("PT236H41M41S"), model.ensembleModelDownloadTimeout());
+        Assertions.assertEquals(43.61055249519986D, model.stackEnsembleSettings().stackMetaLearnerTrainPercentage());
+        Assertions.assertEquals(StackMetaLearnerType.ELASTIC_NET_CV,
             model.stackEnsembleSettings().stackMetaLearnerType());
-        Assertions.assertEquals(ForecastingModels.NAIVE, model.allowedTrainingAlgorithms().get(0));
-        Assertions.assertEquals(ForecastingModels.NAIVE, model.blockedTrainingAlgorithms().get(0));
+        Assertions.assertEquals(ForecastingModels.TCNFORECASTER, model.allowedTrainingAlgorithms().get(0));
+        Assertions.assertEquals(ForecastingModels.SEASONAL_AVERAGE, model.blockedTrainingAlgorithms().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ForecastingTrainingSettings model = new ForecastingTrainingSettings().withEnableDnnTraining(false)
             .withEnableModelExplainability(false)
-            .withEnableOnnxCompatibleModels(true)
-            .withEnableStackEnsemble(true)
+            .withEnableOnnxCompatibleModels(false)
+            .withEnableStackEnsemble(false)
             .withEnableVoteEnsemble(true)
-            .withEnsembleModelDownloadTimeout(Duration.parse("PT143H43M13S"))
-            .withStackEnsembleSettings(new StackEnsembleSettings().withStackMetaLearnerKWargs("\"datayezolgjzmicu\"")
-                .withStackMetaLearnerTrainPercentage(6.976223204061216D)
-                .withStackMetaLearnerType(StackMetaLearnerType.LOGISTIC_REGRESSION))
-            .withAllowedTrainingAlgorithms(Arrays.asList(ForecastingModels.NAIVE, ForecastingModels.SEASONAL_AVERAGE))
-            .withBlockedTrainingAlgorithms(Arrays.asList(ForecastingModels.NAIVE, ForecastingModels.KNN,
-                ForecastingModels.XGBOOST_REGRESSOR, ForecastingModels.LIGHT_GBM));
+            .withEnsembleModelDownloadTimeout(Duration.parse("PT236H41M41S"))
+            .withStackEnsembleSettings(new StackEnsembleSettings().withStackMetaLearnerKWargs("\"datah\"")
+                .withStackMetaLearnerTrainPercentage(43.61055249519986D)
+                .withStackMetaLearnerType(StackMetaLearnerType.ELASTIC_NET_CV))
+            .withAllowedTrainingAlgorithms(Arrays.asList(ForecastingModels.TCNFORECASTER, ForecastingModels.KNN,
+                ForecastingModels.RANDOM_FOREST, ForecastingModels.DECISION_TREE))
+            .withBlockedTrainingAlgorithms(Arrays.asList(ForecastingModels.SEASONAL_AVERAGE,
+                ForecastingModels.SEASONAL_AVERAGE, ForecastingModels.DECISION_TREE));
         model = BinaryData.fromObject(model).toObject(ForecastingTrainingSettings.class);
         Assertions.assertFalse(model.enableDnnTraining());
         Assertions.assertFalse(model.enableModelExplainability());
-        Assertions.assertTrue(model.enableOnnxCompatibleModels());
-        Assertions.assertTrue(model.enableStackEnsemble());
+        Assertions.assertFalse(model.enableOnnxCompatibleModels());
+        Assertions.assertFalse(model.enableStackEnsemble());
         Assertions.assertTrue(model.enableVoteEnsemble());
-        Assertions.assertEquals(Duration.parse("PT143H43M13S"), model.ensembleModelDownloadTimeout());
-        Assertions.assertEquals(6.976223204061216D, model.stackEnsembleSettings().stackMetaLearnerTrainPercentage());
-        Assertions.assertEquals(StackMetaLearnerType.LOGISTIC_REGRESSION,
+        Assertions.assertEquals(Duration.parse("PT236H41M41S"), model.ensembleModelDownloadTimeout());
+        Assertions.assertEquals(43.61055249519986D, model.stackEnsembleSettings().stackMetaLearnerTrainPercentage());
+        Assertions.assertEquals(StackMetaLearnerType.ELASTIC_NET_CV,
             model.stackEnsembleSettings().stackMetaLearnerType());
-        Assertions.assertEquals(ForecastingModels.NAIVE, model.allowedTrainingAlgorithms().get(0));
-        Assertions.assertEquals(ForecastingModels.NAIVE, model.blockedTrainingAlgorithms().get(0));
+        Assertions.assertEquals(ForecastingModels.TCNFORECASTER, model.allowedTrainingAlgorithms().get(0));
+        Assertions.assertEquals(ForecastingModels.SEASONAL_AVERAGE, model.blockedTrainingAlgorithms().get(0));
     }
 }

@@ -14,24 +14,26 @@ public final class FeaturestoreEntityContainerPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         FeaturestoreEntityContainerProperties model = BinaryData.fromString(
-            "{\"provisioningState\":\"Failed\",\"isArchived\":false,\"latestVersion\":\"ofqcvovjufycsjm\",\"nextVersion\":\"e\",\"description\":\"ej\",\"properties\":{\"elqerpp\":\"uxegthortudawlpj\",\"alwcjgckbb\":\"cbgqnzmnhiil\"},\"tags\":{\"ftipwcxbyubhiq\":\"gzpraoxnyuffats\",\"pnuhzafccnu\":\"xyur\",\"yl\":\"iig\"}}")
+            "{\"provisioningState\":\"Creating\",\"isArchived\":false,\"latestVersion\":\"exrmcqibycnojvk\",\"nextVersion\":\"e\",\"description\":\"sgzvahapjyzhpv\",\"properties\":{\"gfhzovawjvzunlut\":\"cjrvxdjzlmwlxkv\",\"i\":\"nnprn\",\"tskzbbtdzumveek\":\"eilpjzuaejxdu\",\"uh\":\"pwo\"},\"tags\":{\"uusdttouwa\":\"bsjyofdx\"}}")
             .toObject(FeaturestoreEntityContainerProperties.class);
-        Assertions.assertEquals("ej", model.description());
-        Assertions.assertEquals("uxegthortudawlpj", model.properties().get("elqerpp"));
-        Assertions.assertEquals("gzpraoxnyuffats", model.tags().get("ftipwcxbyubhiq"));
+        Assertions.assertEquals("sgzvahapjyzhpv", model.description());
+        Assertions.assertEquals("cjrvxdjzlmwlxkv", model.properties().get("gfhzovawjvzunlut"));
+        Assertions.assertEquals("bsjyofdx", model.tags().get("uusdttouwa"));
         Assertions.assertFalse(model.isArchived());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        FeaturestoreEntityContainerProperties model = new FeaturestoreEntityContainerProperties().withDescription("ej")
-            .withProperties(mapOf("elqerpp", "uxegthortudawlpj", "alwcjgckbb", "cbgqnzmnhiil"))
-            .withTags(mapOf("ftipwcxbyubhiq", "gzpraoxnyuffats", "pnuhzafccnu", "xyur", "yl", "iig"))
-            .withIsArchived(false);
+        FeaturestoreEntityContainerProperties model
+            = new FeaturestoreEntityContainerProperties().withDescription("sgzvahapjyzhpv")
+                .withProperties(mapOf("gfhzovawjvzunlut", "cjrvxdjzlmwlxkv", "i", "nnprn", "tskzbbtdzumveek",
+                    "eilpjzuaejxdu", "uh", "pwo"))
+                .withTags(mapOf("uusdttouwa", "bsjyofdx"))
+                .withIsArchived(false);
         model = BinaryData.fromObject(model).toObject(FeaturestoreEntityContainerProperties.class);
-        Assertions.assertEquals("ej", model.description());
-        Assertions.assertEquals("uxegthortudawlpj", model.properties().get("elqerpp"));
-        Assertions.assertEquals("gzpraoxnyuffats", model.tags().get("ftipwcxbyubhiq"));
+        Assertions.assertEquals("sgzvahapjyzhpv", model.description());
+        Assertions.assertEquals("cjrvxdjzlmwlxkv", model.properties().get("gfhzovawjvzunlut"));
+        Assertions.assertEquals("bsjyofdx", model.tags().get("uusdttouwa"));
         Assertions.assertFalse(model.isArchived());
     }
 

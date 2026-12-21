@@ -14,18 +14,18 @@ public final class PrivateLinkResourceInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         PrivateLinkResourceInner model = BinaryData.fromString(
-            "{\"identity\":{\"principalId\":\"miemqyftgpqos\",\"tenantId\":\"fqvjmghpakbqyhls\",\"type\":\"UserAssigned\",\"userAssignedIdentities\":{\"mmqmbwppx\":{\"principalId\":\"meqagkncjmyb\",\"clientId\":\"evztnjawrhul\"},\"vyljubvfjyzufldi\":{\"principalId\":\"xbkitzmnhita\",\"clientId\":\"ucltjlxsgcemegdz\"}}},\"location\":\"ivl\",\"properties\":{\"groupId\":\"g\",\"requiredMembers\":[\"cxauhvcgzxhklsqx\",\"oiyygkts\"],\"requiredZoneNames\":[\"xxoxwfzbkv\"]},\"sku\":{\"name\":\"nxfx\",\"tier\":\"Basic\",\"size\":\"wbebsnbwutlv\",\"family\":\"msumustihtgrafj\",\"capacity\":2045953175},\"tags\":{\"mkvaeu\":\"xmmjczvogtderjen\",\"pdhewokyqs\":\"qdwxhhlbmyphfxn\",\"sy\":\"kx\",\"hqbtodjfyxbvkv\":\"b\"},\"id\":\"dmv\",\"name\":\"d\",\"type\":\"wcrugyozzz\"}")
+            "{\"identity\":{\"principalId\":\"uifkzqqhb\",\"tenantId\":\"loilmkfbeo\",\"type\":\"SystemAssigned\",\"userAssignedIdentities\":{\"qn\":{\"principalId\":\"ngvyvuoik\",\"clientId\":\"psxntugfwi\"},\"hdxt\":{\"principalId\":\"clo\",\"clientId\":\"mvswxvjeleif\"}}},\"location\":\"ulkrybpaev\",\"properties\":{\"groupId\":\"yjecrqkwakkch\",\"requiredMembers\":[\"ulborcxuibsdq\",\"dyblpe\",\"t\",\"m\"],\"requiredZoneNames\":[\"weoqhb\",\"qlqfblerufollcs\",\"juci\"]},\"sku\":{\"name\":\"y\",\"tier\":\"Premium\",\"size\":\"tpnerxvjea\",\"family\":\"ahelh\",\"capacity\":633743152},\"tags\":{\"dos\":\"ieqamcthtpqgf\",\"gwahcrxo\":\"zkdiuvflgzhcw\"},\"id\":\"rutvnpccxz\",\"name\":\"vx\",\"type\":\"mhzghhhkvnnjdtu\"}")
             .toObject(PrivateLinkResourceInner.class);
-        Assertions.assertEquals(ManagedServiceIdentityType.USER_ASSIGNED, model.identity().type());
-        Assertions.assertEquals("ivl", model.location());
-        Assertions.assertEquals("nxfx", model.sku().name());
-        Assertions.assertEquals(SkuTier.BASIC, model.sku().tier());
-        Assertions.assertEquals("wbebsnbwutlv", model.sku().size());
-        Assertions.assertEquals("msumustihtgrafj", model.sku().family());
-        Assertions.assertEquals(2045953175, model.sku().capacity());
-        Assertions.assertEquals("xmmjczvogtderjen", model.tags().get("mkvaeu"));
-        Assertions.assertEquals("g", model.groupId());
-        Assertions.assertEquals("cxauhvcgzxhklsqx", model.requiredMembers().get(0));
-        Assertions.assertEquals("xxoxwfzbkv", model.requiredZoneNames().get(0));
+        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED, model.identity().type());
+        Assertions.assertEquals("ulkrybpaev", model.location());
+        Assertions.assertEquals("y", model.sku().name());
+        Assertions.assertEquals(SkuTier.PREMIUM, model.sku().tier());
+        Assertions.assertEquals("tpnerxvjea", model.sku().size());
+        Assertions.assertEquals("ahelh", model.sku().family());
+        Assertions.assertEquals(633743152, model.sku().capacity());
+        Assertions.assertEquals("ieqamcthtpqgf", model.tags().get("dos"));
+        Assertions.assertEquals("yjecrqkwakkch", model.groupId());
+        Assertions.assertEquals("ulborcxuibsdq", model.requiredMembers().get(0));
+        Assertions.assertEquals("weoqhb", model.requiredZoneNames().get(0));
     }
 }

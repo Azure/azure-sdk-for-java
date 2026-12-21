@@ -12,22 +12,22 @@ import org.junit.jupiter.api.Assertions;
 public final class JupyterKernelConfigTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        JupyterKernelConfig model = BinaryData
-            .fromString("{\"argv\":[\"ginxdvmaoy\"],\"displayName\":\"fvgyxzmxynofxl\",\"language\":\"xoqxtdnzujsj\"}")
+        JupyterKernelConfig model = BinaryData.fromString(
+            "{\"argv\":[\"gk\",\"swzeyxry\",\"armhpwbuklv\"],\"displayName\":\"fasgtlvhqpo\",\"language\":\"osjaemc\"}")
             .toObject(JupyterKernelConfig.class);
-        Assertions.assertEquals("ginxdvmaoy", model.argv().get(0));
-        Assertions.assertEquals("fvgyxzmxynofxl", model.displayName());
-        Assertions.assertEquals("xoqxtdnzujsj", model.language());
+        Assertions.assertEquals("gk", model.argv().get(0));
+        Assertions.assertEquals("fasgtlvhqpo", model.displayName());
+        Assertions.assertEquals("osjaemc", model.language());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        JupyterKernelConfig model = new JupyterKernelConfig().withArgv(Arrays.asList("ginxdvmaoy"))
-            .withDisplayName("fvgyxzmxynofxl")
-            .withLanguage("xoqxtdnzujsj");
+        JupyterKernelConfig model = new JupyterKernelConfig().withArgv(Arrays.asList("gk", "swzeyxry", "armhpwbuklv"))
+            .withDisplayName("fasgtlvhqpo")
+            .withLanguage("osjaemc");
         model = BinaryData.fromObject(model).toObject(JupyterKernelConfig.class);
-        Assertions.assertEquals("ginxdvmaoy", model.argv().get(0));
-        Assertions.assertEquals("fvgyxzmxynofxl", model.displayName());
-        Assertions.assertEquals("xoqxtdnzujsj", model.language());
+        Assertions.assertEquals("gk", model.argv().get(0));
+        Assertions.assertEquals("fasgtlvhqpo", model.displayName());
+        Assertions.assertEquals("osjaemc", model.language());
     }
 }

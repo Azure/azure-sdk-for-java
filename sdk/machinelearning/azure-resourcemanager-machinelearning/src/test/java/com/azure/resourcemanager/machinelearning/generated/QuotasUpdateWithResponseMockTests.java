@@ -24,7 +24,7 @@ public final class QuotasUpdateWithResponseMockTests {
     @Test
     public void testUpdateWithResponse() throws Exception {
         String responseStr
-            = "{\"value\":[{\"id\":\"ykwbhzs\",\"type\":\"djitlqxpsnnnxhgd\",\"limit\":3915618484918291798,\"unit\":\"Count\",\"status\":\"Success\"}],\"nextLink\":\"gaicjkqjz\"}";
+            = "{\"value\":[{\"id\":\"jqh\",\"type\":\"ojnbbbgvmowy\",\"limit\":3992931545322355741,\"unit\":\"Count\",\"status\":\"Success\"},{\"id\":\"hnzsckfuzuchot\",\"type\":\"tqhq\",\"limit\":7274523139418656682,\"unit\":\"Count\",\"status\":\"Failure\"},{\"id\":\"w\",\"type\":\"ns\",\"limit\":1834342003519164926,\"unit\":\"Count\",\"status\":\"InvalidVMFamilyName\"},{\"id\":\"twfuothisxz\",\"type\":\"k\",\"limit\":3456273566005372242,\"unit\":\"Count\",\"status\":\"InvalidVMFamilyName\"}],\"nextLink\":\"sxqojpgxcgqkhyvt\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -34,11 +34,17 @@ public final class QuotasUpdateWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         UpdateWorkspaceQuotasResult response = manager.quotas()
-            .updateWithResponse("v",
-                new QuotaUpdateParameters().withValue(Arrays.asList(new QuotaBaseProperties().withId("aarqhpxwqhzsxgmg")
-                    .withType("gmtywivbu")
-                    .withLimit(9135432314065878765L)
-                    .withUnit(QuotaUnit.COUNT))).withLocation("klv"),
+            .updateWithResponse("zjnkgdsursumb",
+                new QuotaUpdateParameters().withValue(Arrays.asList(
+                    new QuotaBaseProperties().withId("b")
+                        .withType("psv")
+                        .withLimit(4288846757345298353L)
+                        .withUnit(QuotaUnit.COUNT),
+                    new QuotaBaseProperties().withId("uuy")
+                        .withType("olrufv")
+                        .withLimit(1052498211933148499L)
+                        .withUnit(QuotaUnit.COUNT)))
+                    .withLocation("ls"),
                 com.azure.core.util.Context.NONE)
             .getValue();
 

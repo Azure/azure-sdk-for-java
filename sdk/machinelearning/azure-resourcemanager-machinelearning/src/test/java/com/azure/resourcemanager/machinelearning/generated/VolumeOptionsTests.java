@@ -11,14 +11,14 @@ import org.junit.jupiter.api.Assertions;
 public final class VolumeOptionsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        VolumeOptions model = BinaryData.fromString("{\"nocopy\":true}").toObject(VolumeOptions.class);
-        Assertions.assertTrue(model.nocopy());
+        VolumeOptions model = BinaryData.fromString("{\"nocopy\":false}").toObject(VolumeOptions.class);
+        Assertions.assertFalse(model.nocopy());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        VolumeOptions model = new VolumeOptions().withNocopy(true);
+        VolumeOptions model = new VolumeOptions().withNocopy(false);
         model = BinaryData.fromObject(model).toObject(VolumeOptions.class);
-        Assertions.assertTrue(model.nocopy());
+        Assertions.assertFalse(model.nocopy());
     }
 }

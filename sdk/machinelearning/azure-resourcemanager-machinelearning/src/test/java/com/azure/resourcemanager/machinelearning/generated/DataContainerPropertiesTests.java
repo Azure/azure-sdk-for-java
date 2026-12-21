@@ -15,27 +15,27 @@ public final class DataContainerPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         DataContainerProperties model = BinaryData.fromString(
-            "{\"dataType\":\"uri_file\",\"isArchived\":false,\"latestVersion\":\"ryeu\",\"nextVersion\":\"jkqa\",\"description\":\"gzslesjcbhernnti\",\"properties\":{\"uwrbehwagoh\":\"jcvb\"},\"tags\":{\"emvvhm\":\"fkmr\"}}")
+            "{\"dataType\":\"uri_file\",\"isArchived\":true,\"latestVersion\":\"ujidsuyono\",\"nextVersion\":\"laocqxtccmg\",\"description\":\"dxyt\",\"properties\":{\"hdzhlrqj\":\"yrxvwfudwpznt\",\"bkyvp\":\"hckfrlhrx\",\"uzbpzkafku\":\"ca\",\"rnwb\":\"b\"},\"tags\":{\"rts\":\"hseyvju\",\"mx\":\"hspkdeemao\"}}")
             .toObject(DataContainerProperties.class);
-        Assertions.assertEquals("gzslesjcbhernnti", model.description());
-        Assertions.assertEquals("jcvb", model.properties().get("uwrbehwagoh"));
-        Assertions.assertEquals("fkmr", model.tags().get("emvvhm"));
-        Assertions.assertFalse(model.isArchived());
+        Assertions.assertEquals("dxyt", model.description());
+        Assertions.assertEquals("yrxvwfudwpznt", model.properties().get("hdzhlrqj"));
+        Assertions.assertEquals("hseyvju", model.tags().get("rts"));
+        Assertions.assertTrue(model.isArchived());
         Assertions.assertEquals(DataType.URI_FILE, model.dataType());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        DataContainerProperties model = new DataContainerProperties().withDescription("gzslesjcbhernnti")
-            .withProperties(mapOf("uwrbehwagoh", "jcvb"))
-            .withTags(mapOf("emvvhm", "fkmr"))
-            .withIsArchived(false)
+        DataContainerProperties model = new DataContainerProperties().withDescription("dxyt")
+            .withProperties(mapOf("hdzhlrqj", "yrxvwfudwpznt", "bkyvp", "hckfrlhrx", "uzbpzkafku", "ca", "rnwb", "b"))
+            .withTags(mapOf("rts", "hseyvju", "mx", "hspkdeemao"))
+            .withIsArchived(true)
             .withDataType(DataType.URI_FILE);
         model = BinaryData.fromObject(model).toObject(DataContainerProperties.class);
-        Assertions.assertEquals("gzslesjcbhernnti", model.description());
-        Assertions.assertEquals("jcvb", model.properties().get("uwrbehwagoh"));
-        Assertions.assertEquals("fkmr", model.tags().get("emvvhm"));
-        Assertions.assertFalse(model.isArchived());
+        Assertions.assertEquals("dxyt", model.description());
+        Assertions.assertEquals("yrxvwfudwpznt", model.properties().get("hdzhlrqj"));
+        Assertions.assertEquals("hseyvju", model.tags().get("rts"));
+        Assertions.assertTrue(model.isArchived());
         Assertions.assertEquals(DataType.URI_FILE, model.dataType());
     }
 

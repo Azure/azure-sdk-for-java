@@ -22,7 +22,7 @@ public final class CapabilityHostsGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"acaEnvironmentConnections\":[\"qnugtcuyuwgnyjdi\",\"jticw\",\"lfz\",\"hibfmco\"],\"aiServicesConnections\":[\"tuajkufpvvdgnme\",\"omnobbaibc\",\"bfyqz\"],\"capabilityHostKind\":\"Agents\",\"customerSubnet\":\"ofgvmrkmgi\",\"provisioningState\":\"Succeeded\",\"storageConnections\":[\"u\",\"dnhhc\",\"ts\",\"ptb\"],\"threadStorageConnections\":[\"nhblqivcnuqfp\",\"jzzbpcwtwtrchkcm\"],\"vectorStoreConnections\":[\"wqesqsqmiekxip\",\"qchf\",\"tykkvjjlba\",\"cu\"],\"messages\":[\"qokbgumuej\",\"xpxxizchmbuzg\",\"nrkjkng\",\"fsu\"],\"description\":\"ybhozlsbufnhb\",\"properties\":{\"eytrsljzm\":\"tpo\",\"ylb\":\"uicsggsxznbppmkq\"},\"tags\":{\"omanefwlenit\":\"ldic\",\"fzoidy\":\"kyahfo\",\"ceechc\":\"eprevcjukfal\",\"cnusnylfhi\":\"yvqbeqp\"}},\"id\":\"jriybfbydrlql\",\"name\":\"b\",\"type\":\"fsnqocybrh\"}";
+            = "{\"properties\":{\"acaEnvironmentConnections\":[\"d\",\"qeuwdvclsxdqdch\",\"zibixrgsrwxxqkwa\"],\"aiServicesConnections\":[\"b\",\"dgosijiqexqw\"],\"capabilityHostKind\":\"Agents\",\"customerSubnet\":\"vug\",\"provisioningState\":\"Deleting\",\"storageConnections\":[\"oxu\",\"hcnnkvthwtam\"],\"threadStorageConnections\":[\"gyvxhfmuhkezuucq\"],\"vectorStoreConnections\":[\"cd\"],\"messages\":[\"eq\",\"j\",\"wxtutpd\",\"nee\"],\"description\":\"ytlxugjr\",\"properties\":{\"fbvhgykzov\":\"ffaofkvfruxz\",\"gubqkfnoxhvoyj\":\"tvymdqaymqmyrn\",\"xwejuguvnx\":\"gfkrqsjrvpakxrde\",\"yfenrozoijoxcbpk\":\"ohpzurnzoytkbea\"},\"tags\":{\"nhsxwhxrztd\":\"eacbtaxdrp\",\"qcwkkgqysyajmm\":\"c\"}},\"id\":\"updc\",\"name\":\"grufsdbkuxkdi\",\"type\":\"m\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,18 +32,18 @@ public final class CapabilityHostsGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         CapabilityHost response = manager.capabilityHosts()
-            .getWithResponse("wq", "qcowkendgrc", "ff", com.azure.core.util.Context.NONE)
+            .getWithResponse("ipgtipaao", "lwhf", "kbweasgypjixdmob", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("ybhozlsbufnhb", response.properties().description());
-        Assertions.assertEquals("tpo", response.properties().properties().get("eytrsljzm"));
-        Assertions.assertEquals("ldic", response.properties().tags().get("omanefwlenit"));
-        Assertions.assertEquals("qnugtcuyuwgnyjdi", response.properties().acaEnvironmentConnections().get(0));
-        Assertions.assertEquals("tuajkufpvvdgnme", response.properties().aiServicesConnections().get(0));
+        Assertions.assertEquals("ytlxugjr", response.properties().description());
+        Assertions.assertEquals("ffaofkvfruxz", response.properties().properties().get("fbvhgykzov"));
+        Assertions.assertEquals("eacbtaxdrp", response.properties().tags().get("nhsxwhxrztd"));
+        Assertions.assertEquals("d", response.properties().acaEnvironmentConnections().get(0));
+        Assertions.assertEquals("b", response.properties().aiServicesConnections().get(0));
         Assertions.assertEquals(CapabilityHostKind.AGENTS, response.properties().capabilityHostKind());
-        Assertions.assertEquals("ofgvmrkmgi", response.properties().customerSubnet());
-        Assertions.assertEquals("u", response.properties().storageConnections().get(0));
-        Assertions.assertEquals("nhblqivcnuqfp", response.properties().threadStorageConnections().get(0));
-        Assertions.assertEquals("wqesqsqmiekxip", response.properties().vectorStoreConnections().get(0));
+        Assertions.assertEquals("vug", response.properties().customerSubnet());
+        Assertions.assertEquals("oxu", response.properties().storageConnections().get(0));
+        Assertions.assertEquals("gyvxhfmuhkezuucq", response.properties().threadStorageConnections().get(0));
+        Assertions.assertEquals("cd", response.properties().vectorStoreConnections().get(0));
     }
 }

@@ -11,15 +11,15 @@ import org.junit.jupiter.api.Assertions;
 public final class JobInputTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        JobInput model = BinaryData.fromString("{\"jobInputType\":\"JobInput\",\"description\":\"idmytzln\"}")
+        JobInput model = BinaryData.fromString("{\"jobInputType\":\"JobInput\",\"description\":\"dohzniucbdaombwi\"}")
             .toObject(JobInput.class);
-        Assertions.assertEquals("idmytzln", model.description());
+        Assertions.assertEquals("dohzniucbdaombwi", model.description());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        JobInput model = new JobInput().withDescription("idmytzln");
+        JobInput model = new JobInput().withDescription("dohzniucbdaombwi");
         model = BinaryData.fromObject(model).toObject(JobInput.class);
-        Assertions.assertEquals("idmytzln", model.description());
+        Assertions.assertEquals("dohzniucbdaombwi", model.description());
     }
 }

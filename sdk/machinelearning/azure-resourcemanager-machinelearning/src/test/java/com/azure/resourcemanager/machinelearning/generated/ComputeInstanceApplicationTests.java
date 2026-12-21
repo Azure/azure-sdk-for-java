@@ -12,9 +12,9 @@ public final class ComputeInstanceApplicationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ComputeInstanceApplication model
-            = BinaryData.fromString("{\"displayName\":\"tfdaglmrcokz\",\"endpointUri\":\"rtkou\"}")
+            = BinaryData.fromString("{\"displayName\":\"qxfbbigcfddofx\",\"endpointUri\":\"bmjyyrqaedwovoc\"}")
                 .toObject(ComputeInstanceApplication.class);
-        Assertions.assertEquals("tfdaglmrcokz", model.displayName());
-        Assertions.assertEquals("rtkou", model.endpointUri());
+        Assertions.assertEquals("qxfbbigcfddofx", model.displayName());
+        Assertions.assertEquals("bmjyyrqaedwovoc", model.endpointUri());
     }
 }

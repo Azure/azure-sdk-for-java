@@ -14,20 +14,20 @@ public final class ResourceConfigurationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ResourceConfiguration model = BinaryData.fromString(
-            "{\"instanceCount\":917606077,\"instanceType\":\"rujtjiqxfzyjq\",\"properties\":{\"qqekewvnqvcdlgu\":\"\\\"datawkpqhjpenuygbq\\\"\",\"nlaxpunjqikcz\":\"\\\"dataucmfdj\\\"\"}}")
+            "{\"instanceCount\":1345897372,\"instanceType\":\"ggmuwdcho\",\"properties\":{\"noakiz\":\"\\\"datakfexlv\\\"\"}}")
             .toObject(ResourceConfiguration.class);
-        Assertions.assertEquals(917606077, model.instanceCount());
-        Assertions.assertEquals("rujtjiqxfzyjq", model.instanceType());
+        Assertions.assertEquals(1345897372, model.instanceCount());
+        Assertions.assertEquals("ggmuwdcho", model.instanceType());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ResourceConfiguration model = new ResourceConfiguration().withInstanceCount(917606077)
-            .withInstanceType("rujtjiqxfzyjq")
-            .withProperties(mapOf("qqekewvnqvcdlgu", "\"datawkpqhjpenuygbq\"", "nlaxpunjqikcz", "\"dataucmfdj\""));
+        ResourceConfiguration model = new ResourceConfiguration().withInstanceCount(1345897372)
+            .withInstanceType("ggmuwdcho")
+            .withProperties(mapOf("noakiz", "\"datakfexlv\""));
         model = BinaryData.fromObject(model).toObject(ResourceConfiguration.class);
-        Assertions.assertEquals(917606077, model.instanceCount());
-        Assertions.assertEquals("rujtjiqxfzyjq", model.instanceType());
+        Assertions.assertEquals(1345897372, model.instanceCount());
+        Assertions.assertEquals("ggmuwdcho", model.instanceType());
     }
 
     // Use "Map.of" if available

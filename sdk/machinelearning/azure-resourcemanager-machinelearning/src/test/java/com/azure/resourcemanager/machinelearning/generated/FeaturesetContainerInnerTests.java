@@ -15,25 +15,25 @@ public final class FeaturesetContainerInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         FeaturesetContainerInner model = BinaryData.fromString(
-            "{\"properties\":{\"provisioningState\":\"Updating\",\"isArchived\":true,\"latestVersion\":\"ejikzoeovvtzejet\",\"nextVersion\":\"ln\",\"description\":\"k\",\"properties\":{\"zvhqjwtrhtgvg\":\"zkdbqzolx\"},\"tags\":{\"wro\":\"rrkolawjmjs\"}},\"id\":\"dxfzzzwyjaf\",\"name\":\"tlhguynuchl\",\"type\":\"mltx\"}")
+            "{\"properties\":{\"provisioningState\":\"Updating\",\"isArchived\":true,\"latestVersion\":\"lqkaadlknwf\",\"nextVersion\":\"nniyopetxi\",\"description\":\"nrlyxnuc\",\"properties\":{\"dtcjbctv\":\"hblkwqpatvbq\"},\"tags\":{\"hzvb\":\"zqymtuowogtgits\",\"fzndscxmxeatkd\":\"zcdba\",\"ibqbnaomhjrm\":\"mwnrdj\"}},\"id\":\"hmaxljalfi\",\"name\":\"cjmobcanc\",\"type\":\"exxqcwg\"}")
             .toObject(FeaturesetContainerInner.class);
-        Assertions.assertEquals("k", model.properties().description());
-        Assertions.assertEquals("zkdbqzolx", model.properties().properties().get("zvhqjwtrhtgvg"));
-        Assertions.assertEquals("rrkolawjmjs", model.properties().tags().get("wro"));
+        Assertions.assertEquals("nrlyxnuc", model.properties().description());
+        Assertions.assertEquals("hblkwqpatvbq", model.properties().properties().get("dtcjbctv"));
+        Assertions.assertEquals("zqymtuowogtgits", model.properties().tags().get("hzvb"));
         Assertions.assertTrue(model.properties().isArchived());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        FeaturesetContainerInner model
-            = new FeaturesetContainerInner().withProperties(new FeaturesetContainerProperties().withDescription("k")
-                .withProperties(mapOf("zvhqjwtrhtgvg", "zkdbqzolx"))
-                .withTags(mapOf("wro", "rrkolawjmjs"))
+        FeaturesetContainerInner model = new FeaturesetContainerInner()
+            .withProperties(new FeaturesetContainerProperties().withDescription("nrlyxnuc")
+                .withProperties(mapOf("dtcjbctv", "hblkwqpatvbq"))
+                .withTags(mapOf("hzvb", "zqymtuowogtgits", "fzndscxmxeatkd", "zcdba", "ibqbnaomhjrm", "mwnrdj"))
                 .withIsArchived(true));
         model = BinaryData.fromObject(model).toObject(FeaturesetContainerInner.class);
-        Assertions.assertEquals("k", model.properties().description());
-        Assertions.assertEquals("zkdbqzolx", model.properties().properties().get("zvhqjwtrhtgvg"));
-        Assertions.assertEquals("rrkolawjmjs", model.properties().tags().get("wro"));
+        Assertions.assertEquals("nrlyxnuc", model.properties().description());
+        Assertions.assertEquals("hblkwqpatvbq", model.properties().properties().get("dtcjbctv"));
+        Assertions.assertEquals("zqymtuowogtgits", model.properties().tags().get("hzvb"));
         Assertions.assertTrue(model.properties().isArchived());
     }
 

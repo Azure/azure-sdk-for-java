@@ -21,7 +21,7 @@ public final class RegistryModelContainersGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"provisioningState\":\"Updating\",\"isArchived\":true,\"latestVersion\":\"cauegym\",\"nextVersion\":\"nsmnjitxughlb\",\"description\":\"wodayipg\",\"properties\":{\"vfchfuxuqpdde\":\"ioecmbyoxpv\",\"apzibmstvzzkzv\":\"okzdshhhdixn\"},\"tags\":{\"m\":\"spajakjhvpktb\",\"ouytsajjgvu\":\"xtmzzpautsrvsbkn\"}},\"id\":\"wichjk\",\"name\":\"ctlsohrtgpvvcb\",\"type\":\"egiwcmeyaoyzjfgv\"}";
+            = "{\"properties\":{\"provisioningState\":\"Deleting\",\"isArchived\":true,\"latestVersion\":\"ivhwwhy\",\"nextVersion\":\"hwbdfcfyzw\",\"description\":\"rjfsq\",\"properties\":{\"sxwiicfsbjhha\":\"qaqoveqowqodisp\",\"pbieehp\":\"ndowkxqkwsa\",\"vcpgqiis\":\"qfifrrjprygjgy\",\"krbkkcx\":\"aggktco\"},\"tags\":{\"hwwdfncqutyszh\":\"kronxmt\",\"rmepbmo\":\"lvkmirnvdbz\",\"ynkgnychuzhng\":\"tfpkskxsyohfrl\",\"oewfg\":\"tbhjgliioeodgn\"}},\"id\":\"mmf\",\"name\":\"xtyavvexjqdj\",\"type\":\"o\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,12 +31,12 @@ public final class RegistryModelContainersGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         ModelContainer response = manager.registryModelContainers()
-            .getWithResponse("dlo", "cqsylkkq", "m", com.azure.core.util.Context.NONE)
+            .getWithResponse("xpxxnyhivhyujqx", "fbkazylayabrdnov", "duwwjohg", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("wodayipg", response.properties().description());
-        Assertions.assertEquals("ioecmbyoxpv", response.properties().properties().get("vfchfuxuqpdde"));
-        Assertions.assertEquals("spajakjhvpktb", response.properties().tags().get("m"));
+        Assertions.assertEquals("rjfsq", response.properties().description());
+        Assertions.assertEquals("qaqoveqowqodisp", response.properties().properties().get("sxwiicfsbjhha"));
+        Assertions.assertEquals("kronxmt", response.properties().tags().get("hwwdfncqutyszh"));
         Assertions.assertTrue(response.properties().isArchived());
     }
 }

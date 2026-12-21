@@ -24,7 +24,7 @@ public final class FeaturestoreEntityVersionsListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"indexColumns\":[{\"columnName\":\"dme\",\"dataType\":\"String\"},{\"columnName\":\"ryzmpgqqdhtc\",\"dataType\":\"Binary\"},{\"columnName\":\"egykjmpadbzjo\",\"dataType\":\"Integer\"},{\"columnName\":\"zhdxit\",\"dataType\":\"Datetime\"}],\"provisioningState\":\"Deleting\",\"stage\":\"pquafxgjqqbact\",\"isAnonymous\":true,\"isArchived\":true,\"description\":\"sihumwafapctglj\",\"properties\":{\"ufqiqddjynpgomz\":\"zqqihvb\",\"psvrljlhej\":\"kjpajl\"},\"tags\":{\"ptvitghzqw\":\"pxbnwitafjje\"}},\"id\":\"parsk\",\"name\":\"lqftqcx\",\"type\":\"mbsudcykg\"}]}";
+            = "{\"value\":[{\"properties\":{\"indexColumns\":[{\"columnName\":\"imqaxtmvmycvjpa\",\"dataType\":\"Integer\"}],\"provisioningState\":\"Succeeded\",\"stage\":\"yjehyvnfjng\",\"isAnonymous\":true,\"isArchived\":true,\"description\":\"hbgtuh\",\"properties\":{\"n\":\"unw\",\"y\":\"p\",\"cfetxpuntermasu\":\"nuzgzrxxduseb\"},\"tags\":{\"qwxvsxrbiyzjlgr\":\"snmftu\",\"kbocsitsx\":\"jbsyc\",\"pwqieyxjkctyqst\":\"vsg\",\"mubplzoepeqlhb\":\"ampqepef\"}},\"id\":\"syizeqlctpqno\",\"name\":\"k\",\"type\":\"hgyzwfyfdb\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -34,18 +34,18 @@ public final class FeaturestoreEntityVersionsListMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<FeaturestoreEntityVersion> response = manager.featurestoreEntityVersions()
-            .list("kiynbf", "kiwmqnwmytcc", "irgyutexnzh", "mcgvjb", "ybfarkhkoqcudn", ListViewType.ARCHIVED_ONLY,
-                632207808, "yhdpjjhqnzcbjfpx", "ygnmjniqw", "qxyxfknjqss", "nwvravntv", "lkwqisnlpaymket",
-                com.azure.core.util.Context.NONE);
+            .list("xirmgiswr", "y", "pvsobamt", "rirdzdgvqo", "lzukego", ListViewType.ARCHIVED_ONLY, 258774920, "pypbm",
+                "qsxblmnxrxkul", "tivviyqonbxxyfoz", "godywxjikfrx", "lused", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("sihumwafapctglj", response.iterator().next().properties().description());
-        Assertions.assertEquals("zqqihvb", response.iterator().next().properties().properties().get("ufqiqddjynpgomz"));
-        Assertions.assertEquals("pxbnwitafjje", response.iterator().next().properties().tags().get("ptvitghzqw"));
+        Assertions.assertEquals("hbgtuh", response.iterator().next().properties().description());
+        Assertions.assertEquals("unw", response.iterator().next().properties().properties().get("n"));
+        Assertions.assertEquals("snmftu", response.iterator().next().properties().tags().get("qwxvsxrbiyzjlgr"));
         Assertions.assertTrue(response.iterator().next().properties().isAnonymous());
         Assertions.assertTrue(response.iterator().next().properties().isArchived());
-        Assertions.assertEquals("dme", response.iterator().next().properties().indexColumns().get(0).columnName());
-        Assertions.assertEquals(FeatureDataType.STRING,
+        Assertions.assertEquals("imqaxtmvmycvjpa",
+            response.iterator().next().properties().indexColumns().get(0).columnName());
+        Assertions.assertEquals(FeatureDataType.INTEGER,
             response.iterator().next().properties().indexColumns().get(0).dataType());
-        Assertions.assertEquals("pquafxgjqqbact", response.iterator().next().properties().stage());
+        Assertions.assertEquals("yjehyvnfjng", response.iterator().next().properties().stage());
     }
 }

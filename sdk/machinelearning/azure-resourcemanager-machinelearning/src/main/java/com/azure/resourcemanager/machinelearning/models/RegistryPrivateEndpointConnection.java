@@ -172,23 +172,8 @@ public final class RegistryPrivateEndpointConnection implements JsonSerializable
      * 
      * @return the provisioningState value.
      */
-    public String provisioningState() {
+    public RegistryPrivateEndpointConnectionProvisioningState provisioningState() {
         return this.innerProperties() == null ? null : this.innerProperties().provisioningState();
-    }
-
-    /**
-     * Set the provisioningState property: One of null, "Succeeded", "Provisioning", "Failed". While not approved, it's
-     * null.
-     * 
-     * @param provisioningState the provisioningState value to set.
-     * @return the RegistryPrivateEndpointConnection object itself.
-     */
-    public RegistryPrivateEndpointConnection withProvisioningState(String provisioningState) {
-        if (this.innerProperties() == null) {
-            this.innerProperties = new RegistryPrivateEndpointConnectionProperties();
-        }
-        this.innerProperties().withProvisioningState(provisioningState);
-        return this;
     }
 
     /**

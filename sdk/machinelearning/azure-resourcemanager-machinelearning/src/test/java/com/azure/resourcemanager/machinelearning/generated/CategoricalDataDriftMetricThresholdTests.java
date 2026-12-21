@@ -14,19 +14,19 @@ public final class CategoricalDataDriftMetricThresholdTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CategoricalDataDriftMetricThreshold model = BinaryData.fromString(
-            "{\"dataType\":\"Categorical\",\"metric\":\"PopulationStabilityIndex\",\"threshold\":{\"value\":99.71225916396408}}")
+            "{\"dataType\":\"Categorical\",\"metric\":\"PearsonsChiSquaredTest\",\"threshold\":{\"value\":20.435188977920472}}")
             .toObject(CategoricalDataDriftMetricThreshold.class);
-        Assertions.assertEquals(99.71225916396408D, model.threshold().value());
-        Assertions.assertEquals(CategoricalDataDriftMetric.POPULATION_STABILITY_INDEX, model.metric());
+        Assertions.assertEquals(20.435188977920472D, model.threshold().value());
+        Assertions.assertEquals(CategoricalDataDriftMetric.PEARSONS_CHI_SQUARED_TEST, model.metric());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         CategoricalDataDriftMetricThreshold model = new CategoricalDataDriftMetricThreshold()
-            .withThreshold(new MonitoringThreshold().withValue(99.71225916396408D))
-            .withMetric(CategoricalDataDriftMetric.POPULATION_STABILITY_INDEX);
+            .withThreshold(new MonitoringThreshold().withValue(20.435188977920472D))
+            .withMetric(CategoricalDataDriftMetric.PEARSONS_CHI_SQUARED_TEST);
         model = BinaryData.fromObject(model).toObject(CategoricalDataDriftMetricThreshold.class);
-        Assertions.assertEquals(99.71225916396408D, model.threshold().value());
-        Assertions.assertEquals(CategoricalDataDriftMetric.POPULATION_STABILITY_INDEX, model.metric());
+        Assertions.assertEquals(20.435188977920472D, model.threshold().value());
+        Assertions.assertEquals(CategoricalDataDriftMetric.PEARSONS_CHI_SQUARED_TEST, model.metric());
     }
 }

@@ -11,14 +11,14 @@ import org.junit.jupiter.api.Assertions;
 public final class TmpfsOptionsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        TmpfsOptions model = BinaryData.fromString("{\"size\":442518905}").toObject(TmpfsOptions.class);
-        Assertions.assertEquals(442518905, model.size());
+        TmpfsOptions model = BinaryData.fromString("{\"size\":131591166}").toObject(TmpfsOptions.class);
+        Assertions.assertEquals(131591166, model.size());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        TmpfsOptions model = new TmpfsOptions().withSize(442518905);
+        TmpfsOptions model = new TmpfsOptions().withSize(131591166);
         model = BinaryData.fromObject(model).toObject(TmpfsOptions.class);
-        Assertions.assertEquals(442518905, model.size());
+        Assertions.assertEquals(131591166, model.size());
     }
 }

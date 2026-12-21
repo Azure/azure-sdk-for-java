@@ -15,20 +15,21 @@ public final class EnvironmentVariableTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         EnvironmentVariable model = BinaryData.fromString(
-            "{\"type\":\"local\",\"value\":\"cwt\",\"sevchefpg\":\"\\\"datanbqx\\\"\",\"mmrimaabsq\":\"\\\"dataedyybruholaemwcg\\\"\"}")
+            "{\"type\":\"local\",\"value\":\"gruhhqldrdymn\",\"xqwqnghxnim\":\"\\\"datai\\\"\",\"ylquevqmvyumgm\":\"\\\"datayujrxgunnqgypuqt\\\"\",\"yoseqcazisvbr\":\"\\\"datauebsnznwgsqufmjx\\\"\",\"on\":\"\\\"datagcyjpgawepk\\\"\"}")
             .toObject(EnvironmentVariable.class);
         Assertions.assertEquals(EnvironmentVariableType.LOCAL, model.type());
-        Assertions.assertEquals("cwt", model.value());
+        Assertions.assertEquals("gruhhqldrdymn", model.value());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         EnvironmentVariable model = new EnvironmentVariable().withType(EnvironmentVariableType.LOCAL)
-            .withValue("cwt")
-            .withAdditionalProperties(mapOf("mmrimaabsq", "\"dataedyybruholaemwcg\"", "sevchefpg", "\"datanbqx\""));
+            .withValue("gruhhqldrdymn")
+            .withAdditionalProperties(mapOf("ylquevqmvyumgm", "\"datayujrxgunnqgypuqt\"", "xqwqnghxnim", "\"datai\"",
+                "yoseqcazisvbr", "\"datauebsnznwgsqufmjx\"", "on", "\"datagcyjpgawepk\""));
         model = BinaryData.fromObject(model).toObject(EnvironmentVariable.class);
         Assertions.assertEquals(EnvironmentVariableType.LOCAL, model.type());
-        Assertions.assertEquals("cwt", model.value());
+        Assertions.assertEquals("gruhhqldrdymn", model.value());
     }
 
     // Use "Map.of" if available

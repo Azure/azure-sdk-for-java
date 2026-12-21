@@ -22,7 +22,7 @@ public final class DataContainersGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"dataType\":\"mltable\",\"isArchived\":false,\"latestVersion\":\"mvdyqabjrop\",\"nextVersion\":\"qdm\",\"description\":\"znyjyu\",\"properties\":{\"mqtr\":\"zwgdpvhwiril\",\"kw\":\"qdoxdegacded\",\"pgdcidp\":\"to\"},\"tags\":{\"nddlirqq\":\"er\"}},\"id\":\"saqifepdur\",\"name\":\"evivkigliokl\",\"type\":\"uffpxesw\"}";
+            = "{\"properties\":{\"dataType\":\"mltable\",\"isArchived\":true,\"latestVersion\":\"nlmdcnutiex\",\"nextVersion\":\"z\",\"description\":\"zbqvioyn\",\"properties\":{\"rj\":\"qhhvvwz\",\"tlocnwmefzvzuzq\":\"aaiaibtvavlya\",\"o\":\"rl\"},\"tags\":{\"sfyqncowm\":\"zgyhen\"}},\"id\":\"ozf\",\"name\":\"ywjiaaosla\",\"type\":\"agwaakktbjort\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,13 +32,13 @@ public final class DataContainersGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         DataContainer response = manager.dataContainers()
-            .getWithResponse("qnitr", "mlcsvk", "fpsrowshvfxj", com.azure.core.util.Context.NONE)
+            .getWithResponse("piqnrjoc", "gwfv", "ywzrqeiadd", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("znyjyu", response.properties().description());
-        Assertions.assertEquals("zwgdpvhwiril", response.properties().properties().get("mqtr"));
-        Assertions.assertEquals("er", response.properties().tags().get("nddlirqq"));
-        Assertions.assertFalse(response.properties().isArchived());
+        Assertions.assertEquals("zbqvioyn", response.properties().description());
+        Assertions.assertEquals("qhhvvwz", response.properties().properties().get("rj"));
+        Assertions.assertEquals("zgyhen", response.properties().tags().get("sfyqncowm"));
+        Assertions.assertTrue(response.properties().isArchived());
         Assertions.assertEquals(DataType.MLTABLE, response.properties().dataType());
     }
 }

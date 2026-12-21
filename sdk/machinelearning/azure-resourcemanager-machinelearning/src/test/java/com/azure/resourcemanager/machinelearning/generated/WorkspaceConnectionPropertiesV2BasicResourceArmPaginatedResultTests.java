@@ -16,19 +16,20 @@ public final class WorkspaceConnectionPropertiesV2BasicResourceArmPaginatedResul
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         WorkspaceConnectionPropertiesV2BasicResourceArmPaginatedResult model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"authType\":\"WorkspaceConnectionPropertiesV2\",\"category\":\"Cassandra\",\"createdByWorkspaceArmId\":\"gxbsal\",\"error\":\"guxcmmhip\",\"expiryTime\":\"2021-04-06T19:41:51Z\",\"group\":\"ServicesAndApps\",\"isSharedToAll\":true,\"metadata\":{\"ng\":\"nkwfsa\"},\"peRequirement\":\"Required\",\"peStatus\":\"NotApplicable\",\"sharedUserList\":[\"hidyliu\",\"jk\",\"nacgdnx\",\"eonmzrjjaojp\"],\"target\":\"gdrzige\",\"useWorkspaceManagedIdentity\":true},\"id\":\"dsqyuddkhwqdm\",\"name\":\"hheuyuun\",\"type\":\"myevyigdeipn\"},{\"properties\":{\"authType\":\"WorkspaceConnectionPropertiesV2\",\"category\":\"AzureMySqlDb\",\"createdByWorkspaceArmId\":\"jwlii\",\"error\":\"ndjzwha\",\"expiryTime\":\"2021-05-30T07:30:32Z\",\"group\":\"AzureAI\",\"isSharedToAll\":false,\"metadata\":{\"pfapmqnmelyk\":\"dyncradxsewbe\",\"kqvzlbbbajdexq\":\"ygihiclmslnu\",\"zetjizwh\":\"awexizb\"},\"peRequirement\":\"NotApplicable\",\"peStatus\":\"NotApplicable\",\"sharedUserList\":[\"vyx\",\"vvxn\",\"kzixbk\",\"ybfmlngfwhrmvl\"],\"target\":\"nujmwxnrzb\",\"useWorkspaceManagedIdentity\":false},\"id\":\"hh\",\"name\":\"mfndcbsyhludzj\",\"type\":\"kovohwvpr\"},{\"properties\":{\"authType\":\"WorkspaceConnectionPropertiesV2\",\"category\":\"Salesforce\",\"createdByWorkspaceArmId\":\"tdurmdtacntjna\",\"error\":\"hvqiiasbtwskkf\",\"expiryTime\":\"2021-03-25T03:39:52Z\",\"group\":\"Azure\",\"isSharedToAll\":true,\"metadata\":{\"wriglbqtrefecl\":\"qsxjbjk\",\"efx\":\"lxcjffzwncv\",\"tpcjpt\":\"n\",\"npjrrhpgs\":\"ntqrcjqpzj\"},\"peRequirement\":\"NotRequired\",\"peStatus\":\"NotApplicable\",\"sharedUserList\":[\"viqehmdqvaol\",\"dxdfsfvk\",\"cimbrsv\",\"phtjnh\"],\"target\":\"jl\",\"useWorkspaceManagedIdentity\":true},\"id\":\"yzhimm\",\"name\":\"dtdtft\",\"type\":\"izuzjd\"},{\"properties\":{\"authType\":\"WorkspaceConnectionPropertiesV2\",\"category\":\"ModelGateway\",\"createdByWorkspaceArmId\":\"zcsla\",\"error\":\"rkqoyimxpg\",\"expiryTime\":\"2021-11-23T06:07:10Z\",\"group\":\"ServicesAndApps\",\"isSharedToAll\":true,\"metadata\":{\"juyt\":\"acnq\",\"b\":\"udeylpbybki\"},\"peRequirement\":\"NotApplicable\",\"peStatus\":\"Active\",\"sharedUserList\":[\"pwdj\",\"au\",\"fshznu\"],\"target\":\"tuhaaaxxdcdjmdk\",\"useWorkspaceManagedIdentity\":true},\"id\":\"rmbecx\",\"name\":\"towagehxu\",\"type\":\"hwesrtja\"}],\"nextLink\":\"blkkncypmtevs\"}")
+            "{\"value\":[{\"properties\":{\"authType\":\"WorkspaceConnectionPropertiesV2\",\"category\":\"AmazonRdsForSqlServer\",\"createdByWorkspaceArmId\":\"pbvskc\",\"error\":\"ly\",\"expiryTime\":\"2021-08-20T07:47:50Z\",\"group\":\"NoSQL\",\"isSharedToAll\":true,\"metadata\":{\"c\":\"fgb\",\"cgdnxqeonmzr\":\"mhidyliuajkln\",\"wsadsqyu\":\"jaojpzngdrzige\",\"yuunx\":\"dkhwqdmohhe\"},\"peRequirement\":\"NotApplicable\",\"peStatus\":\"NotApplicable\",\"sharedUserList\":[\"d\",\"ipnfizejwl\",\"iacndjzwh\",\"jodapqok\"],\"target\":\"ync\",\"useWorkspaceManagedIdentity\":true},\"id\":\"sewbempfapmqnm\",\"name\":\"l\",\"type\":\"ksy\"},{\"properties\":{\"authType\":\"WorkspaceConnectionPropertiesV2\",\"category\":\"Databricks\",\"createdByWorkspaceArmId\":\"clmslnunkqvz\",\"error\":\"bbajdexquawexiz\",\"expiryTime\":\"2021-08-24T06:37:35Z\",\"group\":\"AzureAI\",\"isSharedToAll\":false,\"metadata\":{\"jvvyxtvvxnakzix\":\"hpnbm\"},\"peRequirement\":\"Required\",\"peStatus\":\"NotApplicable\",\"sharedUserList\":[\"l\",\"gfwhrmvlaknujmwx\",\"rzblxnahh\"],\"target\":\"fndcbsyhlud\",\"useWorkspaceManagedIdentity\":false},\"id\":\"ovoh\",\"name\":\"v\",\"type\":\"rj\"}],\"nextLink\":\"vtdu\"}")
             .toObject(WorkspaceConnectionPropertiesV2BasicResourceArmPaginatedResult.class);
-        Assertions.assertEquals(ConnectionCategory.CASSANDRA, model.value().get(0).properties().category());
-        Assertions.assertEquals("guxcmmhip", model.value().get(0).properties().error());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-04-06T19:41:51Z"),
+        Assertions.assertEquals(ConnectionCategory.AMAZON_RDS_FOR_SQL_SERVER,
+            model.value().get(0).properties().category());
+        Assertions.assertEquals("ly", model.value().get(0).properties().error());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-08-20T07:47:50Z"),
             model.value().get(0).properties().expiryTime());
         Assertions.assertTrue(model.value().get(0).properties().isSharedToAll());
-        Assertions.assertEquals("nkwfsa", model.value().get(0).properties().metadata().get("ng"));
-        Assertions.assertEquals(ManagedPERequirement.REQUIRED, model.value().get(0).properties().peRequirement());
+        Assertions.assertEquals("fgb", model.value().get(0).properties().metadata().get("c"));
+        Assertions.assertEquals(ManagedPERequirement.NOT_APPLICABLE, model.value().get(0).properties().peRequirement());
         Assertions.assertEquals(ManagedPEStatus.NOT_APPLICABLE, model.value().get(0).properties().peStatus());
-        Assertions.assertEquals("hidyliu", model.value().get(0).properties().sharedUserList().get(0));
-        Assertions.assertEquals("gdrzige", model.value().get(0).properties().target());
+        Assertions.assertEquals("d", model.value().get(0).properties().sharedUserList().get(0));
+        Assertions.assertEquals("ync", model.value().get(0).properties().target());
         Assertions.assertTrue(model.value().get(0).properties().useWorkspaceManagedIdentity());
-        Assertions.assertEquals("blkkncypmtevs", model.nextLink());
+        Assertions.assertEquals("vtdu", model.nextLink());
     }
 }

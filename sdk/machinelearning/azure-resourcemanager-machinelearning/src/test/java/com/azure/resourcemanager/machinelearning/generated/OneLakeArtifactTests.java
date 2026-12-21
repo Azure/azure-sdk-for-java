@@ -12,15 +12,15 @@ public final class OneLakeArtifactTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         OneLakeArtifact model
-            = BinaryData.fromString("{\"artifactType\":\"OneLakeArtifact\",\"artifactName\":\"zrvjfnmjmvlwyzgi\"}")
+            = BinaryData.fromString("{\"artifactType\":\"OneLakeArtifact\",\"artifactName\":\"moenodnaien\"}")
                 .toObject(OneLakeArtifact.class);
-        Assertions.assertEquals("zrvjfnmjmvlwyzgi", model.artifactName());
+        Assertions.assertEquals("moenodnaien", model.artifactName());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        OneLakeArtifact model = new OneLakeArtifact().withArtifactName("zrvjfnmjmvlwyzgi");
+        OneLakeArtifact model = new OneLakeArtifact().withArtifactName("moenodnaien");
         model = BinaryData.fromObject(model).toObject(OneLakeArtifact.class);
-        Assertions.assertEquals("zrvjfnmjmvlwyzgi", model.artifactName());
+        Assertions.assertEquals("moenodnaien", model.artifactName());
     }
 }

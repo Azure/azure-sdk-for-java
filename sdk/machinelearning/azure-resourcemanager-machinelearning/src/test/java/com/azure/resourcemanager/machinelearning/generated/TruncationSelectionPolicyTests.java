@@ -12,21 +12,21 @@ public final class TruncationSelectionPolicyTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         TruncationSelectionPolicy model = BinaryData.fromString(
-            "{\"policyType\":\"TruncationSelection\",\"truncationPercentage\":849715189,\"delayEvaluation\":499879853,\"evaluationInterval\":437792552}")
+            "{\"policyType\":\"TruncationSelection\",\"truncationPercentage\":709118522,\"delayEvaluation\":1151210881,\"evaluationInterval\":827876459}")
             .toObject(TruncationSelectionPolicy.class);
-        Assertions.assertEquals(499879853, model.delayEvaluation());
-        Assertions.assertEquals(437792552, model.evaluationInterval());
-        Assertions.assertEquals(849715189, model.truncationPercentage());
+        Assertions.assertEquals(1151210881, model.delayEvaluation());
+        Assertions.assertEquals(827876459, model.evaluationInterval());
+        Assertions.assertEquals(709118522, model.truncationPercentage());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        TruncationSelectionPolicy model = new TruncationSelectionPolicy().withDelayEvaluation(499879853)
-            .withEvaluationInterval(437792552)
-            .withTruncationPercentage(849715189);
+        TruncationSelectionPolicy model = new TruncationSelectionPolicy().withDelayEvaluation(1151210881)
+            .withEvaluationInterval(827876459)
+            .withTruncationPercentage(709118522);
         model = BinaryData.fromObject(model).toObject(TruncationSelectionPolicy.class);
-        Assertions.assertEquals(499879853, model.delayEvaluation());
-        Assertions.assertEquals(437792552, model.evaluationInterval());
-        Assertions.assertEquals(849715189, model.truncationPercentage());
+        Assertions.assertEquals(1151210881, model.delayEvaluation());
+        Assertions.assertEquals(827876459, model.evaluationInterval());
+        Assertions.assertEquals(709118522, model.truncationPercentage());
     }
 }

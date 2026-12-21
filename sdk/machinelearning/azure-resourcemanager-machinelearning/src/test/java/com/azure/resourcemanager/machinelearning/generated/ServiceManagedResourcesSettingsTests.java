@@ -13,16 +13,16 @@ public final class ServiceManagedResourcesSettingsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ServiceManagedResourcesSettings model
-            = BinaryData.fromString("{\"cosmosDb\":{\"collectionsThroughput\":1200482188}}")
+            = BinaryData.fromString("{\"cosmosDb\":{\"collectionsThroughput\":1120920412}}")
                 .toObject(ServiceManagedResourcesSettings.class);
-        Assertions.assertEquals(1200482188, model.cosmosDb().collectionsThroughput());
+        Assertions.assertEquals(1120920412, model.cosmosDb().collectionsThroughput());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ServiceManagedResourcesSettings model = new ServiceManagedResourcesSettings()
-            .withCosmosDb(new CosmosDbSettings().withCollectionsThroughput(1200482188));
+            .withCosmosDb(new CosmosDbSettings().withCollectionsThroughput(1120920412));
         model = BinaryData.fromObject(model).toObject(ServiceManagedResourcesSettings.class);
-        Assertions.assertEquals(1200482188, model.cosmosDb().collectionsThroughput());
+        Assertions.assertEquals(1120920412, model.cosmosDb().collectionsThroughput());
     }
 }

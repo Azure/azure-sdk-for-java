@@ -13,21 +13,21 @@ public final class SystemCreatedAcrAccountTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SystemCreatedAcrAccount model = BinaryData.fromString(
-            "{\"acrAccountName\":\"bjj\",\"acrAccountSku\":\"nvxbvt\",\"armResourceId\":{\"resourceId\":\"utncorm\"}}")
+            "{\"acrAccountName\":\"zvulj\",\"acrAccountSku\":\"aeranokqgukkjqnv\",\"armResourceId\":{\"resourceId\":\"ylaxxulcdi\"}}")
             .toObject(SystemCreatedAcrAccount.class);
-        Assertions.assertEquals("bjj", model.acrAccountName());
-        Assertions.assertEquals("nvxbvt", model.acrAccountSku());
-        Assertions.assertEquals("utncorm", model.armResourceId().resourceId());
+        Assertions.assertEquals("zvulj", model.acrAccountName());
+        Assertions.assertEquals("aeranokqgukkjqnv", model.acrAccountSku());
+        Assertions.assertEquals("ylaxxulcdi", model.armResourceId().resourceId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        SystemCreatedAcrAccount model = new SystemCreatedAcrAccount().withAcrAccountName("bjj")
-            .withAcrAccountSku("nvxbvt")
-            .withArmResourceId(new ArmResourceId().withResourceId("utncorm"));
+        SystemCreatedAcrAccount model = new SystemCreatedAcrAccount().withAcrAccountName("zvulj")
+            .withAcrAccountSku("aeranokqgukkjqnv")
+            .withArmResourceId(new ArmResourceId().withResourceId("ylaxxulcdi"));
         model = BinaryData.fromObject(model).toObject(SystemCreatedAcrAccount.class);
-        Assertions.assertEquals("bjj", model.acrAccountName());
-        Assertions.assertEquals("nvxbvt", model.acrAccountSku());
-        Assertions.assertEquals("utncorm", model.armResourceId().resourceId());
+        Assertions.assertEquals("zvulj", model.acrAccountName());
+        Assertions.assertEquals("aeranokqgukkjqnv", model.acrAccountSku());
+        Assertions.assertEquals("ylaxxulcdi", model.armResourceId().resourceId());
     }
 }

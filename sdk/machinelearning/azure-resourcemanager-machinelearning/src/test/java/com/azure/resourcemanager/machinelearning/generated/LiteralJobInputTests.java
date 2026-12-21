@@ -12,17 +12,17 @@ public final class LiteralJobInputTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         LiteralJobInput model = BinaryData
-            .fromString("{\"jobInputType\":\"literal\",\"value\":\"jgazl\",\"description\":\"bzfcpuoeedwj\"}")
+            .fromString("{\"jobInputType\":\"literal\",\"value\":\"bkixvvlwyn\",\"description\":\"bfqvzfjmspu\"}")
             .toObject(LiteralJobInput.class);
-        Assertions.assertEquals("bzfcpuoeedwj", model.description());
-        Assertions.assertEquals("jgazl", model.value());
+        Assertions.assertEquals("bfqvzfjmspu", model.description());
+        Assertions.assertEquals("bkixvvlwyn", model.value());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        LiteralJobInput model = new LiteralJobInput().withDescription("bzfcpuoeedwj").withValue("jgazl");
+        LiteralJobInput model = new LiteralJobInput().withDescription("bfqvzfjmspu").withValue("bkixvvlwyn");
         model = BinaryData.fromObject(model).toObject(LiteralJobInput.class);
-        Assertions.assertEquals("bzfcpuoeedwj", model.description());
-        Assertions.assertEquals("jgazl", model.value());
+        Assertions.assertEquals("bfqvzfjmspu", model.description());
+        Assertions.assertEquals("bkixvvlwyn", model.value());
     }
 }

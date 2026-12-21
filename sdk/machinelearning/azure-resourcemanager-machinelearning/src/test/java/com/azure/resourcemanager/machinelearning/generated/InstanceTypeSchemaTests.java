@@ -15,24 +15,24 @@ public final class InstanceTypeSchemaTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         InstanceTypeSchema model = BinaryData.fromString(
-            "{\"nodeSelector\":{\"gp\":\"tfcuuugtj\",\"nnzm\":\"ayiawohfm\",\"idzr\":\"cjjkmqenh\",\"lo\":\"vs\"},\"resources\":{\"requests\":{\"enbg\":\"lvivqsuvw\",\"pkhc\":\"i\"},\"limits\":{\"f\":\"qxukuicj\",\"x\":\"ekiooanduewfhv\",\"gvzua\":\"hxzubfjzabbw\",\"gavkmv\":\"xcdckixspsa\"}}}")
+            "{\"nodeSelector\":{\"sp\":\"xrktjcjigcw\",\"sevchefpg\":\"nbqx\",\"mmrimaabsq\":\"edyybruholaemwcg\",\"smihrijezbfsjwfc\":\"lonbzaowcahdkmb\"},\"resources\":{\"requests\":{\"bw\":\"vbgukbs\"},\"limits\":{\"faspsdzkucszghd\":\"ygnbknhjgclxaxwc\",\"u\":\"aqipmnxclfrsbzrn\"}}}")
             .toObject(InstanceTypeSchema.class);
-        Assertions.assertEquals("tfcuuugtj", model.nodeSelector().get("gp"));
-        Assertions.assertEquals("lvivqsuvw", model.resources().requests().get("enbg"));
-        Assertions.assertEquals("qxukuicj", model.resources().limits().get("f"));
+        Assertions.assertEquals("xrktjcjigcw", model.nodeSelector().get("sp"));
+        Assertions.assertEquals("vbgukbs", model.resources().requests().get("bw"));
+        Assertions.assertEquals("ygnbknhjgclxaxwc", model.resources().limits().get("faspsdzkucszghd"));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         InstanceTypeSchema model = new InstanceTypeSchema()
-            .withNodeSelector(mapOf("gp", "tfcuuugtj", "nnzm", "ayiawohfm", "idzr", "cjjkmqenh", "lo", "vs"))
-            .withResources(new InstanceTypeSchemaResources().withRequests(mapOf("enbg", "lvivqsuvw", "pkhc", "i"))
-                .withLimits(
-                    mapOf("f", "qxukuicj", "x", "ekiooanduewfhv", "gvzua", "hxzubfjzabbw", "gavkmv", "xcdckixspsa")));
+            .withNodeSelector(mapOf("sp", "xrktjcjigcw", "sevchefpg", "nbqx", "mmrimaabsq", "edyybruholaemwcg",
+                "smihrijezbfsjwfc", "lonbzaowcahdkmb"))
+            .withResources(new InstanceTypeSchemaResources().withRequests(mapOf("bw", "vbgukbs"))
+                .withLimits(mapOf("faspsdzkucszghd", "ygnbknhjgclxaxwc", "u", "aqipmnxclfrsbzrn")));
         model = BinaryData.fromObject(model).toObject(InstanceTypeSchema.class);
-        Assertions.assertEquals("tfcuuugtj", model.nodeSelector().get("gp"));
-        Assertions.assertEquals("lvivqsuvw", model.resources().requests().get("enbg"));
-        Assertions.assertEquals("qxukuicj", model.resources().limits().get("f"));
+        Assertions.assertEquals("xrktjcjigcw", model.nodeSelector().get("sp"));
+        Assertions.assertEquals("vbgukbs", model.resources().requests().get("bw"));
+        Assertions.assertEquals("ygnbknhjgclxaxwc", model.resources().limits().get("faspsdzkucszghd"));
     }
 
     // Use "Map.of" if available

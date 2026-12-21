@@ -13,21 +13,21 @@ public final class TritonModelJobInputTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         TritonModelJobInput model = BinaryData.fromString(
-            "{\"jobInputType\":\"triton_model\",\"mode\":\"EvalMount\",\"uri\":\"klhsyekrdrenxol\",\"description\":\"yehqbeivdlhydwb\"}")
+            "{\"jobInputType\":\"triton_model\",\"mode\":\"Direct\",\"uri\":\"e\",\"description\":\"jljmphfkyezol\"}")
             .toObject(TritonModelJobInput.class);
-        Assertions.assertEquals("yehqbeivdlhydwb", model.description());
-        Assertions.assertEquals(InputDeliveryMode.EVAL_MOUNT, model.mode());
-        Assertions.assertEquals("klhsyekrdrenxol", model.uri());
+        Assertions.assertEquals("jljmphfkyezol", model.description());
+        Assertions.assertEquals(InputDeliveryMode.DIRECT, model.mode());
+        Assertions.assertEquals("e", model.uri());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        TritonModelJobInput model = new TritonModelJobInput().withDescription("yehqbeivdlhydwb")
-            .withMode(InputDeliveryMode.EVAL_MOUNT)
-            .withUri("klhsyekrdrenxol");
+        TritonModelJobInput model = new TritonModelJobInput().withDescription("jljmphfkyezol")
+            .withMode(InputDeliveryMode.DIRECT)
+            .withUri("e");
         model = BinaryData.fromObject(model).toObject(TritonModelJobInput.class);
-        Assertions.assertEquals("yehqbeivdlhydwb", model.description());
-        Assertions.assertEquals(InputDeliveryMode.EVAL_MOUNT, model.mode());
-        Assertions.assertEquals("klhsyekrdrenxol", model.uri());
+        Assertions.assertEquals("jljmphfkyezol", model.description());
+        Assertions.assertEquals(InputDeliveryMode.DIRECT, model.mode());
+        Assertions.assertEquals("e", model.uri());
     }
 }

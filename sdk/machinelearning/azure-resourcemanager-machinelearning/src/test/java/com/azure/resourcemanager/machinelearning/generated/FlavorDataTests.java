@@ -13,18 +13,16 @@ import org.junit.jupiter.api.Assertions;
 public final class FlavorDataTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        FlavorData model = BinaryData.fromString(
-            "{\"data\":{\"ovw\":\"p\",\"tgoe\":\"zn\",\"vntjlrigjk\":\"ybbabpfhvfsl\",\"xwaabzmifrygznmm\":\"kyrioovzid\"}}")
+        FlavorData model = BinaryData.fromString("{\"data\":{\"wex\":\"tuidvrmazlpd\",\"wvqsgny\":\"mzvlazipbh\"}}")
             .toObject(FlavorData.class);
-        Assertions.assertEquals("p", model.data().get("ovw"));
+        Assertions.assertEquals("tuidvrmazlpd", model.data().get("wex"));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        FlavorData model = new FlavorData()
-            .withData(mapOf("ovw", "p", "tgoe", "zn", "vntjlrigjk", "ybbabpfhvfsl", "xwaabzmifrygznmm", "kyrioovzid"));
+        FlavorData model = new FlavorData().withData(mapOf("wex", "tuidvrmazlpd", "wvqsgny", "mzvlazipbh"));
         model = BinaryData.fromObject(model).toObject(FlavorData.class);
-        Assertions.assertEquals("p", model.data().get("ovw"));
+        Assertions.assertEquals("tuidvrmazlpd", model.data().get("wex"));
     }
 
     // Use "Map.of" if available

@@ -31,7 +31,7 @@ public final class PrivateEndpointConnectionsCreateOrUpdateWithResponseMockTests
     @Test
     public void testCreateOrUpdateWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"privateEndpoint\":{\"id\":\"hi\",\"subnetArmId\":\"wrfea\"},\"privateLinkServiceConnectionState\":{\"actionsRequired\":\"pghjmgpceqaklsfx\",\"description\":\"xi\",\"status\":\"Timeout\"},\"provisioningState\":\"Deleting\"},\"identity\":{\"principalId\":\"nhsfjxtusbjxpuo\",\"tenantId\":\"dptsp\",\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentities\":{\"d\":{\"principalId\":\"onalpwa\",\"clientId\":\"kwuyasjwnwn\"},\"xufuwcajyezlk\":{\"principalId\":\"fgtmu\",\"clientId\":\"lhnxqvzzi\"}}},\"sku\":{\"name\":\"veft\",\"tier\":\"Basic\",\"size\":\"svlfpm\",\"family\":\"nr\",\"capacity\":871320762},\"location\":\"rfufzaysfzuvuo\",\"tags\":{\"cjclvbqovk\":\"f\"},\"id\":\"eytphnazpgvfcubx\",\"name\":\"mqhedbqrlbyhzy\",\"type\":\"uupqk\"}";
+            = "{\"properties\":{\"privateEndpoint\":{\"id\":\"yvrexit\",\"subnetArmId\":\"riknosclu\"},\"privateLinkServiceConnectionState\":{\"actionsRequired\":\"w\",\"description\":\"b\",\"status\":\"Approved\"},\"provisioningState\":\"Creating\"},\"identity\":{\"principalId\":\"cljkhmsobua\",\"tenantId\":\"ki\",\"type\":\"SystemAssigned\",\"userAssignedIdentities\":{\"ttlizdoys\":{\"principalId\":\"udvowtbscid\",\"clientId\":\"zn\"}}},\"sku\":{\"name\":\"gbogdjwuybcppdv\",\"tier\":\"Premium\",\"size\":\"vk\",\"family\":\"mkupbnkcwauyl\",\"capacity\":2021976167},\"location\":\"krpyfrtlukafq\",\"tags\":{\"npw\":\"empahyuxxeike\",\"hjkxg\":\"nhqafuvvys\",\"v\":\"mesxjeqqfy\"},\"id\":\"xtan\",\"name\":\"vo\",\"type\":\"rvzhdn\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -40,40 +40,39 @@ public final class PrivateEndpointConnectionsCreateOrUpdateWithResponseMockTests
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        PrivateEndpointConnection response
-            = manager.privateEndpointConnections()
-                .define("egxlzd")
-                .withExistingWorkspace("uwtpssgqlnols", "vxp")
-                .withRegion("kzeowizvjejzxkf")
-                .withTags(mapOf("gnwhldctnwchuq", "wkxxboauvkkco", "edrbzzb", "dynmtnlcvlmrv", "xwcndkdlxdlh", "yag",
-                    "j", "alz"))
-                .withIdentity(
-                    new ManagedServiceIdentity().withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED)
-                        .withUserAssignedIdentities(mapOf("vofgxor", new UserAssignedIdentity(), "ihslnbyiow",
-                            new UserAssignedIdentity(), "tecvttkgopdj", new UserAssignedIdentity(), "isppygothisir",
-                            new UserAssignedIdentity())))
-                .withSku(new Sku().withName("bogxwngpymy")
-                    .withTier(SkuTier.PREMIUM)
-                    .withSize("sozaoutjliwbnw")
-                    .withFamily("gbzjoyyptnok")
-                    .withCapacity(555338997))
-                .withPrivateEndpoint(new WorkspacePrivateEndpointResource())
-                .withPrivateLinkServiceConnectionState(new PrivateLinkServiceConnectionState().withActionsRequired("fd")
-                    .withDescription("zzxirxxk")
+        PrivateEndpointConnection response = manager.privateEndpointConnections()
+            .define("o")
+            .withExistingWorkspace("ayxnlvt", "p")
+            .withRegion("iyoi")
+            .withTags(mapOf("soqxajsiueaibq", "wzcrigbjbelnqal", "riwllxtclveqd", "bizbwxuypc", "miysghhcmqdlkk",
+                "tzshwlwjxr"))
+            .withIdentity(
+                new ManagedServiceIdentity().withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED)
+                    .withUserAssignedIdentities(
+                        mapOf("kqpdyrqlazf", new UserAssignedIdentity(), "tde", new UserAssignedIdentity())))
+            .withSku(new Sku().withName("dzpx")
+                .withTier(SkuTier.BASIC)
+                .withSize("l")
+                .withFamily("kzaiyrnwwo")
+                .withCapacity(359534206))
+            .withPrivateEndpoint(new WorkspacePrivateEndpointResource())
+            .withPrivateLinkServiceConnectionState(
+                new PrivateLinkServiceConnectionState().withActionsRequired("dfhpelzavohv")
+                    .withDescription("ncdrchuewxliq")
                     .withStatus(PrivateEndpointServiceConnectionStatus.APPROVED))
-                .create();
+            .create();
 
-        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED, response.identity().type());
-        Assertions.assertEquals("veft", response.sku().name());
-        Assertions.assertEquals(SkuTier.BASIC, response.sku().tier());
-        Assertions.assertEquals("svlfpm", response.sku().size());
-        Assertions.assertEquals("nr", response.sku().family());
-        Assertions.assertEquals(871320762, response.sku().capacity());
-        Assertions.assertEquals("rfufzaysfzuvuo", response.location());
-        Assertions.assertEquals("f", response.tags().get("cjclvbqovk"));
-        Assertions.assertEquals("pghjmgpceqaklsfx", response.privateLinkServiceConnectionState().actionsRequired());
-        Assertions.assertEquals("xi", response.privateLinkServiceConnectionState().description());
-        Assertions.assertEquals(PrivateEndpointServiceConnectionStatus.TIMEOUT,
+        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED, response.identity().type());
+        Assertions.assertEquals("gbogdjwuybcppdv", response.sku().name());
+        Assertions.assertEquals(SkuTier.PREMIUM, response.sku().tier());
+        Assertions.assertEquals("vk", response.sku().size());
+        Assertions.assertEquals("mkupbnkcwauyl", response.sku().family());
+        Assertions.assertEquals(2021976167, response.sku().capacity());
+        Assertions.assertEquals("krpyfrtlukafq", response.location());
+        Assertions.assertEquals("empahyuxxeike", response.tags().get("npw"));
+        Assertions.assertEquals("w", response.privateLinkServiceConnectionState().actionsRequired());
+        Assertions.assertEquals("b", response.privateLinkServiceConnectionState().description());
+        Assertions.assertEquals(PrivateEndpointServiceConnectionStatus.APPROVED,
             response.privateLinkServiceConnectionState().status());
     }
 

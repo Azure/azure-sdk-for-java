@@ -12,10 +12,10 @@ public final class FqdnEndpointsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         FqdnEndpoints model = BinaryData.fromString(
-            "{\"category\":\"cispnqzahmgkbr\",\"endpoints\":[{\"domainName\":\"hibnuqqkpika\",\"endpointDetails\":[{\"port\":348182971},{\"port\":902769225},{\"port\":122034029}]}]}")
+            "{\"category\":\"pxtt\",\"endpoints\":[{\"domainName\":\"bnlankxmyskpb\",\"endpointDetails\":[{\"port\":1326044907},{\"port\":679470188},{\"port\":564037027},{\"port\":384582684}]},{\"domainName\":\"tnrsyn\",\"endpointDetails\":[{\"port\":1309072810},{\"port\":2063322926},{\"port\":884144034}]},{\"domainName\":\"fclhaaxdbabphlwr\",\"endpointDetails\":[{\"port\":285105336}]},{\"domainName\":\"thsu\",\"endpointDetails\":[{\"port\":2095135848},{\"port\":1572561560},{\"port\":533461500}]}]}")
             .toObject(FqdnEndpoints.class);
-        Assertions.assertEquals("cispnqzahmgkbr", model.category());
-        Assertions.assertEquals("hibnuqqkpika", model.endpoints().get(0).domainName());
-        Assertions.assertEquals(348182971, model.endpoints().get(0).endpointDetails().get(0).port());
+        Assertions.assertEquals("pxtt", model.category());
+        Assertions.assertEquals("bnlankxmyskpb", model.endpoints().get(0).domainName());
+        Assertions.assertEquals(1326044907, model.endpoints().get(0).endpointDetails().get(0).port());
     }
 }

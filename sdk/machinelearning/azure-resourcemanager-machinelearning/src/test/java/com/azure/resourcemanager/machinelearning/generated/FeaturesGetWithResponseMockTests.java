@@ -22,7 +22,7 @@ public final class FeaturesGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"dataType\":\"Long\",\"featureName\":\"ycvlkusgiik\",\"description\":\"cthype\",\"properties\":{\"wmivoxgzegngl\":\"hmrdiscsdvkymkt\"},\"tags\":{\"dcozwxux\":\"fgazagh\",\"utuhvemg\":\"r\",\"xlx\":\"lssolqypv\"}},\"id\":\"vrkqv\",\"name\":\"vgdojcvzfcmxmjp\",\"type\":\"akjdtuodocgquqxn\"}";
+            = "{\"properties\":{\"dataType\":\"Long\",\"featureName\":\"ajxjrbv\",\"description\":\"kbuatxkznlwl\",\"properties\":{\"x\":\"ogkevday\",\"jalrjwaezp\":\"kxiymzgrg\",\"omtcepzim\":\"ybsps\",\"suiwexpasckpg\":\"c\"},\"tags\":{\"cmxtoejt\":\"yxbwslx\",\"oluznt\":\"vqctmlidkxz\",\"addpxqrxipe\":\"p\"}},\"id\":\"plfmfvmjjfzi\",\"name\":\"xlbiqqebarxknf\",\"type\":\"bsymagbahdbtjmku\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,14 +32,14 @@ public final class FeaturesGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         Feature response = manager.features()
-            .getWithResponse("sypxmul", "hfrerkqpyfjxkb", "ws", "uqfmxbdjkmnxsg", "nowxhyvdbrdvsv",
+            .getWithResponse("vjcull", "fwfpo", "owoszzwncsjgfxv", "hmuby", "uqhgnmsvjfgrpryy",
                 com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("cthype", response.properties().description());
-        Assertions.assertEquals("hmrdiscsdvkymkt", response.properties().properties().get("wmivoxgzegngl"));
-        Assertions.assertEquals("fgazagh", response.properties().tags().get("dcozwxux"));
+        Assertions.assertEquals("kbuatxkznlwl", response.properties().description());
+        Assertions.assertEquals("ogkevday", response.properties().properties().get("x"));
+        Assertions.assertEquals("yxbwslx", response.properties().tags().get("cmxtoejt"));
         Assertions.assertEquals(FeatureDataType.LONG, response.properties().dataType());
-        Assertions.assertEquals("ycvlkusgiik", response.properties().featureName());
+        Assertions.assertEquals("ajxjrbv", response.properties().featureName());
     }
 }

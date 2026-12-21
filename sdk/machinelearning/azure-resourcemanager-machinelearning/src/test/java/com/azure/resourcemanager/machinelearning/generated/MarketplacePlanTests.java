@@ -11,7 +11,7 @@ public final class MarketplacePlanTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         MarketplacePlan model
-            = BinaryData.fromString("{\"offerId\":\"jrhuzgf\",\"planId\":\"njt\",\"publisherId\":\"sllywpvtio\"}")
+            = BinaryData.fromString("{\"offerId\":\"lqtxnrflkndrn\",\"planId\":\"gfjo\",\"publisherId\":\"daqotwfh\"}")
                 .toObject(MarketplacePlan.class);
     }
 }

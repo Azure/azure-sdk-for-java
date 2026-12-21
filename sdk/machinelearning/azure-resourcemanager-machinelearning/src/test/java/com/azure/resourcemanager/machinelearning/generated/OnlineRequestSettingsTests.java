@@ -13,21 +13,21 @@ public final class OnlineRequestSettingsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         OnlineRequestSettings model = BinaryData.fromString(
-            "{\"maxConcurrentRequestsPerInstance\":421540521,\"maxQueueWait\":\"PT107H56M56S\",\"requestTimeout\":\"PT21H2M17S\"}")
+            "{\"maxConcurrentRequestsPerInstance\":512871881,\"maxQueueWait\":\"PT116H36M2S\",\"requestTimeout\":\"PT27H15M53S\"}")
             .toObject(OnlineRequestSettings.class);
-        Assertions.assertEquals(421540521, model.maxConcurrentRequestsPerInstance());
-        Assertions.assertEquals(Duration.parse("PT107H56M56S"), model.maxQueueWait());
-        Assertions.assertEquals(Duration.parse("PT21H2M17S"), model.requestTimeout());
+        Assertions.assertEquals(512871881, model.maxConcurrentRequestsPerInstance());
+        Assertions.assertEquals(Duration.parse("PT116H36M2S"), model.maxQueueWait());
+        Assertions.assertEquals(Duration.parse("PT27H15M53S"), model.requestTimeout());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        OnlineRequestSettings model = new OnlineRequestSettings().withMaxConcurrentRequestsPerInstance(421540521)
-            .withMaxQueueWait(Duration.parse("PT107H56M56S"))
-            .withRequestTimeout(Duration.parse("PT21H2M17S"));
+        OnlineRequestSettings model = new OnlineRequestSettings().withMaxConcurrentRequestsPerInstance(512871881)
+            .withMaxQueueWait(Duration.parse("PT116H36M2S"))
+            .withRequestTimeout(Duration.parse("PT27H15M53S"));
         model = BinaryData.fromObject(model).toObject(OnlineRequestSettings.class);
-        Assertions.assertEquals(421540521, model.maxConcurrentRequestsPerInstance());
-        Assertions.assertEquals(Duration.parse("PT107H56M56S"), model.maxQueueWait());
-        Assertions.assertEquals(Duration.parse("PT21H2M17S"), model.requestTimeout());
+        Assertions.assertEquals(512871881, model.maxConcurrentRequestsPerInstance());
+        Assertions.assertEquals(Duration.parse("PT116H36M2S"), model.maxQueueWait());
+        Assertions.assertEquals(Duration.parse("PT27H15M53S"), model.requestTimeout());
     }
 }

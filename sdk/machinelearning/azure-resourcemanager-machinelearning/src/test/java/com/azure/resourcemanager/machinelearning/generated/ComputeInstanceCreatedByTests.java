@@ -11,7 +11,7 @@ public final class ComputeInstanceCreatedByTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ComputeInstanceCreatedBy model = BinaryData
-            .fromString("{\"userName\":\"siywhubymfpopi\",\"userOrgId\":\"ebqnnfy\",\"userId\":\"kqowsdlkhczygp\"}")
+            .fromString("{\"userName\":\"j\",\"userOrgId\":\"eayokrwfmihw\",\"userId\":\"dhedbfobdczvoth\"}")
             .toObject(ComputeInstanceCreatedBy.class);
     }
 }

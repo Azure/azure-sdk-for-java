@@ -10,6 +10,7 @@ import com.azure.resourcemanager.machinelearning.models.Password;
 public final class PasswordTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        Password model = BinaryData.fromString("{\"name\":\"zf\",\"value\":\"eyp\"}").toObject(Password.class);
+        Password model
+            = BinaryData.fromString("{\"name\":\"fsnkymuctq\",\"value\":\"fbebrjcxer\"}").toObject(Password.class);
     }
 }

@@ -14,50 +14,50 @@ public final class SynapseSparkPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SynapseSparkProperties model = BinaryData.fromString(
-            "{\"autoScaleProperties\":{\"minNodeCount\":1647764426,\"enabled\":true,\"maxNodeCount\":1197842121},\"autoPauseProperties\":{\"delayInMinutes\":127607760,\"enabled\":true},\"sparkVersion\":\"zni\",\"nodeCount\":75179918,\"nodeSize\":\"fmfta\",\"nodeSizeFamily\":\"mcreihu\",\"subscriptionId\":\"rnig\",\"resourceGroup\":\"inuwqxungrob\",\"workspaceName\":\"fmsxjwdy\",\"poolName\":\"xmvzjow\"}")
+            "{\"autoScaleProperties\":{\"minNodeCount\":118238012,\"enabled\":false,\"maxNodeCount\":306755222},\"autoPauseProperties\":{\"delayInMinutes\":1794622729,\"enabled\":true},\"sparkVersion\":\"gorogeuvmk\",\"nodeCount\":741855905,\"nodeSize\":\"rsjsemlzofrsnq\",\"nodeSizeFamily\":\"jp\",\"subscriptionId\":\"exutike\",\"resourceGroup\":\"m\",\"workspaceName\":\"rpub\",\"poolName\":\"dhvos\"}")
             .toObject(SynapseSparkProperties.class);
-        Assertions.assertEquals(1647764426, model.autoScaleProperties().minNodeCount());
-        Assertions.assertTrue(model.autoScaleProperties().enabled());
-        Assertions.assertEquals(1197842121, model.autoScaleProperties().maxNodeCount());
-        Assertions.assertEquals(127607760, model.autoPauseProperties().delayInMinutes());
+        Assertions.assertEquals(118238012, model.autoScaleProperties().minNodeCount());
+        Assertions.assertFalse(model.autoScaleProperties().enabled());
+        Assertions.assertEquals(306755222, model.autoScaleProperties().maxNodeCount());
+        Assertions.assertEquals(1794622729, model.autoPauseProperties().delayInMinutes());
         Assertions.assertTrue(model.autoPauseProperties().enabled());
-        Assertions.assertEquals("zni", model.sparkVersion());
-        Assertions.assertEquals(75179918, model.nodeCount());
-        Assertions.assertEquals("fmfta", model.nodeSize());
-        Assertions.assertEquals("mcreihu", model.nodeSizeFamily());
-        Assertions.assertEquals("rnig", model.subscriptionId());
-        Assertions.assertEquals("inuwqxungrob", model.resourceGroup());
-        Assertions.assertEquals("fmsxjwdy", model.workspaceName());
-        Assertions.assertEquals("xmvzjow", model.poolName());
+        Assertions.assertEquals("gorogeuvmk", model.sparkVersion());
+        Assertions.assertEquals(741855905, model.nodeCount());
+        Assertions.assertEquals("rsjsemlzofrsnq", model.nodeSize());
+        Assertions.assertEquals("jp", model.nodeSizeFamily());
+        Assertions.assertEquals("exutike", model.subscriptionId());
+        Assertions.assertEquals("m", model.resourceGroup());
+        Assertions.assertEquals("rpub", model.workspaceName());
+        Assertions.assertEquals("dhvos", model.poolName());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         SynapseSparkProperties model = new SynapseSparkProperties()
             .withAutoScaleProperties(
-                new AutoScaleProperties().withMinNodeCount(1647764426).withEnabled(true).withMaxNodeCount(1197842121))
-            .withAutoPauseProperties(new AutoPauseProperties().withDelayInMinutes(127607760).withEnabled(true))
-            .withSparkVersion("zni")
-            .withNodeCount(75179918)
-            .withNodeSize("fmfta")
-            .withNodeSizeFamily("mcreihu")
-            .withSubscriptionId("rnig")
-            .withResourceGroup("inuwqxungrob")
-            .withWorkspaceName("fmsxjwdy")
-            .withPoolName("xmvzjow");
+                new AutoScaleProperties().withMinNodeCount(118238012).withEnabled(false).withMaxNodeCount(306755222))
+            .withAutoPauseProperties(new AutoPauseProperties().withDelayInMinutes(1794622729).withEnabled(true))
+            .withSparkVersion("gorogeuvmk")
+            .withNodeCount(741855905)
+            .withNodeSize("rsjsemlzofrsnq")
+            .withNodeSizeFamily("jp")
+            .withSubscriptionId("exutike")
+            .withResourceGroup("m")
+            .withWorkspaceName("rpub")
+            .withPoolName("dhvos");
         model = BinaryData.fromObject(model).toObject(SynapseSparkProperties.class);
-        Assertions.assertEquals(1647764426, model.autoScaleProperties().minNodeCount());
-        Assertions.assertTrue(model.autoScaleProperties().enabled());
-        Assertions.assertEquals(1197842121, model.autoScaleProperties().maxNodeCount());
-        Assertions.assertEquals(127607760, model.autoPauseProperties().delayInMinutes());
+        Assertions.assertEquals(118238012, model.autoScaleProperties().minNodeCount());
+        Assertions.assertFalse(model.autoScaleProperties().enabled());
+        Assertions.assertEquals(306755222, model.autoScaleProperties().maxNodeCount());
+        Assertions.assertEquals(1794622729, model.autoPauseProperties().delayInMinutes());
         Assertions.assertTrue(model.autoPauseProperties().enabled());
-        Assertions.assertEquals("zni", model.sparkVersion());
-        Assertions.assertEquals(75179918, model.nodeCount());
-        Assertions.assertEquals("fmfta", model.nodeSize());
-        Assertions.assertEquals("mcreihu", model.nodeSizeFamily());
-        Assertions.assertEquals("rnig", model.subscriptionId());
-        Assertions.assertEquals("inuwqxungrob", model.resourceGroup());
-        Assertions.assertEquals("fmsxjwdy", model.workspaceName());
-        Assertions.assertEquals("xmvzjow", model.poolName());
+        Assertions.assertEquals("gorogeuvmk", model.sparkVersion());
+        Assertions.assertEquals(741855905, model.nodeCount());
+        Assertions.assertEquals("rsjsemlzofrsnq", model.nodeSize());
+        Assertions.assertEquals("jp", model.nodeSizeFamily());
+        Assertions.assertEquals("exutike", model.subscriptionId());
+        Assertions.assertEquals("m", model.resourceGroup());
+        Assertions.assertEquals("rpub", model.workspaceName());
+        Assertions.assertEquals("dhvos", model.poolName());
     }
 }

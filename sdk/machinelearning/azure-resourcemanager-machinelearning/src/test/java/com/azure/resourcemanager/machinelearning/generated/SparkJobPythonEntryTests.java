@@ -12,15 +12,15 @@ public final class SparkJobPythonEntryTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SparkJobPythonEntry model
-            = BinaryData.fromString("{\"sparkJobEntryType\":\"SparkJobPythonEntry\",\"file\":\"rietvfp\"}")
+            = BinaryData.fromString("{\"sparkJobEntryType\":\"SparkJobPythonEntry\",\"file\":\"g\"}")
                 .toObject(SparkJobPythonEntry.class);
-        Assertions.assertEquals("rietvfp", model.file());
+        Assertions.assertEquals("g", model.file());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        SparkJobPythonEntry model = new SparkJobPythonEntry().withFile("rietvfp");
+        SparkJobPythonEntry model = new SparkJobPythonEntry().withFile("g");
         model = BinaryData.fromObject(model).toObject(SparkJobPythonEntry.class);
-        Assertions.assertEquals("rietvfp", model.file());
+        Assertions.assertEquals("g", model.file());
     }
 }

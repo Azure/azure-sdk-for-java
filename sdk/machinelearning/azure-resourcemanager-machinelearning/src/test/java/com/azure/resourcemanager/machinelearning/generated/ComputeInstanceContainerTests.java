@@ -14,13 +14,13 @@ public final class ComputeInstanceContainerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ComputeInstanceContainer model = BinaryData.fromString(
-            "{\"name\":\"flvsmfjihv\",\"autosave\":\"None\",\"gpu\":\"rttjfuqmm\",\"network\":\"Bridge\",\"environment\":{\"name\":\"eqba\",\"version\":\"ostwy\"},\"services\":[\"\\\"datamw\\\"\"]}")
+            "{\"name\":\"dgfqpmquxpjhcf\",\"autosave\":\"Local\",\"gpu\":\"dcio\",\"network\":\"Bridge\",\"environment\":{\"name\":\"gugrblwa\",\"version\":\"ossnq\"},\"services\":[\"\\\"dataotbptg\\\"\",\"\\\"datasman\\\"\",\"\\\"dataxrwqfmd\\\"\"]}")
             .toObject(ComputeInstanceContainer.class);
-        Assertions.assertEquals("flvsmfjihv", model.name());
-        Assertions.assertEquals(Autosave.NONE, model.autosave());
-        Assertions.assertEquals("rttjfuqmm", model.gpu());
+        Assertions.assertEquals("dgfqpmquxpjhcf", model.name());
+        Assertions.assertEquals(Autosave.LOCAL, model.autosave());
+        Assertions.assertEquals("dcio", model.gpu());
         Assertions.assertEquals(Network.BRIDGE, model.network());
-        Assertions.assertEquals("eqba", model.environment().name());
-        Assertions.assertEquals("ostwy", model.environment().version());
+        Assertions.assertEquals("gugrblwa", model.environment().name());
+        Assertions.assertEquals("ossnq", model.environment().version());
     }
 }

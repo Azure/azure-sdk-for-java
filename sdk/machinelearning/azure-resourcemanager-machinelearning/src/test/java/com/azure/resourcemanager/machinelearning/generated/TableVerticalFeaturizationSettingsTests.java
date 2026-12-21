@@ -18,52 +18,38 @@ public final class TableVerticalFeaturizationSettingsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         TableVerticalFeaturizationSettings model = BinaryData.fromString(
-            "{\"blockedTransformers\":[\"LabelEncoder\"],\"columnNameAndTypes\":{\"xaex\":\"jkbvhhdaurgho\",\"xjxjoe\":\"k\",\"dknkobe\":\"lqxr\",\"cdgzseznux\":\"tmbozomtzamicbig\"},\"enableDnnFeaturization\":true,\"mode\":\"Auto\",\"transformerParams\":{\"efgvqcp\":[{\"fields\":[\"dlqjbedpfixlhu\"],\"parameters\":\"\\\"dataomihzbdnpxpkcd\\\"\"},{\"fields\":[\"yxelyicghflr\",\"fss\"],\"parameters\":\"\\\"dataghsfxrkbhammgmqf\\\"\"}],\"bupyv\":[{\"fields\":[\"quxweyslandkd\",\"djhunhghcgawnr\",\"nquoxsotireimse\"],\"parameters\":\"\\\"datafsxstcyil\\\"\"},{\"fields\":[\"m\"],\"parameters\":\"\\\"datacjzlquzexokjxebj\\\"\"},{\"fields\":[\"inzabwmvoglj\",\"v\",\"pgidnw\",\"ehaqidoyzltgio\"],\"parameters\":\"\\\"dataoqpe\\\"\"},{\"fields\":[\"eapfse\",\"gdtpe\",\"nacyheqwb\"],\"parameters\":\"\\\"dataqncjubkhjozfymcw\\\"\"}],\"jhdhz\":[{\"fields\":[\"i\"],\"parameters\":\"\\\"dataipsejbsvsia\\\"\"},{\"fields\":[\"whddzydisnuepyw\",\"jlnldpxottdiiaoc\",\"ibz\",\"ihweeb\"],\"parameters\":\"\\\"datahryvcjwqwoqsra\\\"\"}]},\"datasetLanguage\":\"s\"}")
+            "{\"blockedTransformers\":[\"LabelEncoder\",\"CatTargetEncoder\"],\"columnNameAndTypes\":{\"bfi\":\"tjleif\"},\"enableDnnFeaturization\":false,\"mode\":\"Custom\",\"transformerParams\":{\"tc\":[{\"fields\":[\"jow\",\"yeyzm\",\"dsqcmhnxl\"],\"parameters\":\"\\\"datauwod\\\"\"},{\"fields\":[\"hbkvn\"],\"parameters\":\"\\\"databjrmvgo\\\"\"},{\"fields\":[\"ehmum\",\"zdllczdprwnhkgqg\"],\"parameters\":\"\\\"dataxs\\\"\"}]},\"datasetLanguage\":\"rak\"}")
             .toObject(TableVerticalFeaturizationSettings.class);
-        Assertions.assertEquals("s", model.datasetLanguage());
+        Assertions.assertEquals("rak", model.datasetLanguage());
         Assertions.assertEquals(BlockedTransformers.LABEL_ENCODER, model.blockedTransformers().get(0));
-        Assertions.assertEquals("jkbvhhdaurgho", model.columnNameAndTypes().get("xaex"));
-        Assertions.assertTrue(model.enableDnnFeaturization());
-        Assertions.assertEquals(FeaturizationMode.AUTO, model.mode());
-        Assertions.assertEquals("dlqjbedpfixlhu", model.transformerParams().get("efgvqcp").get(0).fields().get(0));
+        Assertions.assertEquals("tjleif", model.columnNameAndTypes().get("bfi"));
+        Assertions.assertFalse(model.enableDnnFeaturization());
+        Assertions.assertEquals(FeaturizationMode.CUSTOM, model.mode());
+        Assertions.assertEquals("jow", model.transformerParams().get("tc").get(0).fields().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        TableVerticalFeaturizationSettings model = new TableVerticalFeaturizationSettings().withDatasetLanguage("s")
-            .withBlockedTransformers(Arrays.asList(BlockedTransformers.LABEL_ENCODER))
-            .withColumnNameAndTypes(
-                mapOf("xaex", "jkbvhhdaurgho", "xjxjoe", "k", "dknkobe", "lqxr", "cdgzseznux", "tmbozomtzamicbig"))
-            .withEnableDnnFeaturization(true)
-            .withMode(FeaturizationMode.AUTO)
-            .withTransformerParams(mapOf("efgvqcp",
-                Arrays.asList(new ColumnTransformer().withFields(Arrays.asList("dlqjbedpfixlhu"))
-                    .withParameters("\"dataomihzbdnpxpkcd\""),
-                    new ColumnTransformer().withFields(Arrays.asList("yxelyicghflr", "fss"))
-                        .withParameters("\"dataghsfxrkbhammgmqf\"")),
-                "bupyv",
+        TableVerticalFeaturizationSettings model = new TableVerticalFeaturizationSettings().withDatasetLanguage("rak")
+            .withBlockedTransformers(
+                Arrays.asList(BlockedTransformers.LABEL_ENCODER, BlockedTransformers.CAT_TARGET_ENCODER))
+            .withColumnNameAndTypes(mapOf("bfi", "tjleif"))
+            .withEnableDnnFeaturization(false)
+            .withMode(FeaturizationMode.CUSTOM)
+            .withTransformerParams(mapOf("tc",
                 Arrays.asList(
-                    new ColumnTransformer().withFields(
-                        Arrays.asList("quxweyslandkd", "djhunhghcgawnr", "nquoxsotireimse"))
-                        .withParameters("\"datafsxstcyil\""),
-                    new ColumnTransformer().withFields(Arrays.asList("m")).withParameters("\"datacjzlquzexokjxebj\""),
-                    new ColumnTransformer().withFields(Arrays.asList("inzabwmvoglj", "v", "pgidnw", "ehaqidoyzltgio"))
-                        .withParameters("\"dataoqpe\""),
-                    new ColumnTransformer().withFields(Arrays.asList("eapfse", "gdtpe", "nacyheqwb"))
-                        .withParameters("\"dataqncjubkhjozfymcw\"")),
-                "jhdhz",
-                Arrays.asList(
-                    new ColumnTransformer().withFields(Arrays.asList("i")).withParameters("\"dataipsejbsvsia\""),
-                    new ColumnTransformer()
-                        .withFields(Arrays.asList("whddzydisnuepyw", "jlnldpxottdiiaoc", "ibz", "ihweeb"))
-                        .withParameters("\"datahryvcjwqwoqsra\""))));
+                    new ColumnTransformer().withFields(Arrays.asList("jow", "yeyzm", "dsqcmhnxl"))
+                        .withParameters("\"datauwod\""),
+                    new ColumnTransformer().withFields(Arrays.asList("hbkvn")).withParameters("\"databjrmvgo\""),
+                    new ColumnTransformer().withFields(Arrays.asList("ehmum", "zdllczdprwnhkgqg"))
+                        .withParameters("\"dataxs\""))));
         model = BinaryData.fromObject(model).toObject(TableVerticalFeaturizationSettings.class);
-        Assertions.assertEquals("s", model.datasetLanguage());
+        Assertions.assertEquals("rak", model.datasetLanguage());
         Assertions.assertEquals(BlockedTransformers.LABEL_ENCODER, model.blockedTransformers().get(0));
-        Assertions.assertEquals("jkbvhhdaurgho", model.columnNameAndTypes().get("xaex"));
-        Assertions.assertTrue(model.enableDnnFeaturization());
-        Assertions.assertEquals(FeaturizationMode.AUTO, model.mode());
-        Assertions.assertEquals("dlqjbedpfixlhu", model.transformerParams().get("efgvqcp").get(0).fields().get(0));
+        Assertions.assertEquals("tjleif", model.columnNameAndTypes().get("bfi"));
+        Assertions.assertFalse(model.enableDnnFeaturization());
+        Assertions.assertEquals(FeaturizationMode.CUSTOM, model.mode());
+        Assertions.assertEquals("jow", model.transformerParams().get("tc").get(0).fields().get(0));
     }
 
     // Use "Map.of" if available

@@ -24,7 +24,7 @@ public final class DataVersionsCreateOrUpdateWithResponseMockTests {
     @Test
     public void testCreateOrUpdateWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"dataType\":\"DataVersionBaseProperties\",\"dataUri\":\"lwdzfssp\",\"isAnonymous\":false,\"isArchived\":false,\"description\":\"sddkkrajfyukl\",\"properties\":{\"wh\":\"lmzpyq\"},\"tags\":{\"mhp\":\"xhgsin\",\"vqrwwbdrwroqkl\":\"vsfgv\",\"lfameaasjq\":\"nzpqhqqsarky\",\"fcvedks\":\"nhekzazvgeytlpls\"}},\"id\":\"wtolkyqfnjocrhn\",\"name\":\"zmfvm\",\"type\":\"unrtcsraww\"}";
+            = "{\"properties\":{\"dataType\":\"DataVersionBaseProperties\",\"dataUri\":\"vlumqeumz\",\"isAnonymous\":true,\"isArchived\":false,\"description\":\"a\",\"properties\":{\"bgbzgfhzdzahk\":\"jqutx\",\"whz\":\"xvcbicfecthotbk\",\"jdpayx\":\"pxjvtwk\",\"qztjfkgb\":\"pqiwuzr\"},\"tags\":{\"nionj\":\"jobsynn\",\"e\":\"hd\",\"ypphtjtntcwgpdb\":\"sxjwfudmpfh\"}},\"id\":\"laecctokfspvjrds\",\"name\":\"kvrmp\",\"type\":\"ftyptwjwiyyeo\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -34,23 +34,22 @@ public final class DataVersionsCreateOrUpdateWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         DataVersionBase response = manager.dataVersions()
-            .define("nrnkyjfawpcb")
-            .withExistingDatum("ueprpmofxnwc", "zuox", "xtxxxajsehbk")
-            .withProperties(new DataVersionBaseProperties().withDescription("ppkjealkdbewho")
-                .withProperties(mapOf("dktrjtoqszh", "myzuqfd", "jndkvzmx", "qn", "nkqyipgkm", "ffqgdo"))
-                .withTags(mapOf("rfzjlflzagvdavab", "azmdzesimeftg", "beznicew", "iefcorzbida", "ylciobb", "fajw",
-                    "eqx", "wwsr"))
+            .define("ljgxot")
+            .withExistingDatum("liyvsbf", "inv", "bdj")
+            .withProperties(new DataVersionBaseProperties().withDescription("thul")
+                .withProperties(mapOf("xl", "ifgs"))
+                .withTags(mapOf("gksrlmspppoe", "ocscygimizlukjbw", "hjtryjsk", "z", "ixpsybqowgvmxw", "iylgzzu"))
                 .withIsAnonymous(true)
-                .withIsArchived(false)
-                .withDataUri("ogzehczbniv"))
+                .withIsArchived(true)
+                .withDataUri("dam"))
             .create();
 
-        Assertions.assertEquals("sddkkrajfyukl", response.properties().description());
-        Assertions.assertEquals("lmzpyq", response.properties().properties().get("wh"));
-        Assertions.assertEquals("xhgsin", response.properties().tags().get("mhp"));
-        Assertions.assertFalse(response.properties().isAnonymous());
+        Assertions.assertEquals("a", response.properties().description());
+        Assertions.assertEquals("jqutx", response.properties().properties().get("bgbzgfhzdzahk"));
+        Assertions.assertEquals("jobsynn", response.properties().tags().get("nionj"));
+        Assertions.assertTrue(response.properties().isAnonymous());
         Assertions.assertFalse(response.properties().isArchived());
-        Assertions.assertEquals("lwdzfssp", response.properties().dataUri());
+        Assertions.assertEquals("vlumqeumz", response.properties().dataUri());
     }
 
     // Use "Map.of" if available

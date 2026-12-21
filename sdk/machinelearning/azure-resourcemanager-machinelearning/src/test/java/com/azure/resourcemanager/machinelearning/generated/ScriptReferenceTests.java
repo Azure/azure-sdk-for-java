@@ -12,24 +12,24 @@ public final class ScriptReferenceTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ScriptReference model = BinaryData.fromString(
-            "{\"scriptSource\":\"fqkmwz\",\"scriptData\":\"q\",\"scriptArguments\":\"ybmrnotoc\",\"timeout\":\"zdaiovrb\"}")
+            "{\"scriptSource\":\"rdeewl\",\"scriptData\":\"xpcbwkdwjyjizn\",\"scriptArguments\":\"roo\",\"timeout\":\"ftaspmcr\"}")
             .toObject(ScriptReference.class);
-        Assertions.assertEquals("fqkmwz", model.scriptSource());
-        Assertions.assertEquals("q", model.scriptData());
-        Assertions.assertEquals("ybmrnotoc", model.scriptArguments());
-        Assertions.assertEquals("zdaiovrb", model.timeout());
+        Assertions.assertEquals("rdeewl", model.scriptSource());
+        Assertions.assertEquals("xpcbwkdwjyjizn", model.scriptData());
+        Assertions.assertEquals("roo", model.scriptArguments());
+        Assertions.assertEquals("ftaspmcr", model.timeout());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ScriptReference model = new ScriptReference().withScriptSource("fqkmwz")
-            .withScriptData("q")
-            .withScriptArguments("ybmrnotoc")
-            .withTimeout("zdaiovrb");
+        ScriptReference model = new ScriptReference().withScriptSource("rdeewl")
+            .withScriptData("xpcbwkdwjyjizn")
+            .withScriptArguments("roo")
+            .withTimeout("ftaspmcr");
         model = BinaryData.fromObject(model).toObject(ScriptReference.class);
-        Assertions.assertEquals("fqkmwz", model.scriptSource());
-        Assertions.assertEquals("q", model.scriptData());
-        Assertions.assertEquals("ybmrnotoc", model.scriptArguments());
-        Assertions.assertEquals("zdaiovrb", model.timeout());
+        Assertions.assertEquals("rdeewl", model.scriptSource());
+        Assertions.assertEquals("xpcbwkdwjyjizn", model.scriptData());
+        Assertions.assertEquals("roo", model.scriptArguments());
+        Assertions.assertEquals("ftaspmcr", model.timeout());
     }
 }

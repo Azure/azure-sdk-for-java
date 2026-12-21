@@ -13,27 +13,27 @@ public final class ProbeSettingsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ProbeSettings model = BinaryData.fromString(
-            "{\"failureThreshold\":374055497,\"initialDelay\":\"PT188H46M16S\",\"period\":\"PT54H3M39S\",\"successThreshold\":723892573,\"timeout\":\"PT9H10M2S\"}")
+            "{\"failureThreshold\":1392095916,\"initialDelay\":\"PT141H40M19S\",\"period\":\"PT8H29M5S\",\"successThreshold\":483540958,\"timeout\":\"PT111H36M\"}")
             .toObject(ProbeSettings.class);
-        Assertions.assertEquals(374055497, model.failureThreshold());
-        Assertions.assertEquals(Duration.parse("PT188H46M16S"), model.initialDelay());
-        Assertions.assertEquals(Duration.parse("PT54H3M39S"), model.period());
-        Assertions.assertEquals(723892573, model.successThreshold());
-        Assertions.assertEquals(Duration.parse("PT9H10M2S"), model.timeout());
+        Assertions.assertEquals(1392095916, model.failureThreshold());
+        Assertions.assertEquals(Duration.parse("PT141H40M19S"), model.initialDelay());
+        Assertions.assertEquals(Duration.parse("PT8H29M5S"), model.period());
+        Assertions.assertEquals(483540958, model.successThreshold());
+        Assertions.assertEquals(Duration.parse("PT111H36M"), model.timeout());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ProbeSettings model = new ProbeSettings().withFailureThreshold(374055497)
-            .withInitialDelay(Duration.parse("PT188H46M16S"))
-            .withPeriod(Duration.parse("PT54H3M39S"))
-            .withSuccessThreshold(723892573)
-            .withTimeout(Duration.parse("PT9H10M2S"));
+        ProbeSettings model = new ProbeSettings().withFailureThreshold(1392095916)
+            .withInitialDelay(Duration.parse("PT141H40M19S"))
+            .withPeriod(Duration.parse("PT8H29M5S"))
+            .withSuccessThreshold(483540958)
+            .withTimeout(Duration.parse("PT111H36M"));
         model = BinaryData.fromObject(model).toObject(ProbeSettings.class);
-        Assertions.assertEquals(374055497, model.failureThreshold());
-        Assertions.assertEquals(Duration.parse("PT188H46M16S"), model.initialDelay());
-        Assertions.assertEquals(Duration.parse("PT54H3M39S"), model.period());
-        Assertions.assertEquals(723892573, model.successThreshold());
-        Assertions.assertEquals(Duration.parse("PT9H10M2S"), model.timeout());
+        Assertions.assertEquals(1392095916, model.failureThreshold());
+        Assertions.assertEquals(Duration.parse("PT141H40M19S"), model.initialDelay());
+        Assertions.assertEquals(Duration.parse("PT8H29M5S"), model.period());
+        Assertions.assertEquals(483540958, model.successThreshold());
+        Assertions.assertEquals(Duration.parse("PT111H36M"), model.timeout());
     }
 }

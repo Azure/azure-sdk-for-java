@@ -11,16 +11,17 @@ import org.junit.jupiter.api.Assertions;
 public final class DataLakeAnalyticsSchemaPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        DataLakeAnalyticsSchemaProperties model = BinaryData.fromString("{\"dataLakeStoreAccountName\":\"tq\"}")
-            .toObject(DataLakeAnalyticsSchemaProperties.class);
-        Assertions.assertEquals("tq", model.dataLakeStoreAccountName());
+        DataLakeAnalyticsSchemaProperties model
+            = BinaryData.fromString("{\"dataLakeStoreAccountName\":\"qxzixtdlxwmv\"}")
+                .toObject(DataLakeAnalyticsSchemaProperties.class);
+        Assertions.assertEquals("qxzixtdlxwmv", model.dataLakeStoreAccountName());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         DataLakeAnalyticsSchemaProperties model
-            = new DataLakeAnalyticsSchemaProperties().withDataLakeStoreAccountName("tq");
+            = new DataLakeAnalyticsSchemaProperties().withDataLakeStoreAccountName("qxzixtdlxwmv");
         model = BinaryData.fromObject(model).toObject(DataLakeAnalyticsSchemaProperties.class);
-        Assertions.assertEquals("tq", model.dataLakeStoreAccountName());
+        Assertions.assertEquals("qxzixtdlxwmv", model.dataLakeStoreAccountName());
     }
 }

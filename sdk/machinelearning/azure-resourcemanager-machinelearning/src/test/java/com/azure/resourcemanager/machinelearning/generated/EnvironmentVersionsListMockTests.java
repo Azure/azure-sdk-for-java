@@ -25,7 +25,7 @@ public final class EnvironmentVersionsListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"autoRebuild\":\"OnBaseImageUpdate\",\"build\":{\"contextUri\":\"oigzxkopqlrzhtoc\",\"dockerfilePath\":\"f\"},\"condaFile\":\"exuvatzwn\",\"environmentType\":\"UserCreated\",\"image\":\"iitvjcmimbmsw\",\"inferenceConfig\":{\"livenessRoute\":{\"path\":\"bb\",\"port\":1556087331},\"readinessRoute\":{\"path\":\"pplodaqrbkpo\",\"port\":1374985974},\"scoringRoute\":{\"path\":\"sobggva\",\"port\":1885421407},\"startupRoute\":{\"path\":\"qa\",\"port\":488961143}},\"osType\":\"Windows\",\"provisioningState\":\"Failed\",\"stage\":\"tgolmlplgtl\",\"isAnonymous\":false,\"isArchived\":true,\"description\":\"jvoysxaqqjhdf\",\"properties\":{\"ozvcd\":\"obqnjcs\",\"ryb\":\"wssydv\"},\"tags\":{\"njuvtz\":\"wot\"}},\"id\":\"rdlxbaeyocpkv\",\"name\":\"tjfdzfmnpbdrc\",\"type\":\"bjxnnnoztn\"}]}";
+            = "{\"value\":[{\"properties\":{\"autoRebuild\":\"Disabled\",\"build\":{\"contextUri\":\"kdnxqxzxtertn\",\"dockerfilePath\":\"rwscic\"},\"condaFile\":\"dwienv\",\"environmentType\":\"Curated\",\"image\":\"jy\",\"inferenceConfig\":{\"livenessRoute\":{\"path\":\"yxsghaknkl\",\"port\":80805647},\"readinessRoute\":{\"path\":\"wppvihbmwrv\",\"port\":1552612494},\"scoringRoute\":{\"path\":\"rohulobkabhvxjua\",\"port\":1537828336},\"startupRoute\":{\"path\":\"znirnygtix\",\"port\":1574711496}},\"osType\":\"Windows\",\"provisioningState\":\"Deleting\",\"stage\":\"phvd\",\"isAnonymous\":true,\"isArchived\":false,\"description\":\"qdi\",\"properties\":{\"tkehldopjsxvbb\":\"cltfcieileem\"},\"tags\":{\"km\":\"i\",\"dpidi\":\"bn\",\"loqavst\":\"wtgzwmzhcm\"}},\"id\":\"avkyjjludnm\",\"name\":\"jqbngzldvvdkop\",\"type\":\"ythctox\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -35,35 +35,37 @@ public final class EnvironmentVersionsListMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<EnvironmentVersion> response = manager.environmentVersions()
-            .list("xlvzpfdka", "gbiwpgopqlktthb", "rrmtrxgjmpdvrjz", "awpewajccsdjuzm", 1195862788, "jtickzovguzpr",
-                ListViewType.ALL, com.azure.core.util.Context.NONE);
+            .list("hlbpjuajzq", "avmitnwlyhbuj", "svdtyydd", "hatmabtpgnqtj", 637144183, "nrjewihcigaah",
+                ListViewType.ACTIVE_ONLY, com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("jvoysxaqqjhdf", response.iterator().next().properties().description());
-        Assertions.assertEquals("obqnjcs", response.iterator().next().properties().properties().get("ozvcd"));
-        Assertions.assertEquals("wot", response.iterator().next().properties().tags().get("njuvtz"));
-        Assertions.assertFalse(response.iterator().next().properties().isAnonymous());
-        Assertions.assertTrue(response.iterator().next().properties().isArchived());
-        Assertions.assertEquals(AutoRebuildSetting.ON_BASE_IMAGE_UPDATE,
-            response.iterator().next().properties().autoRebuild());
-        Assertions.assertEquals("oigzxkopqlrzhtoc", response.iterator().next().properties().build().contextUri());
-        Assertions.assertEquals("f", response.iterator().next().properties().build().dockerfilePath());
-        Assertions.assertEquals("exuvatzwn", response.iterator().next().properties().condaFile());
-        Assertions.assertEquals("iitvjcmimbmsw", response.iterator().next().properties().image());
-        Assertions.assertEquals("bb", response.iterator().next().properties().inferenceConfig().livenessRoute().path());
-        Assertions.assertEquals(1556087331,
+        Assertions.assertEquals("qdi", response.iterator().next().properties().description());
+        Assertions.assertEquals("cltfcieileem",
+            response.iterator().next().properties().properties().get("tkehldopjsxvbb"));
+        Assertions.assertEquals("i", response.iterator().next().properties().tags().get("km"));
+        Assertions.assertTrue(response.iterator().next().properties().isAnonymous());
+        Assertions.assertFalse(response.iterator().next().properties().isArchived());
+        Assertions.assertEquals(AutoRebuildSetting.DISABLED, response.iterator().next().properties().autoRebuild());
+        Assertions.assertEquals("kdnxqxzxtertn", response.iterator().next().properties().build().contextUri());
+        Assertions.assertEquals("rwscic", response.iterator().next().properties().build().dockerfilePath());
+        Assertions.assertEquals("dwienv", response.iterator().next().properties().condaFile());
+        Assertions.assertEquals("jy", response.iterator().next().properties().image());
+        Assertions.assertEquals("yxsghaknkl",
+            response.iterator().next().properties().inferenceConfig().livenessRoute().path());
+        Assertions.assertEquals(80805647,
             response.iterator().next().properties().inferenceConfig().livenessRoute().port());
-        Assertions.assertEquals("pplodaqrbkpo",
+        Assertions.assertEquals("wppvihbmwrv",
             response.iterator().next().properties().inferenceConfig().readinessRoute().path());
-        Assertions.assertEquals(1374985974,
+        Assertions.assertEquals(1552612494,
             response.iterator().next().properties().inferenceConfig().readinessRoute().port());
-        Assertions.assertEquals("sobggva",
+        Assertions.assertEquals("rohulobkabhvxjua",
             response.iterator().next().properties().inferenceConfig().scoringRoute().path());
-        Assertions.assertEquals(1885421407,
+        Assertions.assertEquals(1537828336,
             response.iterator().next().properties().inferenceConfig().scoringRoute().port());
-        Assertions.assertEquals("qa", response.iterator().next().properties().inferenceConfig().startupRoute().path());
-        Assertions.assertEquals(488961143,
+        Assertions.assertEquals("znirnygtix",
+            response.iterator().next().properties().inferenceConfig().startupRoute().path());
+        Assertions.assertEquals(1574711496,
             response.iterator().next().properties().inferenceConfig().startupRoute().port());
         Assertions.assertEquals(OperatingSystemType.WINDOWS, response.iterator().next().properties().osType());
-        Assertions.assertEquals("tgolmlplgtl", response.iterator().next().properties().stage());
+        Assertions.assertEquals("phvd", response.iterator().next().properties().stage());
     }
 }

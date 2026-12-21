@@ -15,26 +15,26 @@ public final class FixedInputDataTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         FixedInputData model = BinaryData.fromString(
-            "{\"inputDataType\":\"Fixed\",\"columns\":{\"yqxzxaqzibmqim\":\"rnzcalinc\",\"svvoqsbpkflanfk\":\"ymqruqguhfupet\"},\"dataContext\":\"syaowuzowp\",\"jobInputType\":\"mlflow_model\",\"uri\":\"hdkcprgu\"}")
+            "{\"inputDataType\":\"Fixed\",\"columns\":{\"kf\":\"xxzetwwzjwotnx\",\"qwec\":\"glhrfo\",\"vppqi\":\"snhpcselqx\",\"l\":\"ukklvzrlr\"},\"dataContext\":\"metjs\",\"jobInputType\":\"triton_model\",\"uri\":\"ivfqbqnasdsy\"}")
             .toObject(FixedInputData.class);
-        Assertions.assertEquals("rnzcalinc", model.columns().get("yqxzxaqzibmqim"));
-        Assertions.assertEquals("syaowuzowp", model.dataContext());
-        Assertions.assertEquals(JobInputType.MLFLOW_MODEL, model.jobInputType());
-        Assertions.assertEquals("hdkcprgu", model.uri());
+        Assertions.assertEquals("xxzetwwzjwotnx", model.columns().get("kf"));
+        Assertions.assertEquals("metjs", model.dataContext());
+        Assertions.assertEquals(JobInputType.TRITON_MODEL, model.jobInputType());
+        Assertions.assertEquals("ivfqbqnasdsy", model.uri());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         FixedInputData model = new FixedInputData()
-            .withColumns(mapOf("yqxzxaqzibmqim", "rnzcalinc", "svvoqsbpkflanfk", "ymqruqguhfupet"))
-            .withDataContext("syaowuzowp")
-            .withJobInputType(JobInputType.MLFLOW_MODEL)
-            .withUri("hdkcprgu");
+            .withColumns(mapOf("kf", "xxzetwwzjwotnx", "qwec", "glhrfo", "vppqi", "snhpcselqx", "l", "ukklvzrlr"))
+            .withDataContext("metjs")
+            .withJobInputType(JobInputType.TRITON_MODEL)
+            .withUri("ivfqbqnasdsy");
         model = BinaryData.fromObject(model).toObject(FixedInputData.class);
-        Assertions.assertEquals("rnzcalinc", model.columns().get("yqxzxaqzibmqim"));
-        Assertions.assertEquals("syaowuzowp", model.dataContext());
-        Assertions.assertEquals(JobInputType.MLFLOW_MODEL, model.jobInputType());
-        Assertions.assertEquals("hdkcprgu", model.uri());
+        Assertions.assertEquals("xxzetwwzjwotnx", model.columns().get("kf"));
+        Assertions.assertEquals("metjs", model.dataContext());
+        Assertions.assertEquals(JobInputType.TRITON_MODEL, model.jobInputType());
+        Assertions.assertEquals("ivfqbqnasdsy", model.uri());
     }
 
     // Use "Map.of" if available

@@ -12,20 +12,20 @@ public final class AutoScalePropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AutoScaleProperties model
-            = BinaryData.fromString("{\"minNodeCount\":2097824236,\"enabled\":false,\"maxNodeCount\":1418105895}")
+            = BinaryData.fromString("{\"minNodeCount\":1747268139,\"enabled\":true,\"maxNodeCount\":536528113}")
                 .toObject(AutoScaleProperties.class);
-        Assertions.assertEquals(2097824236, model.minNodeCount());
-        Assertions.assertFalse(model.enabled());
-        Assertions.assertEquals(1418105895, model.maxNodeCount());
+        Assertions.assertEquals(1747268139, model.minNodeCount());
+        Assertions.assertTrue(model.enabled());
+        Assertions.assertEquals(536528113, model.maxNodeCount());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         AutoScaleProperties model
-            = new AutoScaleProperties().withMinNodeCount(2097824236).withEnabled(false).withMaxNodeCount(1418105895);
+            = new AutoScaleProperties().withMinNodeCount(1747268139).withEnabled(true).withMaxNodeCount(536528113);
         model = BinaryData.fromObject(model).toObject(AutoScaleProperties.class);
-        Assertions.assertEquals(2097824236, model.minNodeCount());
-        Assertions.assertFalse(model.enabled());
-        Assertions.assertEquals(1418105895, model.maxNodeCount());
+        Assertions.assertEquals(1747268139, model.minNodeCount());
+        Assertions.assertTrue(model.enabled());
+        Assertions.assertEquals(536528113, model.maxNodeCount());
     }
 }

@@ -14,31 +14,29 @@ public final class ComponentVersionPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ComponentVersionProperties model = BinaryData.fromString(
-            "{\"componentSpec\":\"\\\"datarpdsof\\\"\",\"provisioningState\":\"Updating\",\"isAnonymous\":true,\"isArchived\":false,\"description\":\"uswdv\",\"properties\":{\"wnopqgikyzirtx\":\"bycnunvjsrtkf\",\"ilqu\":\"yuxzejntpsewgi\",\"eoxorggufhyao\":\"rydxtqm\"},\"tags\":{\"jzhpjbibgjmfx\":\"ghhavgrvkffo\",\"cluyovwxnbkf\":\"mv\",\"zbomvzzbtdcqvpni\":\"zzxscyhwzdgiruj\"}}")
+            "{\"componentSpec\":\"\\\"datajhhkxbp\\\"\",\"provisioningState\":\"Failed\",\"isAnonymous\":false,\"isArchived\":true,\"description\":\"j\",\"properties\":{\"ivkrtsw\":\"u\",\"vjfdx\":\"xqzvszjfa\",\"qtdo\":\"ivetvtcq\",\"bhsfxob\":\"mcbxvwvxysl\"},\"tags\":{\"lmpewwwfbkr\":\"k\",\"vshqjohxcr\":\"rn\",\"sub\":\"bfovasrruvwbhsq\"}}")
             .toObject(ComponentVersionProperties.class);
-        Assertions.assertEquals("uswdv", model.description());
-        Assertions.assertEquals("bycnunvjsrtkf", model.properties().get("wnopqgikyzirtx"));
-        Assertions.assertEquals("ghhavgrvkffo", model.tags().get("jzhpjbibgjmfx"));
-        Assertions.assertTrue(model.isAnonymous());
-        Assertions.assertFalse(model.isArchived());
+        Assertions.assertEquals("j", model.description());
+        Assertions.assertEquals("u", model.properties().get("ivkrtsw"));
+        Assertions.assertEquals("k", model.tags().get("lmpewwwfbkr"));
+        Assertions.assertFalse(model.isAnonymous());
+        Assertions.assertTrue(model.isArchived());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ComponentVersionProperties model = new ComponentVersionProperties().withDescription("uswdv")
-            .withProperties(
-                mapOf("wnopqgikyzirtx", "bycnunvjsrtkf", "ilqu", "yuxzejntpsewgi", "eoxorggufhyao", "rydxtqm"))
-            .withTags(
-                mapOf("jzhpjbibgjmfx", "ghhavgrvkffo", "cluyovwxnbkf", "mv", "zbomvzzbtdcqvpni", "zzxscyhwzdgiruj"))
-            .withIsAnonymous(true)
-            .withIsArchived(false)
-            .withComponentSpec("\"datarpdsof\"");
+        ComponentVersionProperties model = new ComponentVersionProperties().withDescription("j")
+            .withProperties(mapOf("ivkrtsw", "u", "vjfdx", "xqzvszjfa", "qtdo", "ivetvtcq", "bhsfxob", "mcbxvwvxysl"))
+            .withTags(mapOf("lmpewwwfbkr", "k", "vshqjohxcr", "rn", "sub", "bfovasrruvwbhsq"))
+            .withIsAnonymous(false)
+            .withIsArchived(true)
+            .withComponentSpec("\"datajhhkxbp\"");
         model = BinaryData.fromObject(model).toObject(ComponentVersionProperties.class);
-        Assertions.assertEquals("uswdv", model.description());
-        Assertions.assertEquals("bycnunvjsrtkf", model.properties().get("wnopqgikyzirtx"));
-        Assertions.assertEquals("ghhavgrvkffo", model.tags().get("jzhpjbibgjmfx"));
-        Assertions.assertTrue(model.isAnonymous());
-        Assertions.assertFalse(model.isArchived());
+        Assertions.assertEquals("j", model.description());
+        Assertions.assertEquals("u", model.properties().get("ivkrtsw"));
+        Assertions.assertEquals("k", model.tags().get("lmpewwwfbkr"));
+        Assertions.assertFalse(model.isAnonymous());
+        Assertions.assertTrue(model.isArchived());
     }
 
     // Use "Map.of" if available

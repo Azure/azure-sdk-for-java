@@ -28,7 +28,7 @@ public final class FeaturesetVersionsDeleteMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         manager.featuresetVersions()
-            .delete("yroswnfqd", "wvsxfrwvlypzt", "skpncdocloe", "jzaqbodswazburs", com.azure.core.util.Context.NONE);
+            .delete("vvvjmfjjfexuv", "veamseau", "uvhxiohglmufzuuy", "zhaeemty", com.azure.core.util.Context.NONE);
 
     }
 }

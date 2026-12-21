@@ -9,7 +9,7 @@ package com.azure.resourcemanager.machinelearning.generated;
  */
 public final class FeaturesetContainersDeleteSamples {
     /*
-     * x-ms-original-file: 2026-09-01/Workspace/FeaturesetContainer/delete.json
+     * x-ms-original-file: 2026-11-01/Workspace/FeaturesetContainer/delete.json
      */
     /**
      * Sample code: Delete Workspace Featureset Container.

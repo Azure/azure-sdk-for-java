@@ -12,14 +12,14 @@ public final class PartialBatchDeploymentTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         PartialBatchDeployment model
-            = BinaryData.fromString("{\"description\":\"nchrszizoyu\"}").toObject(PartialBatchDeployment.class);
-        Assertions.assertEquals("nchrszizoyu", model.description());
+            = BinaryData.fromString("{\"description\":\"crmmkyupijuby\"}").toObject(PartialBatchDeployment.class);
+        Assertions.assertEquals("crmmkyupijuby", model.description());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        PartialBatchDeployment model = new PartialBatchDeployment().withDescription("nchrszizoyu");
+        PartialBatchDeployment model = new PartialBatchDeployment().withDescription("crmmkyupijuby");
         model = BinaryData.fromObject(model).toObject(PartialBatchDeployment.class);
-        Assertions.assertEquals("nchrszizoyu", model.description());
+        Assertions.assertEquals("crmmkyupijuby", model.description());
     }
 }

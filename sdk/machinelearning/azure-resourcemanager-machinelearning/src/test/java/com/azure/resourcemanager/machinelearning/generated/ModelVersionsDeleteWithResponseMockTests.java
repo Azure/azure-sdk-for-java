@@ -28,7 +28,8 @@ public final class ModelVersionsDeleteWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         manager.modelVersions()
-            .deleteWithResponse("kdeetnne", "putl", "szuxjmrzsxwas", "wqjz", com.azure.core.util.Context.NONE);
+            .deleteWithResponse("kehojvmazuflfp", "uufhpdncokqrg", "vbhmnimjlyhb", "fnmmib",
+                com.azure.core.util.Context.NONE);
 
     }
 }

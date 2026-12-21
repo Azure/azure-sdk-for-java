@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Assertions;
 public final class FqdnEndpointDetailTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        FqdnEndpointDetail model = BinaryData.fromString("{\"port\":930561644}").toObject(FqdnEndpointDetail.class);
-        Assertions.assertEquals(930561644, model.port());
+        FqdnEndpointDetail model = BinaryData.fromString("{\"port\":1710095356}").toObject(FqdnEndpointDetail.class);
+        Assertions.assertEquals(1710095356, model.port());
     }
 }

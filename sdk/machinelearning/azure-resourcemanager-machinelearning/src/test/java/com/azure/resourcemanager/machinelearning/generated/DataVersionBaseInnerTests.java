@@ -15,33 +15,33 @@ public final class DataVersionBaseInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         DataVersionBaseInner model = BinaryData.fromString(
-            "{\"properties\":{\"dataType\":\"DataVersionBaseProperties\",\"dataUri\":\"kgkxn\",\"isAnonymous\":false,\"isArchived\":false,\"description\":\"yvudtjuewbci\",\"properties\":{\"ayakkudzpx\":\"uwhcjyxccybv\",\"stcyohpfkyrkdbd\":\"wjplma\",\"nobaiyhddviacegf\":\"iogsjkmnwq\"},\"tags\":{\"vbalxlllc\":\"tfpmvmemfnczdw\",\"ukuv\":\"podbzevwrdnh\",\"uluqypfc\":\"jcswsmys\"}},\"id\":\"er\",\"name\":\"hp\",\"type\":\"bm\"}")
+            "{\"properties\":{\"dataType\":\"DataVersionBaseProperties\",\"dataUri\":\"au\",\"isAnonymous\":true,\"isArchived\":true,\"description\":\"nszonwpngaj\",\"properties\":{\"fjmyccxlzhco\":\"ixjawrtm\",\"henlusfnr\":\"ovne\",\"cq\":\"tjxtxr\",\"uslvyjtcvuwkasi\":\"jvidttge\"},\"tags\":{\"ygtuhx\":\"sfuughtuqfecjx\",\"uewmrswnjlxuzrhw\":\"ic\"}},\"id\":\"sxjb\",\"name\":\"qehgpd\",\"type\":\"hzjqatucoige\"}")
             .toObject(DataVersionBaseInner.class);
-        Assertions.assertEquals("yvudtjuewbci", model.properties().description());
-        Assertions.assertEquals("uwhcjyxccybv", model.properties().properties().get("ayakkudzpx"));
-        Assertions.assertEquals("tfpmvmemfnczdw", model.properties().tags().get("vbalxlllc"));
-        Assertions.assertFalse(model.properties().isAnonymous());
-        Assertions.assertFalse(model.properties().isArchived());
-        Assertions.assertEquals("kgkxn", model.properties().dataUri());
+        Assertions.assertEquals("nszonwpngaj", model.properties().description());
+        Assertions.assertEquals("ixjawrtm", model.properties().properties().get("fjmyccxlzhco"));
+        Assertions.assertEquals("sfuughtuqfecjx", model.properties().tags().get("ygtuhx"));
+        Assertions.assertTrue(model.properties().isAnonymous());
+        Assertions.assertTrue(model.properties().isArchived());
+        Assertions.assertEquals("au", model.properties().dataUri());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        DataVersionBaseInner model
-            = new DataVersionBaseInner().withProperties(new DataVersionBaseProperties().withDescription("yvudtjuewbci")
-                .withProperties(
-                    mapOf("ayakkudzpx", "uwhcjyxccybv", "stcyohpfkyrkdbd", "wjplma", "nobaiyhddviacegf", "iogsjkmnwq"))
-                .withTags(mapOf("vbalxlllc", "tfpmvmemfnczdw", "ukuv", "podbzevwrdnh", "uluqypfc", "jcswsmys"))
-                .withIsAnonymous(false)
-                .withIsArchived(false)
-                .withDataUri("kgkxn"));
+        DataVersionBaseInner model = new DataVersionBaseInner().withProperties(new DataVersionBaseProperties()
+            .withDescription("nszonwpngaj")
+            .withProperties(
+                mapOf("fjmyccxlzhco", "ixjawrtm", "henlusfnr", "ovne", "cq", "tjxtxr", "uslvyjtcvuwkasi", "jvidttge"))
+            .withTags(mapOf("ygtuhx", "sfuughtuqfecjx", "uewmrswnjlxuzrhw", "ic"))
+            .withIsAnonymous(true)
+            .withIsArchived(true)
+            .withDataUri("au"));
         model = BinaryData.fromObject(model).toObject(DataVersionBaseInner.class);
-        Assertions.assertEquals("yvudtjuewbci", model.properties().description());
-        Assertions.assertEquals("uwhcjyxccybv", model.properties().properties().get("ayakkudzpx"));
-        Assertions.assertEquals("tfpmvmemfnczdw", model.properties().tags().get("vbalxlllc"));
-        Assertions.assertFalse(model.properties().isAnonymous());
-        Assertions.assertFalse(model.properties().isArchived());
-        Assertions.assertEquals("kgkxn", model.properties().dataUri());
+        Assertions.assertEquals("nszonwpngaj", model.properties().description());
+        Assertions.assertEquals("ixjawrtm", model.properties().properties().get("fjmyccxlzhco"));
+        Assertions.assertEquals("sfuughtuqfecjx", model.properties().tags().get("ygtuhx"));
+        Assertions.assertTrue(model.properties().isAnonymous());
+        Assertions.assertTrue(model.properties().isArchived());
+        Assertions.assertEquals("au", model.properties().dataUri());
     }
 
     // Use "Map.of" if available

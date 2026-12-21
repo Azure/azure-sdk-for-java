@@ -12,15 +12,15 @@ public final class LakeHouseArtifactTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         LakeHouseArtifact model
-            = BinaryData.fromString("{\"artifactType\":\"LakeHouse\",\"artifactName\":\"lkujrllfojui\"}")
+            = BinaryData.fromString("{\"artifactType\":\"LakeHouse\",\"artifactName\":\"yrucpcunnuzdq\"}")
                 .toObject(LakeHouseArtifact.class);
-        Assertions.assertEquals("lkujrllfojui", model.artifactName());
+        Assertions.assertEquals("yrucpcunnuzdq", model.artifactName());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        LakeHouseArtifact model = new LakeHouseArtifact().withArtifactName("lkujrllfojui");
+        LakeHouseArtifact model = new LakeHouseArtifact().withArtifactName("yrucpcunnuzdq");
         model = BinaryData.fromObject(model).toObject(LakeHouseArtifact.class);
-        Assertions.assertEquals("lkujrllfojui", model.artifactName());
+        Assertions.assertEquals("yrucpcunnuzdq", model.artifactName());
     }
 }

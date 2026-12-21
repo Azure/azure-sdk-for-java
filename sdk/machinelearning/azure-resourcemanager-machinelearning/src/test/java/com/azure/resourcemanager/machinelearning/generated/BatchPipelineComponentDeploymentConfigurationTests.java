@@ -15,27 +15,26 @@ public final class BatchPipelineComponentDeploymentConfigurationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         BatchPipelineComponentDeploymentConfiguration model = BinaryData.fromString(
-            "{\"deploymentConfigurationType\":\"PipelineComponent\",\"componentId\":{\"referenceType\":\"Id\",\"assetId\":\"wmrswnjlxuzrh\"},\"description\":\"usxjbaqehg\",\"settings\":{\"xncnwfe\":\"hzjqatucoige\",\"cgbjbgdlfgt\":\"bnwgfmxj\",\"naquflq\":\"y\",\"zeqyjleziun\":\"ctqhamzjrwdk\"},\"tags\":{\"tkw\":\"fza\",\"amlbnseqacjjvpil\":\"eg\",\"ueio\":\"uooqjagmdit\"}}")
+            "{\"deploymentConfigurationType\":\"PipelineComponent\",\"componentId\":{\"referenceType\":\"Id\",\"assetId\":\"kns\"},\"description\":\"wushcdp\",\"settings\":{\"mgjfbpkuwxeoio\":\"nq\"},\"tags\":{\"jzwfb\":\"zfav\",\"mmfz\":\"yay\",\"rzx\":\"bfw\"}}")
             .toObject(BatchPipelineComponentDeploymentConfiguration.class);
-        Assertions.assertEquals("wmrswnjlxuzrh", model.componentId().assetId());
-        Assertions.assertEquals("usxjbaqehg", model.description());
-        Assertions.assertEquals("hzjqatucoige", model.settings().get("xncnwfe"));
-        Assertions.assertEquals("fza", model.tags().get("tkw"));
+        Assertions.assertEquals("kns", model.componentId().assetId());
+        Assertions.assertEquals("wushcdp", model.description());
+        Assertions.assertEquals("nq", model.settings().get("mgjfbpkuwxeoio"));
+        Assertions.assertEquals("zfav", model.tags().get("jzwfb"));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         BatchPipelineComponentDeploymentConfiguration model = new BatchPipelineComponentDeploymentConfiguration()
-            .withComponentId(new IdAssetReference().withAssetId("wmrswnjlxuzrh"))
-            .withDescription("usxjbaqehg")
-            .withSettings(mapOf("xncnwfe", "hzjqatucoige", "cgbjbgdlfgt", "bnwgfmxj", "naquflq", "y", "zeqyjleziun",
-                "ctqhamzjrwdk"))
-            .withTags(mapOf("tkw", "fza", "amlbnseqacjjvpil", "eg", "ueio", "uooqjagmdit"));
+            .withComponentId(new IdAssetReference().withAssetId("kns"))
+            .withDescription("wushcdp")
+            .withSettings(mapOf("mgjfbpkuwxeoio", "nq"))
+            .withTags(mapOf("jzwfb", "zfav", "mmfz", "yay", "rzx", "bfw"));
         model = BinaryData.fromObject(model).toObject(BatchPipelineComponentDeploymentConfiguration.class);
-        Assertions.assertEquals("wmrswnjlxuzrh", model.componentId().assetId());
-        Assertions.assertEquals("usxjbaqehg", model.description());
-        Assertions.assertEquals("hzjqatucoige", model.settings().get("xncnwfe"));
-        Assertions.assertEquals("fza", model.tags().get("tkw"));
+        Assertions.assertEquals("kns", model.componentId().assetId());
+        Assertions.assertEquals("wushcdp", model.description());
+        Assertions.assertEquals("nq", model.settings().get("mgjfbpkuwxeoio"));
+        Assertions.assertEquals("zfav", model.tags().get("jzwfb"));
     }
 
     // Use "Map.of" if available

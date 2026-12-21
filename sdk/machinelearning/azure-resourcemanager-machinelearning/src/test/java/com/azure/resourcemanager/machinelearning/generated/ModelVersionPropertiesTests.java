@@ -17,54 +17,57 @@ public final class ModelVersionPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ModelVersionProperties model = BinaryData.fromString(
-            "{\"flavors\":{\"fbzdixzmqpnoda\":{\"data\":{\"ipqxbkwvzgnzv\":\"xcczurtl\"}},\"bostzel\":{\"data\":{\"tmcg\":\"qhewj\"}},\"chpp\":{\"data\":{\"bpneqvcwwyyurm\":\"atutmzlbiojlvfhr\"}},\"pbzpcpiljhahz\":{\"data\":{\"hlb\":\"snmokayzej\"}}},\"jobName\":\"chndbnwie\",\"modelType\":\"lewjwiuubwef\",\"modelUri\":\"fapaqtfer\",\"provisioningState\":\"Succeeded\",\"stage\":\"x\",\"datasets\":[{\"name\":\"xap\",\"id\":\"og\"},{\"name\":\"nobpudcdabtqwpw\",\"id\":\"wbzasqbuclj\"},{\"name\":\"yexaoguy\",\"id\":\"p\"},{\"name\":\"sdaultxij\",\"id\":\"mfqwa\"}],\"isAnonymous\":false,\"isArchived\":false,\"description\":\"cjngzqdqxtbjwgny\",\"properties\":{\"jqg\":\"fzsvtuikzh\"},\"tags\":{\"rqryxynqn\":\"hm\"}}")
+            "{\"flavors\":{\"qsluicp\":{\"data\":{\"d\":\"zdopcjwvnhd\",\"twuoegrpkhjwni\":\"mgxcxrslpm\"}},\"rfouyftaakcpw\":{\"data\":{\"uefywsbpfvmwy\":\"kzzlvmbmpaxmodf\"}},\"qvmkcxo\":{\"data\":{\"xkp\":\"vqtmnub\",\"mquxvypo\":\"ksmond\",\"smocmbq\":\"gkopkwhojvpajqgx\"}},\"dtmhrkwofyyvoqa\":{\"data\":{\"kcbcue\":\"vhelxprglyatdd\",\"hos\":\"rjxgciqib\",\"ibahwflus\":\"sdqrhzoymibmrq\"}}},\"jobName\":\"iexpbtgiwbwo\",\"modelType\":\"washr\",\"modelUri\":\"tkcnqxwb\",\"provisioningState\":\"Canceled\",\"stage\":\"lpiujwaa\",\"datasets\":[{\"name\":\"i\",\"id\":\"byuqerpqlp\"},{\"name\":\"cciuqgbdbutau\",\"id\":\"btkuwhh\"},{\"name\":\"ykojoxafnndlpic\",\"id\":\"o\"}],\"isAnonymous\":false,\"isArchived\":false,\"description\":\"h\",\"properties\":{\"reqnovvqfov\":\"kpw\",\"rsndsytgadgvra\":\"jxywsuws\",\"uu\":\"aeneqnzarrwl\",\"e\":\"jfqka\"},\"tags\":{\"f\":\"pfpubjibww\",\"kn\":\"ohqkvpuvksgpls\"}}")
             .toObject(ModelVersionProperties.class);
-        Assertions.assertEquals("cjngzqdqxtbjwgny", model.description());
-        Assertions.assertEquals("fzsvtuikzh", model.properties().get("jqg"));
-        Assertions.assertEquals("hm", model.tags().get("rqryxynqn"));
+        Assertions.assertEquals("h", model.description());
+        Assertions.assertEquals("kpw", model.properties().get("reqnovvqfov"));
+        Assertions.assertEquals("pfpubjibww", model.tags().get("f"));
         Assertions.assertFalse(model.isAnonymous());
         Assertions.assertFalse(model.isArchived());
-        Assertions.assertEquals("xcczurtl", model.flavors().get("fbzdixzmqpnoda").data().get("ipqxbkwvzgnzv"));
-        Assertions.assertEquals("chndbnwie", model.jobName());
-        Assertions.assertEquals("lewjwiuubwef", model.modelType());
-        Assertions.assertEquals("fapaqtfer", model.modelUri());
-        Assertions.assertEquals("x", model.stage());
-        Assertions.assertEquals("xap", model.datasets().get(0).name());
-        Assertions.assertEquals("og", model.datasets().get(0).id());
+        Assertions.assertEquals("zdopcjwvnhd", model.flavors().get("qsluicp").data().get("d"));
+        Assertions.assertEquals("iexpbtgiwbwo", model.jobName());
+        Assertions.assertEquals("washr", model.modelType());
+        Assertions.assertEquals("tkcnqxwb", model.modelUri());
+        Assertions.assertEquals("lpiujwaa", model.stage());
+        Assertions.assertEquals("i", model.datasets().get(0).name());
+        Assertions.assertEquals("byuqerpqlp", model.datasets().get(0).id());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ModelVersionProperties model = new ModelVersionProperties().withDescription("cjngzqdqxtbjwgny")
-            .withProperties(mapOf("jqg", "fzsvtuikzh"))
-            .withTags(mapOf("rqryxynqn", "hm"))
+        ModelVersionProperties model = new ModelVersionProperties().withDescription("h")
+            .withProperties(
+                mapOf("reqnovvqfov", "kpw", "rsndsytgadgvra", "jxywsuws", "uu", "aeneqnzarrwl", "e", "jfqka"))
+            .withTags(mapOf("f", "pfpubjibww", "kn", "ohqkvpuvksgpls"))
             .withIsAnonymous(false)
             .withIsArchived(false)
-            .withFlavors(mapOf("fbzdixzmqpnoda", new FlavorData().withData(mapOf("ipqxbkwvzgnzv", "xcczurtl")),
-                "bostzel", new FlavorData().withData(mapOf("tmcg", "qhewj")), "chpp",
-                new FlavorData().withData(mapOf("bpneqvcwwyyurm", "atutmzlbiojlvfhr")), "pbzpcpiljhahz",
-                new FlavorData().withData(mapOf("hlb", "snmokayzej"))))
-            .withJobName("chndbnwie")
-            .withModelType("lewjwiuubwef")
-            .withModelUri("fapaqtfer")
-            .withStage("x")
-            .withDatasets(Arrays.asList(new DatasetReference().withName("xap").withId("og"),
-                new DatasetReference().withName("nobpudcdabtqwpw").withId("wbzasqbuclj"),
-                new DatasetReference().withName("yexaoguy").withId("p"),
-                new DatasetReference().withName("sdaultxij").withId("mfqwa")));
+            .withFlavors(mapOf("qsluicp",
+                new FlavorData().withData(mapOf("d", "zdopcjwvnhd", "twuoegrpkhjwni", "mgxcxrslpm")), "rfouyftaakcpw",
+                new FlavorData().withData(mapOf("uefywsbpfvmwy", "kzzlvmbmpaxmodf")), "qvmkcxo",
+                new FlavorData().withData(mapOf("xkp", "vqtmnub", "mquxvypo", "ksmond", "smocmbq", "gkopkwhojvpajqgx")),
+                "dtmhrkwofyyvoqa",
+                new FlavorData()
+                    .withData(mapOf("kcbcue", "vhelxprglyatdd", "hos", "rjxgciqib", "ibahwflus", "sdqrhzoymibmrq"))))
+            .withJobName("iexpbtgiwbwo")
+            .withModelType("washr")
+            .withModelUri("tkcnqxwb")
+            .withStage("lpiujwaa")
+            .withDatasets(Arrays.asList(new DatasetReference().withName("i").withId("byuqerpqlp"),
+                new DatasetReference().withName("cciuqgbdbutau").withId("btkuwhh"),
+                new DatasetReference().withName("ykojoxafnndlpic").withId("o")));
         model = BinaryData.fromObject(model).toObject(ModelVersionProperties.class);
-        Assertions.assertEquals("cjngzqdqxtbjwgny", model.description());
-        Assertions.assertEquals("fzsvtuikzh", model.properties().get("jqg"));
-        Assertions.assertEquals("hm", model.tags().get("rqryxynqn"));
+        Assertions.assertEquals("h", model.description());
+        Assertions.assertEquals("kpw", model.properties().get("reqnovvqfov"));
+        Assertions.assertEquals("pfpubjibww", model.tags().get("f"));
         Assertions.assertFalse(model.isAnonymous());
         Assertions.assertFalse(model.isArchived());
-        Assertions.assertEquals("xcczurtl", model.flavors().get("fbzdixzmqpnoda").data().get("ipqxbkwvzgnzv"));
-        Assertions.assertEquals("chndbnwie", model.jobName());
-        Assertions.assertEquals("lewjwiuubwef", model.modelType());
-        Assertions.assertEquals("fapaqtfer", model.modelUri());
-        Assertions.assertEquals("x", model.stage());
-        Assertions.assertEquals("xap", model.datasets().get(0).name());
-        Assertions.assertEquals("og", model.datasets().get(0).id());
+        Assertions.assertEquals("zdopcjwvnhd", model.flavors().get("qsluicp").data().get("d"));
+        Assertions.assertEquals("iexpbtgiwbwo", model.jobName());
+        Assertions.assertEquals("washr", model.modelType());
+        Assertions.assertEquals("tkcnqxwb", model.modelUri());
+        Assertions.assertEquals("lpiujwaa", model.stage());
+        Assertions.assertEquals("i", model.datasets().get(0).name());
+        Assertions.assertEquals("byuqerpqlp", model.datasets().get(0).id());
     }
 
     // Use "Map.of" if available

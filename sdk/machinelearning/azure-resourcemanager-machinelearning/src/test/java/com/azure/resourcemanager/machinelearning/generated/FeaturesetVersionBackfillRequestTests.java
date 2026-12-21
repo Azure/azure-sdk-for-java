@@ -19,48 +19,47 @@ public final class FeaturesetVersionBackfillRequestTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         FeaturesetVersionBackfillRequest model = BinaryData.fromString(
-            "{\"dataAvailabilityStatus\":[\"Complete\",\"None\",\"Complete\",\"Complete\"],\"description\":\"g\",\"displayName\":\"ujwouhdawsi\",\"featureWindow\":{\"featureWindowEnd\":\"2021-03-06T17:38:31Z\",\"featureWindowStart\":\"2021-07-09T10:35:13Z\"},\"jobId\":\"jybvit\",\"properties\":{\"dchozfnkfexl\":\"jyaznumtggmu\",\"akizvoaikna\":\"xn\",\"lykwphvxz\":\"lnuwiguy\"},\"resource\":{\"instanceType\":\"hmpejtlkexaonw\"},\"sparkConfiguration\":{\"yupiju\":\"cqhrxhxknlccrmm\"},\"tags\":{\"yildudxjascow\":\"jfkakfqfrke\",\"jkpdxphlkksnm\":\"f\",\"huqol\":\"zvyfijdkzuqnwsi\",\"uqwqulsutrjbhxyk\":\"ah\"}}")
+            "{\"dataAvailabilityStatus\":[\"None\",\"Pending\",\"Incomplete\",\"Pending\"],\"description\":\"rdcueljtiahx\",\"displayName\":\"q\",\"featureWindow\":{\"featureWindowEnd\":\"2021-01-18T20:25:22Z\",\"featureWindowStart\":\"2021-09-05T04:57:37Z\"},\"jobId\":\"zqbglcjkays\",\"properties\":{\"tgblioskkfmk\":\"zodubtlm\"},\"resource\":{\"instanceType\":\"jxyxgb\"},\"sparkConfiguration\":{\"zpxvjnzdpvoc\":\"vjcteoedlrslsk\",\"bxzfs\":\"jhpcn\"},\"tags\":{\"ww\":\"ytexvzilmhivzk\"}}")
             .toObject(FeaturesetVersionBackfillRequest.class);
-        Assertions.assertEquals(DataAvailabilityStatus.COMPLETE, model.dataAvailabilityStatus().get(0));
-        Assertions.assertEquals("g", model.description());
-        Assertions.assertEquals("ujwouhdawsi", model.displayName());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-03-06T17:38:31Z"), model.featureWindow().featureWindowEnd());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-07-09T10:35:13Z"),
+        Assertions.assertEquals(DataAvailabilityStatus.NONE, model.dataAvailabilityStatus().get(0));
+        Assertions.assertEquals("rdcueljtiahx", model.description());
+        Assertions.assertEquals("q", model.displayName());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-01-18T20:25:22Z"), model.featureWindow().featureWindowEnd());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-09-05T04:57:37Z"),
             model.featureWindow().featureWindowStart());
-        Assertions.assertEquals("jybvit", model.jobId());
-        Assertions.assertEquals("jyaznumtggmu", model.properties().get("dchozfnkfexl"));
-        Assertions.assertEquals("hmpejtlkexaonw", model.resource().instanceType());
-        Assertions.assertEquals("cqhrxhxknlccrmm", model.sparkConfiguration().get("yupiju"));
-        Assertions.assertEquals("jfkakfqfrke", model.tags().get("yildudxjascow"));
+        Assertions.assertEquals("zqbglcjkays", model.jobId());
+        Assertions.assertEquals("zodubtlm", model.properties().get("tgblioskkfmk"));
+        Assertions.assertEquals("jxyxgb", model.resource().instanceType());
+        Assertions.assertEquals("vjcteoedlrslsk", model.sparkConfiguration().get("zpxvjnzdpvoc"));
+        Assertions.assertEquals("ytexvzilmhivzk", model.tags().get("ww"));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         FeaturesetVersionBackfillRequest model = new FeaturesetVersionBackfillRequest()
-            .withDataAvailabilityStatus(Arrays.asList(DataAvailabilityStatus.COMPLETE, DataAvailabilityStatus.NONE,
-                DataAvailabilityStatus.COMPLETE, DataAvailabilityStatus.COMPLETE))
-            .withDescription("g")
-            .withDisplayName("ujwouhdawsi")
-            .withFeatureWindow(new FeatureWindow().withFeatureWindowEnd(OffsetDateTime.parse("2021-03-06T17:38:31Z"))
-                .withFeatureWindowStart(OffsetDateTime.parse("2021-07-09T10:35:13Z")))
-            .withJobId("jybvit")
-            .withProperties(mapOf("dchozfnkfexl", "jyaznumtggmu", "akizvoaikna", "xn", "lykwphvxz", "lnuwiguy"))
-            .withResource(new MaterializationComputeResource().withInstanceType("hmpejtlkexaonw"))
-            .withSparkConfiguration(mapOf("yupiju", "cqhrxhxknlccrmm"))
-            .withTags(mapOf("yildudxjascow", "jfkakfqfrke", "jkpdxphlkksnm", "f", "huqol", "zvyfijdkzuqnwsi",
-                "uqwqulsutrjbhxyk", "ah"));
+            .withDataAvailabilityStatus(Arrays.asList(DataAvailabilityStatus.NONE, DataAvailabilityStatus.PENDING,
+                DataAvailabilityStatus.INCOMPLETE, DataAvailabilityStatus.PENDING))
+            .withDescription("rdcueljtiahx")
+            .withDisplayName("q")
+            .withFeatureWindow(new FeatureWindow().withFeatureWindowEnd(OffsetDateTime.parse("2021-01-18T20:25:22Z"))
+                .withFeatureWindowStart(OffsetDateTime.parse("2021-09-05T04:57:37Z")))
+            .withJobId("zqbglcjkays")
+            .withProperties(mapOf("tgblioskkfmk", "zodubtlm"))
+            .withResource(new MaterializationComputeResource().withInstanceType("jxyxgb"))
+            .withSparkConfiguration(mapOf("zpxvjnzdpvoc", "vjcteoedlrslsk", "bxzfs", "jhpcn"))
+            .withTags(mapOf("ww", "ytexvzilmhivzk"));
         model = BinaryData.fromObject(model).toObject(FeaturesetVersionBackfillRequest.class);
-        Assertions.assertEquals(DataAvailabilityStatus.COMPLETE, model.dataAvailabilityStatus().get(0));
-        Assertions.assertEquals("g", model.description());
-        Assertions.assertEquals("ujwouhdawsi", model.displayName());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-03-06T17:38:31Z"), model.featureWindow().featureWindowEnd());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-07-09T10:35:13Z"),
+        Assertions.assertEquals(DataAvailabilityStatus.NONE, model.dataAvailabilityStatus().get(0));
+        Assertions.assertEquals("rdcueljtiahx", model.description());
+        Assertions.assertEquals("q", model.displayName());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-01-18T20:25:22Z"), model.featureWindow().featureWindowEnd());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-09-05T04:57:37Z"),
             model.featureWindow().featureWindowStart());
-        Assertions.assertEquals("jybvit", model.jobId());
-        Assertions.assertEquals("jyaznumtggmu", model.properties().get("dchozfnkfexl"));
-        Assertions.assertEquals("hmpejtlkexaonw", model.resource().instanceType());
-        Assertions.assertEquals("cqhrxhxknlccrmm", model.sparkConfiguration().get("yupiju"));
-        Assertions.assertEquals("jfkakfqfrke", model.tags().get("yildudxjascow"));
+        Assertions.assertEquals("zqbglcjkays", model.jobId());
+        Assertions.assertEquals("zodubtlm", model.properties().get("tgblioskkfmk"));
+        Assertions.assertEquals("jxyxgb", model.resource().instanceType());
+        Assertions.assertEquals("vjcteoedlrslsk", model.sparkConfiguration().get("zpxvjnzdpvoc"));
+        Assertions.assertEquals("ytexvzilmhivzk", model.tags().get("ww"));
     }
 
     // Use "Map.of" if available

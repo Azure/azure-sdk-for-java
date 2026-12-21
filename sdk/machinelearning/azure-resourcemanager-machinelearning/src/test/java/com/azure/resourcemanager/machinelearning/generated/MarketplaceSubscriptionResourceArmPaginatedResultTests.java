@@ -12,9 +12,9 @@ public final class MarketplaceSubscriptionResourceArmPaginatedResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         MarketplaceSubscriptionResourceArmPaginatedResult model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"marketplacePlan\":{\"offerId\":\"d\",\"planId\":\"llgryfqiuasigr\",\"publisherId\":\"socnequygdjboq\"},\"marketplaceSubscriptionStatus\":\"Unsubscribed\",\"modelId\":\"tqjkqevad\",\"provisioningState\":\"Creating\"},\"id\":\"iuawvc\",\"name\":\"jzkxiidisczskos\",\"type\":\"oqiqazugamx\"},{\"properties\":{\"marketplacePlan\":{\"offerId\":\"rcoiis\",\"planId\":\"mnppccekuztd\",\"publisherId\":\"ezax\"},\"marketplaceSubscriptionStatus\":\"Subscribed\",\"modelId\":\"kzxuiz\",\"provisioningState\":\"Succeeded\"},\"id\":\"epkpe\",\"name\":\"iarxqiubxdukec\",\"type\":\"xdazv\"}],\"nextLink\":\"ctmmkoszudbl\"}")
+            "{\"value\":[{\"properties\":{\"marketplacePlan\":{\"offerId\":\"gsabvcipowzafc\",\"planId\":\"umljcirvpef\",\"publisherId\":\"dvei\"},\"marketplaceSubscriptionStatus\":\"Subscribed\",\"modelId\":\"jnsxzajlnsjhwjuy\",\"provisioningState\":\"Canceled\"},\"id\":\"qvmvuaytuadxkxe\",\"name\":\"bwpntghy\",\"type\":\"sa\"},{\"properties\":{\"marketplacePlan\":{\"offerId\":\"rnxsluvlzlad\",\"planId\":\"x\",\"publisherId\":\"bqhvfdqqjwkr\"},\"marketplaceSubscriptionStatus\":\"Suspended\",\"modelId\":\"dano\",\"provisioningState\":\"Updating\"},\"id\":\"glmvoka\",\"name\":\"uztjct\",\"type\":\"bpvbkaehxsmzygd\"}],\"nextLink\":\"akw\"}")
             .toObject(MarketplaceSubscriptionResourceArmPaginatedResult.class);
-        Assertions.assertEquals("tqjkqevad", model.value().get(0).properties().modelId());
-        Assertions.assertEquals("ctmmkoszudbl", model.nextLink());
+        Assertions.assertEquals("jnsxzajlnsjhwjuy", model.value().get(0).properties().modelId());
+        Assertions.assertEquals("akw", model.nextLink());
     }
 }

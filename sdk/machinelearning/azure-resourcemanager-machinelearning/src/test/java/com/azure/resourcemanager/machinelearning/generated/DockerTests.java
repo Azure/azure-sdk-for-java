@@ -13,15 +13,16 @@ import org.junit.jupiter.api.Assertions;
 public final class DockerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        Docker model = BinaryData.fromString("{\"privileged\":true,\"ow\":\"\\\"dataz\\\"\"}").toObject(Docker.class);
-        Assertions.assertTrue(model.privileged());
+        Docker model
+            = BinaryData.fromString("{\"privileged\":false,\"gblxbu\":\"\\\"datalrdt\\\"\"}").toObject(Docker.class);
+        Assertions.assertFalse(model.privileged());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        Docker model = new Docker().withPrivileged(true).withAdditionalProperties(mapOf("ow", "\"dataz\""));
+        Docker model = new Docker().withPrivileged(false).withAdditionalProperties(mapOf("gblxbu", "\"datalrdt\""));
         model = BinaryData.fromObject(model).toObject(Docker.class);
-        Assertions.assertTrue(model.privileged());
+        Assertions.assertFalse(model.privileged());
     }
 
     // Use "Map.of" if available

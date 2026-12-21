@@ -16,32 +16,32 @@ public final class PartialMinimalTrackedResourceWithSkuTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         PartialMinimalTrackedResourceWithSku model = BinaryData.fromString(
-            "{\"sku\":{\"capacity\":1165730554,\"family\":\"ogzvk\",\"name\":\"rsiwdyjqur\",\"size\":\"crraueekcsu\",\"tier\":\"Free\"},\"tags\":{\"cbgydlqi\":\"dac\",\"qxvztpbnfnqtxjt\":\"ywmhmptyrilkfbnr\",\"lswbnf\":\"m\",\"qjn\":\"depld\"}}")
+            "{\"sku\":{\"capacity\":1166117575,\"family\":\"kratbnxwbj\",\"name\":\"dbirkfpksokdgo\",\"size\":\"wijymr\",\"tier\":\"Standard\"},\"tags\":{\"hqosmf\":\"ozkyewnfnzh\"}}")
             .toObject(PartialMinimalTrackedResourceWithSku.class);
-        Assertions.assertEquals("dac", model.tags().get("cbgydlqi"));
-        Assertions.assertEquals(1165730554, model.sku().capacity());
-        Assertions.assertEquals("ogzvk", model.sku().family());
-        Assertions.assertEquals("rsiwdyjqur", model.sku().name());
-        Assertions.assertEquals("crraueekcsu", model.sku().size());
-        Assertions.assertEquals(SkuTier.FREE, model.sku().tier());
+        Assertions.assertEquals("ozkyewnfnzh", model.tags().get("hqosmf"));
+        Assertions.assertEquals(1166117575, model.sku().capacity());
+        Assertions.assertEquals("kratbnxwbj", model.sku().family());
+        Assertions.assertEquals("dbirkfpksokdgo", model.sku().name());
+        Assertions.assertEquals("wijymr", model.sku().size());
+        Assertions.assertEquals(SkuTier.STANDARD, model.sku().tier());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        PartialMinimalTrackedResourceWithSku model = new PartialMinimalTrackedResourceWithSku()
-            .withTags(mapOf("cbgydlqi", "dac", "qxvztpbnfnqtxjt", "ywmhmptyrilkfbnr", "lswbnf", "m", "qjn", "depld"))
-            .withSku(new PartialSku().withCapacity(1165730554)
-                .withFamily("ogzvk")
-                .withName("rsiwdyjqur")
-                .withSize("crraueekcsu")
-                .withTier(SkuTier.FREE));
+        PartialMinimalTrackedResourceWithSku model
+            = new PartialMinimalTrackedResourceWithSku().withTags(mapOf("hqosmf", "ozkyewnfnzh"))
+                .withSku(new PartialSku().withCapacity(1166117575)
+                    .withFamily("kratbnxwbj")
+                    .withName("dbirkfpksokdgo")
+                    .withSize("wijymr")
+                    .withTier(SkuTier.STANDARD));
         model = BinaryData.fromObject(model).toObject(PartialMinimalTrackedResourceWithSku.class);
-        Assertions.assertEquals("dac", model.tags().get("cbgydlqi"));
-        Assertions.assertEquals(1165730554, model.sku().capacity());
-        Assertions.assertEquals("ogzvk", model.sku().family());
-        Assertions.assertEquals("rsiwdyjqur", model.sku().name());
-        Assertions.assertEquals("crraueekcsu", model.sku().size());
-        Assertions.assertEquals(SkuTier.FREE, model.sku().tier());
+        Assertions.assertEquals("ozkyewnfnzh", model.tags().get("hqosmf"));
+        Assertions.assertEquals(1166117575, model.sku().capacity());
+        Assertions.assertEquals("kratbnxwbj", model.sku().family());
+        Assertions.assertEquals("dbirkfpksokdgo", model.sku().name());
+        Assertions.assertEquals("wijymr", model.sku().size());
+        Assertions.assertEquals(SkuTier.STANDARD, model.sku().tier());
     }
 
     // Use "Map.of" if available

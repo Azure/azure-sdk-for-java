@@ -13,15 +13,15 @@ public final class FeatureSubsetTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         FeatureSubset model
-            = BinaryData.fromString("{\"filterType\":\"FeatureSubset\",\"features\":[\"bg\",\"vellvulnxdmnitm\"]}")
+            = BinaryData.fromString("{\"filterType\":\"FeatureSubset\",\"features\":[\"wsikxxtclhuulr\"]}")
                 .toObject(FeatureSubset.class);
-        Assertions.assertEquals("bg", model.features().get(0));
+        Assertions.assertEquals("wsikxxtclhuulr", model.features().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        FeatureSubset model = new FeatureSubset().withFeatures(Arrays.asList("bg", "vellvulnxdmnitm"));
+        FeatureSubset model = new FeatureSubset().withFeatures(Arrays.asList("wsikxxtclhuulr"));
         model = BinaryData.fromObject(model).toObject(FeatureSubset.class);
-        Assertions.assertEquals("bg", model.features().get(0));
+        Assertions.assertEquals("wsikxxtclhuulr", model.features().get(0));
     }
 }

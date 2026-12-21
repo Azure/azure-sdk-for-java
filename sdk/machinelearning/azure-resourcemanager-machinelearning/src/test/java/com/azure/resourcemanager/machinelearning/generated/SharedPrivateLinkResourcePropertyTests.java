@@ -13,24 +13,24 @@ public final class SharedPrivateLinkResourcePropertyTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SharedPrivateLinkResourceProperty model = BinaryData.fromString(
-            "{\"groupId\":\"lzevgbmqjqab\",\"privateLinkResourceId\":\"pmivkwlzu\",\"requestMessage\":\"c\",\"status\":\"Rejected\"}")
+            "{\"groupId\":\"wnfnbacf\",\"privateLinkResourceId\":\"nlebxetqgtzxd\",\"requestMessage\":\"qbqqwxr\",\"status\":\"Timeout\"}")
             .toObject(SharedPrivateLinkResourceProperty.class);
-        Assertions.assertEquals("lzevgbmqjqab", model.groupId());
-        Assertions.assertEquals("pmivkwlzu", model.privateLinkResourceId());
-        Assertions.assertEquals("c", model.requestMessage());
-        Assertions.assertEquals(PrivateEndpointServiceConnectionStatus.REJECTED, model.status());
+        Assertions.assertEquals("wnfnbacf", model.groupId());
+        Assertions.assertEquals("nlebxetqgtzxd", model.privateLinkResourceId());
+        Assertions.assertEquals("qbqqwxr", model.requestMessage());
+        Assertions.assertEquals(PrivateEndpointServiceConnectionStatus.TIMEOUT, model.status());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        SharedPrivateLinkResourceProperty model = new SharedPrivateLinkResourceProperty().withGroupId("lzevgbmqjqab")
-            .withPrivateLinkResourceId("pmivkwlzu")
-            .withRequestMessage("c")
-            .withStatus(PrivateEndpointServiceConnectionStatus.REJECTED);
+        SharedPrivateLinkResourceProperty model = new SharedPrivateLinkResourceProperty().withGroupId("wnfnbacf")
+            .withPrivateLinkResourceId("nlebxetqgtzxd")
+            .withRequestMessage("qbqqwxr")
+            .withStatus(PrivateEndpointServiceConnectionStatus.TIMEOUT);
         model = BinaryData.fromObject(model).toObject(SharedPrivateLinkResourceProperty.class);
-        Assertions.assertEquals("lzevgbmqjqab", model.groupId());
-        Assertions.assertEquals("pmivkwlzu", model.privateLinkResourceId());
-        Assertions.assertEquals("c", model.requestMessage());
-        Assertions.assertEquals(PrivateEndpointServiceConnectionStatus.REJECTED, model.status());
+        Assertions.assertEquals("wnfnbacf", model.groupId());
+        Assertions.assertEquals("nlebxetqgtzxd", model.privateLinkResourceId());
+        Assertions.assertEquals("qbqqwxr", model.requestMessage());
+        Assertions.assertEquals(PrivateEndpointServiceConnectionStatus.TIMEOUT, model.status());
     }
 }

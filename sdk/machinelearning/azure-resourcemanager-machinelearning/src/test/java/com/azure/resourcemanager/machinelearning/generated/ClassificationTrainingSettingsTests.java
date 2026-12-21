@@ -17,45 +17,46 @@ public final class ClassificationTrainingSettingsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ClassificationTrainingSettings model = BinaryData.fromString(
-            "{\"allowedTrainingAlgorithms\":[\"SGD\",\"MultinomialNaiveBayes\",\"RandomForest\"],\"blockedTrainingAlgorithms\":[\"BernoulliNaiveBayes\",\"GradientBoosting\",\"ExtremeRandomTrees\"],\"enableDnnTraining\":false,\"enableModelExplainability\":false,\"enableOnnxCompatibleModels\":true,\"enableStackEnsemble\":true,\"enableVoteEnsemble\":false,\"ensembleModelDownloadTimeout\":\"PT13H2M30S\",\"stackEnsembleSettings\":{\"stackMetaLearnerKWargs\":\"\\\"datahgouarh\\\"\",\"stackMetaLearnerTrainPercentage\":17.860872369345238,\"stackMetaLearnerType\":\"ElasticNet\"}}")
+            "{\"allowedTrainingAlgorithms\":[\"SGD\"],\"blockedTrainingAlgorithms\":[\"LinearSVM\",\"SVM\",\"KNN\",\"SVM\"],\"enableDnnTraining\":true,\"enableModelExplainability\":false,\"enableOnnxCompatibleModels\":false,\"enableStackEnsemble\":false,\"enableVoteEnsemble\":true,\"ensembleModelDownloadTimeout\":\"PT62H48M16S\",\"stackEnsembleSettings\":{\"stackMetaLearnerKWargs\":\"\\\"dataojqttbsp\\\"\",\"stackMetaLearnerTrainPercentage\":6.446368070087793,\"stackMetaLearnerType\":\"ElasticNetCV\"}}")
             .toObject(ClassificationTrainingSettings.class);
-        Assertions.assertFalse(model.enableDnnTraining());
+        Assertions.assertTrue(model.enableDnnTraining());
         Assertions.assertFalse(model.enableModelExplainability());
-        Assertions.assertTrue(model.enableOnnxCompatibleModels());
-        Assertions.assertTrue(model.enableStackEnsemble());
-        Assertions.assertFalse(model.enableVoteEnsemble());
-        Assertions.assertEquals(Duration.parse("PT13H2M30S"), model.ensembleModelDownloadTimeout());
-        Assertions.assertEquals(17.860872369345238D, model.stackEnsembleSettings().stackMetaLearnerTrainPercentage());
-        Assertions.assertEquals(StackMetaLearnerType.ELASTIC_NET, model.stackEnsembleSettings().stackMetaLearnerType());
+        Assertions.assertFalse(model.enableOnnxCompatibleModels());
+        Assertions.assertFalse(model.enableStackEnsemble());
+        Assertions.assertTrue(model.enableVoteEnsemble());
+        Assertions.assertEquals(Duration.parse("PT62H48M16S"), model.ensembleModelDownloadTimeout());
+        Assertions.assertEquals(6.446368070087793D, model.stackEnsembleSettings().stackMetaLearnerTrainPercentage());
+        Assertions.assertEquals(StackMetaLearnerType.ELASTIC_NET_CV,
+            model.stackEnsembleSettings().stackMetaLearnerType());
         Assertions.assertEquals(ClassificationModels.SGD, model.allowedTrainingAlgorithms().get(0));
-        Assertions.assertEquals(ClassificationModels.BERNOULLI_NAIVE_BAYES, model.blockedTrainingAlgorithms().get(0));
+        Assertions.assertEquals(ClassificationModels.LINEAR_SVM, model.blockedTrainingAlgorithms().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ClassificationTrainingSettings model = new ClassificationTrainingSettings().withEnableDnnTraining(false)
+        ClassificationTrainingSettings model = new ClassificationTrainingSettings().withEnableDnnTraining(true)
             .withEnableModelExplainability(false)
-            .withEnableOnnxCompatibleModels(true)
-            .withEnableStackEnsemble(true)
-            .withEnableVoteEnsemble(false)
-            .withEnsembleModelDownloadTimeout(Duration.parse("PT13H2M30S"))
-            .withStackEnsembleSettings(new StackEnsembleSettings().withStackMetaLearnerKWargs("\"datahgouarh\"")
-                .withStackMetaLearnerTrainPercentage(17.860872369345238D)
-                .withStackMetaLearnerType(StackMetaLearnerType.ELASTIC_NET))
-            .withAllowedTrainingAlgorithms(Arrays.asList(ClassificationModels.SGD,
-                ClassificationModels.MULTINOMIAL_NAIVE_BAYES, ClassificationModels.RANDOM_FOREST))
-            .withBlockedTrainingAlgorithms(Arrays.asList(ClassificationModels.BERNOULLI_NAIVE_BAYES,
-                ClassificationModels.GRADIENT_BOOSTING, ClassificationModels.EXTREME_RANDOM_TREES));
+            .withEnableOnnxCompatibleModels(false)
+            .withEnableStackEnsemble(false)
+            .withEnableVoteEnsemble(true)
+            .withEnsembleModelDownloadTimeout(Duration.parse("PT62H48M16S"))
+            .withStackEnsembleSettings(new StackEnsembleSettings().withStackMetaLearnerKWargs("\"dataojqttbsp\"")
+                .withStackMetaLearnerTrainPercentage(6.446368070087793D)
+                .withStackMetaLearnerType(StackMetaLearnerType.ELASTIC_NET_CV))
+            .withAllowedTrainingAlgorithms(Arrays.asList(ClassificationModels.SGD))
+            .withBlockedTrainingAlgorithms(Arrays.asList(ClassificationModels.LINEAR_SVM, ClassificationModels.SVM,
+                ClassificationModels.KNN, ClassificationModels.SVM));
         model = BinaryData.fromObject(model).toObject(ClassificationTrainingSettings.class);
-        Assertions.assertFalse(model.enableDnnTraining());
+        Assertions.assertTrue(model.enableDnnTraining());
         Assertions.assertFalse(model.enableModelExplainability());
-        Assertions.assertTrue(model.enableOnnxCompatibleModels());
-        Assertions.assertTrue(model.enableStackEnsemble());
-        Assertions.assertFalse(model.enableVoteEnsemble());
-        Assertions.assertEquals(Duration.parse("PT13H2M30S"), model.ensembleModelDownloadTimeout());
-        Assertions.assertEquals(17.860872369345238D, model.stackEnsembleSettings().stackMetaLearnerTrainPercentage());
-        Assertions.assertEquals(StackMetaLearnerType.ELASTIC_NET, model.stackEnsembleSettings().stackMetaLearnerType());
+        Assertions.assertFalse(model.enableOnnxCompatibleModels());
+        Assertions.assertFalse(model.enableStackEnsemble());
+        Assertions.assertTrue(model.enableVoteEnsemble());
+        Assertions.assertEquals(Duration.parse("PT62H48M16S"), model.ensembleModelDownloadTimeout());
+        Assertions.assertEquals(6.446368070087793D, model.stackEnsembleSettings().stackMetaLearnerTrainPercentage());
+        Assertions.assertEquals(StackMetaLearnerType.ELASTIC_NET_CV,
+            model.stackEnsembleSettings().stackMetaLearnerType());
         Assertions.assertEquals(ClassificationModels.SGD, model.allowedTrainingAlgorithms().get(0));
-        Assertions.assertEquals(ClassificationModels.BERNOULLI_NAIVE_BAYES, model.blockedTrainingAlgorithms().get(0));
+        Assertions.assertEquals(ClassificationModels.LINEAR_SVM, model.blockedTrainingAlgorithms().get(0));
     }
 }

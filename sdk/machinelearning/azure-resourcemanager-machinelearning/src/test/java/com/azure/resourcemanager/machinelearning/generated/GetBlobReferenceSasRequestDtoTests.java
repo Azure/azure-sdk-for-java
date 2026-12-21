@@ -12,18 +12,18 @@ public final class GetBlobReferenceSasRequestDtoTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         GetBlobReferenceSasRequestDto model
-            = BinaryData.fromString("{\"assetId\":\"ipjclzjwaqdz\",\"blobUri\":\"dewuwxyl\"}")
+            = BinaryData.fromString("{\"assetId\":\"hnjvpmxnhtmzstql\",\"blobUri\":\"olrwvtlgxyfj\"}")
                 .toObject(GetBlobReferenceSasRequestDto.class);
-        Assertions.assertEquals("ipjclzjwaqdz", model.assetId());
-        Assertions.assertEquals("dewuwxyl", model.blobUri());
+        Assertions.assertEquals("hnjvpmxnhtmzstql", model.assetId());
+        Assertions.assertEquals("olrwvtlgxyfj", model.blobUri());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         GetBlobReferenceSasRequestDto model
-            = new GetBlobReferenceSasRequestDto().withAssetId("ipjclzjwaqdz").withBlobUri("dewuwxyl");
+            = new GetBlobReferenceSasRequestDto().withAssetId("hnjvpmxnhtmzstql").withBlobUri("olrwvtlgxyfj");
         model = BinaryData.fromObject(model).toObject(GetBlobReferenceSasRequestDto.class);
-        Assertions.assertEquals("ipjclzjwaqdz", model.assetId());
-        Assertions.assertEquals("dewuwxyl", model.blobUri());
+        Assertions.assertEquals("hnjvpmxnhtmzstql", model.assetId());
+        Assertions.assertEquals("olrwvtlgxyfj", model.blobUri());
     }
 }

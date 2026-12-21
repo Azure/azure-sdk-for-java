@@ -12,22 +12,22 @@ import org.junit.jupiter.api.Assertions;
 public final class MLFlowModelJobInputTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        MLFlowModelJobInput model = BinaryData.fromString(
-            "{\"jobInputType\":\"mlflow_model\",\"mode\":\"Direct\",\"uri\":\"mwhqnucsklh\",\"description\":\"dsjtdlpbni\"}")
+        MLFlowModelJobInput model = BinaryData
+            .fromString(
+                "{\"jobInputType\":\"mlflow_model\",\"mode\":\"Download\",\"uri\":\"dl\",\"description\":\"bea\"}")
             .toObject(MLFlowModelJobInput.class);
-        Assertions.assertEquals("dsjtdlpbni", model.description());
-        Assertions.assertEquals(InputDeliveryMode.DIRECT, model.mode());
-        Assertions.assertEquals("mwhqnucsklh", model.uri());
+        Assertions.assertEquals("bea", model.description());
+        Assertions.assertEquals(InputDeliveryMode.DOWNLOAD, model.mode());
+        Assertions.assertEquals("dl", model.uri());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        MLFlowModelJobInput model = new MLFlowModelJobInput().withDescription("dsjtdlpbni")
-            .withMode(InputDeliveryMode.DIRECT)
-            .withUri("mwhqnucsklh");
+        MLFlowModelJobInput model
+            = new MLFlowModelJobInput().withDescription("bea").withMode(InputDeliveryMode.DOWNLOAD).withUri("dl");
         model = BinaryData.fromObject(model).toObject(MLFlowModelJobInput.class);
-        Assertions.assertEquals("dsjtdlpbni", model.description());
-        Assertions.assertEquals(InputDeliveryMode.DIRECT, model.mode());
-        Assertions.assertEquals("mwhqnucsklh", model.uri());
+        Assertions.assertEquals("bea", model.description());
+        Assertions.assertEquals(InputDeliveryMode.DOWNLOAD, model.mode());
+        Assertions.assertEquals("dl", model.uri());
     }
 }

@@ -11,17 +11,17 @@ import org.junit.jupiter.api.Assertions;
 public final class AssignedUserTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        AssignedUser model
-            = BinaryData.fromString("{\"objectId\":\"devfi\",\"tenantId\":\"ymotuz\"}").toObject(AssignedUser.class);
-        Assertions.assertEquals("devfi", model.objectId());
-        Assertions.assertEquals("ymotuz", model.tenantId());
+        AssignedUser model = BinaryData.fromString("{\"objectId\":\"szfqbokndwpppqw\",\"tenantId\":\"joevzzuf\"}")
+            .toObject(AssignedUser.class);
+        Assertions.assertEquals("szfqbokndwpppqw", model.objectId());
+        Assertions.assertEquals("joevzzuf", model.tenantId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        AssignedUser model = new AssignedUser().withObjectId("devfi").withTenantId("ymotuz");
+        AssignedUser model = new AssignedUser().withObjectId("szfqbokndwpppqw").withTenantId("joevzzuf");
         model = BinaryData.fromObject(model).toObject(AssignedUser.class);
-        Assertions.assertEquals("devfi", model.objectId());
-        Assertions.assertEquals("ymotuz", model.tenantId());
+        Assertions.assertEquals("szfqbokndwpppqw", model.objectId());
+        Assertions.assertEquals("joevzzuf", model.tenantId());
     }
 }

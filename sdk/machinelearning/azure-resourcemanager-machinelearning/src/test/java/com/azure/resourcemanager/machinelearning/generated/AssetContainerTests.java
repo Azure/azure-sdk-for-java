@@ -14,26 +14,27 @@ public final class AssetContainerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AssetContainer model = BinaryData.fromString(
-            "{\"isArchived\":true,\"latestVersion\":\"siebtfhvpesapskr\",\"nextVersion\":\"mhjjdhtldwkyzx\",\"description\":\"tkncwsc\",\"properties\":{\"xvnmicykvceov\":\"lxotogtwrupq\",\"fj\":\"ilovnot\",\"kphywpnvjto\":\"cnjbkcnxdhbt\",\"plpho\":\"nermcl\"},\"tags\":{\"ye\":\"crpab\",\"azqugxywpmueefj\":\"sbj\",\"dsuyonobgla\":\"wfqkquj\",\"tcc\":\"cq\"}}")
+            "{\"isArchived\":false,\"latestVersion\":\"qvkelnsm\",\"nextVersion\":\"xwyjsflhhc\",\"description\":\"lnjixisxya\",\"properties\":{\"exznelixhnr\":\"yaqcslyjpkiidz\",\"nalaulppg\":\"tfolhbnx\",\"gvpgy\":\"dtpnapnyiropuhp\",\"n\":\"gqgitxmedjvcsl\"},\"tags\":{\"zhxgktrmgucn\":\"ncw\",\"llwptfdy\":\"pkteo\",\"rhhuaopppcqeqx\":\"pfqbuaceopzf\",\"izpost\":\"lzdahzxctobgbkdm\"}}")
             .toObject(AssetContainer.class);
-        Assertions.assertEquals("tkncwsc", model.description());
-        Assertions.assertEquals("lxotogtwrupq", model.properties().get("xvnmicykvceov"));
-        Assertions.assertEquals("crpab", model.tags().get("ye"));
-        Assertions.assertTrue(model.isArchived());
+        Assertions.assertEquals("lnjixisxya", model.description());
+        Assertions.assertEquals("yaqcslyjpkiidz", model.properties().get("exznelixhnr"));
+        Assertions.assertEquals("ncw", model.tags().get("zhxgktrmgucn"));
+        Assertions.assertFalse(model.isArchived());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        AssetContainer model = new AssetContainer().withDescription("tkncwsc")
-            .withProperties(mapOf("xvnmicykvceov", "lxotogtwrupq", "fj", "ilovnot", "kphywpnvjto", "cnjbkcnxdhbt",
-                "plpho", "nermcl"))
-            .withTags(mapOf("ye", "crpab", "azqugxywpmueefj", "sbj", "dsuyonobgla", "wfqkquj", "tcc", "cq"))
-            .withIsArchived(true);
+        AssetContainer model = new AssetContainer().withDescription("lnjixisxya")
+            .withProperties(mapOf("exznelixhnr", "yaqcslyjpkiidz", "nalaulppg", "tfolhbnx", "gvpgy", "dtpnapnyiropuhp",
+                "n", "gqgitxmedjvcsl"))
+            .withTags(mapOf("zhxgktrmgucn", "ncw", "llwptfdy", "pkteo", "rhhuaopppcqeqx", "pfqbuaceopzf", "izpost",
+                "lzdahzxctobgbkdm"))
+            .withIsArchived(false);
         model = BinaryData.fromObject(model).toObject(AssetContainer.class);
-        Assertions.assertEquals("tkncwsc", model.description());
-        Assertions.assertEquals("lxotogtwrupq", model.properties().get("xvnmicykvceov"));
-        Assertions.assertEquals("crpab", model.tags().get("ye"));
-        Assertions.assertTrue(model.isArchived());
+        Assertions.assertEquals("lnjixisxya", model.description());
+        Assertions.assertEquals("yaqcslyjpkiidz", model.properties().get("exznelixhnr"));
+        Assertions.assertEquals("ncw", model.tags().get("zhxgktrmgucn"));
+        Assertions.assertFalse(model.isArchived());
     }
 
     // Use "Map.of" if available

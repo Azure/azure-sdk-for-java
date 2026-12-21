@@ -11,7 +11,7 @@ public final class AmlComputeNodesInformationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AmlComputeNodesInformation model = BinaryData.fromString(
-            "{\"nodes\":[{\"nodeId\":\"cknjxiz\",\"privateIpAddress\":\"xd\",\"publicIpAddress\":\"zkz\",\"port\":1913732699,\"nodeState\":\"idle\",\"runId\":\"acyyjmlxppdndzkf\"},{\"nodeId\":\"uiiu\",\"privateIpAddress\":\"b\",\"publicIpAddress\":\"cjy\",\"port\":272578756,\"nodeState\":\"preparing\",\"runId\":\"eqqfop\"},{\"nodeId\":\"opmotdsf\",\"privateIpAddress\":\"xqlyoazyfbkmvl\",\"publicIpAddress\":\"mxojzsvmaigbqk\",\"port\":484331682,\"nodeState\":\"preparing\",\"runId\":\"hgeecbp\"}],\"nextLink\":\"gwlckihbamyqs\"}")
+            "{\"nodes\":[{\"nodeId\":\"dyqjvzvcgrdspzes\",\"privateIpAddress\":\"qqxuhvz\",\"publicIpAddress\":\"brouszxac\",\"port\":388894888,\"nodeState\":\"idle\",\"runId\":\"goojjfuk\"}],\"nextLink\":\"bc\"}")
             .toObject(AmlComputeNodesInformation.class);
     }
 }

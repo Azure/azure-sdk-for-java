@@ -11,14 +11,14 @@ import org.junit.jupiter.api.Assertions;
 public final class ResourceIdTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        ResourceId model = BinaryData.fromString("{\"id\":\"dd\"}").toObject(ResourceId.class);
-        Assertions.assertEquals("dd", model.id());
+        ResourceId model = BinaryData.fromString("{\"id\":\"gxmbrygmwibiosiq\"}").toObject(ResourceId.class);
+        Assertions.assertEquals("gxmbrygmwibiosiq", model.id());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ResourceId model = new ResourceId().withId("dd");
+        ResourceId model = new ResourceId().withId("gxmbrygmwibiosiq");
         model = BinaryData.fromObject(model).toObject(ResourceId.class);
-        Assertions.assertEquals("dd", model.id());
+        Assertions.assertEquals("gxmbrygmwibiosiq", model.id());
     }
 }

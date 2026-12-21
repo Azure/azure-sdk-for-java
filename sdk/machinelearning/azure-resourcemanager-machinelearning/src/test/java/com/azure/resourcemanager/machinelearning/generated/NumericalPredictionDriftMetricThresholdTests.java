@@ -14,19 +14,19 @@ public final class NumericalPredictionDriftMetricThresholdTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NumericalPredictionDriftMetricThreshold model = BinaryData.fromString(
-            "{\"dataType\":\"Numerical\",\"metric\":\"JensenShannonDistance\",\"threshold\":{\"value\":3.6069958227398224}}")
+            "{\"dataType\":\"Numerical\",\"metric\":\"TwoSampleKolmogorovSmirnovTest\",\"threshold\":{\"value\":0.05024449500973249}}")
             .toObject(NumericalPredictionDriftMetricThreshold.class);
-        Assertions.assertEquals(3.6069958227398224D, model.threshold().value());
-        Assertions.assertEquals(NumericalPredictionDriftMetric.JENSEN_SHANNON_DISTANCE, model.metric());
+        Assertions.assertEquals(0.05024449500973249D, model.threshold().value());
+        Assertions.assertEquals(NumericalPredictionDriftMetric.TWO_SAMPLE_KOLMOGOROV_SMIRNOV_TEST, model.metric());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         NumericalPredictionDriftMetricThreshold model = new NumericalPredictionDriftMetricThreshold()
-            .withThreshold(new MonitoringThreshold().withValue(3.6069958227398224D))
-            .withMetric(NumericalPredictionDriftMetric.JENSEN_SHANNON_DISTANCE);
+            .withThreshold(new MonitoringThreshold().withValue(0.05024449500973249D))
+            .withMetric(NumericalPredictionDriftMetric.TWO_SAMPLE_KOLMOGOROV_SMIRNOV_TEST);
         model = BinaryData.fromObject(model).toObject(NumericalPredictionDriftMetricThreshold.class);
-        Assertions.assertEquals(3.6069958227398224D, model.threshold().value());
-        Assertions.assertEquals(NumericalPredictionDriftMetric.JENSEN_SHANNON_DISTANCE, model.metric());
+        Assertions.assertEquals(0.05024449500973249D, model.threshold().value());
+        Assertions.assertEquals(NumericalPredictionDriftMetric.TWO_SAMPLE_KOLMOGOROV_SMIRNOV_TEST, model.metric());
     }
 }

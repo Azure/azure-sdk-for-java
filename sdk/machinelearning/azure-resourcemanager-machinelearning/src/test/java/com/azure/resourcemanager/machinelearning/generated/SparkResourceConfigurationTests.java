@@ -12,18 +12,18 @@ public final class SparkResourceConfigurationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SparkResourceConfiguration model
-            = BinaryData.fromString("{\"instanceType\":\"tpvdva\",\"runtimeVersion\":\"zmgschnzrsbkkzov\"}")
+            = BinaryData.fromString("{\"instanceType\":\"nlrstgf\",\"runtimeVersion\":\"ljdncidtjvamy\"}")
                 .toObject(SparkResourceConfiguration.class);
-        Assertions.assertEquals("tpvdva", model.instanceType());
-        Assertions.assertEquals("zmgschnzrsbkkzov", model.runtimeVersion());
+        Assertions.assertEquals("nlrstgf", model.instanceType());
+        Assertions.assertEquals("ljdncidtjvamy", model.runtimeVersion());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         SparkResourceConfiguration model
-            = new SparkResourceConfiguration().withInstanceType("tpvdva").withRuntimeVersion("zmgschnzrsbkkzov");
+            = new SparkResourceConfiguration().withInstanceType("nlrstgf").withRuntimeVersion("ljdncidtjvamy");
         model = BinaryData.fromObject(model).toObject(SparkResourceConfiguration.class);
-        Assertions.assertEquals("tpvdva", model.instanceType());
-        Assertions.assertEquals("zmgschnzrsbkkzov", model.runtimeVersion());
+        Assertions.assertEquals("nlrstgf", model.instanceType());
+        Assertions.assertEquals("ljdncidtjvamy", model.runtimeVersion());
     }
 }

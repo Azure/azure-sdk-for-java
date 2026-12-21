@@ -28,7 +28,7 @@ import java.util.Map;
  */
 public final class RegistriesCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-09-01/Registries/createOrUpdate.json
+     * x-ms-original-file: 2026-11-01/Registries/createOrUpdate.json
      */
     /**
      * Sample code: CreateOrUpdate Registry with system created accounts.
@@ -62,8 +62,7 @@ public final class RegistriesCreateOrUpdateSamples {
                     .withRegistryPrivateLinkServiceConnectionState(
                         new RegistryPrivateLinkServiceConnectionState().withActionsRequired("string")
                             .withDescription("string")
-                            .withStatus(PrivateEndpointServiceConnectionStatus.APPROVED))
-                    .withProvisioningState("string")))
+                            .withStatus(PrivateEndpointServiceConnectionStatus.APPROVED))))
             .withPublicNetworkAccess("string")
             .withRegionDetails(Arrays.asList(new RegistryRegionArmDetails()
                 .withAcrDetails(Arrays.asList(new AcrDetails()

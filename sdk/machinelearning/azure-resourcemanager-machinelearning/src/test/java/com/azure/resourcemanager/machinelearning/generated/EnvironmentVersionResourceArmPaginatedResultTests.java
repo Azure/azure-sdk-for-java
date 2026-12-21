@@ -14,31 +14,33 @@ public final class EnvironmentVersionResourceArmPaginatedResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         EnvironmentVersionResourceArmPaginatedResult model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"autoRebuild\":\"Disabled\",\"build\":{\"contextUri\":\"asylwx\",\"dockerfilePath\":\"aumweoohguufu\"},\"condaFile\":\"oyjathwtzol\",\"environmentType\":\"UserCreated\",\"image\":\"wm\",\"inferenceConfig\":{\"livenessRoute\":{\"path\":\"ebwjscjpahlxvea\",\"port\":29591539},\"readinessRoute\":{\"path\":\"xnmwmqtibxyijddt\",\"port\":1997064075},\"scoringRoute\":{\"path\":\"ttadijae\",\"port\":778752924},\"startupRoute\":{\"path\":\"rsiee\",\"port\":1349515280}},\"osType\":\"Windows\",\"provisioningState\":\"Deleting\",\"stage\":\"pmudqmeqwig\",\"isAnonymous\":false,\"isArchived\":false,\"description\":\"wyxebeybpmzz\",\"properties\":{\"aqi\":\"ff\",\"ioqaqhvs\":\"mhh\"},\"tags\":{\"gql\":\"uqyrxpdl\",\"iosrsjuivfcdis\":\"ismjqfrddgamqu\",\"czexrxzbujrtrhqv\":\"irnxz\",\"zlrpiqywncvj\":\"revkhgnlnzo\"}},\"id\":\"z\",\"name\":\"ofizehtdhgbj\",\"type\":\"vreljea\"}],\"nextLink\":\"rvzmlovuana\"}")
+            "{\"value\":[{\"properties\":{\"autoRebuild\":\"OnBaseImageUpdate\",\"build\":{\"contextUri\":\"r\",\"dockerfilePath\":\"oucs\"},\"condaFile\":\"ldpuviy\",\"environmentType\":\"UserCreated\",\"image\":\"beolh\",\"inferenceConfig\":{\"livenessRoute\":{\"path\":\"vbmxuqibsx\",\"port\":2030982059},\"readinessRoute\":{\"path\":\"udfbsfarf\",\"port\":1013426268},\"scoringRoute\":{\"path\":\"wlkjxn\",\"port\":1887162428},\"startupRoute\":{\"path\":\"wgfstmhqykizm\",\"port\":1191381707}},\"osType\":\"Linux\",\"provisioningState\":\"Updating\",\"stage\":\"cluqvo\",\"isAnonymous\":true,\"isArchived\":true,\"description\":\"mr\",\"properties\":{\"wpbmzgwesydsxwef\":\"gc\",\"eallklmtkhlo\":\"hecbvopwndyq\",\"jmzsyzfh\":\"kxxpvbrd\",\"jlpjrtwszhv\":\"tlhikcyychun\"},\"tags\":{\"hvtrrmhwrbfdpyf\":\"c\",\"lrocuyzlwh\":\"ubhvj\",\"emc\":\"memhooclutnpq\"}},\"id\":\"kmmykyujxsglh\",\"name\":\"rr\",\"type\":\"yejylmbkzudnigrf\"},{\"properties\":{\"autoRebuild\":\"OnBaseImageUpdate\",\"build\":{\"contextUri\":\"jewlpxuzzjg\",\"dockerfilePath\":\"efqyhqotoihiqaky\"},\"condaFile\":\"wf\",\"environmentType\":\"UserCreated\",\"image\":\"pzdqtvhcspod\",\"inferenceConfig\":{\"livenessRoute\":{\"path\":\"xsi\",\"port\":528052155},\"readinessRoute\":{\"path\":\"tgbebj\",\"port\":555723726},\"scoringRoute\":{\"path\":\"bmoichd\",\"port\":1057950970},\"startupRoute\":{\"path\":\"fpubntnbatz\",\"port\":767574775}},\"osType\":\"Linux\",\"provisioningState\":\"Canceled\",\"stage\":\"aaelcattc\",\"isAnonymous\":true,\"isArchived\":false,\"description\":\"vkmjcwmjvlgf\",\"properties\":{\"sfuztlvtmv\":\"vkyylizrzbjpsf\",\"koveof\":\"gbwidqlvh\",\"lkujrllfojui\":\"zrvjfnmjmvlwyzgi\"},\"tags\":{\"eovvtzej\":\"uuyjucejikz\",\"bqzolxr\":\"tjklntikyjuzk\",\"pcrrk\":\"vhqjwtrhtgvg\"}},\"id\":\"awjmjsmw\",\"name\":\"okcdxfzzzwyjaf\",\"type\":\"tlhguynuchl\"},{\"properties\":{\"autoRebuild\":\"OnBaseImageUpdate\",\"build\":{\"contextUri\":\"xd\",\"dockerfilePath\":\"mozusgzvlnsnnjz\"},\"condaFile\":\"afolpymwamxqzrag\",\"environmentType\":\"Curated\",\"image\":\"htvdula\",\"inferenceConfig\":{\"livenessRoute\":{\"path\":\"ejchcsrlz\",\"port\":2073233936},\"readinessRoute\":{\"path\":\"zlanrupdwvnph\",\"port\":1290986457},\"scoringRoute\":{\"path\":\"q\",\"port\":797938091},\"startupRoute\":{\"path\":\"hmqrhvthlaiwdc\",\"port\":1795425186}},\"osType\":\"Windows\",\"provisioningState\":\"Deleting\",\"stage\":\"zdtxetlgyd\",\"isAnonymous\":true,\"isArchived\":false,\"description\":\"npxybafiq\",\"properties\":{\"lbyulidwcwvmze\":\"arbgjekgl\",\"kspzhzmtksjcit\":\"jonfhjirwgdnqzbr\",\"ua\":\"igsxcdgljplk\"},\"tags\":{\"mdgycxn\":\"omflrytswfp\",\"qjjyslurl\":\"skw\",\"slsrhmpq\":\"shhkvpedw\",\"dcbrwimuvq\":\"wwsko\"}},\"id\":\"osovyrrleaesin\",\"name\":\"qtljqobbpihehc\",\"type\":\"cy\"},{\"properties\":{\"autoRebuild\":\"OnBaseImageUpdate\",\"build\":{\"contextUri\":\"brjbbmpxdlvy\",\"dockerfilePath\":\"rexcrseqwjksghu\"},\"condaFile\":\"zhxogjggsvo\",\"environmentType\":\"Curated\",\"image\":\"ibdafhrkmdyom\",\"inferenceConfig\":{\"livenessRoute\":{\"path\":\"bv\",\"port\":1478138699},\"readinessRoute\":{\"path\":\"dy\",\"port\":1026762793},\"scoringRoute\":{\"path\":\"pwpgddei\",\"port\":2101219561},\"startupRoute\":{\"path\":\"zovgkkumuikj\",\"port\":1327364121}},\"osType\":\"Linux\",\"provisioningState\":\"Deleting\",\"stage\":\"wsnsqowx\",\"isAnonymous\":false,\"isArchived\":true,\"description\":\"kytwvcz\",\"properties\":{\"cvejyfdvlvhbwrn\":\"k\"},\"tags\":{\"hehnmnaoya\":\"gddpq\",\"t\":\"kcoeqswank\",\"ktgj\":\"tmhdroznnhdr\",\"eml\":\"sggux\"}},\"id\":\"waeeczgfb\",\"name\":\"kklelssxblycs\",\"type\":\"zujksrlsmdes\"}],\"nextLink\":\"lpvmjcdoewbidy\"}")
             .toObject(EnvironmentVersionResourceArmPaginatedResult.class);
-        Assertions.assertEquals("wyxebeybpmzz", model.value().get(0).properties().description());
-        Assertions.assertEquals("ff", model.value().get(0).properties().properties().get("aqi"));
-        Assertions.assertEquals("uqyrxpdl", model.value().get(0).properties().tags().get("gql"));
-        Assertions.assertFalse(model.value().get(0).properties().isAnonymous());
-        Assertions.assertFalse(model.value().get(0).properties().isArchived());
-        Assertions.assertEquals(AutoRebuildSetting.DISABLED, model.value().get(0).properties().autoRebuild());
-        Assertions.assertEquals("asylwx", model.value().get(0).properties().build().contextUri());
-        Assertions.assertEquals("aumweoohguufu", model.value().get(0).properties().build().dockerfilePath());
-        Assertions.assertEquals("oyjathwtzol", model.value().get(0).properties().condaFile());
-        Assertions.assertEquals("wm", model.value().get(0).properties().image());
-        Assertions.assertEquals("ebwjscjpahlxvea",
+        Assertions.assertEquals("mr", model.value().get(0).properties().description());
+        Assertions.assertEquals("gc", model.value().get(0).properties().properties().get("wpbmzgwesydsxwef"));
+        Assertions.assertEquals("c", model.value().get(0).properties().tags().get("hvtrrmhwrbfdpyf"));
+        Assertions.assertTrue(model.value().get(0).properties().isAnonymous());
+        Assertions.assertTrue(model.value().get(0).properties().isArchived());
+        Assertions.assertEquals(AutoRebuildSetting.ON_BASE_IMAGE_UPDATE,
+            model.value().get(0).properties().autoRebuild());
+        Assertions.assertEquals("r", model.value().get(0).properties().build().contextUri());
+        Assertions.assertEquals("oucs", model.value().get(0).properties().build().dockerfilePath());
+        Assertions.assertEquals("ldpuviy", model.value().get(0).properties().condaFile());
+        Assertions.assertEquals("beolh", model.value().get(0).properties().image());
+        Assertions.assertEquals("vbmxuqibsx",
             model.value().get(0).properties().inferenceConfig().livenessRoute().path());
-        Assertions.assertEquals(29591539, model.value().get(0).properties().inferenceConfig().livenessRoute().port());
-        Assertions.assertEquals("xnmwmqtibxyijddt",
+        Assertions.assertEquals(2030982059, model.value().get(0).properties().inferenceConfig().livenessRoute().port());
+        Assertions.assertEquals("udfbsfarf",
             model.value().get(0).properties().inferenceConfig().readinessRoute().path());
-        Assertions.assertEquals(1997064075,
+        Assertions.assertEquals(1013426268,
             model.value().get(0).properties().inferenceConfig().readinessRoute().port());
-        Assertions.assertEquals("ttadijae", model.value().get(0).properties().inferenceConfig().scoringRoute().path());
-        Assertions.assertEquals(778752924, model.value().get(0).properties().inferenceConfig().scoringRoute().port());
-        Assertions.assertEquals("rsiee", model.value().get(0).properties().inferenceConfig().startupRoute().path());
-        Assertions.assertEquals(1349515280, model.value().get(0).properties().inferenceConfig().startupRoute().port());
-        Assertions.assertEquals(OperatingSystemType.WINDOWS, model.value().get(0).properties().osType());
-        Assertions.assertEquals("pmudqmeqwig", model.value().get(0).properties().stage());
-        Assertions.assertEquals("rvzmlovuana", model.nextLink());
+        Assertions.assertEquals("wlkjxn", model.value().get(0).properties().inferenceConfig().scoringRoute().path());
+        Assertions.assertEquals(1887162428, model.value().get(0).properties().inferenceConfig().scoringRoute().port());
+        Assertions.assertEquals("wgfstmhqykizm",
+            model.value().get(0).properties().inferenceConfig().startupRoute().path());
+        Assertions.assertEquals(1191381707, model.value().get(0).properties().inferenceConfig().startupRoute().port());
+        Assertions.assertEquals(OperatingSystemType.LINUX, model.value().get(0).properties().osType());
+        Assertions.assertEquals("cluqvo", model.value().get(0).properties().stage());
+        Assertions.assertEquals("lpvmjcdoewbidy", model.nextLink());
     }
 }

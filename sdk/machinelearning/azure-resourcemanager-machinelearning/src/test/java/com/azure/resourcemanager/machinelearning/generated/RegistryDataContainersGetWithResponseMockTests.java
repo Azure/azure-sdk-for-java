@@ -22,7 +22,7 @@ public final class RegistryDataContainersGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"dataType\":\"mltable\",\"isArchived\":false,\"latestVersion\":\"qgxbovtj\",\"nextVersion\":\"ymdypsxkwwfy\",\"description\":\"hurklowm\",\"properties\":{\"vsi\":\"zclilyoixeeiznqi\"},\"tags\":{\"ubodgouxkianpgu\":\"txjcajhsjuqqtzr\",\"zslm\":\"rjxxdlgorvumwn\"}},\"id\":\"cttkprxyp\",\"name\":\"tipkdb\",\"type\":\"bafiqxomevketa\"}";
+            = "{\"properties\":{\"dataType\":\"uri_file\",\"isArchived\":true,\"latestVersion\":\"pjmevsz\",\"nextVersion\":\"nqktokcjckmzbh\",\"description\":\"dxnhinnkakqw\",\"properties\":{\"tjsf\":\"x\",\"gxwzznocrbtazopf\":\"x\",\"mak\":\"htfm\"},\"tags\":{\"vxqrmxcrhz\":\"uc\",\"miuxxmrnt\":\"cnvd\",\"jabzs\":\"hyjueddtkpysmal\"}},\"id\":\"uza\",\"name\":\"mkuthooai\",\"type\":\"mszcwwvbxvibiv\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,13 +32,13 @@ public final class RegistryDataContainersGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         DataContainer response = manager.registryDataContainers()
-            .getWithResponse("kajl", "rw", "vdfeyaevzjqfxf", com.azure.core.util.Context.NONE)
+            .getWithResponse("rbnzbemrqbfimage", "q", "neprhxs", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("hurklowm", response.properties().description());
-        Assertions.assertEquals("zclilyoixeeiznqi", response.properties().properties().get("vsi"));
-        Assertions.assertEquals("txjcajhsjuqqtzr", response.properties().tags().get("ubodgouxkianpgu"));
-        Assertions.assertFalse(response.properties().isArchived());
-        Assertions.assertEquals(DataType.MLTABLE, response.properties().dataType());
+        Assertions.assertEquals("dxnhinnkakqw", response.properties().description());
+        Assertions.assertEquals("x", response.properties().properties().get("tjsf"));
+        Assertions.assertEquals("uc", response.properties().tags().get("vxqrmxcrhz"));
+        Assertions.assertTrue(response.properties().isArchived());
+        Assertions.assertEquals(DataType.URI_FILE, response.properties().dataType());
     }
 }

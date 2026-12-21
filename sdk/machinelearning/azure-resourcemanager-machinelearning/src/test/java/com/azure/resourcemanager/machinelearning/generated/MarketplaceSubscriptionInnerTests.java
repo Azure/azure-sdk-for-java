@@ -13,16 +13,16 @@ public final class MarketplaceSubscriptionInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         MarketplaceSubscriptionInner model = BinaryData.fromString(
-            "{\"properties\":{\"marketplacePlan\":{\"offerId\":\"hydt\",\"planId\":\"vvadswzs\",\"publisherId\":\"yemlowuowhlxln\"},\"marketplaceSubscriptionStatus\":\"Unsubscribed\",\"modelId\":\"mouvbl\",\"provisioningState\":\"Updating\"},\"id\":\"zkltrfowtdvrfmv\",\"name\":\"ih\",\"type\":\"vjdrqcrjidhftuk\"}")
+            "{\"properties\":{\"marketplacePlan\":{\"offerId\":\"nmdyfoebo\",\"planId\":\"jpp\",\"publisherId\":\"aohoqkpjtnq\"},\"marketplaceSubscriptionStatus\":\"Unsubscribed\",\"modelId\":\"aywkdcwmqsyril\",\"provisioningState\":\"Deleting\"},\"id\":\"qaolfylnkkbjpjv\",\"name\":\"ywltmfwobbjwhlwy\",\"type\":\"fnqzocr\"}")
             .toObject(MarketplaceSubscriptionInner.class);
-        Assertions.assertEquals("mouvbl", model.properties().modelId());
+        Assertions.assertEquals("aywkdcwmqsyril", model.properties().modelId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         MarketplaceSubscriptionInner model = new MarketplaceSubscriptionInner()
-            .withProperties(new MarketplaceSubscriptionProperties().withModelId("mouvbl"));
+            .withProperties(new MarketplaceSubscriptionProperties().withModelId("aywkdcwmqsyril"));
         model = BinaryData.fromObject(model).toObject(MarketplaceSubscriptionInner.class);
-        Assertions.assertEquals("mouvbl", model.properties().modelId());
+        Assertions.assertEquals("aywkdcwmqsyril", model.properties().modelId());
     }
 }

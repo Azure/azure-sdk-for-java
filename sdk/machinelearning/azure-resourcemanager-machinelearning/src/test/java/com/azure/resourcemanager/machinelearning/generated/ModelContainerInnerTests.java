@@ -15,26 +15,27 @@ public final class ModelContainerInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ModelContainerInner model = BinaryData.fromString(
-            "{\"properties\":{\"provisioningState\":\"Deleting\",\"isArchived\":false,\"latestVersion\":\"mjerbdk\",\"nextVersion\":\"vidizozsdb\",\"description\":\"xjmonf\",\"properties\":{\"cypuuwwlt\":\"w\",\"tzenk\":\"uqj\",\"zhmkdasvflyh\":\"if\"},\"tags\":{\"wjlvizbfhfov\":\"udchxgsrboldforo\"}},\"id\":\"cqpbtuo\",\"name\":\"xesz\",\"type\":\"bbelawumuaslzk\"}")
+            "{\"properties\":{\"provisioningState\":\"Creating\",\"isArchived\":true,\"latestVersion\":\"vgp\",\"nextVersion\":\"deugf\",\"description\":\"zec\",\"properties\":{\"utznabaobns\":\"wkufykhvuhxepm\"},\"tags\":{\"guihywar\":\"djltymkm\",\"xkykxdssjp\":\"spphk\",\"xhikkflrmymyin\":\"mmuc\",\"sl\":\"qlhris\"}},\"id\":\"iiovgqcgxu\",\"name\":\"gqkctotiowlxte\",\"type\":\"dptjgwdtgukranb\"}")
             .toObject(ModelContainerInner.class);
-        Assertions.assertEquals("xjmonf", model.properties().description());
-        Assertions.assertEquals("w", model.properties().properties().get("cypuuwwlt"));
-        Assertions.assertEquals("udchxgsrboldforo", model.properties().tags().get("wjlvizbfhfov"));
-        Assertions.assertFalse(model.properties().isArchived());
+        Assertions.assertEquals("zec", model.properties().description());
+        Assertions.assertEquals("wkufykhvuhxepm", model.properties().properties().get("utznabaobns"));
+        Assertions.assertEquals("djltymkm", model.properties().tags().get("guihywar"));
+        Assertions.assertTrue(model.properties().isArchived());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ModelContainerInner model
-            = new ModelContainerInner().withProperties(new ModelContainerProperties().withDescription("xjmonf")
-                .withProperties(mapOf("cypuuwwlt", "w", "tzenk", "uqj", "zhmkdasvflyh", "if"))
-                .withTags(mapOf("wjlvizbfhfov", "udchxgsrboldforo"))
-                .withIsArchived(false));
+            = new ModelContainerInner().withProperties(new ModelContainerProperties().withDescription("zec")
+                .withProperties(mapOf("utznabaobns", "wkufykhvuhxepm"))
+                .withTags(
+                    mapOf("guihywar", "djltymkm", "xkykxdssjp", "spphk", "xhikkflrmymyin", "mmuc", "sl", "qlhris"))
+                .withIsArchived(true));
         model = BinaryData.fromObject(model).toObject(ModelContainerInner.class);
-        Assertions.assertEquals("xjmonf", model.properties().description());
-        Assertions.assertEquals("w", model.properties().properties().get("cypuuwwlt"));
-        Assertions.assertEquals("udchxgsrboldforo", model.properties().tags().get("wjlvizbfhfov"));
-        Assertions.assertFalse(model.properties().isArchived());
+        Assertions.assertEquals("zec", model.properties().description());
+        Assertions.assertEquals("wkufykhvuhxepm", model.properties().properties().get("utznabaobns"));
+        Assertions.assertEquals("djltymkm", model.properties().tags().get("guihywar"));
+        Assertions.assertTrue(model.properties().isArchived());
     }
 
     // Use "Map.of" if available

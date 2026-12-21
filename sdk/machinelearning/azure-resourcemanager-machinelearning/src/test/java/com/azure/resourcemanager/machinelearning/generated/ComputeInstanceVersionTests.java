@@ -12,7 +12,7 @@ public final class ComputeInstanceVersionTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ComputeInstanceVersion model
-            = BinaryData.fromString("{\"runtime\":\"asgtl\"}").toObject(ComputeInstanceVersion.class);
-        Assertions.assertEquals("asgtl", model.runtime());
+            = BinaryData.fromString("{\"runtime\":\"pfazusj\"}").toObject(ComputeInstanceVersion.class);
+        Assertions.assertEquals("pfazusj", model.runtime());
     }
 }

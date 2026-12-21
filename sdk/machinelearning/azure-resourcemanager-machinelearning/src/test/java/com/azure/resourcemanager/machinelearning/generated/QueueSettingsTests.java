@@ -12,14 +12,14 @@ import org.junit.jupiter.api.Assertions;
 public final class QueueSettingsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        QueueSettings model = BinaryData.fromString("{\"jobTier\":\"Basic\"}").toObject(QueueSettings.class);
-        Assertions.assertEquals(JobTier.BASIC, model.jobTier());
+        QueueSettings model = BinaryData.fromString("{\"jobTier\":\"Null\"}").toObject(QueueSettings.class);
+        Assertions.assertEquals(JobTier.NULL, model.jobTier());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        QueueSettings model = new QueueSettings().withJobTier(JobTier.BASIC);
+        QueueSettings model = new QueueSettings().withJobTier(JobTier.NULL);
         model = BinaryData.fromObject(model).toObject(QueueSettings.class);
-        Assertions.assertEquals(JobTier.BASIC, model.jobTier());
+        Assertions.assertEquals(JobTier.NULL, model.jobTier());
     }
 }

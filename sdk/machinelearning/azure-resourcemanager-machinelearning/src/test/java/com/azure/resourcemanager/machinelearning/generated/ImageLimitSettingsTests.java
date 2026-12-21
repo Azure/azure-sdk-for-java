@@ -13,21 +13,21 @@ public final class ImageLimitSettingsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ImageLimitSettings model = BinaryData
-            .fromString("{\"maxConcurrentTrials\":1805887763,\"maxTrials\":1041322578,\"timeout\":\"PT189H43M12S\"}")
+            .fromString("{\"maxConcurrentTrials\":1772868382,\"maxTrials\":1437536133,\"timeout\":\"PT209H57M35S\"}")
             .toObject(ImageLimitSettings.class);
-        Assertions.assertEquals(1805887763, model.maxConcurrentTrials());
-        Assertions.assertEquals(1041322578, model.maxTrials());
-        Assertions.assertEquals(Duration.parse("PT189H43M12S"), model.timeout());
+        Assertions.assertEquals(1772868382, model.maxConcurrentTrials());
+        Assertions.assertEquals(1437536133, model.maxTrials());
+        Assertions.assertEquals(Duration.parse("PT209H57M35S"), model.timeout());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ImageLimitSettings model = new ImageLimitSettings().withMaxConcurrentTrials(1805887763)
-            .withMaxTrials(1041322578)
-            .withTimeout(Duration.parse("PT189H43M12S"));
+        ImageLimitSettings model = new ImageLimitSettings().withMaxConcurrentTrials(1772868382)
+            .withMaxTrials(1437536133)
+            .withTimeout(Duration.parse("PT209H57M35S"));
         model = BinaryData.fromObject(model).toObject(ImageLimitSettings.class);
-        Assertions.assertEquals(1805887763, model.maxConcurrentTrials());
-        Assertions.assertEquals(1041322578, model.maxTrials());
-        Assertions.assertEquals(Duration.parse("PT189H43M12S"), model.timeout());
+        Assertions.assertEquals(1772868382, model.maxConcurrentTrials());
+        Assertions.assertEquals(1437536133, model.maxTrials());
+        Assertions.assertEquals(Duration.parse("PT209H57M35S"), model.timeout());
     }
 }

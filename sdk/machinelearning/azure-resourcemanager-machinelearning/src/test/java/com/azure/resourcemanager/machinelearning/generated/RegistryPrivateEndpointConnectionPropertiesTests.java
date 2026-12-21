@@ -16,34 +16,31 @@ public final class RegistryPrivateEndpointConnectionPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RegistryPrivateEndpointConnectionProperties model = BinaryData.fromString(
-            "{\"groupIds\":[\"abjy\",\"ayffim\",\"zrtuzq\",\"gsexne\"],\"privateEndpoint\":{\"subnetArmId\":\"nwnwme\",\"id\":\"syyceuzsoibjud\"},\"registryPrivateLinkServiceConnectionState\":{\"actionsRequired\":\"xtrthz\",\"description\":\"ytdw\",\"status\":\"Disconnected\"},\"provisioningState\":\"qu\"}")
+            "{\"groupIds\":[\"soxfrken\"],\"privateEndpoint\":{\"subnetArmId\":\"yyefrpmpdnqqs\",\"id\":\"waoqvmmb\"},\"registryPrivateLinkServiceConnectionState\":{\"actionsRequired\":\"fr\",\"description\":\"lkzmegnitgvkxl\",\"status\":\"Approved\"},\"provisioningState\":\"Succeeded\"}")
             .toObject(RegistryPrivateEndpointConnectionProperties.class);
-        Assertions.assertEquals("abjy", model.groupIds().get(0));
-        Assertions.assertEquals("nwnwme", model.privateEndpoint().subnetArmId());
-        Assertions.assertEquals("xtrthz", model.registryPrivateLinkServiceConnectionState().actionsRequired());
-        Assertions.assertEquals("ytdw", model.registryPrivateLinkServiceConnectionState().description());
-        Assertions.assertEquals(PrivateEndpointServiceConnectionStatus.DISCONNECTED,
+        Assertions.assertEquals("soxfrken", model.groupIds().get(0));
+        Assertions.assertEquals("yyefrpmpdnqqs", model.privateEndpoint().subnetArmId());
+        Assertions.assertEquals("fr", model.registryPrivateLinkServiceConnectionState().actionsRequired());
+        Assertions.assertEquals("lkzmegnitgvkxl", model.registryPrivateLinkServiceConnectionState().description());
+        Assertions.assertEquals(PrivateEndpointServiceConnectionStatus.APPROVED,
             model.registryPrivateLinkServiceConnectionState().status());
-        Assertions.assertEquals("qu", model.provisioningState());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        RegistryPrivateEndpointConnectionProperties model = new RegistryPrivateEndpointConnectionProperties()
-            .withGroupIds(Arrays.asList("abjy", "ayffim", "zrtuzq", "gsexne"))
-            .withPrivateEndpoint(new PrivateEndpointResource().withSubnetArmId("nwnwme"))
-            .withRegistryPrivateLinkServiceConnectionState(
-                new RegistryPrivateLinkServiceConnectionState().withActionsRequired("xtrthz")
-                    .withDescription("ytdw")
-                    .withStatus(PrivateEndpointServiceConnectionStatus.DISCONNECTED))
-            .withProvisioningState("qu");
+        RegistryPrivateEndpointConnectionProperties model
+            = new RegistryPrivateEndpointConnectionProperties().withGroupIds(Arrays.asList("soxfrken"))
+                .withPrivateEndpoint(new PrivateEndpointResource().withSubnetArmId("yyefrpmpdnqqs"))
+                .withRegistryPrivateLinkServiceConnectionState(
+                    new RegistryPrivateLinkServiceConnectionState().withActionsRequired("fr")
+                        .withDescription("lkzmegnitgvkxl")
+                        .withStatus(PrivateEndpointServiceConnectionStatus.APPROVED));
         model = BinaryData.fromObject(model).toObject(RegistryPrivateEndpointConnectionProperties.class);
-        Assertions.assertEquals("abjy", model.groupIds().get(0));
-        Assertions.assertEquals("nwnwme", model.privateEndpoint().subnetArmId());
-        Assertions.assertEquals("xtrthz", model.registryPrivateLinkServiceConnectionState().actionsRequired());
-        Assertions.assertEquals("ytdw", model.registryPrivateLinkServiceConnectionState().description());
-        Assertions.assertEquals(PrivateEndpointServiceConnectionStatus.DISCONNECTED,
+        Assertions.assertEquals("soxfrken", model.groupIds().get(0));
+        Assertions.assertEquals("yyefrpmpdnqqs", model.privateEndpoint().subnetArmId());
+        Assertions.assertEquals("fr", model.registryPrivateLinkServiceConnectionState().actionsRequired());
+        Assertions.assertEquals("lkzmegnitgvkxl", model.registryPrivateLinkServiceConnectionState().description());
+        Assertions.assertEquals(PrivateEndpointServiceConnectionStatus.APPROVED,
             model.registryPrivateLinkServiceConnectionState().status());
-        Assertions.assertEquals("qu", model.provisioningState());
     }
 }

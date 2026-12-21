@@ -14,11 +14,11 @@ public final class ComputeInstanceDataDiskTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ComputeInstanceDataDisk model = BinaryData.fromString(
-            "{\"caching\":\"None\",\"diskSizeGB\":467669358,\"lun\":464868511,\"storageAccountType\":\"Standard_LRS\"}")
+            "{\"caching\":\"ReadOnly\",\"diskSizeGB\":1757790029,\"lun\":1677007043,\"storageAccountType\":\"Premium_LRS\"}")
             .toObject(ComputeInstanceDataDisk.class);
-        Assertions.assertEquals(Caching.NONE, model.caching());
-        Assertions.assertEquals(467669358, model.diskSizeGB());
-        Assertions.assertEquals(464868511, model.lun());
-        Assertions.assertEquals(StorageAccountType.STANDARD_LRS, model.storageAccountType());
+        Assertions.assertEquals(Caching.READ_ONLY, model.caching());
+        Assertions.assertEquals(1757790029, model.diskSizeGB());
+        Assertions.assertEquals(1677007043, model.lun());
+        Assertions.assertEquals(StorageAccountType.PREMIUM_LRS, model.storageAccountType());
     }
 }

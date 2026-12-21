@@ -11,21 +11,21 @@ import org.junit.jupiter.api.Assertions;
 public final class ManagedIdentityTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        ManagedIdentity model = BinaryData
-            .fromString(
-                "{\"identityType\":\"Managed\",\"clientId\":\"x\",\"objectId\":\"m\",\"resourceId\":\"mcwoxfaxd\"}")
+        ManagedIdentity model = BinaryData.fromString(
+            "{\"identityType\":\"Managed\",\"clientId\":\"xuwhttn\",\"objectId\":\"s\",\"resourceId\":\"mebgszplu\"}")
             .toObject(ManagedIdentity.class);
-        Assertions.assertEquals("x", model.clientId());
-        Assertions.assertEquals("m", model.objectId());
-        Assertions.assertEquals("mcwoxfaxd", model.resourceId());
+        Assertions.assertEquals("xuwhttn", model.clientId());
+        Assertions.assertEquals("s", model.objectId());
+        Assertions.assertEquals("mebgszplu", model.resourceId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ManagedIdentity model = new ManagedIdentity().withClientId("x").withObjectId("m").withResourceId("mcwoxfaxd");
+        ManagedIdentity model
+            = new ManagedIdentity().withClientId("xuwhttn").withObjectId("s").withResourceId("mebgszplu");
         model = BinaryData.fromObject(model).toObject(ManagedIdentity.class);
-        Assertions.assertEquals("x", model.clientId());
-        Assertions.assertEquals("m", model.objectId());
-        Assertions.assertEquals("mcwoxfaxd", model.resourceId());
+        Assertions.assertEquals("xuwhttn", model.clientId());
+        Assertions.assertEquals("s", model.objectId());
+        Assertions.assertEquals("mebgszplu", model.resourceId());
     }
 }

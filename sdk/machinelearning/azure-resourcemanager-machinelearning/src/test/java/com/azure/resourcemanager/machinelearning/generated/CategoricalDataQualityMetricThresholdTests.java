@@ -14,19 +14,19 @@ public final class CategoricalDataQualityMetricThresholdTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CategoricalDataQualityMetricThreshold model = BinaryData.fromString(
-            "{\"dataType\":\"Categorical\",\"metric\":\"OutOfBoundsRate\",\"threshold\":{\"value\":67.43615689967704}}")
+            "{\"dataType\":\"Categorical\",\"metric\":\"OutOfBoundsRate\",\"threshold\":{\"value\":41.470536452106465}}")
             .toObject(CategoricalDataQualityMetricThreshold.class);
-        Assertions.assertEquals(67.43615689967704D, model.threshold().value());
+        Assertions.assertEquals(41.470536452106465D, model.threshold().value());
         Assertions.assertEquals(CategoricalDataQualityMetric.OUT_OF_BOUNDS_RATE, model.metric());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         CategoricalDataQualityMetricThreshold model = new CategoricalDataQualityMetricThreshold()
-            .withThreshold(new MonitoringThreshold().withValue(67.43615689967704D))
+            .withThreshold(new MonitoringThreshold().withValue(41.470536452106465D))
             .withMetric(CategoricalDataQualityMetric.OUT_OF_BOUNDS_RATE);
         model = BinaryData.fromObject(model).toObject(CategoricalDataQualityMetricThreshold.class);
-        Assertions.assertEquals(67.43615689967704D, model.threshold().value());
+        Assertions.assertEquals(41.470536452106465D, model.threshold().value());
         Assertions.assertEquals(CategoricalDataQualityMetric.OUT_OF_BOUNDS_RATE, model.metric());
     }
 }

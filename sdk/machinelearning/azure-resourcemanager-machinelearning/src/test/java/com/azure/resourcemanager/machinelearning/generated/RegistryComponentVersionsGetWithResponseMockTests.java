@@ -21,7 +21,7 @@ public final class RegistryComponentVersionsGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"componentSpec\":\"\\\"datanbdqxffejcngjc\\\"\",\"provisioningState\":\"Canceled\",\"isAnonymous\":true,\"isArchived\":false,\"description\":\"zbvtx\",\"properties\":{\"ggjimlcbmhsfg\":\"usqjjc\",\"aejy\":\"xu\",\"vdlp\":\"fszxnzjxvdn\"},\"tags\":{\"mxynw\":\"wgpdzlfxbiqw\"}},\"id\":\"fnoiphwaedpugxjt\",\"name\":\"hidjwszxmcqenyjw\",\"type\":\"dvfqrvtymncwjdmj\"}";
+            = "{\"properties\":{\"componentSpec\":\"\\\"datawbrsmfwjcnz\\\"\",\"provisioningState\":\"Succeeded\",\"isAnonymous\":true,\"isArchived\":true,\"description\":\"r\",\"properties\":{\"ae\":\"akappafjcdccq\",\"ggi\":\"rzqwyt\",\"cpqkpgbssjqj\":\"rxdykjchzcz\"},\"tags\":{\"u\":\"vdzytsdlpbkor\",\"zbu\":\"crppn\"}},\"id\":\"fsfruenqfnzwy\",\"name\":\"pnularnu\",\"type\":\"prdj\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,13 +31,14 @@ public final class RegistryComponentVersionsGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         ComponentVersion response = manager.registryComponentVersions()
-            .getWithResponse("d", "c", "x", "byvbdvgztjtzs", com.azure.core.util.Context.NONE)
+            .getWithResponse("ohsymgkirfzvtz", "qoilipmuufsekz", "pufhwpkpejfszw", "q",
+                com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("zbvtx", response.properties().description());
-        Assertions.assertEquals("usqjjc", response.properties().properties().get("ggjimlcbmhsfg"));
-        Assertions.assertEquals("wgpdzlfxbiqw", response.properties().tags().get("mxynw"));
+        Assertions.assertEquals("r", response.properties().description());
+        Assertions.assertEquals("akappafjcdccq", response.properties().properties().get("ae"));
+        Assertions.assertEquals("vdzytsdlpbkor", response.properties().tags().get("u"));
         Assertions.assertTrue(response.properties().isAnonymous());
-        Assertions.assertFalse(response.properties().isArchived());
+        Assertions.assertTrue(response.properties().isArchived());
     }
 }

@@ -13,23 +13,22 @@ public final class PrivateLinkServiceConnectionStateTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         PrivateLinkServiceConnectionState model = BinaryData
-            .fromString(
-                "{\"actionsRequired\":\"ocjjxhvpmouexh\",\"description\":\"xibqeojnx\",\"status\":\"Rejected\"}")
+            .fromString("{\"actionsRequired\":\"qkwpyeicxmqc\",\"description\":\"q\",\"status\":\"Approved\"}")
             .toObject(PrivateLinkServiceConnectionState.class);
-        Assertions.assertEquals("ocjjxhvpmouexh", model.actionsRequired());
-        Assertions.assertEquals("xibqeojnx", model.description());
-        Assertions.assertEquals(PrivateEndpointServiceConnectionStatus.REJECTED, model.status());
+        Assertions.assertEquals("qkwpyeicxmqc", model.actionsRequired());
+        Assertions.assertEquals("q", model.description());
+        Assertions.assertEquals(PrivateEndpointServiceConnectionStatus.APPROVED, model.status());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         PrivateLinkServiceConnectionState model
-            = new PrivateLinkServiceConnectionState().withActionsRequired("ocjjxhvpmouexh")
-                .withDescription("xibqeojnx")
-                .withStatus(PrivateEndpointServiceConnectionStatus.REJECTED);
+            = new PrivateLinkServiceConnectionState().withActionsRequired("qkwpyeicxmqc")
+                .withDescription("q")
+                .withStatus(PrivateEndpointServiceConnectionStatus.APPROVED);
         model = BinaryData.fromObject(model).toObject(PrivateLinkServiceConnectionState.class);
-        Assertions.assertEquals("ocjjxhvpmouexh", model.actionsRequired());
-        Assertions.assertEquals("xibqeojnx", model.description());
-        Assertions.assertEquals(PrivateEndpointServiceConnectionStatus.REJECTED, model.status());
+        Assertions.assertEquals("qkwpyeicxmqc", model.actionsRequired());
+        Assertions.assertEquals("q", model.description());
+        Assertions.assertEquals(PrivateEndpointServiceConnectionStatus.APPROVED, model.status());
     }
 }

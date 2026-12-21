@@ -16,30 +16,31 @@ public final class DataContainerInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         DataContainerInner model = BinaryData.fromString(
-            "{\"properties\":{\"dataType\":\"uri_folder\",\"isArchived\":true,\"latestVersion\":\"ojmsvpkjprvkwc\",\"nextVersion\":\"ql\",\"description\":\"x\",\"properties\":{\"maehvbbxurip\":\"zheydbsdshmk\",\"kpyklyhp\":\"tfnhtbaxkgxywr\"},\"tags\":{\"gzibthostgktstv\":\"dpvruud\",\"odqkdlwwqfb\":\"xeclzedqbcvhzlhp\",\"lmbtxhwgfwsrt\":\"mlkxtrqjfs\",\"kh\":\"wcoezbrhub\"}},\"id\":\"ygo\",\"name\":\"okkqfqjbvleo\",\"type\":\"fmluiqtqzfavyvn\"}")
+            "{\"properties\":{\"dataType\":\"mltable\",\"isArchived\":false,\"latestVersion\":\"rxkjzwrgxffmshk\",\"nextVersion\":\"bkgozxwopdbydpi\",\"description\":\"aclnapxbiygnugj\",\"properties\":{\"oiquvrehmrnjhvs\":\"smfcttuxuuyilfl\",\"w\":\"jztczytqj\",\"mr\":\"auunfprnjletlx\",\"amowaziynknlqwzd\":\"ddoui\"},\"tags\":{\"xqszdtmaajquh\":\"w\",\"ospspshckf\":\"xylrjvmtygjbmz\",\"tieyujtvczkcny\":\"yjpmspbpssdfppyo\",\"vxlx\":\"rxmunjdxvgln\"}},\"id\":\"glqivbgkcv\",\"name\":\"hpzvuqdflvoniyp\",\"type\":\"pubcpzgpxtivhjk\"}")
             .toObject(DataContainerInner.class);
-        Assertions.assertEquals("x", model.properties().description());
-        Assertions.assertEquals("zheydbsdshmk", model.properties().properties().get("maehvbbxurip"));
-        Assertions.assertEquals("dpvruud", model.properties().tags().get("gzibthostgktstv"));
-        Assertions.assertTrue(model.properties().isArchived());
-        Assertions.assertEquals(DataType.URI_FOLDER, model.properties().dataType());
+        Assertions.assertEquals("aclnapxbiygnugj", model.properties().description());
+        Assertions.assertEquals("smfcttuxuuyilfl", model.properties().properties().get("oiquvrehmrnjhvs"));
+        Assertions.assertEquals("w", model.properties().tags().get("xqszdtmaajquh"));
+        Assertions.assertFalse(model.properties().isArchived());
+        Assertions.assertEquals(DataType.MLTABLE, model.properties().dataType());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         DataContainerInner model
-            = new DataContainerInner().withProperties(new DataContainerProperties().withDescription("x")
-                .withProperties(mapOf("maehvbbxurip", "zheydbsdshmk", "kpyklyhp", "tfnhtbaxkgxywr"))
-                .withTags(mapOf("gzibthostgktstv", "dpvruud", "odqkdlwwqfb", "xeclzedqbcvhzlhp", "lmbtxhwgfwsrt",
-                    "mlkxtrqjfs", "kh", "wcoezbrhub"))
-                .withIsArchived(true)
-                .withDataType(DataType.URI_FOLDER));
+            = new DataContainerInner().withProperties(new DataContainerProperties().withDescription("aclnapxbiygnugj")
+                .withProperties(mapOf("oiquvrehmrnjhvs", "smfcttuxuuyilfl", "w", "jztczytqj", "mr", "auunfprnjletlx",
+                    "amowaziynknlqwzd", "ddoui"))
+                .withTags(mapOf("xqszdtmaajquh", "w", "ospspshckf", "xylrjvmtygjbmz", "tieyujtvczkcny",
+                    "yjpmspbpssdfppyo", "vxlx", "rxmunjdxvgln"))
+                .withIsArchived(false)
+                .withDataType(DataType.MLTABLE));
         model = BinaryData.fromObject(model).toObject(DataContainerInner.class);
-        Assertions.assertEquals("x", model.properties().description());
-        Assertions.assertEquals("zheydbsdshmk", model.properties().properties().get("maehvbbxurip"));
-        Assertions.assertEquals("dpvruud", model.properties().tags().get("gzibthostgktstv"));
-        Assertions.assertTrue(model.properties().isArchived());
-        Assertions.assertEquals(DataType.URI_FOLDER, model.properties().dataType());
+        Assertions.assertEquals("aclnapxbiygnugj", model.properties().description());
+        Assertions.assertEquals("smfcttuxuuyilfl", model.properties().properties().get("oiquvrehmrnjhvs"));
+        Assertions.assertEquals("w", model.properties().tags().get("xqszdtmaajquh"));
+        Assertions.assertFalse(model.properties().isArchived());
+        Assertions.assertEquals(DataType.MLTABLE, model.properties().dataType());
     }
 
     // Use "Map.of" if available

@@ -12,14 +12,14 @@ public final class MaterializationComputeResourceTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         MaterializationComputeResource model
-            = BinaryData.fromString("{\"instanceType\":\"ogjo\"}").toObject(MaterializationComputeResource.class);
-        Assertions.assertEquals("ogjo", model.instanceType());
+            = BinaryData.fromString("{\"instanceType\":\"x\"}").toObject(MaterializationComputeResource.class);
+        Assertions.assertEquals("x", model.instanceType());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        MaterializationComputeResource model = new MaterializationComputeResource().withInstanceType("ogjo");
+        MaterializationComputeResource model = new MaterializationComputeResource().withInstanceType("x");
         model = BinaryData.fromObject(model).toObject(MaterializationComputeResource.class);
-        Assertions.assertEquals("ogjo", model.instanceType());
+        Assertions.assertEquals("x", model.instanceType());
     }
 }

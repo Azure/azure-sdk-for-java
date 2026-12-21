@@ -11,16 +11,15 @@ import org.junit.jupiter.api.Assertions;
 public final class NlpVerticalFeaturizationSettingsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        NlpVerticalFeaturizationSettings model = BinaryData.fromString("{\"datasetLanguage\":\"qumqvfmwcaddt\"}")
-            .toObject(NlpVerticalFeaturizationSettings.class);
-        Assertions.assertEquals("qumqvfmwcaddt", model.datasetLanguage());
+        NlpVerticalFeaturizationSettings model
+            = BinaryData.fromString("{\"datasetLanguage\":\"ry\"}").toObject(NlpVerticalFeaturizationSettings.class);
+        Assertions.assertEquals("ry", model.datasetLanguage());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        NlpVerticalFeaturizationSettings model
-            = new NlpVerticalFeaturizationSettings().withDatasetLanguage("qumqvfmwcaddt");
+        NlpVerticalFeaturizationSettings model = new NlpVerticalFeaturizationSettings().withDatasetLanguage("ry");
         model = BinaryData.fromObject(model).toObject(NlpVerticalFeaturizationSettings.class);
-        Assertions.assertEquals("qumqvfmwcaddt", model.datasetLanguage());
+        Assertions.assertEquals("ry", model.datasetLanguage());
     }
 }

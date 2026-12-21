@@ -18,41 +18,42 @@ public final class FeaturestoreEntityVersionInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         FeaturestoreEntityVersionInner model = BinaryData.fromString(
-            "{\"properties\":{\"indexColumns\":[{\"columnName\":\"iijq\",\"dataType\":\"Long\"},{\"columnName\":\"bojxjmcsmy\",\"dataType\":\"Datetime\"},{\"columnName\":\"vcpwnkwy\",\"dataType\":\"Long\"},{\"columnName\":\"falickduoiqtamty\",\"dataType\":\"String\"}],\"provisioningState\":\"Creating\",\"stage\":\"wzawnvsbcfhzagxn\",\"isAnonymous\":false,\"isArchived\":true,\"description\":\"imwrzregzgyufu\",\"properties\":{\"hmeott\":\"pweryekzk\",\"yos\":\"w\"},\"tags\":{\"jpnwynudql\":\"hnhjtfvpndpmi\",\"lxeehuxiq\":\"zsauzp\"}},\"id\":\"lraymezxlskih\",\"name\":\"xrfdsajre\",\"type\":\"nw\"}")
+            "{\"properties\":{\"indexColumns\":[{\"columnName\":\"jqmatxjtielnzq\",\"dataType\":\"Integer\"},{\"columnName\":\"fbbmtlp\",\"dataType\":\"Datetime\"},{\"columnName\":\"noiprnzcali\",\"dataType\":\"Float\"}],\"provisioningState\":\"Canceled\",\"stage\":\"zxaqzibm\",\"isAnonymous\":true,\"isArchived\":true,\"description\":\"qruqguh\",\"properties\":{\"flanfkgxsyao\":\"etasvvoqsbp\",\"ukxrzti\":\"uzowpuohdkcpr\",\"jizcbfzmcrunfhiu\":\"chlutixmqru\"},\"tags\":{\"dkyzbfvxov\":\"fbcpaqktkrumzu\",\"hyhlwcjsqg\":\"kxiuxqggvqr\",\"euqlsdxeqztv\":\"jhffbxrqrkij\",\"wwa\":\"wmwwmjswen\"}},\"id\":\"cleqioulndhzyo\",\"name\":\"ojhtollhs\",\"type\":\"idmytzln\"}")
             .toObject(FeaturestoreEntityVersionInner.class);
-        Assertions.assertEquals("imwrzregzgyufu", model.properties().description());
-        Assertions.assertEquals("pweryekzk", model.properties().properties().get("hmeott"));
-        Assertions.assertEquals("hnhjtfvpndpmi", model.properties().tags().get("jpnwynudql"));
-        Assertions.assertFalse(model.properties().isAnonymous());
+        Assertions.assertEquals("qruqguh", model.properties().description());
+        Assertions.assertEquals("etasvvoqsbp", model.properties().properties().get("flanfkgxsyao"));
+        Assertions.assertEquals("fbcpaqktkrumzu", model.properties().tags().get("dkyzbfvxov"));
+        Assertions.assertTrue(model.properties().isAnonymous());
         Assertions.assertTrue(model.properties().isArchived());
-        Assertions.assertEquals("iijq", model.properties().indexColumns().get(0).columnName());
-        Assertions.assertEquals(FeatureDataType.LONG, model.properties().indexColumns().get(0).dataType());
-        Assertions.assertEquals("wzawnvsbcfhzagxn", model.properties().stage());
+        Assertions.assertEquals("jqmatxjtielnzq", model.properties().indexColumns().get(0).columnName());
+        Assertions.assertEquals(FeatureDataType.INTEGER, model.properties().indexColumns().get(0).dataType());
+        Assertions.assertEquals("zxaqzibm", model.properties().stage());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         FeaturestoreEntityVersionInner model = new FeaturestoreEntityVersionInner()
-            .withProperties(new FeaturestoreEntityVersionProperties().withDescription("imwrzregzgyufu")
-                .withProperties(mapOf("hmeott", "pweryekzk", "yos", "w"))
-                .withTags(mapOf("jpnwynudql", "hnhjtfvpndpmi", "lxeehuxiq", "zsauzp"))
-                .withIsAnonymous(false)
+            .withProperties(new FeaturestoreEntityVersionProperties().withDescription("qruqguh")
+                .withProperties(
+                    mapOf("flanfkgxsyao", "etasvvoqsbp", "ukxrzti", "uzowpuohdkcpr", "jizcbfzmcrunfhiu", "chlutixmqru"))
+                .withTags(mapOf("dkyzbfvxov", "fbcpaqktkrumzu", "hyhlwcjsqg", "kxiuxqggvqr", "euqlsdxeqztv",
+                    "jhffbxrqrkij", "wwa", "wmwwmjswen"))
+                .withIsAnonymous(true)
                 .withIsArchived(true)
-                .withIndexColumns(
-                    Arrays.asList(new IndexColumn().withColumnName("iijq").withDataType(FeatureDataType.LONG),
-                        new IndexColumn().withColumnName("bojxjmcsmy").withDataType(FeatureDataType.DATETIME),
-                        new IndexColumn().withColumnName("vcpwnkwy").withDataType(FeatureDataType.LONG),
-                        new IndexColumn().withColumnName("falickduoiqtamty").withDataType(FeatureDataType.STRING)))
-                .withStage("wzawnvsbcfhzagxn"));
+                .withIndexColumns(Arrays.asList(
+                    new IndexColumn().withColumnName("jqmatxjtielnzq").withDataType(FeatureDataType.INTEGER),
+                    new IndexColumn().withColumnName("fbbmtlp").withDataType(FeatureDataType.DATETIME),
+                    new IndexColumn().withColumnName("noiprnzcali").withDataType(FeatureDataType.FLOAT)))
+                .withStage("zxaqzibm"));
         model = BinaryData.fromObject(model).toObject(FeaturestoreEntityVersionInner.class);
-        Assertions.assertEquals("imwrzregzgyufu", model.properties().description());
-        Assertions.assertEquals("pweryekzk", model.properties().properties().get("hmeott"));
-        Assertions.assertEquals("hnhjtfvpndpmi", model.properties().tags().get("jpnwynudql"));
-        Assertions.assertFalse(model.properties().isAnonymous());
+        Assertions.assertEquals("qruqguh", model.properties().description());
+        Assertions.assertEquals("etasvvoqsbp", model.properties().properties().get("flanfkgxsyao"));
+        Assertions.assertEquals("fbcpaqktkrumzu", model.properties().tags().get("dkyzbfvxov"));
+        Assertions.assertTrue(model.properties().isAnonymous());
         Assertions.assertTrue(model.properties().isArchived());
-        Assertions.assertEquals("iijq", model.properties().indexColumns().get(0).columnName());
-        Assertions.assertEquals(FeatureDataType.LONG, model.properties().indexColumns().get(0).dataType());
-        Assertions.assertEquals("wzawnvsbcfhzagxn", model.properties().stage());
+        Assertions.assertEquals("jqmatxjtielnzq", model.properties().indexColumns().get(0).columnName());
+        Assertions.assertEquals(FeatureDataType.INTEGER, model.properties().indexColumns().get(0).dataType());
+        Assertions.assertEquals("zxaqzibm", model.properties().stage());
     }
 
     // Use "Map.of" if available

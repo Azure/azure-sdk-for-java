@@ -12,21 +12,20 @@ public final class ContainerResourceSettingsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ContainerResourceSettings model
-            = BinaryData.fromString("{\"cpu\":\"cbrwjiutgnjizbe\",\"gpu\":\"oiymrvzbjuyrsrzi\",\"memory\":\"tixgbd\"}")
+            = BinaryData.fromString("{\"cpu\":\"afoctohz\",\"gpu\":\"quvwsxbgn\",\"memory\":\"ervqchoadhrsxqvz\"}")
                 .toObject(ContainerResourceSettings.class);
-        Assertions.assertEquals("cbrwjiutgnjizbe", model.cpu());
-        Assertions.assertEquals("oiymrvzbjuyrsrzi", model.gpu());
-        Assertions.assertEquals("tixgbd", model.memory());
+        Assertions.assertEquals("afoctohz", model.cpu());
+        Assertions.assertEquals("quvwsxbgn", model.gpu());
+        Assertions.assertEquals("ervqchoadhrsxqvz", model.memory());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ContainerResourceSettings model = new ContainerResourceSettings().withCpu("cbrwjiutgnjizbe")
-            .withGpu("oiymrvzbjuyrsrzi")
-            .withMemory("tixgbd");
+        ContainerResourceSettings model
+            = new ContainerResourceSettings().withCpu("afoctohz").withGpu("quvwsxbgn").withMemory("ervqchoadhrsxqvz");
         model = BinaryData.fromObject(model).toObject(ContainerResourceSettings.class);
-        Assertions.assertEquals("cbrwjiutgnjizbe", model.cpu());
-        Assertions.assertEquals("oiymrvzbjuyrsrzi", model.gpu());
-        Assertions.assertEquals("tixgbd", model.memory());
+        Assertions.assertEquals("afoctohz", model.cpu());
+        Assertions.assertEquals("quvwsxbgn", model.gpu());
+        Assertions.assertEquals("ervqchoadhrsxqvz", model.memory());
     }
 }

@@ -15,27 +15,26 @@ public final class EnvironmentContainerInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         EnvironmentContainerInner model = BinaryData.fromString(
-            "{\"properties\":{\"provisioningState\":\"Updating\",\"isArchived\":false,\"latestVersion\":\"ieypef\",\"nextVersion\":\"yqdhcuplcplcw\",\"description\":\"ihih\",\"properties\":{\"gmvecactxmw\":\"dsqtzbsrgnowcjh\",\"ovekqvgqouwi\":\"teyowclu\",\"ikf\":\"zmpjwyiv\",\"uagrttikteusqc\":\"cvhrfsp\"},\"tags\":{\"qcuubgqibrta\":\"yklxubyjaffmmfbl\",\"lqxihhrmooiz\":\"metttwgd\"}},\"id\":\"eypxiutcxapzhyr\",\"name\":\"etoge\",\"type\":\"joxslhvnhla\"}")
+            "{\"properties\":{\"provisioningState\":\"Deleting\",\"isArchived\":true,\"latestVersion\":\"gx\",\"nextVersion\":\"csserxht\",\"description\":\"oxhlw\",\"properties\":{\"qrsxyp\":\"j\",\"yuel\":\"uuuybnchrsziz\",\"nlgmtrwahzjmu\":\"etndnbfqyggagf\"},\"tags\":{\"fusuckzmkwklsno\":\"byrplrohkpig\"}},\"id\":\"xmqeqalh\",\"name\":\"jnhgwydyyn\",\"type\":\"svkhgbv\"}")
             .toObject(EnvironmentContainerInner.class);
-        Assertions.assertEquals("ihih", model.properties().description());
-        Assertions.assertEquals("dsqtzbsrgnowcjh", model.properties().properties().get("gmvecactxmw"));
-        Assertions.assertEquals("yklxubyjaffmmfbl", model.properties().tags().get("qcuubgqibrta"));
-        Assertions.assertFalse(model.properties().isArchived());
+        Assertions.assertEquals("oxhlw", model.properties().description());
+        Assertions.assertEquals("j", model.properties().properties().get("qrsxyp"));
+        Assertions.assertEquals("byrplrohkpig", model.properties().tags().get("fusuckzmkwklsno"));
+        Assertions.assertTrue(model.properties().isArchived());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         EnvironmentContainerInner model = new EnvironmentContainerInner()
-            .withProperties(new EnvironmentContainerProperties().withDescription("ihih")
-                .withProperties(mapOf("gmvecactxmw", "dsqtzbsrgnowcjh", "ovekqvgqouwi", "teyowclu", "ikf", "zmpjwyiv",
-                    "uagrttikteusqc", "cvhrfsp"))
-                .withTags(mapOf("qcuubgqibrta", "yklxubyjaffmmfbl", "lqxihhrmooiz", "metttwgd"))
-                .withIsArchived(false));
+            .withProperties(new EnvironmentContainerProperties().withDescription("oxhlw")
+                .withProperties(mapOf("qrsxyp", "j", "yuel", "uuuybnchrsziz", "nlgmtrwahzjmu", "etndnbfqyggagf"))
+                .withTags(mapOf("fusuckzmkwklsno", "byrplrohkpig"))
+                .withIsArchived(true));
         model = BinaryData.fromObject(model).toObject(EnvironmentContainerInner.class);
-        Assertions.assertEquals("ihih", model.properties().description());
-        Assertions.assertEquals("dsqtzbsrgnowcjh", model.properties().properties().get("gmvecactxmw"));
-        Assertions.assertEquals("yklxubyjaffmmfbl", model.properties().tags().get("qcuubgqibrta"));
-        Assertions.assertFalse(model.properties().isArchived());
+        Assertions.assertEquals("oxhlw", model.properties().description());
+        Assertions.assertEquals("j", model.properties().properties().get("qrsxyp"));
+        Assertions.assertEquals("byrplrohkpig", model.properties().tags().get("fusuckzmkwklsno"));
+        Assertions.assertTrue(model.properties().isArchived());
     }
 
     // Use "Map.of" if available

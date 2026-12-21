@@ -11,7 +11,7 @@ import com.azure.resourcemanager.machinelearning.models.GetBlobReferenceSasReque
  */
 public final class RegistryDataReferencesGetBlobReferenceSasSamples {
     /*
-     * x-ms-original-file: 2026-09-01/DataReference/getBlobReferenceSAS.json
+     * x-ms-original-file: 2026-11-01/DataReference/getBlobReferenceSAS.json
      */
     /**
      * Sample code: GetBlobReferenceSAS Data Reference.
@@ -21,9 +21,10 @@ public final class RegistryDataReferencesGetBlobReferenceSasSamples {
     public static void
         getBlobReferenceSASDataReference(com.azure.resourcemanager.machinelearning.MachineLearningManager manager) {
         manager.registryDataReferences()
-            .getBlobReferenceSasWithResponse("test-rg", "registryName", "string", "string",
-                new GetBlobReferenceSasRequestDto().withAssetId("string")
-                    .withBlobUri("https://www.contoso.com/example"),
+            .getBlobReferenceSasWithResponse("test-rg", "registryName", "sample-data-reference", "1",
+                new GetBlobReferenceSasRequestDto()
+                    .withAssetId("azureml://registries/registryName/data/sample-data/versions/1")
+                    .withBlobUri("https://examplestorage.blob.core.windows.net/datasets/sample.csv"),
                 com.azure.core.util.Context.NONE);
     }
 }

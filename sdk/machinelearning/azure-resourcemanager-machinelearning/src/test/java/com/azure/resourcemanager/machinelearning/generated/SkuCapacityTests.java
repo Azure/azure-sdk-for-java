@@ -13,11 +13,12 @@ public final class SkuCapacityTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SkuCapacity model = BinaryData
-            .fromString("{\"default\":857221270,\"maximum\":1789022509,\"minimum\":752718528,\"scaleType\":\"Manual\"}")
+            .fromString(
+                "{\"default\":1734780864,\"maximum\":1512939455,\"minimum\":256799716,\"scaleType\":\"Manual\"}")
             .toObject(SkuCapacity.class);
-        Assertions.assertEquals(857221270, model.defaultProperty());
-        Assertions.assertEquals(1789022509, model.maximum());
-        Assertions.assertEquals(752718528, model.minimum());
+        Assertions.assertEquals(1734780864, model.defaultProperty());
+        Assertions.assertEquals(1512939455, model.maximum());
+        Assertions.assertEquals(256799716, model.minimum());
         Assertions.assertEquals(SkuScaleType.MANUAL, model.scaleType());
     }
 }

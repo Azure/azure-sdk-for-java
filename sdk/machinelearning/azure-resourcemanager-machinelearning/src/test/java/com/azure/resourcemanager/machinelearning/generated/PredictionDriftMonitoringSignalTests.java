@@ -21,61 +21,64 @@ public final class PredictionDriftMonitoringSignalTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         PredictionDriftMonitoringSignal model = BinaryData.fromString(
-            "{\"signalType\":\"PredictionDrift\",\"featureDataTypeOverride\":{\"ezppkkwaaesk\":\"Numerical\",\"jlpzeqtoyrp\":\"Numerical\",\"xlaj\":\"Categorical\"},\"metricThresholds\":[{\"dataType\":\"PredictionDriftMetricThresholdBase\",\"threshold\":{\"value\":41.29012147994358}},{\"dataType\":\"PredictionDriftMetricThresholdBase\",\"threshold\":{\"value\":72.88361359090662}},{\"dataType\":\"PredictionDriftMetricThresholdBase\",\"threshold\":{\"value\":20.3267575443416}}],\"productionData\":{\"inputDataType\":\"MonitoringInputDataBase\",\"columns\":{\"ofqovchiqbplv\":\"btmkekxpkzwaq\"},\"dataContext\":\"dusztekxby\",\"jobInputType\":\"literal\",\"uri\":\"msfe\"},\"referenceData\":{\"inputDataType\":\"MonitoringInputDataBase\",\"columns\":{\"dagrhrdicxdw\":\"ihpq\",\"vcxjsgbipcukdvek\":\"jfowxwy\",\"scrdp\":\"buhoduchv\"},\"dataContext\":\"fdyjdu\",\"jobInputType\":\"literal\",\"uri\":\"pyszekb\"},\"notificationTypes\":[\"AmlNotification\",\"AmlNotification\"],\"properties\":{\"n\":\"gkrehbf\",\"jfiimreoa\":\"ybff\"}}")
+            "{\"signalType\":\"PredictionDrift\",\"featureDataTypeOverride\":{\"n\":\"Categorical\",\"ad\":\"Numerical\",\"zjahwriuomz\":\"Categorical\"},\"metricThresholds\":[{\"dataType\":\"PredictionDriftMetricThresholdBase\",\"threshold\":{\"value\":81.52206891081944}},{\"dataType\":\"PredictionDriftMetricThresholdBase\",\"threshold\":{\"value\":49.72271249020764}},{\"dataType\":\"PredictionDriftMetricThresholdBase\",\"threshold\":{\"value\":80.3554757446468}},{\"dataType\":\"PredictionDriftMetricThresholdBase\",\"threshold\":{\"value\":79.27229388064595}}],\"productionData\":{\"inputDataType\":\"MonitoringInputDataBase\",\"columns\":{\"zzromvygysemtmes\":\"khfjqebglcxkx\",\"pat\":\"fsvpink\",\"bgspf\":\"tdiswxspvckojaz\",\"ylytcovqseusr\":\"esubzpvpv\"},\"dataContext\":\"bdxzfxnxmlbmu\",\"jobInputType\":\"triton_model\",\"uri\":\"wkjmdihd\"},\"referenceData\":{\"inputDataType\":\"MonitoringInputDataBase\",\"columns\":{\"m\":\"yzlwhbwzjnufzrf\",\"tftedz\":\"qgnnbz\",\"vdpwwobtdphti\":\"ubjtvgjsxmtyjjv\"},\"dataContext\":\"ffofwan\",\"jobInputType\":\"uri_file\",\"uri\":\"k\"},\"notificationTypes\":[\"AmlNotification\",\"AmlNotification\",\"AmlNotification\"],\"properties\":{\"riwgybjp\":\"gwd\",\"lix\":\"zokscvg\",\"qkjvxprwpxsoohu\":\"gbyfgwe\",\"ugggzlfbgrdcgu\":\"xlcskltez\"}}")
             .toObject(PredictionDriftMonitoringSignal.class);
         Assertions.assertEquals(MonitoringNotificationType.AML_NOTIFICATION, model.notificationTypes().get(0));
-        Assertions.assertEquals("gkrehbf", model.properties().get("n"));
-        Assertions.assertEquals(MonitoringFeatureDataType.NUMERICAL,
-            model.featureDataTypeOverride().get("ezppkkwaaesk"));
-        Assertions.assertEquals(41.29012147994358D, model.metricThresholds().get(0).threshold().value());
-        Assertions.assertEquals("btmkekxpkzwaq", model.productionData().columns().get("ofqovchiqbplv"));
-        Assertions.assertEquals("dusztekxby", model.productionData().dataContext());
-        Assertions.assertEquals(JobInputType.LITERAL, model.productionData().jobInputType());
-        Assertions.assertEquals("msfe", model.productionData().uri());
-        Assertions.assertEquals("ihpq", model.referenceData().columns().get("dagrhrdicxdw"));
-        Assertions.assertEquals("fdyjdu", model.referenceData().dataContext());
-        Assertions.assertEquals(JobInputType.LITERAL, model.referenceData().jobInputType());
-        Assertions.assertEquals("pyszekb", model.referenceData().uri());
+        Assertions.assertEquals("gwd", model.properties().get("riwgybjp"));
+        Assertions.assertEquals(MonitoringFeatureDataType.CATEGORICAL, model.featureDataTypeOverride().get("n"));
+        Assertions.assertEquals(81.52206891081944D, model.metricThresholds().get(0).threshold().value());
+        Assertions.assertEquals("khfjqebglcxkx", model.productionData().columns().get("zzromvygysemtmes"));
+        Assertions.assertEquals("bdxzfxnxmlbmu", model.productionData().dataContext());
+        Assertions.assertEquals(JobInputType.TRITON_MODEL, model.productionData().jobInputType());
+        Assertions.assertEquals("wkjmdihd", model.productionData().uri());
+        Assertions.assertEquals("yzlwhbwzjnufzrf", model.referenceData().columns().get("m"));
+        Assertions.assertEquals("ffofwan", model.referenceData().dataContext());
+        Assertions.assertEquals(JobInputType.URI_FILE, model.referenceData().jobInputType());
+        Assertions.assertEquals("k", model.referenceData().uri());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         PredictionDriftMonitoringSignal model = new PredictionDriftMonitoringSignal()
-            .withNotificationTypes(
-                Arrays.asList(MonitoringNotificationType.AML_NOTIFICATION, MonitoringNotificationType.AML_NOTIFICATION))
-            .withProperties(mapOf("n", "gkrehbf", "jfiimreoa", "ybff"))
-            .withFeatureDataTypeOverride(mapOf("ezppkkwaaesk", MonitoringFeatureDataType.NUMERICAL, "jlpzeqtoyrp",
-                MonitoringFeatureDataType.NUMERICAL, "xlaj", MonitoringFeatureDataType.CATEGORICAL))
+            .withNotificationTypes(Arrays.asList(MonitoringNotificationType.AML_NOTIFICATION,
+                MonitoringNotificationType.AML_NOTIFICATION, MonitoringNotificationType.AML_NOTIFICATION))
+            .withProperties(
+                mapOf("riwgybjp", "gwd", "lix", "zokscvg", "qkjvxprwpxsoohu", "gbyfgwe", "ugggzlfbgrdcgu", "xlcskltez"))
+            .withFeatureDataTypeOverride(mapOf("n", MonitoringFeatureDataType.CATEGORICAL, "ad",
+                MonitoringFeatureDataType.NUMERICAL, "zjahwriuomz", MonitoringFeatureDataType.CATEGORICAL))
             .withMetricThresholds(Arrays.asList(
                 new PredictionDriftMetricThresholdBase()
-                    .withThreshold(new MonitoringThreshold().withValue(41.29012147994358D)),
+                    .withThreshold(new MonitoringThreshold().withValue(81.52206891081944D)),
                 new PredictionDriftMetricThresholdBase()
-                    .withThreshold(new MonitoringThreshold().withValue(72.88361359090662D)),
+                    .withThreshold(new MonitoringThreshold().withValue(49.72271249020764D)),
                 new PredictionDriftMetricThresholdBase()
-                    .withThreshold(new MonitoringThreshold().withValue(20.3267575443416D))))
-            .withProductionData(new MonitoringInputDataBase().withColumns(mapOf("ofqovchiqbplv", "btmkekxpkzwaq"))
-                .withDataContext("dusztekxby")
-                .withJobInputType(JobInputType.LITERAL)
-                .withUri("msfe"))
+                    .withThreshold(new MonitoringThreshold().withValue(80.3554757446468D)),
+                new PredictionDriftMetricThresholdBase()
+                    .withThreshold(new MonitoringThreshold().withValue(79.27229388064595D))))
+            .withProductionData(new MonitoringInputDataBase()
+                .withColumns(mapOf("zzromvygysemtmes", "khfjqebglcxkx", "pat", "fsvpink", "bgspf", "tdiswxspvckojaz",
+                    "ylytcovqseusr", "esubzpvpv"))
+                .withDataContext("bdxzfxnxmlbmu")
+                .withJobInputType(JobInputType.TRITON_MODEL)
+                .withUri("wkjmdihd"))
             .withReferenceData(new MonitoringInputDataBase()
-                .withColumns(mapOf("dagrhrdicxdw", "ihpq", "vcxjsgbipcukdvek", "jfowxwy", "scrdp", "buhoduchv"))
-                .withDataContext("fdyjdu")
-                .withJobInputType(JobInputType.LITERAL)
-                .withUri("pyszekb"));
+                .withColumns(mapOf("m", "yzlwhbwzjnufzrf", "tftedz", "qgnnbz", "vdpwwobtdphti", "ubjtvgjsxmtyjjv"))
+                .withDataContext("ffofwan")
+                .withJobInputType(JobInputType.URI_FILE)
+                .withUri("k"));
         model = BinaryData.fromObject(model).toObject(PredictionDriftMonitoringSignal.class);
         Assertions.assertEquals(MonitoringNotificationType.AML_NOTIFICATION, model.notificationTypes().get(0));
-        Assertions.assertEquals("gkrehbf", model.properties().get("n"));
-        Assertions.assertEquals(MonitoringFeatureDataType.NUMERICAL,
-            model.featureDataTypeOverride().get("ezppkkwaaesk"));
-        Assertions.assertEquals(41.29012147994358D, model.metricThresholds().get(0).threshold().value());
-        Assertions.assertEquals("btmkekxpkzwaq", model.productionData().columns().get("ofqovchiqbplv"));
-        Assertions.assertEquals("dusztekxby", model.productionData().dataContext());
-        Assertions.assertEquals(JobInputType.LITERAL, model.productionData().jobInputType());
-        Assertions.assertEquals("msfe", model.productionData().uri());
-        Assertions.assertEquals("ihpq", model.referenceData().columns().get("dagrhrdicxdw"));
-        Assertions.assertEquals("fdyjdu", model.referenceData().dataContext());
-        Assertions.assertEquals(JobInputType.LITERAL, model.referenceData().jobInputType());
-        Assertions.assertEquals("pyszekb", model.referenceData().uri());
+        Assertions.assertEquals("gwd", model.properties().get("riwgybjp"));
+        Assertions.assertEquals(MonitoringFeatureDataType.CATEGORICAL, model.featureDataTypeOverride().get("n"));
+        Assertions.assertEquals(81.52206891081944D, model.metricThresholds().get(0).threshold().value());
+        Assertions.assertEquals("khfjqebglcxkx", model.productionData().columns().get("zzromvygysemtmes"));
+        Assertions.assertEquals("bdxzfxnxmlbmu", model.productionData().dataContext());
+        Assertions.assertEquals(JobInputType.TRITON_MODEL, model.productionData().jobInputType());
+        Assertions.assertEquals("wkjmdihd", model.productionData().uri());
+        Assertions.assertEquals("yzlwhbwzjnufzrf", model.referenceData().columns().get("m"));
+        Assertions.assertEquals("ffofwan", model.referenceData().dataContext());
+        Assertions.assertEquals(JobInputType.URI_FILE, model.referenceData().jobInputType());
+        Assertions.assertEquals("k", model.referenceData().uri());
     }
 
     // Use "Map.of" if available

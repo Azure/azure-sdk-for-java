@@ -23,7 +23,7 @@ public final class EnvironmentContainersListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"provisioningState\":\"Succeeded\",\"isArchived\":true,\"latestVersion\":\"kkyankxv\",\"nextVersion\":\"tfgfbhnkxasomaf\",\"description\":\"a\",\"properties\":{\"dzytrtffvp\":\"rdxpcpautfzptr\"},\"tags\":{\"oqatdjka\":\"cyuwenbqvpraw\"}},\"id\":\"pmecsmxfzynf\",\"name\":\"m\",\"type\":\"yqkkpgwgss\"}]}";
+            = "{\"value\":[{\"properties\":{\"provisioningState\":\"Failed\",\"isArchived\":true,\"latestVersion\":\"fkyr\",\"nextVersion\":\"mzzegl\",\"description\":\"zfss\",\"properties\":{\"ddkkraj\":\"gaok\"},\"tags\":{\"xke\":\"k\"}},\"id\":\"zpyqbwhuecx\",\"name\":\"gsingmhpavsfg\",\"type\":\"rvqrwwbdrwroqk\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,12 +33,12 @@ public final class EnvironmentContainersListMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<EnvironmentContainer> response = manager.environmentContainers()
-            .list("brdcvoloxtvqcb", "ryhmmglv", "b", ListViewType.ALL, com.azure.core.util.Context.NONE);
+            .list("zeqxuecuuuexsmn", "eevf", "axfezraqsdd", ListViewType.ARCHIVED_ONLY,
+                com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("a", response.iterator().next().properties().description());
-        Assertions.assertEquals("rdxpcpautfzptr",
-            response.iterator().next().properties().properties().get("dzytrtffvp"));
-        Assertions.assertEquals("cyuwenbqvpraw", response.iterator().next().properties().tags().get("oqatdjka"));
+        Assertions.assertEquals("zfss", response.iterator().next().properties().description());
+        Assertions.assertEquals("gaok", response.iterator().next().properties().properties().get("ddkkraj"));
+        Assertions.assertEquals("k", response.iterator().next().properties().tags().get("xke"));
         Assertions.assertTrue(response.iterator().next().properties().isArchived());
     }
 }

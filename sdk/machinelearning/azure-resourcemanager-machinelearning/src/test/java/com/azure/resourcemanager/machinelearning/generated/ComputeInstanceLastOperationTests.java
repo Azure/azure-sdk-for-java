@@ -16,11 +16,11 @@ public final class ComputeInstanceLastOperationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ComputeInstanceLastOperation model = BinaryData.fromString(
-            "{\"operationName\":\"Stop\",\"operationTime\":\"2021-01-13T10:29:12Z\",\"operationStatus\":\"ReimageFailed\",\"operationTrigger\":\"Schedule\"}")
+            "{\"operationName\":\"Restart\",\"operationTime\":\"2021-04-22T10:06:16Z\",\"operationStatus\":\"StartFailed\",\"operationTrigger\":\"IdleShutdown\"}")
             .toObject(ComputeInstanceLastOperation.class);
-        Assertions.assertEquals(OperationName.STOP, model.operationName());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-01-13T10:29:12Z"), model.operationTime());
-        Assertions.assertEquals(OperationStatus.REIMAGE_FAILED, model.operationStatus());
-        Assertions.assertEquals(OperationTrigger.SCHEDULE, model.operationTrigger());
+        Assertions.assertEquals(OperationName.RESTART, model.operationName());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-04-22T10:06:16Z"), model.operationTime());
+        Assertions.assertEquals(OperationStatus.START_FAILED, model.operationStatus());
+        Assertions.assertEquals(OperationTrigger.IDLE_SHUTDOWN, model.operationTrigger());
     }
 }

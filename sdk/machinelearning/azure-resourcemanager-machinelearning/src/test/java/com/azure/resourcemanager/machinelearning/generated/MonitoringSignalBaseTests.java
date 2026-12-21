@@ -16,22 +16,21 @@ public final class MonitoringSignalBaseTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         MonitoringSignalBase model = BinaryData.fromString(
-            "{\"signalType\":\"MonitoringSignalBase\",\"notificationTypes\":[\"AmlNotification\",\"AmlNotification\",\"AmlNotification\",\"AmlNotification\"],\"properties\":{\"udmfcoibiczius\":\"xwksq\"}}")
+            "{\"signalType\":\"MonitoringSignalBase\",\"notificationTypes\":[\"AmlNotification\",\"AmlNotification\",\"AmlNotification\"],\"properties\":{\"ttjzg\":\"perpi\",\"fpfbodetres\":\"zfc\",\"ft\":\"gvtshu\",\"muqkevzgjypanhx\":\"ai\"}}")
             .toObject(MonitoringSignalBase.class);
         Assertions.assertEquals(MonitoringNotificationType.AML_NOTIFICATION, model.notificationTypes().get(0));
-        Assertions.assertEquals("xwksq", model.properties().get("udmfcoibiczius"));
+        Assertions.assertEquals("perpi", model.properties().get("ttjzg"));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         MonitoringSignalBase model = new MonitoringSignalBase()
-            .withNotificationTypes(
-                Arrays.asList(MonitoringNotificationType.AML_NOTIFICATION, MonitoringNotificationType.AML_NOTIFICATION,
-                    MonitoringNotificationType.AML_NOTIFICATION, MonitoringNotificationType.AML_NOTIFICATION))
-            .withProperties(mapOf("udmfcoibiczius", "xwksq"));
+            .withNotificationTypes(Arrays.asList(MonitoringNotificationType.AML_NOTIFICATION,
+                MonitoringNotificationType.AML_NOTIFICATION, MonitoringNotificationType.AML_NOTIFICATION))
+            .withProperties(mapOf("ttjzg", "perpi", "fpfbodetres", "zfc", "ft", "gvtshu", "muqkevzgjypanhx", "ai"));
         model = BinaryData.fromObject(model).toObject(MonitoringSignalBase.class);
         Assertions.assertEquals(MonitoringNotificationType.AML_NOTIFICATION, model.notificationTypes().get(0));
-        Assertions.assertEquals("xwksq", model.properties().get("udmfcoibiczius"));
+        Assertions.assertEquals("perpi", model.properties().get("ttjzg"));
     }
 
     // Use "Map.of" if available

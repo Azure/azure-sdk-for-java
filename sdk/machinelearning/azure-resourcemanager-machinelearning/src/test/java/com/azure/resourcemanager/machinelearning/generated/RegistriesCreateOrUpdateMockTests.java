@@ -38,7 +38,7 @@ public final class RegistriesCreateOrUpdateMockTests {
     @Test
     public void testCreateOrUpdate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"discoveryUrl\":\"sviujojzd\",\"intellectualPropertyPublisher\":\"s\",\"managedResourceGroup\":{\"resourceId\":\"sxsxoxvimdv\"},\"managedResourceGroupSettings\":{\"assignedIdentities\":[{\"principalId\":\"bitqsbyu\"},{\"principalId\":\"gomrihumgrmsdbv\"}]},\"mlFlowRegistryUri\":\"gfygfkgxbdpb\",\"registryPrivateEndpointConnections\":[{\"id\":\"bdpsesboynpyt\",\"location\":\"rrvkx\",\"properties\":{\"groupIds\":[\"anetinqxdhnpjne\",\"jighd\",\"mltpmr\",\"wvwetqffuxvfh\"],\"privateEndpoint\":{},\"registryPrivateLinkServiceConnectionState\":{},\"provisioningState\":\"gqqxjbs\"}},{\"id\":\"oclmrttuj\",\"location\":\"eatwxpxb\",\"properties\":{\"groupIds\":[\"xbboceksramqch\",\"ugfnlvvkswurxdq\",\"vhauimnntfkqp\",\"qcnbnwivlqcwyzh\"],\"privateEndpoint\":{},\"registryPrivateLinkServiceConnectionState\":{},\"provisioningState\":\"zstzpzec\"}},{\"id\":\"ceirtahtuwcimtca\",\"location\":\"viudzpsj\",\"properties\":{\"groupIds\":[\"ujmtun\"],\"privateEndpoint\":{},\"registryPrivateLinkServiceConnectionState\":{},\"provisioningState\":\"u\"}},{\"id\":\"bfqvmpjbhzye\",\"location\":\"spe\",\"properties\":{\"groupIds\":[\"dwkhdlckdo\",\"o\",\"jcdevzpfreor\"],\"privateEndpoint\":{},\"registryPrivateLinkServiceConnectionState\":{},\"provisioningState\":\"jmgvrlhfxmrhjn\"}}],\"publicNetworkAccess\":\"bcjywkdywkszavua\",\"regionDetails\":[{\"acrDetails\":[{},{},{},{}],\"location\":\"ctptplko\",\"storageAccountDetails\":[{}]},{\"acrDetails\":[{}],\"location\":\"xpzwdqzuhfgt\",\"storageAccountDetails\":[{},{}]},{\"acrDetails\":[{},{},{},{}],\"location\":\"jdccjnyuvb\",\"storageAccountDetails\":[{},{}]}]},\"identity\":{\"principalId\":\"cgjtjk\",\"tenantId\":\"omnlzthcdbszsbz\",\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentities\":{\"vejoez\":{\"principalId\":\"vid\",\"clientId\":\"wlrmbdctqx\"},\"kiskyyyaeknfffy\":{\"principalId\":\"kryzgavpl\",\"clientId\":\"mdfie\"},\"jiutfofhoajj\":{\"principalId\":\"daw\",\"clientId\":\"mlcufb\"},\"yhbceevogir\":{\"principalId\":\"syqyjnu\",\"clientId\":\"vlqq\"}}},\"kind\":\"w\",\"sku\":{\"name\":\"tvuxeu\",\"tier\":\"Standard\",\"size\":\"sijuaxxf\",\"family\":\"ypkcpwsrqnn\",\"capacity\":70006110},\"location\":\"dtlxc\",\"tags\":{\"cwwfopxp\":\"hbcycgqakcsihxvt\",\"qqgugwluxahtq\":\"yxnsbubwh\",\"mfpk\":\"mkdhwqcqweba\",\"eergvypaxpjpy\":\"phujeucosvk\"},\"id\":\"llgnueezfpffb\",\"name\":\"qxknvmcgmbgz\",\"type\":\"ojfchicpa\"}";
+            = "{\"properties\":{\"discoveryUrl\":\"nyci\",\"intellectualPropertyPublisher\":\"kilykqadfg\",\"managedResourceGroup\":{\"resourceId\":\"zohabbrizm\"},\"managedResourceGroupSettings\":{\"assignedIdentities\":[{\"principalId\":\"bgailjqovq\"},{\"principalId\":\"qsxofxqnkiuok\"},{\"principalId\":\"tsxooiobh\"},{\"principalId\":\"b\"}]},\"mlFlowRegistryUri\":\"ptlsrvqzgaqs\",\"registryPrivateEndpointConnections\":[{\"id\":\"j\",\"location\":\"grghn\",\"properties\":{\"groupIds\":[\"rqhjnin\",\"eswvnhqkgebzqz\"],\"privateEndpoint\":{},\"registryPrivateLinkServiceConnectionState\":{},\"provisioningState\":\"Succeeded\"}}],\"publicNetworkAccess\":\"jojzdvms\",\"regionDetails\":[{\"acrDetails\":[{},{},{}],\"location\":\"xoxvimdvetqh\",\"storageAccountDetails\":[{},{}]},{\"acrDetails\":[{},{},{},{}],\"location\":\"byujs\",\"storageAccountDetails\":[{},{}]},{\"acrDetails\":[{},{}],\"location\":\"u\",\"storageAccountDetails\":[{},{},{}]}]},\"identity\":{\"principalId\":\"d\",\"tenantId\":\"qxgfygfkgx\",\"type\":\"SystemAssigned\",\"userAssignedIdentities\":{\"orrvk\":{\"principalId\":\"ehwbdpsesboy\",\"clientId\":\"yt\"}}},\"kind\":\"fctaneti\",\"sku\":{\"name\":\"xdh\",\"tier\":\"Free\",\"size\":\"ezjigh\",\"family\":\"mltpmr\",\"capacity\":1844185816},\"location\":\"etqffuxvfhuqhn\",\"tags\":{\"oclmrttuj\":\"xjbso\"},\"id\":\"deatwxpx\",\"name\":\"xedhxbboceksra\",\"type\":\"qchlugfnlvvksw\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -47,91 +47,80 @@ public final class RegistriesCreateOrUpdateMockTests {
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        Registry response
-            = manager.registries()
-                .define("rirpi")
-                .withRegion("xo")
-                .withExistingResourceGroup("zlhvbqycz")
-                .withTags(mapOf("kgltsxooiobhieb", "nkiu", "tlsrvqzgaqsosrn", "u"))
-                .withIdentity(new ManagedServiceIdentity().withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED)
-                    .withUserAssignedIdentities(
-                        mapOf("tcbiich", new UserAssignedIdentity(), "zfdhea", new UserAssignedIdentity())))
-                .withKind("yciwzkil")
-                .withSku(new Sku().withName("qadfgesv")
-                    .withTier(SkuTier.FREE)
-                    .withSize("bbrizmadj")
-                    .withFamily("bgailjqovq")
-                    .withCapacity(1340577911))
-                .withDiscoveryUrl("vcqoq")
-                .withIntellectualPropertyPublisher("wucqsdgbxcwtvmij")
-                .withManagedResourceGroup(new ArmResourceId().withResourceId("kkjlamyvwprjma"))
-                .withManagedResourceGroupSettings(new ManagedResourceGroupSettings().withAssignedIdentities(
-                    Arrays.asList(new ManagedResourceGroupAssignedIdentities().withPrincipalId("lbhxjppcbqetfzfp"))))
-                .withMlFlowRegistryUri("ol")
-                .withRegistryPrivateEndpointConnections(
-                    Arrays.asList(
-                        new RegistryPrivateEndpointConnection().withId("wdunjhmp")
-                            .withLocation("latwiuujxsuj")
-                            .withGroupIds(Arrays.asList("xeegxbnjnc", "epdp", "ymgbfmd", "uyyaescjxna"))
-                            .withPrivateEndpoint(new PrivateEndpointResource())
-                            .withRegistryPrivateLinkServiceConnectionState(
-                                new RegistryPrivateLinkServiceConnectionState())
-                            .withProvisioningState("qbkxdtbfkihainz"),
-                        new RegistryPrivateEndpointConnection().withId("fkzlxvcozcgo")
-                            .withLocation("zlibcbnunzuysaj")
-                            .withGroupIds(Arrays.asList("honyonelivgtibt", "qjqjcajgofytkhhk"))
-                            .withPrivateEndpoint(new PrivateEndpointResource())
-                            .withRegistryPrivateLinkServiceConnectionState(
-                                new RegistryPrivateLinkServiceConnectionState())
-                            .withProvisioningState("kxeojtdyulglhel"),
-                        new RegistryPrivateEndpointConnection().withId("uklfqfxspxgogy")
-                            .withLocation("ztgaexjn")
-                            .withGroupIds(Arrays.asList("tvuzimbwt", "mhlvrycyxrn", "ukfaj", "pdwzjggkwdep"))
-                            .withPrivateEndpoint(new PrivateEndpointResource())
-                            .withRegistryPrivateLinkServiceConnectionState(
-                                new RegistryPrivateLinkServiceConnectionState())
-                            .withProvisioningState("ayfiq")))
-                .withPublicNetworkAccess("dxcorj")
-                .withRegionDetails(Arrays.asList(
-                    new RegistryRegionArmDetails().withAcrDetails(Arrays.asList(new AcrDetails()))
-                        .withLocation("trttcuayiqy")
-                        .withStorageAccountDetails(Arrays.asList(new StorageAccountDetails(),
-                            new StorageAccountDetails(), new StorageAccountDetails(), new StorageAccountDetails())),
-                    new RegistryRegionArmDetails().withAcrDetails(Arrays.asList(new AcrDetails()))
-                        .withLocation("zifb")
-                        .withStorageAccountDetails(Arrays.asList(new StorageAccountDetails(),
-                            new StorageAccountDetails(), new StorageAccountDetails(), new StorageAccountDetails())),
-                    new RegistryRegionArmDetails().withAcrDetails(Arrays.asList(new AcrDetails(), new AcrDetails()))
-                        .withLocation("wqzr")
-                        .withStorageAccountDetails(Arrays.asList(new StorageAccountDetails())),
-                    new RegistryRegionArmDetails().withAcrDetails(Arrays.asList(new AcrDetails()))
-                        .withLocation("kvf")
-                        .withStorageAccountDetails(
-                            Arrays.asList(new StorageAccountDetails(), new StorageAccountDetails()))))
-                .create();
+        Registry response = manager.registries()
+            .define("potnpkbvzpkod")
+            .withRegion("q")
+            .withExistingResourceGroup("wcbrds")
+            .withTags(mapOf("kuobpw", "gqrqkkvfy", "pnyjtu", "inpgobothxiew", "hslroldowuwh", "gzyvext", "kudsozodwjc",
+                "lrifiozttcbiich"))
+            .withIdentity(new ManagedServiceIdentity().withType(ManagedServiceIdentityType.NONE)
+                .withUserAssignedIdentities(mapOf("lfqfxspxgogypbzt", new UserAssignedIdentity(), "ttmhlvr",
+                    new UserAssignedIdentity(), "epemz", new UserAssignedIdentity())))
+            .withKind("yfiqiidxcorjvudy")
+            .withSku(new Sku().withName("trttcuayiqy")
+                .withTier(SkuTier.PREMIUM)
+                .withSize("mxz")
+                .withFamily("bqgq")
+                .withCapacity(75798002))
+            .withDiscoveryUrl("vnqdj")
+            .withIntellectualPropertyPublisher("btwgn")
+            .withManagedResourceGroup(new ArmResourceId().withResourceId("u"))
+            .withManagedResourceGroupSettings(new ManagedResourceGroupSettings().withAssignedIdentities(
+                Arrays.asList(new ManagedResourceGroupAssignedIdentities().withPrincipalId("b"))))
+            .withMlFlowRegistryUri("cznrirpiiuvcqo")
+            .withRegistryPrivateEndpointConnections(Arrays.asList(
+                new RegistryPrivateEndpointConnection().withId("ucqsdgbxcwtvmij")
+                    .withLocation("pkkjlamyvwprjm")
+                    .withGroupIds(Arrays.asList("nnlb", "xjppcbqetfzfppv", "lzayjwdun", "hmprkla"))
+                    .withPrivateEndpoint(new PrivateEndpointResource())
+                    .withRegistryPrivateLinkServiceConnectionState(new RegistryPrivateLinkServiceConnectionState()),
+                new RegistryPrivateEndpointConnection().withId("xsujkrwgx")
+                    .withLocation("gxbnjnczepdp")
+                    .withGroupIds(Arrays.asList("bfmdquy"))
+                    .withPrivateEndpoint(new PrivateEndpointResource())
+                    .withRegistryPrivateLinkServiceConnectionState(new RegistryPrivateLinkServiceConnectionState()),
+                new RegistryPrivateEndpointConnection().withId("xnavpyxqb")
+                    .withLocation("dtb")
+                    .withGroupIds(Arrays.asList("ainzkefkzlx", "coz"))
+                    .withPrivateEndpoint(new PrivateEndpointResource())
+                    .withRegistryPrivateLinkServiceConnectionState(new RegistryPrivateLinkServiceConnectionState())))
+            .withPublicNetworkAccess("lib")
+            .withRegionDetails(Arrays.asList(
+                new RegistryRegionArmDetails().withAcrDetails(Arrays.asList(new AcrDetails()))
+                    .withLocation("u")
+                    .withStorageAccountDetails(Arrays.asList(new StorageAccountDetails(), new StorageAccountDetails())),
+                new RegistryRegionArmDetails()
+                    .withAcrDetails(
+                        Arrays.asList(new AcrDetails(), new AcrDetails(), new AcrDetails(), new AcrDetails()))
+                    .withLocation("qlho")
+                    .withStorageAccountDetails(Arrays.asList(new StorageAccountDetails())),
+                new RegistryRegionArmDetails()
+                    .withAcrDetails(
+                        Arrays.asList(new AcrDetails(), new AcrDetails(), new AcrDetails(), new AcrDetails()))
+                    .withLocation("ivgtibtkqjqjc")
+                    .withStorageAccountDetails(Arrays.asList(new StorageAccountDetails()))))
+            .create();
 
-        Assertions.assertEquals("dtlxc", response.location());
-        Assertions.assertEquals("hbcycgqakcsihxvt", response.tags().get("cwwfopxp"));
-        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED, response.identity().type());
-        Assertions.assertEquals("w", response.kind());
-        Assertions.assertEquals("tvuxeu", response.sku().name());
-        Assertions.assertEquals(SkuTier.STANDARD, response.sku().tier());
-        Assertions.assertEquals("sijuaxxf", response.sku().size());
-        Assertions.assertEquals("ypkcpwsrqnn", response.sku().family());
-        Assertions.assertEquals(70006110, response.sku().capacity());
-        Assertions.assertEquals("sviujojzd", response.discoveryUrl());
-        Assertions.assertEquals("s", response.intellectualPropertyPublisher());
-        Assertions.assertEquals("sxsxoxvimdv", response.managedResourceGroup().resourceId());
-        Assertions.assertEquals("bitqsbyu",
+        Assertions.assertEquals("etqffuxvfhuqhn", response.location());
+        Assertions.assertEquals("xjbso", response.tags().get("oclmrttuj"));
+        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED, response.identity().type());
+        Assertions.assertEquals("fctaneti", response.kind());
+        Assertions.assertEquals("xdh", response.sku().name());
+        Assertions.assertEquals(SkuTier.FREE, response.sku().tier());
+        Assertions.assertEquals("ezjigh", response.sku().size());
+        Assertions.assertEquals("mltpmr", response.sku().family());
+        Assertions.assertEquals(1844185816, response.sku().capacity());
+        Assertions.assertEquals("nyci", response.discoveryUrl());
+        Assertions.assertEquals("kilykqadfg", response.intellectualPropertyPublisher());
+        Assertions.assertEquals("zohabbrizm", response.managedResourceGroup().resourceId());
+        Assertions.assertEquals("bgailjqovq",
             response.managedResourceGroupSettings().assignedIdentities().get(0).principalId());
-        Assertions.assertEquals("gfygfkgxbdpb", response.mlFlowRegistryUri());
-        Assertions.assertEquals("bdpsesboynpyt", response.registryPrivateEndpointConnections().get(0).id());
-        Assertions.assertEquals("rrvkx", response.registryPrivateEndpointConnections().get(0).location());
-        Assertions.assertEquals("anetinqxdhnpjne",
-            response.registryPrivateEndpointConnections().get(0).groupIds().get(0));
-        Assertions.assertEquals("gqqxjbs", response.registryPrivateEndpointConnections().get(0).provisioningState());
-        Assertions.assertEquals("bcjywkdywkszavua", response.publicNetworkAccess());
-        Assertions.assertEquals("ctptplko", response.regionDetails().get(0).location());
+        Assertions.assertEquals("ptlsrvqzgaqs", response.mlFlowRegistryUri());
+        Assertions.assertEquals("j", response.registryPrivateEndpointConnections().get(0).id());
+        Assertions.assertEquals("grghn", response.registryPrivateEndpointConnections().get(0).location());
+        Assertions.assertEquals("rqhjnin", response.registryPrivateEndpointConnections().get(0).groupIds().get(0));
+        Assertions.assertEquals("jojzdvms", response.publicNetworkAccess());
+        Assertions.assertEquals("xoxvimdvetqh", response.regionDetails().get(0).location());
     }
 
     // Use "Map.of" if available

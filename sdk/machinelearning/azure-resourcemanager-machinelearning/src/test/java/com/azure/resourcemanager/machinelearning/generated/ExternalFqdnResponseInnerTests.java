@@ -12,9 +12,9 @@ public final class ExternalFqdnResponseInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ExternalFqdnResponseInner model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"category\":\"aetcktvfcivfs\",\"endpoints\":[{\"domainName\":\"uctqhjfbe\",\"endpointDetails\":[{},{},{}]},{\"domainName\":\"xerf\",\"endpointDetails\":[{},{},{},{}]},{\"domainName\":\"ttxfvjr\",\"endpointDetails\":[{}]},{\"domainName\":\"hxepcyvahfnlj\",\"endpointDetails\":[{}]}]}},{\"properties\":{\"category\":\"vuujq\",\"endpoints\":[{\"domainName\":\"kgj\",\"endpointDetails\":[{},{},{},{}]},{\"domainName\":\"xgvcl\",\"endpointDetails\":[{},{},{}]}]}},{\"properties\":{\"category\":\"c\",\"endpoints\":[{\"domainName\":\"esz\",\"endpointDetails\":[{},{},{}]},{\"domainName\":\"jhtxfvgxbfsmxne\",\"endpointDetails\":[{},{},{}]}]}}]}")
+            "{\"value\":[{\"properties\":{\"category\":\"gidokgjljyoxgvcl\",\"endpoints\":[{\"domainName\":\"ncghkje\",\"endpointDetails\":[{},{},{}]},{\"domainName\":\"bijhtxfvgxbf\",\"endpointDetails\":[{},{},{}]},{\"domainName\":\"eh\",\"endpointDetails\":[{},{},{},{}]}]}},{\"properties\":{\"category\":\"xgodebfqkkrbmp\",\"endpoints\":[{\"domainName\":\"iw\",\"endpointDetails\":[{},{},{},{}]}]}}]}")
             .toObject(ExternalFqdnResponseInner.class);
-        Assertions.assertEquals("aetcktvfcivfs", model.value().get(0).properties().category());
-        Assertions.assertEquals("uctqhjfbe", model.value().get(0).properties().endpoints().get(0).domainName());
+        Assertions.assertEquals("gidokgjljyoxgvcl", model.value().get(0).properties().category());
+        Assertions.assertEquals("ncghkje", model.value().get(0).properties().endpoints().get(0).domainName());
     }
 }

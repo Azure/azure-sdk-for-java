@@ -12,19 +12,19 @@ public final class TriggerBaseTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         TriggerBase model = BinaryData.fromString(
-            "{\"triggerType\":\"TriggerBase\",\"endTime\":\"rdixt\",\"startTime\":\"kidswys\",\"timeZone\":\"ruffgllukk\"}")
+            "{\"triggerType\":\"TriggerBase\",\"endTime\":\"wzas\",\"startTime\":\"gon\",\"timeZone\":\"jfqipubyznclkfk\"}")
             .toObject(TriggerBase.class);
-        Assertions.assertEquals("rdixt", model.endTime());
-        Assertions.assertEquals("kidswys", model.startTime());
-        Assertions.assertEquals("ruffgllukk", model.timeZone());
+        Assertions.assertEquals("wzas", model.endTime());
+        Assertions.assertEquals("gon", model.startTime());
+        Assertions.assertEquals("jfqipubyznclkfk", model.timeZone());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        TriggerBase model = new TriggerBase().withEndTime("rdixt").withStartTime("kidswys").withTimeZone("ruffgllukk");
+        TriggerBase model = new TriggerBase().withEndTime("wzas").withStartTime("gon").withTimeZone("jfqipubyznclkfk");
         model = BinaryData.fromObject(model).toObject(TriggerBase.class);
-        Assertions.assertEquals("rdixt", model.endTime());
-        Assertions.assertEquals("kidswys", model.startTime());
-        Assertions.assertEquals("ruffgllukk", model.timeZone());
+        Assertions.assertEquals("wzas", model.endTime());
+        Assertions.assertEquals("gon", model.startTime());
+        Assertions.assertEquals("jfqipubyznclkfk", model.timeZone());
     }
 }

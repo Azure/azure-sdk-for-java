@@ -24,7 +24,7 @@ public final class PrivateLinkResourcesListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"identity\":{\"principalId\":\"wciynjcv\",\"tenantId\":\"lrjrnak\",\"type\":\"UserAssigned\",\"userAssignedIdentities\":{\"v\":{\"principalId\":\"glahheqjchhrrxmc\",\"clientId\":\"rqnuahhke\"},\"kelesb\":{\"principalId\":\"bdujpshiszivryc\",\"clientId\":\"lwzjorvsgm\"}}},\"location\":\"kyocybrlwdmpsdfs\",\"properties\":{\"groupId\":\"ktnhyylipvqpqu\",\"requiredMembers\":[\"npoa\",\"ruywfhltwlzlm\"],\"requiredZoneNames\":[\"rl\",\"gqewmnwyhql\",\"bmk\"]},\"sku\":{\"name\":\"usmk\",\"tier\":\"Standard\",\"size\":\"pwpbnjc\",\"family\":\"wtuniumys\",\"capacity\":520554530},\"tags\":{\"mmyrggsdo\":\"lbwnmvhbzy\",\"qsx\":\"zohihqlw\",\"lmczcxouaneu\":\"qtl\"},\"id\":\"gqztakov\",\"name\":\"lvwpvdmtfcstucmi\",\"type\":\"sdsnuqqg\"}]}";
+            = "{\"value\":[{\"identity\":{\"principalId\":\"wrfea\",\"tenantId\":\"jpghjmgpce\",\"type\":\"None\",\"userAssignedIdentities\":{\"tusbj\":{\"principalId\":\"fxlrxixymfqmvnh\",\"clientId\":\"j\"}}},\"location\":\"uokkdpt\",\"properties\":{\"groupId\":\"gtplonalpwaulkwu\",\"requiredMembers\":[\"j\",\"nwnjdrnfgtmu\"],\"requiredZoneNames\":[\"hnxqvzzi\",\"xufuwcajyezlk\",\"iveftugiwsvlfp\"]},\"sku\":{\"name\":\"p\",\"tier\":\"Free\",\"size\":\"xwrf\",\"family\":\"zaysfzuvu\",\"capacity\":965563947},\"tags\":{\"eytphnazpgvfcubx\":\"qcjclvbqovkz\"},\"id\":\"qhedbqrl\",\"name\":\"yhzyf\",\"type\":\"u\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -34,18 +34,18 @@ public final class PrivateLinkResourcesListMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<PrivateLinkResource> response
-            = manager.privateLinkResources().list("uuxqnk", "c", com.azure.core.util.Context.NONE);
+            = manager.privateLinkResources().list("gtjxlopncc", "xtpprszeh", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals(ManagedServiceIdentityType.USER_ASSIGNED, response.iterator().next().identity().type());
-        Assertions.assertEquals("kyocybrlwdmpsdfs", response.iterator().next().location());
-        Assertions.assertEquals("usmk", response.iterator().next().sku().name());
-        Assertions.assertEquals(SkuTier.STANDARD, response.iterator().next().sku().tier());
-        Assertions.assertEquals("pwpbnjc", response.iterator().next().sku().size());
-        Assertions.assertEquals("wtuniumys", response.iterator().next().sku().family());
-        Assertions.assertEquals(520554530, response.iterator().next().sku().capacity());
-        Assertions.assertEquals("lbwnmvhbzy", response.iterator().next().tags().get("mmyrggsdo"));
-        Assertions.assertEquals("ktnhyylipvqpqu", response.iterator().next().groupId());
-        Assertions.assertEquals("npoa", response.iterator().next().requiredMembers().get(0));
-        Assertions.assertEquals("rl", response.iterator().next().requiredZoneNames().get(0));
+        Assertions.assertEquals(ManagedServiceIdentityType.NONE, response.iterator().next().identity().type());
+        Assertions.assertEquals("uokkdpt", response.iterator().next().location());
+        Assertions.assertEquals("p", response.iterator().next().sku().name());
+        Assertions.assertEquals(SkuTier.FREE, response.iterator().next().sku().tier());
+        Assertions.assertEquals("xwrf", response.iterator().next().sku().size());
+        Assertions.assertEquals("zaysfzuvu", response.iterator().next().sku().family());
+        Assertions.assertEquals(965563947, response.iterator().next().sku().capacity());
+        Assertions.assertEquals("qcjclvbqovkz", response.iterator().next().tags().get("eytphnazpgvfcubx"));
+        Assertions.assertEquals("gtplonalpwaulkwu", response.iterator().next().groupId());
+        Assertions.assertEquals("j", response.iterator().next().requiredMembers().get(0));
+        Assertions.assertEquals("hnxqvzzi", response.iterator().next().requiredZoneNames().get(0));
     }
 }

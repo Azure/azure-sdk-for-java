@@ -25,7 +25,7 @@ public final class RegistryModelContainersCreateOrUpdateMockTests {
     @Test
     public void testCreateOrUpdate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"provisioningState\":\"Succeeded\",\"isArchived\":true,\"latestVersion\":\"bndr\",\"nextVersion\":\"fnstla\",\"description\":\"dccte\",\"properties\":{\"wurzaqubryhv\":\"ajyitpyzgwihk\"},\"tags\":{\"ryocgwkphily\":\"yfdwaupjoz\"}},\"id\":\"bbcimx\",\"name\":\"nfoaksjwiswzn\",\"type\":\"bbh\"}";
+            = "{\"properties\":{\"provisioningState\":\"Succeeded\",\"isArchived\":false,\"latestVersion\":\"wfdtjpsjwlpcxl\",\"nextVersion\":\"zcdrgtuaoouocaf\",\"description\":\"vhjrpbnrolge\",\"properties\":{\"lbyjahbzbtl\":\"nenjtxuuwdmrqa\"},\"tags\":{\"mjyzice\":\"bwmvp\",\"bnduqgjibrxxiao\":\"rlazcgwn\"}},\"id\":\"wu\",\"name\":\"umgwspugn\",\"type\":\"htgwadudokox\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -35,18 +35,17 @@ public final class RegistryModelContainersCreateOrUpdateMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         ModelContainer response = manager.registryModelContainers()
-            .createOrUpdate("au", "mnabgrsnfzmthie", "uflazfot",
-                new ModelContainerInner().withProperties(new ModelContainerProperties().withDescription("bdukbglniwvxm")
-                    .withProperties(mapOf("onciacdl", "ejivoex", "haftniffajniwby", "ehsmvvxkcte", "ylbbugojdzcluy",
-                        "yjuy", "speqgedpi", "sigkinykjxq"))
-                    .withTags(mapOf("yxoqakvuted", "pjzturdiverkwma", "o", "t"))
+            .createOrUpdate("bge", "wxj", "krppm",
+                new ModelContainerInner().withProperties(new ModelContainerProperties().withDescription("dikxm")
+                    .withProperties(mapOf("jngrjsqtirhab", "kfm", "cvsdyjmbydr", "h"))
+                    .withTags(mapOf("xr", "nmtjm", "thfqcyycx", "mudwruog", "wfssgiebq", "llkfjgj", "e", "uscm"))
                     .withIsArchived(false)),
                 com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("dccte", response.properties().description());
-        Assertions.assertEquals("ajyitpyzgwihk", response.properties().properties().get("wurzaqubryhv"));
-        Assertions.assertEquals("yfdwaupjoz", response.properties().tags().get("ryocgwkphily"));
-        Assertions.assertTrue(response.properties().isArchived());
+        Assertions.assertEquals("vhjrpbnrolge", response.properties().description());
+        Assertions.assertEquals("nenjtxuuwdmrqa", response.properties().properties().get("lbyjahbzbtl"));
+        Assertions.assertEquals("bwmvp", response.properties().tags().get("mjyzice"));
+        Assertions.assertFalse(response.properties().isArchived());
     }
 
     // Use "Map.of" if available

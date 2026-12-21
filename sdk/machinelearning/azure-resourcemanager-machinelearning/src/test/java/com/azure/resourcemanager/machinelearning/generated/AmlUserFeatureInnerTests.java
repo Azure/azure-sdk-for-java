@@ -11,11 +11,11 @@ import org.junit.jupiter.api.Assertions;
 public final class AmlUserFeatureInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        AmlUserFeatureInner model
-            = BinaryData.fromString("{\"id\":\"pamqxfcssanybz\",\"displayName\":\"hvdfe\",\"description\":\"yj\"}")
-                .toObject(AmlUserFeatureInner.class);
-        Assertions.assertEquals("pamqxfcssanybz", model.id());
-        Assertions.assertEquals("hvdfe", model.displayName());
-        Assertions.assertEquals("yj", model.description());
+        AmlUserFeatureInner model = BinaryData
+            .fromString("{\"id\":\"yxxo\",\"displayName\":\"fzbkvec\",\"description\":\"fxphsowbebsnbwut\"}")
+            .toObject(AmlUserFeatureInner.class);
+        Assertions.assertEquals("yxxo", model.id());
+        Assertions.assertEquals("fzbkvec", model.displayName());
+        Assertions.assertEquals("fxphsowbebsnbwut", model.description());
     }
 }

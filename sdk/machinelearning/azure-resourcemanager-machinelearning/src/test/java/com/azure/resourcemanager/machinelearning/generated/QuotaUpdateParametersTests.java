@@ -15,32 +15,36 @@ public final class QuotaUpdateParametersTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         QuotaUpdateParameters model = BinaryData.fromString(
-            "{\"value\":[{\"id\":\"dmtxqlefnoheyw\",\"type\":\"opkyllreyenjpw\",\"limit\":1367964283465712020,\"unit\":\"Count\"},{\"id\":\"rsvevcneqswxhqh\",\"type\":\"htbzvulqevvj\",\"limit\":6926141679943006779,\"unit\":\"Count\"}],\"location\":\"xgdmvghcmixmlwkf\"}")
+            "{\"value\":[{\"id\":\"duyjnqzbr\",\"type\":\"akmfc\",\"limit\":5719560813178882020,\"unit\":\"Count\"},{\"id\":\"amnsbqoitwhmucj\",\"type\":\"hcxyvehy\",\"limit\":4074837637015232693,\"unit\":\"Count\"},{\"id\":\"vpqfbxgycudu\",\"type\":\"mtxqlefnohey\",\"limit\":7100262181646745907,\"unit\":\"Count\"}],\"location\":\"llreyenjpwdmsf\"}")
             .toObject(QuotaUpdateParameters.class);
-        Assertions.assertEquals("dmtxqlefnoheyw", model.value().get(0).id());
-        Assertions.assertEquals("opkyllreyenjpw", model.value().get(0).type());
-        Assertions.assertEquals(1367964283465712020L, model.value().get(0).limit());
+        Assertions.assertEquals("duyjnqzbr", model.value().get(0).id());
+        Assertions.assertEquals("akmfc", model.value().get(0).type());
+        Assertions.assertEquals(5719560813178882020L, model.value().get(0).limit());
         Assertions.assertEquals(QuotaUnit.COUNT, model.value().get(0).unit());
-        Assertions.assertEquals("xgdmvghcmixmlwkf", model.location());
+        Assertions.assertEquals("llreyenjpwdmsf", model.location());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         QuotaUpdateParameters model = new QuotaUpdateParameters().withValue(Arrays.asList(
-            new QuotaBaseProperties().withId("dmtxqlefnoheyw")
-                .withType("opkyllreyenjpw")
-                .withLimit(1367964283465712020L)
+            new QuotaBaseProperties().withId("duyjnqzbr")
+                .withType("akmfc")
+                .withLimit(5719560813178882020L)
                 .withUnit(QuotaUnit.COUNT),
-            new QuotaBaseProperties().withId("rsvevcneqswxhqh")
-                .withType("htbzvulqevvj")
-                .withLimit(6926141679943006779L)
+            new QuotaBaseProperties().withId("amnsbqoitwhmucj")
+                .withType("hcxyvehy")
+                .withLimit(4074837637015232693L)
+                .withUnit(QuotaUnit.COUNT),
+            new QuotaBaseProperties().withId("vpqfbxgycudu")
+                .withType("mtxqlefnohey")
+                .withLimit(7100262181646745907L)
                 .withUnit(QuotaUnit.COUNT)))
-            .withLocation("xgdmvghcmixmlwkf");
+            .withLocation("llreyenjpwdmsf");
         model = BinaryData.fromObject(model).toObject(QuotaUpdateParameters.class);
-        Assertions.assertEquals("dmtxqlefnoheyw", model.value().get(0).id());
-        Assertions.assertEquals("opkyllreyenjpw", model.value().get(0).type());
-        Assertions.assertEquals(1367964283465712020L, model.value().get(0).limit());
+        Assertions.assertEquals("duyjnqzbr", model.value().get(0).id());
+        Assertions.assertEquals("akmfc", model.value().get(0).type());
+        Assertions.assertEquals(5719560813178882020L, model.value().get(0).limit());
         Assertions.assertEquals(QuotaUnit.COUNT, model.value().get(0).unit());
-        Assertions.assertEquals("xgdmvghcmixmlwkf", model.location());
+        Assertions.assertEquals("llreyenjpwdmsf", model.location());
     }
 }

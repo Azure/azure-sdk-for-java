@@ -12,24 +12,24 @@ public final class CronTriggerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CronTrigger model = BinaryData.fromString(
-            "{\"triggerType\":\"Cron\",\"expression\":\"tvlxhrpqh\",\"endTime\":\"blcouqehbhbcdszi\",\"startTime\":\"randoypmb\",\"timeZone\":\"oormkfqlwxldyka\"}")
+            "{\"triggerType\":\"Cron\",\"expression\":\"jcx\",\"endTime\":\"qg\",\"startTime\":\"lusrv\",\"timeZone\":\"simjceagbjqvlsu\"}")
             .toObject(CronTrigger.class);
-        Assertions.assertEquals("blcouqehbhbcdszi", model.endTime());
-        Assertions.assertEquals("randoypmb", model.startTime());
-        Assertions.assertEquals("oormkfqlwxldyka", model.timeZone());
-        Assertions.assertEquals("tvlxhrpqh", model.expression());
+        Assertions.assertEquals("qg", model.endTime());
+        Assertions.assertEquals("lusrv", model.startTime());
+        Assertions.assertEquals("simjceagbjqvlsu", model.timeZone());
+        Assertions.assertEquals("jcx", model.expression());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        CronTrigger model = new CronTrigger().withEndTime("blcouqehbhbcdszi")
-            .withStartTime("randoypmb")
-            .withTimeZone("oormkfqlwxldyka")
-            .withExpression("tvlxhrpqh");
+        CronTrigger model = new CronTrigger().withEndTime("qg")
+            .withStartTime("lusrv")
+            .withTimeZone("simjceagbjqvlsu")
+            .withExpression("jcx");
         model = BinaryData.fromObject(model).toObject(CronTrigger.class);
-        Assertions.assertEquals("blcouqehbhbcdszi", model.endTime());
-        Assertions.assertEquals("randoypmb", model.startTime());
-        Assertions.assertEquals("oormkfqlwxldyka", model.timeZone());
-        Assertions.assertEquals("tvlxhrpqh", model.expression());
+        Assertions.assertEquals("qg", model.endTime());
+        Assertions.assertEquals("lusrv", model.startTime());
+        Assertions.assertEquals("simjceagbjqvlsu", model.timeZone());
+        Assertions.assertEquals("jcx", model.expression());
     }
 }

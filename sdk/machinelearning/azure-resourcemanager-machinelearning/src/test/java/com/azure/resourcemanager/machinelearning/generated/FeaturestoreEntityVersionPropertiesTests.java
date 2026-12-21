@@ -17,37 +17,38 @@ public final class FeaturestoreEntityVersionPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         FeaturestoreEntityVersionProperties model = BinaryData.fromString(
-            "{\"indexColumns\":[{\"columnName\":\"t\",\"dataType\":\"Binary\"},{\"columnName\":\"evuafpwzyifrk\",\"dataType\":\"Float\"}],\"provisioningState\":\"Failed\",\"stage\":\"qipxgzdyimsf\",\"isAnonymous\":true,\"isArchived\":false,\"description\":\"avkjog\",\"properties\":{\"wynqxaekqsykvwj\":\"abnsmj\",\"spxklu\":\"qpkevmyltjc\",\"ytzpo\":\"cclfgxannn\"},\"tags\":{\"dfaifyzyzeyuube\":\"xigpxvkqmaupxvpi\",\"l\":\"ds\"}}")
+            "{\"indexColumns\":[{\"columnName\":\"mjwosytx\",\"dataType\":\"Datetime\"},{\"columnName\":\"kfcktqum\",\"dataType\":\"Boolean\"}],\"provisioningState\":\"Succeeded\",\"stage\":\"zikhl\",\"isAnonymous\":true,\"isArchived\":true,\"description\":\"qgge\",\"properties\":{\"qidbqfatpxllrxcy\":\"nyga\",\"dmjsjqb\":\"moadsuvarmy\",\"yc\":\"hhyxxrw\"},\"tags\":{\"xkgymareqnajxqu\":\"hp\",\"ddg\":\"jhkycub\",\"pxacqqudfn\":\"sofwqmzqalkrmnji\"}}")
             .toObject(FeaturestoreEntityVersionProperties.class);
-        Assertions.assertEquals("avkjog", model.description());
-        Assertions.assertEquals("abnsmj", model.properties().get("wynqxaekqsykvwj"));
-        Assertions.assertEquals("xigpxvkqmaupxvpi", model.tags().get("dfaifyzyzeyuube"));
+        Assertions.assertEquals("qgge", model.description());
+        Assertions.assertEquals("nyga", model.properties().get("qidbqfatpxllrxcy"));
+        Assertions.assertEquals("hp", model.tags().get("xkgymareqnajxqu"));
         Assertions.assertTrue(model.isAnonymous());
-        Assertions.assertFalse(model.isArchived());
-        Assertions.assertEquals("t", model.indexColumns().get(0).columnName());
-        Assertions.assertEquals(FeatureDataType.BINARY, model.indexColumns().get(0).dataType());
-        Assertions.assertEquals("qipxgzdyimsf", model.stage());
+        Assertions.assertTrue(model.isArchived());
+        Assertions.assertEquals("mjwosytx", model.indexColumns().get(0).columnName());
+        Assertions.assertEquals(FeatureDataType.DATETIME, model.indexColumns().get(0).dataType());
+        Assertions.assertEquals("zikhl", model.stage());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        FeaturestoreEntityVersionProperties model = new FeaturestoreEntityVersionProperties().withDescription("avkjog")
-            .withProperties(mapOf("wynqxaekqsykvwj", "abnsmj", "spxklu", "qpkevmyltjc", "ytzpo", "cclfgxannn"))
-            .withTags(mapOf("dfaifyzyzeyuube", "xigpxvkqmaupxvpi", "l", "ds"))
+        FeaturestoreEntityVersionProperties model = new FeaturestoreEntityVersionProperties().withDescription("qgge")
+            .withProperties(mapOf("qidbqfatpxllrxcy", "nyga", "dmjsjqb", "moadsuvarmy", "yc", "hhyxxrw"))
+            .withTags(mapOf("xkgymareqnajxqu", "hp", "ddg", "jhkycub", "pxacqqudfn", "sofwqmzqalkrmnji"))
             .withIsAnonymous(true)
-            .withIsArchived(false)
-            .withIndexColumns(Arrays.asList(new IndexColumn().withColumnName("t").withDataType(FeatureDataType.BINARY),
-                new IndexColumn().withColumnName("evuafpwzyifrk").withDataType(FeatureDataType.FLOAT)))
-            .withStage("qipxgzdyimsf");
+            .withIsArchived(true)
+            .withIndexColumns(
+                Arrays.asList(new IndexColumn().withColumnName("mjwosytx").withDataType(FeatureDataType.DATETIME),
+                    new IndexColumn().withColumnName("kfcktqum").withDataType(FeatureDataType.BOOLEAN)))
+            .withStage("zikhl");
         model = BinaryData.fromObject(model).toObject(FeaturestoreEntityVersionProperties.class);
-        Assertions.assertEquals("avkjog", model.description());
-        Assertions.assertEquals("abnsmj", model.properties().get("wynqxaekqsykvwj"));
-        Assertions.assertEquals("xigpxvkqmaupxvpi", model.tags().get("dfaifyzyzeyuube"));
+        Assertions.assertEquals("qgge", model.description());
+        Assertions.assertEquals("nyga", model.properties().get("qidbqfatpxllrxcy"));
+        Assertions.assertEquals("hp", model.tags().get("xkgymareqnajxqu"));
         Assertions.assertTrue(model.isAnonymous());
-        Assertions.assertFalse(model.isArchived());
-        Assertions.assertEquals("t", model.indexColumns().get(0).columnName());
-        Assertions.assertEquals(FeatureDataType.BINARY, model.indexColumns().get(0).dataType());
-        Assertions.assertEquals("qipxgzdyimsf", model.stage());
+        Assertions.assertTrue(model.isArchived());
+        Assertions.assertEquals("mjwosytx", model.indexColumns().get(0).columnName());
+        Assertions.assertEquals(FeatureDataType.DATETIME, model.indexColumns().get(0).dataType());
+        Assertions.assertEquals("zikhl", model.stage());
     }
 
     // Use "Map.of" if available

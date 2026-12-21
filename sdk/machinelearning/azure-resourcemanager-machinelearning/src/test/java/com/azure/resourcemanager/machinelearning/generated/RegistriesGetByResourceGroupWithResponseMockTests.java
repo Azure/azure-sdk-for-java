@@ -23,7 +23,7 @@ public final class RegistriesGetByResourceGroupWithResponseMockTests {
     @Test
     public void testGetByResourceGroupWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"discoveryUrl\":\"fubkngejjx\",\"intellectualPropertyPublisher\":\"owynj\",\"managedResourceGroup\":{\"resourceId\":\"zmxuktdrsjtmnk\"},\"managedResourceGroupSettings\":{\"assignedIdentities\":[{\"principalId\":\"fzcfdtstiax\"},{\"principalId\":\"rnuhcfhepisqbc\"},{\"principalId\":\"roiommemsoqg\"},{\"principalId\":\"cyeqd\"}]},\"mlFlowRegistryUri\":\"obaq\",\"registryPrivateEndpointConnections\":[{\"id\":\"bckc\",\"location\":\"rsixwnlpjcxbjg\",\"properties\":{\"groupIds\":[\"yyfr\",\"idzfpsfy\",\"kidfhmlxrqkeknu\",\"kqafzvptriysjrgt\"],\"privateEndpoint\":{},\"registryPrivateLinkServiceConnectionState\":{},\"provisioningState\":\"uqpsrcek\"}},{\"id\":\"voydwedggwgc\",\"location\":\"bwatz\",\"properties\":{\"groupIds\":[\"bjngo\"],\"privateEndpoint\":{},\"registryPrivateLinkServiceConnectionState\":{},\"provisioningState\":\"drw\"}}],\"publicNetworkAccess\":\"mzc\",\"regionDetails\":[{\"acrDetails\":[{},{}],\"location\":\"pimrxirqwipzes\",\"storageAccountDetails\":[{},{}]},{\"acrDetails\":[{},{},{}],\"location\":\"tkmlfupjzcxx\",\"storageAccountDetails\":[{}]}]},\"identity\":{\"principalId\":\"xjgahxuerr\",\"tenantId\":\"kt\",\"type\":\"SystemAssigned\",\"userAssignedIdentities\":{\"hhcikh\":{\"principalId\":\"cerfcvcpvf\",\"clientId\":\"ckmpwyvlh\"},\"dhbxitrapwzhl\":{\"principalId\":\"bgjgylsacag\",\"clientId\":\"lrcygotohzwto\"}}},\"kind\":\"jsjzels\",\"sku\":{\"name\":\"emvupmeak\",\"tier\":\"Free\",\"size\":\"ycvldeehcbsaip\",\"family\":\"uofkegbv\",\"capacity\":544003099},\"location\":\"edfflzvsluazz\",\"tags\":{\"ee\":\"veugpx\",\"scboxra\":\"pup\",\"heowsecaf\":\"dczmrjgobekx\"},\"id\":\"rzzbs\",\"name\":\"i\",\"type\":\"rjsbdbm\"}";
+            = "{\"properties\":{\"discoveryUrl\":\"fubkngejjx\",\"intellectualPropertyPublisher\":\"owynj\",\"managedResourceGroup\":{\"resourceId\":\"zmxuktdrsjtmnk\"},\"managedResourceGroupSettings\":{\"assignedIdentities\":[{\"principalId\":\"fzcfdtstiax\"},{\"principalId\":\"rnuhcfhepisqbc\"},{\"principalId\":\"roiommemsoqg\"},{\"principalId\":\"cyeqd\"}]},\"mlFlowRegistryUri\":\"obaq\",\"registryPrivateEndpointConnections\":[{\"id\":\"bckc\",\"location\":\"rsixwnlpjcxbjg\",\"properties\":{\"groupIds\":[\"yyfr\",\"idzfpsfy\",\"kidfhmlxrqkeknu\",\"kqafzvptriysjrgt\"],\"privateEndpoint\":{},\"registryPrivateLinkServiceConnectionState\":{},\"provisioningState\":\"Provisioning\"}},{\"id\":\"p\",\"location\":\"cekdvvoydwedgg\",\"properties\":{\"groupIds\":[\"vbwa\",\"zadrjbjngoar\",\"rdrwiem\",\"cyniapy\"],\"privateEndpoint\":{},\"registryPrivateLinkServiceConnectionState\":{},\"provisioningState\":\"Provisioning\"}}],\"publicNetworkAccess\":\"rqw\",\"regionDetails\":[{\"acrDetails\":[{}],\"location\":\"tuinytkmlfupj\",\"storageAccountDetails\":[{}]},{\"acrDetails\":[{},{},{},{}],\"location\":\"joy\",\"storageAccountDetails\":[{},{},{},{}]},{\"acrDetails\":[{},{}],\"location\":\"uerrdaktnytkbc\",\"storageAccountDetails\":[{}]}]},\"identity\":{\"principalId\":\"cpvfqjckmp\",\"tenantId\":\"vlhnhhcikhleb\",\"type\":\"SystemAssigned\",\"userAssignedIdentities\":{\"ap\":{\"principalId\":\"sacagiflrcyg\",\"clientId\":\"ohzwtoidhbxit\"},\"ysy\":{\"principalId\":\"hlutjs\",\"clientId\":\"elsriemvupmeako\"},\"dle\":{\"principalId\":\"ldee\",\"clientId\":\"bsaipusuofkegbvb\"}}},\"kind\":\"flzvsluazzxf\",\"sku\":{\"name\":\"eugpxzeempupbsc\",\"tier\":\"Free\",\"size\":\"a\",\"family\":\"czmrjgobe\",\"capacity\":1111974962},\"location\":\"eowse\",\"tags\":{\"bmseesacuicnvq\":\"drzzbskiwrjsb\"},\"id\":\"qsuivmrfaptndrmm\",\"name\":\"lh\",\"type\":\"k\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -36,15 +36,15 @@ public final class RegistriesGetByResourceGroupWithResponseMockTests {
             .getByResourceGroupWithResponse("oqwrnfckjthlok", "xw", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("edfflzvsluazz", response.location());
-        Assertions.assertEquals("veugpx", response.tags().get("ee"));
+        Assertions.assertEquals("eowse", response.location());
+        Assertions.assertEquals("drzzbskiwrjsb", response.tags().get("bmseesacuicnvq"));
         Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED, response.identity().type());
-        Assertions.assertEquals("jsjzels", response.kind());
-        Assertions.assertEquals("emvupmeak", response.sku().name());
+        Assertions.assertEquals("flzvsluazzxf", response.kind());
+        Assertions.assertEquals("eugpxzeempupbsc", response.sku().name());
         Assertions.assertEquals(SkuTier.FREE, response.sku().tier());
-        Assertions.assertEquals("ycvldeehcbsaip", response.sku().size());
-        Assertions.assertEquals("uofkegbv", response.sku().family());
-        Assertions.assertEquals(544003099, response.sku().capacity());
+        Assertions.assertEquals("a", response.sku().size());
+        Assertions.assertEquals("czmrjgobe", response.sku().family());
+        Assertions.assertEquals(1111974962, response.sku().capacity());
         Assertions.assertEquals("fubkngejjx", response.discoveryUrl());
         Assertions.assertEquals("owynj", response.intellectualPropertyPublisher());
         Assertions.assertEquals("zmxuktdrsjtmnk", response.managedResourceGroup().resourceId());
@@ -54,8 +54,7 @@ public final class RegistriesGetByResourceGroupWithResponseMockTests {
         Assertions.assertEquals("bckc", response.registryPrivateEndpointConnections().get(0).id());
         Assertions.assertEquals("rsixwnlpjcxbjg", response.registryPrivateEndpointConnections().get(0).location());
         Assertions.assertEquals("yyfr", response.registryPrivateEndpointConnections().get(0).groupIds().get(0));
-        Assertions.assertEquals("uqpsrcek", response.registryPrivateEndpointConnections().get(0).provisioningState());
-        Assertions.assertEquals("mzc", response.publicNetworkAccess());
-        Assertions.assertEquals("pimrxirqwipzes", response.regionDetails().get(0).location());
+        Assertions.assertEquals("rqw", response.publicNetworkAccess());
+        Assertions.assertEquals("tuinytkmlfupj", response.regionDetails().get(0).location());
     }
 }

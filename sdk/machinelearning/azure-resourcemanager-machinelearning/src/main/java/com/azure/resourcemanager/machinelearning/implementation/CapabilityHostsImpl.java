@@ -4,6 +4,7 @@
 
 package com.azure.resourcemanager.machinelearning.implementation;
 
+import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.SimpleResponse;
 import com.azure.core.util.Context;
@@ -41,6 +42,15 @@ public final class CapabilityHostsImpl implements CapabilityHosts {
         } else {
             return null;
         }
+    }
+
+    public PagedIterable<CapabilityHost> list(String resourceGroupName, String workspaceName) {
+        return this.list(resourceGroupName, workspaceName, Context.NONE);
+    }
+
+    public PagedIterable<CapabilityHost> list(String resourceGroupName, String workspaceName, Context context) {
+        PagedIterable<CapabilityHostInner> inner = this.serviceClient().list(resourceGroupName, workspaceName, context);
+        return ResourceManagerUtils.mapPage(inner, inner1 -> new CapabilityHostImpl(inner1, this.manager()));
     }
 
     public void delete(String resourceGroupName, String workspaceName, String name) {

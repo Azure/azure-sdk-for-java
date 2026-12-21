@@ -16,39 +16,39 @@ public final class RecurrenceTriggerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RecurrenceTrigger model = BinaryData.fromString(
-            "{\"triggerType\":\"Recurrence\",\"frequency\":\"Week\",\"interval\":1529539128,\"schedule\":{\"hours\":[1088019488],\"minutes\":[45684576,1918778000,2103208222,1519154239],\"monthDays\":[312518173],\"weekDays\":[\"Friday\",\"Tuesday\",\"Wednesday\",\"Tuesday\"]},\"endTime\":\"akpoldtvevbo\",\"startTime\":\"zhzjknyuxg\",\"timeZone\":\"txpnrupza\"}")
+            "{\"triggerType\":\"Recurrence\",\"frequency\":\"Month\",\"interval\":106488311,\"schedule\":{\"hours\":[2057828585,842328747,564752223,766137540],\"minutes\":[1075881225],\"monthDays\":[1532655020],\"weekDays\":[\"Sunday\",\"Tuesday\",\"Monday\"]},\"endTime\":\"jmfczlfsyqkf\",\"startTime\":\"zgowox\",\"timeZone\":\"je\"}")
             .toObject(RecurrenceTrigger.class);
-        Assertions.assertEquals("akpoldtvevbo", model.endTime());
-        Assertions.assertEquals("zhzjknyuxg", model.startTime());
-        Assertions.assertEquals("txpnrupza", model.timeZone());
-        Assertions.assertEquals(RecurrenceFrequency.WEEK, model.frequency());
-        Assertions.assertEquals(1529539128, model.interval());
-        Assertions.assertEquals(1088019488, model.schedule().hours().get(0));
-        Assertions.assertEquals(45684576, model.schedule().minutes().get(0));
-        Assertions.assertEquals(312518173, model.schedule().monthDays().get(0));
-        Assertions.assertEquals(WeekDay.FRIDAY, model.schedule().weekDays().get(0));
+        Assertions.assertEquals("jmfczlfsyqkf", model.endTime());
+        Assertions.assertEquals("zgowox", model.startTime());
+        Assertions.assertEquals("je", model.timeZone());
+        Assertions.assertEquals(RecurrenceFrequency.MONTH, model.frequency());
+        Assertions.assertEquals(106488311, model.interval());
+        Assertions.assertEquals(2057828585, model.schedule().hours().get(0));
+        Assertions.assertEquals(1075881225, model.schedule().minutes().get(0));
+        Assertions.assertEquals(1532655020, model.schedule().monthDays().get(0));
+        Assertions.assertEquals(WeekDay.SUNDAY, model.schedule().weekDays().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        RecurrenceTrigger model = new RecurrenceTrigger().withEndTime("akpoldtvevbo")
-            .withStartTime("zhzjknyuxg")
-            .withTimeZone("txpnrupza")
-            .withFrequency(RecurrenceFrequency.WEEK)
-            .withInterval(1529539128)
-            .withSchedule(new RecurrenceSchedule().withHours(Arrays.asList(1088019488))
-                .withMinutes(Arrays.asList(45684576, 1918778000, 2103208222, 1519154239))
-                .withMonthDays(Arrays.asList(312518173))
-                .withWeekDays(Arrays.asList(WeekDay.FRIDAY, WeekDay.TUESDAY, WeekDay.WEDNESDAY, WeekDay.TUESDAY)));
+        RecurrenceTrigger model = new RecurrenceTrigger().withEndTime("jmfczlfsyqkf")
+            .withStartTime("zgowox")
+            .withTimeZone("je")
+            .withFrequency(RecurrenceFrequency.MONTH)
+            .withInterval(106488311)
+            .withSchedule(new RecurrenceSchedule().withHours(Arrays.asList(2057828585, 842328747, 564752223, 766137540))
+                .withMinutes(Arrays.asList(1075881225))
+                .withMonthDays(Arrays.asList(1532655020))
+                .withWeekDays(Arrays.asList(WeekDay.SUNDAY, WeekDay.TUESDAY, WeekDay.MONDAY)));
         model = BinaryData.fromObject(model).toObject(RecurrenceTrigger.class);
-        Assertions.assertEquals("akpoldtvevbo", model.endTime());
-        Assertions.assertEquals("zhzjknyuxg", model.startTime());
-        Assertions.assertEquals("txpnrupza", model.timeZone());
-        Assertions.assertEquals(RecurrenceFrequency.WEEK, model.frequency());
-        Assertions.assertEquals(1529539128, model.interval());
-        Assertions.assertEquals(1088019488, model.schedule().hours().get(0));
-        Assertions.assertEquals(45684576, model.schedule().minutes().get(0));
-        Assertions.assertEquals(312518173, model.schedule().monthDays().get(0));
-        Assertions.assertEquals(WeekDay.FRIDAY, model.schedule().weekDays().get(0));
+        Assertions.assertEquals("jmfczlfsyqkf", model.endTime());
+        Assertions.assertEquals("zgowox", model.startTime());
+        Assertions.assertEquals("je", model.timeZone());
+        Assertions.assertEquals(RecurrenceFrequency.MONTH, model.frequency());
+        Assertions.assertEquals(106488311, model.interval());
+        Assertions.assertEquals(2057828585, model.schedule().hours().get(0));
+        Assertions.assertEquals(1075881225, model.schedule().minutes().get(0));
+        Assertions.assertEquals(1532655020, model.schedule().monthDays().get(0));
+        Assertions.assertEquals(WeekDay.SUNDAY, model.schedule().weekDays().get(0));
     }
 }

@@ -16,21 +16,24 @@ public final class PartialMinimalTrackedResourceWithIdentityTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         PartialMinimalTrackedResourceWithIdentity model = BinaryData.fromString(
-            "{\"identity\":{\"type\":\"UserAssigned\",\"userAssignedIdentities\":{\"xgjiuqh\":\"\\\"datahdugneiknpg\\\"\"}},\"tags\":{\"ewpktvqy\":\"ozipqwjedmurrxx\",\"o\":\"kmqp\"}}")
+            "{\"identity\":{\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentities\":{\"bhbcdszir\":\"\\\"datavmblcouqe\\\"\",\"t\":\"\\\"datarandoypmb\\\"\",\"lsygaol\":\"\\\"dataormkfqlwxldyk\\\"\",\"xxahmrnadzyqegxy\":\"\\\"datajpnnbmjksibjgsj\\\"\"}},\"tags\":{\"bjijkgqxnh\":\"inbmh\",\"aujvaa\":\"bkezn\",\"xw\":\"nggiycwkdtaa\",\"rq\":\"ekaum\"}}")
             .toObject(PartialMinimalTrackedResourceWithIdentity.class);
-        Assertions.assertEquals("ozipqwjedmurrxx", model.tags().get("ewpktvqy"));
-        Assertions.assertEquals(ManagedServiceIdentityType.USER_ASSIGNED, model.identity().type());
+        Assertions.assertEquals("inbmh", model.tags().get("bjijkgqxnh"));
+        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED, model.identity().type());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        PartialMinimalTrackedResourceWithIdentity model = new PartialMinimalTrackedResourceWithIdentity()
-            .withTags(mapOf("ewpktvqy", "ozipqwjedmurrxx", "o", "kmqp"))
-            .withIdentity(new PartialManagedServiceIdentity().withType(ManagedServiceIdentityType.USER_ASSIGNED)
-                .withUserAssignedIdentities(mapOf("xgjiuqh", "\"datahdugneiknpg\"")));
+        PartialMinimalTrackedResourceWithIdentity model
+            = new PartialMinimalTrackedResourceWithIdentity()
+                .withTags(mapOf("bjijkgqxnh", "inbmh", "aujvaa", "bkezn", "xw", "nggiycwkdtaa", "rq", "ekaum"))
+                .withIdentity(new PartialManagedServiceIdentity()
+                    .withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED)
+                    .withUserAssignedIdentities(mapOf("bhbcdszir", "\"datavmblcouqe\"", "t", "\"datarandoypmb\"",
+                        "lsygaol", "\"dataormkfqlwxldyk\"", "xxahmrnadzyqegxy", "\"datajpnnbmjksibjgsj\"")));
         model = BinaryData.fromObject(model).toObject(PartialMinimalTrackedResourceWithIdentity.class);
-        Assertions.assertEquals("ozipqwjedmurrxx", model.tags().get("ewpktvqy"));
-        Assertions.assertEquals(ManagedServiceIdentityType.USER_ASSIGNED, model.identity().type());
+        Assertions.assertEquals("inbmh", model.tags().get("bjijkgqxnh"));
+        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED, model.identity().type());
     }
 
     // Use "Map.of" if available

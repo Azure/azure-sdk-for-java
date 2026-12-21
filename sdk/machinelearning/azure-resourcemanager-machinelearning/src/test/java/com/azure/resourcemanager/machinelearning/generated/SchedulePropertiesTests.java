@@ -16,36 +16,37 @@ public final class SchedulePropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ScheduleProperties model = BinaryData.fromString(
-            "{\"action\":{\"actionType\":\"ScheduleActionBase\"},\"displayName\":\"eskwxeg\",\"isEnabled\":false,\"provisioningState\":\"Succeeded\",\"trigger\":{\"triggerType\":\"TriggerBase\",\"endTime\":\"nzhctmjtsgh\",\"startTime\":\"c\",\"timeZone\":\"pzarpzeqacdld\"},\"description\":\"mpypefcpczshnuq\",\"properties\":{\"tu\":\"izupfkhu\"},\"tags\":{\"tvegwqiukvzwy\":\"hmt\"}}")
+            "{\"action\":{\"actionType\":\"ScheduleActionBase\"},\"displayName\":\"gzd\",\"isEnabled\":false,\"provisioningState\":\"Creating\",\"trigger\":{\"triggerType\":\"TriggerBase\",\"endTime\":\"pqwd\",\"startTime\":\"gicccnxqhuex\",\"timeZone\":\"ttlstvlzywemhz\"},\"description\":\"csdtclusiypbs\",\"properties\":{\"sl\":\"tg\",\"sx\":\"eadcygqukyhejhz\"},\"tags\":{\"raehtwdwrft\":\"elolppvksrpqvuj\",\"rcdlbhshfwpr\":\"wib\"}}")
             .toObject(ScheduleProperties.class);
-        Assertions.assertEquals("mpypefcpczshnuq", model.description());
-        Assertions.assertEquals("izupfkhu", model.properties().get("tu"));
-        Assertions.assertEquals("hmt", model.tags().get("tvegwqiukvzwy"));
-        Assertions.assertEquals("eskwxeg", model.displayName());
+        Assertions.assertEquals("csdtclusiypbs", model.description());
+        Assertions.assertEquals("tg", model.properties().get("sl"));
+        Assertions.assertEquals("elolppvksrpqvuj", model.tags().get("raehtwdwrft"));
+        Assertions.assertEquals("gzd", model.displayName());
         Assertions.assertFalse(model.isEnabled());
-        Assertions.assertEquals("nzhctmjtsgh", model.trigger().endTime());
-        Assertions.assertEquals("c", model.trigger().startTime());
-        Assertions.assertEquals("pzarpzeqacdld", model.trigger().timeZone());
+        Assertions.assertEquals("pqwd", model.trigger().endTime());
+        Assertions.assertEquals("gicccnxqhuex", model.trigger().startTime());
+        Assertions.assertEquals("ttlstvlzywemhz", model.trigger().timeZone());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ScheduleProperties model = new ScheduleProperties().withDescription("mpypefcpczshnuq")
-            .withProperties(mapOf("tu", "izupfkhu"))
-            .withTags(mapOf("tvegwqiukvzwy", "hmt"))
+        ScheduleProperties model = new ScheduleProperties().withDescription("csdtclusiypbs")
+            .withProperties(mapOf("sl", "tg", "sx", "eadcygqukyhejhz"))
+            .withTags(mapOf("raehtwdwrft", "elolppvksrpqvuj", "rcdlbhshfwpr", "wib"))
             .withAction(new ScheduleActionBase())
-            .withDisplayName("eskwxeg")
+            .withDisplayName("gzd")
             .withIsEnabled(false)
-            .withTrigger(new TriggerBase().withEndTime("nzhctmjtsgh").withStartTime("c").withTimeZone("pzarpzeqacdld"));
+            .withTrigger(
+                new TriggerBase().withEndTime("pqwd").withStartTime("gicccnxqhuex").withTimeZone("ttlstvlzywemhz"));
         model = BinaryData.fromObject(model).toObject(ScheduleProperties.class);
-        Assertions.assertEquals("mpypefcpczshnuq", model.description());
-        Assertions.assertEquals("izupfkhu", model.properties().get("tu"));
-        Assertions.assertEquals("hmt", model.tags().get("tvegwqiukvzwy"));
-        Assertions.assertEquals("eskwxeg", model.displayName());
+        Assertions.assertEquals("csdtclusiypbs", model.description());
+        Assertions.assertEquals("tg", model.properties().get("sl"));
+        Assertions.assertEquals("elolppvksrpqvuj", model.tags().get("raehtwdwrft"));
+        Assertions.assertEquals("gzd", model.displayName());
         Assertions.assertFalse(model.isEnabled());
-        Assertions.assertEquals("nzhctmjtsgh", model.trigger().endTime());
-        Assertions.assertEquals("c", model.trigger().startTime());
-        Assertions.assertEquals("pzarpzeqacdld", model.trigger().timeZone());
+        Assertions.assertEquals("pqwd", model.trigger().endTime());
+        Assertions.assertEquals("gicccnxqhuex", model.trigger().startTime());
+        Assertions.assertEquals("ttlstvlzywemhz", model.trigger().timeZone());
     }
 
     // Use "Map.of" if available

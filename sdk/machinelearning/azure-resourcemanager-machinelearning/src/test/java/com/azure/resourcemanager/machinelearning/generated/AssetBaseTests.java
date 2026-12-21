@@ -14,27 +14,28 @@ public final class AssetBaseTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AssetBase model = BinaryData.fromString(
-            "{\"isAnonymous\":false,\"isArchived\":true,\"description\":\"phqamvdkfwynwcvt\",\"properties\":{\"pcnp\":\"ayhmtnvyqiatkz\"},\"tags\":{\"g\":\"jaesgvvsccya\",\"lvdnkfx\":\"qfhwyg\",\"apfcqdpsq\":\"semdwzrmu\"}}")
+            "{\"isAnonymous\":true,\"isArchived\":true,\"description\":\"abjy\",\"properties\":{\"evfdnwnwm\":\"ffimrzrtuzqogsex\",\"i\":\"wzsyyceuzs\",\"thzvaytdwkqbrqu\":\"judpfrxt\",\"xiilivpdtiirqt\":\"paxh\"},\"tags\":{\"xrxxlep\":\"axoruzfgsquy\",\"uqlcvydy\":\"ramxjezwlwnw\",\"oo\":\"atdooaojkniod\"}}")
             .toObject(AssetBase.class);
-        Assertions.assertEquals("phqamvdkfwynwcvt", model.description());
-        Assertions.assertEquals("ayhmtnvyqiatkz", model.properties().get("pcnp"));
-        Assertions.assertEquals("jaesgvvsccya", model.tags().get("g"));
-        Assertions.assertFalse(model.isAnonymous());
+        Assertions.assertEquals("abjy", model.description());
+        Assertions.assertEquals("ffimrzrtuzqogsex", model.properties().get("evfdnwnwm"));
+        Assertions.assertEquals("axoruzfgsquy", model.tags().get("xrxxlep"));
+        Assertions.assertTrue(model.isAnonymous());
         Assertions.assertTrue(model.isArchived());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        AssetBase model = new AssetBase().withDescription("phqamvdkfwynwcvt")
-            .withProperties(mapOf("pcnp", "ayhmtnvyqiatkz"))
-            .withTags(mapOf("g", "jaesgvvsccya", "lvdnkfx", "qfhwyg", "apfcqdpsq", "semdwzrmu"))
-            .withIsAnonymous(false)
+        AssetBase model = new AssetBase().withDescription("abjy")
+            .withProperties(mapOf("evfdnwnwm", "ffimrzrtuzqogsex", "i", "wzsyyceuzs", "thzvaytdwkqbrqu", "judpfrxt",
+                "xiilivpdtiirqt", "paxh"))
+            .withTags(mapOf("xrxxlep", "axoruzfgsquy", "uqlcvydy", "ramxjezwlwnw", "oo", "atdooaojkniod"))
+            .withIsAnonymous(true)
             .withIsArchived(true);
         model = BinaryData.fromObject(model).toObject(AssetBase.class);
-        Assertions.assertEquals("phqamvdkfwynwcvt", model.description());
-        Assertions.assertEquals("ayhmtnvyqiatkz", model.properties().get("pcnp"));
-        Assertions.assertEquals("jaesgvvsccya", model.tags().get("g"));
-        Assertions.assertFalse(model.isAnonymous());
+        Assertions.assertEquals("abjy", model.description());
+        Assertions.assertEquals("ffimrzrtuzqogsex", model.properties().get("evfdnwnwm"));
+        Assertions.assertEquals("axoruzfgsquy", model.tags().get("xrxxlep"));
+        Assertions.assertTrue(model.isAnonymous());
         Assertions.assertTrue(model.isArchived());
     }
 

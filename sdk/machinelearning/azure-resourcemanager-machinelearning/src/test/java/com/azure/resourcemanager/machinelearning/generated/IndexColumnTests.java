@@ -13,16 +13,16 @@ public final class IndexColumnTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         IndexColumn model
-            = BinaryData.fromString("{\"columnName\":\"toi\",\"dataType\":\"Datetime\"}").toObject(IndexColumn.class);
-        Assertions.assertEquals("toi", model.columnName());
+            = BinaryData.fromString("{\"columnName\":\"xpno\",\"dataType\":\"Datetime\"}").toObject(IndexColumn.class);
+        Assertions.assertEquals("xpno", model.columnName());
         Assertions.assertEquals(FeatureDataType.DATETIME, model.dataType());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        IndexColumn model = new IndexColumn().withColumnName("toi").withDataType(FeatureDataType.DATETIME);
+        IndexColumn model = new IndexColumn().withColumnName("xpno").withDataType(FeatureDataType.DATETIME);
         model = BinaryData.fromObject(model).toObject(IndexColumn.class);
-        Assertions.assertEquals("toi", model.columnName());
+        Assertions.assertEquals("xpno", model.columnName());
         Assertions.assertEquals(FeatureDataType.DATETIME, model.dataType());
     }
 }

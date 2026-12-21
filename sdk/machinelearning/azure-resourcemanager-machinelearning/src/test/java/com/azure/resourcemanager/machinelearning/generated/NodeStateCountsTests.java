@@ -11,7 +11,7 @@ public final class NodeStateCountsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NodeStateCounts model = BinaryData.fromString(
-            "{\"idleNodeCount\":1636560254,\"runningNodeCount\":1590629793,\"preparingNodeCount\":1871164471,\"unusableNodeCount\":1325096297,\"leavingNodeCount\":1191442194,\"preemptedNodeCount\":780091210}")
+            "{\"idleNodeCount\":520719704,\"runningNodeCount\":19178153,\"preparingNodeCount\":885942623,\"unusableNodeCount\":851789165,\"leavingNodeCount\":887958666,\"preemptedNodeCount\":819593082}")
             .toObject(NodeStateCounts.class);
     }
 }

@@ -21,7 +21,7 @@ public final class ComponentContainersGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"provisioningState\":\"Updating\",\"isArchived\":true,\"latestVersion\":\"dqiuspguzljvgji\",\"nextVersion\":\"qjhl\",\"description\":\"azmjsisfqqhcme\",\"properties\":{\"irpnj\":\"sbfe\",\"jlwmqc\":\"gllfkchhgsjuzzc\",\"khdhpmkxdujkxpuq\":\"cabaam\"},\"tags\":{\"zx\":\"oqywsuarpzhryh\"}},\"id\":\"ds\",\"name\":\"xbfj\",\"type\":\"lbuaz\"}";
+            = "{\"properties\":{\"provisioningState\":\"Deleting\",\"isArchived\":false,\"latestVersion\":\"x\",\"nextVersion\":\"jmdssijuaxxfdly\",\"description\":\"cpwsrqnnmjundtl\",\"properties\":{\"kcsihxvta\":\"tjhbcycgq\",\"zqqgug\":\"wwfopxpryxnsbubw\"},\"tags\":{\"webagmfpkephu\":\"xahtqmmkdhwqc\",\"ergv\":\"eucosvkk\",\"pyillg\":\"paxp\",\"pffbuq\":\"ueez\"}},\"id\":\"nvmcgmbgzyojf\",\"name\":\"hicparexzoksgqh\",\"type\":\"oojuxilozblkcrf\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,12 +31,12 @@ public final class ComponentContainersGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         ComponentContainer response = manager.componentContainers()
-            .getWithResponse("ay", "aeiivjqkqtjwrv", "wojoqf", com.azure.core.util.Context.NONE)
+            .getWithResponse("zvlqquyhbce", "vog", "rrp", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("azmjsisfqqhcme", response.properties().description());
-        Assertions.assertEquals("sbfe", response.properties().properties().get("irpnj"));
-        Assertions.assertEquals("oqywsuarpzhryh", response.properties().tags().get("zx"));
-        Assertions.assertTrue(response.properties().isArchived());
+        Assertions.assertEquals("cpwsrqnnmjundtl", response.properties().description());
+        Assertions.assertEquals("tjhbcycgq", response.properties().properties().get("kcsihxvta"));
+        Assertions.assertEquals("xahtqmmkdhwqc", response.properties().tags().get("webagmfpkephu"));
+        Assertions.assertFalse(response.properties().isArchived());
     }
 }

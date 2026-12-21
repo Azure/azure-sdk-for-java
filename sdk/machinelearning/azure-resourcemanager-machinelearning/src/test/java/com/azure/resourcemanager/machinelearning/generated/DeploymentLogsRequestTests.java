@@ -13,18 +13,18 @@ public final class DeploymentLogsRequestTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         DeploymentLogsRequest model
-            = BinaryData.fromString("{\"containerType\":\"StorageInitializer\",\"tail\":123358262}")
+            = BinaryData.fromString("{\"containerType\":\"InferenceServer\",\"tail\":927610899}")
                 .toObject(DeploymentLogsRequest.class);
-        Assertions.assertEquals(ContainerType.STORAGE_INITIALIZER, model.containerType());
-        Assertions.assertEquals(123358262, model.tail());
+        Assertions.assertEquals(ContainerType.INFERENCE_SERVER, model.containerType());
+        Assertions.assertEquals(927610899, model.tail());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         DeploymentLogsRequest model
-            = new DeploymentLogsRequest().withContainerType(ContainerType.STORAGE_INITIALIZER).withTail(123358262);
+            = new DeploymentLogsRequest().withContainerType(ContainerType.INFERENCE_SERVER).withTail(927610899);
         model = BinaryData.fromObject(model).toObject(DeploymentLogsRequest.class);
-        Assertions.assertEquals(ContainerType.STORAGE_INITIALIZER, model.containerType());
-        Assertions.assertEquals(123358262, model.tail());
+        Assertions.assertEquals(ContainerType.INFERENCE_SERVER, model.containerType());
+        Assertions.assertEquals(927610899, model.tail());
     }
 }

@@ -14,28 +14,28 @@ public final class StorageAccountDetailsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         StorageAccountDetails model = BinaryData.fromString(
-            "{\"systemCreatedStorageAccount\":{\"allowBlobPublicAccess\":true,\"armResourceId\":{\"resourceId\":\"cofudflvkgjub\"},\"storageAccountHnsEnabled\":true,\"storageAccountName\":\"nqvsaznqnto\",\"storageAccountType\":\"dsg\"}}")
+            "{\"systemCreatedStorageAccount\":{\"allowBlobPublicAccess\":false,\"armResourceId\":{\"resourceId\":\"b\"},\"storageAccountHnsEnabled\":false,\"storageAccountName\":\"jrwhryvy\",\"storageAccountType\":\"t\"}}")
             .toObject(StorageAccountDetails.class);
-        Assertions.assertTrue(model.systemCreatedStorageAccount().allowBlobPublicAccess());
-        Assertions.assertEquals("cofudflvkgjub", model.systemCreatedStorageAccount().armResourceId().resourceId());
-        Assertions.assertTrue(model.systemCreatedStorageAccount().storageAccountHnsEnabled());
-        Assertions.assertEquals("nqvsaznqnto", model.systemCreatedStorageAccount().storageAccountName());
-        Assertions.assertEquals("dsg", model.systemCreatedStorageAccount().storageAccountType());
+        Assertions.assertFalse(model.systemCreatedStorageAccount().allowBlobPublicAccess());
+        Assertions.assertEquals("b", model.systemCreatedStorageAccount().armResourceId().resourceId());
+        Assertions.assertFalse(model.systemCreatedStorageAccount().storageAccountHnsEnabled());
+        Assertions.assertEquals("jrwhryvy", model.systemCreatedStorageAccount().storageAccountName());
+        Assertions.assertEquals("t", model.systemCreatedStorageAccount().storageAccountType());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         StorageAccountDetails model = new StorageAccountDetails()
-            .withSystemCreatedStorageAccount(new SystemCreatedStorageAccount().withAllowBlobPublicAccess(true)
-                .withArmResourceId(new ArmResourceId().withResourceId("cofudflvkgjub"))
-                .withStorageAccountHnsEnabled(true)
-                .withStorageAccountName("nqvsaznqnto")
-                .withStorageAccountType("dsg"));
+            .withSystemCreatedStorageAccount(new SystemCreatedStorageAccount().withAllowBlobPublicAccess(false)
+                .withArmResourceId(new ArmResourceId().withResourceId("b"))
+                .withStorageAccountHnsEnabled(false)
+                .withStorageAccountName("jrwhryvy")
+                .withStorageAccountType("t"));
         model = BinaryData.fromObject(model).toObject(StorageAccountDetails.class);
-        Assertions.assertTrue(model.systemCreatedStorageAccount().allowBlobPublicAccess());
-        Assertions.assertEquals("cofudflvkgjub", model.systemCreatedStorageAccount().armResourceId().resourceId());
-        Assertions.assertTrue(model.systemCreatedStorageAccount().storageAccountHnsEnabled());
-        Assertions.assertEquals("nqvsaznqnto", model.systemCreatedStorageAccount().storageAccountName());
-        Assertions.assertEquals("dsg", model.systemCreatedStorageAccount().storageAccountType());
+        Assertions.assertFalse(model.systemCreatedStorageAccount().allowBlobPublicAccess());
+        Assertions.assertEquals("b", model.systemCreatedStorageAccount().armResourceId().resourceId());
+        Assertions.assertFalse(model.systemCreatedStorageAccount().storageAccountHnsEnabled());
+        Assertions.assertEquals("jrwhryvy", model.systemCreatedStorageAccount().storageAccountName());
+        Assertions.assertEquals("t", model.systemCreatedStorageAccount().storageAccountType());
     }
 }

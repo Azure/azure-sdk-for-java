@@ -15,19 +15,19 @@ public final class FeatureAttributionMetricThresholdTests {
     public void testDeserialize() throws Exception {
         FeatureAttributionMetricThreshold model = BinaryData
             .fromString(
-                "{\"metric\":\"NormalizedDiscountedCumulativeGain\",\"threshold\":{\"value\":60.5526023871567}}")
+                "{\"metric\":\"NormalizedDiscountedCumulativeGain\",\"threshold\":{\"value\":56.11065156450788}}")
             .toObject(FeatureAttributionMetricThreshold.class);
         Assertions.assertEquals(FeatureAttributionMetric.NORMALIZED_DISCOUNTED_CUMULATIVE_GAIN, model.metric());
-        Assertions.assertEquals(60.5526023871567D, model.threshold().value());
+        Assertions.assertEquals(56.11065156450788D, model.threshold().value());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         FeatureAttributionMetricThreshold model = new FeatureAttributionMetricThreshold()
             .withMetric(FeatureAttributionMetric.NORMALIZED_DISCOUNTED_CUMULATIVE_GAIN)
-            .withThreshold(new MonitoringThreshold().withValue(60.5526023871567D));
+            .withThreshold(new MonitoringThreshold().withValue(56.11065156450788D));
         model = BinaryData.fromObject(model).toObject(FeatureAttributionMetricThreshold.class);
         Assertions.assertEquals(FeatureAttributionMetric.NORMALIZED_DISCOUNTED_CUMULATIVE_GAIN, model.metric());
-        Assertions.assertEquals(60.5526023871567D, model.threshold().value());
+        Assertions.assertEquals(56.11065156450788D, model.threshold().value());
     }
 }

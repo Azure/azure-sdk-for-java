@@ -15,23 +15,24 @@ public final class ImageTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         Image model = BinaryData.fromString(
-            "{\"type\":\"docker\",\"reference\":\"mmniiqyholhjnskb\",\"version\":\"icnq\",\"kqgvxrktj\":\"\\\"datatmwpblxk\\\"\"}")
+            "{\"type\":\"docker\",\"reference\":\"ufjnbxwb\",\"version\":\"dukinhlxh\",\"zrdwcg\":\"\\\"datakekzouyveww\\\"\",\"tdqtdnnckkplj\":\"\\\"datadohgcandxfhhhte\\\"\",\"cyijj\":\"\\\"datashvvfkdx\\\"\",\"uy\":\"\\\"datamhijzrqnjxmvvs\\\"\"}")
             .toObject(Image.class);
         Assertions.assertEquals(ImageType.DOCKER, model.type());
-        Assertions.assertEquals("mmniiqyholhjnskb", model.reference());
-        Assertions.assertEquals("icnq", model.version());
+        Assertions.assertEquals("ufjnbxwb", model.reference());
+        Assertions.assertEquals("dukinhlxh", model.version());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         Image model = new Image().withType(ImageType.DOCKER)
-            .withReference("mmniiqyholhjnskb")
-            .withVersion("icnq")
-            .withAdditionalProperties(mapOf("kqgvxrktj", "\"datatmwpblxk\""));
+            .withReference("ufjnbxwb")
+            .withVersion("dukinhlxh")
+            .withAdditionalProperties(mapOf("tdqtdnnckkplj", "\"datadohgcandxfhhhte\"", "uy", "\"datamhijzrqnjxmvvs\"",
+                "cyijj", "\"datashvvfkdx\"", "zrdwcg", "\"datakekzouyveww\""));
         model = BinaryData.fromObject(model).toObject(Image.class);
         Assertions.assertEquals(ImageType.DOCKER, model.type());
-        Assertions.assertEquals("mmniiqyholhjnskb", model.reference());
-        Assertions.assertEquals("icnq", model.version());
+        Assertions.assertEquals("ufjnbxwb", model.reference());
+        Assertions.assertEquals("dukinhlxh", model.version());
     }
 
     // Use "Map.of" if available

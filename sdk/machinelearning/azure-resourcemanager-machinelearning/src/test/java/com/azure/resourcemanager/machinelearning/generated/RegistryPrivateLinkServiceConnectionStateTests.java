@@ -13,22 +13,22 @@ public final class RegistryPrivateLinkServiceConnectionStateTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RegistryPrivateLinkServiceConnectionState model = BinaryData
-            .fromString("{\"actionsRequired\":\"rxxle\",\"description\":\"ramxjezwlwnw\",\"status\":\"Rejected\"}")
+            .fromString("{\"actionsRequired\":\"yxkyxvx\",\"description\":\"blbjedn\",\"status\":\"Pending\"}")
             .toObject(RegistryPrivateLinkServiceConnectionState.class);
-        Assertions.assertEquals("rxxle", model.actionsRequired());
-        Assertions.assertEquals("ramxjezwlwnw", model.description());
-        Assertions.assertEquals(PrivateEndpointServiceConnectionStatus.REJECTED, model.status());
+        Assertions.assertEquals("yxkyxvx", model.actionsRequired());
+        Assertions.assertEquals("blbjedn", model.description());
+        Assertions.assertEquals(PrivateEndpointServiceConnectionStatus.PENDING, model.status());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         RegistryPrivateLinkServiceConnectionState model
-            = new RegistryPrivateLinkServiceConnectionState().withActionsRequired("rxxle")
-                .withDescription("ramxjezwlwnw")
-                .withStatus(PrivateEndpointServiceConnectionStatus.REJECTED);
+            = new RegistryPrivateLinkServiceConnectionState().withActionsRequired("yxkyxvx")
+                .withDescription("blbjedn")
+                .withStatus(PrivateEndpointServiceConnectionStatus.PENDING);
         model = BinaryData.fromObject(model).toObject(RegistryPrivateLinkServiceConnectionState.class);
-        Assertions.assertEquals("rxxle", model.actionsRequired());
-        Assertions.assertEquals("ramxjezwlwnw", model.description());
-        Assertions.assertEquals(PrivateEndpointServiceConnectionStatus.REJECTED, model.status());
+        Assertions.assertEquals("yxkyxvx", model.actionsRequired());
+        Assertions.assertEquals("blbjedn", model.description());
+        Assertions.assertEquals(PrivateEndpointServiceConnectionStatus.PENDING, model.status());
     }
 }

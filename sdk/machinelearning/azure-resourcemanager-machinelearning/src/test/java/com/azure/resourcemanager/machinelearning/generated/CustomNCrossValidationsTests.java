@@ -11,15 +11,15 @@ import org.junit.jupiter.api.Assertions;
 public final class CustomNCrossValidationsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        CustomNCrossValidations model = BinaryData.fromString("{\"mode\":\"Custom\",\"value\":1287309734}")
+        CustomNCrossValidations model = BinaryData.fromString("{\"mode\":\"Custom\",\"value\":453051070}")
             .toObject(CustomNCrossValidations.class);
-        Assertions.assertEquals(1287309734, model.value());
+        Assertions.assertEquals(453051070, model.value());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        CustomNCrossValidations model = new CustomNCrossValidations().withValue(1287309734);
+        CustomNCrossValidations model = new CustomNCrossValidations().withValue(453051070);
         model = BinaryData.fromObject(model).toObject(CustomNCrossValidations.class);
-        Assertions.assertEquals(1287309734, model.value());
+        Assertions.assertEquals(453051070, model.value());
     }
 }

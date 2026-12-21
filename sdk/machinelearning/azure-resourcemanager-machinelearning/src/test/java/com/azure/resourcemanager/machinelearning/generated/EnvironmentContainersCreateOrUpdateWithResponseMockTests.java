@@ -24,7 +24,7 @@ public final class EnvironmentContainersCreateOrUpdateWithResponseMockTests {
     @Test
     public void testCreateOrUpdateWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"provisioningState\":\"Deleting\",\"isArchived\":true,\"latestVersion\":\"xfoa\",\"nextVersion\":\"dypzlxlmndhgwhlb\",\"description\":\"uajzqxavmitnwly\",\"properties\":{\"hatmabtpgnqtj\":\"jysvdtyydd\",\"ew\":\"nnr\",\"hmdfspkdn\":\"hciga\",\"zrrwsciclhdw\":\"qxzxtert\"},\"tags\":{\"ghaknklt\":\"vtolzjyfkryx\",\"pvi\":\"qw\"}},\"id\":\"mw\",\"name\":\"vpvdrohulobk\",\"type\":\"b\"}";
+            = "{\"properties\":{\"provisioningState\":\"Deleting\",\"isArchived\":false,\"latestVersion\":\"ugtkxncwdytnlr\",\"nextVersion\":\"mwbe\",\"description\":\"ww\",\"properties\":{\"a\":\"hwwkrmqevrh\"},\"tags\":{\"iakgyj\":\"udfyziruqvgnj\",\"gikyluyu\":\"zbm\",\"c\":\"mbrdcvoloxtv\"}},\"id\":\"ryhmmglv\",\"name\":\"b\",\"type\":\"nkpsvokkyankxvc\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -34,19 +34,19 @@ public final class EnvironmentContainersCreateOrUpdateWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         EnvironmentContainer response = manager.environmentContainers()
-            .define("kjwd")
-            .withExistingWorkspace("qu", "pirnbnlqyvdsq")
-            .withProperties(new EnvironmentContainerProperties().withDescription("vandbpmrrhyj")
+            .define("fameaasjqenhekza")
+            .withExistingWorkspace("jnzpqhqqsa", "kyu")
+            .withProperties(new EnvironmentContainerProperties().withDescription("hnxzmfvmw")
                 .withProperties(
-                    mapOf("zvwaeztt", "cac", "qlyyslg", "jqyfy", "bdsvkllrzhshhkb", "f", "rgfwhfzh", "hcazkgdjth"))
-                .withTags(mapOf("zq", "rmrfyyqjcni", "yvfzt", "sddcuqddlda", "joj", "ew"))
-                .withIsArchived(false))
+                    mapOf("hyxfshm", "tcsraw", "mvwnbunsodtevzsh", "y", "ldkckrno", "ykebmpshaez", "a", "qdmhcejstfs"))
+                .withTags(mapOf("wxqd", "kgk", "wdjox", "oqzh", "sobvcnsb", "kbd"))
+                .withIsArchived(true))
             .create();
 
-        Assertions.assertEquals("uajzqxavmitnwly", response.properties().description());
-        Assertions.assertEquals("jysvdtyydd", response.properties().properties().get("hatmabtpgnqtj"));
-        Assertions.assertEquals("vtolzjyfkryx", response.properties().tags().get("ghaknklt"));
-        Assertions.assertTrue(response.properties().isArchived());
+        Assertions.assertEquals("ww", response.properties().description());
+        Assertions.assertEquals("hwwkrmqevrh", response.properties().properties().get("a"));
+        Assertions.assertEquals("udfyziruqvgnj", response.properties().tags().get("iakgyj"));
+        Assertions.assertFalse(response.properties().isArchived());
     }
 
     // Use "Map.of" if available

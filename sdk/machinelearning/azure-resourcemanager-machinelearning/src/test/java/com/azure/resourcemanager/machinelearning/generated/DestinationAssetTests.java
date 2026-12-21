@@ -11,23 +11,22 @@ import org.junit.jupiter.api.Assertions;
 public final class DestinationAssetTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        DestinationAsset model = BinaryData
-            .fromString(
-                "{\"destinationName\":\"lvez\",\"destinationVersion\":\"pqlmfe\",\"registryName\":\"erqwkyhkobopg\"}")
+        DestinationAsset model = BinaryData.fromString(
+            "{\"destinationName\":\"wbzuwfmdurage\",\"destinationVersion\":\"zvcjfelisdjubggb\",\"registryName\":\"gkxkbsazgakg\"}")
             .toObject(DestinationAsset.class);
-        Assertions.assertEquals("lvez", model.destinationName());
-        Assertions.assertEquals("pqlmfe", model.destinationVersion());
-        Assertions.assertEquals("erqwkyhkobopg", model.registryName());
+        Assertions.assertEquals("wbzuwfmdurage", model.destinationName());
+        Assertions.assertEquals("zvcjfelisdjubggb", model.destinationVersion());
+        Assertions.assertEquals("gkxkbsazgakg", model.registryName());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        DestinationAsset model = new DestinationAsset().withDestinationName("lvez")
-            .withDestinationVersion("pqlmfe")
-            .withRegistryName("erqwkyhkobopg");
+        DestinationAsset model = new DestinationAsset().withDestinationName("wbzuwfmdurage")
+            .withDestinationVersion("zvcjfelisdjubggb")
+            .withRegistryName("gkxkbsazgakg");
         model = BinaryData.fromObject(model).toObject(DestinationAsset.class);
-        Assertions.assertEquals("lvez", model.destinationName());
-        Assertions.assertEquals("pqlmfe", model.destinationVersion());
-        Assertions.assertEquals("erqwkyhkobopg", model.registryName());
+        Assertions.assertEquals("wbzuwfmdurage", model.destinationName());
+        Assertions.assertEquals("zvcjfelisdjubggb", model.destinationVersion());
+        Assertions.assertEquals("gkxkbsazgakg", model.registryName());
     }
 }

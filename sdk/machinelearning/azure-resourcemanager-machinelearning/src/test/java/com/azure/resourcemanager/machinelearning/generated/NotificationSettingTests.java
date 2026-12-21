@@ -17,25 +17,26 @@ public final class NotificationSettingTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NotificationSetting model = BinaryData.fromString(
-            "{\"emailOn\":[\"JobCancelled\",\"JobCancelled\",\"JobCancelled\"],\"emails\":[\"dkfnozoeoqbvj\",\"vefgwbmqjchntas\"],\"webhooks\":{\"wyvf\":{\"webhookType\":\"Webhook\",\"eventType\":\"xbulpzealbmqkyo\"},\"xjcmmzrrsc\":{\"webhookType\":\"Webhook\",\"eventType\":\"btsuahxs\"},\"sd\":{\"webhookType\":\"Webhook\",\"eventType\":\"i\"}}}")
+            "{\"emailOn\":[\"JobCancelled\",\"JobFailed\",\"JobFailed\",\"JobCancelled\"],\"emails\":[\"ignohi\",\"kgqogjw\",\"indedvabbx\"],\"webhooks\":{\"bjywfcfxzi\":{\"webhookType\":\"Webhook\",\"eventType\":\"dei\"},\"vwypusuvjsl\":{\"webhookType\":\"Webhook\",\"eventType\":\"zi\"}}}")
             .toObject(NotificationSetting.class);
         Assertions.assertEquals(EmailNotificationEnableType.JOB_CANCELLED, model.emailOn().get(0));
-        Assertions.assertEquals("dkfnozoeoqbvj", model.emails().get(0));
-        Assertions.assertEquals("xbulpzealbmqkyo", model.webhooks().get("wyvf").eventType());
+        Assertions.assertEquals("ignohi", model.emails().get(0));
+        Assertions.assertEquals("dei", model.webhooks().get("bjywfcfxzi").eventType());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         NotificationSetting model = new NotificationSetting()
-            .withEmailOn(Arrays.asList(EmailNotificationEnableType.JOB_CANCELLED,
-                EmailNotificationEnableType.JOB_CANCELLED, EmailNotificationEnableType.JOB_CANCELLED))
-            .withEmails(Arrays.asList("dkfnozoeoqbvj", "vefgwbmqjchntas"))
-            .withWebhooks(mapOf("wyvf", new Webhook().withEventType("xbulpzealbmqkyo"), "xjcmmzrrsc",
-                new Webhook().withEventType("btsuahxs"), "sd", new Webhook().withEventType("i")));
+            .withEmailOn(
+                Arrays.asList(EmailNotificationEnableType.JOB_CANCELLED, EmailNotificationEnableType.JOB_FAILED,
+                    EmailNotificationEnableType.JOB_FAILED, EmailNotificationEnableType.JOB_CANCELLED))
+            .withEmails(Arrays.asList("ignohi", "kgqogjw", "indedvabbx"))
+            .withWebhooks(mapOf("bjywfcfxzi", new Webhook().withEventType("dei"), "vwypusuvjsl",
+                new Webhook().withEventType("zi")));
         model = BinaryData.fromObject(model).toObject(NotificationSetting.class);
         Assertions.assertEquals(EmailNotificationEnableType.JOB_CANCELLED, model.emailOn().get(0));
-        Assertions.assertEquals("dkfnozoeoqbvj", model.emails().get(0));
-        Assertions.assertEquals("xbulpzealbmqkyo", model.webhooks().get("wyvf").eventType());
+        Assertions.assertEquals("ignohi", model.emails().get(0));
+        Assertions.assertEquals("dei", model.webhooks().get("bjywfcfxzi").eventType());
     }
 
     // Use "Map.of" if available

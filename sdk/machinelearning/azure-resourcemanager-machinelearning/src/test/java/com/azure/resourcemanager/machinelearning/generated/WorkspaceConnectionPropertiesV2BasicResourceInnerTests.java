@@ -20,18 +20,18 @@ public final class WorkspaceConnectionPropertiesV2BasicResourceInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         WorkspaceConnectionPropertiesV2BasicResourceInner model = BinaryData.fromString(
-            "{\"properties\":{\"authType\":\"WorkspaceConnectionPropertiesV2\",\"category\":\"AzurePostgresDb\",\"createdByWorkspaceArmId\":\"lubpebrmjjnfpght\",\"error\":\"tpkimskhnkkhbykr\",\"expiryTime\":\"2021-01-01T23:00:54Z\",\"group\":\"AzureAI\",\"isSharedToAll\":false,\"metadata\":{\"ybnzbnvmsh\":\"cpgokuthr\",\"ebxiauqsuptessj\":\"uzzlapyixlvzcgul\",\"tpvb\":\"wjt\",\"kvc\":\"skxgxqaygas\"},\"peRequirement\":\"Required\",\"peStatus\":\"Inactive\",\"sharedUserList\":[\"bvyezj\",\"jkqonbw\",\"iieyozvrc\"],\"target\":\"puc\",\"useWorkspaceManagedIdentity\":false},\"id\":\"gqefgzjvbxqcb\",\"name\":\"oarx\",\"type\":\"uuciagvkdlhu\"}")
+            "{\"properties\":{\"authType\":\"WorkspaceConnectionPropertiesV2\",\"category\":\"AzurePostgresDb\",\"createdByWorkspaceArmId\":\"krsmhrcmely\",\"error\":\"gokuthrvybnz\",\"expiryTime\":\"2021-10-20T03:27:17Z\",\"group\":\"File\",\"isSharedToAll\":false,\"metadata\":{\"vzcgulaebxia\":\"zlapyix\",\"atpvbl\":\"qsuptessjlwj\",\"xqayg\":\"kx\"},\"peRequirement\":\"Required\",\"peStatus\":\"NotApplicable\",\"sharedUserList\":[\"wpvlcjbvyezjwjkq\",\"nbwhiieyoz\"],\"target\":\"cwf\",\"useWorkspaceManagedIdentity\":true},\"id\":\"nbc\",\"name\":\"qefgzjvbx\",\"type\":\"cbgoarxtuuciagv\"}")
             .toObject(WorkspaceConnectionPropertiesV2BasicResourceInner.class);
         Assertions.assertEquals(ConnectionCategory.AZURE_POSTGRES_DB, model.properties().category());
-        Assertions.assertEquals("tpkimskhnkkhbykr", model.properties().error());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-01-01T23:00:54Z"), model.properties().expiryTime());
+        Assertions.assertEquals("gokuthrvybnz", model.properties().error());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-10-20T03:27:17Z"), model.properties().expiryTime());
         Assertions.assertFalse(model.properties().isSharedToAll());
-        Assertions.assertEquals("cpgokuthr", model.properties().metadata().get("ybnzbnvmsh"));
+        Assertions.assertEquals("zlapyix", model.properties().metadata().get("vzcgulaebxia"));
         Assertions.assertEquals(ManagedPERequirement.REQUIRED, model.properties().peRequirement());
-        Assertions.assertEquals(ManagedPEStatus.INACTIVE, model.properties().peStatus());
-        Assertions.assertEquals("bvyezj", model.properties().sharedUserList().get(0));
-        Assertions.assertEquals("puc", model.properties().target());
-        Assertions.assertFalse(model.properties().useWorkspaceManagedIdentity());
+        Assertions.assertEquals(ManagedPEStatus.NOT_APPLICABLE, model.properties().peStatus());
+        Assertions.assertEquals("wpvlcjbvyezjwjkq", model.properties().sharedUserList().get(0));
+        Assertions.assertEquals("cwf", model.properties().target());
+        Assertions.assertTrue(model.properties().useWorkspaceManagedIdentity());
     }
 
     @org.junit.jupiter.api.Test
@@ -39,27 +39,26 @@ public final class WorkspaceConnectionPropertiesV2BasicResourceInnerTests {
         WorkspaceConnectionPropertiesV2BasicResourceInner model
             = new WorkspaceConnectionPropertiesV2BasicResourceInner()
                 .withProperties(new WorkspaceConnectionPropertiesV2().withCategory(ConnectionCategory.AZURE_POSTGRES_DB)
-                    .withError("tpkimskhnkkhbykr")
-                    .withExpiryTime(OffsetDateTime.parse("2021-01-01T23:00:54Z"))
+                    .withError("gokuthrvybnz")
+                    .withExpiryTime(OffsetDateTime.parse("2021-10-20T03:27:17Z"))
                     .withIsSharedToAll(false)
-                    .withMetadata(mapOf("ybnzbnvmsh", "cpgokuthr", "ebxiauqsuptessj", "uzzlapyixlvzcgul", "tpvb", "wjt",
-                        "kvc", "skxgxqaygas"))
+                    .withMetadata(mapOf("vzcgulaebxia", "zlapyix", "atpvbl", "qsuptessjlwj", "xqayg", "kx"))
                     .withPeRequirement(ManagedPERequirement.REQUIRED)
-                    .withPeStatus(ManagedPEStatus.INACTIVE)
-                    .withSharedUserList(Arrays.asList("bvyezj", "jkqonbw", "iieyozvrc"))
-                    .withTarget("puc")
-                    .withUseWorkspaceManagedIdentity(false));
+                    .withPeStatus(ManagedPEStatus.NOT_APPLICABLE)
+                    .withSharedUserList(Arrays.asList("wpvlcjbvyezjwjkq", "nbwhiieyoz"))
+                    .withTarget("cwf")
+                    .withUseWorkspaceManagedIdentity(true));
         model = BinaryData.fromObject(model).toObject(WorkspaceConnectionPropertiesV2BasicResourceInner.class);
         Assertions.assertEquals(ConnectionCategory.AZURE_POSTGRES_DB, model.properties().category());
-        Assertions.assertEquals("tpkimskhnkkhbykr", model.properties().error());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-01-01T23:00:54Z"), model.properties().expiryTime());
+        Assertions.assertEquals("gokuthrvybnz", model.properties().error());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-10-20T03:27:17Z"), model.properties().expiryTime());
         Assertions.assertFalse(model.properties().isSharedToAll());
-        Assertions.assertEquals("cpgokuthr", model.properties().metadata().get("ybnzbnvmsh"));
+        Assertions.assertEquals("zlapyix", model.properties().metadata().get("vzcgulaebxia"));
         Assertions.assertEquals(ManagedPERequirement.REQUIRED, model.properties().peRequirement());
-        Assertions.assertEquals(ManagedPEStatus.INACTIVE, model.properties().peStatus());
-        Assertions.assertEquals("bvyezj", model.properties().sharedUserList().get(0));
-        Assertions.assertEquals("puc", model.properties().target());
-        Assertions.assertFalse(model.properties().useWorkspaceManagedIdentity());
+        Assertions.assertEquals(ManagedPEStatus.NOT_APPLICABLE, model.properties().peStatus());
+        Assertions.assertEquals("wpvlcjbvyezjwjkq", model.properties().sharedUserList().get(0));
+        Assertions.assertEquals("cwf", model.properties().target());
+        Assertions.assertTrue(model.properties().useWorkspaceManagedIdentity());
     }
 
     // Use "Map.of" if available

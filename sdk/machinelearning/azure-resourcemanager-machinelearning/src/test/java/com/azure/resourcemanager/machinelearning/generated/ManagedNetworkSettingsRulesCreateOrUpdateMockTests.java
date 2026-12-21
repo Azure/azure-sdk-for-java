@@ -24,7 +24,7 @@ public final class ManagedNetworkSettingsRulesCreateOrUpdateMockTests {
     @Test
     public void testCreateOrUpdate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"type\":\"OutboundRule\",\"category\":\"UserDefined\",\"status\":\"Provisioning\",\"errorInformation\":\"bfgbznlihbkup\",\"parentRuleNames\":[\"wyftvy\"]},\"id\":\"yqzjfvbnyyjvzlsc\",\"name\":\"zvvsxmy\",\"type\":\"ssgbscq\"}";
+            = "{\"properties\":{\"type\":\"OutboundRule\",\"category\":\"Recommended\",\"status\":\"Failed\",\"errorInformation\":\"dkvhui\",\"parentRuleNames\":[\"hodisypgapfdwhwb\",\"adokuqnkoskflnj\"]},\"id\":\"srje\",\"name\":\"vmbh\",\"type\":\"m\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -34,12 +34,13 @@ public final class ManagedNetworkSettingsRulesCreateOrUpdateMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         OutboundRuleBasicResource response = manager.managedNetworkSettingsRules()
-            .define("ydnujgblskizprv")
-            .withExistingWorkspace("jvbkjtg", "kcptavci")
-            .withProperties(new OutboundRule().withCategory(RuleCategory.REQUIRED).withStatus(RuleStatus.ACTIVE))
+            .define("tnriyhdbbj")
+            .withExistingWorkspace("pdjomddadwosjxy", "wvilky")
+            .withProperties(
+                new OutboundRule().withCategory(RuleCategory.DEPENDENCY).withStatus(RuleStatus.PROVISIONING))
             .create();
 
-        Assertions.assertEquals(RuleCategory.USER_DEFINED, response.properties().category());
-        Assertions.assertEquals(RuleStatus.PROVISIONING, response.properties().status());
+        Assertions.assertEquals(RuleCategory.RECOMMENDED, response.properties().category());
+        Assertions.assertEquals(RuleStatus.FAILED, response.properties().status());
     }
 }

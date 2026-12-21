@@ -13,20 +13,20 @@ public final class MonitorServerlessSparkComputeTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         MonitorServerlessSparkCompute model = BinaryData.fromString(
-            "{\"computeType\":\"ServerlessSpark\",\"computeIdentity\":{\"computeIdentityType\":\"MonitorComputeIdentityBase\"},\"instanceType\":\"gxsvtza\",\"runtimeVersion\":\"hzvqnsqktcmbjwz\"}")
+            "{\"computeType\":\"ServerlessSpark\",\"computeIdentity\":{\"computeIdentityType\":\"MonitorComputeIdentityBase\"},\"instanceType\":\"kwefc\",\"runtimeVersion\":\"o\"}")
             .toObject(MonitorServerlessSparkCompute.class);
-        Assertions.assertEquals("gxsvtza", model.instanceType());
-        Assertions.assertEquals("hzvqnsqktcmbjwz", model.runtimeVersion());
+        Assertions.assertEquals("kwefc", model.instanceType());
+        Assertions.assertEquals("o", model.runtimeVersion());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         MonitorServerlessSparkCompute model
             = new MonitorServerlessSparkCompute().withComputeIdentity(new MonitorComputeIdentityBase())
-                .withInstanceType("gxsvtza")
-                .withRuntimeVersion("hzvqnsqktcmbjwz");
+                .withInstanceType("kwefc")
+                .withRuntimeVersion("o");
         model = BinaryData.fromObject(model).toObject(MonitorServerlessSparkCompute.class);
-        Assertions.assertEquals("gxsvtza", model.instanceType());
-        Assertions.assertEquals("hzvqnsqktcmbjwz", model.runtimeVersion());
+        Assertions.assertEquals("kwefc", model.instanceType());
+        Assertions.assertEquals("o", model.runtimeVersion());
     }
 }

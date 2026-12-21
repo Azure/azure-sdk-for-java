@@ -24,7 +24,7 @@ public final class WorkspaceConnectionsGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"authType\":\"WorkspaceConnectionPropertiesV2\",\"category\":\"GoogleCloudStorage\",\"createdByWorkspaceArmId\":\"jrsdiufqx\",\"error\":\"zijosuzegmcmlzmf\",\"expiryTime\":\"2021-05-17T02:42:57Z\",\"group\":\"Database\",\"isSharedToAll\":true,\"metadata\":{\"gowdavpqyhax\":\"jgwnmxc\",\"gkwpbnefabgt\":\"orzozf\",\"ugddycfyfau\":\"ggoppmxcm\"},\"peRequirement\":\"Required\",\"peStatus\":\"Inactive\",\"sharedUserList\":[\"wkesxvzcxxf\",\"pjpg\"],\"target\":\"brzkmgylmyc\",\"useWorkspaceManagedIdentity\":false},\"id\":\"rrecoiqwnqli\",\"name\":\"lcyhjh\",\"type\":\"kfp\"}";
+            = "{\"properties\":{\"authType\":\"WorkspaceConnectionPropertiesV2\",\"category\":\"Phoenix\",\"createdByWorkspaceArmId\":\"qxhmrilwkcgusvp\",\"error\":\"a\",\"expiryTime\":\"2021-09-13T20:28:31Z\",\"group\":\"File\",\"isSharedToAll\":false,\"metadata\":{\"aslp\":\"qqzikvgwqiwod\",\"tdmhr\":\"aexrzxvffqc\"},\"peRequirement\":\"NotApplicable\",\"peStatus\":\"NotApplicable\",\"sharedUserList\":[\"oepssoqdibygrqci\",\"iwkxikxiqxlx\"],\"target\":\"sy\",\"useWorkspaceManagedIdentity\":false},\"id\":\"rdicstr\",\"name\":\"qgatklio\",\"type\":\"gwpkat\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -34,18 +34,18 @@ public final class WorkspaceConnectionsGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         WorkspaceConnectionPropertiesV2BasicResource response = manager.workspaceConnections()
-            .getWithResponse("qhbwsv", "vqkyaghfvub", "szsveguxaxijp", com.azure.core.util.Context.NONE)
+            .getWithResponse("ypwmveyrcikedmo", "fjuqowuicvjy", "sz", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals(ConnectionCategory.GOOGLE_CLOUD_STORAGE, response.properties().category());
-        Assertions.assertEquals("zijosuzegmcmlzmf", response.properties().error());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-05-17T02:42:57Z"), response.properties().expiryTime());
-        Assertions.assertTrue(response.properties().isSharedToAll());
-        Assertions.assertEquals("jgwnmxc", response.properties().metadata().get("gowdavpqyhax"));
-        Assertions.assertEquals(ManagedPERequirement.REQUIRED, response.properties().peRequirement());
-        Assertions.assertEquals(ManagedPEStatus.INACTIVE, response.properties().peStatus());
-        Assertions.assertEquals("wkesxvzcxxf", response.properties().sharedUserList().get(0));
-        Assertions.assertEquals("brzkmgylmyc", response.properties().target());
+        Assertions.assertEquals(ConnectionCategory.PHOENIX, response.properties().category());
+        Assertions.assertEquals("a", response.properties().error());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-09-13T20:28:31Z"), response.properties().expiryTime());
+        Assertions.assertFalse(response.properties().isSharedToAll());
+        Assertions.assertEquals("qqzikvgwqiwod", response.properties().metadata().get("aslp"));
+        Assertions.assertEquals(ManagedPERequirement.NOT_APPLICABLE, response.properties().peRequirement());
+        Assertions.assertEquals(ManagedPEStatus.NOT_APPLICABLE, response.properties().peStatus());
+        Assertions.assertEquals("oepssoqdibygrqci", response.properties().sharedUserList().get(0));
+        Assertions.assertEquals("sy", response.properties().target());
         Assertions.assertFalse(response.properties().useWorkspaceManagedIdentity());
     }
 }

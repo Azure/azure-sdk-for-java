@@ -14,19 +14,19 @@ public final class CategoricalPredictionDriftMetricThresholdTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CategoricalPredictionDriftMetricThreshold model = BinaryData.fromString(
-            "{\"dataType\":\"Categorical\",\"metric\":\"JensenShannonDistance\",\"threshold\":{\"value\":55.55026448412713}}")
+            "{\"dataType\":\"Categorical\",\"metric\":\"PopulationStabilityIndex\",\"threshold\":{\"value\":64.79225903710652}}")
             .toObject(CategoricalPredictionDriftMetricThreshold.class);
-        Assertions.assertEquals(55.55026448412713D, model.threshold().value());
-        Assertions.assertEquals(CategoricalPredictionDriftMetric.JENSEN_SHANNON_DISTANCE, model.metric());
+        Assertions.assertEquals(64.79225903710652D, model.threshold().value());
+        Assertions.assertEquals(CategoricalPredictionDriftMetric.POPULATION_STABILITY_INDEX, model.metric());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         CategoricalPredictionDriftMetricThreshold model = new CategoricalPredictionDriftMetricThreshold()
-            .withThreshold(new MonitoringThreshold().withValue(55.55026448412713D))
-            .withMetric(CategoricalPredictionDriftMetric.JENSEN_SHANNON_DISTANCE);
+            .withThreshold(new MonitoringThreshold().withValue(64.79225903710652D))
+            .withMetric(CategoricalPredictionDriftMetric.POPULATION_STABILITY_INDEX);
         model = BinaryData.fromObject(model).toObject(CategoricalPredictionDriftMetricThreshold.class);
-        Assertions.assertEquals(55.55026448412713D, model.threshold().value());
-        Assertions.assertEquals(CategoricalPredictionDriftMetric.JENSEN_SHANNON_DISTANCE, model.metric());
+        Assertions.assertEquals(64.79225903710652D, model.threshold().value());
+        Assertions.assertEquals(CategoricalPredictionDriftMetric.POPULATION_STABILITY_INDEX, model.metric());
     }
 }

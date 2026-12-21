@@ -16,34 +16,35 @@ public final class RollingInputDataTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RollingInputData model = BinaryData.fromString(
-            "{\"inputDataType\":\"Rolling\",\"preprocessingComponentId\":\"rztiochlutixmqr\",\"windowOffset\":\"PT147H56M58S\",\"windowSize\":\"PT161H17M15S\",\"columns\":{\"unfhiucnmfbcp\":\"cbfzmc\"},\"dataContext\":\"ktkrumzuedky\",\"jobInputType\":\"custom_model\",\"uri\":\"fv\"}")
+            "{\"inputDataType\":\"Rolling\",\"preprocessingComponentId\":\"zsieuscplhyvd\",\"windowOffset\":\"PT152H3M6S\",\"windowSize\":\"PT38H29M57S\",\"columns\":{\"ezsvkolrupjov\":\"kxitds\",\"razwzlpzbt\":\"ozsaye\"},\"dataContext\":\"ykykip\",\"jobInputType\":\"mlflow_model\",\"uri\":\"dyepfno\"}")
             .toObject(RollingInputData.class);
-        Assertions.assertEquals("cbfzmc", model.columns().get("unfhiucnmfbcp"));
-        Assertions.assertEquals("ktkrumzuedky", model.dataContext());
-        Assertions.assertEquals(JobInputType.CUSTOM_MODEL, model.jobInputType());
-        Assertions.assertEquals("fv", model.uri());
-        Assertions.assertEquals("rztiochlutixmqr", model.preprocessingComponentId());
-        Assertions.assertEquals(Duration.parse("PT147H56M58S"), model.windowOffset());
-        Assertions.assertEquals(Duration.parse("PT161H17M15S"), model.windowSize());
+        Assertions.assertEquals("kxitds", model.columns().get("ezsvkolrupjov"));
+        Assertions.assertEquals("ykykip", model.dataContext());
+        Assertions.assertEquals(JobInputType.MLFLOW_MODEL, model.jobInputType());
+        Assertions.assertEquals("dyepfno", model.uri());
+        Assertions.assertEquals("zsieuscplhyvd", model.preprocessingComponentId());
+        Assertions.assertEquals(Duration.parse("PT152H3M6S"), model.windowOffset());
+        Assertions.assertEquals(Duration.parse("PT38H29M57S"), model.windowSize());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        RollingInputData model = new RollingInputData().withColumns(mapOf("unfhiucnmfbcp", "cbfzmc"))
-            .withDataContext("ktkrumzuedky")
-            .withJobInputType(JobInputType.CUSTOM_MODEL)
-            .withUri("fv")
-            .withPreprocessingComponentId("rztiochlutixmqr")
-            .withWindowOffset(Duration.parse("PT147H56M58S"))
-            .withWindowSize(Duration.parse("PT161H17M15S"));
+        RollingInputData model
+            = new RollingInputData().withColumns(mapOf("ezsvkolrupjov", "kxitds", "razwzlpzbt", "ozsaye"))
+                .withDataContext("ykykip")
+                .withJobInputType(JobInputType.MLFLOW_MODEL)
+                .withUri("dyepfno")
+                .withPreprocessingComponentId("zsieuscplhyvd")
+                .withWindowOffset(Duration.parse("PT152H3M6S"))
+                .withWindowSize(Duration.parse("PT38H29M57S"));
         model = BinaryData.fromObject(model).toObject(RollingInputData.class);
-        Assertions.assertEquals("cbfzmc", model.columns().get("unfhiucnmfbcp"));
-        Assertions.assertEquals("ktkrumzuedky", model.dataContext());
-        Assertions.assertEquals(JobInputType.CUSTOM_MODEL, model.jobInputType());
-        Assertions.assertEquals("fv", model.uri());
-        Assertions.assertEquals("rztiochlutixmqr", model.preprocessingComponentId());
-        Assertions.assertEquals(Duration.parse("PT147H56M58S"), model.windowOffset());
-        Assertions.assertEquals(Duration.parse("PT161H17M15S"), model.windowSize());
+        Assertions.assertEquals("kxitds", model.columns().get("ezsvkolrupjov"));
+        Assertions.assertEquals("ykykip", model.dataContext());
+        Assertions.assertEquals(JobInputType.MLFLOW_MODEL, model.jobInputType());
+        Assertions.assertEquals("dyepfno", model.uri());
+        Assertions.assertEquals("zsieuscplhyvd", model.preprocessingComponentId());
+        Assertions.assertEquals(Duration.parse("PT152H3M6S"), model.windowOffset());
+        Assertions.assertEquals(Duration.parse("PT38H29M57S"), model.windowSize());
     }
 
     // Use "Map.of" if available

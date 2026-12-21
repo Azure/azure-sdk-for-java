@@ -12,8 +12,8 @@ public final class ListUsagesResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ListUsagesResult model = BinaryData.fromString(
-            "{\"value\":[{\"id\":\"ahjjido\",\"amlWorkspaceLocation\":\"vltcvmahpuwku\",\"type\":\"bnhi\",\"unit\":\"Count\",\"currentValue\":3404950153538455871,\"limit\":7166611836204908221,\"name\":{\"value\":\"wbifnnhlsf\",\"localizedValue\":\"simtfcqmmy\"}}],\"nextLink\":\"rpelpfijtezg\"}")
+            "{\"value\":[{\"id\":\"serwyc\",\"amlWorkspaceLocation\":\"ytjwgetfigw\",\"type\":\"qjxzi\",\"unit\":\"Count\",\"currentValue\":3003115397839796054,\"limit\":7274015908899060213,\"name\":{\"value\":\"ubwggxzsshxliqm\",\"localizedValue\":\"kwhfmdoiiyobqzwj\"}}],\"nextLink\":\"wrsofxcacrm\"}")
             .toObject(ListUsagesResult.class);
-        Assertions.assertEquals("rpelpfijtezg", model.nextLink());
+        Assertions.assertEquals("wrsofxcacrm", model.nextLink());
     }
 }

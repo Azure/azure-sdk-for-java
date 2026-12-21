@@ -21,7 +21,7 @@ public final class ComputesListNodesMockTests {
     @Test
     public void testListNodes() throws Exception {
         String responseStr
-            = "{\"nodes\":[{\"nodeId\":\"qifsgzfgxwfxji\",\"privateIpAddress\":\"dsohwnnayo\",\"publicIpAddress\":\"hjxhpppnksqiwl\",\"port\":938916428,\"nodeState\":\"running\",\"runId\":\"seohoygowdz\"}]}";
+            = "{\"nodes\":[{\"nodeId\":\"pwgw\",\"privateIpAddress\":\"cfamuikisppygoth\",\"publicIpAddress\":\"irhhbogxw\",\"port\":233458617,\"nodeState\":\"preparing\",\"runId\":\"erpusoz\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -30,8 +30,8 @@ public final class ComputesListNodesMockTests {
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        PagedIterable<AmlComputeNodeInformation> response
-            = manager.computes().listNodes("nenxg", "hmmgblqyfg", "b", com.azure.core.util.Context.NONE);
+        PagedIterable<AmlComputeNodeInformation> response = manager.computes()
+            .listNodes("ebfeityantecvtt", "gopdjqnsicucqt", "ciexscxhzhjj", com.azure.core.util.Context.NONE);
 
     }
 }

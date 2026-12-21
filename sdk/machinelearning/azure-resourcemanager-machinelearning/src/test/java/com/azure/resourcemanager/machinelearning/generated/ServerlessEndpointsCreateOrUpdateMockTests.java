@@ -33,7 +33,7 @@ public final class ServerlessEndpointsCreateOrUpdateMockTests {
     @Test
     public void testCreateOrUpdate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"authMode\":\"KeyAndAAD\",\"contentSafety\":{\"contentSafetyStatus\":\"Disabled\"},\"endpointState\":\"Suspended\",\"inferenceEndpoint\":{\"headers\":{\"iy\":\"tzyfktbayhasnjal\"},\"uri\":\"lkqyezyz\"},\"marketplaceSubscriptionId\":\"rdfdssofuxystltk\",\"modelSettings\":{\"modelId\":\"koi\"},\"provisioningState\":\"Succeeded\"},\"identity\":{\"principalId\":\"wzubfgo\",\"tenantId\":\"zbueiydoqbru\",\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentities\":{\"wgznacmkwcy\":{\"principalId\":\"xhednkzjtrj\",\"clientId\":\"pzrtseixpk\"},\"zbkhtvug\":{\"principalId\":\"jniadgzxbwn\",\"clientId\":\"ihctyukmz\"},\"jykiumagfy\":{\"principalId\":\"tiqlmvnfyfyftkv\",\"clientId\":\"d\"}}},\"kind\":\"majjzplgtwfkflcv\",\"sku\":{\"name\":\"kbebuafbddm\",\"tier\":\"Basic\",\"size\":\"nml\",\"family\":\"gzzohtag\",\"capacity\":1597558349},\"location\":\"dqhqg\",\"tags\":{\"v\":\"ypoosfxzob\"},\"id\":\"vhbt\",\"name\":\"gxgl\",\"type\":\"md\"}";
+            = "{\"properties\":{\"authMode\":\"Key\",\"contentSafety\":{\"contentSafetyStatus\":\"Enabled\"},\"endpointState\":\"Unknown\",\"inferenceEndpoint\":{\"headers\":{\"mhzbcuj\":\"izxql\",\"emny\":\"zlgyerm\"},\"uri\":\"hoqpbfjfcbweabpt\"},\"marketplaceSubscriptionId\":\"kuquvcgvnomlcldo\",\"modelSettings\":{\"modelId\":\"uafuclopn\"},\"provisioningState\":\"Succeeded\"},\"identity\":{\"principalId\":\"wsmdoowfrgd\",\"tenantId\":\"gbhtpomiustkqywa\",\"type\":\"SystemAssigned\",\"userAssignedIdentities\":{\"udekm\":{\"principalId\":\"rskvtzbkeeo\",\"clientId\":\"fedxgd\"},\"ztu\":{\"principalId\":\"wzm\",\"clientId\":\"cdfdxthq\"},\"lswlxdknxctglzb\":{\"principalId\":\"rd\",\"clientId\":\"ijdhzkwvueweivaj\"},\"wjudx\":{\"principalId\":\"dfsg\",\"clientId\":\"gyiw\"}}},\"kind\":\"vnazcf\",\"sku\":{\"name\":\"hnqiyevjehts\",\"tier\":\"Premium\",\"size\":\"xsehflfmabpyz\",\"family\":\"plphfstvurtk\",\"capacity\":1048800176},\"location\":\"vaxwzbwxx\",\"tags\":{\"rnrjzzuimpiybm\":\"sxsrrhryrbbe\",\"xmfbik\":\"btihc\"},\"id\":\"uvqqo\",\"name\":\"ht\",\"type\":\"twnqtjcem\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -43,36 +43,36 @@ public final class ServerlessEndpointsCreateOrUpdateMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         ServerlessEndpoint response = manager.serverlessEndpoints()
-            .define("dedijd")
-            .withRegion("hysrmk")
-            .withExistingWorkspace("mehcdfd", "thqnztuki")
+            .define("yz")
+            .withRegion("ffkzlchrkiwp")
+            .withExistingWorkspace("upirvdonka", "ngvgjgcwwuusjjht")
             .withProperties(new ServerlessEndpointProperties().withAuthMode(ServerlessInferenceEndpointAuthMode.KEY)
-                .withContentSafety(new ContentSafety().withContentSafetyStatus(ContentSafetyStatus.DISABLED))
-                .withModelSettings(new ModelSettings().withModelId("iwbwjudxzfvna")))
-            .withTags(mapOf("dzvg", "snxzljxaayx", "jge", "ujk", "udyrsir", "zdbigitra"))
-            .withIdentity(new ManagedServiceIdentity().withType(ManagedServiceIdentityType.USER_ASSIGNED)
-                .withUserAssignedIdentities(mapOf("sdisxsrrhryrbb", new UserAssignedIdentity())))
-            .withKind("rnrjzzuimpiybm")
-            .withSku(new Sku().withName("tihcgxmfbiksuvqq")
-                .withTier(SkuTier.FREE)
-                .withSize("qtwnqtjcemiasic")
-                .withFamily("xqnlmjvpmsdfibwv")
-                .withCapacity(550202192))
+                .withContentSafety(new ContentSafety().withContentSafetyStatus(ContentSafetyStatus.ENABLED))
+                .withModelSettings(new ModelSettings().withModelId("dubmazlx")))
+            .withTags(mapOf("rugotfrdlfe", "hflxnni", "igksni", "exbrvbdyriyray"))
+            .withIdentity(new ManagedServiceIdentity().withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED)
+                .withUserAssignedIdentities(mapOf("sytmpfsl", new UserAssignedIdentity())))
+            .withKind("vsqsbqr")
+            .withSku(new Sku().withName("pi")
+                .withTier(SkuTier.BASIC)
+                .withSize("kdlyjzi")
+                .withFamily("ef")
+                .withCapacity(1663836598))
             .create();
 
-        Assertions.assertEquals("dqhqg", response.location());
-        Assertions.assertEquals("ypoosfxzob", response.tags().get("v"));
-        Assertions.assertEquals(ServerlessInferenceEndpointAuthMode.KEY_AND_AAD, response.properties().authMode());
-        Assertions.assertEquals(ContentSafetyStatus.DISABLED,
+        Assertions.assertEquals("vaxwzbwxx", response.location());
+        Assertions.assertEquals("sxsrrhryrbbe", response.tags().get("rnrjzzuimpiybm"));
+        Assertions.assertEquals(ServerlessInferenceEndpointAuthMode.KEY, response.properties().authMode());
+        Assertions.assertEquals(ContentSafetyStatus.ENABLED,
             response.properties().contentSafety().contentSafetyStatus());
-        Assertions.assertEquals("koi", response.properties().modelSettings().modelId());
-        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED, response.identity().type());
-        Assertions.assertEquals("majjzplgtwfkflcv", response.kind());
-        Assertions.assertEquals("kbebuafbddm", response.sku().name());
-        Assertions.assertEquals(SkuTier.BASIC, response.sku().tier());
-        Assertions.assertEquals("nml", response.sku().size());
-        Assertions.assertEquals("gzzohtag", response.sku().family());
-        Assertions.assertEquals(1597558349, response.sku().capacity());
+        Assertions.assertEquals("uafuclopn", response.properties().modelSettings().modelId());
+        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED, response.identity().type());
+        Assertions.assertEquals("vnazcf", response.kind());
+        Assertions.assertEquals("hnqiyevjehts", response.sku().name());
+        Assertions.assertEquals(SkuTier.PREMIUM, response.sku().tier());
+        Assertions.assertEquals("xsehflfmabpyz", response.sku().size());
+        Assertions.assertEquals("plphfstvurtk", response.sku().family());
+        Assertions.assertEquals(1048800176, response.sku().capacity());
     }
 
     // Use "Map.of" if available

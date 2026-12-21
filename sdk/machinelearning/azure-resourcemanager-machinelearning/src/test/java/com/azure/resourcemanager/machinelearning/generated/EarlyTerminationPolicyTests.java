@@ -12,18 +12,18 @@ public final class EarlyTerminationPolicyTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         EarlyTerminationPolicy model = BinaryData.fromString(
-            "{\"policyType\":\"EarlyTerminationPolicy\",\"delayEvaluation\":42280374,\"evaluationInterval\":1699620623}")
+            "{\"policyType\":\"EarlyTerminationPolicy\",\"delayEvaluation\":66237922,\"evaluationInterval\":1450485570}")
             .toObject(EarlyTerminationPolicy.class);
-        Assertions.assertEquals(42280374, model.delayEvaluation());
-        Assertions.assertEquals(1699620623, model.evaluationInterval());
+        Assertions.assertEquals(66237922, model.delayEvaluation());
+        Assertions.assertEquals(1450485570, model.evaluationInterval());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         EarlyTerminationPolicy model
-            = new EarlyTerminationPolicy().withDelayEvaluation(42280374).withEvaluationInterval(1699620623);
+            = new EarlyTerminationPolicy().withDelayEvaluation(66237922).withEvaluationInterval(1450485570);
         model = BinaryData.fromObject(model).toObject(EarlyTerminationPolicy.class);
-        Assertions.assertEquals(42280374, model.delayEvaluation());
-        Assertions.assertEquals(1699620623, model.evaluationInterval());
+        Assertions.assertEquals(66237922, model.delayEvaluation());
+        Assertions.assertEquals(1450485570, model.evaluationInterval());
     }
 }

@@ -13,11 +13,11 @@ import org.junit.jupiter.api.Assertions;
 public final class EstimatedVMPriceTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        EstimatedVMPrice model = BinaryData
-            .fromString("{\"retailPrice\":59.713389494011295,\"osType\":\"Windows\",\"vmTier\":\"Standard\"}")
-            .toObject(EstimatedVMPrice.class);
-        Assertions.assertEquals(59.713389494011295, model.retailPrice());
-        Assertions.assertEquals(VMPriceOSType.WINDOWS, model.osType());
+        EstimatedVMPrice model
+            = BinaryData.fromString("{\"retailPrice\":60.08739214651969,\"osType\":\"Linux\",\"vmTier\":\"Standard\"}")
+                .toObject(EstimatedVMPrice.class);
+        Assertions.assertEquals(60.08739214651969, model.retailPrice());
+        Assertions.assertEquals(VMPriceOSType.LINUX, model.osType());
         Assertions.assertEquals(VMTier.STANDARD, model.vmTier());
     }
 }

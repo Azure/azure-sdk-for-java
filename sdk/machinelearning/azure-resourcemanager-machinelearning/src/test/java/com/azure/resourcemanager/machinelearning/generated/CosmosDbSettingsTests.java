@@ -12,14 +12,14 @@ public final class CosmosDbSettingsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CosmosDbSettings model
-            = BinaryData.fromString("{\"collectionsThroughput\":974943815}").toObject(CosmosDbSettings.class);
-        Assertions.assertEquals(974943815, model.collectionsThroughput());
+            = BinaryData.fromString("{\"collectionsThroughput\":211064208}").toObject(CosmosDbSettings.class);
+        Assertions.assertEquals(211064208, model.collectionsThroughput());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        CosmosDbSettings model = new CosmosDbSettings().withCollectionsThroughput(974943815);
+        CosmosDbSettings model = new CosmosDbSettings().withCollectionsThroughput(211064208);
         model = BinaryData.fromObject(model).toObject(CosmosDbSettings.class);
-        Assertions.assertEquals(974943815, model.collectionsThroughput());
+        Assertions.assertEquals(211064208, model.collectionsThroughput());
     }
 }

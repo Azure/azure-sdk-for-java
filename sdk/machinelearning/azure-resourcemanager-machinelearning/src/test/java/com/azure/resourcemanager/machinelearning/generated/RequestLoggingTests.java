@@ -13,14 +13,14 @@ public final class RequestLoggingTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RequestLogging model
-            = BinaryData.fromString("{\"captureHeaders\":[\"ytllhdyzmy\"]}").toObject(RequestLogging.class);
-        Assertions.assertEquals("ytllhdyzmy", model.captureHeaders().get(0));
+            = BinaryData.fromString("{\"captureHeaders\":[\"bmxsnxoc\"]}").toObject(RequestLogging.class);
+        Assertions.assertEquals("bmxsnxoc", model.captureHeaders().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        RequestLogging model = new RequestLogging().withCaptureHeaders(Arrays.asList("ytllhdyzmy"));
+        RequestLogging model = new RequestLogging().withCaptureHeaders(Arrays.asList("bmxsnxoc"));
         model = BinaryData.fromObject(model).toObject(RequestLogging.class);
-        Assertions.assertEquals("ytllhdyzmy", model.captureHeaders().get(0));
+        Assertions.assertEquals("bmxsnxoc", model.captureHeaders().get(0));
     }
 }

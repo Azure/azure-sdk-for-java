@@ -21,7 +21,8 @@ import reactor.core.publisher.Mono;
 public final class WorkspaceFeaturesListMockTests {
     @Test
     public void testList() throws Exception {
-        String responseStr = "{\"value\":[{\"id\":\"yxlsy\",\"displayName\":\"kjrqdt\",\"description\":\"caoc\"}]}";
+        String responseStr
+            = "{\"value\":[{\"id\":\"wcnd\",\"displayName\":\"lxdlhtalzcjawkyx\",\"description\":\"noypqussxiajicrs\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,10 +32,10 @@ public final class WorkspaceFeaturesListMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<AmlUserFeature> response
-            = manager.workspaceFeatures().list("vwplxmuzltn", "eolghgte", com.azure.core.util.Context.NONE);
+            = manager.workspaceFeatures().list("edrbzzb", "yag", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("yxlsy", response.iterator().next().id());
-        Assertions.assertEquals("kjrqdt", response.iterator().next().displayName());
-        Assertions.assertEquals("caoc", response.iterator().next().description());
+        Assertions.assertEquals("wcnd", response.iterator().next().id());
+        Assertions.assertEquals("lxdlhtalzcjawkyx", response.iterator().next().displayName());
+        Assertions.assertEquals("noypqussxiajicrs", response.iterator().next().description());
     }
 }

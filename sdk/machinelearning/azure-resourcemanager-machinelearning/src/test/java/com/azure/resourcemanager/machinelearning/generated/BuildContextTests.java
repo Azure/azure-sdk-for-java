@@ -11,17 +11,17 @@ import org.junit.jupiter.api.Assertions;
 public final class BuildContextTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        BuildContext model = BinaryData.fromString("{\"contextUri\":\"q\",\"dockerfilePath\":\"mcwsldrizetpwb\"}")
+        BuildContext model = BinaryData.fromString("{\"contextUri\":\"yyrmfsvbp\",\"dockerfilePath\":\"bopfppdbwnup\"}")
             .toObject(BuildContext.class);
-        Assertions.assertEquals("q", model.contextUri());
-        Assertions.assertEquals("mcwsldrizetpwb", model.dockerfilePath());
+        Assertions.assertEquals("yyrmfsvbp", model.contextUri());
+        Assertions.assertEquals("bopfppdbwnup", model.dockerfilePath());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        BuildContext model = new BuildContext().withContextUri("q").withDockerfilePath("mcwsldrizetpwb");
+        BuildContext model = new BuildContext().withContextUri("yyrmfsvbp").withDockerfilePath("bopfppdbwnup");
         model = BinaryData.fromObject(model).toObject(BuildContext.class);
-        Assertions.assertEquals("q", model.contextUri());
-        Assertions.assertEquals("mcwsldrizetpwb", model.dockerfilePath());
+        Assertions.assertEquals("yyrmfsvbp", model.contextUri());
+        Assertions.assertEquals("bopfppdbwnup", model.dockerfilePath());
     }
 }

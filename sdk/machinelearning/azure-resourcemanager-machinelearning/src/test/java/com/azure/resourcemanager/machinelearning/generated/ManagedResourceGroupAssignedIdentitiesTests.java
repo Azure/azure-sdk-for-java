@@ -11,16 +11,16 @@ import org.junit.jupiter.api.Assertions;
 public final class ManagedResourceGroupAssignedIdentitiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        ManagedResourceGroupAssignedIdentities model = BinaryData.fromString("{\"principalId\":\"dunyg\"}")
-            .toObject(ManagedResourceGroupAssignedIdentities.class);
-        Assertions.assertEquals("dunyg", model.principalId());
+        ManagedResourceGroupAssignedIdentities model
+            = BinaryData.fromString("{\"principalId\":\"rc\"}").toObject(ManagedResourceGroupAssignedIdentities.class);
+        Assertions.assertEquals("rc", model.principalId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ManagedResourceGroupAssignedIdentities model
-            = new ManagedResourceGroupAssignedIdentities().withPrincipalId("dunyg");
+            = new ManagedResourceGroupAssignedIdentities().withPrincipalId("rc");
         model = BinaryData.fromObject(model).toObject(ManagedResourceGroupAssignedIdentities.class);
-        Assertions.assertEquals("dunyg", model.principalId());
+        Assertions.assertEquals("rc", model.principalId());
     }
 }

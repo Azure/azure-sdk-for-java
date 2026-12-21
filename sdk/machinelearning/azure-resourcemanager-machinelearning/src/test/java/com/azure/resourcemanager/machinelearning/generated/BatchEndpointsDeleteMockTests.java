@@ -27,7 +27,7 @@ public final class BatchEndpointsDeleteMockTests {
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        manager.batchEndpoints().delete("scygyzhcvlavyr", "lndxrmyzvti", "jtpdru", com.azure.core.util.Context.NONE);
+        manager.batchEndpoints().delete("qgzkuobc", "obnaqei", "pliqlyug", com.azure.core.util.Context.NONE);
 
     }
 }

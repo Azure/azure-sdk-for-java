@@ -28,7 +28,7 @@ public final class DataVersionsDeleteWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         manager.dataVersions()
-            .deleteWithResponse("kiyaosthulzugi", "gspxldlnoc", "cygimizl", "kjbwmgksrlmspppo",
+            .deleteWithResponse("ibweua", "gtxlzncoqxtvytzq", "yldjvzm", "yrazzstjvcszb",
                 com.azure.core.util.Context.NONE);
 
     }

@@ -15,22 +15,21 @@ public final class PrivateEndpointConnectionListResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         PrivateEndpointConnectionListResult model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"privateEndpoint\":{\"id\":\"pwqpjn\",\"subnetArmId\":\"khtupsvyou\"},\"privateLinkServiceConnectionState\":{\"actionsRequired\":\"iyxfwkztsmsfbevy\",\"description\":\"znfhkqytk\",\"status\":\"Rejected\"},\"provisioningState\":\"Deleting\"},\"identity\":{\"principalId\":\"fzdgjfcycrsvloy\",\"tenantId\":\"igqkzjuqwqa\",\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentities\":{\"rtek\":{\"principalId\":\"pixhyoipnfdbgsos\",\"clientId\":\"enezfvbennmfkbpj\"},\"youergaghp\":{\"principalId\":\"nthropmdudsyiu\",\"clientId\":\"tvktjhffecqko\"}}},\"sku\":{\"name\":\"xkpyehhfdyldh\",\"tier\":\"Premium\",\"size\":\"zfz\",\"family\":\"yuqht\",\"capacity\":2060801349},\"location\":\"unokakzwhpjl\",\"tags\":{\"yifop\":\"edznmxrfomckewv\",\"xfptofh\":\"fjjtpdyzou\"},\"id\":\"uywezygvadg\",\"name\":\"aqwvkgjpytpmpvdn\",\"type\":\"gehlufbortbnu\"},{\"properties\":{\"privateEndpoint\":{\"id\":\"xzsvbxxyji\",\"subnetArmId\":\"kobqoclflioe\"},\"privateLinkServiceConnectionState\":{\"actionsRequired\":\"xessmvrk\",\"description\":\"sqeq\",\"status\":\"Approved\"},\"provisioningState\":\"Failed\"},\"identity\":{\"principalId\":\"esbrujbjpppktl\",\"tenantId\":\"ib\",\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentities\":{\"f\":{\"principalId\":\"eatnejrnminzq\",\"clientId\":\"gtkihonikzsr\"},\"bmcarmo\":{\"principalId\":\"jilzfbpntogke\",\"clientId\":\"ck\"},\"gga\":{\"principalId\":\"xxkwykuqdndx\",\"clientId\":\"kh\"}}},\"sku\":{\"name\":\"dgtfpeersc\",\"tier\":\"Premium\",\"size\":\"rnjr\",\"family\":\"fmbgacn\",\"capacity\":1310319700},\"location\":\"tncmspsanmam\",\"tags\":{\"lfvhlqcskkqjm\":\"kqiq\"},\"id\":\"tueipuugkwdr\",\"name\":\"mrpahuuonj\",\"type\":\"kxukguehvvpxjoe\"},{\"properties\":{\"privateEndpoint\":{\"id\":\"j\",\"subnetArmId\":\"eui\"},\"privateLinkServiceConnectionState\":{\"actionsRequired\":\"tonvhgnhtmeplhb\",\"description\":\"bap\",\"status\":\"Pending\"},\"provisioningState\":\"Failed\"},\"identity\":{\"principalId\":\"a\",\"tenantId\":\"c\",\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentities\":{\"wlvi\":{\"principalId\":\"iqpmnufz\",\"clientId\":\"chxwwuzdmh\"}}},\"sku\":{\"name\":\"mxm\",\"tier\":\"Free\",\"size\":\"dsjipdviscotyxb\",\"family\":\"ifefndslv\",\"capacity\":1494772376},\"location\":\"mwsieeailwdqmqf\",\"tags\":{\"kuuyiuyuaf\":\"otmfxlkdlgwgna\",\"hdcfm\":\"xlxicwgp\"},\"id\":\"cfasfodropal\",\"name\":\"ngtwyuskwgq\",\"type\":\"ntaumd\"}],\"nextLink\":\"jlvkrkegtyczupp\"}")
+            "{\"value\":[{\"properties\":{\"privateEndpoint\":{\"id\":\"qdsjipdvisc\",\"subnetArmId\":\"yx\"},\"privateLinkServiceConnectionState\":{\"actionsRequired\":\"ifefndslv\",\"description\":\"oemwsi\",\"status\":\"Approved\"},\"provisioningState\":\"Deleting\"},\"identity\":{\"principalId\":\"qmqfydeotmfxl\",\"tenantId\":\"lgwgnamku\",\"type\":\"UserAssigned\",\"userAssignedIdentities\":{\"mfzcfasfodropalv\":{\"principalId\":\"uafixlxicwgp\",\"clientId\":\"dc\"},\"taumd\":{\"principalId\":\"tw\",\"clientId\":\"skwgqr\"},\"zqvabmhvsexd\":{\"principalId\":\"jlvkrkegtyczupp\",\"clientId\":\"xlzmiyddee\"}}},\"sku\":{\"name\":\"tbapfcz\",\"tier\":\"Basic\",\"size\":\"rlqbpxyazkjpir\",\"family\":\"xvb\",\"capacity\":437935107},\"location\":\"yegbthms\",\"tags\":{\"ozfvualjt\":\"jbuiggru\",\"hscj\":\"oivsdwsngkrf\",\"hwahfbw\":\"akmhz\"},\"id\":\"bnnxem\",\"name\":\"ynuqqkotauratnic\",\"type\":\"pfzsclefyrl\"},{\"properties\":{\"privateEndpoint\":{\"id\":\"qlmfdg\",\"subnetArmId\":\"bbuypwovvvsflee\"},\"privateLinkServiceConnectionState\":{\"actionsRequired\":\"qayrehjuqwva\",\"description\":\"rlzh\",\"status\":\"Rejected\"},\"provisioningState\":\"Succeeded\"},\"identity\":{\"principalId\":\"nqqz\",\"tenantId\":\"nqzubfonfdbgmk\",\"type\":\"UserAssigned\",\"userAssignedIdentities\":{\"amkaepl\":{\"principalId\":\"wtewf\",\"clientId\":\"wyrkbrehzlrynjpc\"}}},\"sku\":{\"name\":\"jub\",\"tier\":\"Premium\",\"size\":\"wevtjrieikmwla\",\"family\":\"lfnisyxg\",\"capacity\":717890660},\"location\":\"tredscnnstjc\",\"tags\":{\"zclo\":\"vtzrxzhclecwwtz\",\"pgidhzgyresgzsdt\":\"hy\",\"kvy\":\"wbyorjplbchych\"},\"id\":\"bqvum\",\"name\":\"xqjsiuepm\",\"type\":\"xfnzlpq\"}],\"nextLink\":\"ft\"}")
             .toObject(PrivateEndpointConnectionListResult.class);
-        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED,
-            model.value().get(0).identity().type());
-        Assertions.assertEquals("xkpyehhfdyldh", model.value().get(0).sku().name());
-        Assertions.assertEquals(SkuTier.PREMIUM, model.value().get(0).sku().tier());
-        Assertions.assertEquals("zfz", model.value().get(0).sku().size());
-        Assertions.assertEquals("yuqht", model.value().get(0).sku().family());
-        Assertions.assertEquals(2060801349, model.value().get(0).sku().capacity());
-        Assertions.assertEquals("unokakzwhpjl", model.value().get(0).location());
-        Assertions.assertEquals("edznmxrfomckewv", model.value().get(0).tags().get("yifop"));
-        Assertions.assertEquals("iyxfwkztsmsfbevy",
+        Assertions.assertEquals(ManagedServiceIdentityType.USER_ASSIGNED, model.value().get(0).identity().type());
+        Assertions.assertEquals("tbapfcz", model.value().get(0).sku().name());
+        Assertions.assertEquals(SkuTier.BASIC, model.value().get(0).sku().tier());
+        Assertions.assertEquals("rlqbpxyazkjpir", model.value().get(0).sku().size());
+        Assertions.assertEquals("xvb", model.value().get(0).sku().family());
+        Assertions.assertEquals(437935107, model.value().get(0).sku().capacity());
+        Assertions.assertEquals("yegbthms", model.value().get(0).location());
+        Assertions.assertEquals("jbuiggru", model.value().get(0).tags().get("ozfvualjt"));
+        Assertions.assertEquals("ifefndslv",
             model.value().get(0).privateLinkServiceConnectionState().actionsRequired());
-        Assertions.assertEquals("znfhkqytk", model.value().get(0).privateLinkServiceConnectionState().description());
-        Assertions.assertEquals(PrivateEndpointServiceConnectionStatus.REJECTED,
+        Assertions.assertEquals("oemwsi", model.value().get(0).privateLinkServiceConnectionState().description());
+        Assertions.assertEquals(PrivateEndpointServiceConnectionStatus.APPROVED,
             model.value().get(0).privateLinkServiceConnectionState().status());
-        Assertions.assertEquals("jlvkrkegtyczupp", model.nextLink());
+        Assertions.assertEquals("ft", model.nextLink());
     }
 }

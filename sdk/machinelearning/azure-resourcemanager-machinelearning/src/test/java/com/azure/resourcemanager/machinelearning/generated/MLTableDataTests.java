@@ -15,36 +15,34 @@ public final class MLTableDataTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         MLTableData model = BinaryData.fromString(
-            "{\"dataType\":\"mltable\",\"referencedUris\":[\"pgogtqxepny\",\"b\",\"uajlyj\"],\"dataUri\":\"lvofqzhvfcibyfmo\",\"isAnonymous\":false,\"isArchived\":false,\"description\":\"pvdwxf\",\"properties\":{\"jrkambtrnegvmnv\":\"ivwzjbhyzs\",\"qvldspastjbkkd\":\"q\",\"apeewchpxlkt\":\"flvestmjlxrrilo\",\"ufuztcktyhjtq\":\"kuziycsle\"},\"tags\":{\"jvpglydzgk\":\"gzulwmmrqzzr\",\"yutnwytpzdmov\":\"vqeevtoep\",\"aawzqadfl\":\"vf\",\"riglaec\":\"z\"}}")
+            "{\"dataType\":\"mltable\",\"referencedUris\":[\"birx\"],\"dataUri\":\"pybsrfbjfdtw\",\"isAnonymous\":true,\"isArchived\":true,\"description\":\"pvjzbe\",\"properties\":{\"uoujmkcjhwqy\":\"zznfqqnvwpmqta\"},\"tags\":{\"jewgdrjerv\":\"ybn\"}}")
             .toObject(MLTableData.class);
-        Assertions.assertEquals("pvdwxf", model.description());
-        Assertions.assertEquals("ivwzjbhyzs", model.properties().get("jrkambtrnegvmnv"));
-        Assertions.assertEquals("gzulwmmrqzzr", model.tags().get("jvpglydzgk"));
-        Assertions.assertFalse(model.isAnonymous());
-        Assertions.assertFalse(model.isArchived());
-        Assertions.assertEquals("lvofqzhvfcibyfmo", model.dataUri());
-        Assertions.assertEquals("pgogtqxepny", model.referencedUris().get(0));
+        Assertions.assertEquals("pvjzbe", model.description());
+        Assertions.assertEquals("zznfqqnvwpmqta", model.properties().get("uoujmkcjhwqy"));
+        Assertions.assertEquals("ybn", model.tags().get("jewgdrjerv"));
+        Assertions.assertTrue(model.isAnonymous());
+        Assertions.assertTrue(model.isArchived());
+        Assertions.assertEquals("pybsrfbjfdtw", model.dataUri());
+        Assertions.assertEquals("birx", model.referencedUris().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        MLTableData model = new MLTableData().withDescription("pvdwxf")
-            .withProperties(mapOf("jrkambtrnegvmnv", "ivwzjbhyzs", "qvldspastjbkkd", "q", "apeewchpxlkt",
-                "flvestmjlxrrilo", "ufuztcktyhjtq", "kuziycsle"))
-            .withTags(
-                mapOf("jvpglydzgk", "gzulwmmrqzzr", "yutnwytpzdmov", "vqeevtoep", "aawzqadfl", "vf", "riglaec", "z"))
-            .withIsAnonymous(false)
-            .withIsArchived(false)
-            .withDataUri("lvofqzhvfcibyfmo")
-            .withReferencedUris(Arrays.asList("pgogtqxepny", "b", "uajlyj"));
+        MLTableData model = new MLTableData().withDescription("pvjzbe")
+            .withProperties(mapOf("uoujmkcjhwqy", "zznfqqnvwpmqta"))
+            .withTags(mapOf("jewgdrjerv", "ybn"))
+            .withIsAnonymous(true)
+            .withIsArchived(true)
+            .withDataUri("pybsrfbjfdtw")
+            .withReferencedUris(Arrays.asList("birx"));
         model = BinaryData.fromObject(model).toObject(MLTableData.class);
-        Assertions.assertEquals("pvdwxf", model.description());
-        Assertions.assertEquals("ivwzjbhyzs", model.properties().get("jrkambtrnegvmnv"));
-        Assertions.assertEquals("gzulwmmrqzzr", model.tags().get("jvpglydzgk"));
-        Assertions.assertFalse(model.isAnonymous());
-        Assertions.assertFalse(model.isArchived());
-        Assertions.assertEquals("lvofqzhvfcibyfmo", model.dataUri());
-        Assertions.assertEquals("pgogtqxepny", model.referencedUris().get(0));
+        Assertions.assertEquals("pvjzbe", model.description());
+        Assertions.assertEquals("zznfqqnvwpmqta", model.properties().get("uoujmkcjhwqy"));
+        Assertions.assertEquals("ybn", model.tags().get("jewgdrjerv"));
+        Assertions.assertTrue(model.isAnonymous());
+        Assertions.assertTrue(model.isArchived());
+        Assertions.assertEquals("pybsrfbjfdtw", model.dataUri());
+        Assertions.assertEquals("birx", model.referencedUris().get(0));
     }
 
     // Use "Map.of" if available

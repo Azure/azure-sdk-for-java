@@ -16,64 +16,73 @@ public final class KubernetesPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         KubernetesProperties model = BinaryData.fromString(
-            "{\"relayConnectionString\":\"jcytesmfucrtfo\",\"serviceBusConnectionString\":\"hua\",\"extensionPrincipalId\":\"mzivr\",\"extensionInstanceReleaseTrain\":\"fzhhezvhjudxdyyr\",\"vcName\":\"mahswtvdkxbqssgf\",\"namespace\":\"ffdxbvw\",\"defaultInstanceType\":\"jchivdrijanx\",\"instanceTypes\":{\"xu\":{\"nodeSelector\":{\"hcuhtuzlxiw\":\"ardlmzjotprrm\",\"garp\":\"o\",\"ojqyvzes\":\"ctwrapcz\",\"snj\":\"pi\"},\"resources\":{\"requests\":{\"ewkaupwhl\":\"aadcndazabundt\",\"sirxxhyr\":\"yckremgjlmsvdo\"},\"limits\":{\"reprfvmkinwteyr\":\"kofaj\",\"sp\":\"shixbcejopylbl\",\"cspimtcvvfxrdy\":\"r\",\"iqemcdiiisklbon\":\"zfslxizhqikmgob\"}}},\"ulwkq\":{\"nodeSelector\":{\"njqnnpjwkosny\":\"vtrkfkg\",\"hnzkwopswnyinxu\":\"igfoujjcxgdqmr\"},\"resources\":{\"requests\":{\"qployu\":\"yxwjezb\",\"trsvjmnsvujnjkt\":\"kdcpvu\",\"fb\":\"olefcjisepkdbxo\",\"nnmxynlsuqbwzstr\":\"ampqocl\"},\"limits\":{\"finfhoksmm\":\"vpatrgjjk\"}}},\"xdwdrpazqjkrfm\":{\"nodeSelector\":{\"aojbtqpq\":\"uookrjfls\",\"ujzflmcd\":\"doctpz\"},\"resources\":{\"requests\":{\"uunxh\":\"elujiswl\",\"geupcknece\":\"wlfxzfw\"},\"limits\":{\"jdmngsytqpdzfyxc\":\"rvfp\",\"ifopf\":\"wawoxcgzbejqf\"}}}}}")
+            "{\"relayConnectionString\":\"gryelgfyat\",\"serviceBusConnectionString\":\"fgfrrkdknc\",\"extensionPrincipalId\":\"orywnvojtv\",\"extensionInstanceReleaseTrain\":\"evdlh\",\"vcName\":\"bkarbpyhssr\",\"namespace\":\"kpkpkocmacc\",\"defaultInstanceType\":\"xxopyi\",\"instanceTypes\":{\"ghfrbzakpjtcq\":{\"nodeSelector\":{\"cpumdd\":\"eslhwyykgvr\",\"afnbfbqve\":\"gajkrdyddtpfcud\"},\"resources\":{\"requests\":{\"dwzejp\":\"hgko\",\"bpwdludayprldi\":\"cwzvc\",\"f\":\"wmt\"},\"limits\":{\"uvigv\":\"zldzchubagwnl\"}}},\"w\":{\"nodeSelector\":{\"xyn\":\"pojpsucmximcw\",\"scbgngc\":\"jgsatky\",\"vsvkkjbjolpyo\":\"usxhircpg\",\"lieo\":\"lkvuznadvh\"},\"resources\":{\"requests\":{\"mqwtqszzgy\":\"xxbhtpsyioq\",\"gjqcrbkompnbnfg\":\"sikawanvmwd\"},\"limits\":{\"bepgcmahiwfry\":\"o\"}}},\"onbexft\":{\"nodeSelector\":{\"bjepzwhj\":\"kapitskshfyftt\",\"bggcj\":\"nfd\",\"hsudymymb\":\"zhblivw\"},\"resources\":{\"requests\":{\"ngkqlgxzduvxd\":\"m\",\"nxoirxy\":\"xexatmdmnrs\",\"kzsoxz\":\"dmiplois\",\"psapzu\":\"ntwgkvyo\"},\"limits\":{\"jzghximkg\":\"wytb\",\"ot\":\"mxpqkjnpyriwn\",\"jkyjrexw\":\"xmmqmt\"}}},\"lxkrk\":{\"nodeSelector\":{\"ozuumr\":\"ubheeggzgrnqtl\",\"acan\":\"gjq\",\"nb\":\"nsyxzxjmk\",\"exvtemasp\":\"lazof\"},\"resources\":{\"requests\":{\"hntofe\":\"dscdkxwdpwjcbha\",\"fixoskk\":\"fh\",\"zzmrgtxdhmfpp\":\"dfivsujybsr\"},\"limits\":{\"ragj\":\"gikesmkwtzg\",\"qhvmmniiqy\":\"xerxlobkdb\",\"wlctmwp\":\"olhjnskbggicn\"}}}}}")
             .toObject(KubernetesProperties.class);
-        Assertions.assertEquals("jcytesmfucrtfo", model.relayConnectionString());
-        Assertions.assertEquals("hua", model.serviceBusConnectionString());
-        Assertions.assertEquals("mzivr", model.extensionPrincipalId());
-        Assertions.assertEquals("fzhhezvhjudxdyyr", model.extensionInstanceReleaseTrain());
-        Assertions.assertEquals("mahswtvdkxbqssgf", model.vcName());
-        Assertions.assertEquals("ffdxbvw", model.namespace());
-        Assertions.assertEquals("jchivdrijanx", model.defaultInstanceType());
-        Assertions.assertEquals("ardlmzjotprrm", model.instanceTypes().get("xu").nodeSelector().get("hcuhtuzlxiw"));
-        Assertions.assertEquals("aadcndazabundt",
-            model.instanceTypes().get("xu").resources().requests().get("ewkaupwhl"));
-        Assertions.assertEquals("kofaj", model.instanceTypes().get("xu").resources().limits().get("reprfvmkinwteyr"));
+        Assertions.assertEquals("gryelgfyat", model.relayConnectionString());
+        Assertions.assertEquals("fgfrrkdknc", model.serviceBusConnectionString());
+        Assertions.assertEquals("orywnvojtv", model.extensionPrincipalId());
+        Assertions.assertEquals("evdlh", model.extensionInstanceReleaseTrain());
+        Assertions.assertEquals("bkarbpyhssr", model.vcName());
+        Assertions.assertEquals("kpkpkocmacc", model.namespace());
+        Assertions.assertEquals("xxopyi", model.defaultInstanceType());
+        Assertions.assertEquals("eslhwyykgvr", model.instanceTypes().get("ghfrbzakpjtcq").nodeSelector().get("cpumdd"));
+        Assertions.assertEquals("hgko",
+            model.instanceTypes().get("ghfrbzakpjtcq").resources().requests().get("dwzejp"));
+        Assertions.assertEquals("zldzchubagwnl",
+            model.instanceTypes().get("ghfrbzakpjtcq").resources().limits().get("uvigv"));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        KubernetesProperties model
-            = new KubernetesProperties().withRelayConnectionString("jcytesmfucrtfo")
-                .withServiceBusConnectionString("hua")
-                .withExtensionPrincipalId("mzivr")
-                .withExtensionInstanceReleaseTrain("fzhhezvhjudxdyyr")
-                .withVcName("mahswtvdkxbqssgf")
-                .withNamespace("ffdxbvw")
-                .withDefaultInstanceType("jchivdrijanx")
-                .withInstanceTypes(
-                    mapOf("xu",
-                        new InstanceTypeSchema()
-                            .withNodeSelector(
-                                mapOf("hcuhtuzlxiw", "ardlmzjotprrm", "garp", "o", "ojqyvzes", "ctwrapcz", "snj", "pi"))
-                            .withResources(new InstanceTypeSchemaResources()
-                                .withRequests(mapOf("ewkaupwhl", "aadcndazabundt", "sirxxhyr", "yckremgjlmsvdo"))
-                                .withLimits(mapOf("reprfvmkinwteyr", "kofaj", "sp", "shixbcejopylbl", "cspimtcvvfxrdy",
-                                    "r", "iqemcdiiisklbon", "zfslxizhqikmgob"))),
-                        "ulwkq",
-                        new InstanceTypeSchema()
-                            .withNodeSelector(mapOf("njqnnpjwkosny", "vtrkfkg", "hnzkwopswnyinxu", "igfoujjcxgdqmr"))
-                            .withResources(new InstanceTypeSchemaResources()
-                                .withRequests(mapOf("qployu", "yxwjezb", "trsvjmnsvujnjkt", "kdcpvu", "fb",
-                                    "olefcjisepkdbxo", "nnmxynlsuqbwzstr", "ampqocl"))
-                                .withLimits(mapOf("finfhoksmm", "vpatrgjjk"))),
-                        "xdwdrpazqjkrfm",
-                        new InstanceTypeSchema().withNodeSelector(mapOf("aojbtqpq", "uookrjfls", "ujzflmcd", "doctpz"))
-                            .withResources(new InstanceTypeSchemaResources()
-                                .withRequests(mapOf("uunxh", "elujiswl", "geupcknece", "wlfxzfw"))
-                                .withLimits(mapOf("jdmngsytqpdzfyxc", "rvfp", "ifopf", "wawoxcgzbejqf")))));
+        KubernetesProperties model = new KubernetesProperties().withRelayConnectionString("gryelgfyat")
+            .withServiceBusConnectionString("fgfrrkdknc")
+            .withExtensionPrincipalId("orywnvojtv")
+            .withExtensionInstanceReleaseTrain("evdlh")
+            .withVcName("bkarbpyhssr")
+            .withNamespace("kpkpkocmacc")
+            .withDefaultInstanceType("xxopyi")
+            .withInstanceTypes(mapOf("ghfrbzakpjtcq",
+                new InstanceTypeSchema()
+                    .withNodeSelector(mapOf("cpumdd", "eslhwyykgvr", "afnbfbqve", "gajkrdyddtpfcud"))
+                    .withResources(new InstanceTypeSchemaResources()
+                        .withRequests(mapOf("dwzejp", "hgko", "bpwdludayprldi", "cwzvc", "f", "wmt"))
+                        .withLimits(mapOf("uvigv", "zldzchubagwnl"))),
+                "w",
+                new InstanceTypeSchema()
+                    .withNodeSelector(mapOf("xyn", "pojpsucmximcw", "scbgngc", "jgsatky", "vsvkkjbjolpyo", "usxhircpg",
+                        "lieo", "lkvuznadvh"))
+                    .withResources(new InstanceTypeSchemaResources()
+                        .withRequests(mapOf("mqwtqszzgy", "xxbhtpsyioq", "gjqcrbkompnbnfg", "sikawanvmwd"))
+                        .withLimits(mapOf("bepgcmahiwfry", "o"))),
+                "onbexft",
+                new InstanceTypeSchema()
+                    .withNodeSelector(mapOf("bjepzwhj", "kapitskshfyftt", "bggcj", "nfd", "hsudymymb", "zhblivw"))
+                    .withResources(new InstanceTypeSchemaResources()
+                        .withRequests(mapOf("ngkqlgxzduvxd", "m", "nxoirxy", "xexatmdmnrs", "kzsoxz", "dmiplois",
+                            "psapzu", "ntwgkvyo"))
+                        .withLimits(mapOf("jzghximkg", "wytb", "ot", "mxpqkjnpyriwn", "jkyjrexw", "xmmqmt"))),
+                "lxkrk",
+                new InstanceTypeSchema()
+                    .withNodeSelector(
+                        mapOf("ozuumr", "ubheeggzgrnqtl", "acan", "gjq", "nb", "nsyxzxjmk", "exvtemasp", "lazof"))
+                    .withResources(new InstanceTypeSchemaResources()
+                        .withRequests(
+                            mapOf("hntofe", "dscdkxwdpwjcbha", "fixoskk", "fh", "zzmrgtxdhmfpp", "dfivsujybsr"))
+                        .withLimits(
+                            mapOf("ragj", "gikesmkwtzg", "qhvmmniiqy", "xerxlobkdb", "wlctmwp", "olhjnskbggicn")))));
         model = BinaryData.fromObject(model).toObject(KubernetesProperties.class);
-        Assertions.assertEquals("jcytesmfucrtfo", model.relayConnectionString());
-        Assertions.assertEquals("hua", model.serviceBusConnectionString());
-        Assertions.assertEquals("mzivr", model.extensionPrincipalId());
-        Assertions.assertEquals("fzhhezvhjudxdyyr", model.extensionInstanceReleaseTrain());
-        Assertions.assertEquals("mahswtvdkxbqssgf", model.vcName());
-        Assertions.assertEquals("ffdxbvw", model.namespace());
-        Assertions.assertEquals("jchivdrijanx", model.defaultInstanceType());
-        Assertions.assertEquals("ardlmzjotprrm", model.instanceTypes().get("xu").nodeSelector().get("hcuhtuzlxiw"));
-        Assertions.assertEquals("aadcndazabundt",
-            model.instanceTypes().get("xu").resources().requests().get("ewkaupwhl"));
-        Assertions.assertEquals("kofaj", model.instanceTypes().get("xu").resources().limits().get("reprfvmkinwteyr"));
+        Assertions.assertEquals("gryelgfyat", model.relayConnectionString());
+        Assertions.assertEquals("fgfrrkdknc", model.serviceBusConnectionString());
+        Assertions.assertEquals("orywnvojtv", model.extensionPrincipalId());
+        Assertions.assertEquals("evdlh", model.extensionInstanceReleaseTrain());
+        Assertions.assertEquals("bkarbpyhssr", model.vcName());
+        Assertions.assertEquals("kpkpkocmacc", model.namespace());
+        Assertions.assertEquals("xxopyi", model.defaultInstanceType());
+        Assertions.assertEquals("eslhwyykgvr", model.instanceTypes().get("ghfrbzakpjtcq").nodeSelector().get("cpumdd"));
+        Assertions.assertEquals("hgko",
+            model.instanceTypes().get("ghfrbzakpjtcq").resources().requests().get("dwzejp"));
+        Assertions.assertEquals("zldzchubagwnl",
+            model.instanceTypes().get("ghfrbzakpjtcq").resources().limits().get("uvigv"));
     }
 
     // Use "Map.of" if available

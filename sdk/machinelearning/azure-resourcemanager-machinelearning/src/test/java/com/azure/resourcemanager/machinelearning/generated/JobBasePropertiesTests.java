@@ -21,88 +21,80 @@ public final class JobBasePropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         JobBaseProperties model = BinaryData.fromString(
-            "{\"jobType\":\"JobBaseProperties\",\"componentId\":\"vribqlotokht\",\"computeId\":\"taznkcqwwxwjyof\",\"displayName\":\"hnkbtlwljssmctsn\",\"experimentName\":\"kpwolg\",\"identity\":{\"identityType\":\"IdentityConfiguration\"},\"isArchived\":true,\"notificationSetting\":{\"emailOn\":[\"JobCompleted\",\"JobCancelled\",\"JobFailed\"],\"emails\":[\"fiijrykwlefksxqc\"],\"webhooks\":{\"ios\":{\"webhookType\":\"Webhook\",\"eventType\":\"pxgnmqvzvluyqq\"},\"owpsfxt\":{\"webhookType\":\"Webhook\",\"eventType\":\"cyvaifppuacvfy\"},\"tehdpboujs\":{\"webhookType\":\"Webhook\",\"eventType\":\"hsoymhpvtyqf\"},\"ygnxcgjtfrnqukt\":{\"webhookType\":\"Webhook\",\"eventType\":\"fvvdshxcdedsue\"}}},\"services\":{\"dazgbsqgpe\":{\"endpoint\":\"lnlrxsmy\",\"errorMessage\":\"rwntfm\",\"jobServiceType\":\"g\",\"nodes\":{\"nodesValueType\":\"Nodes\"},\"port\":1295049399,\"properties\":{\"urrdreyzjwhsetww\":\"az\",\"hyqqzzdcy\":\"wzzqseuzuukykcy\"},\"status\":\"ystewfopa\"},\"mjauwcgx\":{\"endpoint\":\"c\",\"errorMessage\":\"tmdpvozglqjbknlz\",\"jobServiceType\":\"ctzeyowmndc\",\"nodes\":{\"nodesValueType\":\"Nodes\"},\"port\":1352046990,\"properties\":{\"kvfruwkudr\":\"auxzanh\",\"udqyemeb\":\"cpft\"},\"status\":\"aucmcirtnee\"},\"lpolwzrghsrle\":{\"endpoint\":\"noh\",\"errorMessage\":\"tranizerwgu\",\"jobServiceType\":\"smxubvf\",\"nodes\":{\"nodesValueType\":\"Nodes\"},\"port\":73707700,\"properties\":{\"aud\":\"cefhpriylfmpzt\",\"dculregp\":\"vhl\",\"dgrtwmew\":\"tmojhvrztnvgyshq\",\"rzrr\":\"zlpykcfazzwjcay\"},\"status\":\"syb\"},\"aewzgiudjp\":{\"endpoint\":\"kfscjfncjwv\",\"errorMessage\":\"gfqwtltngvmreupt\",\"jobServiceType\":\"lzmijajwolxfsv\",\"nodes\":{\"nodesValueType\":\"Nodes\"},\"port\":120917670,\"properties\":{\"lapsnsso\":\"nwlslrcigtzjcvbx\",\"wffcvvye\":\"yxpavidnie\",\"pnptw\":\"slpuxgcbdsva\",\"bfe\":\"rkxgpazwugxyqvnj\"},\"status\":\"ldiuhzzgqlm\"}},\"status\":\"Running\",\"description\":\"ttqhnmhkrezsds\",\"properties\":{\"nymmqgwokmikpa\":\"eqdgcruxsp\",\"fdvhaxdvwzae\":\"fbmjxuvji\"},\"tags\":{\"oixwgiksb\":\"hthdklmvetatlakf\"}}")
+            "{\"jobType\":\"JobBaseProperties\",\"componentId\":\"jntpsewgioilqu\",\"computeId\":\"ydxtqm\",\"displayName\":\"ox\",\"experimentName\":\"ggufhyaomtb\",\"identity\":{\"identityType\":\"IdentityConfiguration\"},\"isArchived\":true,\"notificationSetting\":{\"emailOn\":[\"JobCompleted\"],\"emails\":[\"fo\",\"jzhpjbibgjmfx\",\"mv\"],\"webhooks\":{\"wxnb\":{\"webhookType\":\"Webhook\",\"eventType\":\"yo\"},\"zbomvzzbtdcqvpni\":{\"webhookType\":\"Webhook\",\"eventType\":\"ezzxscyhwzdgiruj\"},\"n\":{\"webhookType\":\"Webhook\",\"eventType\":\"jviylwdshfs\"},\"frymsgaojfmwnc\":{\"webhookType\":\"Webhook\",\"eventType\":\"gy\"}}},\"services\":{\"uutpwoqhih\":{\"endpoint\":\"fhir\",\"errorMessage\":\"ymoxoftpipiwyczu\",\"jobServiceType\":\"a\",\"nodes\":{\"nodesValueType\":\"Nodes\"},\"port\":1962684913,\"properties\":{\"yuspskas\":\"h\",\"amrsreuzv\":\"vlmfwdgzxulucv\",\"gxmrhublwp\":\"urisjnhnytxifqj\"},\"status\":\"sutrgjup\"},\"volvtn\":{\"endpoint\":\"qg\",\"errorMessage\":\"pnfqntcyp\",\"jobServiceType\":\"jv\",\"nodes\":{\"nodesValueType\":\"Nodes\"},\"port\":890108561,\"properties\":{\"xvydfceacvlhvygd\":\"slirciz\",\"ojgcyzt\":\"ftumrtwnawjslbiw\",\"qphchqnrnrpxehuw\":\"fmznba\",\"bydvkhbejdz\":\"ykqgaifmvik\"},\"status\":\"cvdsrhnj\"},\"cfzq\":{\"endpoint\":\"qfzgemjdftul\",\"errorMessage\":\"tduceamt\",\"jobServiceType\":\"zuo\",\"nodes\":{\"nodesValueType\":\"Nodes\"},\"port\":733943203,\"properties\":{\"ssxmojms\":\"wqiok\"},\"status\":\"kjprvk\"}},\"status\":\"Unknown\",\"description\":\"gtczheydb\",\"properties\":{\"uripltfnhtba\":\"hmkxmaehvbb\",\"kpyklyhp\":\"kgxywr\",\"uudl\":\"uodpv\",\"ostgkts\":\"zibt\"},\"tags\":{\"odqkdlwwqfb\":\"xeclzedqbcvhzlhp\",\"lmbtxhwgfwsrt\":\"mlkxtrqjfs\",\"kh\":\"wcoezbrhub\",\"ookk\":\"dyg\"}}")
             .toObject(JobBaseProperties.class);
-        Assertions.assertEquals("ttqhnmhkrezsds", model.description());
-        Assertions.assertEquals("eqdgcruxsp", model.properties().get("nymmqgwokmikpa"));
-        Assertions.assertEquals("hthdklmvetatlakf", model.tags().get("oixwgiksb"));
-        Assertions.assertEquals("vribqlotokht", model.componentId());
-        Assertions.assertEquals("taznkcqwwxwjyof", model.computeId());
-        Assertions.assertEquals("hnkbtlwljssmctsn", model.displayName());
-        Assertions.assertEquals("kpwolg", model.experimentName());
+        Assertions.assertEquals("gtczheydb", model.description());
+        Assertions.assertEquals("hmkxmaehvbb", model.properties().get("uripltfnhtba"));
+        Assertions.assertEquals("xeclzedqbcvhzlhp", model.tags().get("odqkdlwwqfb"));
+        Assertions.assertEquals("jntpsewgioilqu", model.componentId());
+        Assertions.assertEquals("ydxtqm", model.computeId());
+        Assertions.assertEquals("ox", model.displayName());
+        Assertions.assertEquals("ggufhyaomtb", model.experimentName());
         Assertions.assertTrue(model.isArchived());
         Assertions.assertEquals(EmailNotificationEnableType.JOB_COMPLETED,
             model.notificationSetting().emailOn().get(0));
-        Assertions.assertEquals("fiijrykwlefksxqc", model.notificationSetting().emails().get(0));
-        Assertions.assertEquals("pxgnmqvzvluyqq", model.notificationSetting().webhooks().get("ios").eventType());
-        Assertions.assertEquals("lnlrxsmy", model.services().get("dazgbsqgpe").endpoint());
-        Assertions.assertEquals("g", model.services().get("dazgbsqgpe").jobServiceType());
-        Assertions.assertEquals(1295049399, model.services().get("dazgbsqgpe").port());
-        Assertions.assertEquals("az", model.services().get("dazgbsqgpe").properties().get("urrdreyzjwhsetww"));
+        Assertions.assertEquals("fo", model.notificationSetting().emails().get(0));
+        Assertions.assertEquals("yo", model.notificationSetting().webhooks().get("wxnb").eventType());
+        Assertions.assertEquals("fhir", model.services().get("uutpwoqhih").endpoint());
+        Assertions.assertEquals("a", model.services().get("uutpwoqhih").jobServiceType());
+        Assertions.assertEquals(1962684913, model.services().get("uutpwoqhih").port());
+        Assertions.assertEquals("h", model.services().get("uutpwoqhih").properties().get("yuspskas"));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        JobBaseProperties model = new JobBaseProperties().withDescription("ttqhnmhkrezsds")
-            .withProperties(mapOf("nymmqgwokmikpa", "eqdgcruxsp", "fdvhaxdvwzae", "fbmjxuvji"))
-            .withTags(mapOf("oixwgiksb", "hthdklmvetatlakf"))
-            .withComponentId("vribqlotokht")
-            .withComputeId("taznkcqwwxwjyof")
-            .withDisplayName("hnkbtlwljssmctsn")
-            .withExperimentName("kpwolg")
+        JobBaseProperties model = new JobBaseProperties().withDescription("gtczheydb")
+            .withProperties(
+                mapOf("uripltfnhtba", "hmkxmaehvbb", "kpyklyhp", "kgxywr", "uudl", "uodpv", "ostgkts", "zibt"))
+            .withTags(mapOf("odqkdlwwqfb", "xeclzedqbcvhzlhp", "lmbtxhwgfwsrt", "mlkxtrqjfs", "kh", "wcoezbrhub",
+                "ookk", "dyg"))
+            .withComponentId("jntpsewgioilqu")
+            .withComputeId("ydxtqm")
+            .withDisplayName("ox")
+            .withExperimentName("ggufhyaomtb")
             .withIdentity(new IdentityConfiguration())
             .withIsArchived(true)
             .withNotificationSetting(new NotificationSetting()
-                .withEmailOn(Arrays.asList(EmailNotificationEnableType.JOB_COMPLETED,
-                    EmailNotificationEnableType.JOB_CANCELLED, EmailNotificationEnableType.JOB_FAILED))
-                .withEmails(Arrays.asList("fiijrykwlefksxqc"))
-                .withWebhooks(mapOf("ios", new Webhook().withEventType("pxgnmqvzvluyqq"), "owpsfxt",
-                    new Webhook().withEventType("cyvaifppuacvfy"), "tehdpboujs",
-                    new Webhook().withEventType("hsoymhpvtyqf"), "ygnxcgjtfrnqukt",
-                    new Webhook().withEventType("fvvdshxcdedsue"))))
-            .withServices(mapOf("dazgbsqgpe",
-                new JobService().withEndpoint("lnlrxsmy")
-                    .withJobServiceType("g")
+                .withEmailOn(Arrays.asList(EmailNotificationEnableType.JOB_COMPLETED))
+                .withEmails(Arrays.asList("fo", "jzhpjbibgjmfx", "mv"))
+                .withWebhooks(mapOf("wxnb", new Webhook().withEventType("yo"), "zbomvzzbtdcqvpni",
+                    new Webhook().withEventType("ezzxscyhwzdgiruj"), "n", new Webhook().withEventType("jviylwdshfs"),
+                    "frymsgaojfmwnc", new Webhook().withEventType("gy"))))
+            .withServices(mapOf("uutpwoqhih", new JobService().withEndpoint("fhir")
+                .withJobServiceType("a")
+                .withNodes(new Nodes())
+                .withPort(1962684913)
+                .withProperties(mapOf("yuspskas", "h", "amrsreuzv", "vlmfwdgzxulucv", "gxmrhublwp", "urisjnhnytxifqj")),
+                "volvtn",
+                new JobService().withEndpoint("qg")
+                    .withJobServiceType("jv")
                     .withNodes(new Nodes())
-                    .withPort(1295049399)
-                    .withProperties(mapOf("urrdreyzjwhsetww", "az", "hyqqzzdcy", "wzzqseuzuukykcy")),
-                "mjauwcgx",
-                new JobService().withEndpoint("c")
-                    .withJobServiceType("ctzeyowmndc")
+                    .withPort(890108561)
+                    .withProperties(mapOf("xvydfceacvlhvygd", "slirciz", "ojgcyzt", "ftumrtwnawjslbiw",
+                        "qphchqnrnrpxehuw", "fmznba", "bydvkhbejdz", "ykqgaifmvik")),
+                "cfzq",
+                new JobService().withEndpoint("qfzgemjdftul")
+                    .withJobServiceType("zuo")
                     .withNodes(new Nodes())
-                    .withPort(1352046990)
-                    .withProperties(mapOf("kvfruwkudr", "auxzanh", "udqyemeb", "cpft")),
-                "lpolwzrghsrle",
-                new JobService().withEndpoint("noh")
-                    .withJobServiceType("smxubvf")
-                    .withNodes(new Nodes())
-                    .withPort(73707700)
-                    .withProperties(mapOf("aud", "cefhpriylfmpzt", "dculregp", "vhl", "dgrtwmew", "tmojhvrztnvgyshq",
-                        "rzrr", "zlpykcfazzwjcay")),
-                "aewzgiudjp",
-                new JobService().withEndpoint("kfscjfncjwv")
-                    .withJobServiceType("lzmijajwolxfsv")
-                    .withNodes(new Nodes())
-                    .withPort(120917670)
-                    .withProperties(mapOf("lapsnsso", "nwlslrcigtzjcvbx", "wffcvvye", "yxpavidnie", "pnptw",
-                        "slpuxgcbdsva", "bfe", "rkxgpazwugxyqvnj"))));
+                    .withPort(733943203)
+                    .withProperties(mapOf("ssxmojms", "wqiok"))));
         model = BinaryData.fromObject(model).toObject(JobBaseProperties.class);
-        Assertions.assertEquals("ttqhnmhkrezsds", model.description());
-        Assertions.assertEquals("eqdgcruxsp", model.properties().get("nymmqgwokmikpa"));
-        Assertions.assertEquals("hthdklmvetatlakf", model.tags().get("oixwgiksb"));
-        Assertions.assertEquals("vribqlotokht", model.componentId());
-        Assertions.assertEquals("taznkcqwwxwjyof", model.computeId());
-        Assertions.assertEquals("hnkbtlwljssmctsn", model.displayName());
-        Assertions.assertEquals("kpwolg", model.experimentName());
+        Assertions.assertEquals("gtczheydb", model.description());
+        Assertions.assertEquals("hmkxmaehvbb", model.properties().get("uripltfnhtba"));
+        Assertions.assertEquals("xeclzedqbcvhzlhp", model.tags().get("odqkdlwwqfb"));
+        Assertions.assertEquals("jntpsewgioilqu", model.componentId());
+        Assertions.assertEquals("ydxtqm", model.computeId());
+        Assertions.assertEquals("ox", model.displayName());
+        Assertions.assertEquals("ggufhyaomtb", model.experimentName());
         Assertions.assertTrue(model.isArchived());
         Assertions.assertEquals(EmailNotificationEnableType.JOB_COMPLETED,
             model.notificationSetting().emailOn().get(0));
-        Assertions.assertEquals("fiijrykwlefksxqc", model.notificationSetting().emails().get(0));
-        Assertions.assertEquals("pxgnmqvzvluyqq", model.notificationSetting().webhooks().get("ios").eventType());
-        Assertions.assertEquals("lnlrxsmy", model.services().get("dazgbsqgpe").endpoint());
-        Assertions.assertEquals("g", model.services().get("dazgbsqgpe").jobServiceType());
-        Assertions.assertEquals(1295049399, model.services().get("dazgbsqgpe").port());
-        Assertions.assertEquals("az", model.services().get("dazgbsqgpe").properties().get("urrdreyzjwhsetww"));
+        Assertions.assertEquals("fo", model.notificationSetting().emails().get(0));
+        Assertions.assertEquals("yo", model.notificationSetting().webhooks().get("wxnb").eventType());
+        Assertions.assertEquals("fhir", model.services().get("uutpwoqhih").endpoint());
+        Assertions.assertEquals("a", model.services().get("uutpwoqhih").jobServiceType());
+        Assertions.assertEquals(1962684913, model.services().get("uutpwoqhih").port());
+        Assertions.assertEquals("h", model.services().get("uutpwoqhih").properties().get("yuspskas"));
     }
 
     // Use "Map.of" if available
