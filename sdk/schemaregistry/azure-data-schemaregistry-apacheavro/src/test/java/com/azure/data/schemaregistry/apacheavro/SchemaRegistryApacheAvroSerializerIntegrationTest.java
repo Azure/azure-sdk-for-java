@@ -19,6 +19,7 @@ import com.azure.data.schemaregistry.apacheavro.generatedtestsources.PlayingCard
 import com.azure.data.schemaregistry.models.SchemaFormat;
 import com.azure.data.schemaregistry.models.SchemaProperties;
 import com.azure.identity.AzurePipelinesCredentialBuilder;
+import com.azure.identity.ClientSecretCredentialBuilder;
 import com.azure.identity.DefaultAzureCredentialBuilder;
 import com.azure.messaging.eventhubs.EventData;
 import com.azure.messaging.eventhubs.EventHubClientBuilder;
@@ -98,15 +99,29 @@ public class SchemaRegistryApacheAvroSerializerIntegrationTest extends TestProxy
     private static TokenCredential getTestCredential() {
         Configuration config = Configuration.getGlobalConfiguration();
         String serviceConnectionId = config.get("AZURESUBSCRIPTION_SERVICE_CONNECTION_ID");
-        if (CoreUtils.isNullOrEmpty(serviceConnectionId)) {
-            return new DefaultAzureCredentialBuilder().build();
+        if (!CoreUtils.isNullOrEmpty(serviceConnectionId)) {
+            return new AzurePipelinesCredentialBuilder().configuration(config)
+                .serviceConnectionId(serviceConnectionId)
+                .clientId(config.get("AZURESUBSCRIPTION_CLIENT_ID"))
+                .tenantId(config.get("AZURESUBSCRIPTION_TENANT_ID"))
+                .systemAccessToken(config.get("SYSTEM_ACCESSTOKEN"))
+                .build();
         }
 
-        return new AzurePipelinesCredentialBuilder().serviceConnectionId(serviceConnectionId)
-            .clientId(config.get("AZURESUBSCRIPTION_CLIENT_ID"))
-            .tenantId(config.get("AZURESUBSCRIPTION_TENANT_ID"))
-            .systemAccessToken(config.get("SYSTEM_ACCESSTOKEN"))
-            .build();
+        String clientId = config.get("SCHEMAREGISTRY_CLIENT_ID");
+        String clientSecret = config.get("SCHEMAREGISTRY_CLIENT_SECRET");
+        String tenantId = config.get("SCHEMAREGISTRY_TENANT_ID");
+        if (!CoreUtils.isNullOrEmpty(clientId)
+            && !CoreUtils.isNullOrEmpty(clientSecret)
+            && !CoreUtils.isNullOrEmpty(tenantId)) {
+            return new ClientSecretCredentialBuilder().configuration(config)
+                .clientId(clientId)
+                .clientSecret(clientSecret)
+                .tenantId(tenantId)
+                .build();
+        }
+
+        return new DefaultAzureCredentialBuilder().configuration(config).build();
     }
 
     /**
