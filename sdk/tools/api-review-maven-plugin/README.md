@@ -58,10 +58,10 @@ Both modes record the literal package version and forward-slash repository-relat
 
 ## Develop
 
-Use Maven 3.6.3+ and JDK 17 to build and verify the Java 8-compatible tool:
+Use Maven 3.6.3+ and JDK 17 to build and verify the Java 8-compatible tool. The command builds `sdk/tools/linting-extensions` in the same reactor because Checkstyle uses its current version:
 
 ```shell
-mvn -f sdk/tools/api-review-maven-plugin/pom.xml clean verify
+mvn -f sdk/tools/pom.xml -pl com.azure.tools:api-review-maven-plugin -am clean verify
 ```
 
 The plugin includes the shared processor sources and resources from `sdk/tools/apiview-java-processor`; there is no separately published processor dependency. `verify` checks Maven invocation and standalone execution of a copied JAR without a POM or Maven cache, comparing both bundles byte-for-byte. CI also verifies the standalone processor.
