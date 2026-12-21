@@ -15,10 +15,7 @@ final class TestUtils {
     }
 
     static TokenCredential getTestCredential() {
-        return getTestCredential(Configuration.getGlobalConfiguration());
-    }
-
-    static TokenCredential getTestCredential(Configuration config) {
+        Configuration config = Configuration.getGlobalConfiguration();
         String serviceConnectionId = config.get("AZURESUBSCRIPTION_SERVICE_CONNECTION_ID");
         if (!CoreUtils.isNullOrEmpty(serviceConnectionId)) {
             return new AzurePipelinesCredentialBuilder().configuration(config)
