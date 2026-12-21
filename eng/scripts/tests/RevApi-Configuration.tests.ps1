@@ -76,16 +76,9 @@ Describe 'SDK-local RevApi configuration' -Tag 'UnitTest' {
         $differences[0].newVisibility | Should -BeExactly 'public'
         $differences[0].PSObject.Properties.Name | Should -Not -Contain 'new'
         $differences[0].PSObject.Properties.Name | Should -Not -Contain 'regex'
-        $differences[0].old.matcher | Should -BeExactly 'regex'
-        $pattern = $differences[0].old.match
-        'method void com.azure.resourcemanager.containerservice.models.MachineProperties::<init>()' |
-            Should -Match $pattern
-        'method java.lang.String com.azure.resourcemanager.storage.models.Example::name()' |
-            Should -Match $pattern
-        'method void com.azure.core.Example::<init>()' | Should -Not -Match $pattern
-        'method void com.azure.storage.blob.Example::<init>()' | Should -Not -Match $pattern
-        'method void com.azure.resourcemanagerish.Example::<init>()' | Should -Not -Match $pattern
-        'method void io.clientcore.core.Example::<init>()' | Should -Not -Match $pattern
+        $differences[0].old.matcher | Should -BeExactly 'java'
+        $differences[0].old.match |
+            Should -BeExactly 'type com.azure.resourcemanager.** { ^*(**); }'
     }
 
     It 'uses discoverable, non-conflicting configuration for every migrated SDK' {
