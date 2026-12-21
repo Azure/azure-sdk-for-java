@@ -202,10 +202,6 @@ public final class ImageAnalysisClientImpl {
             @BodyParam("application/json") BinaryData imageUrl, RequestOptions requestOptions, Context context);
     }
 
-    private static final String APPLICATION_OCTET_STREAM = "application/octet-stream";
-
-    private static final String APPLICATION_JSON = "application/json";
-
     /**
      * Performs a single Image Analysis operation.
      * <p><strong>Query Parameters</strong></p>
@@ -237,16 +233,13 @@ public final class ImageAnalysisClientImpl {
      * You can add these to a request with {@link RequestOptions#addQueryParam}
      * <p><strong>Request Body Schema</strong></p>
      * 
-     * <pre>
-     * {@code
+     * <pre>{@code
      * BinaryData
-     * }
-     * </pre>
+     * }</pre>
      * 
      * <p><strong>Response Body Schema</strong></p>
      * 
-     * <pre>
-     * {@code
+     * <pre>{@code
      * {
      *     captionResult (Optional): {
      *         confidence: double (Required)
@@ -332,8 +325,7 @@ public final class ImageAnalysisClientImpl {
      *         ]
      *     }
      * }
-     * }
-     * </pre>
+     * }</pre>
      * 
      * @param visualFeatures A list of visual features to analyze.
      * Seven visual features are supported: Caption, DenseCaptions, Read (OCR), Tags, Objects, SmartCrops, and People.
@@ -350,12 +342,14 @@ public final class ImageAnalysisClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> analyzeFromImageDataWithResponseAsync(List<String> visualFeatures,
         BinaryData imageData, RequestOptions requestOptions) {
+        final String contentType = "application/octet-stream";
+        final String accept = "application/json";
         String visualFeaturesConverted = visualFeatures.stream()
             .map(paramItemValue -> Objects.toString(paramItemValue, ""))
             .collect(Collectors.joining(","));
-        return FluxUtil.withContext(context -> service.analyzeFromImageData(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), APPLICATION_OCTET_STREAM, visualFeaturesConverted, APPLICATION_JSON,
-            imageData, requestOptions, context));
+        return FluxUtil.withContext(
+            context -> service.analyzeFromImageData(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                contentType, visualFeaturesConverted, accept, imageData, requestOptions, context));
     }
 
     /**
@@ -389,16 +383,13 @@ public final class ImageAnalysisClientImpl {
      * You can add these to a request with {@link RequestOptions#addQueryParam}
      * <p><strong>Request Body Schema</strong></p>
      * 
-     * <pre>
-     * {@code
+     * <pre>{@code
      * BinaryData
-     * }
-     * </pre>
+     * }</pre>
      * 
      * <p><strong>Response Body Schema</strong></p>
      * 
-     * <pre>
-     * {@code
+     * <pre>{@code
      * {
      *     captionResult (Optional): {
      *         confidence: double (Required)
@@ -484,8 +475,7 @@ public final class ImageAnalysisClientImpl {
      *         ]
      *     }
      * }
-     * }
-     * </pre>
+     * }</pre>
      * 
      * @param visualFeatures A list of visual features to analyze.
      * Seven visual features are supported: Caption, DenseCaptions, Read (OCR), Tags, Objects, SmartCrops, and People.
@@ -501,12 +491,13 @@ public final class ImageAnalysisClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> analyzeFromImageDataWithResponse(List<String> visualFeatures, BinaryData imageData,
         RequestOptions requestOptions) {
+        final String contentType = "application/octet-stream";
+        final String accept = "application/json";
         String visualFeaturesConverted = visualFeatures.stream()
             .map(paramItemValue -> Objects.toString(paramItemValue, ""))
             .collect(Collectors.joining(","));
-        return service.analyzeFromImageDataSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            APPLICATION_OCTET_STREAM, visualFeaturesConverted, APPLICATION_JSON, imageData, requestOptions,
-            Context.NONE);
+        return service.analyzeFromImageDataSync(this.getEndpoint(), this.getServiceVersion().getVersion(), contentType,
+            visualFeaturesConverted, accept, imageData, requestOptions, Context.NONE);
     }
 
     /**
@@ -540,18 +531,15 @@ public final class ImageAnalysisClientImpl {
      * You can add these to a request with {@link RequestOptions#addQueryParam}
      * <p><strong>Request Body Schema</strong></p>
      * 
-     * <pre>
-     * {@code
+     * <pre>{@code
      * {
      *     url: String (Required)
      * }
-     * }
-     * </pre>
+     * }</pre>
      * 
      * <p><strong>Response Body Schema</strong></p>
      * 
-     * <pre>
-     * {@code
+     * <pre>{@code
      * {
      *     captionResult (Optional): {
      *         confidence: double (Required)
@@ -637,8 +625,7 @@ public final class ImageAnalysisClientImpl {
      *         ]
      *     }
      * }
-     * }
-     * </pre>
+     * }</pre>
      * 
      * @param visualFeatures A list of visual features to analyze.
      * Seven visual features are supported: Caption, DenseCaptions, Read (OCR), Tags, Objects, SmartCrops, and People.
@@ -655,12 +642,14 @@ public final class ImageAnalysisClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> analyzeFromUrlWithResponseAsync(List<String> visualFeatures, BinaryData imageUrl,
         RequestOptions requestOptions) {
+        final String contentType = "application/json";
+        final String accept = "application/json";
         String visualFeaturesConverted = visualFeatures.stream()
             .map(paramItemValue -> Objects.toString(paramItemValue, ""))
             .collect(Collectors.joining(","));
         return FluxUtil
             .withContext(context -> service.analyzeFromUrl(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                APPLICATION_JSON, visualFeaturesConverted, APPLICATION_JSON, imageUrl, requestOptions, context));
+                contentType, visualFeaturesConverted, accept, imageUrl, requestOptions, context));
     }
 
     /**
@@ -694,18 +683,15 @@ public final class ImageAnalysisClientImpl {
      * You can add these to a request with {@link RequestOptions#addQueryParam}
      * <p><strong>Request Body Schema</strong></p>
      * 
-     * <pre>
-     * {@code
+     * <pre>{@code
      * {
      *     url: String (Required)
      * }
-     * }
-     * </pre>
+     * }</pre>
      * 
      * <p><strong>Response Body Schema</strong></p>
      * 
-     * <pre>
-     * {@code
+     * <pre>{@code
      * {
      *     captionResult (Optional): {
      *         confidence: double (Required)
@@ -791,8 +777,7 @@ public final class ImageAnalysisClientImpl {
      *         ]
      *     }
      * }
-     * }
-     * </pre>
+     * }</pre>
      * 
      * @param visualFeatures A list of visual features to analyze.
      * Seven visual features are supported: Caption, DenseCaptions, Read (OCR), Tags, Objects, SmartCrops, and People.
@@ -808,10 +793,12 @@ public final class ImageAnalysisClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> analyzeFromUrlWithResponse(List<String> visualFeatures, BinaryData imageUrl,
         RequestOptions requestOptions) {
+        final String contentType = "application/json";
+        final String accept = "application/json";
         String visualFeaturesConverted = visualFeatures.stream()
             .map(paramItemValue -> Objects.toString(paramItemValue, ""))
             .collect(Collectors.joining(","));
-        return service.analyzeFromUrlSync(this.getEndpoint(), this.getServiceVersion().getVersion(), APPLICATION_JSON,
-            visualFeaturesConverted, APPLICATION_JSON, imageUrl, requestOptions, Context.NONE);
+        return service.analyzeFromUrlSync(this.getEndpoint(), this.getServiceVersion().getVersion(), contentType,
+            visualFeaturesConverted, accept, imageUrl, requestOptions, Context.NONE);
     }
 }
