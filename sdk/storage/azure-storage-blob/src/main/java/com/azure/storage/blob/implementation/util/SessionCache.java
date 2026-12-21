@@ -12,7 +12,7 @@ import reactor.core.publisher.Mono;
  * those. {@link #getSessionAsync(SessionRequestContext)} has three outcomes:
  * <ul>
  *     <li>A session credential: the policy signs and sends the request with session authentication.</li>
- *     <li>Empty: no session is available, and the policy sends the request with bearer authentication.</li>
+ *     <li>Empty: no session is available for this request, and the policy sends it with bearer authentication.</li>
  *     <li>An error: the policy propagates the error to the caller.</li>
  * </ul>
  */

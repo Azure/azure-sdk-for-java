@@ -28,6 +28,8 @@ import com.azure.core.test.utils.MockTokenCredential;
 import com.azure.core.util.Context;
 import com.azure.core.util.DateTimeRfc1123;
 import com.azure.core.util.FluxUtil;
+import com.azure.storage.blob.BlobAsyncClient;
+import com.azure.storage.blob.BlobClient;
 import com.azure.storage.blob.BlobTestBase;
 import com.azure.storage.blob.BlobServiceAsyncClient;
 import com.azure.storage.blob.BlobServiceClient;
@@ -59,6 +61,7 @@ import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import reactor.core.publisher.Mono;
+import reactor.core.publisher.Sinks;
 import reactor.test.StepVerifier;
 
 import java.net.MalformedURLException;
@@ -74,9 +77,11 @@ import java.lang.reflect.Modifier;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -84,9 +89,11 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Supplier;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
@@ -1098,6 +1105,75 @@ public class SessionTests {
             assertEquals(0, loggedAcquisitions.get(), "Custom HTTP loggers must not receive session credentials.");
         }
 
+        @ParameterizedTest
+        @ValueSource(booleans = { true, false })
+        public void sharedAcquisitionFailureOnlyFailsRequestsFromAcquiringClient(boolean async) throws Exception {
+            SessionContext options = new SessionContext().setSessionMode(SessionMode.ENABLED);
+            TokenCredentialSessionCache realCache = new TokenCredentialSessionCache(Clock.systemUTC());
+            SessionCache observedCache = mock(SessionCache.class);
+            CountDownLatch subscribed = new CountDownLatch(2);
+            when(observedCache.getSessionAsync(any())).thenAnswer(invocation -> Mono.defer(() -> {
+                // Signal only after this request has subscribed to the real cache's shared acquisition.
+                CompletableFuture<SessionCredential> result
+                    = realCache.getSessionAsync(invocation.getArgument(0)).toFuture();
+                subscribed.countDown();
+                return Mono.fromFuture(result);
+            }));
+            when(observedCache.getSession(any())).thenCallRealMethod();
+            SessionContextAccessor.getOrCreateSessionCache(options, SessionCache.class, () -> observedCache);
+
+            CountDownLatch createSessionStarted = new CountDownLatch(1);
+            Sinks.One<Integer> acquisitionStatus = Sinks.one();
+            WireTapHttpClient firstTransport = new WireTapHttpClient(request -> {
+                assertEquals(HttpMethod.POST, request.getHttpMethod());
+                createSessionStarted.countDown();
+                return acquisitionStatus.asMono().map(status -> new MockHttpResponse(request, status));
+            });
+            WireTapHttpClient secondTransport
+                = new WireTapHttpClient(request -> request.getHttpMethod() == HttpMethod.POST
+                    ? sessionResponse(request, "second-session")
+                    : downloadResponse(request));
+            Supplier<String> first
+                = blobDownload(serviceClientBuilder().sessionContext(options).httpClient(firstTransport), async);
+            Supplier<String> second = blobDownload(serviceClientBuilder().sessionContext(options)
+                .credential(context -> Mono.just(new AccessToken("second-token", OffsetDateTime.now().plusHours(1))))
+                .httpClient(secondTransport), async);
+
+            ExecutorService executor = Executors.newFixedThreadPool(2);
+            try {
+                Future<String> firstDownload = executor.submit(first::get);
+                assertTrue(createSessionStarted.await(10, TimeUnit.SECONDS));
+                Future<String> secondDownload = executor.submit(second::get);
+                assertTrue(subscribed.await(10, TimeUnit.SECONDS));
+                assertEquals(0, secondTransport.getRequestCount(),
+                    "The second client must wait for the first acquisition.");
+
+                assertEquals(Sinks.EmitResult.OK, acquisitionStatus.tryEmitValue(404));
+                ExecutionException failure
+                    = assertThrows(ExecutionException.class, () -> firstDownload.get(10, TimeUnit.SECONDS));
+                BlobStorageException acquisitionFailure
+                    = assertInstanceOf(BlobStorageException.class, failure.getCause());
+                assertEquals(404, acquisitionFailure.getStatusCode());
+                assertEquals(1, firstTransport.getRequestCount());
+                assertEquals("data", secondDownload.get(10, TimeUnit.SECONDS));
+                assertEquals(1, secondTransport.getRequestCount());
+                assertEquals(HttpMethod.GET, secondTransport.getLastRequest().getHttpMethod());
+                assertEquals("Bearer second-token",
+                    secondTransport.getLastRequest().getHeaders().getValue(HttpHeaderName.AUTHORIZATION));
+
+                assertEquals("data", second.get());
+                assertEquals(3, secondTransport.getRequestCount(),
+                    "The second client can immediately acquire a session.");
+                assertTrue(secondTransport.getLastRequest()
+                    .getHeaders()
+                    .getValue(HttpHeaderName.AUTHORIZATION)
+                    .startsWith("Session second-session:"));
+            } finally {
+                acquisitionStatus.tryEmitValue(404);
+                executor.shutdownNow();
+            }
+        }
+
         @Test
         public void sessionModeIsCapturedAtBuildAndAcquisitionUsesRequestingClient() {
             AtomicInteger acquisitions = new AtomicInteger();
@@ -1435,6 +1511,16 @@ public class SessionTests {
         return new BlobServiceClientBuilder().endpoint(ENDPOINT)
             .credential(credential)
             .httpClient(new NoOpHttpClient());
+    }
+
+    private static Supplier<String> blobDownload(BlobServiceClientBuilder builder, boolean async) {
+        if (async) {
+            BlobAsyncClient blob
+                = builder.buildAsyncClient().getBlobContainerAsyncClient("container").getBlobAsyncClient("blob");
+            return () -> blob.downloadContent().block(Duration.ofSeconds(10)).toString();
+        }
+        BlobClient blob = builder.buildClient().getBlobContainerClient("container").getBlobClient("blob");
+        return () -> blob.downloadContent().toString();
     }
 
     private static void downloadFromDerivedClients(BlobServiceClientBuilder builder, boolean async) {

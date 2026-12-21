@@ -623,7 +623,8 @@ public final class BlobServiceClientBuilder implements TokenCredentialTrait<Blob
      * {@link SessionContext.SessionMode#ENABLED} to enable session authentication for eligible GET blob requests.
      * Other requests use bearer token authentication, as do eligible requests for a container whose session acquisition
      * failed with HTTP 403, 5xx, or HTTP 400 with the {@code FeatureNotEnabled} error code. Other session acquisition
-     * failures are thrown to the caller.
+     * failures are propagated to requests using the pipeline that attempted acquisition. Requests from other clients
+     * waiting on that acquisition use their own bearer token authentication without starting a cooldown.
      * <p>
      * Session-enabled clients built with the same context instance share a session cache, including independently built
      * clients. Each client acquires sessions through its own pipeline. The context can override the endpoint and credential

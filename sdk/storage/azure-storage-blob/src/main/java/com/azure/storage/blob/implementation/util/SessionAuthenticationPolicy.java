@@ -48,7 +48,8 @@ import java.util.Objects;
  * and sent with session authentication. If it returns no session, the request is sent with bearer authentication.
  * If it returns an error, the error is propagated to the caller. The cache returns no session while a container is
  * in cooldown after CreateSession failed with HTTP 403, 5xx, or HTTP 400 with the {@code FeatureNotEnabled} error
- * code. Cooldown state is held by the cache and shared by all clients using that cache.
+ * code. Cooldown state is held by the cache and shared by all clients using that cache. For other acquisition
+ * failures, the cache returns no session to requests waiting on an acquisition attempted by another pipeline.
  * <p>
  * Session credentials are cached by a {@link SessionCache} that may be shared across clients, but CreateSession
  * requests are sent by this policy's {@link SessionAcquirer} through the pipeline that contains this policy.

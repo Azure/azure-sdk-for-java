@@ -35,7 +35,8 @@ import static com.azure.storage.common.implementation.Constants.HeaderConstants.
  * <p>
  * If CreateSession fails with HTTP 403, 5xx, or HTTP 400 with the {@code FeatureNotEnabled} error code, the container
  * is placed in a five minute cooldown during which {@link #getSessionAsync(SessionRequestContext)} completes empty.
- * Any other acquisition failure is emitted as an error and does not start a cooldown.
+ * Any other acquisition failure is emitted as an error only to requests using the pipeline that attempted acquisition.
+ * Requests waiting on that acquisition from other pipelines complete empty. Neither outcome starts a cooldown.
  */
 final class TokenCredentialSessionCache extends SessionCache {
 
@@ -65,7 +66,14 @@ final class TokenCredentialSessionCache extends SessionCache {
             return Mono
                 .using(() -> reserveCache(container, acquirer.getAccountName(), context),
                     ContainerEntry::getSessionAsync, ContainerEntry::release, true)
-                .cache();
+                .cache()
+                .onErrorResume(AcquisitionFailure.class, failure -> {
+                    if (failure.acquirer == acquirer) {
+                        return Mono.error(failure.getCause());
+                    }
+                    LOGGER.verbose("Using bearer authentication after session acquisition failed in another pipeline.");
+                    return Mono.empty();
+                });
         });
     }
 
@@ -200,6 +208,16 @@ final class TokenCredentialSessionCache extends SessionCache {
         return normalize(context.getAcquirer().getAccountName()) + "/" + normalize(context.getContainerName());
     }
 
+    private static final class AcquisitionFailure extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+        private final transient SessionAcquirer acquirer;
+
+        private AcquisitionFailure(SessionAcquirer acquirer, Throwable cause) {
+            super("Session acquisition failed.", cause, false, false);
+            this.acquirer = acquirer;
+        }
+    }
+
     private static final class ContainerEntry {
         final AutoRefreshingCache<SessionCredential> cache;
         // The most recent caller's acquirer and Context are retained together so refreshes use one client's pipeline
@@ -222,22 +240,24 @@ final class TokenCredentialSessionCache extends SessionCache {
                     acquisition = Mono.just(currentFallback);
                 } else {
                     SessionRequestContext latestContext = latestRequestContext;
-                    acquisition = owner.createSessionAsync(latestContext, containerName, resolvedAccountName)
-                        .doOnNext(credential -> fallback = null)
-                        .onErrorResume(error -> {
-                            if (!shouldFallback(error)) {
-                                return Mono.error(error);
-                            }
-                            SessionCredential newFallback
-                                = SessionCredential.fallback(OffsetDateTime.now(clock).plus(DEFAULT_EXPIRATION_OFFSET));
-                            fallback = newFallback;
-                            LOGGER.atWarning()
-                                .addKeyValue("containerName", containerName)
-                                .addKeyValue("cooldownUntil", newFallback.getExpiresAt())
-                                .log("Unable to obtain a session credential. Using bearer token for the container "
-                                    + "until the cooldown ends.", error);
-                            return Mono.just(newFallback);
-                        });
+                    acquisition
+                        = Mono.defer(() -> owner.createSessionAsync(latestContext, containerName, resolvedAccountName))
+                            .doOnNext(credential -> fallback = null)
+                            .onErrorResume(error -> {
+                                if (!shouldFallback(error)) {
+                                    // Capture the pipeline that actually ran CreateSession, not the latest waiter.
+                                    return Mono.error(new AcquisitionFailure(latestContext.getAcquirer(), error));
+                                }
+                                SessionCredential newFallback = SessionCredential
+                                    .fallback(OffsetDateTime.now(clock).plus(DEFAULT_EXPIRATION_OFFSET));
+                                fallback = newFallback;
+                                LOGGER.atWarning()
+                                    .addKeyValue("containerName", containerName)
+                                    .addKeyValue("cooldownUntil", newFallback.getExpiresAt())
+                                    .log("Unable to obtain a session credential. Using bearer token for the container "
+                                        + "until the cooldown ends.", error);
+                                return Mono.just(newFallback);
+                            });
                 }
                 return acquisition.doOnNext(value -> expiration = value.getExpiresAt());
             }, ContainerEntry::release, true), SessionCredential::getExpiresAt, clock);
