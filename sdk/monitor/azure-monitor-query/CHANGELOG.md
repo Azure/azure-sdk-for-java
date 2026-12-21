@@ -9,6 +9,8 @@
 ### Bugs Fixed
 
 - Fixed `MetricsClient` and `MetricsAsyncClient` batch queries failing for subscription-level resource IDs.
+- Fixed logs query result conversion taking quadratic time in the number of rows, which made queries returning
+  large result sets take minutes to complete.
 
 ### Other Changes
 
