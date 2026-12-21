@@ -51,6 +51,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.function.Consumer;
 
+import static com.azure.security.keyvault.keys.TestUtils.getOptionalFixtureEndpoint;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 
 public abstract class CryptographyClientTestBase extends TestProxyTestBase {
@@ -327,7 +328,7 @@ public abstract class CryptographyClientTestBase extends TestProxyTestBase {
 
     public String getEndpoint() {
         final String endpoint = runManagedHsmTest
-            ? Configuration.getGlobalConfiguration().get("AZURE_MANAGEDHSM_ENDPOINT", "https://localhost:8080")
+            ? getOptionalFixtureEndpoint("AZURE_MANAGEDHSM_ENDPOINT", "https://localhost:8080")
             : Configuration.getGlobalConfiguration().get("AZURE_KEYVAULT_ENDPOINT", "https://localhost:8080");
 
         Objects.requireNonNull(endpoint);

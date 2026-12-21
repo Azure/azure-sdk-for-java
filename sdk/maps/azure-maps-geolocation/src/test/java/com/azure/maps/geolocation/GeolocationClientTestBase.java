@@ -3,6 +3,7 @@
 
 package com.azure.maps.geolocation;
 
+import com.azure.core.credential.TokenCredential;
 import com.azure.core.http.HttpClient;
 import com.azure.core.http.policy.ExponentialBackoff;
 import com.azure.core.http.policy.HttpLogDetailLevel;
@@ -16,6 +17,8 @@ import com.azure.core.test.models.TestProxySanitizer;
 import com.azure.core.test.models.TestProxySanitizerType;
 import com.azure.core.test.utils.MockTokenCredential;
 import com.azure.core.util.Configuration;
+import com.azure.core.util.CoreUtils;
+import com.azure.identity.AzurePipelinesCredentialBuilder;
 import com.azure.identity.AzurePowerShellCredentialBuilder;
 import com.azure.identity.DefaultAzureCredentialBuilder;
 import com.azure.maps.geolocation.models.IpAddressToLocationResult;
@@ -29,6 +32,20 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 public class GeolocationClientTestBase extends TestProxyTestBase {
+    private static TokenCredential getLiveCredential(Configuration config) {
+        String serviceConnectionId = config.get("AZURESUBSCRIPTION_SERVICE_CONNECTION_ID");
+        if (CoreUtils.isNullOrEmpty(serviceConnectionId)) {
+            return new AzurePowerShellCredentialBuilder().configuration(config).build();
+        }
+
+        return new AzurePipelinesCredentialBuilder().configuration(config)
+            .serviceConnectionId(serviceConnectionId)
+            .clientId(config.get("AZURESUBSCRIPTION_CLIENT_ID"))
+            .tenantId(config.get("AZURESUBSCRIPTION_TENANT_ID"))
+            .systemAccessToken(config.get("SYSTEM_ACCESSTOKEN"))
+            .build();
+    }
+
     static final String FAKE_API_KEY = "fakeKeyPlaceholder";
 
     GeolocationClientBuilder getGeoLocationAsyncClientBuilder(HttpClient httpClient,
@@ -69,7 +86,7 @@ public class GeolocationClientTestBase extends TestProxyTestBase {
         } else if (interceptorManager.isPlaybackMode()) {
             builder.credential(new MockTokenCredential()).clientId("testGeoClient");
         } else {
-            builder.credential(new AzurePowerShellCredentialBuilder().build())
+            builder.credential(getLiveCredential(Configuration.getGlobalConfiguration()))
                 .clientId(Configuration.getGlobalConfiguration().get("MAPS_CLIENT_ID"));
         }
 

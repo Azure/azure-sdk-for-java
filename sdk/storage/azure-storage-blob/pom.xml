@@ -119,7 +119,7 @@
     <dependency>
       <groupId>com.azure</groupId>
       <artifactId>azure-identity</artifactId>
-      <version>1.19.0</version> <!-- {x-version-update;com.azure:azure-identity;dependency} -->
+      <version>1.19.1</version> <!-- {x-version-update;com.azure:azure-identity;dependency} -->
       <scope>test</scope>
     </dependency>
     <dependency>
@@ -275,6 +275,10 @@
                   <include>org.apache.arrow:arrow-format</include>
                   <include>com.google.flatbuffers:flatbuffers-java</include>
                 </includes>
+                <!-- The project's curated copies would otherwise shadow the relocated upstream sources. -->
+                <excludes>
+                  <exclude>com.azure:azure-storage-blob</exclude>
+                </excludes>
               </artifactSet>
 
               <filters>

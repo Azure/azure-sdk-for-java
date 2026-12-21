@@ -6,6 +6,11 @@
 - Added support for service version 2026-12-06.
 
 ### Breaking Changes
+- Shared key SAS generation now throws `IllegalArgumentException` if `requestHeaders` (`srh`) or
+  `requestQueryParameters` (`srq`) contains entries. Use a user delegation SAS to require these headers or query
+  parameters. Shared key SAS tokens generated previously did not enforce them.
+- SAS generation now throws `IllegalArgumentException` if a signed field contains a line feed (`\n`).
+  This includes resource paths and the names and values of signed request headers and query parameters.
 
 ### Bugs Fixed
 - Fixed `getContentMd5()` on the `PathProperties` returned by `readToFile`, `readToFileWithResponse`, and
@@ -33,6 +38,16 @@
 #### Dependency Updates
 
 - Upgraded `azure-storage-blob` from `12.37.2` to version `12.38.0-beta.1`.
+
+## 12.30.3 (2026-12-11)
+
+### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-core` from `1.61.0` to version `1.62.0`.
+- Upgraded `azure-core-http-netty` from `1.17.0` to version `1.18.0`.
+- Upgraded `azure-storage-blob` from `12.37.2` to version `12.37.3`.
 
 ## 12.30.2 (2026-11-03)
 

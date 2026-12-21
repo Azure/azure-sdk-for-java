@@ -41,8 +41,8 @@ Prerequisites:
 
 - A JDK supported by the current Spring Boot baseline and Maven.
 - An existing App Configuration store with the unlabeled fixtures below and all
-  key/label/value fixtures from `variables.selectionSettings` in
-  [test-resources.json](https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/spring/spring-cloud-azure-integration-test-appconfiguration-config/test-resources.json).
+  key/label/value fixtures in
+  [selection-settings.json](https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/spring/spring-cloud-azure-integration-test-appconfiguration-config/selection-settings.json).
 - An existing Key Vault secret readable by the test identity.
 - App Configuration Data Reader access (or Data Owner) and Key Vault secret-read
   access for that identity.
@@ -60,7 +60,7 @@ Prerequisites:
 
 The secret can have any value: the live test compares the bound value with a
 direct SDK read without including either value in assertion failures.
-The [test resource template](https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/spring/spring-cloud-azure-integration-test-appconfiguration-config/test-resources.json)
+The [test resource template](https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/spring/spring-cloud-azure-integration-test-appconfiguration-config/test-resources.bicep)
 provisions these fixtures for CI. The test code itself only reads Azure data; it
 does not provision resources or modify configuration, flags, or secrets.
 

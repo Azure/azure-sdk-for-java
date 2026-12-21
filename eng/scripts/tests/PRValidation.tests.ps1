@@ -276,24 +276,72 @@ Describe 'PR snapshot and root documentation fast path' -Tag 'UnitTest' {
 }
 
 Describe 'Pinned YAML bootstrap' -Tag 'UnitTest' {
-    It 'declares the shared helper version and a public source without changing repository registrations' {
+    It 'declares the shared helper version and Azure Artifacts source without changing repository registrations' {
         $requirement = Import-PowerShellDataFile (Join-Path $script:Scripts 'pr-validation-requirements.psd1')
         $requirement.ModuleName | Should -Be 'powershell-yaml'
         $requirement.RequiredVersion | Should -Be '0.4.7'
-        $requirement.Repository | Should -Be 'PSGallery'
+        $requirement.PackageEndpoint |
+            Should -Be 'https://pkgs.dev.azure.com/azure-sdk/public/_packaging/azure-sdk-tools/nuget/v2'
         Get-Content (Join-Path $script:RepositoryRoot 'eng/common/scripts/Helpers/Package-Helpers.ps1') -Raw |
             Should -Match 'InstallAndImport-ModuleIfNotInstalled "powershell-yaml" "0.4.7"'
         (Get-Command Initialize-PRValidationYaml).Definition |
-            Should -Not -Match 'Register-PSRepository|Set-PSRepository|Install-Module|CurrentUser|AllUsers'
+            Should -Not -Match 'Register-PSRepository|Set-PSRepository|Get-PSRepository|Save-Module|Install-Module|CurrentUser|AllUsers'
     }
 
-    It 'only restores a missing task-owned module and surfaces bootstrap errors' {
-        Mock Save-Module { throw 'Public module download unavailable.' }
-        { Initialize-PRValidationYaml -DependencyDirectory (Join-Path $TestDrive 'unavailable-modules') } |
-            Should -Throw '*Public module download unavailable*'
-        Should -Invoke Save-Module -Times 1 -ParameterFilter {
-            $Name -eq 'powershell-yaml' -and $RequiredVersion -eq '0.4.7' -and $Repository -eq 'PSGallery'
+    It 'restores the pinned package directly and reuses the task-owned copy without downloading again' {
+        $manifestName = 'powershell-yaml.psd1'
+        $manifestPath = Join-Path $TestDrive $manifestName
+        $script:YamlTestArchive = Join-Path $TestDrive 'fixture.zip'
+        Set-Content -LiteralPath $manifestPath -Value "@{ ModuleVersion = '0.4.7' }"
+        Compress-Archive -LiteralPath $manifestPath -DestinationPath $script:YamlTestArchive
+        Mock Invoke-WebRequest { Copy-Item -LiteralPath $script:YamlTestArchive -Destination $OutFile }
+
+        $dependencies = Join-Path $TestDrive 'cold-restore'
+        $expectedManifest = Join-Path $dependencies 'powershell-yaml' '0.4.7' $manifestName
+        $oldPath = $env:PSModulePath
+        try {
+            Initialize-PRValidationYaml -DependencyDirectory $dependencies
+            Initialize-PRValidationYaml -DependencyDirectory $dependencies
+            $expectedManifest | Should -Exist
+            @(Get-ChildItem -LiteralPath $dependencies -Name) | Should -Be @('powershell-yaml')
+            Should -Invoke Invoke-WebRequest -Times 1 -Exactly -ParameterFilter {
+                $Uri -eq 'https://pkgs.dev.azure.com/azure-sdk/public/_packaging/azure-sdk-tools/nuget/v2?id=powershell-yaml&version=0.4.7'
+            }
         }
+        finally {
+            Get-Module -Name powershell-yaml | Where-Object Path -EQ $expectedManifest | Remove-Module
+            $env:PSModulePath = $oldPath
+        }
+    }
+
+    It 'reports a bootstrap failure without attempting package discovery or keeping staging files' {
+        Mock Invoke-WebRequest {
+            Set-Content -LiteralPath $OutFile -Value 'partial download'
+            throw 'Public module download unavailable.'
+        }
+        $output = Join-Path $TestDrive 'failed-restore'
+        $snapshot = New-ValidationSnapshot @('sdk/fixture/azure-fixture-alpha/CHANGELOG.md')
+
+        $result = Invoke-PRChangeLogValidation $snapshot $script:RepositoryRoot $output
+
+        $result.Status | Should -Be 'Failed'
+        $result.DiscoveryPerformed | Should -BeFalse
+        $result.Packages | Should -BeNullOrEmpty
+        $result.Messages | Should -BeLike 'Changelog dependency setup failed: Could not restore powershell-yaml 0.4.7*Public module download unavailable.'
+        Get-ChildItem -LiteralPath (Join-Path $output 'modules') -Force | Should -BeNullOrEmpty
+    }
+
+    It 'does not cache a package with the wrong manifest version' {
+        $manifestPath = Join-Path $TestDrive 'powershell-yaml.psd1'
+        $script:YamlTestArchive = Join-Path $TestDrive 'wrong-version.zip'
+        Set-Content -LiteralPath $manifestPath -Value "@{ ModuleVersion = '0.4.12' }"
+        Compress-Archive -LiteralPath $manifestPath -DestinationPath $script:YamlTestArchive
+        Mock Invoke-WebRequest { Copy-Item -LiteralPath $script:YamlTestArchive -Destination $OutFile }
+
+        $dependencies = Join-Path $TestDrive 'wrong-version'
+        { Initialize-PRValidationYaml -DependencyDirectory $dependencies } |
+            Should -Throw "*Downloaded manifest declares version '0.4.12'.*"
+        Get-ChildItem -LiteralPath $dependencies -Force | Should -BeNullOrEmpty
     }
 
     It 'loads from the task-owned cache in a fresh process without optional modules on PSModulePath' {

@@ -7,6 +7,7 @@ import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
 import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
+import com.azure.messaging.webpubsub.client.implementation.JsonReaderUtils;
 
 import java.io.IOException;
 
@@ -31,10 +32,19 @@ public class WebPubSubMessage implements JsonSerializable<WebPubSubMessage> {
      *
      * @param jsonReader The JsonReader being read.
      * @return An instance of WebPubSubMessage if the JsonReader was pointing to an instance of it, or null if it was
-     * pointing to JSON null.
+     * not pointing to a JSON object or the message type is not recognized.
      * @throws IOException If an error occurs while reading the WebPubSubMessage.
      */
     public static WebPubSubMessage fromJson(JsonReader jsonReader) throws IOException {
+        JsonToken token = jsonReader.currentToken();
+        if (token == null) {
+            token = jsonReader.nextToken();
+        }
+        if (token != JsonToken.START_OBJECT) {
+            // Protocol messages are always JSON objects; any other JSON value is not a recognized message.
+            return null;
+        }
+
         return jsonReader.readObject(reader -> {
             String typeToUse = null;
             String eventToUse = null;
@@ -46,11 +56,11 @@ public class WebPubSubMessage implements JsonSerializable<WebPubSubMessage> {
                 String fieldName = readerToUse.getFieldName();
                 readerToUse.nextToken();
                 if ("type".equals(fieldName)) {
-                    typeToUse = readerToUse.getString();
+                    typeToUse = JsonReaderUtils.readString(readerToUse);
                 } else if ("event".equals(fieldName)) {
-                    eventToUse = readerToUse.getString();
+                    eventToUse = JsonReaderUtils.readString(readerToUse);
                 } else if ("from".equals(fieldName)) {
-                    fromToUse = readerToUse.getString();
+                    fromToUse = JsonReaderUtils.readString(readerToUse);
                 } else {
                     readerToUse.skipChildren();
                 }

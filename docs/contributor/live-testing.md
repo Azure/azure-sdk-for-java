@@ -17,24 +17,39 @@ The script `New-TestResources.ps1` automates resource deployment.
 
 ## Step 1 – Deploy Test Resources
 
-Find the ARM template for the service you want to test:
+`New-TestResources.ps1` discovers `test-resources.bicep` and
+`test-resources.json` recursively under the service directory. Templates can
+also live at the service root:
 
 ```
+sdk/<service>/test-resources.bicep
 sdk/<service>/test-resources.json
 ```
 
-For example: `sdk/keyvault/test-resources.json`
+For example: `sdk/eventhubs/test-resources.bicep`. For Bicep templates, install
+the [Bicep CLI or Azure CLI Bicep component](https://aka.ms/bicep-install).
 
 Deploy using PowerShell:
 
 ```powershell
-eng/common/TestResources/New-TestResources.ps1 -ServiceDirectory keyvault
+eng/common/TestResources/New-TestResources.ps1 -ServiceDirectory eventhubs
 ```
+
+For Bicep templates whose outputs are flagged as credentials by the Bicep
+linter, `-OutFile` will not write a local `.env` file. Omit `-OutFile` and use
+the environment variable commands printed by the script instead.
 
 > **Full reference**: [`New-TestResources.ps1` documentation](https://github.com/Azure/azure-sdk-for-java/blob/main/eng/common/TestResources/New-TestResources.ps1.md)  
 > See **Example 1** in that doc for the recommended invocation that creates a service principal and sets environment variables.
 
 The script prints the environment variable exports to set before running tests.
+
+When `eng/scripts/Generate-Patch.ps1` restores released tests, it restores
+service-root templates and shared templates under the service's `test-resources`
+directory from the release tag. The selected artifact directory is restored
+separately, and sibling package fixtures are left untouched. For example,
+patching a Communication package does not roll back or remove the Email fixture
+under `sdk/communication/azure-communication-email/`.
 
 ---
 
