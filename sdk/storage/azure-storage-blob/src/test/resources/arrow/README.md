@@ -28,6 +28,8 @@ Arrow writer, not the SDK reader, and remains outside the regular SDK build.
   directory whose other columns are null. It drives the generated-model completeness and exact-value
   guard. Keep the independent expected values in `BlobListArrowGoldenDecodeTests.expectedBlobItem`
   aligned with the generator when adding a column.
+- `representative` is a frozen payload used by the reader and container client tests. Some reader
+  tests depend on its exact buffer layout, so the generator does not replace it.
 - `reject-*` cover unknown columns, unsupported types, and dictionary encoding.
 
 ### Adding a service column

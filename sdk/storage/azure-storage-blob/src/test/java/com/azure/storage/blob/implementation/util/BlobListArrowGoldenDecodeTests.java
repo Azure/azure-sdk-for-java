@@ -9,6 +9,8 @@ import com.azure.storage.blob.implementation.models.BlobListArrowParseException;
 import com.azure.storage.blob.implementation.models.BlobName;
 import com.azure.storage.blob.implementation.models.BlobTag;
 import com.azure.storage.blob.implementation.models.BlobTags;
+import com.azure.storage.blob.implementation.util.apachearrow.Message;
+import com.azure.storage.blob.implementation.util.apachearrow.RecordBatch;
 import com.azure.storage.blob.models.AccessTier;
 import com.azure.storage.blob.models.ArchiveStatus;
 import com.azure.storage.blob.models.BlobImmutabilityPolicyMode;
@@ -19,9 +21,6 @@ import com.azure.storage.blob.models.LeaseStateType;
 import com.azure.storage.blob.models.LeaseStatusType;
 import com.azure.storage.blob.models.RehydratePriority;
 import org.junit.jupiter.api.Test;
-import com.azure.storage.blob.implementation.util.apachearrow.Message;
-import com.azure.storage.blob.implementation.util.apachearrow.RecordBatch;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -31,10 +30,10 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
-import java.time.OffsetDateTime;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
+import java.time.OffsetDateTime;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.Collections;
@@ -188,10 +187,6 @@ public class BlobListArrowGoldenDecodeTests {
     }
 
     @Test
-    public void decodesPageWithBlobAndPrefix() throws IOException {
-        ArrowBlobListDeserializer.ArrowListBlobsResult result = deserializeFixture("allcolumns.arrow.base64");
-      
-    @Test
     public void bindsColumnsForEachRecordBatch() throws IOException {
         byte[] bytes;
         try (InputStream fixture = openFixture("representative.arrow.base64")) {
@@ -302,7 +297,7 @@ public class BlobListArrowGoldenDecodeTests {
         assertNotNull(blob.getName());
         assertEquals("blob1", blob.getName().getContent());
         assertNull(blob.isPrefix());
-        assertTrue(blob.isDeleted());
+        assertEquals(Boolean.FALSE, blob.isDeleted());
         assertNotNull(blob.getProperties());
         assertEquals(7L, (long) blob.getProperties().getContentLength());
         assertEquals("application/octet-stream", blob.getProperties().getContentType());
@@ -318,7 +313,6 @@ public class BlobListArrowGoldenDecodeTests {
         assertNotNull(prefix.getName());
         assertEquals("dir/", prefix.getName().getContent());
         assertTrue(prefix.isPrefix());
-        assertNull(prefix.getProperties());
         // The prefix row had no metadata entries; the reader must not surface an (empty) map for it.
         assertNull(prefix.getMetadata());
         assertFalse(items.isEmpty());
@@ -331,16 +325,25 @@ public class BlobListArrowGoldenDecodeTests {
         // unknown-column guard firing (no false positives) and without a type-mismatch error.
         ArrowBlobListDeserializer.ArrowListBlobsResult result = deserializeFixture("allcolumns.arrow.base64", buffered);
 
+        assertEquals("nextPage", result.getNextMarker());
+        assertEquals(Integer.valueOf(2), result.getNumberOfRecords());
         List<BlobItemInternal> items = result.getBlobItems();
-        assertEquals(1, items.size());
+        assertEquals(2, items.size());
         BlobItemInternal blob = items.get(0);
 
-        // Spot-check one field from each Arrow type category to prove full-schema decode.
         assertEquals("blob1", blob.getName().getContent());
-        assertEquals(Boolean.FALSE, blob.isDeleted());
+        assertNull(blob.isPrefix());
+        assertTrue(blob.isDeleted());
         assertEquals(7L, (long) blob.getProperties().getContentLength());
         assertEquals(1000L, blob.getProperties().getCreationTime().toEpochSecond());
-        assertEquals("mv", blob.getMetadata().get("mk"));
+        assertEquals("v1", blob.getMetadata().get("k1"));
+        assertEquals("v2", blob.getMetadata().get("k2"));
+
+        BlobItemInternal prefix = items.get(1);
+        assertEquals("dir/", prefix.getName().getContent());
+        assertTrue(prefix.isPrefix());
+        assertNull(prefix.getProperties());
+        assertNull(prefix.getMetadata());
     }
 
     @Test
