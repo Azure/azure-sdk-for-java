@@ -1,0 +1,46 @@
+# NOTE: Please refer to https://aka.ms/azsdk/engsys/ci-yaml before editing this file.
+
+trigger:
+  branches:
+    include:
+      - main
+      - hotfix/*
+      - release/*
+  paths:
+    include:
+      - sdk/windows365/ci.yml
+      - sdk/windows365/azure-resourcemanager-windows365-serviceconnector/
+    exclude:
+      - sdk/windows365/pom.xml
+      - sdk/windows365/azure-resourcemanager-windows365-serviceconnector/pom.xml
+
+pr:
+  branches:
+    include:
+      - main
+      - feature/*
+      - hotfix/*
+      - release/*
+  paths:
+    include:
+      - sdk/windows365/ci.yml
+      - sdk/windows365/azure-resourcemanager-windows365-serviceconnector/
+    exclude:
+      - sdk/windows365/pom.xml
+      - sdk/windows365/azure-resourcemanager-windows365-serviceconnector/pom.xml
+
+parameters:
+  - name: release_azureresourcemanagerwindows365serviceconnector
+    displayName: azure-resourcemanager-windows365-serviceconnector
+    type: boolean
+    default: false
+
+extends:
+  template: ../../eng/pipelines/templates/stages/archetype-sdk-client.yml
+  parameters:
+    ServiceDirectory: windows365
+    Artifacts:
+      - name: azure-resourcemanager-windows365-serviceconnector
+        groupId: com.azure.resourcemanager
+        safeName: azureresourcemanagerwindows365serviceconnector
+        releaseInBatch: ${{ parameters.release_azureresourcemanagerwindows365serviceconnector }}
