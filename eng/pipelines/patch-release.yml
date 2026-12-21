@@ -1,45 +1,70 @@
 trigger: none
 pr: none
-
 parameters:
 - name: TestPipeline
   displayName: Test Run Without Version Changes
   type: boolean
   default: false
-
 extends:
   template: /eng/pipelines/templates/stages/archetype-sdk-client-patch.yml
   parameters:
     TestPipeline: ${{ parameters.TestPipeline }}
     PatchMergeBack: true
     artifacts:
-    - name: azure-sdk-template
+    - name: azure-ai-contentsafety
       groupId: com.azure
-      safeName: azuresdktemplate
-      skipPublishDocMs: true
-      ServiceDirectory: template
-    - name: azure-sdk-template-two
+      safeName: azureaicontentsafety
+      ServiceDirectory: contentsafety
+    - name: azure-ai-documentintelligence
       groupId: com.azure
-      safeName: azuresdktemplatetwo
-      skipPublishDocMs: true
-      ServiceDirectory: template
-    - name: azure-sdk-template-three
+      safeName: azureaidocumentintelligence
+      ServiceDirectory: documentintelligence
+    - name: azure-ai-metricsadvisor
       groupId: com.azure
-      safeName: azuresdktemplatethree
-      skipPublishDocMs: true
-      ServiceDirectory: template
-    - name: azure-sdk-template
-      groupId: com.azure.v2
-      safeName: azuresdktemplate
-      skipPublishDocMs: true
-      ServiceDirectory: template-v2
-    - name: azure-sdk-template-two
-      groupId: com.azure.v2
-      safeName: azuresdktemplatetwo
-      skipPublishDocMs: true
-      ServiceDirectory: template-v2
-    - name: azure-sdk-template-three
-      groupId: com.azure.v2
-      safeName: azuresdktemplatethree
-      skipPublishDocMs: true
-      ServiceDirectory: template-v2
+      safeName: azureaimetricsadvisor
+      ServiceDirectory: metricsadvisor
+    - name: azure-ai-textanalytics
+      groupId: com.azure
+      safeName: azureaitextanalytics
+      ServiceDirectory: textanalytics
+    - name: azure-ai-translation-document
+      groupId: com.azure
+      safeName: azureaitranslationdocument
+      ServiceDirectory: translation
+    - name: azure-ai-vision-imageanalysis
+      groupId: com.azure
+      safeName: azureaivisionimageanalysis
+      ServiceDirectory: vision
+    - name: azure-communication-callautomation
+      groupId: com.azure
+      safeName: azurecommunicationcallautomation
+      ServiceDirectory: communication/azure-communication-callautomation
+    - name: azure-communication-chat
+      groupId: com.azure
+      safeName: azurecommunicationchatclient
+      ServiceDirectory: communication/azure-communication-chat
+    - name: azure-communication-email
+      groupId: com.azure
+      safeName: azurecommunicationemail
+      ServiceDirectory: communication/azure-communication-email
+    - name: azure-communication-jobrouter
+      groupId: com.azure
+      safeName: azurecommunicationjobrouterclient
+      ServiceDirectory: communication/azure-communication-jobrouter
+    - name: azure-communication-messages
+      groupId: com.azure
+      safeName: azurecommunicationmessages
+      ServiceDirectory: communication/azure-communication-messages
+    - name: azure-communication-sms
+      groupId: com.azure
+      safeName: azurecommunicationsms
+      ServiceDirectory: communication/azure-communication-sms
+    - name: azure-communication-rooms
+      groupId: com.azure
+      safeName: azurecommunicationrooms
+      ServiceDirectory: communication/azure-communication-rooms
+    - name: azure-containers-containerregistry
+      groupId: com.azure
+      safeName: azurecontainerscontainerregistry
+      ServiceDirectory: containerregistry
+
