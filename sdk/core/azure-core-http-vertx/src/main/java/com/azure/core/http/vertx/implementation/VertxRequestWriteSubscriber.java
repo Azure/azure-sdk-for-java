@@ -129,7 +129,7 @@ public final class VertxRequestWriteSubscriber implements Subscriber<ByteBuffer>
                 this.state = State.ERROR;
                 if (error != null) {
                     // Don't lose any reactive error that may have occurred while writing.
-                    result.cause().addSuppressed(error);
+                    addSuppressed(result.cause(), error);
                 }
                 resetRequest(result.cause());
             }
@@ -166,7 +166,7 @@ public final class VertxRequestWriteSubscriber implements Subscriber<ByteBuffer>
         } else {
             if (error != null) {
                 // Already saw another error while writing, add this as a suppressed exception.
-                error.addSuppressed(throwable);
+                addSuppressed(error, throwable);
             } else {
                 // First error seen while writing, maintain it for future use.
                 error = throwable;
@@ -180,7 +180,13 @@ public final class VertxRequestWriteSubscriber implements Subscriber<ByteBuffer>
             // Seems the promise has already completed in some form.
             // Attempt to associate this error with the existing failure.
             Throwable cause = promise.future().cause();
-            if (cause != null) {
+            if (cause == throwable) {
+                // Vert.x can report the same exception to the request and the response, for example when the
+                // connection closes, so the Promise already failed with this exception and there is nothing to add.
+                LOGGER.atVerbose()
+                    .log(() -> "VertxRequestWriteSubscriber ignored an exception as the Promise already failed "
+                        + "with it.", throwable);
+            } else if (cause != null) {
                 cause.addSuppressed(throwable);
 
                 // Also, even though the exception was added as a suppressed exception to the failed Promise, we should
@@ -200,6 +206,13 @@ public final class VertxRequestWriteSubscriber implements Subscriber<ByteBuffer>
             }
         }
         reset.accept(0L, throwable);
+    }
+
+    private static void addSuppressed(Throwable target, Throwable suppressed) {
+        // Throwable.addSuppressed throws IllegalArgumentException when an exception would suppress itself.
+        if (target != suppressed) {
+            target.addSuppressed(suppressed);
+        }
     }
 
     @Override

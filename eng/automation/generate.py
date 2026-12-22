@@ -246,7 +246,7 @@ def sdk_automation_typespec_project(tsp_project: str, config: dict) -> dict:
             if is_spec_validation and previous_ga_version and previous_ga_version != current_version:
                 revapi_result = check_revapi(os.path.join(sdk_root, output_folder), previous_ga_version)
                 if revapi_result is not None:
-                    breaking, breaking_change_items = revapi_result
+                    breaking = revapi_result
 
             # For changelog content update
             logging.info("[Changelog] Start generating changelog.")

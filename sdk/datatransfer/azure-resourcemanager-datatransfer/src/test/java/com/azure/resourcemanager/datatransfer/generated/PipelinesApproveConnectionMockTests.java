@@ -29,7 +29,7 @@ public final class PipelinesApproveConnectionMockTests {
     @Test
     public void testApproveConnection() throws Exception {
         String responseStr
-            = "{\"properties\":{\"pipeline\":\"ypmbltoormkfq\",\"direction\":\"Receive\",\"justification\":\"dykalsygaolnjpnn\",\"status\":\"Approved\",\"forceDisabledStatus\":[\"PipelineForceDisabled\",\"FlowProfileForceDisabled\"],\"statusReason\":\"gsjjxxahmrna\",\"linkStatus\":\"Linked\",\"linkedConnectionId\":\"egxyivpinbmhwbji\",\"flowTypes\":[\"Unknown\",\"BasicFiles\",\"MissionOpaqueXML\"],\"flowProfileList\":[{\"pipeline\":\"bkezn\",\"name\":\"aujvaa\",\"replicationScenario\":\"Files\",\"flowProfileId\":\"ggiycwkdtaawxwf\",\"status\":\"Enabled\",\"description\":\"aumrrqmbzmqkrat\"}],\"requirementId\":\"xwbjs\",\"remoteSubscriptionId\":\"birkfpksokdg\",\"approver\":\"ewijymrhbguz\",\"pin\":\"kyewnfnzhhhqo\",\"dateSubmitted\":\"2021-01-04T18:23:18Z\",\"primaryContact\":\"jkutycyarnr\",\"secondaryContacts\":[\"g\",\"abzoghktdpyczhco\",\"ocnhzqrottjzcfyj\",\"pt\"],\"provisioningState\":\"Succeeded\",\"policies\":[\"apqinf\"],\"schemas\":[{\"id\":\"glqdhm\",\"connectionId\":\"zralcxpjbyyps\",\"status\":\"Approved\",\"name\":\"jenkyh\",\"content\":\"zv\",\"direction\":\"Receive\",\"schemaUri\":\"xj\",\"schemaType\":\"Xsd\"},{\"id\":\"mpzqjhhhq\",\"connectionId\":\"w\",\"status\":\"Approved\",\"name\":\"co\",\"content\":\"i\",\"direction\":\"Send\",\"schemaUri\":\"zusjsz\",\"schemaType\":\"Zip\"},{\"id\":\"mnlzijiufehgmvf\",\"connectionId\":\"wyvq\",\"status\":\"New\",\"name\":\"rlniyl\",\"content\":\"yfw\",\"direction\":\"Send\",\"schemaUri\":\"gqztwhghmupgx\",\"schemaType\":\"Zip\"},{\"id\":\"dxabbujfta\",\"connectionId\":\"nbbklqpxzucafed\",\"status\":\"Approved\",\"name\":\"lzafwxu\",\"content\":\"nhgookrtalvnbw\",\"direction\":\"Receive\",\"schemaUri\":\"meluclvdjj\",\"schemaType\":\"Xsd\"}],\"schemaUris\":[\"nqodxahhxhq\",\"aqnvzoqgyipemchg\"],\"apiHostname\":\"sczuejdtxptlghwz\"},\"identity\":{\"principalId\":\"ewj\",\"tenantId\":\"tl\",\"type\":\"UserAssigned\",\"userAssignedIdentities\":{\"bxiwkgfbqljn\":{\"principalId\":\"wmoaiancznvodrrs\",\"clientId\":\"lxydkxrxv\"},\"hy\":{\"principalId\":\"hychocokuleh\",\"clientId\":\"qlrqffaweyurk\"},\"rxmrgchbapx\":{\"principalId\":\"xra\",\"clientId\":\"uqd\"}}},\"location\":\"y\",\"tags\":{\"cgduusio\":\"kbajbu\"},\"id\":\"cblevpmc\",\"name\":\"ujyxkyxlzgsj\",\"type\":\"kzzltafhbzf\"}";
+            = "{\"properties\":{\"pipeline\":\"zvlazipbhpwvqsgn\",\"direction\":\"Receive\",\"justification\":\"ziven\",\"status\":\"Accepted\",\"forceDisabledStatus\":[\"PipelineForceDisabled\",\"FlowProfileForceDisabled\",\"FlowTypeForceDisabled\"],\"statusReason\":\"kpatlbijpzgsks\",\"linkStatus\":\"Unlinked\",\"linkedConnectionId\":\"v\",\"flowTypes\":[\"Mission\",\"Unknown\",\"Complex\",\"MicrosoftInternal\"],\"flowProfileList\":[{\"pipeline\":\"cdommpvfqaw\",\"name\":\"fgbrtt\",\"replicationScenario\":\"SoftwareArtifacts\",\"flowProfileId\":\"aclkiexhajlfnt\",\"status\":\"Enabled\",\"description\":\"qfyuttd\"},{\"pipeline\":\"ygbpvnwswmt\",\"name\":\"k\",\"replicationScenario\":\"SoftwareArtifacts\",\"flowProfileId\":\"twwgzwx\",\"status\":\"Enabled\",\"description\":\"mecvogygzyvneeza\"},{\"pipeline\":\"fg\",\"name\":\"tmoqqtlffhzb\",\"replicationScenario\":\"Stream\",\"flowProfileId\":\"kjj\",\"status\":\"Disabled\",\"description\":\"vfqnvhnqoewdo\"}],\"requirementId\":\"yetesy\",\"remoteSubscriptionId\":\"idbz\",\"approver\":\"hqtfbovn\",\"pin\":\"kbwetnj\",\"dateSubmitted\":\"2021-07-10T00:36:33Z\",\"primaryContact\":\"prkzya\",\"secondaryContacts\":[\"accxnafbwqroohtu\"],\"provisioningState\":\"Succeeded\",\"policies\":[\"nur\",\"tu\",\"ghihpvecms\",\"clbl\"],\"schemas\":[{\"id\":\"tbsjuscvsf\",\"connectionId\":\"gctmgxuupbezq\",\"status\":\"New\",\"name\":\"rtceukdqkkyihzt\",\"content\":\"qm\",\"direction\":\"Receive\",\"schemaUri\":\"wldoychi\",\"schemaType\":\"Zip\"},{\"id\":\"cfehuwaoagu\",\"connectionId\":\"cqlliz\",\"status\":\"New\",\"name\":\"sjvh\",\"content\":\"eftkwqe\",\"direction\":\"Send\",\"schemaUri\":\"sse\",\"schemaType\":\"Zip\"},{\"id\":\"wamcxtczhup\",\"connectionId\":\"knijduyyes\",\"status\":\"New\",\"name\":\"fbocyvhh\",\"content\":\"rtywi\",\"direction\":\"Send\",\"schemaUri\":\"lakuflgbhgauacd\",\"schemaType\":\"Xsd\"}],\"schemaUris\":[\"f\"],\"apiHostname\":\"ryjqgdkf\"},\"identity\":{\"principalId\":\"oeoq\",\"tenantId\":\"jhvefgwbmqjchnt\",\"type\":\"None\",\"userAssignedIdentities\":{\"kmbtsuahx\":{\"principalId\":\"mx\",\"clientId\":\"lpzealbmqkyojwyv\"}}},\"location\":\"xjcmmzrrsc\",\"tags\":{\"jxcjrmmuabwib\":\"wsdrnpxqwodif\"},\"id\":\"jogjonmc\",\"name\":\"e\",\"type\":\"oyzbamwineofvf\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -39,38 +39,39 @@ public final class PipelinesApproveConnectionMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         Connection response = manager.pipelines()
-            .approveConnection("swyskbruffg", "lukkutvlxhrpqhvm",
-                new ResourceBody().withId("lcouqehbhbcdszir").withStatusReason("an"), com.azure.core.util.Context.NONE);
+            .approveConnection("crrpcjttbstvje", "qnrmvvfko",
+                new ResourceBody().withId("mlghktuidvrmazlp").withStatusReason("wex"),
+                com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("y", response.location());
-        Assertions.assertEquals("kbajbu", response.tags().get("cgduusio"));
-        Assertions.assertEquals("ypmbltoormkfq", response.properties().pipeline());
+        Assertions.assertEquals("xjcmmzrrsc", response.location());
+        Assertions.assertEquals("wsdrnpxqwodif", response.tags().get("jxcjrmmuabwib"));
+        Assertions.assertEquals("zvlazipbhpwvqsgn", response.properties().pipeline());
         Assertions.assertEquals(Direction.RECEIVE, response.properties().direction());
-        Assertions.assertEquals("dykalsygaolnjpnn", response.properties().justification());
-        Assertions.assertEquals(FlowType.UNKNOWN, response.properties().flowTypes().get(0));
-        Assertions.assertEquals("bkezn", response.properties().flowProfileList().get(0).pipeline());
-        Assertions.assertEquals("aujvaa", response.properties().flowProfileList().get(0).name());
-        Assertions.assertEquals(DataClassType.FILES,
+        Assertions.assertEquals("ziven", response.properties().justification());
+        Assertions.assertEquals(FlowType.MISSION, response.properties().flowTypes().get(0));
+        Assertions.assertEquals("cdommpvfqaw", response.properties().flowProfileList().get(0).pipeline());
+        Assertions.assertEquals("fgbrtt", response.properties().flowProfileList().get(0).name());
+        Assertions.assertEquals(DataClassType.SOFTWARE_ARTIFACTS,
             response.properties().flowProfileList().get(0).replicationScenario());
-        Assertions.assertEquals("ggiycwkdtaawxwf", response.properties().flowProfileList().get(0).flowProfileId());
+        Assertions.assertEquals("aclkiexhajlfnt", response.properties().flowProfileList().get(0).flowProfileId());
         Assertions.assertEquals(FlowProfileStatus.ENABLED, response.properties().flowProfileList().get(0).status());
-        Assertions.assertEquals("aumrrqmbzmqkrat", response.properties().flowProfileList().get(0).description());
-        Assertions.assertEquals("xwbjs", response.properties().requirementId());
-        Assertions.assertEquals("birkfpksokdg", response.properties().remoteSubscriptionId());
-        Assertions.assertEquals("kyewnfnzhhhqo", response.properties().pin());
-        Assertions.assertEquals("jkutycyarnr", response.properties().primaryContact());
-        Assertions.assertEquals("g", response.properties().secondaryContacts().get(0));
-        Assertions.assertEquals("apqinf", response.properties().policies().get(0));
-        Assertions.assertEquals("glqdhm", response.properties().schemas().get(0).id());
-        Assertions.assertEquals("zralcxpjbyyps", response.properties().schemas().get(0).connectionId());
-        Assertions.assertEquals(SchemaStatus.APPROVED, response.properties().schemas().get(0).status());
-        Assertions.assertEquals("jenkyh", response.properties().schemas().get(0).name());
-        Assertions.assertEquals("zv", response.properties().schemas().get(0).content());
+        Assertions.assertEquals("qfyuttd", response.properties().flowProfileList().get(0).description());
+        Assertions.assertEquals("yetesy", response.properties().requirementId());
+        Assertions.assertEquals("idbz", response.properties().remoteSubscriptionId());
+        Assertions.assertEquals("kbwetnj", response.properties().pin());
+        Assertions.assertEquals("prkzya", response.properties().primaryContact());
+        Assertions.assertEquals("accxnafbwqroohtu", response.properties().secondaryContacts().get(0));
+        Assertions.assertEquals("nur", response.properties().policies().get(0));
+        Assertions.assertEquals("tbsjuscvsf", response.properties().schemas().get(0).id());
+        Assertions.assertEquals("gctmgxuupbezq", response.properties().schemas().get(0).connectionId());
+        Assertions.assertEquals(SchemaStatus.NEW, response.properties().schemas().get(0).status());
+        Assertions.assertEquals("rtceukdqkkyihzt", response.properties().schemas().get(0).name());
+        Assertions.assertEquals("qm", response.properties().schemas().get(0).content());
         Assertions.assertEquals(Direction.RECEIVE, response.properties().schemas().get(0).direction());
-        Assertions.assertEquals("xj", response.properties().schemas().get(0).schemaUri());
-        Assertions.assertEquals(SchemaType.XSD, response.properties().schemas().get(0).schemaType());
-        Assertions.assertEquals("nqodxahhxhq", response.properties().schemaUris().get(0));
-        Assertions.assertEquals("sczuejdtxptlghwz", response.properties().apiHostname());
-        Assertions.assertEquals(ManagedServiceIdentityType.USER_ASSIGNED, response.identity().type());
+        Assertions.assertEquals("wldoychi", response.properties().schemas().get(0).schemaUri());
+        Assertions.assertEquals(SchemaType.ZIP, response.properties().schemas().get(0).schemaType());
+        Assertions.assertEquals("f", response.properties().schemaUris().get(0));
+        Assertions.assertEquals("ryjqgdkf", response.properties().apiHostname());
+        Assertions.assertEquals(ManagedServiceIdentityType.NONE, response.identity().type());
     }
 }

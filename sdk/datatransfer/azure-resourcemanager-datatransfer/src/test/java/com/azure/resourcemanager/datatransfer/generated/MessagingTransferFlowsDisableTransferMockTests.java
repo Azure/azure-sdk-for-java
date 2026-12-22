@@ -25,7 +25,7 @@ public final class MessagingTransferFlowsDisableTransferMockTests {
     @Test
     public void testDisableTransfer() throws Exception {
         String responseStr
-            = "{\"properties\":{\"pipeline\":\"wgwima\",\"flowId\":\"eakhtmhobcya\",\"transferRole\":\"Destination\",\"remoteTransferFlowResourceId\":\"fvqtvkhgvoo\",\"status\":\"Disabled\",\"forceDisabledStatus\":[\"PipelineForceDisabled\",\"FlowProfileForceDisabled\",\"FlowProfileForceDisabled\"],\"flowProfileName\":\"qymhcctopuow\",\"provisioningState\":\"Succeeded\",\"messagingDataResourceId\":\"skbyhquhczygx\",\"consumerGroup\":\"ajpxecxqnwhscoza\",\"messagingOptions\":{\"billingTier\":\"BlobTransport\",\"performancePriority\":\"Enabled\"}},\"identity\":{\"principalId\":\"knpwirfljf\",\"tenantId\":\"xqou\",\"type\":\"UserAssigned\",\"userAssignedIdentities\":{\"g\":{\"principalId\":\"mckaprh\",\"clientId\":\"qiijgenc\"},\"jouw\":{\"principalId\":\"queqihk\",\"clientId\":\"owl\"}}},\"location\":\"dxwhieproqksmfx\",\"tags\":{\"dyotnplfacqoccq\":\"prstvkitbfj\",\"hutfdoadtxopge\":\"qxwetjtd\"},\"id\":\"padkmdzgsszxvct\",\"name\":\"bbxuharlsirn\",\"type\":\"clabv\"}";
+            = "{\"properties\":{\"pipeline\":\"hfvhuwzbxpcqz\",\"flowId\":\"hotjec\",\"transferRole\":\"Source\",\"remoteTransferFlowResourceId\":\"mx\",\"status\":\"ApprovedWaitingToBeLinked\",\"forceDisabledStatus\":[\"PipelineForceDisabled\",\"ConnectionForceDisabled\",\"FlowProfileForceDisabled\",\"FlowProfileForceDisabled\"],\"flowProfileName\":\"bxwie\",\"provisioningState\":\"Succeeded\",\"messagingDataResourceId\":\"yaderltfokyks\",\"consumerGroup\":\"myc\",\"messagingOptions\":{\"billingTier\":\"Premium\",\"performancePriority\":\"Disabled\"}},\"identity\":{\"principalId\":\"znnuifersejegpr\",\"tenantId\":\"guwrjm\",\"type\":\"UserAssigned\",\"userAssignedIdentities\":{\"vjaqu\":{\"principalId\":\"uqkxximwgxqld\",\"clientId\":\"otjgxieqfkyfhi\"},\"exmj\":{\"principalId\":\"yynvskpa\",\"clientId\":\"mgeu\"}}},\"location\":\"cbccwkqmt\",\"tags\":{\"crpilgftrq\":\"eqi\"},\"id\":\"ejdaahuqimld\",\"name\":\"hlf\",\"type\":\"lmuifmua\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -35,18 +35,18 @@ public final class MessagingTransferFlowsDisableTransferMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         MessagingTransferFlow response = manager.messagingTransferFlows()
-            .disableTransfer("nzyzawatuwqko", "bczothymgobllms", com.azure.core.util.Context.NONE);
+            .disableTransfer("yjprxslw", "dmcvhtbbz", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("dxwhieproqksmfx", response.location());
-        Assertions.assertEquals("prstvkitbfj", response.tags().get("dyotnplfacqoccq"));
-        Assertions.assertEquals("wgwima", response.properties().pipeline());
-        Assertions.assertEquals(TransferRole.DESTINATION, response.properties().transferRole());
-        Assertions.assertEquals("fvqtvkhgvoo", response.properties().remoteTransferFlowResourceId());
-        Assertions.assertEquals("qymhcctopuow", response.properties().flowProfileName());
-        Assertions.assertEquals("skbyhquhczygx", response.properties().messagingDataResourceId());
-        Assertions.assertEquals("ajpxecxqnwhscoza", response.properties().consumerGroup());
-        Assertions.assertEquals(FlowBillingTier.BLOB_TRANSPORT, response.properties().messagingOptions().billingTier());
-        Assertions.assertEquals(EnablementStatus.ENABLED,
+        Assertions.assertEquals("cbccwkqmt", response.location());
+        Assertions.assertEquals("eqi", response.tags().get("crpilgftrq"));
+        Assertions.assertEquals("hfvhuwzbxpcqz", response.properties().pipeline());
+        Assertions.assertEquals(TransferRole.SOURCE, response.properties().transferRole());
+        Assertions.assertEquals("mx", response.properties().remoteTransferFlowResourceId());
+        Assertions.assertEquals("bxwie", response.properties().flowProfileName());
+        Assertions.assertEquals("yaderltfokyks", response.properties().messagingDataResourceId());
+        Assertions.assertEquals("myc", response.properties().consumerGroup());
+        Assertions.assertEquals(FlowBillingTier.PREMIUM, response.properties().messagingOptions().billingTier());
+        Assertions.assertEquals(EnablementStatus.DISABLED,
             response.properties().messagingOptions().performancePriority());
         Assertions.assertEquals(ManagedServiceIdentityType.USER_ASSIGNED, response.identity().type());
     }

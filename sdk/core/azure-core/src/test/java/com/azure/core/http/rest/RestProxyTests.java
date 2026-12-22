@@ -8,8 +8,10 @@ import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
 import com.azure.core.annotation.Host;
+import com.azure.core.annotation.HostParam;
 import com.azure.core.annotation.PathParam;
 import com.azure.core.annotation.Post;
+import com.azure.core.annotation.Put;
 import com.azure.core.annotation.ServiceInterface;
 import com.azure.core.http.HttpClient;
 import com.azure.core.http.HttpHeaderName;
@@ -92,6 +94,18 @@ public class RestProxyTests {
         @Get("my/url/path")
         @ExpectedResponses({ 200 })
         Mono<StreamResponse> testDownloadAsync();
+    }
+
+    @Host("{url}")
+    @ServiceInterface(name = "relativeUrlService")
+    interface RelativeUrlService {
+        @Put("?comp=undelete")
+        @ExpectedResponses({ 200 })
+        Mono<Response<Void>> undelete(@HostParam("url") String url);
+
+        @Get("widgets/123?tag=a&tag=b")
+        @ExpectedResponses({ 200 })
+        Mono<Response<Void>> getWidget(@HostParam("url") String url);
     }
 
     @Test
@@ -384,5 +398,35 @@ public class RestProxyTests {
         TestInterface testInterface = RestProxy.create(TestInterface.class, pipeline);
 
         StepVerifier.create(testInterface.testListNext(nextLinkUrl)).expectNextCount(1).verifyComplete();
+    }
+
+    @ParameterizedTest
+    @MethodSource("queryOnlyAnnotationUrlProvider")
+    public void queryOnlyAnnotationDoesNotAppendToPath(String endpoint, String expectedUrl) {
+        HttpPipeline pipeline = new HttpPipelineBuilder().httpClient(request -> {
+            assertEquals(expectedUrl, request.getUrl().toString());
+            return Mono.just(new MockHttpResponse(request, 200));
+        }).build();
+        RelativeUrlService service = RestProxy.create(RelativeUrlService.class, pipeline);
+
+        StepVerifier.create(service.undelete(endpoint)).expectNextCount(1).verifyComplete();
+    }
+
+    private static Stream<Arguments> queryOnlyAnnotationUrlProvider() {
+        return Stream.of(
+            Arguments.of("https://azure.com/container/blob", "https://azure.com/container/blob?comp=undelete"),
+            Arguments.of("https://azure.com/container/blob?api-version=2021-01-01",
+                "https://azure.com/container/blob?api-version=2021-01-01&comp=undelete"));
+    }
+
+    @Test
+    public void relativePathWithQueryPreservesFirstSegmentAndRepeatedQueryParameters() {
+        HttpPipeline pipeline = new HttpPipelineBuilder().httpClient(request -> {
+            assertEquals("https://azure.com/api/widgets/123?tag=a&tag=b", request.getUrl().toString());
+            return Mono.just(new MockHttpResponse(request, 200));
+        }).build();
+        RelativeUrlService service = RestProxy.create(RelativeUrlService.class, pipeline);
+
+        StepVerifier.create(service.getWidget("https://azure.com/api")).expectNextCount(1).verifyComplete();
     }
 }

@@ -25,7 +25,7 @@ public final class PipelinesListSchemasListWithResponseMockTests {
     @Test
     public void testListSchemasListWithResponse() throws Exception {
         String responseStr
-            = "{\"value\":[{\"id\":\"tfvpndpmiljpn\",\"connectionId\":\"nudqllz\",\"status\":\"Approved\",\"name\":\"pjlxeehuxiqhzl\",\"content\":\"yme\",\"direction\":\"Receive\",\"schemaUri\":\"kihmxrfdsajredn\",\"schemaType\":\"Zip\"}]}";
+            = "{\"value\":[{\"id\":\"xn\",\"connectionId\":\"kizvoa\",\"status\":\"New\",\"name\":\"q\",\"content\":\"uwiguyxlyk\",\"direction\":\"Receive\",\"schemaUri\":\"xzcwxhmpejt\",\"schemaType\":\"Zip\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -35,25 +35,25 @@ public final class PipelinesListSchemasListWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         SchemasListResult response = manager.pipelines()
-            .listSchemasListWithResponse("alickduoi", "tamtyv",
-                new Schema().withId("nxrwzawnvs")
-                    .withConnectionId("fhzag")
-                    .withStatus(SchemaStatus.APPROVED)
-                    .withName("ycvdimw")
-                    .withContent("regzgyufutrwpwer")
-                    .withDirection(Direction.RECEIVE)
-                    .withSchemaUri("kdhmeottawjyosx")
+            .listSchemasListWithResponse("irrhv", "fnrac",
+                new Schema().withId("pqigtuujwouhd")
+                    .withConnectionId("s")
+                    .withStatus(SchemaStatus.NEW)
+                    .withName("jbx")
+                    .withContent("ybvitvqkjyaznumt")
+                    .withDirection(Direction.SEND)
+                    .withSchemaUri("wdchozfn")
                     .withSchemaType(SchemaType.ZIP),
                 com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("tfvpndpmiljpn", response.value().get(0).id());
-        Assertions.assertEquals("nudqllz", response.value().get(0).connectionId());
-        Assertions.assertEquals(SchemaStatus.APPROVED, response.value().get(0).status());
-        Assertions.assertEquals("pjlxeehuxiqhzl", response.value().get(0).name());
-        Assertions.assertEquals("yme", response.value().get(0).content());
+        Assertions.assertEquals("xn", response.value().get(0).id());
+        Assertions.assertEquals("kizvoa", response.value().get(0).connectionId());
+        Assertions.assertEquals(SchemaStatus.NEW, response.value().get(0).status());
+        Assertions.assertEquals("q", response.value().get(0).name());
+        Assertions.assertEquals("uwiguyxlyk", response.value().get(0).content());
         Assertions.assertEquals(Direction.RECEIVE, response.value().get(0).direction());
-        Assertions.assertEquals("kihmxrfdsajredn", response.value().get(0).schemaUri());
+        Assertions.assertEquals("xzcwxhmpejt", response.value().get(0).schemaUri());
         Assertions.assertEquals(SchemaType.ZIP, response.value().get(0).schemaType());
     }
 }

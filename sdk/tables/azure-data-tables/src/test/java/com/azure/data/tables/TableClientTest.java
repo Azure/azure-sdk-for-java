@@ -35,6 +35,7 @@ import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
+import reactor.core.publisher.Mono;
 
 import java.time.Duration;
 import java.time.OffsetDateTime;
@@ -67,18 +68,45 @@ public class TableClientTest extends TableClientTestBase {
         tableClient = getClientBuilder(tableName, false).buildClient();
 
         tableClient.createTable();
+        waitForStorageTableEntityAccess(timeout -> Mono.fromCallable(
+            () -> tableClient.getEntityWithResponse("readinessPartition", "readinessRow", null, timeout, null)));
     }
 
+    @Override
     protected void afterTest() {
-        if (tableClient != null) {
-            tableClient.deleteTable();
+        RuntimeException failure = null;
+        try {
+            if (tableClient != null) {
+                tableClient.deleteTable();
+            }
+        } catch (RuntimeException exception) {
+            failure = exception;
         }
+
+        try {
+            super.afterTest();
+        } catch (RuntimeException exception) {
+            if (failure == null) {
+                failure = exception;
+            } else {
+                failure.addSuppressed(exception);
+            }
+        }
+
+        if (failure != null) {
+            throw failure;
+        }
+    }
+
+    @Override
+    protected void deleteTableForCleanup(String tableName) {
+        getClientBuilder(tableName, false).buildClient().deleteTable();
     }
 
     @Test
     public void createTable() {
         // Arrange
-        final String tableName2 = testResourceNamer.randomName("tableName", 20);
+        final String tableName2 = trackTableForCleanup(testResourceNamer.randomName("tableName", 20));
         final TableClient tableClient2 = getClientBuilder(tableName2, false).buildClient();
 
         // Act & Assert
@@ -96,7 +124,7 @@ public class TableClientTest extends TableClientTestBase {
             && tableClient.getServiceVersion() == TableServiceVersion.V2020_12_06);
 
         // Arrange
-        final String tableName2 = testResourceNamer.randomName("tableName", 20);
+        final String tableName2 = trackTableForCleanup(testResourceNamer.randomName("tableName", 20));
         final TableClient tableClient2 = getClientBuilder(tableName2, true).buildClient();
         // Act & Assert
         // This request will use the tenant ID extracted from the previous request.
@@ -114,7 +142,7 @@ public class TableClientTest extends TableClientTestBase {
     @Test
     public void createTableWithResponse() {
         // Arrange
-        final String tableName2 = testResourceNamer.randomName("tableName", 20);
+        final String tableName2 = trackTableForCleanup(testResourceNamer.randomName("tableName", 20));
         final TableClient tableClient2 = getClientBuilder(tableName2, false).buildClient();
         final int expectedStatusCode = 204;
 

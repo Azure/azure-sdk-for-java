@@ -162,13 +162,14 @@ public class VoiceLiveToolCallTests extends VoiceLiveTestBase {
     // ===== test_realtime_service_tool_choice =====
     // Python: models=[gpt-realtime, gpt-4o, gpt-5-chat], skip if "realtime" in model
     //   -> effective models: [gpt-4o, gpt-5-chat]
+    // gpt-5-chat has been retired by the service, so gpt-5.4 (the service-recommended replacement) is used instead.
     // api_versions=[2025-10-01, 2026-07-15]
     // Uses azure-speech + ServerVad, audio=ask_weather.wav
     // Tools: get_weather, get_time. ToolChoice: get_time
     // Assert: function_done.name == "get_time", arguments contains Beijing
 
     static Stream<Arguments> toolChoiceParams() {
-        return crossProduct(new String[] { MODEL_GPT_4O, MODEL_GPT_5_CHAT }, API_VERSIONS);
+        return crossProduct(new String[] { MODEL_GPT_4O, MODEL_GPT_5_4 }, API_VERSIONS);
     }
 
     @ParameterizedTest
@@ -236,14 +237,7 @@ public class VoiceLiveToolCallTests extends VoiceLiveTestBase {
             Assertions.assertNotNull(functionDone.get(), "Should have received function call arguments done");
             Assertions.assertEquals("get_time", functionDone.get().getName(), "Function name should be get_time");
 
-            // Normalized argument check matching Python:
-            // function_done.arguments.replace(" ", "").replace("\n", "")
-            //   in ['{"location":"北京"}', '{"location":"Beijing"}']
-            String normalized = functionDone.get().getArguments().replace(" ", "").replace("\n", "");
-            boolean matchesBeijing
-                = "{\"location\":\"北京\"}".equals(normalized) || "{\"location\":\"Beijing\"}".equals(normalized);
-            Assertions.assertTrue(matchesBeijing,
-                "Arguments should contain Beijing location, got: " + functionDone.get().getArguments());
+            assertLocationIsBeijing(functionDone.get().getArguments(), "");
         } finally {
             if (subscription != null) {
                 subscription.dispose();
@@ -356,12 +350,7 @@ public class VoiceLiveToolCallTests extends VoiceLiveTestBase {
             Assertions.assertNotNull(functionDone.get(), "Function call should not be null");
             Assertions.assertEquals("get_weather", functionDone.get().getName(), "Function name should be get_weather");
 
-            // Verify arguments contain Beijing
-            String normalized = functionDone.get().getArguments().replace(" ", "").replace("\n", "");
-            boolean matchesBeijing
-                = "{\"location\":\"北京\"}".equals(normalized) || "{\"location\":\"Beijing\"}".equals(normalized);
-            Assertions.assertTrue(matchesBeijing,
-                "Arguments should contain Beijing location, got: " + functionDone.get().getArguments());
+            assertLocationIsBeijing(functionDone.get().getArguments(), "");
 
             // Now safe to flip the flag — RESPONSE_DONE guarantees all pre-tool events are processed
             collectingPostToolTranscripts.set(true);
@@ -530,12 +519,7 @@ public class VoiceLiveToolCallTests extends VoiceLiveTestBase {
             Assertions.assertEquals("get_weather", phase2FunctionDone.get().getName(),
                 "Phase 2: Function name should be get_weather");
 
-            // Verify arguments contain Beijing
-            String normalized = phase2FunctionDone.get().getArguments().replace(" ", "").replace("\n", "");
-            boolean matchesBeijing
-                = "{\"location\":\"北京\"}".equals(normalized) || "{\"location\":\"Beijing\"}".equals(normalized);
-            Assertions.assertTrue(matchesBeijing,
-                "Phase 2: Arguments should contain Beijing, got: " + phase2FunctionDone.get().getArguments());
+            assertLocationIsBeijing(phase2FunctionDone.get().getArguments(), "Phase 2: ");
 
             // Wait for Phase 2 response to fully complete before transitioning
             boolean phase2ResponseCompleted = phase2ResponseDoneLatch.await(EVENT_TIMEOUT_SECONDS, TimeUnit.SECONDS);

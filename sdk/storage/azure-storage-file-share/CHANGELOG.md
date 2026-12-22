@@ -7,6 +7,7 @@
 
 ### Breaking Changes
 
+- SAS generation now throws `IllegalArgumentException` if a signed field, such as a file path, contains a line feed (`\n`).
 - File and directory rename operations now treat percent-encoded-looking source paths literally instead of decoding
   them. For example, a client path of `a%20b` now renames the literal `a%20b` resource, not `a b`.
   Applications that supplied pre-encoded source paths, including through `ShareFileClientBuilder.endpoint`, must

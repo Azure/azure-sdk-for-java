@@ -8,6 +8,15 @@
   (`ContentValidationAlgorithm.CRC64` or `AUTO`). Previously, these requests always used bearer token authentication.
 
 ### Breaking Changes
+- When session authentication is enabled, session acquisition failures other than HTTP 403, 5xx, or HTTP 400 with the
+  `FeatureNotEnabled` error code now fail requests using the pipeline that attempted acquisition. Previously, those
+  requests fell back to bearer token authentication, as requests from other clients waiting on the same acquisition
+  still do.
+- Shared key SAS generation now throws `IllegalArgumentException` if `requestHeaders` (`srh`) or
+  `requestQueryParameters` (`srq`) contains entries. Use a user delegation SAS to require these headers or query
+  parameters. Shared key SAS tokens generated previously did not enforce them.
+- SAS generation now throws `IllegalArgumentException` if a signed field contains a line feed (`\n`).
+  This includes resource names and the names and values of signed request headers and query parameters.
 
 ### Bugs Fixed
 - Fixed missing access-tier information on downloads. Added `getAccessTier()`, `isAccessTierInferred()`,
@@ -30,6 +39,7 @@
   downloaded range when range MD5 was requested, instead of the blob's MD5. It now matches `getProperties()`.
 
 ### Other Changes
+- Reduced allocations and per-row decoding overhead when listing blobs using Apache Arrow responses.
 
 ## 12.38.0-beta.1 (2026-11-05)
 

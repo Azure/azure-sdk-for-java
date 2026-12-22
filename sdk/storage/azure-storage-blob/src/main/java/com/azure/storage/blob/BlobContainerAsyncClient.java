@@ -1244,12 +1244,10 @@ public final class BlobContainerAsyncClient {
             timeout).flatMap(response -> {
                 String contentType = response.getHeaders().getValue(com.azure.core.http.HttpHeaderName.CONTENT_TYPE);
 
-                return FluxUtil.collectBytesInByteBufferStream(response.getValue()).map(bytes -> {
-                    java.io.ByteArrayInputStream inputStream = new java.io.ByteArrayInputStream(bytes);
-
+                return ModelHelper.collectListingResponseBody(response.getValue(), response.getHeaders()).map(bytes -> {
                     if (StorageImplUtils.hasMatchingHeaderValue(contentType,
                         Constants.ContentTypeConstants.APPLICATION_VND_APACHE_ARROW_STREAM)) {
-                        ArrowListBlobsResult arrowResult = ArrowBlobListDeserializer.deserialize(inputStream);
+                        ArrowListBlobsResult arrowResult = ArrowBlobListDeserializer.deserializeBytes(bytes);
 
                         List<BlobItem> value = arrowResult.getBlobItems()
                             .stream()
@@ -1262,8 +1260,8 @@ public final class BlobContainerAsyncClient {
                     } else {
                         // XML fallback
                         try {
-                            ListBlobsFlatSegmentResponse xmlResponse
-                                = ListBlobsFlatSegmentResponse.fromXml(com.azure.xml.XmlReader.fromStream(inputStream));
+                            ListBlobsFlatSegmentResponse xmlResponse = ListBlobsFlatSegmentResponse
+                                .fromXml(com.azure.xml.XmlReader.fromStream(new java.io.ByteArrayInputStream(bytes)));
 
                             List<BlobItem> value = xmlResponse.getSegment() == null
                                 ? Collections.emptyList()
@@ -1470,12 +1468,10 @@ public final class BlobContainerAsyncClient {
             .flatMap(response -> {
                 String contentType = response.getHeaders().getValue(com.azure.core.http.HttpHeaderName.CONTENT_TYPE);
 
-                return FluxUtil.collectBytesInByteBufferStream(response.getValue()).map(bytes -> {
-                    java.io.ByteArrayInputStream inputStream = new java.io.ByteArrayInputStream(bytes);
-
+                return ModelHelper.collectListingResponseBody(response.getValue(), response.getHeaders()).map(bytes -> {
                     if (StorageImplUtils.hasMatchingHeaderValue(contentType,
                         Constants.ContentTypeConstants.APPLICATION_VND_APACHE_ARROW_STREAM)) {
-                        ArrowListBlobsResult arrowResult = ArrowBlobListDeserializer.deserialize(inputStream);
+                        ArrowListBlobsResult arrowResult = ArrowBlobListDeserializer.deserializeBytes(bytes);
 
                         List<BlobItem> value = arrowResult.getBlobItems()
                             .stream()
@@ -1489,7 +1485,7 @@ public final class BlobContainerAsyncClient {
                         // XML fallback
                         try {
                             ListBlobsHierarchySegmentResponse xmlResponse = ListBlobsHierarchySegmentResponse
-                                .fromXml(com.azure.xml.XmlReader.fromStream(inputStream));
+                                .fromXml(com.azure.xml.XmlReader.fromStream(new java.io.ByteArrayInputStream(bytes)));
 
                             BlobHierarchyListSegment segment = xmlResponse.getSegment();
                             List<BlobItem> value = new ArrayList<>();
