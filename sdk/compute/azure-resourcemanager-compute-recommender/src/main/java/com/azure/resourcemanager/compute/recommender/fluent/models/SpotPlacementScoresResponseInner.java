@@ -10,6 +10,7 @@ import com.azure.json.JsonSerializable;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.compute.recommender.models.PlacementScore;
 import com.azure.resourcemanager.compute.recommender.models.ResourceSize;
+import com.azure.resourcemanager.compute.recommender.models.SpotPlacementPriority;
 import java.io.IOException;
 import java.util.List;
 
@@ -43,6 +44,12 @@ public final class SpotPlacementScoresResponseInner implements JsonSerializable<
      * expected lifetimes of the Spot VM(s) after allocation.
      */
     private List<PlacementScore> placementScores;
+
+    /*
+     * The virtual machine priority the placement scores were generated for, either `Spot` or `SpotPlus`. Always
+     * returned, including when the request omitted `priority`.
+     */
+    private SpotPlacementPriority priority;
 
     /**
      * Creates an instance of SpotPlacementScoresResponseInner class.
@@ -97,6 +104,16 @@ public final class SpotPlacementScoresResponseInner implements JsonSerializable<
     }
 
     /**
+     * Get the priority property: The virtual machine priority the placement scores were generated for, either `Spot` or
+     * `SpotPlus`. Always returned, including when the request omitted `priority`.
+     * 
+     * @return the priority value.
+     */
+    public SpotPlacementPriority priority() {
+        return this.priority;
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override
@@ -109,6 +126,7 @@ public final class SpotPlacementScoresResponseInner implements JsonSerializable<
         jsonWriter.writeBooleanField("availabilityZones", this.availabilityZones);
         jsonWriter.writeArrayField("placementScores", this.placementScores,
             (writer, element) -> writer.writeJson(element));
+        jsonWriter.writeStringField("priority", this.priority == null ? null : this.priority.toString());
         return jsonWriter.writeEndObject();
     }
 
@@ -139,6 +157,9 @@ public final class SpotPlacementScoresResponseInner implements JsonSerializable<
                     List<PlacementScore> placementScores
                         = reader.readArray(reader1 -> PlacementScore.fromJson(reader1));
                     deserializedSpotPlacementScoresResponseInner.placementScores = placementScores;
+                } else if ("priority".equals(fieldName)) {
+                    deserializedSpotPlacementScoresResponseInner.priority
+                        = SpotPlacementPriority.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }

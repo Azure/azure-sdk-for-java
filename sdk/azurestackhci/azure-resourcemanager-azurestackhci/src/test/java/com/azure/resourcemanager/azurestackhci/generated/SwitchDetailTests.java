@@ -11,7 +11,7 @@ public final class SwitchDetailTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SwitchDetail model = BinaryData.fromString(
-            "{\"switchName\":\"h\",\"switchType\":\"jtbxqmuluxlx\",\"extensions\":[{\"switchId\":\"ers\",\"extensionName\":\"cucrwnamikze\",\"extensionEnabled\":false},{\"switchId\":\"smswziqgfuh\",\"extensionName\":\"zruswh\",\"extensionEnabled\":true},{\"switchId\":\"znvfbycjsxjww\",\"extensionName\":\"z\",\"extensionEnabled\":true}]}")
+            "{\"switchName\":\"lmljhlnymzotq\",\"switchType\":\"yuzcbmqqvxmvw\",\"extensions\":[{\"switchId\":\"yxonsupe\",\"extensionName\":\"lzqnhcvs\",\"extensionEnabled\":true}]}")
             .toObject(SwitchDetail.class);
     }
 }

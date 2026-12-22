@@ -11,22 +11,23 @@ import org.junit.jupiter.api.Assertions;
 public final class AccessCreateRoleBindingRequestModelTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        AccessCreateRoleBindingRequestModel model
-            = BinaryData.fromString("{\"principal\":\"f\",\"role_name\":\"mrqemvvhmx\",\"crn_pattern\":\"rjfut\"}")
-                .toObject(AccessCreateRoleBindingRequestModel.class);
-        Assertions.assertEquals("f", model.principal());
-        Assertions.assertEquals("mrqemvvhmx", model.roleName());
-        Assertions.assertEquals("rjfut", model.crnPattern());
+        AccessCreateRoleBindingRequestModel model = BinaryData
+            .fromString("{\"principal\":\"gkmoyxcdyuibhmfd\",\"role_name\":\"zydvfvf\",\"crn_pattern\":\"naeo\"}")
+            .toObject(AccessCreateRoleBindingRequestModel.class);
+        Assertions.assertEquals("gkmoyxcdyuibhmfd", model.principal());
+        Assertions.assertEquals("zydvfvf", model.roleName());
+        Assertions.assertEquals("naeo", model.crnPattern());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        AccessCreateRoleBindingRequestModel model = new AccessCreateRoleBindingRequestModel().withPrincipal("f")
-            .withRoleName("mrqemvvhmx")
-            .withCrnPattern("rjfut");
+        AccessCreateRoleBindingRequestModel model
+            = new AccessCreateRoleBindingRequestModel().withPrincipal("gkmoyxcdyuibhmfd")
+                .withRoleName("zydvfvf")
+                .withCrnPattern("naeo");
         model = BinaryData.fromObject(model).toObject(AccessCreateRoleBindingRequestModel.class);
-        Assertions.assertEquals("f", model.principal());
-        Assertions.assertEquals("mrqemvvhmx", model.roleName());
-        Assertions.assertEquals("rjfut", model.crnPattern());
+        Assertions.assertEquals("gkmoyxcdyuibhmfd", model.principal());
+        Assertions.assertEquals("zydvfvf", model.roleName());
+        Assertions.assertEquals("naeo", model.crnPattern());
     }
 }

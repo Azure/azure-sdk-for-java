@@ -26,6 +26,12 @@
 - Fixed `ProxyOptions` non-proxy hosts with a leading or trailing dot, or a bracketed IPv6 address, matching other
   hosts. `.example.com` now matches `example.com` and its subdomains but not `badexample.com`, `192.168.` no longer
   matches `192.1689.0.1`, and `[::1]` is matched literally instead of as a regex character class.
+- Fixed `JdkHttpClient` logging a warning that the restricted `Content-Length` header would be ignored on every request
+  with a body. When the value matches the request body length it's applied by the client, so this is now logged at
+  verbose level. ([#51584](https://github.com/Azure/azure-sdk-for-java/issues/51584))
+- Fixed `ImplUtils` failing to initialize in GraalVM native images, which don't include the `UTF-32BE`/`UTF-32LE`
+  charsets by default. This broke code that depends on it, such as writing buffered `BinaryData` to an `OutputStream`
+  and building `http-netty4` or `http-okhttp3` clients. UTF-32 is now looked up only when decoding a UTF-32 BOM.
 
 ### Other Changes
 

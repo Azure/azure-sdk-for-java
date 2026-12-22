@@ -16,48 +16,77 @@ public final class IscsiNetworkConfigTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         IscsiNetworkConfig model = BinaryData.fromString(
-            "{\"adapterProperties\":{\"priorityValue8021ActionIscsi\":435673974,\"bandwidthPercentageIscsi\":1355007892,\"jumboPacket\":252642598},\"adapterIPConfig\":[{\"networkAdapterName\":\"kounzsiy\",\"vlanId\":702778662,\"addressPrefix\":\"ymfpopikz\",\"targetPortalAddresses\":[{\"ipAddress\":\"nfywtkq\",\"nextHop\":\"sdlkhcz\"},{\"ipAddress\":\"pmgfjculojhhylx\",\"nextHop\":\"vfiyymot\"}]},{\"networkAdapterName\":\"bybwjmtftcvelnir\",\"vlanId\":1944485459,\"addressPrefix\":\"nstp\",\"targetPortalAddresses\":[{\"ipAddress\":\"bj\",\"nextHop\":\"vswmehfxrtt\"},{\"ipAddress\":\"msennqfabqcama\",\"nextHop\":\"ctcxs\"}]}]}")
+            "{\"adapterProperties\":{\"priorityValue8021ActionIscsi\":1962576545,\"bandwidthPercentageIscsi\":459919584,\"jumboPacket\":1600516623},\"adapterIPConfig\":[{\"networkAdapterName\":\"yphfxnrpdh\",\"vlanId\":763038453,\"addressPrefix\":\"yqsfkxfsywbihq\",\"targetPortalAddresses\":[{\"ipAddress\":\"jfy\",\"nextHop\":\"vkvwzdmvddqw\"},{\"ipAddress\":\"u\",\"nextHop\":\"ozzzawnjdv\"},{\"ipAddress\":\"rho\",\"nextHop\":\"kkvxu\"},{\"ipAddress\":\"qzbvbpsuvqhxt\",\"nextHop\":\"fgdkwbk\"}]},{\"networkAdapterName\":\"klpiigfuzke\",\"vlanId\":815376186,\"addressPrefix\":\"pjclzjwaqdzqyd\",\"targetPortalAddresses\":[{\"ipAddress\":\"xyll\",\"nextHop\":\"zevtzqwczoc\"},{\"ipAddress\":\"bek\",\"nextHop\":\"ynfpkyvnhiysdho\"},{\"ipAddress\":\"slhraqkiwlwkff\",\"nextHop\":\"qwmwqoguflteat\"},{\"ipAddress\":\"gefzj\",\"nextHop\":\"jtqbgysi\"}]},{\"networkAdapterName\":\"hnvxwtd\",\"vlanId\":2036292842,\"addressPrefix\":\"jdbtqyhkxu\",\"targetPortalAddresses\":[{\"ipAddress\":\"jqgbbjvov\",\"nextHop\":\"whgjsmbcsl\"},{\"ipAddress\":\"gsabdgdheronsdu\",\"nextHop\":\"kzvzuatqhgzuyxtr\"},{\"ipAddress\":\"dbqskgqjbvitptp\",\"nextHop\":\"ffavdhpiwr\"}]},{\"networkAdapterName\":\"wkgjwb\",\"vlanId\":1807395991,\"addressPrefix\":\"fbwxyldqtmggc\",\"targetPortalAddresses\":[{\"ipAddress\":\"egajrzctwymzsk\",\"nextHop\":\"kkgeseiphgliupq\"},{\"ipAddress\":\"oobkjlca\",\"nextHop\":\"qcomjiqiince\"},{\"ipAddress\":\"xkdevpxi\",\"nextHop\":\"iizm\"},{\"ipAddress\":\"mduvtvodqxxp\",\"nextHop\":\"ml\"}]}]}")
             .toObject(IscsiNetworkConfig.class);
-        Assertions.assertEquals(435673974, model.adapterProperties().priorityValue8021ActionIscsi());
-        Assertions.assertEquals(1355007892, model.adapterProperties().bandwidthPercentageIscsi());
-        Assertions.assertEquals(252642598, model.adapterProperties().jumboPacket());
-        Assertions.assertEquals("kounzsiy", model.adapterIPConfig().get(0).networkAdapterName());
-        Assertions.assertEquals(702778662, model.adapterIPConfig().get(0).vlanId());
-        Assertions.assertEquals("ymfpopikz", model.adapterIPConfig().get(0).addressPrefix());
-        Assertions.assertEquals("nfywtkq", model.adapterIPConfig().get(0).targetPortalAddresses().get(0).ipAddress());
-        Assertions.assertEquals("sdlkhcz", model.adapterIPConfig().get(0).targetPortalAddresses().get(0).nextHop());
+        Assertions.assertEquals(1962576545, model.adapterProperties().priorityValue8021ActionIscsi());
+        Assertions.assertEquals(459919584, model.adapterProperties().bandwidthPercentageIscsi());
+        Assertions.assertEquals(1600516623, model.adapterProperties().jumboPacket());
+        Assertions.assertEquals("yphfxnrpdh", model.adapterIPConfig().get(0).networkAdapterName());
+        Assertions.assertEquals(763038453, model.adapterIPConfig().get(0).vlanId());
+        Assertions.assertEquals("yqsfkxfsywbihq", model.adapterIPConfig().get(0).addressPrefix());
+        Assertions.assertEquals("jfy", model.adapterIPConfig().get(0).targetPortalAddresses().get(0).ipAddress());
+        Assertions.assertEquals("vkvwzdmvddqw",
+            model.adapterIPConfig().get(0).targetPortalAddresses().get(0).nextHop());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         IscsiNetworkConfig model
             = new IscsiNetworkConfig()
-                .withAdapterProperties(new IscsiAdapterProperties().withPriorityValue8021ActionIscsi(435673974)
-                    .withBandwidthPercentageIscsi(1355007892)
-                    .withJumboPacket(252642598))
+                .withAdapterProperties(new IscsiAdapterProperties().withPriorityValue8021ActionIscsi(1962576545)
+                    .withBandwidthPercentageIscsi(459919584)
+                    .withJumboPacket(1600516623))
                 .withAdapterIPConfig(
-                    Arrays.asList(
-                        new IscsiAdapterIPConfig().withNetworkAdapterName("kounzsiy")
-                            .withVlanId(702778662)
-                            .withAddressPrefix("ymfpopikz")
-                            .withTargetPortalAddresses(Arrays
-                                .asList(new IscsiTargetPortalAddress().withIpAddress("nfywtkq").withNextHop("sdlkhcz"),
-                                    new IscsiTargetPortalAddress().withIpAddress("pmgfjculojhhylx")
-                                        .withNextHop("vfiyymot"))),
-                        new IscsiAdapterIPConfig().withNetworkAdapterName("bybwjmtftcvelnir")
-                            .withVlanId(1944485459)
-                            .withAddressPrefix("nstp")
-                            .withTargetPortalAddresses(Arrays.asList(
-                                new IscsiTargetPortalAddress().withIpAddress("bj").withNextHop("vswmehfxrtt"),
-                                new IscsiTargetPortalAddress().withIpAddress("msennqfabqcama").withNextHop("ctcxs")))));
+                    Arrays
+                        .asList(
+                            new IscsiAdapterIPConfig().withNetworkAdapterName("yphfxnrpdh")
+                                .withVlanId(763038453)
+                                .withAddressPrefix("yqsfkxfsywbihq")
+                                .withTargetPortalAddresses(Arrays.asList(
+                                    new IscsiTargetPortalAddress().withIpAddress("jfy").withNextHop("vkvwzdmvddqw"),
+                                    new IscsiTargetPortalAddress().withIpAddress("u").withNextHop("ozzzawnjdv"),
+                                    new IscsiTargetPortalAddress().withIpAddress("rho").withNextHop("kkvxu"),
+                                    new IscsiTargetPortalAddress().withIpAddress("qzbvbpsuvqhxt")
+                                        .withNextHop("fgdkwbk"))),
+                            new IscsiAdapterIPConfig().withNetworkAdapterName("klpiigfuzke")
+                                .withVlanId(815376186)
+                                .withAddressPrefix("pjclzjwaqdzqyd")
+                                .withTargetPortalAddresses(Arrays.asList(
+                                    new IscsiTargetPortalAddress().withIpAddress("xyll").withNextHop("zevtzqwczoc"),
+                                    new IscsiTargetPortalAddress().withIpAddress("bek").withNextHop("ynfpkyvnhiysdho"),
+                                    new IscsiTargetPortalAddress()
+                                        .withIpAddress("slhraqkiwlwkff")
+                                        .withNextHop("qwmwqoguflteat"),
+                                    new IscsiTargetPortalAddress().withIpAddress("gefzj").withNextHop("jtqbgysi"))),
+                            new IscsiAdapterIPConfig().withNetworkAdapterName("hnvxwtd")
+                                .withVlanId(2036292842)
+                                .withAddressPrefix("jdbtqyhkxu")
+                                .withTargetPortalAddresses(Arrays.asList(
+                                    new IscsiTargetPortalAddress().withIpAddress("jqgbbjvov").withNextHop("whgjsmbcsl"),
+                                    new IscsiTargetPortalAddress().withIpAddress("gsabdgdheronsdu")
+                                        .withNextHop("kzvzuatqhgzuyxtr"),
+                                    new IscsiTargetPortalAddress()
+                                        .withIpAddress("dbqskgqjbvitptp")
+                                        .withNextHop("ffavdhpiwr"))),
+                            new IscsiAdapterIPConfig().withNetworkAdapterName("wkgjwb")
+                                .withVlanId(1807395991)
+                                .withAddressPrefix("fbwxyldqtmggc")
+                                .withTargetPortalAddresses(Arrays.asList(
+                                    new IscsiTargetPortalAddress().withIpAddress("egajrzctwymzsk")
+                                        .withNextHop("kkgeseiphgliupq"),
+                                    new IscsiTargetPortalAddress().withIpAddress("oobkjlca")
+                                        .withNextHop("qcomjiqiince"),
+                                    new IscsiTargetPortalAddress().withIpAddress("xkdevpxi").withNextHop("iizm"),
+                                    new IscsiTargetPortalAddress().withIpAddress("mduvtvodqxxp").withNextHop("ml")))));
         model = BinaryData.fromObject(model).toObject(IscsiNetworkConfig.class);
-        Assertions.assertEquals(435673974, model.adapterProperties().priorityValue8021ActionIscsi());
-        Assertions.assertEquals(1355007892, model.adapterProperties().bandwidthPercentageIscsi());
-        Assertions.assertEquals(252642598, model.adapterProperties().jumboPacket());
-        Assertions.assertEquals("kounzsiy", model.adapterIPConfig().get(0).networkAdapterName());
-        Assertions.assertEquals(702778662, model.adapterIPConfig().get(0).vlanId());
-        Assertions.assertEquals("ymfpopikz", model.adapterIPConfig().get(0).addressPrefix());
-        Assertions.assertEquals("nfywtkq", model.adapterIPConfig().get(0).targetPortalAddresses().get(0).ipAddress());
-        Assertions.assertEquals("sdlkhcz", model.adapterIPConfig().get(0).targetPortalAddresses().get(0).nextHop());
+        Assertions.assertEquals(1962576545, model.adapterProperties().priorityValue8021ActionIscsi());
+        Assertions.assertEquals(459919584, model.adapterProperties().bandwidthPercentageIscsi());
+        Assertions.assertEquals(1600516623, model.adapterProperties().jumboPacket());
+        Assertions.assertEquals("yphfxnrpdh", model.adapterIPConfig().get(0).networkAdapterName());
+        Assertions.assertEquals(763038453, model.adapterIPConfig().get(0).vlanId());
+        Assertions.assertEquals("yqsfkxfsywbihq", model.adapterIPConfig().get(0).addressPrefix());
+        Assertions.assertEquals("jfy", model.adapterIPConfig().get(0).targetPortalAddresses().get(0).ipAddress());
+        Assertions.assertEquals("vkvwzdmvddqw",
+            model.adapterIPConfig().get(0).targetPortalAddresses().get(0).nextHop());
     }
 }

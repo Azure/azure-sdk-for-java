@@ -48,10 +48,12 @@ unknown layouts, source/resources, or code-generation inputs can skip Build/Anal
 
 The YAML module is restored only when metadata is needed. The Java-owned
 [requirements file](scripts/pr-validation-requirements.psd1) pins `powershell-yaml` 0.4.7, matching the shared
-helper's requirement. `Save-Module` restores it from public PSGallery into the run-owned module directory, without
-registering feeds or changing persistent module settings. Cold runners need PowerShell 7 (included in
-`ubuntu-slim`), Git, the workflow's Node 24 setup, and access to PSGallery and the public npm registry. No Maven
-build, authenticated Azure feed, or Azure resources are needed.
+helper's requirement. Validation downloads the pinned package from the public `azure-sdk-tools` Azure Artifacts
+feed into the run-owned module directory, matching the shared helper's source without requiring a registered
+PowerShell repository or changing persistent module settings. If restore
+fails, changelog validation reports a dependency setup failure and does not attempt package discovery. Cold runners
+need PowerShell 7 (included in `ubuntu-slim`), Git, the workflow's Node 24 setup, and access to the `azure-sdk-tools`
+feed and the public npm registry. No Maven build, feed authentication, or Azure resources are needed.
 
 Spelling failures do not skip changelog validation. The final reporting step includes each
 step outcome, package/version/path, and validation errors in the job summary; failed, missing, or unexpectedly
@@ -106,6 +108,28 @@ The snapshot, package-selection diff, exported `PackageInfo` JSON, and per-check
 directory. On a failure, inspect the named step log and summary, then correct the reported file, POM version,
 artifact metadata, or dependency download. Changelog format guidance is in the
 [release policy's Change Logs section](https://azure.github.io/azure-sdk/policies_releases.html#change-logs).
+
+## Daily Feed Publishing
+
+The batch release template's Integration publishing job has a 120-minute timeout, a sparse checkout of
+engineering files, the selected service, and SDK parents, and service-scoped SBOM component detection.
+It publishes one pipeline artifact, `integration-packages-javadevfeed`, containing the signed package
+directory, instead of duplicating that directory and its SBOM for each library. An entirely skipped
+artifact list produces no Integration output.
+
+[Publish-MavenPackages.ps1](scripts/Publish-MavenPackages.ps1) supports bounded parallel deployment;
+Integration opts into four workers. Existing callers retain serial, fail-fast publishing.
+Before parallel deployment it resolves the pinned Maven GPG plugin and its dependencies once.
+The publishing step template accepts `ThrottleLimit` (1-16; default 1 for serial deployment).
+Versions of the same group/artifact coordinate remain serial to avoid racing on remote Maven metadata.
+Existing group/artifact filters remain supported. Integration instead passes `ArtifactsJson`, a JSON array
+of `groupId`, `name`, and optional `skipPublishDevFeed` properties, through the `MAVEN_PUBLISH_ARTIFACTS`
+environment variable. Only listed, non-skipped coordinate pairs are deployed; an empty or entirely skipped
+list deploys nothing. Missing eligible packages fail the job. Without a list or filters, all discovered
+packages are deployed, as in release jobs. Maven failures retain the remote-content verification before
+being accepted as successful deployments.
+
+An Azure Pipelines run is still needed to verify 1ES template expansion, SBOM duration, and real feed throughput.
 
 ## Sparse Checkouts
 

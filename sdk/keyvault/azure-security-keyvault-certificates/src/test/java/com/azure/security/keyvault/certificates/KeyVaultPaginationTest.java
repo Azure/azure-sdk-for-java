@@ -143,6 +143,7 @@ public class KeyVaultPaginationTest {
             { "https://paging.vault.azure.cn", "https://vault.azure.cn" },
             { "https://paging.vault.usgovcloudapi.net", "https://vault.usgovcloudapi.net" },
             { "https://certificates.arbitrary.example:8443", "https://arbitrary.example" },
+            { "https://vault_dev.example:8443", "https://example" },
             { "HTTPS://CERTIFICATES.XN--BCHER-KVA.EXAMPLE:443", "https://xn--bcher-kva.example" },
             { "https://certificates.custom.example.:8443", "https://custom.example." } };
         for (boolean disableVerification : new boolean[] { false, true }) {

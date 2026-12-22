@@ -38,7 +38,7 @@ import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.SapCentralServerInstancesClient;
 import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.OperationStatusResultInner;
 import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SapCentralServerInstanceInner;
-import com.azure.resourcemanager.workloadssapvirtualinstance.implementation.models.SAPCentralServerInstanceListResult;
+import com.azure.resourcemanager.workloadssapvirtualinstance.implementation.models.SapCentralServerInstanceListResult;
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.StartRequest;
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.StopRequest;
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.UpdateSapCentralInstanceRequest;
@@ -168,7 +168,7 @@ public final class SapCentralServerInstancesClientImpl implements SapCentralServ
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Workloads/sapVirtualInstances/{sapVirtualInstanceName}/centralInstances")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Mono<Response<SAPCentralServerInstanceListResult>> list(@HostParam("endpoint") String endpoint,
+        Mono<Response<SapCentralServerInstanceListResult>> list(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
             @PathParam("resourceGroupName") String resourceGroupName,
             @PathParam("sapVirtualInstanceName") String sapVirtualInstanceName, @HeaderParam("Accept") String accept,
@@ -178,7 +178,7 @@ public final class SapCentralServerInstancesClientImpl implements SapCentralServ
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Workloads/sapVirtualInstances/{sapVirtualInstanceName}/centralInstances")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Response<SAPCentralServerInstanceListResult> listSync(@HostParam("endpoint") String endpoint,
+        Response<SapCentralServerInstanceListResult> listSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
             @PathParam("resourceGroupName") String resourceGroupName,
             @PathParam("sapVirtualInstanceName") String sapVirtualInstanceName, @HeaderParam("Accept") String accept,
@@ -232,7 +232,7 @@ public final class SapCentralServerInstancesClientImpl implements SapCentralServ
         @Get("{nextLink}")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Mono<Response<SAPCentralServerInstanceListResult>> listNext(
+        Mono<Response<SapCentralServerInstanceListResult>> listNext(
             @PathParam(value = "nextLink", encoded = true) String nextLink, @HostParam("endpoint") String endpoint,
             @HeaderParam("Accept") String accept, Context context);
 
@@ -240,7 +240,7 @@ public final class SapCentralServerInstancesClientImpl implements SapCentralServ
         @Get("{nextLink}")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Response<SAPCentralServerInstanceListResult> listNextSync(
+        Response<SapCentralServerInstanceListResult> listNextSync(
             @PathParam(value = "nextLink", encoded = true) String nextLink, @HostParam("endpoint") String endpoint,
             @HeaderParam("Accept") String accept, Context context);
     }
@@ -702,7 +702,7 @@ public final class SapCentralServerInstancesClientImpl implements SapCentralServ
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SapCentralServerInstanceInner> listSinglePage(String resourceGroupName,
         String sapVirtualInstanceName, Context context) {
-        Response<SAPCentralServerInstanceListResult> res
+        Response<SapCentralServerInstanceListResult> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
                 resourceGroupName, sapVirtualInstanceName, APPLICATION_JSON, context);
         return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
@@ -1133,7 +1133,7 @@ public final class SapCentralServerInstancesClientImpl implements SapCentralServ
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SapCentralServerInstanceInner> listNextSinglePage(String nextLink, Context context) {
-        Response<SAPCentralServerInstanceListResult> res
+        Response<SapCentralServerInstanceListResult> res
             = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
         return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }

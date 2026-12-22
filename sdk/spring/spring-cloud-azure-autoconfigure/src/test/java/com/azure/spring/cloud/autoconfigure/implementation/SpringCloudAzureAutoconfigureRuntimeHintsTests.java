@@ -180,11 +180,16 @@ class SpringCloudAzureAutoconfigureRuntimeHintsTests {
         RuntimeHints hints = loadHints(getClass().getClassLoader());
         Class<?> factoryType = Class.forName("org.apache.qpid.jms.JmsConnectionFactory");
         Class<?> policyType = Class.forName("org.apache.qpid.jms.policy.JmsDefaultPrefetchPolicy");
+        Class<?> deserializationPolicyType = Class.forName("org.apache.qpid.jms.policy.JmsDefaultDeserializationPolicy");
 
         assertThat(RuntimeHintsPredicates.reflection()
             .onMethodInvocation(factoryType.getMethod("getPrefetchPolicy"))).accepts(hints);
         assertThat(RuntimeHintsPredicates.reflection()
             .onMethodInvocation(policyType.getMethod("setAll", int.class))).accepts(hints);
+        assertThat(RuntimeHintsPredicates.reflection()
+            .onMethodInvocation(deserializationPolicyType.getMethod("setAllowList", String.class))).accepts(hints);
+        assertThat(RuntimeHintsPredicates.reflection()
+            .onMethodInvocation(deserializationPolicyType.getMethod("setDenyList", String.class))).accepts(hints);
         assertThat(hints.reflection().getTypeHint(factoryType).getMemberCategories())
             .contains(MemberCategory.INVOKE_PUBLIC_METHODS);
         assertThat(hints.reflection().getTypeHint(policyType).getMemberCategories())
@@ -249,6 +254,8 @@ class SpringCloudAzureAutoconfigureRuntimeHintsTests {
                 "org.apache.qpid.jms.JmsConnectionFactory"))).isNull();
             assertThat(hints.reflection().getTypeHint(TypeReference.of(
                 "org.apache.qpid.jms.policy.JmsDefaultPrefetchPolicy"))).isNull();
+            assertThat(hints.reflection().getTypeHint(TypeReference.of(
+                "org.apache.qpid.jms.policy.JmsDefaultDeserializationPolicy"))).isNull();
             assertGlobalBindingHints(hints);
             assertJdbcPasswordlessBindingHints(hints);
         }

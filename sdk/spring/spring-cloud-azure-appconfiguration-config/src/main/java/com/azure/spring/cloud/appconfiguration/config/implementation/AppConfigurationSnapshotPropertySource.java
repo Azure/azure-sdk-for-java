@@ -5,13 +5,10 @@ package com.azure.spring.cloud.appconfiguration.config.implementation;
 import java.util.List;
 
 import org.springframework.boot.context.properties.source.InvalidConfigurationPropertyValueException;
-import org.springframework.util.StringUtils;
 
 import com.azure.core.util.Context;
 import com.azure.data.appconfiguration.models.ConfigurationSetting;
 import com.azure.data.appconfiguration.models.FeatureFlagConfigurationSetting;
-import com.azure.data.appconfiguration.models.SecretReferenceConfigurationSetting;
-import static com.azure.spring.cloud.appconfiguration.config.implementation.AppConfigurationConstants.FEATURE_FLAG_CONTENT_TYPE;
 
 /**
  * Azure App Configuration PropertySource unique per Store Label(Profile) combo.
@@ -49,18 +46,7 @@ final class AppConfigurationSnapshotPropertySource extends AppConfigurationAppli
         
         for (ConfigurationSetting setting : settings) {
             replicaClient.getTracingInfo().updateAiConfigurationTracing(setting.getContentType());
-            String key = trimKey(setting.getKey(), trim);
-            if (setting instanceof SecretReferenceConfigurationSetting) {
-                handleKeyVaultReference(key, (SecretReferenceConfigurationSetting) setting);
-            } else if (setting instanceof FeatureFlagConfigurationSetting
-                && FEATURE_FLAG_CONTENT_TYPE.equals(setting.getContentType())) {
-                handleFeatureFlag(key, (FeatureFlagConfigurationSetting) setting, trim);
-            } else if (StringUtils.hasText(setting.getContentType())
-                && JsonConfigurationParser.isJsonContentType(setting.getContentType())) {
-                handleJson(setting, trim);
-            } else {
-                properties.put(key, setting.getValue());
-            }
+            processConfigurationSetting(setting, trim);
         }
         featureFlagClient.processFeatureFlags(featureFlagsList, replicaClient.getEndpoint());
     }

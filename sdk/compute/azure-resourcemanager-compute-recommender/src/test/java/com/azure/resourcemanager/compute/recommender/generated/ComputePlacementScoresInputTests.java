@@ -14,27 +14,25 @@ public final class ComputePlacementScoresInputTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ComputePlacementScoresInput model = BinaryData.fromString(
-            "{\"desiredLocations\":[\"bljofxqeof\",\"aeqjhqjbasvms\",\"jqul\"],\"desiredSizes\":[{\"sku\":\"ntnbybkzg\"},{\"sku\":\"rwclxxwrljdo\"},{\"sku\":\"kcqvkocrc\"},{\"sku\":\"kwt\"}],\"desiredCount\":24386691,\"availabilityZones\":true}")
+            "{\"desiredLocations\":[\"bybkzgcwrwclxx\",\"rljdouskcqv\",\"ocrcjdk\",\"tnhxbn\"],\"desiredSizes\":[{\"sku\":\"ksqrglssai\"},{\"sku\":\"p\"}],\"desiredCount\":564452713,\"availabilityZones\":true}")
             .toObject(ComputePlacementScoresInput.class);
-        Assertions.assertEquals("bljofxqeof", model.desiredLocations().get(0));
-        Assertions.assertEquals("ntnbybkzg", model.desiredSizes().get(0).sku());
-        Assertions.assertEquals(24386691, model.desiredCount());
+        Assertions.assertEquals("bybkzgcwrwclxx", model.desiredLocations().get(0));
+        Assertions.assertEquals("ksqrglssai", model.desiredSizes().get(0).sku());
+        Assertions.assertEquals(564452713, model.desiredCount());
         Assertions.assertTrue(model.availabilityZones());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ComputePlacementScoresInput model = new ComputePlacementScoresInput()
-            .withDesiredLocations(Arrays.asList("bljofxqeof", "aeqjhqjbasvms", "jqul"))
-            .withDesiredSizes(
-                Arrays.asList(new ResourceSize().withSku("ntnbybkzg"), new ResourceSize().withSku("rwclxxwrljdo"),
-                    new ResourceSize().withSku("kcqvkocrc"), new ResourceSize().withSku("kwt")))
-            .withDesiredCount(24386691)
+            .withDesiredLocations(Arrays.asList("bybkzgcwrwclxx", "rljdouskcqv", "ocrcjdk", "tnhxbn"))
+            .withDesiredSizes(Arrays.asList(new ResourceSize().withSku("ksqrglssai"), new ResourceSize().withSku("p")))
+            .withDesiredCount(564452713)
             .withAvailabilityZones(true);
         model = BinaryData.fromObject(model).toObject(ComputePlacementScoresInput.class);
-        Assertions.assertEquals("bljofxqeof", model.desiredLocations().get(0));
-        Assertions.assertEquals("ntnbybkzg", model.desiredSizes().get(0).sku());
-        Assertions.assertEquals(24386691, model.desiredCount());
+        Assertions.assertEquals("bybkzgcwrwclxx", model.desiredLocations().get(0));
+        Assertions.assertEquals("ksqrglssai", model.desiredSizes().get(0).sku());
+        Assertions.assertEquals(564452713, model.desiredCount());
         Assertions.assertTrue(model.availabilityZones());
     }
 }

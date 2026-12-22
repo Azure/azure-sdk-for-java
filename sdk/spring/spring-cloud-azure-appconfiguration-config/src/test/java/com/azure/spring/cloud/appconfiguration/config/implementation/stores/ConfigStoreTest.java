@@ -68,8 +68,8 @@ public class ConfigStoreTest {
         selects = new ArrayList<>();
         selects.add(selectedKeys);
         configStore.setSelects(selects);
-        assertEquals("test", configStore.getSelects().get(0).getLabelFilter(new ArrayList<>())[0]);
-        assertEquals("dev", configStore.getSelects().get(0).getLabelFilter(new ArrayList<>())[1]);
+        assertEquals("dev", configStore.getSelects().get(0).getLabelFilter(new ArrayList<>())[0]);
+        assertEquals("test", configStore.getSelects().get(0).getLabelFilter(new ArrayList<>())[1]);
 
         selectedKeys = new AppConfigurationKeyValueSelector().setKeyFilter("/application/").setLabelFilter(",");
         selects = new ArrayList<>();

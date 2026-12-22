@@ -18,43 +18,43 @@ public final class AzureBackupRestoreWithRehydrationRequestTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AzureBackupRestoreWithRehydrationRequest model = BinaryData.fromString(
-            "{\"objectType\":\"AzureBackupRestoreWithRehydrationRequest\",\"rehydrationPriority\":\"Invalid\",\"rehydrationRetentionDuration\":\"iuxhqyudxorr\",\"recoveryPointId\":\"nbpoczvyifqrvkdv\",\"restoreTargetInfo\":{\"objectType\":\"RestoreTargetInfoBase\",\"recoveryOption\":\"FailIfExists\",\"restoreLocation\":\"lrmv\"},\"sourceDataStoreType\":\"ArchiveStore\",\"sourceResourceId\":\"watkpnpulexxb\",\"resourceGuardOperationRequests\":[\"truwiqzb\",\"j\",\"sovmyokacspkwl\",\"zdobpxjmflbvvnch\"],\"identityDetails\":{\"useSystemAssignedIdentity\":true,\"userAssignedIdentityArmUrl\":\"wwzjuqkhrsajiwku\"}}")
+            "{\"objectType\":\"AzureBackupRestoreWithRehydrationRequest\",\"rehydrationPriority\":\"High\",\"rehydrationRetentionDuration\":\"ts\",\"recoveryPointId\":\"vjcbpwxqpsrknf\",\"restoreTargetInfo\":{\"objectType\":\"RestoreTargetInfoBase\",\"recoveryOption\":\"FailIfExists\",\"restoreLocation\":\"vriuhprwmdyvx\"},\"sourceDataStoreType\":\"VaultStore\",\"sourceResourceId\":\"yriwwroyqb\",\"resourceGuardOperationRequests\":[\"mcqibycnojv\",\"nmefqsgzvahapj\"],\"identityDetails\":{\"useSystemAssignedIdentity\":true,\"userAssignedIdentityArmUrl\":\"gqzcjr\"}}")
             .toObject(AzureBackupRestoreWithRehydrationRequest.class);
         Assertions.assertEquals(RecoveryOption.FAIL_IF_EXISTS, model.restoreTargetInfo().recoveryOption());
-        Assertions.assertEquals("lrmv", model.restoreTargetInfo().restoreLocation());
-        Assertions.assertEquals(SourceDataStoreType.ARCHIVE_STORE, model.sourceDataStoreType());
-        Assertions.assertEquals("watkpnpulexxb", model.sourceResourceId());
-        Assertions.assertEquals("truwiqzb", model.resourceGuardOperationRequests().get(0));
+        Assertions.assertEquals("vriuhprwmdyvx", model.restoreTargetInfo().restoreLocation());
+        Assertions.assertEquals(SourceDataStoreType.VAULT_STORE, model.sourceDataStoreType());
+        Assertions.assertEquals("yriwwroyqb", model.sourceResourceId());
+        Assertions.assertEquals("mcqibycnojv", model.resourceGuardOperationRequests().get(0));
         Assertions.assertTrue(model.identityDetails().useSystemAssignedIdentity());
-        Assertions.assertEquals("wwzjuqkhrsajiwku", model.identityDetails().userAssignedIdentityArmUrl());
-        Assertions.assertEquals("nbpoczvyifqrvkdv", model.recoveryPointId());
-        Assertions.assertEquals(RehydrationPriority.INVALID, model.rehydrationPriority());
-        Assertions.assertEquals("iuxhqyudxorr", model.rehydrationRetentionDuration());
+        Assertions.assertEquals("gqzcjr", model.identityDetails().userAssignedIdentityArmUrl());
+        Assertions.assertEquals("vjcbpwxqpsrknf", model.recoveryPointId());
+        Assertions.assertEquals(RehydrationPriority.HIGH, model.rehydrationPriority());
+        Assertions.assertEquals("ts", model.rehydrationRetentionDuration());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         AzureBackupRestoreWithRehydrationRequest model = new AzureBackupRestoreWithRehydrationRequest()
             .withRestoreTargetInfo(new RestoreTargetInfoBase().withRecoveryOption(RecoveryOption.FAIL_IF_EXISTS)
-                .withRestoreLocation("lrmv"))
-            .withSourceDataStoreType(SourceDataStoreType.ARCHIVE_STORE)
-            .withSourceResourceId("watkpnpulexxb")
-            .withResourceGuardOperationRequests(Arrays.asList("truwiqzb", "j", "sovmyokacspkwl", "zdobpxjmflbvvnch"))
-            .withIdentityDetails(new IdentityDetails().withUseSystemAssignedIdentity(true)
-                .withUserAssignedIdentityArmUrl("wwzjuqkhrsajiwku"))
-            .withRecoveryPointId("nbpoczvyifqrvkdv")
-            .withRehydrationPriority(RehydrationPriority.INVALID)
-            .withRehydrationRetentionDuration("iuxhqyudxorr");
+                .withRestoreLocation("vriuhprwmdyvx"))
+            .withSourceDataStoreType(SourceDataStoreType.VAULT_STORE)
+            .withSourceResourceId("yriwwroyqb")
+            .withResourceGuardOperationRequests(Arrays.asList("mcqibycnojv", "nmefqsgzvahapj"))
+            .withIdentityDetails(
+                new IdentityDetails().withUseSystemAssignedIdentity(true).withUserAssignedIdentityArmUrl("gqzcjr"))
+            .withRecoveryPointId("vjcbpwxqpsrknf")
+            .withRehydrationPriority(RehydrationPriority.HIGH)
+            .withRehydrationRetentionDuration("ts");
         model = BinaryData.fromObject(model).toObject(AzureBackupRestoreWithRehydrationRequest.class);
         Assertions.assertEquals(RecoveryOption.FAIL_IF_EXISTS, model.restoreTargetInfo().recoveryOption());
-        Assertions.assertEquals("lrmv", model.restoreTargetInfo().restoreLocation());
-        Assertions.assertEquals(SourceDataStoreType.ARCHIVE_STORE, model.sourceDataStoreType());
-        Assertions.assertEquals("watkpnpulexxb", model.sourceResourceId());
-        Assertions.assertEquals("truwiqzb", model.resourceGuardOperationRequests().get(0));
+        Assertions.assertEquals("vriuhprwmdyvx", model.restoreTargetInfo().restoreLocation());
+        Assertions.assertEquals(SourceDataStoreType.VAULT_STORE, model.sourceDataStoreType());
+        Assertions.assertEquals("yriwwroyqb", model.sourceResourceId());
+        Assertions.assertEquals("mcqibycnojv", model.resourceGuardOperationRequests().get(0));
         Assertions.assertTrue(model.identityDetails().useSystemAssignedIdentity());
-        Assertions.assertEquals("wwzjuqkhrsajiwku", model.identityDetails().userAssignedIdentityArmUrl());
-        Assertions.assertEquals("nbpoczvyifqrvkdv", model.recoveryPointId());
-        Assertions.assertEquals(RehydrationPriority.INVALID, model.rehydrationPriority());
-        Assertions.assertEquals("iuxhqyudxorr", model.rehydrationRetentionDuration());
+        Assertions.assertEquals("gqzcjr", model.identityDetails().userAssignedIdentityArmUrl());
+        Assertions.assertEquals("vjcbpwxqpsrknf", model.recoveryPointId());
+        Assertions.assertEquals(RehydrationPriority.HIGH, model.rehydrationPriority());
+        Assertions.assertEquals("ts", model.rehydrationRetentionDuration());
     }
 }

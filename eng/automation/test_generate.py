@@ -5,10 +5,13 @@ import shutil
 import tempfile
 import unittest
 from pathlib import Path
+from subprocess import CompletedProcess
+from unittest.mock import Mock, patch
 import yaml
 
-from generate import update_revapi_skip
-from generate_utils import should_remove_generated_source_code, update_changelog_api_versions
+import generate_data
+from generate import sdk_automation_typespec_project, update_revapi_skip
+from generate_utils import check_revapi, should_remove_generated_source_code, update_changelog_api_versions
 from utils import is_first_release, update_ci_path_filters, update_service_files_for_new_lib
 
 POM_WITH_REVAPI_TRUE = """\
@@ -85,6 +88,79 @@ class TestUpdateRevapiSkip(unittest.TestCase):
         result = self._write_and_update(POM_WITHOUT_REVAPI, beta=False)
         self.assertNotIn("revapi.skip", result)
         self.assertEqual(result, POM_WITHOUT_REVAPI)
+
+
+class TestRevapiCheck(unittest.TestCase):
+
+    @patch("generate_utils.shutil.which", return_value="mvn")
+    @patch("generate_utils.subprocess.run")
+    def test_check_result(self, run, _):
+        error = "java.class.removed: class com.azure.resourcemanager.advisor.models.ConfigurationListResult: Removed."
+        for returncode, output, expected in (
+            (0, "[INFO] Comparing [advisor:1.0.0] against [advisor:1.1.0].", False),
+            (
+                1,
+                "[ERROR] Failed to execute goal: The following API problems caused the build to fail:\n"
+                f"[ERROR] {error} https://revapi.org/error\n[ERROR] -> [Help 1]",
+                True,
+            ),
+            (1, "[ERROR] the following api problems caused the build to fail:", True),
+            (1, "[ERROR] Could not resolve artifacts", None),
+            (0, "[INFO] Skipping execution", False),
+        ):
+            with self.subTest(output=output):
+                run.return_value = CompletedProcess([], returncode, stdout=output)
+                self.assertEqual(check_revapi("advisor", "1.0.0"), expected)
+                self.assertIn("-Drevapi.oldVersion=1.0.0", run.call_args.args[0])
+
+
+class TestValidationPackageOutput(unittest.TestCase):
+
+    def test_management_validation_json_preserves_changelog_output(self):
+        config = {
+            "specFolder": ".",
+            "headSha": "sha",
+            "repoHttpsUrl": "https://github.com/Azure/azure-rest-api-specs",
+            "runMode": "spec-pull-request",
+        }
+        module = "azure-resourcemanager-deviceregistry"
+        folder = os.path.join("sdk", "deviceregistry", module)
+        changelog = "### Breaking Changes\n\n#### `models.Error` was removed\n\n#### `models.MigrateResult` was removed\n"
+        items = ["`models.Error` was removed", "`models.MigrateResult` was removed"]
+        with patch.multiple(
+            "generate",
+            generate_typespec_project=Mock(return_value=(True, False, folder, "deviceregistry", module)),
+            is_first_release=Mock(return_value=False),
+            infer_sdk_release_type=Mock(return_value="stable"),
+            set_or_increase_version=Mock(return_value=("1.1.0", "1.2.0")),
+            update_version=Mock(),
+            update_revapi_skip=Mock(),
+            compile_arm_package=Mock(return_value=True),
+            get_latest_ga_version=Mock(return_value="1.1.0"),
+            compare_with_maven_package=Mock(return_value=(True, changelog, items.copy())),
+            check_revapi=Mock(return_value=True),
+            update_changelog_version=Mock(),
+            update_changelog_api_versions=Mock(),
+        ):
+            result = sdk_automation_typespec_project("deviceregistry", config)["changelog"]
+
+        self.assertEqual(result["content"], changelog)
+        self.assertEqual(result["breakingChangeItems"], items)
+
+    def test_data_plane_reports_sdk_version(self):
+        folder = os.path.join("sdk", "service", "azure-service")
+        with patch.multiple(
+            generate_data,
+            generate_typespec_project=Mock(return_value=(True, False, folder, "service", "azure-service")),
+            set_or_default_version=Mock(return_value=("1.0.0", "2.0.0-beta.1")),
+            compile_package=Mock(return_value=True),
+            compare_with_maven_package=Mock(return_value=(False, "", [])),
+            update_changelog_api_versions=Mock(),
+        ):
+            result = generate_data.sdk_automation_typespec_project(
+                "service", {"specFolder": ".", "headSha": "sha", "repoHttpsUrl": "https://example.com"}
+            )
+        self.assertEqual(result["version"], "2.0.0-beta.1")
 
 
 class TestIsFirstRelease(unittest.TestCase):

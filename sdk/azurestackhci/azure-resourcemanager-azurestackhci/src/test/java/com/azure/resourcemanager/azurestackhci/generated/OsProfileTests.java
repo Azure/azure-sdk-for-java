@@ -11,7 +11,7 @@ public final class OsProfileTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         OsProfile model = BinaryData.fromString(
-            "{\"bootType\":\"gftrqrejdaahuqim\",\"assemblyVersion\":\"ahlfxlmuifmuadj\",\"osType\":\"snc\",\"osSku\":\"iioshjgcz\",\"osVersion\":\"ybnxgztlcgc\",\"buildNumber\":\"chfjvmywjzebe\",\"baseImageVersion\":\"vlbefvwclj\",\"imageVersion\":\"pylrwoxzgwpsy\"}")
+            "{\"bootType\":\"dhsoymhpv\",\"assemblyVersion\":\"qfttehdpboujs\",\"osType\":\"fvvdshxcdedsue\",\"osSku\":\"gnxcgjtfrnquktr\",\"osVersion\":\"s\",\"buildNumber\":\"lr\",\"baseImageVersion\":\"myltrwntfmtbg\",\"imageVersion\":\"dxwnazkurrd\"}")
             .toObject(OsProfile.class);
     }
 }

@@ -15,18 +15,18 @@ public final class DppIdentityDetailsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         DppIdentityDetails model = BinaryData.fromString(
-            "{\"principalId\":\"ohxcrsbfova\",\"tenantId\":\"ruvw\",\"type\":\"sqfsubcgjbirxb\",\"userAssignedIdentities\":{\"sotftpvj\":{\"principalId\":\"rfbjf\",\"clientId\":\"w\"},\"jhwqytjrybnw\":{\"principalId\":\"exilzznfqqnvwpmq\",\"clientId\":\"ruoujmk\"}}}")
+            "{\"principalId\":\"ylsyxkqjnsje\",\"tenantId\":\"tiagx\",\"type\":\"sz\",\"userAssignedIdentities\":{\"xdxr\":{\"principalId\":\"sbzkf\",\"clientId\":\"eyvpnqicvinvkj\"},\"yfzqwhxxbu\":{\"principalId\":\"ukzclewyhmlwpaz\",\"clientId\":\"pofncck\"},\"or\":{\"principalId\":\"a\",\"clientId\":\"feqztppriol\"}}}")
             .toObject(DppIdentityDetails.class);
-        Assertions.assertEquals("sqfsubcgjbirxb", model.type());
+        Assertions.assertEquals("sz", model.type());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        DppIdentityDetails model = new DppIdentityDetails().withType("sqfsubcgjbirxb")
-            .withUserAssignedIdentities(
-                mapOf("sotftpvj", new UserAssignedIdentity(), "jhwqytjrybnw", new UserAssignedIdentity()));
+        DppIdentityDetails model = new DppIdentityDetails().withType("sz")
+            .withUserAssignedIdentities(mapOf("xdxr", new UserAssignedIdentity(), "yfzqwhxxbu",
+                new UserAssignedIdentity(), "or", new UserAssignedIdentity()));
         model = BinaryData.fromObject(model).toObject(DppIdentityDetails.class);
-        Assertions.assertEquals("sqfsubcgjbirxb", model.type());
+        Assertions.assertEquals("sz", model.type());
     }
 
     // Use "Map.of" if available

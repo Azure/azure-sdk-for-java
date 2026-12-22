@@ -27,12 +27,18 @@ public final class RuntimeLinkProperties implements JsonSerializable<RuntimeLink
     private String executionBindingResourceId;
 
     /*
+     * The dedicated managed virtual node pool subnet in the bindings' shared virtual network. Required for customer
+     * networks; otherwise uses the space-owned subnet. Immutable after creation.
+     */
+    private String subnetResourceId;
+
+    /*
      * The provider integration identity configuration.
      */
     private RuntimeLinkIntegrationProfile integrationProfile;
 
     /*
-     * The mutable capacity policy for the runtime composition.
+     * Accepted capacity intent only.
      */
     private CapacityProfile capacityProfile;
 
@@ -45,6 +51,16 @@ public final class RuntimeLinkProperties implements JsonSerializable<RuntimeLink
      * The provider resource that realizes the runtime composition.
      */
     private String providerResourceId;
+
+    /*
+     * Runtime-link readiness, independent of provisioning success.
+     */
+    private RuntimeState state;
+
+    /*
+     * Actionable detail when the link is not ready.
+     */
+    private String message;
 
     /**
      * Creates an instance of RuntimeLinkProperties class.
@@ -93,6 +109,28 @@ public final class RuntimeLinkProperties implements JsonSerializable<RuntimeLink
     }
 
     /**
+     * Get the subnetResourceId property: The dedicated managed virtual node pool subnet in the bindings' shared virtual
+     * network. Required for customer networks; otherwise uses the space-owned subnet. Immutable after creation.
+     * 
+     * @return the subnetResourceId value.
+     */
+    public String subnetResourceId() {
+        return this.subnetResourceId;
+    }
+
+    /**
+     * Set the subnetResourceId property: The dedicated managed virtual node pool subnet in the bindings' shared virtual
+     * network. Required for customer networks; otherwise uses the space-owned subnet. Immutable after creation.
+     * 
+     * @param subnetResourceId the subnetResourceId value to set.
+     * @return the RuntimeLinkProperties object itself.
+     */
+    public RuntimeLinkProperties withSubnetResourceId(String subnetResourceId) {
+        this.subnetResourceId = subnetResourceId;
+        return this;
+    }
+
+    /**
      * Get the integrationProfile property: The provider integration identity configuration.
      * 
      * @return the integrationProfile value.
@@ -113,7 +151,7 @@ public final class RuntimeLinkProperties implements JsonSerializable<RuntimeLink
     }
 
     /**
-     * Get the capacityProfile property: The mutable capacity policy for the runtime composition.
+     * Get the capacityProfile property: Accepted capacity intent only.
      * 
      * @return the capacityProfile value.
      */
@@ -122,7 +160,7 @@ public final class RuntimeLinkProperties implements JsonSerializable<RuntimeLink
     }
 
     /**
-     * Set the capacityProfile property: The mutable capacity policy for the runtime composition.
+     * Set the capacityProfile property: Accepted capacity intent only.
      * 
      * @param capacityProfile the capacityProfile value to set.
      * @return the RuntimeLinkProperties object itself.
@@ -151,6 +189,24 @@ public final class RuntimeLinkProperties implements JsonSerializable<RuntimeLink
     }
 
     /**
+     * Get the state property: Runtime-link readiness, independent of provisioning success.
+     * 
+     * @return the state value.
+     */
+    public RuntimeState state() {
+        return this.state;
+    }
+
+    /**
+     * Get the message property: Actionable detail when the link is not ready.
+     * 
+     * @return the message value.
+     */
+    public String message() {
+        return this.message;
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override
@@ -158,6 +214,7 @@ public final class RuntimeLinkProperties implements JsonSerializable<RuntimeLink
         jsonWriter.writeStartObject();
         jsonWriter.writeStringField("orchestratorBindingResourceId", this.orchestratorBindingResourceId);
         jsonWriter.writeStringField("executionBindingResourceId", this.executionBindingResourceId);
+        jsonWriter.writeStringField("subnetResourceId", this.subnetResourceId);
         jsonWriter.writeJsonField("integrationProfile", this.integrationProfile);
         jsonWriter.writeJsonField("capacityProfile", this.capacityProfile);
         return jsonWriter.writeEndObject();
@@ -183,6 +240,8 @@ public final class RuntimeLinkProperties implements JsonSerializable<RuntimeLink
                     deserializedRuntimeLinkProperties.orchestratorBindingResourceId = reader.getString();
                 } else if ("executionBindingResourceId".equals(fieldName)) {
                     deserializedRuntimeLinkProperties.executionBindingResourceId = reader.getString();
+                } else if ("subnetResourceId".equals(fieldName)) {
+                    deserializedRuntimeLinkProperties.subnetResourceId = reader.getString();
                 } else if ("integrationProfile".equals(fieldName)) {
                     deserializedRuntimeLinkProperties.integrationProfile
                         = RuntimeLinkIntegrationProfile.fromJson(reader);
@@ -193,6 +252,10 @@ public final class RuntimeLinkProperties implements JsonSerializable<RuntimeLink
                         = ProvisioningState.fromString(reader.getString());
                 } else if ("providerResourceId".equals(fieldName)) {
                     deserializedRuntimeLinkProperties.providerResourceId = reader.getString();
+                } else if ("state".equals(fieldName)) {
+                    deserializedRuntimeLinkProperties.state = RuntimeState.fromString(reader.getString());
+                } else if ("message".equals(fieldName)) {
+                    deserializedRuntimeLinkProperties.message = reader.getString();
                 } else {
                     reader.skipChildren();
                 }

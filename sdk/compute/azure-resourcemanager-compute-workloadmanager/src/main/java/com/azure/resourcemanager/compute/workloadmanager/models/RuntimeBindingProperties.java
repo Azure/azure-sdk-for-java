@@ -33,6 +33,21 @@ public class RuntimeBindingProperties implements JsonSerializable<RuntimeBinding
     private String providerResourceId;
 
     /*
+     * Runtime readiness, independent of the most recent write operation.
+     */
+    private RuntimeState state;
+
+    /*
+     * The ownership of the provider resource.
+     */
+    private RuntimeOwnership ownership;
+
+    /*
+     * Actionable detail when the binding is not ready.
+     */
+    private String message;
+
+    /*
      * The runtime identity configuration for a managed runtime.
      */
     private RuntimeIdentityProfile identityProfile;
@@ -94,6 +109,66 @@ public class RuntimeBindingProperties implements JsonSerializable<RuntimeBinding
      */
     RuntimeBindingProperties withProviderResourceId(String providerResourceId) {
         this.providerResourceId = providerResourceId;
+        return this;
+    }
+
+    /**
+     * Get the state property: Runtime readiness, independent of the most recent write operation.
+     * 
+     * @return the state value.
+     */
+    public RuntimeState state() {
+        return this.state;
+    }
+
+    /**
+     * Set the state property: Runtime readiness, independent of the most recent write operation.
+     * 
+     * @param state the state value to set.
+     * @return the RuntimeBindingProperties object itself.
+     */
+    RuntimeBindingProperties withState(RuntimeState state) {
+        this.state = state;
+        return this;
+    }
+
+    /**
+     * Get the ownership property: The ownership of the provider resource.
+     * 
+     * @return the ownership value.
+     */
+    public RuntimeOwnership ownership() {
+        return this.ownership;
+    }
+
+    /**
+     * Set the ownership property: The ownership of the provider resource.
+     * 
+     * @param ownership the ownership value to set.
+     * @return the RuntimeBindingProperties object itself.
+     */
+    RuntimeBindingProperties withOwnership(RuntimeOwnership ownership) {
+        this.ownership = ownership;
+        return this;
+    }
+
+    /**
+     * Get the message property: Actionable detail when the binding is not ready.
+     * 
+     * @return the message value.
+     */
+    public String message() {
+        return this.message;
+    }
+
+    /**
+     * Set the message property: Actionable detail when the binding is not ready.
+     * 
+     * @param message the message value to set.
+     * @return the RuntimeBindingProperties object itself.
+     */
+    RuntimeBindingProperties withMessage(String message) {
+        this.message = message;
         return this;
     }
 
@@ -200,6 +275,12 @@ public class RuntimeBindingProperties implements JsonSerializable<RuntimeBinding
                         = ProvisioningState.fromString(reader.getString());
                 } else if ("providerResourceId".equals(fieldName)) {
                     deserializedRuntimeBindingProperties.providerResourceId = reader.getString();
+                } else if ("state".equals(fieldName)) {
+                    deserializedRuntimeBindingProperties.state = RuntimeState.fromString(reader.getString());
+                } else if ("ownership".equals(fieldName)) {
+                    deserializedRuntimeBindingProperties.ownership = RuntimeOwnership.fromString(reader.getString());
+                } else if ("message".equals(fieldName)) {
+                    deserializedRuntimeBindingProperties.message = reader.getString();
                 } else if ("identityProfile".equals(fieldName)) {
                     deserializedRuntimeBindingProperties.identityProfile = RuntimeIdentityProfile.fromJson(reader);
                 } else if ("networkProfile".equals(fieldName)) {

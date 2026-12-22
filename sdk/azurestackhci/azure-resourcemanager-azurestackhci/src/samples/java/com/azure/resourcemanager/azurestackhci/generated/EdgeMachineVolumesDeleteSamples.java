@@ -9,7 +9,7 @@ package com.azure.resourcemanager.azurestackhci.generated;
  */
 public final class EdgeMachineVolumesDeleteSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineVolumes_Delete.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineVolumes_Delete.json
      */
     /**
      * Sample code: EdgeMachineVolumes_Delete.
