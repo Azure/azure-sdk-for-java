@@ -10,8 +10,17 @@ import com.azure.ai.voicelive.models.ClientEventConversationItemCreate;
 import com.azure.ai.voicelive.models.ClientEventInputAudioBufferAppend;
 import com.azure.ai.voicelive.models.ClientEventResponseCancel;
 import com.azure.ai.voicelive.models.ClientEventResponseCreate;
+import com.azure.ai.voicelive.models.ClientEventSessionUpdate;
 import com.azure.ai.voicelive.models.FunctionCallOutputItem;
+import com.azure.ai.voicelive.models.McpServer;
+import com.azure.ai.voicelive.models.ResponseCreateParams;
 import com.azure.ai.voicelive.models.SessionServerEvent;
+import com.azure.ai.voicelive.models.VoiceLiveFunctionDefinition;
+import com.azure.ai.voicelive.models.VoiceLiveSessionOptions;
+import com.azure.ai.voicelive.models.VoiceLiveToolDefinition;
+import com.azure.core.util.BinaryData;
+import com.azure.json.JsonProviders;
+import com.azure.json.JsonReader;
 import io.opentelemetry.api.metrics.Meter;
 import io.opentelemetry.api.trace.SpanKind;
 import io.opentelemetry.api.trace.StatusCode;
@@ -25,13 +34,18 @@ import io.opentelemetry.sdk.trace.export.SimpleSpanProcessor;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.net.URI;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -441,7 +455,7 @@ class VoiceLiveTracerTest {
             + "\"temperature\":0.2," + "\"max_response_output_tokens\":256," + "\"input_audio_sampling_rate\":24000,"
             + "\"input_audio_format\":\"pcm16\"," + "\"output_audio_format\":\"pcm16\","
             + "\"tools\":[{\"type\":\"function\",\"name\":\"get_weather\"}]}}";
-        voiceLiveTracer.traceSend(new ClientEventResponseCreate(), updateJson);
+        voiceLiveTracer.traceSend(new ClientEventSessionUpdate(new VoiceLiveSessionOptions()), updateJson);
         voiceLiveTracer.endConnectSpan(null);
 
         SpanData connectSpan = spanExporter.getFinishedSpanItems().get(1);
@@ -452,6 +466,72 @@ class VoiceLiveTracerTest {
         assertEquals(24000L,
             connectSpan.getAttributes().get(VoiceLiveTracer.GEN_AI_VOICE_INPUT_SAMPLE_RATE).longValue());
         assertTrue(connectSpan.getAttributes().get(VoiceLiveTracer.GEN_AI_REQUEST_TOOLS).contains("get_weather"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = { false, true })
+    void testMcpCredentialsExcludedFromTelemetry(boolean captureContent) throws Exception {
+        VoiceLiveTracer sessionTracer = tracerWithContentRecording(captureContent);
+        sessionTracer.startConnectSpan();
+
+        McpServer mcp = new McpServer("weather-mcp", "https://example.invalid/mcp?key=example-secret-url")
+            .setAuthorization("Bearer example-secret-auth")
+            .setHeaders(Collections.singletonMap("instructions", "example-secret-header"));
+        VoiceLiveFunctionDefinition function = new VoiceLiveFunctionDefinition("get_weather");
+        List<VoiceLiveToolDefinition> tools = Arrays.asList(mcp, function);
+        ClientEventSessionUpdate sessionUpdate
+            = new ClientEventSessionUpdate(new VoiceLiveSessionOptions().setTools(tools)).setEventId("event1");
+        String sessionJson = BinaryData.fromObject(sessionUpdate).toString();
+        sessionTracer.traceSend(sessionUpdate, sessionJson);
+
+        ClientEventResponseCreate responseCreate
+            = new ClientEventResponseCreate().setResponse(new ResponseCreateParams().setTools(tools));
+        sessionTracer.traceSend(responseCreate, BinaryData.fromObject(responseCreate).toString());
+
+        String receivedJson = sessionJson.replace("\"session.update\"", "\"session.updated\"");
+        try (JsonReader reader = JsonProviders.createReader(receivedJson)) {
+            sessionTracer.traceRecv(SessionServerEvent.fromJson(reader), receivedJson);
+        }
+        sessionTracer.traceRecvRaw(receivedJson);
+        sessionTracer.endConnectSpan(null);
+
+        List<SpanData> spans = spanExporter.getFinishedSpanItems();
+        assertEquals(5, spans.size());
+        SpanData connectSpan = spans.get(4);
+        String expectedTools
+            = "[{\"type\":\"mcp\",\"server_label\":\"weather-mcp\"}," + BinaryData.fromObject(function) + "]";
+        assertEquals(expectedTools, connectSpan.getAttributes().get(VoiceLiveTracer.GEN_AI_REQUEST_TOOLS));
+        assertNull(connectSpan.getAttributes().get(VoiceLiveTracer.GEN_AI_SYSTEM_INSTRUCTIONS));
+
+        for (SpanData messageSpan : spans.subList(0, 4)) {
+            if (captureContent) {
+                String content = messageSpan.getEvents().get(0).getAttributes().get(VoiceLiveTracer.EVENT_CONTENT);
+                assertNotNull(content);
+                assertTrue(content.contains(expectedTools));
+                assertFalse(content.contains("example-secret"));
+            } else {
+                assertTrue(messageSpan.getEvents()
+                    .stream()
+                    .allMatch(event -> event.getAttributes().get(VoiceLiveTracer.EVENT_CONTENT) == null));
+            }
+        }
+    }
+
+    @Test
+    void testMalformedRawMessageIsNotRecordedAsContent() {
+        VoiceLiveTracer sessionTracer = tracerWithContentRecording(true);
+        sessionTracer.startConnectSpan();
+        sessionTracer.traceRecvRaw("{\"type\":\"session.updated\",\"session\":");
+        sessionTracer.endConnectSpan(null);
+
+        SpanData recvSpan = spanExporter.getFinishedSpanItems().get(0);
+        assertNotNull(recvSpan.getAttributes().get(VoiceLiveTracer.GEN_AI_VOICE_MESSAGE_SIZE));
+        assertNull(recvSpan.getEvents().get(0).getAttributes().get(VoiceLiveTracer.EVENT_CONTENT));
+    }
+
+    private VoiceLiveTracer tracerWithContentRecording(boolean captureContent) {
+        return new VoiceLiveTracer(tracer, meterProvider.get("azure-ai-voicelive"),
+            URI.create("wss://test.cognitiveservices.azure.com/voice-live/realtime"), "gpt-realtime", captureContent);
     }
 
     @Test

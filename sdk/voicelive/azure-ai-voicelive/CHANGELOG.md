@@ -1,12 +1,14 @@
 # Release History
 
-## 1.2.0-beta.1 (Unreleased)
+## 1.1.2 (2026-12-22)
 
 ### Features Added
 
 ### Breaking Changes
 
 ### Bugs Fixed
+
+- Limit MCP tool definitions in telemetry to the tool type and server label.
 
 ### Other Changes
 

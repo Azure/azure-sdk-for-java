@@ -3,8 +3,12 @@
 
 package com.azure.ai.voicelive.implementation;
 
+import java.io.IOException;
+import java.io.StringWriter;
 import java.net.URI;
 import java.util.Base64;
+import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -12,7 +16,6 @@ import com.azure.ai.voicelive.models.SessionClientEvent;
 import com.azure.ai.voicelive.models.ClientEventInputAudioBufferAppend;
 import com.azure.ai.voicelive.models.ClientEventResponseCancel;
 import com.azure.ai.voicelive.models.ClientEventResponseCreate;
-import com.azure.ai.voicelive.models.ClientEventSessionUpdate;
 import com.azure.ai.voicelive.models.ClientEventType;
 import com.azure.ai.voicelive.models.ResponseTokenStatistics;
 import com.azure.ai.voicelive.models.SessionResponse;
@@ -31,12 +34,15 @@ import com.azure.ai.voicelive.models.SessionUpdateResponseOutputItemDone;
 import com.azure.ai.voicelive.models.SessionUpdateResponseTextDelta;
 import com.azure.ai.voicelive.models.SessionUpdateSessionCreated;
 import com.azure.ai.voicelive.models.SessionUpdateSessionUpdated;
-import com.azure.ai.voicelive.models.VoiceLiveSessionOptions;
 import com.azure.ai.voicelive.models.VoiceLiveSessionResponse;
 import com.azure.core.util.Configuration;
 import com.azure.core.util.ConfigurationProperty;
 import com.azure.core.util.ConfigurationPropertyBuilder;
 import com.azure.core.util.logging.ClientLogger;
+import com.azure.json.JsonProviders;
+import com.azure.json.JsonReader;
+import com.azure.json.JsonToken;
+import com.azure.json.JsonWriter;
 
 import io.opentelemetry.api.GlobalOpenTelemetry;
 import io.opentelemetry.api.OpenTelemetry;
@@ -493,13 +499,20 @@ public final class VoiceLiveTracer {
                 AttributesBuilder eventAttrs = Attributes.builder()
                     .put(GEN_AI_SYSTEM, GEN_AI_SYSTEM_VALUE)
                     .put(GEN_AI_VOICE_EVENT_TYPE, eventType);
-                if (captureContent && jsonPayload != null) {
-                    eventAttrs.put(EVENT_CONTENT, jsonPayload);
+                boolean sessionUpdate = EVENT_TYPE_SESSION_UPDATE.equals(eventType);
+                if (captureContent || sessionUpdate) {
+                    Map<?, ?> payload = parseTelemetryPayload(jsonPayload);
+                    if (captureContent) {
+                        addMessageContent(eventAttrs, payload);
+                    }
+                    if (sessionUpdate && payload != null) {
+                        trackSessionUpdateConfig(payload);
+                    }
                 }
                 span.addEvent(GEN_AI_INPUT_MESSAGES, eventAttrs.build());
 
                 // Track session-level counters from sent events
-                trackSendCounters(event, jsonPayload);
+                trackSendCounters(event);
             }
         } finally {
             span.end();
@@ -555,8 +568,8 @@ public final class VoiceLiveTracer {
                 AttributesBuilder eventAttrs = Attributes.builder()
                     .put(GEN_AI_SYSTEM, GEN_AI_SYSTEM_VALUE)
                     .put(GEN_AI_VOICE_EVENT_TYPE, eventType);
-                if (captureContent && rawPayload != null) {
-                    eventAttrs.put(EVENT_CONTENT, rawPayload);
+                if (captureContent) {
+                    addMessageContent(eventAttrs, parseTelemetryPayload(rawPayload));
                 }
                 span.addEvent(GEN_AI_OUTPUT_MESSAGES, eventAttrs.build());
 
@@ -599,8 +612,9 @@ public final class VoiceLiveTracer {
             return;
         }
 
-        // Try to extract event type from raw JSON
-        String eventType = extractEventType(rawPayload);
+        Map<?, ?> payload = parseTelemetryPayload(rawPayload);
+        String type = payload == null ? null : getStringField(payload, "type");
+        String eventType = type == null ? EVENT_TYPE_UNKNOWN : type;
 
         Span span = childSpanBuilder(OPERATION_RECV + " " + eventType, OPERATION_RECV)
             .setAttribute(GEN_AI_VOICE_EVENT_TYPE, eventType)
@@ -614,13 +628,15 @@ public final class VoiceLiveTracer {
                         AttributesBuilder eventAttrs = Attributes.builder()
                             .put(GEN_AI_SYSTEM, GEN_AI_SYSTEM_VALUE)
                             .put(GEN_AI_VOICE_EVENT_TYPE, eventType);
-                        eventAttrs.put(EVENT_CONTENT, rawPayload);
+                        addMessageContent(eventAttrs, payload);
                         span.addEvent(GEN_AI_OUTPUT_MESSAGES, eventAttrs.build());
                     }
 
                     // Handle rate_limits.updated events - add a special span event with rate limit info
-                    if (EVENT_TYPE_RATE_LIMITS_UPDATED.equals(eventType)) {
-                        String rateLimitsJson = extractRateLimits(rawPayload);
+                    if (payload != null
+                        && EVENT_TYPE_RATE_LIMITS_UPDATED.equals(eventType)
+                        && payload.get("rate_limits") instanceof List<?>) {
+                        String rateLimitsJson = serializeTelemetryJson(payload.get("rate_limits"));
                         if (rateLimitsJson != null) {
                             Attributes rateLimitAttrs = Attributes.of(GEN_AI_VOICE_RATE_LIMITS, rateLimitsJson);
                             span.addEvent(GEN_AI_VOICE_RATE_LIMITS_UPDATED, rateLimitAttrs);
@@ -633,65 +649,78 @@ public final class VoiceLiveTracer {
         }
     }
 
-    /**
-     * Extracts the event type from a raw JSON payload.
-     */
-    private static String extractEventType(String rawPayload) {
+    private static Map<?, ?> parseTelemetryPayload(String rawPayload) {
         if (rawPayload == null) {
-            return EVENT_TYPE_UNKNOWN;
+            return null;
         }
-        // Simple extraction: find "type":"..." in JSON
-        int typeIndex = rawPayload.indexOf("\"type\":");
-        if (typeIndex < 0) {
-            return EVENT_TYPE_UNKNOWN;
+        try (JsonReader reader = JsonProviders.createReader(rawPayload)) {
+            Object value = reader.readUntyped();
+            if (value instanceof Map<?, ?> && reader.nextToken() == JsonToken.END_DOCUMENT) {
+                return (Map<?, ?>) value;
+            }
+        } catch (IOException | IllegalStateException | NumberFormatException e) {
+            // Parser exceptions can contain payload data.
+            LOGGER.atVerbose().log("Skipping malformed Voice Live telemetry payload");
+            return null;
         }
-        int startQuote = rawPayload.indexOf('"', typeIndex + 7);
-        if (startQuote < 0) {
-            return EVENT_TYPE_UNKNOWN;
-        }
-        int endQuote = rawPayload.indexOf('"', startQuote + 1);
-        if (endQuote < 0) {
-            return "unknown";
-        }
-        return rawPayload.substring(startQuote + 1, endQuote);
+        LOGGER.atVerbose().log("Skipping Voice Live telemetry payload that is not a single JSON object");
+        return null;
     }
 
-    /**
-     * Extracts the rate_limits array JSON string from a rate_limits.updated payload.
-     */
-    private static String extractRateLimits(String rawPayload) {
-        if (rawPayload == null) {
-            return null;
-        }
-        int rateLimitsKey = rawPayload.indexOf("\"rate_limits\":");
-        if (rateLimitsKey < 0) {
-            return null;
-        }
-        int arrayStart = rawPayload.indexOf('[', rateLimitsKey);
-        if (arrayStart < 0) {
-            return null;
-        }
-        // Find matching closing bracket
-        int depth = 0;
-        for (int i = arrayStart; i < rawPayload.length(); i++) {
-            char c = rawPayload.charAt(i);
-            if (c == '[' || c == '{') {
-                depth++;
-            } else if (c == ']' || c == '}') {
-                depth--;
-                if (depth == 0) {
-                    return rawPayload.substring(arrayStart, i + 1);
-                }
+    private static String getStringField(Map<?, ?> object, String name) {
+        Object value = object.get(name);
+        return value instanceof String ? (String) value : null;
+    }
+
+    private static void addMessageContent(AttributesBuilder attributes, Map<?, ?> payload) {
+        if (payload != null) {
+            String content = serializeTelemetryJson(payload);
+            if (content != null) {
+                attributes.put(EVENT_CONTENT, content);
             }
         }
-        return rawPayload.substring(arrayStart);
+    }
+
+    private static String serializeTelemetryJson(Object value) {
+        StringWriter output = new StringWriter();
+        try (JsonWriter writer = JsonProviders.createWriter(output)) {
+            writeTelemetryValue(writer, value);
+        } catch (IOException e) {
+            LOGGER.atVerbose().log("Skipping Voice Live telemetry content that could not be serialized");
+            return null;
+        }
+        return output.toString();
+    }
+
+    private static void writeTelemetryValue(JsonWriter writer, Object value) throws IOException {
+        if (value instanceof Map<?, ?>) {
+            Map<?, ?> object = (Map<?, ?>) value;
+            writer.writeStartObject();
+            if ("mcp".equals(object.get("type"))) {
+                // Only these fields are safe to trace; even the server URL can contain credentials.
+                writer.writeStringField("type", "mcp")
+                    .writeStringField("server_label", getStringField(object, "server_label"));
+            } else {
+                for (Map.Entry<?, ?> entry : object.entrySet()) {
+                    writer.writeFieldName(String.valueOf(entry.getKey()));
+                    writeTelemetryValue(writer, entry.getValue());
+                }
+            }
+            writer.writeEndObject();
+        } else if (value instanceof List<?>) {
+            writer.writeArray((List<?>) value, VoiceLiveTracer::writeTelemetryValue);
+        } else if (value instanceof Number) {
+            writer.writeNumber((Number) value);
+        } else {
+            writer.writeUntyped(value);
+        }
     }
 
     // ============================================================================
     // Counter Tracking
     // ============================================================================
 
-    private void trackSendCounters(SessionClientEvent event, String jsonPayload) {
+    private void trackSendCounters(SessionClientEvent event) {
         // Track audio bytes sent from input_audio_buffer.append
         if (event instanceof ClientEventInputAudioBufferAppend) {
             ClientEventInputAudioBufferAppend appendEvent = (ClientEventInputAudioBufferAppend) event;
@@ -716,151 +745,42 @@ public final class VoiceLiveTracer {
         if (event instanceof ClientEventResponseCancel) {
             interruptionCount.incrementAndGet();
         }
-
-        // Track audio format from session.update (from typed object)
-        if (event instanceof ClientEventSessionUpdate) {
-            ClientEventSessionUpdate sessionUpdate = (ClientEventSessionUpdate) event;
-            VoiceLiveSessionOptions session = sessionUpdate.getSession();
-            if (session != null) {
-                if (session.getInputAudioFormat() != null) {
-                    inputAudioFormat.set(session.getInputAudioFormat().toString());
-                }
-                if (session.getOutputAudioFormat() != null) {
-                    outputAudioFormat.set(session.getOutputAudioFormat().toString());
-                }
-                if (session.getInputAudioSamplingRate() != null) {
-                    inputAudioSamplingRate = session.getInputAudioSamplingRate().longValue();
-                }
-            }
-        }
-
-        // Parse session config from session.update JSON for tracking on connect span
-        if (jsonPayload != null && EVENT_TYPE_SESSION_UPDATE.equals(extractEventType(jsonPayload))) {
-            parseAndTrackSessionUpdateConfig(jsonPayload);
-        }
     }
 
-    /**
-     * Parses session.update JSON payload and tracks config attributes on the connect span.
-     * These are accumulated and applied when the connect span ends.
-     */
-    private void parseAndTrackSessionUpdateConfig(String jsonPayload) {
-        if (jsonPayload == null) {
+    private void trackSessionUpdateConfig(Map<?, ?> payload) {
+        Object sessionValue = payload.get("session");
+        if (!(sessionValue instanceof Map<?, ?>)) {
             return;
         }
-        // Extract instruction
-        String instructions = extractJsonStringField(jsonPayload, "instructions");
-        if (instructions != null) {
+        Map<?, ?> session = (Map<?, ?>) sessionValue;
+        String instructions = getStringField(session, "instructions");
+        if (instructions != null && !instructions.isEmpty()) {
             this.systemInstructions = instructions;
         }
-        // Extract temperature
-        String temperature = extractJsonNumberField(jsonPayload, "temperature");
-        if (temperature != null) {
-            this.requestTemperature = temperature;
+        Object temperature = session.get("temperature");
+        if (temperature instanceof Number) {
+            this.requestTemperature = temperature.toString();
         }
-        // Extract max_response_output_tokens
-        String maxTokens = extractJsonNumberField(jsonPayload, "max_response_output_tokens");
-        if (maxTokens != null) {
-            this.requestMaxOutputTokens = maxTokens;
+        Object maxTokens = session.get("max_response_output_tokens");
+        if (maxTokens instanceof Number) {
+            this.requestMaxOutputTokens = maxTokens.toString();
         }
-        // Extract input_audio_sampling_rate
-        String samplingRate = extractJsonNumberField(jsonPayload, "input_audio_sampling_rate");
-        if (samplingRate != null) {
-            try {
-                this.inputAudioSamplingRate = Long.parseLong(samplingRate.split("\\.")[0]);
-            } catch (NumberFormatException e) {
-                // ignore
-            }
+        Object samplingRate = session.get("input_audio_sampling_rate");
+        if (samplingRate instanceof Number) {
+            this.inputAudioSamplingRate = ((Number) samplingRate).longValue();
         }
-        // Extract input_audio_format
-        String inAudioFormat = extractJsonStringField(jsonPayload, "input_audio_format");
+        String inAudioFormat = getStringField(session, "input_audio_format");
         if (inAudioFormat != null) {
             this.inputAudioFormat.set(inAudioFormat);
         }
-        // Extract output_audio_format
-        String outAudioFormat = extractJsonStringField(jsonPayload, "output_audio_format");
+        String outAudioFormat = getStringField(session, "output_audio_format");
         if (outAudioFormat != null) {
             this.outputAudioFormat.set(outAudioFormat);
         }
-        // Extract tools array
-        int toolsIndex = jsonPayload.indexOf("\"tools\":");
-        if (toolsIndex >= 0) {
-            int arrayStart = jsonPayload.indexOf('[', toolsIndex);
-            if (arrayStart >= 0) {
-                int depth = 0;
-                for (int i = arrayStart; i < jsonPayload.length(); i++) {
-                    char c = jsonPayload.charAt(i);
-                    if (c == '[' || c == '{') {
-                        depth++;
-                    } else if (c == ']' || c == '}') {
-                        depth--;
-                        if (depth == 0) {
-                            this.requestTools = jsonPayload.substring(arrayStart, i + 1);
-                            break;
-                        }
-                    }
-                }
-            }
+        Object tools = session.get("tools");
+        if (tools instanceof List<?>) {
+            this.requestTools = serializeTelemetryJson(tools);
         }
-    }
-
-    /**
-     * Extracts a string field value from a JSON string without fully parsing it.
-     */
-    private static String extractJsonStringField(String json, String fieldName) {
-        String key = "\"" + fieldName + "\":\"";
-        int idx = json.indexOf(key);
-        if (idx < 0) {
-            return null;
-        }
-        int start = idx + key.length();
-        int end = start;
-        while (end < json.length()) {
-            char c = json.charAt(end);
-            if (c == '\\') {
-                end += 2; // skip escaped char
-            } else if (c == '"') {
-                break;
-            } else {
-                end++;
-            }
-        }
-        if (end > start) {
-            return json.substring(start, end).replace("\\\"", "\"").replace("\\\\", "\\");
-        }
-        return null;
-    }
-
-    /**
-     * Extracts a numeric field value from a JSON string without fully parsing it.
-     */
-    private static String extractJsonNumberField(String json, String fieldName) {
-        String key = "\"" + fieldName + "\":";
-        int idx = json.indexOf(key);
-        if (idx < 0) {
-            return null;
-        }
-        int start = idx + key.length();
-        // Skip whitespace
-        while (start < json.length() && json.charAt(start) == ' ') {
-            start++;
-        }
-        if (start >= json.length()) {
-            return null;
-        }
-        int end = start;
-        while (end < json.length()) {
-            char c = json.charAt(end);
-            if (Character.isDigit(c) || c == '.' || c == '-') {
-                end++;
-            } else {
-                break;
-            }
-        }
-        if (end > start) {
-            return json.substring(start, end);
-        }
-        return null;
     }
 
     private void trackRecvCounters(SessionServerEvent update) {
