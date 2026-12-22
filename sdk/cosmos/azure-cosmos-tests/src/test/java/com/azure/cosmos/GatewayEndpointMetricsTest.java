@@ -691,13 +691,13 @@ public class GatewayEndpointMetricsTest {
     public Object[][] gatewayV2DecisionTable() {
         return new Object[][] {
             // mode, http2, thinClientProp, hasLocations, probe, authMode, expectedGauge
-            {ConnectionMode.GATEWAY, true, "true", true, null, "master", 1.0d},
-            {ConnectionMode.GATEWAY, true, "true", false, Boolean.TRUE, "master", 0.0d},
-            {ConnectionMode.GATEWAY, false, "true", true, Boolean.TRUE, "master", 0.0d},
-            {ConnectionMode.GATEWAY, true, "false", true, Boolean.TRUE, "master", 0.0d},
+            {ConnectionMode.GATEWAY, true, "true", true, null, "masterKey", 1.0d},
+            {ConnectionMode.GATEWAY, true, "true", false, Boolean.TRUE, "masterKey", 0.0d},
+            {ConnectionMode.GATEWAY, false, "true", true, Boolean.TRUE, "masterKey", 0.0d},
+            {ConnectionMode.GATEWAY, true, "false", true, Boolean.TRUE, "masterKey", 0.0d},
             {ConnectionMode.GATEWAY, true, "true", true, Boolean.TRUE, "resourceToken", 0.0d},
             {ConnectionMode.GATEWAY, true, "true", true, Boolean.TRUE, "permissionFeed", 0.0d},
-            {ConnectionMode.DIRECT, true, "true", true, Boolean.TRUE, "master", 0.0d}
+            {ConnectionMode.DIRECT, true, "true", true, Boolean.TRUE, "masterKey", 0.0d}
         };
     }
 
@@ -747,12 +747,12 @@ public class GatewayEndpointMetricsTest {
             CosmosClientTelemetryConfig config = new CosmosClientTelemetryConfig()
                 .metricsOptions(new CosmosMicrometerMetricsOptions().meterRegistry(registry).setEnabled(true));
             RxDocumentClientImpl remaining = createUnitRxClient(
-                ConnectionMode.DIRECT, false, "master", config, mock(GlobalEndpointManager.class));
+                ConnectionMode.DIRECT, false, "masterKey", config, mock(GlobalEndpointManager.class));
             try {
                 remaining.setGatewayVersionMetrics(GatewayVersionMetrics.create(
                     registry, Tag.of(corrKey, "remaining"), config, remaining::isGatewayV2Active));
                 RxDocumentClientImpl first = createUnitRxClient(
-                    ConnectionMode.GATEWAY, false, "master", config, mock(GlobalEndpointManager.class));
+                    ConnectionMode.GATEWAY, false, "masterKey", config, mock(GlobalEndpointManager.class));
                 try {
                     first.setGatewayVersionMetrics(GatewayVersionMetrics.create(
                         registry, Tag.of(corrKey, "first"), config, first::isGatewayV2Active));
@@ -789,7 +789,7 @@ public class GatewayEndpointMetricsTest {
                     GlobalEndpointManager gem = mock(GlobalEndpointManager.class);
                     when(gem.hasThinClientReadLocations()).thenAnswer(ignored -> hasLocations.get());
                     when(gem.getProxyProbeDecision()).thenAnswer(ignored -> probeDecision.get());
-                    rxClient = createUnitRxClient(ConnectionMode.GATEWAY, true, "master", config, gem);
+                    rxClient = createUnitRxClient(ConnectionMode.GATEWAY, true, "masterKey", config, gem);
                     activeSupplier = rxClient::isGatewayV2Active;
                 } else {
                     activeSupplier = () -> ThinClientConnectivityConfig.isThinClientActiveForClient(
@@ -1016,7 +1016,7 @@ public class GatewayEndpointMetricsTest {
 
         String masterOrResourceToken = null;
         List<Permission> permissionFeed = null;
-        if ("master".equals(authMode)) {
+        if ("masterKey".equals(authMode)) {
             masterOrResourceToken =
                 "C2y6yDjf5/R+ob0N8A7Cgv30VRDJIWEHLM+4QDU5DE2nQ9nDuVTqobD4b8mGGyPMbIZnqyMsEcaGQy67XIw/Jw==";
         } else if ("resourceToken".equals(authMode)) {
