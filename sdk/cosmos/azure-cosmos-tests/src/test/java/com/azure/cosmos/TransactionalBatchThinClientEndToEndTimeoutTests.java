@@ -21,4 +21,9 @@ public class TransactionalBatchThinClientEndToEndTimeoutTests extends Transactio
     public void transactionalBatchTimeoutIncludesThrottleRetries() {
         verifyTimeoutSpansThrottleRetries(diagnostics -> assertThinClientEndpointUsed(diagnostics));
     }
+
+    @Test(groups = {"thinclient"}, timeOut = TIMEOUT)
+    public void transactionalBatchOperationPolicyOverridesRequestPolicy() {
+        verifyOperationPolicyOverridesRequestPolicy(diagnostics -> assertThinClientEndpointUsed(diagnostics));
+    }
 }

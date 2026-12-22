@@ -21,4 +21,9 @@ public class TransactionalBatchEndToEndTimeoutTests extends TransactionalBatchEn
     public void transactionalBatchTimeoutIncludesThrottleRetries() {
         verifyTimeoutSpansThrottleRetries(diagnostics -> { });
     }
+
+    @Test(groups = {"fast", "emulator"}, timeOut = TIMEOUT)
+    public void transactionalBatchOperationPolicyOverridesRequestPolicy() {
+        verifyOperationPolicyOverridesRequestPolicy(diagnostics -> { });
+    }
 }

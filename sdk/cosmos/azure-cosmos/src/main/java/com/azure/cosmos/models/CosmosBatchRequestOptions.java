@@ -307,6 +307,9 @@ public final class CosmosBatchRequestOptions {
      * and retries, including encoding the assembled body for transmission.
      * A timeout after dispatch does not indicate whether the batch committed. Verify the outcome before retrying
      * a batch with non-idempotent writes.
+     * <p>
+     * Batch latency can grow with the number of operations in the batch. Enforcing this timeout may cancel a batch
+     * before it completes; callers are responsible for choosing the availability trade-off.
      *
      * @param endToEndOperationLatencyPolicyConfig the latency policy, or {@code null} to use the default behavior.
      * @return this {@link CosmosBatchRequestOptions} instance.
