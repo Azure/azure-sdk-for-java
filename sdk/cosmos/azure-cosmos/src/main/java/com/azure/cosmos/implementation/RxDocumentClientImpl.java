@@ -9177,14 +9177,11 @@ public class RxDocumentClientImpl implements AsyncDocumentClient, IAuthorization
             return false;
         }
 
-        // The first two inputs check client configuration and advertised endpoints. The other two
-        // are nullable: an unset override defers to the cached probe result (null means no verdict).
+        // Use cached endpoint and probe state; the connectivity config checks transport and the override.
         return this.thinClientConnectivityConfig != null
             && this.globalEndpointManager != null
-            && ThinClientConnectivityConfig.isThinClientActiveForClient(
-                this.thinClientConnectivityConfig.canThinClientBeUsed(),
+            && this.thinClientConnectivityConfig.isThinClientActiveForClient(
                 this.globalEndpointManager.hasThinClientReadLocations(),
-                Configs.isThinClientEnabled(),
                 this.globalEndpointManager.getProxyProbeDecision());
     }
 

@@ -34,8 +34,11 @@ public final class ThinClientConnectivityConfig {
      * enabled, and {@code COSMOS.THINCLIENT_ENABLED} not {@code false}. Evaluated lazily.
      */
     public boolean canThinClientBeUsed() {
-        return !Boolean.FALSE.equals(Configs.isThinClientEnabled())
-            && this.connectionPolicy.getConnectionMode() == ConnectionMode.GATEWAY
+        return !Boolean.FALSE.equals(Configs.isThinClientEnabled()) && this.isGatewayWithHttp2Enabled();
+    }
+
+    private boolean isGatewayWithHttp2Enabled() {
+        return this.connectionPolicy.getConnectionMode() == ConnectionMode.GATEWAY
             && this.connectionPolicy.getHttp2ConnectionConfig() != null
             && ImplementationBridgeHelpers.Http2ConnectionConfigHelper
                 .getHttp2ConnectionConfigAccessor()
@@ -43,44 +46,26 @@ public final class ThinClientConnectivityConfig {
     }
 
     /**
-     * Client-level gate for whether thin-client (Gateway V2) routing is currently active. Pure
-     * function of its inputs (zero I/O, unit-testable without a live client).
-     * <ul>
-     *   <li>{@code canThinClientBeUsed} — see {@link #canThinClientBeUsed()};</li>
-     *   <li>{@code hasThinClientReadLocations} — whether the service still advertises thin-client
-     *       regional endpoints;</li>
-     *   <li>{@code isThinClientEnabled} — tri-state {@code COSMOS.THINCLIENT_ENABLED}: non-{@code null}
-     *       is a hard contract bypassing the probe ({@code TRUE}→V2, {@code FALSE}→V1, already
-     *       excluded upstream); {@code null} defers to {@code proxyProbeDecision};</li>
-     *   <li>{@code proxyProbeDecision} — probe verdict ({@link GlobalEndpointManager#getProxyProbeDecision()}):
-     *       {@code TRUE}=proxy routable; {@code FALSE}/{@code null}=stay on Gateway V1. Consulted only
-     *       when {@code isThinClientEnabled} is {@code null}.</li>
-     * </ul>
+     * Reports whether this client can route eligible requests through Gateway V2, without network I/O.
+     * Once Gateway mode, HTTP/2, and advertised read endpoints are confirmed, an explicit
+     * {@code COSMOS.THINCLIENT_ENABLED} override takes precedence over the cached probe verdict.
+     * When unset, only a successful probe permits Gateway V2.
      *
-     * @param canThinClientBeUsed whether client-side configuration allows thin-client usage.
      * @param hasThinClientReadLocations whether the service advertises thin-client regional endpoints.
-     * @param isThinClientEnabled tri-state {@code COSMOS.THINCLIENT_ENABLED} override, or {@code null}.
-     * @param proxyProbeDecision tri-state connectivity-probe verdict, or {@code null}.
+     * @param proxyProbeDecision the cached connectivity-probe verdict, or {@code null} if none is available.
      * @return {@code true} if Gateway V2 (thin client) is active for the client, {@code false} otherwise.
      */
-    public static boolean isThinClientActiveForClient(
-        boolean canThinClientBeUsed,
-        boolean hasThinClientReadLocations,
-        Boolean isThinClientEnabled,
-        Boolean proxyProbeDecision) {
-
-        if (!canThinClientBeUsed || !hasThinClientReadLocations) {
+    public boolean isThinClientActiveForClient(boolean hasThinClientReadLocations, Boolean proxyProbeDecision) {
+        if (!this.isGatewayWithHttp2Enabled()) {
             return false;
         }
 
-        // Explicit setting is a hard contract bypassing the probe (TRUE→V2, FALSE→V1, FALSE already
-        // filtered upstream).
-        if (isThinClientEnabled != null) {
-            return isThinClientEnabled;
+        if (!hasThinClientReadLocations) {
+            return false;
         }
 
-        // Unset: route to V2 only on an affirmative probe verdict; null/FALSE stay on Gateway V1.
-        return Boolean.TRUE.equals(proxyProbeDecision);
+        Boolean override = Configs.isThinClientEnabled();
+        return override != null ? override : Boolean.TRUE.equals(proxyProbeDecision);
     }
 
     /**

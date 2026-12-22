@@ -2,6 +2,8 @@
 // Licensed under the MIT License.
 package com.azure.cosmos.implementation;
 
+import com.azure.cosmos.GatewayConnectionConfig;
+import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 import org.testng.annotations.Test;
 
@@ -181,23 +183,29 @@ public class ThinClientRoutingGateTests {
             {false, false, false},
             {true, true, true}
         };
-        for (boolean canBeUsed : new boolean[] {false, true}) {
-            for (boolean hasLocations : new boolean[] {false, true}) {
-                for (int overrideIndex = 0; overrideIndex < states.length; overrideIndex++) {
-                    for (int probeIndex = 0; probeIndex < states.length; probeIndex++) {
-                        Boolean enabled = states[overrideIndex];
-                        Boolean probe = states[probeIndex];
-                        boolean expected = canBeUsed && hasLocations
-                            && expectedWhenClientAndEndpointsAreEligible[overrideIndex][probeIndex];
-                        boolean clientActive = ThinClientConnectivityConfig.isThinClientActiveForClient(
-                            canBeUsed, hasLocations, enabled, probe);
-                        boolean requestRouted = ThinClientConnectivityConfig.shouldUseThinClientStoreModel(
-                            canBeUsed, hasLocations, enabled, probe, eligibleRead);
-                        assertThat(clientActive)
-                            .as("canBeUsed=%s, hasLocations=%s, enabled=%s, probe=%s",
-                                canBeUsed, hasLocations, enabled, probe)
-                            .isEqualTo(expected)
-                            .isEqualTo(requestRouted);
+        try (MockedStatic<Configs> configs = Mockito.mockStatic(Configs.class, Mockito.CALLS_REAL_METHODS)) {
+            for (boolean http2Enabled : new boolean[] {false, true}) {
+                GatewayConnectionConfig gatewayConfig = new GatewayConnectionConfig();
+                gatewayConfig.getHttp2ConnectionConfig().setEnabled(http2Enabled);
+                ThinClientConnectivityConfig connectivity =
+                    new ThinClientConnectivityConfig(new ConnectionPolicy(gatewayConfig));
+                for (boolean hasLocations : new boolean[] {false, true}) {
+                    for (int overrideIndex = 0; overrideIndex < states.length; overrideIndex++) {
+                        Boolean override = states[overrideIndex];
+                        configs.when(Configs::isThinClientEnabled).thenReturn(override);
+                        for (int probeIndex = 0; probeIndex < states.length; probeIndex++) {
+                            Boolean probe = states[probeIndex];
+                            boolean expected = http2Enabled && hasLocations
+                                && expectedWhenClientAndEndpointsAreEligible[overrideIndex][probeIndex];
+                            boolean clientActive = connectivity.isThinClientActiveForClient(hasLocations, probe);
+                            boolean requestRouted = ThinClientConnectivityConfig.shouldUseThinClientStoreModel(
+                                connectivity.canThinClientBeUsed(), hasLocations, override, probe, eligibleRead);
+                            assertThat(clientActive)
+                                .as("http2Enabled=%s, hasLocations=%s, override=%s, probe=%s",
+                                    http2Enabled, hasLocations, override, probe)
+                                .isEqualTo(expected)
+                                .isEqualTo(requestRouted);
+                        }
                     }
                 }
             }

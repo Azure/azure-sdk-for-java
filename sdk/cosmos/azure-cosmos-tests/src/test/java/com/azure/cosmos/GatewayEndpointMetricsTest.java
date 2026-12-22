@@ -69,6 +69,7 @@ import static org.mockito.Mockito.CALLS_REAL_METHODS;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.when;
 
 public class GatewayEndpointMetricsTest {
@@ -673,14 +674,14 @@ public class GatewayEndpointMetricsTest {
     @DataProvider(name = "gatewayV2ClientEligibilityCases")
     public Object[][] gatewayV2ClientEligibilityCases() {
         return new Object[][] {
-            // scenario, mode, HTTP/2, override, V2 endpoints advertised, cached probe, auth mode, expected gauge
-            {"opt-in without a probe verdict", ConnectionMode.GATEWAY, true, true, true, null, "masterKey", 1.0d},
-            {"no V2 endpoints", ConnectionMode.GATEWAY, true, true, false, true, "masterKey", 0.0d},
-            {"HTTP/2 disabled", ConnectionMode.GATEWAY, false, true, true, true, "masterKey", 0.0d},
-            {"explicit opt-out", ConnectionMode.GATEWAY, true, false, true, true, "masterKey", 0.0d},
-            {"resource-token auth", ConnectionMode.GATEWAY, true, true, true, true, "resourceToken", 0.0d},
-            {"permission-feed auth", ConnectionMode.GATEWAY, true, true, true, true, "permissionFeed", 0.0d},
-            {"Direct mode", ConnectionMode.DIRECT, true, true, true, true, "masterKey", 0.0d}
+            // scenario, mode, HTTP/2, override, V2 endpoints, probe, auth mode, expected gauge, override reads
+            {"opt-in without a probe verdict", ConnectionMode.GATEWAY, true, true, true, null, "masterKey", 1.0d, 1},
+            {"no V2 endpoints", ConnectionMode.GATEWAY, true, true, false, true, "masterKey", 0.0d, 0},
+            {"HTTP/2 disabled", ConnectionMode.GATEWAY, false, true, true, true, "masterKey", 0.0d, 0},
+            {"explicit opt-out", ConnectionMode.GATEWAY, true, false, true, true, "masterKey", 0.0d, 1},
+            {"resource-token auth", ConnectionMode.GATEWAY, true, true, true, true, "resourceToken", 0.0d, 0},
+            {"permission-feed auth", ConnectionMode.GATEWAY, true, true, true, true, "permissionFeed", 0.0d, 0},
+            {"Direct mode", ConnectionMode.DIRECT, true, true, true, true, "masterKey", 0.0d, 0}
         };
     }
 
@@ -693,7 +694,8 @@ public class GatewayEndpointMetricsTest {
         boolean hasLocations,
         Boolean probeDecision,
         String authMode,
-        double expectedValue) throws Exception {
+        double expectedValue,
+        int expectedOverrideReads) throws Exception {
 
         try (CloseableMeterRegistry registry = new CloseableMeterRegistry();
              MockedStatic<Configs> configs = mockStatic(Configs.class, CALLS_REAL_METHODS)) {
@@ -707,7 +709,9 @@ public class GatewayEndpointMetricsTest {
             try {
                 Gauge gauge = gatewayV2Gauge(registry, clientTag);
                 assertThat(gauge.getId().getTags()).as(scenario).containsExactly(clientTag);
+                configs.clearInvocations();
                 assertThat(gauge.value()).as(scenario).isEqualTo(expectedValue);
+                configs.verify(Configs::isThinClientEnabled, times(expectedOverrideReads));
             } finally {
                 client.close();
             }
@@ -757,7 +761,9 @@ public class GatewayEndpointMetricsTest {
                 ConnectionMode.GATEWAY, true, "masterKey", gatewayMetricsConfig(registry), endpoints, registry, clientTag);
             try {
                 Gauge gauge = gatewayV2Gauge(registry, clientTag);
+                configs.clearInvocations();
                 assertThat(gauge.value()).as("while V2 read endpoints are advertised").isEqualTo(1.0d);
+                configs.verify(Configs::isThinClientEnabled);
 
                 when(endpoints.hasThinClientReadLocations()).thenReturn(false);
                 assertThat(gauge.value()).as("after V2 endpoints disappear").isEqualTo(0.0d);
