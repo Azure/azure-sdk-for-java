@@ -7,17 +7,27 @@ import com.azure.core.http.HttpHeaderName;
 import com.azure.core.http.HttpMethod;
 import com.azure.core.http.HttpRequest;
 import com.azure.core.test.annotation.DoNotRecord;
+import com.azure.core.util.UrlBuilder;
 import com.azure.storage.blob.BlobServiceClientBuilder;
+import com.azure.storage.blob.batch.options.BlobBatchSetBlobAccessTierOptions;
 import com.azure.storage.blob.models.AccessTier;
 import com.azure.storage.blob.models.BlobRequestConditions;
 import com.azure.storage.common.StorageSharedKeyCredential;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
+import reactor.core.publisher.Mono;
+import reactor.test.StepVerifier;
 
+import java.net.MalformedURLException;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.Base64;
 import java.util.Collection;
+import java.util.List;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -35,8 +45,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * pipeline policy that calls {@code HttpRequest#setHeader} with an arbitrary name, so it is exercised directly against
  * the serializer.</p>
  *
- * <p>The request target is also serialized into the batch body. It is reachable through the public overloads that take
- * a blob URL, so whitespace and control characters must be rejected there as well.</p>
+ * <p>The inner request line ({@code METHOD path?query HTTP/1.1}) is written into the same multipart body, so
+ * whitespace and control characters in the path or query supplied through the blob URL overloads must also be rejected,
+ * both when the operation is added and when the batch body is serialized.</p>
  */
 public class BlobBatchHeaderInjectionTests extends BlobBatchTestBase {
 
@@ -46,25 +57,17 @@ public class BlobBatchHeaderInjectionTests extends BlobBatchTestBase {
 
     @Override
     public void beforeTest() {
-        if (testContextManager.doNotRecordTest()) {
-            batchClient = new BlobBatchClientBuilder(
-                new BlobServiceClientBuilder().endpoint("https://account.blob.core.windows.net")
-                    .credential(new StorageSharedKeyCredential("account", "dGVzdA=="))
-                    .buildClient()).buildClient();
-            return;
-        }
-
         super.beforeTest();
-        batchClient = new BlobBatchClientBuilder(primaryBlobServiceAsyncClient).buildClient();
-    }
-
-    @Override
-    protected void afterTest() {
         if (testContextManager.doNotRecordTest()) {
-            return;
+            // Offline tests only build and validate batch bodies; any request that reaches the HTTP client fails.
+            primaryBlobServiceAsyncClient
+                = new BlobServiceClientBuilder().endpoint("https://account.blob.core.windows.net")
+                    .credential(new StorageSharedKeyCredential("account",
+                        Base64.getEncoder().encodeToString("key".getBytes(StandardCharsets.UTF_8))))
+                    .httpClient(request -> Mono.error(new IllegalStateException("Unexpected network request")))
+                    .buildAsyncClient();
         }
-
-        super.afterTest();
+        batchClient = new BlobBatchClientBuilder(primaryBlobServiceAsyncClient).buildClient();
     }
 
     private static String serializeBody(BlobBatch batch) {
@@ -158,28 +161,126 @@ public class BlobBatchHeaderInjectionTests extends BlobBatchTestBase {
             "Clean header name and value should be preserved intact");
     }
 
-    // --- Request target boundary (reachable via the public blob URL overloads) ---
+    // --- Request line boundary (reachable via the public blob URL overloads) ---
+
+    private static Stream<String> invalidBlobUrls() {
+        return Stream.of(BLOB_URL + " HTTP/1.1\r\nx-ms-delete-snapshots: include\r\nx-pad:", // CRLF
+            BLOB_URL + "\rx-ms-delete-snapshots: include", // lone CR
+            BLOB_URL + "\nx-ms-delete-snapshots: include", // lone LF
+            BLOB_URL + " suffix", // space
+            BLOB_URL + "\tsuffix", // tab
+            BLOB_URL + "\u0000suffix", // NUL
+            BLOB_URL + "\u007fsuffix"); // DEL
+    }
+
+    @DoNotRecord
+    @ParameterizedTest
+    @MethodSource("invalidBlobUrls")
+    public void invalidCharacterInDeleteBlobUrlIsRejected(String blobUrl) {
+        BlobBatch batch = batchClient.getBlobBatch();
+
+        assertThrows(IllegalArgumentException.class, () -> batch.deleteBlob(blobUrl));
+        assertThrows(IllegalArgumentException.class, () -> batch.deleteBlob(blobUrl, null, null));
+    }
+
+    @DoNotRecord
+    @ParameterizedTest
+    @MethodSource("invalidBlobUrls")
+    public void invalidCharacterInSetTierBlobUrlIsRejected(String blobUrl) {
+        BlobBatch batch = batchClient.getBlobBatch();
+
+        assertThrows(IllegalArgumentException.class, () -> batch.setBlobAccessTier(blobUrl, AccessTier.HOT));
+        assertThrows(IllegalArgumentException.class,
+            () -> batch.setBlobAccessTier(blobUrl, AccessTier.HOT, "lease-id"));
+    }
 
     @DoNotRecord
     @ParameterizedTest
     @ValueSource(
         strings = {
-            " HTTP/1.1\r\nx-ms-delete-snapshots: include\r\nx-ms-ignored: a", // CRLF
-            "\rx",     // lone CR
-            "\nx",     // lone LF
-            " x",      // space
-            "\tx",     // tab
-            "\u0000x", // NUL
-            "\u007Fx"  // DEL
-        })
-    public void prohibitedCharacterInBlobUrlIsRejected(String suffix) {
-        BlobBatch deleteBatch = batchClient.getBlobBatch();
-        deleteBatch.deleteBlob(BLOB_URL + suffix);
-        assertThrows(IllegalArgumentException.class, () -> deleteBatch.prepareBlobBatchSubmission().block());
+            BLOB_URL + "?snapshot=2020-01-01T00:00:00.0000000Z\r\nx-ms-delete-snapshots: include",
+            BLOB_URL + "?versionid=2020-01-01T00:00:00.0000000Z\nx-ms-delete-snapshots: include" })
+    public void invalidCharacterInSetTierOptionsIsRejected(String blobUrl) {
+        BlobBatch batch = batchClient.getBlobBatch();
 
-        BlobBatch setTierBatch = batchClient.getBlobBatch();
-        setTierBatch.setBlobAccessTier(BLOB_URL + suffix, AccessTier.HOT);
-        assertThrows(IllegalArgumentException.class, () -> setTierBatch.prepareBlobBatchSubmission().block());
+        assertThrows(IllegalArgumentException.class,
+            () -> batch.setBlobAccessTier(new BlobBatchSetBlobAccessTierOptions(blobUrl, AccessTier.HOT)));
+    }
+
+    @DoNotRecord
+    @Test
+    public void invalidCharacterInDeleteBlobsUrlIsRejected() {
+        BlobBatchAsyncClient asyncClient = new BlobBatchClientBuilder(primaryBlobServiceAsyncClient).buildAsyncClient();
+        List<String> blobUrls = Arrays.asList(BLOB_URL, BLOB_URL + " HTTP/1.1\r\nx-ms-delete-snapshots: include");
+
+        StepVerifier.create(asyncClient.deleteBlobs(blobUrls, null)).verifyError(IllegalArgumentException.class);
+    }
+
+    @DoNotRecord
+    @Test
+    public void invalidCharacterInSetBlobsAccessTierUrlIsRejected() {
+        BlobBatchAsyncClient asyncClient = new BlobBatchClientBuilder(primaryBlobServiceAsyncClient).buildAsyncClient();
+        List<String> blobUrls = Arrays.asList(BLOB_URL, BLOB_URL + " HTTP/1.1\r\nx-ms-delete-snapshots: include");
+
+        StepVerifier.create(asyncClient.setBlobsAccessTier(blobUrls, AccessTier.HOT))
+            .verifyError(IllegalArgumentException.class);
+    }
+
+    @DoNotRecord
+    @Test
+    public void rejectedBlobUrlDoesNotLockBatchType() {
+        BlobBatch batch = batchClient.getBlobBatch();
+
+        assertThrows(IllegalArgumentException.class, () -> batch.deleteBlob(BLOB_URL + "\r\nx-pad: 1"));
+
+        // The rejected delete must not have fixed the batch to the DELETE type.
+        batch.setBlobAccessTier(BLOB_URL, AccessTier.HOT);
+    }
+
+    @DoNotRecord
+    @Test
+    public void encodedBlobUrlIsPreserved() {
+        BlobBatch batch = batchClient.getBlobBatch();
+        batch.deleteBlob("https://account.blob.core.windows.net/victim/my%20blob%0D%0A");
+
+        String body = serializeBody(batch);
+
+        assertEquals(0, countInjectedDeleteHeaders(body));
+        assertTrue(body.contains("DELETE /victim/my%20blob%0D%0A HTTP/1.1\r\n"),
+            "Percent-encoded request target should be preserved intact");
+    }
+
+    @DoNotRecord
+    @Test
+    public void encodedSetTierOptionsSnapshotIsPreserved() {
+        BlobBatch batch = batchClient.getBlobBatch();
+        batch.setBlobAccessTier(
+            new BlobBatchSetBlobAccessTierOptions(BLOB_URL + "?snapshot=2020-01-01T00:00:00.0000000Z", AccessTier.HOT));
+
+        String body = serializeBody(batch);
+
+        String requestLine = Arrays.stream(body.split("\r\n"))
+            .filter(line -> line.startsWith("PUT /victim/target?"))
+            .findFirst()
+            .orElseThrow(() -> new AssertionError("Missing set tier request line in batch body: " + body));
+
+        assertTrue(requestLine.endsWith(" HTTP/1.1"), "Request line should end with the HTTP version");
+        assertTrue(requestLine.contains("snapshot=2020-01-01T00"), "Snapshot query parameter should be preserved");
+        assertTrue(requestLine.contains("comp=tier"), "Tier query parameter should be preserved");
+    }
+
+    @DoNotRecord
+    @ParameterizedTest
+    @ValueSource(strings = { "/victim/target HTTP/1.1\r\nx-ms-delete-snapshots: include", "/victim/tar\nget" })
+    public void invalidCharacterInRequestTargetIsRejectedAtSerialization(String path) throws MalformedURLException {
+        HttpRequest request = new HttpRequest(HttpMethod.DELETE, BLOB_URL);
+        UrlBuilder url = UrlBuilder.parse(request.getUrl());
+        url.setPath(path);
+        request.setUrl(url.toUrl());
+
+        BlobBatchOperationInfo info = new BlobBatchOperationInfo();
+        assertThrows(IllegalArgumentException.class,
+            () -> info.addBatchOperation(new BlobBatchOperationResponse<Void>(202), request));
     }
 
     @DoNotRecord
@@ -190,17 +291,5 @@ public class BlobBatchHeaderInjectionTests extends BlobBatchTestBase {
         BlobBatchOperationInfo info = new BlobBatchOperationInfo();
         assertThrows(IllegalArgumentException.class,
             () -> info.addBatchOperation(new BlobBatchOperationResponse<Void>(202), request));
-    }
-
-    @DoNotRecord
-    @Test
-    public void encodedBlobUrlIsPreserved() {
-        BlobBatch batch = batchClient.getBlobBatch();
-        batch.deleteBlob(BLOB_URL + "%20with%0D%0Aencoding");
-
-        String body = serializeBody(batch);
-
-        assertTrue(body.contains("DELETE /victim/target%20with%0D%0Aencoding HTTP/1.1\r\n"),
-            "Percent-encoded URL should be preserved intact");
     }
 }

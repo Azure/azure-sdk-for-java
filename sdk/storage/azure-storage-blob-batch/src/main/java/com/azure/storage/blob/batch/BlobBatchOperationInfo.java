@@ -145,21 +145,25 @@ final class BlobBatchOperationInfo {
     }
 
     /*
-     * Rejects any whitespace or control character in an inner request target (path and query) before it is serialized
-     * into the multipart batch body. The request target is delimited by spaces and the request line is terminated by a
-     * line break, so any of these characters could split the line. They must be percent-encoded in a valid URL.
+     * Rejects whitespace and control characters (including carriage-return and line-feed) in the path and query of an
+     * inner request. The request target is written verbatim into a CRLF-delimited request line inside the multipart
+     * batch body, so any such character could end or split that line. Valid request targets are percent-encoded and
+     * never contain these characters. Rejecting (rather than stripping) preserves the semantics of the authorized
+     * request.
      */
-    private static String validateRequestTarget(String value) {
-        for (int i = 0; i < value.length(); i++) {
-            char c = value.charAt(i);
-            if (c <= ' ' || c == 0x7F) {
-                throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                    "Batch operation URLs must not contain unencoded whitespace or control characters. Prohibited "
-                        + "character 0x" + Integer.toHexString(c) + " found at index " + i
-                        + " of the URL path and query."));
+    static String validateRequestTarget(String requestTarget) {
+        if (requestTarget != null) {
+            for (int i = 0; i < requestTarget.length(); i++) {
+                char c = requestTarget.charAt(i);
+                if (c <= ' ' || c == '\u007f') {
+                    throw LOGGER.logExceptionAsError(new IllegalArgumentException(
+                        "Batch operation request paths and queries must not contain whitespace or control characters, "
+                            + "including carriage-return ('\\r') or line-feed ('\\n'). Prohibited character 0x"
+                            + Integer.toHexString(c) + " found at index " + i + "."));
+                }
             }
         }
-        return value;
+        return requestTarget;
     }
 
     /*
