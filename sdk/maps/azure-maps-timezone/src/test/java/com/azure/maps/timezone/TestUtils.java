@@ -56,10 +56,6 @@ public class TestUtils {
         return deserialize("gettimezoneianaversionresult.json", TimeZoneIanaVersionResult::fromJson);
     }
 
-    static List<IanaId> getExpectedConvertWindowsTimezoneToIana() {
-        return deserialize("getconvertwindowstimezonetoiana.json", reader -> reader.readArray(IanaId::fromJson));
-    }
-
     private static <T> T deserialize(String resourceName, ReadValueCallback<JsonReader, T> deserializer) {
         try (JsonReader jsonReader = JsonProviders.createReader(ClassLoader.getSystemResourceAsStream(resourceName))) {
             return deserializer.read(jsonReader);

@@ -16,12 +16,12 @@ public final class VolumePatchPropertiesDataProtectionTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         VolumePatchPropertiesDataProtection model = BinaryData.fromString(
-            "{\"backup\":{\"backupPolicyId\":\"novvqfovljxy\",\"policyEnforced\":true,\"backupVaultId\":\"syrsndsytgadgvra\"},\"snapshot\":{\"snapshotPolicyId\":\"neqn\"},\"ransomwareProtection\":{\"desiredRansomwareProtectionState\":\"Disabled\"}}")
+            "{\"backup\":{\"backupPolicyId\":\"pichkoymkcdy\",\"policyEnforced\":false,\"backupVaultId\":\"kpw\"},\"snapshot\":{\"snapshotPolicyId\":\"q\"},\"ransomwareProtection\":{\"desiredRansomwareProtectionState\":\"Disabled\"}}")
             .toObject(VolumePatchPropertiesDataProtection.class);
-        Assertions.assertEquals("novvqfovljxy", model.backup().backupPolicyId());
-        Assertions.assertTrue(model.backup().policyEnforced());
-        Assertions.assertEquals("syrsndsytgadgvra", model.backup().backupVaultId());
-        Assertions.assertEquals("neqn", model.snapshot().snapshotPolicyId());
+        Assertions.assertEquals("pichkoymkcdy", model.backup().backupPolicyId());
+        Assertions.assertFalse(model.backup().policyEnforced());
+        Assertions.assertEquals("kpw", model.backup().backupVaultId());
+        Assertions.assertEquals("q", model.snapshot().snapshotPolicyId());
         Assertions.assertEquals(DesiredRansomwareProtectionState.DISABLED,
             model.ransomwareProtection().desiredRansomwareProtectionState());
     }
@@ -29,17 +29,17 @@ public final class VolumePatchPropertiesDataProtectionTests {
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         VolumePatchPropertiesDataProtection model = new VolumePatchPropertiesDataProtection()
-            .withBackup(new VolumeBackupProperties().withBackupPolicyId("novvqfovljxy")
-                .withPolicyEnforced(true)
-                .withBackupVaultId("syrsndsytgadgvra"))
-            .withSnapshot(new VolumeSnapshotProperties().withSnapshotPolicyId("neqn"))
+            .withBackup(new VolumeBackupProperties().withBackupPolicyId("pichkoymkcdy")
+                .withPolicyEnforced(false)
+                .withBackupVaultId("kpw"))
+            .withSnapshot(new VolumeSnapshotProperties().withSnapshotPolicyId("q"))
             .withRansomwareProtection(new RansomwareProtectionPatchSettings()
                 .withDesiredRansomwareProtectionState(DesiredRansomwareProtectionState.DISABLED));
         model = BinaryData.fromObject(model).toObject(VolumePatchPropertiesDataProtection.class);
-        Assertions.assertEquals("novvqfovljxy", model.backup().backupPolicyId());
-        Assertions.assertTrue(model.backup().policyEnforced());
-        Assertions.assertEquals("syrsndsytgadgvra", model.backup().backupVaultId());
-        Assertions.assertEquals("neqn", model.snapshot().snapshotPolicyId());
+        Assertions.assertEquals("pichkoymkcdy", model.backup().backupPolicyId());
+        Assertions.assertFalse(model.backup().policyEnforced());
+        Assertions.assertEquals("kpw", model.backup().backupVaultId());
+        Assertions.assertEquals("q", model.snapshot().snapshotPolicyId());
         Assertions.assertEquals(DesiredRansomwareProtectionState.DISABLED,
             model.ransomwareProtection().desiredRansomwareProtectionState());
     }

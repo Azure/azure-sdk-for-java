@@ -12,12 +12,11 @@ public final class EdgeMachineDiskListResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         EdgeMachineDiskListResult model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"diskConfiguration\":{\"volumes\":[{\"sizeInBytes\":\"xbeuuqu\",\"path\":\"kzwtjwwguzytij\"},{\"sizeInBytes\":\"xfn\",\"path\":\"ndegjdydhqkkkbj\"},{\"sizeInBytes\":\"ckcatuqbhpo\",\"path\":\"cnxtpzdlysei\"},{\"sizeInBytes\":\"toakatprytgrhz\",\"path\":\"qfdpf\"}]},\"reportedProperties\":{\"diskName\":\"ptvcs\",\"model\":\"kutzct\",\"manufacturer\":\"qgdirda\",\"isSupported\":true,\"serialNumber\":\"jgcf\",\"firmwareVersion\":\"xtbw\",\"sizeInBytes\":\"irmu\",\"storageType\":\"SAN\",\"diskType\":\"Unknown\",\"busLocation\":\"mdofgeoagfuoft\",\"unallocatedSizeInBytes\":\"odwxmdajwiygmgs\",\"state\":\"Online\",\"volumes\":[{},{},{}]},\"provisioningState\":\"Connected\"},\"id\":\"lrstgfczlj\",\"name\":\"n\",\"type\":\"idt\"}],\"nextLink\":\"amyyznmrgcdogcv\"}")
+            "{\"value\":[{\"properties\":{\"diskConfiguration\":{\"volumes\":[{\"sizeInBytes\":\"fkgenjqnnpjwko\",\"path\":\"n\"},{\"sizeInBytes\":\"xigfoujjc\",\"path\":\"gdqmrlhnzkwop\"},{\"sizeInBytes\":\"wny\",\"path\":\"nxuprrxy\"}]},\"reportedProperties\":{\"diskName\":\"ezbfqployuek\",\"model\":\"pv\",\"manufacturer\":\"trsvjmnsvujnjkt\",\"isSupported\":false,\"serialNumber\":\"fcjis\",\"firmwareVersion\":\"kdb\",\"sizeInBytes\":\"tfbjampq\",\"storageType\":\"S2D\",\"diskType\":\"Other\",\"busLocation\":\"m\",\"unallocatedSizeInBytes\":\"nlsuqbwzstr\",\"state\":\"Offline\",\"volumes\":[{}]},\"provisioningState\":\"Creating\"},\"id\":\"gjjktfinfhoksmm\",\"name\":\"ulwkq\",\"type\":\"cru\"},{\"properties\":{\"diskConfiguration\":{\"volumes\":[{\"sizeInBytes\":\"flsgaoj\",\"path\":\"tqpqsdoctpzpujzf\"},{\"sizeInBytes\":\"mcdsgxcelujisw\",\"path\":\"lu\"},{\"sizeInBytes\":\"nxhfwlfxzfwu\",\"path\":\"eupcknecexkgrv\"}]},\"reportedProperties\":{\"diskName\":\"jdmngsytqpdzfyxc\",\"model\":\"awoxcgzbe\",\"manufacturer\":\"fbifopfjxdwdrp\",\"isSupported\":false,\"serialNumber\":\"krfmbwotfcuuu\",\"firmwareVersion\":\"jigpgayiawohfmh\",\"sizeInBytes\":\"zmecjjkmqenhai\",\"storageType\":\"S2D\",\"diskType\":\"Unknown\",\"busLocation\":\"gloiovsl\",\"unallocatedSizeInBytes\":\"v\",\"state\":\"Online\",\"volumes\":[{},{}]},\"provisioningState\":\"Accepted\"},\"id\":\"bgpijpkhcyoaqxuk\",\"name\":\"icjuft\",\"type\":\"kiooanduewf\"}],\"nextLink\":\"pxjhxzubfjzabbwz\"}")
             .toObject(EdgeMachineDiskListResult.class);
-        Assertions.assertEquals("xbeuuqu",
+        Assertions.assertEquals("fkgenjqnnpjwko",
             model.value().get(0).properties().diskConfiguration().volumes().get(0).sizeInBytes());
-        Assertions.assertEquals("kzwtjwwguzytij",
-            model.value().get(0).properties().diskConfiguration().volumes().get(0).path());
-        Assertions.assertEquals("amyyznmrgcdogcv", model.nextLink());
+        Assertions.assertEquals("n", model.value().get(0).properties().diskConfiguration().volumes().get(0).path());
+        Assertions.assertEquals("pxjhxzubfjzabbwz", model.nextLink());
     }
 }

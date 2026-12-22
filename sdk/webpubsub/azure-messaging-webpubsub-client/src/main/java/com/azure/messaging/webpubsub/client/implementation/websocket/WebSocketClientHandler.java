@@ -210,7 +210,20 @@ final class WebSocketClientHandler extends SimpleChannelInboundHandler<Object> {
             final String collected = data.toString();
             final WebPubSubMessage deserialized = messageDecoder.decode(collected);
 
-            messageHandler.accept(deserialized);
+            if (deserialized == null) {
+                // Malformed or unrecognized message. It is skipped so that the connection keeps processing.
+                return;
+            }
+
+            try {
+                messageHandler.accept(deserialized);
+            } catch (RuntimeException e) {
+                // A failure while handling one message must not close the connection.
+                loggerReference.get()
+                    .atWarning()
+                    .addKeyValue("messageType", deserialized.getClass().getSimpleName())
+                    .log("Failed to handle received message.", e);
+            }
         } finally {
             release(compositeByteBuf);
             compositeByteBuf = null;

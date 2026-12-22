@@ -317,18 +317,24 @@ public abstract class RestProxyBase {
 
             methodParser.setSchemeAndHost(args, urlBuilder, serializer);
 
-            // Set the path after host, concatenating the path
-            // segment in the host.
-            if (path != null && !path.isEmpty() && !"/".equals(path)) {
-                String hostPath = urlBuilder.getPath();
-                if (hostPath == null || hostPath.isEmpty() || "/".equals(hostPath) || path.contains("://")) {
-                    urlBuilder.setPath(path);
-                } else {
-                    if (path.startsWith("/")) {
-                        urlBuilder.setPath(hostPath + path);
+            if (path != null && !path.isEmpty()) {
+                // UrlBuilder.parse treats the first segment of a relative path without a leading slash as a host.
+                // Split the original value so that segment is preserved and a query-only value adds no path.
+                int queryStart = path.indexOf('?');
+                String relativePath = queryStart < 0 ? path : path.substring(0, queryStart);
+                if (!relativePath.isEmpty() && !"/".equals(path)) {
+                    String hostPath = urlBuilder.getPath();
+                    if (hostPath == null || hostPath.isEmpty() || "/".equals(hostPath) || path.contains("://")) {
+                        urlBuilder.setPath(relativePath);
+                    } else if (relativePath.startsWith("/")) {
+                        urlBuilder.setPath(hostPath + relativePath);
                     } else {
-                        urlBuilder.setPath(hostPath + "/" + path);
+                        urlBuilder.setPath(hostPath + "/" + relativePath);
                     }
+                }
+
+                if (queryStart >= 0) {
+                    urlBuilder.setQuery(path.substring(queryStart));
                 }
             }
         }

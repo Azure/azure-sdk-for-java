@@ -12,9 +12,9 @@ public final class EdgeMachineVolumeListResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         EdgeMachineVolumeListResult model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"volumeConfiguration\":{\"reserved\":\"oxdjxldnaryy\"},\"reportedProperties\":{\"partitionId\":\"kd\",\"offsetInBytes\":6209803042659390914,\"name\":\"w\",\"path\":\"vxvzaledoyqxlun\",\"parentDiskId\":\"th\",\"isBoot\":true,\"sizeInBytes\":\"qxmyzkl\",\"sizeRemainingInBytes\":\"a\",\"fileSystem\":\"ohrvmz\"},\"provisioningState\":\"PartiallySucceeded\"},\"id\":\"zadi\",\"name\":\"znllaslk\",\"type\":\"khjqjpvbaihxjtg\"}],\"nextLink\":\"taiy\"}")
+            "{\"value\":[{\"properties\":{\"volumeConfiguration\":{\"reserved\":\"larh\"},\"reportedProperties\":{\"partitionId\":\"v\",\"offsetInBytes\":2995137351154608387,\"name\":\"d\",\"path\":\"zffzjwztsmp\",\"parentDiskId\":\"ggr\",\"isBoot\":false,\"sizeInBytes\":\"fyat\",\"sizeRemainingInBytes\":\"fgfrrkdknc\",\"fileSystem\":\"orywnvojtv\"},\"provisioningState\":\"Error\"},\"id\":\"dlhqvbkarbpyhssr\",\"name\":\"v\",\"type\":\"pkpkocm\"},{\"properties\":{\"volumeConfiguration\":{\"reserved\":\"bxxo\"},\"reportedProperties\":{\"partitionId\":\"cyvspesl\",\"offsetInBytes\":647109738548176673,\"name\":\"gvrccpu\",\"path\":\"dhg\",\"parentDiskId\":\"k\",\"isBoot\":false,\"sizeInBytes\":\"dtpfcudva\",\"sizeRemainingInBytes\":\"b\",\"fileSystem\":\"qvenqnxhgk\"},\"provisioningState\":\"Failed\"},\"id\":\"ze\",\"name\":\"pecwzvcm\",\"type\":\"p\"}],\"nextLink\":\"lud\"}")
             .toObject(EdgeMachineVolumeListResult.class);
-        Assertions.assertEquals("oxdjxldnaryy", model.value().get(0).properties().volumeConfiguration().reserved());
-        Assertions.assertEquals("taiy", model.nextLink());
+        Assertions.assertEquals("larh", model.value().get(0).properties().volumeConfiguration().reserved());
+        Assertions.assertEquals("lud", model.nextLink());
     }
 }

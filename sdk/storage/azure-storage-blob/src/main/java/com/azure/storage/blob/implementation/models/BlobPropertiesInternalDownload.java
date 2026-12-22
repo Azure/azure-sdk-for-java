@@ -63,7 +63,7 @@ public final class BlobPropertiesInternalDownload implements BlobPropertiesInter
 
     @Override
     public byte[] getContentMd5() {
-        return headers.getContentMd5();
+        return ModelHelper.getBlobContentMd5(headers);
     }
 
     @Override

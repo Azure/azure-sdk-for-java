@@ -22,7 +22,7 @@ public final class FirewallsGetSupportInfoWithResponseMockTests {
     @Test
     public void testGetSupportInfoWithResponse() throws Exception {
         String responseStr
-            = "{\"productSku\":\"zqymtuowogtgits\",\"productSerial\":\"zvbrzcdbanfzndsc\",\"accountRegistered\":\"TRUE\",\"accountId\":\"atkdbmwnrd\",\"userDomainSupported\":\"FALSE\",\"userRegistered\":\"TRUE\",\"freeTrial\":\"TRUE\",\"freeTrialDaysLeft\":287826060,\"freeTrialCreditLeft\":708712993,\"helpURL\":\"rmkuh\",\"supportURL\":\"xljalfihc\",\"registerURL\":\"obcancdexxqcw\"}";
+            = "{\"productSku\":\"uowakyw\",\"productSerial\":\"hjym\",\"accountRegistered\":\"TRUE\",\"accountId\":\"tagdrc\",\"userDomainSupported\":\"TRUE\",\"userRegistered\":\"TRUE\",\"freeTrial\":\"FALSE\",\"freeTrialDaysLeft\":1071378853,\"freeTrialCreditLeft\":666160707,\"helpURL\":\"ycnlbvgjcodk\",\"supportURL\":\"ji\",\"registerURL\":\"t\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,20 +32,20 @@ public final class FirewallsGetSupportInfoWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         SupportInfo response = manager.firewalls()
-            .getSupportInfoWithResponse("cnrly", "nucaephblkwqpat", "bqsdtcjbctvi", com.azure.core.util.Context.NONE)
+            .getSupportInfoWithResponse("plvukaobrlbpg", "nbagnchj", "g", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("zqymtuowogtgits", response.productSku());
-        Assertions.assertEquals("zvbrzcdbanfzndsc", response.productSerial());
+        Assertions.assertEquals("uowakyw", response.productSku());
+        Assertions.assertEquals("hjym", response.productSerial());
         Assertions.assertEquals(BooleanEnum.TRUE, response.accountRegistered());
-        Assertions.assertEquals("atkdbmwnrd", response.accountId());
-        Assertions.assertEquals(BooleanEnum.FALSE, response.userDomainSupported());
+        Assertions.assertEquals("tagdrc", response.accountId());
+        Assertions.assertEquals(BooleanEnum.TRUE, response.userDomainSupported());
         Assertions.assertEquals(BooleanEnum.TRUE, response.userRegistered());
-        Assertions.assertEquals(BooleanEnum.TRUE, response.freeTrial());
-        Assertions.assertEquals(287826060, response.freeTrialDaysLeft());
-        Assertions.assertEquals(708712993, response.freeTrialCreditLeft());
-        Assertions.assertEquals("rmkuh", response.helpUrl());
-        Assertions.assertEquals("xljalfihc", response.supportUrl());
-        Assertions.assertEquals("obcancdexxqcw", response.registerUrl());
+        Assertions.assertEquals(BooleanEnum.FALSE, response.freeTrial());
+        Assertions.assertEquals(1071378853, response.freeTrialDaysLeft());
+        Assertions.assertEquals(666160707, response.freeTrialCreditLeft());
+        Assertions.assertEquals("ycnlbvgjcodk", response.helpUrl());
+        Assertions.assertEquals("ji", response.supportUrl());
+        Assertions.assertEquals("t", response.registerUrl());
     }
 }

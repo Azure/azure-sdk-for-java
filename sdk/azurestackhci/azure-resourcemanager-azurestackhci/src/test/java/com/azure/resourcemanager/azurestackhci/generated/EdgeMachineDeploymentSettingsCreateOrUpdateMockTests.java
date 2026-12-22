@@ -27,7 +27,7 @@ public final class EdgeMachineDeploymentSettingsCreateOrUpdateMockTests {
     @Test
     public void testCreateOrUpdate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"provisioningState\":\"Succeeded\",\"deploymentConfiguration\":{\"version\":\"jipssvnonijcq\",\"scaleUnits\":[{\"deploymentData\":{\"storageType\":\"S2D\"}},{\"deploymentData\":{\"storageType\":\"SANFC\"}},{\"deploymentData\":{\"storageType\":\"SANISCSI\"}}]},\"reportedProperties\":{\"validationStatus\":{\"status\":\"gpdqqbto\",\"steps\":[{},{},{}]},\"deploymentStatus\":{\"status\":\"zxl\",\"steps\":[{},{}]}}},\"id\":\"arhwettohgpzwx\",\"name\":\"vtkzbh\",\"type\":\"zxpus\"}";
+            = "{\"properties\":{\"provisioningState\":\"Succeeded\",\"deploymentConfiguration\":{\"version\":\"mzdf\",\"scaleUnits\":[{\"deploymentData\":{\"storageType\":\"S2D\"}},{\"deploymentData\":{\"storageType\":\"S2D\"}},{\"deploymentData\":{\"storageType\":\"SANFC\"}},{\"deploymentData\":{\"storageType\":\"SANFC\"}}]},\"reportedProperties\":{\"validationStatus\":{\"status\":\"wnkbjqpz\",\"steps\":[{},{},{}]},\"deploymentStatus\":{\"status\":\"qux\",\"steps\":[{}]}}},\"id\":\"tuxa\",\"name\":\"e\",\"type\":\"zwqlbxmynslcvyna\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -37,18 +37,20 @@ public final class EdgeMachineDeploymentSettingsCreateOrUpdateMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         EdgeMachineDeploymentSetting response = manager.edgeMachineDeploymentSettings()
-            .define("qi")
-            .withExistingEdgeMachine("fz", "qmbinpxmiwt")
+            .define("cehzrtrgpd")
+            .withExistingEdgeMachine("cvmkkbpgdiwd", "yhdtiembrwqwvc")
             .withProperties(new EdgeMachineDeploymentSettingProperties()
-                .withDeploymentConfiguration(new EdgeMachineDeploymentConfiguration().withVersion("ukcdnzoxlabu")
+                .withDeploymentConfiguration(new EdgeMachineDeploymentConfiguration().withVersion("hyfwjfqktuzr")
                     .withScaleUnits(Arrays.asList(
+                        new EdgeMachineScaleUnits().withDeploymentData(
+                            new EdgeMachineDeploymentData().withStorageType(NodeStorageType.SAN_ISCSI)),
                         new EdgeMachineScaleUnits()
                             .withDeploymentData(new EdgeMachineDeploymentData().withStorageType(NodeStorageType.S2D)),
                         new EdgeMachineScaleUnits().withDeploymentData(
                             new EdgeMachineDeploymentData().withStorageType(NodeStorageType.SAN_FC))))))
             .create();
 
-        Assertions.assertEquals("jipssvnonijcq", response.properties().deploymentConfiguration().version());
+        Assertions.assertEquals("mzdf", response.properties().deploymentConfiguration().version());
         Assertions.assertEquals(NodeStorageType.S2D,
             response.properties().deploymentConfiguration().scaleUnits().get(0).deploymentData().storageType());
     }
