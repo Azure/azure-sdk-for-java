@@ -13,21 +13,21 @@ public final class DiskVolumeConfigurationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         DiskVolumeConfiguration model
-            = BinaryData.fromString("{\"sizeInBytes\":\"iauesugmocpcjy\",\"path\":\"boel\",\"fileSystem\":\"fat32\"}")
+            = BinaryData.fromString("{\"sizeInBytes\":\"mahswtvdkxbqssgf\",\"path\":\"nf\",\"fileSystem\":\"vfat\"}")
                 .toObject(DiskVolumeConfiguration.class);
-        Assertions.assertEquals("iauesugmocpcjy", model.sizeInBytes());
-        Assertions.assertEquals("boel", model.path());
-        Assertions.assertEquals(DiskFileSystemType.FAT32, model.fileSystem());
+        Assertions.assertEquals("mahswtvdkxbqssgf", model.sizeInBytes());
+        Assertions.assertEquals("nf", model.path());
+        Assertions.assertEquals(DiskFileSystemType.VFAT, model.fileSystem());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        DiskVolumeConfiguration model = new DiskVolumeConfiguration().withSizeInBytes("iauesugmocpcjy")
-            .withPath("boel")
-            .withFileSystem(DiskFileSystemType.FAT32);
+        DiskVolumeConfiguration model = new DiskVolumeConfiguration().withSizeInBytes("mahswtvdkxbqssgf")
+            .withPath("nf")
+            .withFileSystem(DiskFileSystemType.VFAT);
         model = BinaryData.fromObject(model).toObject(DiskVolumeConfiguration.class);
-        Assertions.assertEquals("iauesugmocpcjy", model.sizeInBytes());
-        Assertions.assertEquals("boel", model.path());
-        Assertions.assertEquals(DiskFileSystemType.FAT32, model.fileSystem());
+        Assertions.assertEquals("mahswtvdkxbqssgf", model.sizeInBytes());
+        Assertions.assertEquals("nf", model.path());
+        Assertions.assertEquals(DiskFileSystemType.VFAT, model.fileSystem());
     }
 }

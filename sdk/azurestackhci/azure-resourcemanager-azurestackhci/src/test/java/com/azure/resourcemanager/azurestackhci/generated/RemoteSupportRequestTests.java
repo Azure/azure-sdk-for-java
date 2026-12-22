@@ -15,19 +15,19 @@ public final class RemoteSupportRequestTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RemoteSupportRequest model = BinaryData.fromString(
-            "{\"properties\":{\"accessLevel\":\"Diagnostics\",\"expirationTimeStamp\":\"2021-08-11T14:17:34Z\",\"remoteSupportType\":\"Enable\"}}")
+            "{\"properties\":{\"accessLevel\":\"DiagnosticsAndRepair\",\"expirationTimeStamp\":\"2021-10-20T06:39:55Z\",\"remoteSupportType\":\"Revoke\"}}")
             .toObject(RemoteSupportRequest.class);
-        Assertions.assertEquals(OffsetDateTime.parse("2021-08-11T14:17:34Z"), model.properties().expirationTimestamp());
-        Assertions.assertEquals(RemoteSupportType.ENABLE, model.properties().remoteSupportType());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-10-20T06:39:55Z"), model.properties().expirationTimestamp());
+        Assertions.assertEquals(RemoteSupportType.REVOKE, model.properties().remoteSupportType());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         RemoteSupportRequest model = new RemoteSupportRequest().withProperties(
-            new RemoteSupportRequestProperties().withExpirationTimestamp(OffsetDateTime.parse("2021-08-11T14:17:34Z"))
-                .withRemoteSupportType(RemoteSupportType.ENABLE));
+            new RemoteSupportRequestProperties().withExpirationTimestamp(OffsetDateTime.parse("2021-10-20T06:39:55Z"))
+                .withRemoteSupportType(RemoteSupportType.REVOKE));
         model = BinaryData.fromObject(model).toObject(RemoteSupportRequest.class);
-        Assertions.assertEquals(OffsetDateTime.parse("2021-08-11T14:17:34Z"), model.properties().expirationTimestamp());
-        Assertions.assertEquals(RemoteSupportType.ENABLE, model.properties().remoteSupportType());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-10-20T06:39:55Z"), model.properties().expirationTimestamp());
+        Assertions.assertEquals(RemoteSupportType.REVOKE, model.properties().remoteSupportType());
     }
 }

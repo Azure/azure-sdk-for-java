@@ -20,7 +20,7 @@ import reactor.core.publisher.Mono;
 public final class FlowsGetDestinationEndpointPortsWithResponseMockTests {
     @Test
     public void testGetDestinationEndpointPortsWithResponse() throws Exception {
-        String responseStr = "{\"ports\":[7659517955968508578,3069082401150326102,5037986779075366865]}";
+        String responseStr = "{\"ports\":[8393354254209177161,6547615231976710204]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -30,10 +30,10 @@ public final class FlowsGetDestinationEndpointPortsWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         GetDestinationEndpointPortsResult response = manager.flows()
-            .getDestinationEndpointPortsWithResponse("laohoqkp", "t", "qjilaywkdcwmqsyr",
+            .getDestinationEndpointPortsWithResponse("kw", "efksxqceaz", "pxgnmqvzvluyqq",
                 com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals(7659517955968508578L, response.ports().get(0));
+        Assertions.assertEquals(8393354254209177161L, response.ports().get(0));
     }
 }

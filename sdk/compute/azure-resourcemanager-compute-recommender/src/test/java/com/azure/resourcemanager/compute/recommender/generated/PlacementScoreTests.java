@@ -13,12 +13,12 @@ public final class PlacementScoreTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         PlacementScore model = BinaryData.fromString(
-            "{\"sku\":\"hpf\",\"region\":\"ypininm\",\"availabilityZone\":\"huyb\",\"score\":\"High\",\"placementPreference\":1573511448}")
+            "{\"sku\":\"oginuvamiheognar\",\"region\":\"xth\",\"availabilityZone\":\"tusivyevcciqihn\",\"score\":\"Low\",\"placementPreference\":1255006284}")
             .toObject(PlacementScore.class);
-        Assertions.assertEquals("hpf", model.sku());
-        Assertions.assertEquals("ypininm", model.region());
-        Assertions.assertEquals("huyb", model.availabilityZone());
-        Assertions.assertEquals(PlacementScoreValue.HIGH, model.score());
-        Assertions.assertEquals(1573511448, model.placementPreference());
+        Assertions.assertEquals("oginuvamiheognar", model.sku());
+        Assertions.assertEquals("xth", model.region());
+        Assertions.assertEquals("tusivyevcciqihn", model.availabilityZone());
+        Assertions.assertEquals(PlacementScoreValue.LOW, model.score());
+        Assertions.assertEquals(1255006284, model.placementPreference());
     }
 }

@@ -13,15 +13,15 @@ public final class GetEnvironmentsResponseTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         GetEnvironmentsResponse model = BinaryData.fromString(
-            "{\"value\":[{\"kind\":\"pmr\",\"properties\":{\"streamGovernanceConfig\":{\"package\":\"ESSENTIALS\"},\"metadata\":{\"self\":\"qjsdpydnfyhxdeo\",\"resourceName\":\"zi\",\"createdTimestamp\":\"ifsjttgzfbishcb\",\"updatedTimestamp\":\"ajdeyeamdphaga\",\"deletedTimestamp\":\"buxwgip\"}},\"id\":\"onowk\",\"name\":\"shwankixzbinje\",\"type\":\"uttmrywnuzoqft\"},{\"kind\":\"qzrnkcqvyxlwhz\",\"properties\":{\"streamGovernanceConfig\":{\"package\":\"ADVANCED\"},\"metadata\":{\"self\":\"qqn\",\"resourceName\":\"lryav\",\"createdTimestamp\":\"heun\",\"updatedTimestamp\":\"qhgyxzkonocukok\",\"deletedTimestamp\":\"axuconuq\"}},\"id\":\"fkbey\",\"name\":\"ewrmjmwvvjektc\",\"type\":\"senhwlrs\"},{\"kind\":\"rzpwvlqdqgbiq\",\"properties\":{\"streamGovernanceConfig\":{\"package\":\"ESSENTIALS\"},\"metadata\":{\"self\":\"tcktvfcivfsnky\",\"resourceName\":\"ctq\",\"createdTimestamp\":\"fbebrjcxer\",\"updatedTimestamp\":\"wutttxfvjrbi\",\"deletedTimestamp\":\"hxepcyvahfnlj\"}},\"id\":\"qxj\",\"name\":\"uujqgidokgjljyo\",\"type\":\"gvcl\"},{\"kind\":\"gsncghkjeszz\",\"properties\":{\"streamGovernanceConfig\":{\"package\":\"ADVANCED\"},\"metadata\":{\"self\":\"fvgxbfsmxneh\",\"resourceName\":\"vecxgodebfqkk\",\"createdTimestamp\":\"mpukgriw\",\"updatedTimestamp\":\"zlfbxzpuzycispnq\",\"deletedTimestamp\":\"hmgkbrpyy\"}},\"id\":\"ibnuqqkpik\",\"name\":\"drgvtqagn\",\"type\":\"uynhijg\"}],\"nextLink\":\"ebf\"}")
+            "{\"value\":[{\"kind\":\"rlhrxs\",\"properties\":{\"streamGovernanceConfig\":{\"package\":\"ADVANCED\"},\"metadata\":{\"self\":\"anuzbpzkafkuw\",\"resourceName\":\"rnwb\",\"createdTimestamp\":\"hhseyv\",\"updatedTimestamp\":\"srtslhspkdeem\",\"deletedTimestamp\":\"fm\"}},\"id\":\"gkvtmelmqkrhah\",\"name\":\"ljuahaquhcdh\",\"type\":\"duala\"},{\"kind\":\"qpv\",\"properties\":{\"streamGovernanceConfig\":{\"package\":\"ESSENTIALS\"},\"metadata\":{\"self\":\"crgvxpvgom\",\"resourceName\":\"fmisg\",\"createdTimestamp\":\"nbbelda\",\"updatedTimestamp\":\"zbaliourqha\",\"deletedTimestamp\":\"uhashsfwx\"}},\"id\":\"owzxcu\",\"name\":\"i\",\"type\":\"jooxdjebw\"},{\"kind\":\"cwwfvovbvme\",\"properties\":{\"streamGovernanceConfig\":{\"package\":\"ADVANCED\"},\"metadata\":{\"self\":\"zceuojgjrw\",\"resourceName\":\"eiotwmcdytdx\",\"createdTimestamp\":\"txnrjaw\",\"updatedTimestamp\":\"wgxhn\",\"deletedTimestamp\":\"kxfbkpycgklwndn\"}},\"id\":\"dauwhvylwzbtd\",\"name\":\"xujznbmpowu\",\"type\":\"przqlveu\"}],\"nextLink\":\"upjm\"}")
             .toObject(GetEnvironmentsResponse.class);
-        Assertions.assertEquals("pmr", model.value().get(0).kind());
-        Assertions.assertEquals(Package.ESSENTIALS, model.value().get(0).streamGovernanceConfig().packageProperty());
-        Assertions.assertEquals("qjsdpydnfyhxdeo", model.value().get(0).metadata().self());
-        Assertions.assertEquals("zi", model.value().get(0).metadata().resourceName());
-        Assertions.assertEquals("ifsjttgzfbishcb", model.value().get(0).metadata().createdTimestamp());
-        Assertions.assertEquals("ajdeyeamdphaga", model.value().get(0).metadata().updatedTimestamp());
-        Assertions.assertEquals("buxwgip", model.value().get(0).metadata().deletedTimestamp());
-        Assertions.assertEquals("ebf", model.nextLink());
+        Assertions.assertEquals("rlhrxs", model.value().get(0).kind());
+        Assertions.assertEquals(Package.ADVANCED, model.value().get(0).streamGovernanceConfig().packageProperty());
+        Assertions.assertEquals("anuzbpzkafkuw", model.value().get(0).metadata().self());
+        Assertions.assertEquals("rnwb", model.value().get(0).metadata().resourceName());
+        Assertions.assertEquals("hhseyv", model.value().get(0).metadata().createdTimestamp());
+        Assertions.assertEquals("srtslhspkdeem", model.value().get(0).metadata().updatedTimestamp());
+        Assertions.assertEquals("fm", model.value().get(0).metadata().deletedTimestamp());
+        Assertions.assertEquals("upjm", model.nextLink());
     }
 }

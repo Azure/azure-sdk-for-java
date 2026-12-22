@@ -20,7 +20,7 @@ import reactor.core.publisher.Mono;
 public final class FlowsGetSourceAddressesWithResponseMockTests {
     @Test
     public void testGetSourceAddressesWithResponse() throws Exception {
-        String responseStr = "{\"sourceAddresses\":[\"hlqtxnrflkn\"]}";
+        String responseStr = "{\"sourceAddresses\":[\"trwntfmtbgw\",\"dxwnazkurrd\",\"eyz\"]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -30,9 +30,9 @@ public final class FlowsGetSourceAddressesWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         StreamSourceAddresses response = manager.flows()
-            .getSourceAddressesWithResponse("iekoif", "vnyttzgi", "gyrihlgm", com.azure.core.util.Context.NONE)
+            .getSourceAddressesWithResponse("suenyg", "xcgjtf", "nquktrfnslnlrxs", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("hlqtxnrflkn", response.sourceAddresses().get(0));
+        Assertions.assertEquals("trwntfmtbgw", response.sourceAddresses().get(0));
     }
 }

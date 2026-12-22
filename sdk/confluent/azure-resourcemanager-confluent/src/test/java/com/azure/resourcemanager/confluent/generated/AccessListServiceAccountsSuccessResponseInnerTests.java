@@ -12,22 +12,22 @@ public final class AccessListServiceAccountsSuccessResponseInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AccessListServiceAccountsSuccessResponseInner model = BinaryData.fromString(
-            "{\"kind\":\"gdknnqv\",\"metadata\":{\"first\":\"nqntorudsgsahm\",\"last\":\"c\",\"prev\":\"auwjuetaebu\",\"next\":\"vdmovsmzlxwabm\",\"total_size\":1461761941},\"data\":[{\"kind\":\"frvtpuqu\",\"id\":\"qlgkfbtn\",\"metadata\":{\"self\":\"ongbjcnt\",\"resource_name\":\"i\",\"created_at\":\"jed\",\"updated_at\":\"wwa\",\"deleted_at\":\"kojvd\"},\"display_name\":\"zfoqouicybxar\",\"description\":\"szufoxciqopidoa\"}]}")
+            "{\"kind\":\"al\",\"metadata\":{\"first\":\"kvtvsexso\",\"last\":\"el\",\"prev\":\"hhahhxvrhmzkwpjg\",\"next\":\"spughftqsxhq\",\"total_size\":184918697},\"data\":[{\"kind\":\"ndxdigrjguufzdm\",\"id\":\"qtfihwhbotzinga\",\"metadata\":{\"self\":\"phoszqz\",\"resource_name\":\"phqamvdkfwynwcvt\",\"created_at\":\"kayh\",\"updated_at\":\"nvyq\",\"deleted_at\":\"tkzwpcnpwzc\"},\"display_name\":\"esgvvsccyaj\",\"description\":\"qfhwyg\"},{\"kind\":\"vdnkfxusem\",\"id\":\"zrmuhapfcqdps\",\"metadata\":{\"self\":\"vpsvuoymgcce\",\"resource_name\":\"ezrypql\",\"created_at\":\"eokerqwkyhkobopg\",\"updated_at\":\"dkow\",\"deleted_at\":\"bqpc\"},\"display_name\":\"kbwcc\",\"description\":\"jvcdwxlpqekf\"},{\"kind\":\"khtj\",\"id\":\"i\",\"metadata\":{\"self\":\"fq\",\"resource_name\":\"mtdh\",\"created_at\":\"dvypgikdgsz\",\"updated_at\":\"kbir\",\"deleted_at\":\"uzhlhkjoqrv\"},\"display_name\":\"aatjinrvgoupmfi\",\"description\":\"fggjioolvr\"}]}")
             .toObject(AccessListServiceAccountsSuccessResponseInner.class);
-        Assertions.assertEquals("gdknnqv", model.kind());
-        Assertions.assertEquals("nqntorudsgsahm", model.metadata().first());
-        Assertions.assertEquals("c", model.metadata().last());
-        Assertions.assertEquals("auwjuetaebu", model.metadata().prev());
-        Assertions.assertEquals("vdmovsmzlxwabm", model.metadata().next());
-        Assertions.assertEquals(1461761941, model.metadata().totalSize());
-        Assertions.assertEquals("frvtpuqu", model.data().get(0).kind());
-        Assertions.assertEquals("qlgkfbtn", model.data().get(0).id());
-        Assertions.assertEquals("ongbjcnt", model.data().get(0).metadata().self());
-        Assertions.assertEquals("i", model.data().get(0).metadata().resourceName());
-        Assertions.assertEquals("jed", model.data().get(0).metadata().createdAt());
-        Assertions.assertEquals("wwa", model.data().get(0).metadata().updatedAt());
-        Assertions.assertEquals("kojvd", model.data().get(0).metadata().deletedAt());
-        Assertions.assertEquals("zfoqouicybxar", model.data().get(0).displayName());
-        Assertions.assertEquals("szufoxciqopidoa", model.data().get(0).description());
+        Assertions.assertEquals("al", model.kind());
+        Assertions.assertEquals("kvtvsexso", model.metadata().first());
+        Assertions.assertEquals("el", model.metadata().last());
+        Assertions.assertEquals("hhahhxvrhmzkwpjg", model.metadata().prev());
+        Assertions.assertEquals("spughftqsxhq", model.metadata().next());
+        Assertions.assertEquals(184918697, model.metadata().totalSize());
+        Assertions.assertEquals("ndxdigrjguufzdm", model.data().get(0).kind());
+        Assertions.assertEquals("qtfihwhbotzinga", model.data().get(0).id());
+        Assertions.assertEquals("phoszqz", model.data().get(0).metadata().self());
+        Assertions.assertEquals("phqamvdkfwynwcvt", model.data().get(0).metadata().resourceName());
+        Assertions.assertEquals("kayh", model.data().get(0).metadata().createdAt());
+        Assertions.assertEquals("nvyq", model.data().get(0).metadata().updatedAt());
+        Assertions.assertEquals("tkzwpcnpwzc", model.data().get(0).metadata().deletedAt());
+        Assertions.assertEquals("esgvvsccyaj", model.data().get(0).displayName());
+        Assertions.assertEquals("qfhwyg", model.data().get(0).description());
     }
 }

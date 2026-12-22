@@ -76,10 +76,15 @@ public class TableServiceClientTest extends TableServiceClientTestBase {
         serviceClient = getClientBuilder(false).buildClient();
     }
 
+    @Override
+    protected void deleteTableForCleanup(String tableName) {
+        serviceClient.deleteTable(tableName);
+    }
+
     @Test
     public void serviceCreateTable() {
         // Arrange
-        String tableName = testResourceNamer.randomName("test", 20);
+        String tableName = trackTableForCleanup(testResourceNamer.randomName("test", 20));
 
         // Act & Assert
         assertNotNull(serviceClient.createTable(tableName));
@@ -97,8 +102,8 @@ public class TableServiceClientTest extends TableServiceClientTestBase {
             && serviceClient.getServiceVersion() == TableServiceVersion.V2020_12_06);
 
         // Arrange
-        String tableName = testResourceNamer.randomName("tableName", 20);
-        String secondTableName = testResourceNamer.randomName("secondTableName", 20);
+        String tableName = trackTableForCleanup(testResourceNamer.randomName("tableName", 20));
+        String secondTableName = trackTableForCleanup(testResourceNamer.randomName("secondTableName", 20));
 
         TokenCredential credential = null;
         if (interceptorManager.isPlaybackMode()) {
@@ -127,7 +132,7 @@ public class TableServiceClientTest extends TableServiceClientTestBase {
     @Test
     public void serviceCreateTableWithResponse() {
         // Arrange
-        String tableName = testResourceNamer.randomName("test", 20);
+        String tableName = trackTableForCleanup(testResourceNamer.randomName("test", 20));
 
         // Act & Assert
         assertNotNull(serviceClient.createTableWithResponse(tableName, null, null).getValue());
@@ -136,7 +141,7 @@ public class TableServiceClientTest extends TableServiceClientTestBase {
     @Test
     public void serviceCreateTableFailsIfExists() {
         // Arrange
-        String tableName = testResourceNamer.randomName("test", 20);
+        String tableName = trackTableForCleanup(testResourceNamer.randomName("test", 20));
         serviceClient.createTable(tableName);
 
         // Act & Assert
@@ -146,7 +151,7 @@ public class TableServiceClientTest extends TableServiceClientTestBase {
     @Test
     public void serviceCreateTableIfNotExists() {
         // Arrange
-        String tableName = testResourceNamer.randomName("test", 20);
+        String tableName = trackTableForCleanup(testResourceNamer.randomName("test", 20));
 
         // Act & Assert
         assertNotNull(serviceClient.createTableIfNotExists(tableName));
@@ -155,7 +160,7 @@ public class TableServiceClientTest extends TableServiceClientTestBase {
     @Test
     public void serviceCreateTableIfNotExistsSucceedsIfExists() {
         // Arrange
-        String tableName = testResourceNamer.randomName("test", 20);
+        String tableName = trackTableForCleanup(testResourceNamer.randomName("test", 20));
         serviceClient.createTable(tableName);
 
         //Act & Assert
@@ -165,7 +170,7 @@ public class TableServiceClientTest extends TableServiceClientTestBase {
     @Test
     public void serviceCreateTableIfNotExistsWithResponse() {
         // Arrange
-        String tableName = testResourceNamer.randomName("test", 20);
+        String tableName = trackTableForCleanup(testResourceNamer.randomName("test", 20));
         int expectedStatusCode = 204;
 
         //Act & Assert
@@ -178,7 +183,7 @@ public class TableServiceClientTest extends TableServiceClientTestBase {
     @Test
     public void serviceCreateTableIfNotExistsWithResponseSucceedsIfExists() {
         // Arrange
-        String tableName = testResourceNamer.randomName("test", 20);
+        String tableName = trackTableForCleanup(testResourceNamer.randomName("test", 20));
         int expectedStatusCode = 409;
         serviceClient.createTable(tableName);
 
@@ -192,7 +197,7 @@ public class TableServiceClientTest extends TableServiceClientTestBase {
     @Test
     public void serviceDeleteTable() {
         // Arrange
-        final String tableName = testResourceNamer.randomName("test", 20);
+        final String tableName = trackTableForCleanup(testResourceNamer.randomName("test", 20));
         serviceClient.createTable(tableName);
 
         //Act & Assert
@@ -202,7 +207,7 @@ public class TableServiceClientTest extends TableServiceClientTestBase {
     @Test
     public void serviceDeleteNonExistingTable() {
         // Arrange
-        final String tableName = testResourceNamer.randomName("test", 20);
+        final String tableName = trackTableForCleanup(testResourceNamer.randomName("test", 20));
 
         //Act & Assert
         assertDoesNotThrow(() -> serviceClient.createTable(tableName));
@@ -211,7 +216,7 @@ public class TableServiceClientTest extends TableServiceClientTestBase {
     @Test
     public void serviceDeleteTableWithResponse() {
         // Arrange
-        String tableName = testResourceNamer.randomName("test", 20);
+        String tableName = trackTableForCleanup(testResourceNamer.randomName("test", 20));
         int expectedStatusCode = 204;
         serviceClient.createTable(tableName);
 
@@ -222,7 +227,7 @@ public class TableServiceClientTest extends TableServiceClientTestBase {
     @Test
     public void serviceDeleteNonExistingTableWithResponse() {
         // Arrange
-        String tableName = testResourceNamer.randomName("test", 20);
+        String tableName = trackTableForCleanup(testResourceNamer.randomName("test", 20));
         int expectedStatusCode = 404;
 
         //Act & Assert
@@ -233,8 +238,8 @@ public class TableServiceClientTest extends TableServiceClientTestBase {
     @Test
     public void serviceListTables() {
         // Arrange
-        final String tableName = testResourceNamer.randomName("test", 20);
-        final String tableName2 = testResourceNamer.randomName("test", 20);
+        final String tableName = trackTableForCleanup(testResourceNamer.randomName("test", 20));
+        final String tableName2 = trackTableForCleanup(testResourceNamer.randomName("test", 20));
         serviceClient.createTable(tableName);
         serviceClient.createTable(tableName2);
 
@@ -248,8 +253,8 @@ public class TableServiceClientTest extends TableServiceClientTestBase {
     @Test
     public void serviceListTablesWithFilter() {
         // Arrange
-        final String tableName = testResourceNamer.randomName("test", 20);
-        final String tableName2 = testResourceNamer.randomName("test", 20);
+        final String tableName = trackTableForCleanup(testResourceNamer.randomName("test", 20));
+        final String tableName2 = trackTableForCleanup(testResourceNamer.randomName("test", 20));
         ListTablesOptions options = new ListTablesOptions().setFilter("TableName eq '" + tableName + "'");
         serviceClient.createTable(tableName);
         serviceClient.createTable(tableName2);
@@ -262,9 +267,9 @@ public class TableServiceClientTest extends TableServiceClientTestBase {
     @Test
     public void serviceListTablesWithTop() {
         // Arrange
-        final String tableName = testResourceNamer.randomName("test", 20);
-        final String tableName2 = testResourceNamer.randomName("test", 20);
-        final String tableName3 = testResourceNamer.randomName("test", 20);
+        final String tableName = trackTableForCleanup(testResourceNamer.randomName("test", 20));
+        final String tableName2 = trackTableForCleanup(testResourceNamer.randomName("test", 20));
+        final String tableName3 = trackTableForCleanup(testResourceNamer.randomName("test", 20));
         ListTablesOptions options = new ListTablesOptions().setTop(2);
         serviceClient.createTable(tableName);
         serviceClient.createTable(tableName2);
@@ -280,7 +285,7 @@ public class TableServiceClientTest extends TableServiceClientTestBase {
     @Test
     public void serviceGetTableClient() {
         // Arrange
-        final String tableName = testResourceNamer.randomName("test", 20);
+        final String tableName = trackTableForCleanup(testResourceNamer.randomName("test", 20));
         serviceClient.createTable(tableName);
 
         TableClient tableClient = serviceClient.getTableClient(tableName);
@@ -346,7 +351,7 @@ public class TableServiceClientTest extends TableServiceClientTestBase {
 
         TableServiceClient serviceClient2 = getClientBuilderWithConnectionString(false).buildClient();
         final String sas = serviceClient2.generateAccountSas(sasSignatureValues);
-        final String tableName = testResourceNamer.randomName("test", 20);
+        final String tableName = trackTableForCleanup(testResourceNamer.randomName("test", 20));
 
         serviceClient.createTable(tableName);
 

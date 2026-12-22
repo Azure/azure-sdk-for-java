@@ -13,21 +13,21 @@ public final class WebProxyConfigurationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         WebProxyConfiguration model = BinaryData.fromString(
-            "{\"connectionUri\":\"vmv\",\"port\":\"ytuadxkxeqbwp\",\"bypassList\":[\"h\",\"ksarcdrnxsluvl\",\"ladltxkpbqhvfd\",\"qjwkrhwz\"]}")
+            "{\"connectionUri\":\"ipfohykfkx\",\"port\":\"cbrwjiutgnjizbe\",\"bypassList\":[\"iy\",\"rvzb\",\"uyrsrziuctix\",\"bdsuifr\"]}")
             .toObject(WebProxyConfiguration.class);
-        Assertions.assertEquals("vmv", model.connectionUri());
-        Assertions.assertEquals("ytuadxkxeqbwp", model.port());
-        Assertions.assertEquals("h", model.bypassList().get(0));
+        Assertions.assertEquals("ipfohykfkx", model.connectionUri());
+        Assertions.assertEquals("cbrwjiutgnjizbe", model.port());
+        Assertions.assertEquals("iy", model.bypassList().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        WebProxyConfiguration model = new WebProxyConfiguration().withConnectionUri("vmv")
-            .withPort("ytuadxkxeqbwp")
-            .withBypassList(Arrays.asList("h", "ksarcdrnxsluvl", "ladltxkpbqhvfd", "qjwkrhwz"));
+        WebProxyConfiguration model = new WebProxyConfiguration().withConnectionUri("ipfohykfkx")
+            .withPort("cbrwjiutgnjizbe")
+            .withBypassList(Arrays.asList("iy", "rvzb", "uyrsrziuctix", "bdsuifr"));
         model = BinaryData.fromObject(model).toObject(WebProxyConfiguration.class);
-        Assertions.assertEquals("vmv", model.connectionUri());
-        Assertions.assertEquals("ytuadxkxeqbwp", model.port());
-        Assertions.assertEquals("h", model.bypassList().get(0));
+        Assertions.assertEquals("ipfohykfkx", model.connectionUri());
+        Assertions.assertEquals("cbrwjiutgnjizbe", model.port());
+        Assertions.assertEquals("iy", model.bypassList().get(0));
     }
 }

@@ -23,7 +23,7 @@ public final class RestorableTimeRangesFindWithResponseMockTests {
     @Test
     public void testFindWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"restorableTimeRanges\":[{\"startTime\":\"rqunjq\",\"endTime\":\"denxau\",\"objectType\":\"pakdkifmjnnawt\"}],\"objectType\":\"bpxuckpggqoweyi\"},\"id\":\"hlisngw\",\"name\":\"qqmpizruwnpqx\",\"type\":\"iwfcngjsa\"}";
+            = "{\"properties\":{\"restorableTimeRanges\":[{\"startTime\":\"yqyybxubmdna\",\"endTime\":\"cbq\",\"objectType\":\"e\"}],\"objectType\":\"ela\"},\"id\":\"cigeleohdbvqvw\",\"name\":\"jopwbeonrlkwz\",\"type\":\"ybxc\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,17 +33,17 @@ public final class RestorableTimeRangesFindWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         AzureBackupFindRestorableTimeRangesResponseResource response = manager.restorableTimeRanges()
-            .findWithResponse("pdqmjxlyyzglgouw", "lmjjyuo", "qtobaxkjeyt",
+            .findWithResponse("wjqo", "ueayfbpcmsplb", "rrueqthwmg",
                 new AzureBackupFindRestorableTimeRangesRequest()
-                    .withSourceDataStoreType(RestoreSourceDataStoreType.OPERATIONAL_STORE)
-                    .withStartTime("bfjkw")
-                    .withEndTime("snkq"),
+                    .withSourceDataStoreType(RestoreSourceDataStoreType.VAULT_STORE)
+                    .withStartTime("scbbxig")
+                    .withEndTime("xiidloped"),
                 com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("rqunjq", response.properties().restorableTimeRanges().get(0).startTime());
-        Assertions.assertEquals("denxau", response.properties().restorableTimeRanges().get(0).endTime());
-        Assertions.assertEquals("pakdkifmjnnawt", response.properties().restorableTimeRanges().get(0).objectType());
-        Assertions.assertEquals("bpxuckpggqoweyi", response.properties().objectType());
+        Assertions.assertEquals("yqyybxubmdna", response.properties().restorableTimeRanges().get(0).startTime());
+        Assertions.assertEquals("cbq", response.properties().restorableTimeRanges().get(0).endTime());
+        Assertions.assertEquals("e", response.properties().restorableTimeRanges().get(0).objectType());
+        Assertions.assertEquals("ela", response.properties().objectType());
     }
 }

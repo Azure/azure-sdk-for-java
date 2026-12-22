@@ -22,7 +22,7 @@ public final class ExtensionsListByArcSettingMockTests {
     @Test
     public void testListByArcSetting() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"provisioningState\":\"Canceled\",\"extensionParameters\":{\"forceUpdateTag\":\"fytkhhkemrv\",\"publisher\":\"eoj\",\"type\":\"yulglh\",\"typeHandlerVersion\":\"wrukl\",\"autoUpgradeMinorVersion\":false,\"settings\":\"\\\"datasp\\\"\",\"protectedSettings\":\"\\\"dataogypbztgaexj\\\"\",\"enableAutomaticUpgrade\":false},\"aggregateState\":\"UpgradeFailedRollbackSucceeded\",\"perNodeExtensionDetails\":[{\"name\":\"zimbwttmhl\",\"extension\":\"ycyxrnwukfa\",\"typeHandlerVersion\":\"pdwzjggkwdep\",\"state\":\"PartiallySucceeded\",\"instanceView\":{\"name\":\"yfiqiidxcorjvudy\",\"type\":\"trttcuayiqy\",\"typeHandlerVersion\":\"kmmxzifbqgqexo\",\"status\":{}}},{\"name\":\"rtgqrqkk\",\"extension\":\"ygkuo\",\"typeHandlerVersion\":\"wainp\",\"state\":\"Failed\",\"instanceView\":{\"name\":\"hxiewh\",\"type\":\"yjt\",\"typeHandlerVersion\":\"gzyvext\",\"status\":{}}},{\"name\":\"lroldowuwhdlrif\",\"extension\":\"zttcbiich\",\"typeHandlerVersion\":\"udsozodwjcfqoy\",\"state\":\"Failed\",\"instanceView\":{\"name\":\"cymzrlcfgdwzau\",\"type\":\"dheadnyciwz\",\"typeHandlerVersion\":\"lykqadfge\",\"status\":{}}},{\"name\":\"oha\",\"extension\":\"rizmadjrsbgail\",\"typeHandlerVersion\":\"ovqmxqsxofx\",\"state\":\"Accepted\",\"instanceView\":{\"name\":\"okgltsx\",\"type\":\"iob\",\"typeHandlerVersion\":\"ebruptlsrvqz\",\"status\":{}}}],\"managedBy\":\"Azure\"},\"id\":\"srnjlvgrghnh\",\"name\":\"oxrqhjninpeswv\",\"type\":\"hq\"}]}";
+            = "{\"value\":[{\"properties\":{\"provisioningState\":\"Creating\",\"extensionParameters\":{\"forceUpdateTag\":\"hsnsejplislx\",\"publisher\":\"j\",\"type\":\"kdwlfjwxgv\",\"typeHandlerVersion\":\"jctvrpeawz\",\"autoUpgradeMinorVersion\":true,\"settings\":\"\\\"dataccozvqxsphtra\\\"\",\"protectedSettings\":\"\\\"datarmsukx\\\"\",\"enableAutomaticUpgrade\":false},\"aggregateState\":\"Moving\",\"perNodeExtensionDetails\":[{\"name\":\"ctxp\",\"extension\":\"gyckm\",\"typeHandlerVersion\":\"fvrcclcl\",\"state\":\"Connected\",\"instanceView\":{\"name\":\"j\",\"type\":\"mwrv\",\"typeHandlerVersion\":\"i\",\"status\":{}}},{\"name\":\"lx\",\"extension\":\"b\",\"typeHandlerVersion\":\"ewfzvvpay\",\"state\":\"InProgress\",\"instanceView\":{\"name\":\"dcyandblkb\",\"type\":\"c\",\"typeHandlerVersion\":\"vd\",\"status\":{}}},{\"name\":\"qqctfv\",\"extension\":\"osq\",\"typeHandlerVersion\":\"f\",\"state\":\"Deleting\",\"instanceView\":{\"name\":\"m\",\"type\":\"zzjsnyfo\",\"typeHandlerVersion\":\"jz\",\"status\":{}}},{\"name\":\"kiubeqk\",\"extension\":\"tlrglhxso\",\"typeHandlerVersion\":\"guhbnhogsezreneg\",\"state\":\"Deleted\",\"instanceView\":{\"name\":\"zpxlitwkejmgemud\",\"type\":\"ehskvsdfvhr\",\"typeHandlerVersion\":\"e\",\"status\":{}}}],\"managedBy\":\"Azure\"},\"id\":\"kapvnpeukgn\",\"name\":\"fakeqnitro\",\"type\":\"lcsvktfpsrows\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,13 +32,13 @@ public final class ExtensionsListByArcSettingMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<Extension> response = manager.extensions()
-            .listByArcSetting("ozcgoeozlib", "bnunzuysajvvqlho", "yonelivgtibtkqjq", com.azure.core.util.Context.NONE);
+            .listByArcSetting("nozf", "ywjiaaosla", "agwaakktbjort", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("fytkhhkemrv", response.iterator().next().forceUpdateTag());
-        Assertions.assertEquals("eoj", response.iterator().next().publisher());
-        Assertions.assertEquals("yulglh", response.iterator().next().typePropertiesType());
-        Assertions.assertEquals("wrukl", response.iterator().next().typeHandlerVersion());
-        Assertions.assertFalse(response.iterator().next().autoUpgradeMinorVersion());
+        Assertions.assertEquals("hsnsejplislx", response.iterator().next().forceUpdateTag());
+        Assertions.assertEquals("j", response.iterator().next().publisher());
+        Assertions.assertEquals("kdwlfjwxgv", response.iterator().next().typePropertiesType());
+        Assertions.assertEquals("jctvrpeawz", response.iterator().next().typeHandlerVersion());
+        Assertions.assertTrue(response.iterator().next().autoUpgradeMinorVersion());
         Assertions.assertFalse(response.iterator().next().enableAutomaticUpgrade());
     }
 }

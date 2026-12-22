@@ -13,17 +13,16 @@ import org.junit.jupiter.api.Assertions;
 public final class ReconcileArcSettingsRequestTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        ReconcileArcSettingsRequest model
-            = BinaryData.fromString("{\"properties\":{\"clusterNodes\":[\"f\",\"iotkftutqxl\"]}}")
-                .toObject(ReconcileArcSettingsRequest.class);
-        Assertions.assertEquals("f", model.properties().clusterNodes().get(0));
+        ReconcileArcSettingsRequest model = BinaryData.fromString("{\"properties\":{\"clusterNodes\":[\"c\"]}}")
+            .toObject(ReconcileArcSettingsRequest.class);
+        Assertions.assertEquals("c", model.properties().clusterNodes().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ReconcileArcSettingsRequest model = new ReconcileArcSettingsRequest().withProperties(
-            new ReconcileArcSettingsRequestProperties().withClusterNodes(Arrays.asList("f", "iotkftutqxl")));
+        ReconcileArcSettingsRequest model = new ReconcileArcSettingsRequest()
+            .withProperties(new ReconcileArcSettingsRequestProperties().withClusterNodes(Arrays.asList("c")));
         model = BinaryData.fromObject(model).toObject(ReconcileArcSettingsRequest.class);
-        Assertions.assertEquals("f", model.properties().clusterNodes().get(0));
+        Assertions.assertEquals("c", model.properties().clusterNodes().get(0));
     }
 }

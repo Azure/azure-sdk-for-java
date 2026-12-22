@@ -9,7 +9,7 @@ package com.azure.resourcemanager.azurestackhci.generated;
  */
 public final class EdgeMachinesRefreshApplicableUpdatesSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachines_RefreshApplicableUpdates.json
+     * x-ms-original-file: 2027-01-01/EdgeMachines_RefreshApplicableUpdates.json
      */
     /**
      * Sample code: Refresh edge machine applicable updates.

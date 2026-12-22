@@ -3,6 +3,8 @@
 
 package com.azure.messaging.webpubsub;
 
+import static com.azure.messaging.webpubsub.implementation.WebPubSubUtil.validatePathParameter;
+
 import com.azure.core.annotation.ServiceClientBuilder;
 import com.azure.core.client.traits.AzureKeyCredentialTrait;
 import com.azure.core.client.traits.ConfigurationTrait;
@@ -242,6 +244,7 @@ public final class WebPubSubServiceClientBuilder implements AzureKeyCredentialTr
      * @throws NullPointerException If {@code hub} is {@code null}.
      */
     public WebPubSubServiceClientBuilder hub(final String hub) {
+        validatePathParameter(hub, "hub");
         Objects.requireNonNull(hub, "'hub' cannot be null.");
         this.hub = hub;
         return this;

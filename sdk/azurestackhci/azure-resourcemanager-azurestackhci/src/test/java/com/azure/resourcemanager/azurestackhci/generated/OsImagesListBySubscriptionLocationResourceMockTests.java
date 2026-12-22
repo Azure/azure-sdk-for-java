@@ -24,7 +24,7 @@ public final class OsImagesListBySubscriptionLocationResourceMockTests {
     @Test
     public void testListBySubscriptionLocationResource() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"validatedSolutionRecipeVersion\":\"cdwukokgoojjf\",\"composedImageVersion\":\"tubcmu\",\"composedImageIsoUrl\":\"gbtzvxxvsbcu\",\"composedImageIsoHash\":\"krfnkcni\",\"architecture\":\"arm64\",\"solutionType\":\"HCI\"},\"id\":\"furqm\",\"name\":\"mwwpnt\",\"type\":\"motahbqsvnk\"}]}";
+            = "{\"value\":[{\"properties\":{\"validatedSolutionRecipeVersion\":\"cvwpvlcjb\",\"composedImageVersion\":\"ezjwjkqonb\",\"composedImageIsoUrl\":\"iieyozvrc\",\"composedImageIsoHash\":\"puc\",\"architecture\":\"amd64\",\"solutionType\":\"HCI\"},\"id\":\"efgzjvbx\",\"name\":\"cbgoarxtuuciagv\",\"type\":\"dlhuduklbjo\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -34,14 +34,13 @@ public final class OsImagesListBySubscriptionLocationResourceMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<OsImage> response
-            = manager.osImages().listBySubscriptionLocationResource("vzflbrous", com.azure.core.util.Context.NONE);
+            = manager.osImages().listBySubscriptionLocationResource("skxgxqaygas", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("cdwukokgoojjf",
-            response.iterator().next().properties().validatedSolutionRecipeVersion());
-        Assertions.assertEquals("tubcmu", response.iterator().next().properties().composedImageVersion());
-        Assertions.assertEquals("gbtzvxxvsbcu", response.iterator().next().properties().composedImageIsoUrl());
-        Assertions.assertEquals("krfnkcni", response.iterator().next().properties().composedImageIsoHash());
-        Assertions.assertEquals(Architecture.ARM64, response.iterator().next().properties().architecture());
+        Assertions.assertEquals("cvwpvlcjb", response.iterator().next().properties().validatedSolutionRecipeVersion());
+        Assertions.assertEquals("ezjwjkqonb", response.iterator().next().properties().composedImageVersion());
+        Assertions.assertEquals("iieyozvrc", response.iterator().next().properties().composedImageIsoUrl());
+        Assertions.assertEquals("puc", response.iterator().next().properties().composedImageIsoHash());
+        Assertions.assertEquals(Architecture.AMD64, response.iterator().next().properties().architecture());
         Assertions.assertEquals(SolutionType.HCI, response.iterator().next().properties().solutionType());
     }
 }

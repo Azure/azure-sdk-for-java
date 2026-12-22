@@ -5,6 +5,7 @@
 package com.azure.resourcemanager.compute.recommender.generated;
 
 import com.azure.resourcemanager.compute.recommender.models.ResourceSize;
+import com.azure.resourcemanager.compute.recommender.models.SpotPlacementPriority;
 import com.azure.resourcemanager.compute.recommender.models.SpotPlacementScoresInput;
 import java.util.Arrays;
 
@@ -13,7 +14,27 @@ import java.util.Arrays;
  */
 public final class SpotPlacementScoresPostSamples {
     /*
-     * x-ms-original-file: 2026-10-05-preview/GenerateSpotPlacementScoresWithoutDesiredLocation.json
+     * x-ms-original-file: 2026-12-05/GenerateSpotPlacementScoresWithSpotPlusPriority.json
+     */
+    /**
+     * Sample code: Returns Spot Plus VM placement scores for given configurations.
+     * 
+     * @param manager Entry point to ComputeRecommenderManager.
+     */
+    public static void returnsSpotPlusVMPlacementScoresForGivenConfigurations(
+        com.azure.resourcemanager.compute.recommender.ComputeRecommenderManager manager) {
+        manager.spotPlacementScores()
+            .postWithResponse("eastus",
+                new SpotPlacementScoresInput().withDesiredLocations(Arrays.asList("eastus", "eastus2"))
+                    .withDesiredSizes(Arrays.asList(new ResourceSize().withSku("Standard_D2_v2")))
+                    .withDesiredCount(1)
+                    .withAvailabilityZones(true)
+                    .withPriority(SpotPlacementPriority.SPOT_PLUS),
+                com.azure.core.util.Context.NONE);
+    }
+
+    /*
+     * x-ms-original-file: 2026-12-05/GenerateSpotPlacementScoresWithoutDesiredLocation.json
      */
     /**
      * Sample code: Returns spot VM placement scores using the request URI location as the desired location when
@@ -34,7 +55,7 @@ public final class SpotPlacementScoresPostSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-05-preview/GenerateSpotPlacementScores.json
+     * x-ms-original-file: 2026-12-05/GenerateSpotPlacementScores.json
      */
     /**
      * Sample code: Returns spot VM placement scores for given configurations.

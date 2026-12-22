@@ -12,7 +12,7 @@ import java.util.Arrays;
  */
 public final class EdgeMachinesValidateSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachines_Validate.json
+     * x-ms-original-file: 2027-01-01/EdgeMachines_Validate.json
      */
     /**
      * Sample code: EdgeMachines_Validate.

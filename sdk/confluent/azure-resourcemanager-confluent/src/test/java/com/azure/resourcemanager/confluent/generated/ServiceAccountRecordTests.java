@@ -12,16 +12,16 @@ public final class ServiceAccountRecordTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ServiceAccountRecord model = BinaryData.fromString(
-            "{\"kind\":\"iodhkhazxkhnz\",\"id\":\"nlwntoe\",\"metadata\":{\"self\":\"dwbwhkszzcmrvexz\",\"resource_name\":\"bt\",\"created_at\":\"sfraoyzko\",\"updated_at\":\"tlmngu\",\"deleted_at\":\"wqaldsyu\"},\"display_name\":\"imerqfobwyznk\",\"description\":\"kutwpf\"}")
+            "{\"kind\":\"kvtkkg\",\"id\":\"qwjygvja\",\"metadata\":{\"self\":\"lmhvkzuhbxv\",\"resource_name\":\"hgsopbyrqufegx\",\"created_at\":\"wz\",\"updated_at\":\"nhlmctlpdng\",\"deleted_at\":\"vgbmhr\"},\"display_name\":\"kw\",\"description\":\"ijejvegrhbpn\"}")
             .toObject(ServiceAccountRecord.class);
-        Assertions.assertEquals("iodhkhazxkhnz", model.kind());
-        Assertions.assertEquals("nlwntoe", model.id());
-        Assertions.assertEquals("dwbwhkszzcmrvexz", model.metadata().self());
-        Assertions.assertEquals("bt", model.metadata().resourceName());
-        Assertions.assertEquals("sfraoyzko", model.metadata().createdAt());
-        Assertions.assertEquals("tlmngu", model.metadata().updatedAt());
-        Assertions.assertEquals("wqaldsyu", model.metadata().deletedAt());
-        Assertions.assertEquals("imerqfobwyznk", model.displayName());
-        Assertions.assertEquals("kutwpf", model.description());
+        Assertions.assertEquals("kvtkkg", model.kind());
+        Assertions.assertEquals("qwjygvja", model.id());
+        Assertions.assertEquals("lmhvkzuhbxv", model.metadata().self());
+        Assertions.assertEquals("hgsopbyrqufegx", model.metadata().resourceName());
+        Assertions.assertEquals("wz", model.metadata().createdAt());
+        Assertions.assertEquals("nhlmctlpdng", model.metadata().updatedAt());
+        Assertions.assertEquals("vgbmhr", model.metadata().deletedAt());
+        Assertions.assertEquals("kw", model.displayName());
+        Assertions.assertEquals("ijejvegrhbpn", model.description());
     }
 }

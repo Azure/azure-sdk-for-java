@@ -11,7 +11,7 @@ public final class EdgeMachineRemoteSupportNodeSettingsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         EdgeMachineRemoteSupportNodeSettings model = BinaryData.fromString(
-            "{\"state\":\"hwudlxeei\",\"createdAt\":\"2021-01-08T01:59:39Z\",\"updatedAt\":\"2021-08-25T15:27:16Z\",\"connectionStatus\":\"ejhq\",\"connectionErrorMessage\":\"msibzo\"}")
+            "{\"state\":\"i\",\"createdAt\":\"2021-08-01T11:14:17Z\",\"updatedAt\":\"2021-03-25T18:15:11Z\",\"connectionStatus\":\"tdavuqmcbymsfobj\",\"connectionErrorMessage\":\"uvjezcjumvps\"}")
             .toObject(EdgeMachineRemoteSupportNodeSettings.class);
     }
 }
