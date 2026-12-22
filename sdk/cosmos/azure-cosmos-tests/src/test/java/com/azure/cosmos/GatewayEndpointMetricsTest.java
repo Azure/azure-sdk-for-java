@@ -796,18 +796,18 @@ public class GatewayEndpointMetricsTest {
     }
 
     @Test(groups = {"unit"})
-    public void gatewayV2GaugeSamplesCurrentStateOnEachRead() {
+    public void gatewayV2GaugeDoesNotCacheTheInitialValue() {
         Tag clientTag = Tag.of(CLIENT_CORRELATION_ID, "changing-state");
-        AtomicBoolean active = new AtomicBoolean(false);
+        AtomicBoolean gatewayV2Enabled = new AtomicBoolean(false);
         try (CloseableMeterRegistry registry = new CloseableMeterRegistry();
-             GatewayVersionMetrics metrics = registerGatewayV2Gauge(registry, clientTag, active::get)) {
+             GatewayVersionMetrics metrics = registerGatewayV2Gauge(registry, clientTag, gatewayV2Enabled::get)) {
             Gauge gauge = gatewayV2Gauge(registry, clientTag);
             assertThat(gauge.value()).isEqualTo(0.0d);
 
-            active.set(true);
+            gatewayV2Enabled.set(true);
             assertThat(gauge.value()).isEqualTo(1.0d);
 
-            active.set(false);
+            gatewayV2Enabled.set(false);
             assertThat(gauge.value()).isEqualTo(0.0d);
         }
     }
