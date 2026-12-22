@@ -18,18 +18,25 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.nio.ByteBuffer;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.AbstractMap;
+import java.util.Arrays;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
+import java.util.Properties;
 import java.util.stream.Stream;
 
 import static io.clientcore.core.utils.TestUtils.assertArraysEqual;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Unit tests for {@link ImplUtils}.
@@ -318,5 +325,35 @@ public class ImplUtilsTests {
 
         assertSame(shutdownThread, ImplUtils.addShutdownHookSafely(shutdownThread));
         assertDoesNotThrow(() -> ImplUtils.removeShutdownHookSafely(shutdownThread));
+    }
+
+    @Test
+    public void nativeImagePropertiesDoesNotForceBuildTimeInitialization() throws IOException {
+        String resourcePath = "/META-INF/native-image.io.clientcore.core/native-image.properties";
+        Properties properties = new Properties();
+        try (InputStream stream = ImplUtils.class.getResourceAsStream(resourcePath)) {
+            assertNotNull(stream, "Missing " + resourcePath);
+            properties.load(stream);
+        }
+
+        String args = properties.getProperty("Args");
+        assertNotNull(args, "Expected Args property in " + resourcePath);
+
+        List<String> tokens = Arrays.asList(args.trim().split("\\s+"));
+        assertTrue(tokens.contains("-H:+AddAllCharsets"), "Expected -H:+AddAllCharsets in native-image.properties");
+        assertFalse(args.contains("--initialize-at-build-time"),
+            "native-image.properties must not force build-time initialization");
+        assertFalse(args.contains("-H:+ReportExceptionStackTraces"),
+            "native-image.properties must not set builder diagnostic flags");
+        assertFalse(args.contains("ReportUnsupportedElementsAtRuntime"),
+            "native-image.properties must not set unsupported-elements flags");
+        assertFalse(args.contains("--report-unsupported-elements-at-runtime"),
+            "native-image.properties must not set unsupported-elements flags");
+    }
+
+    @Test
+    public void implUtilsDoesNotEagerlyHoldCharsets() {
+        assertTrue(Arrays.stream(ImplUtils.class.getDeclaredFields()).noneMatch(f -> f.getType() == Charset.class),
+            "ImplUtils should resolve non-standard charsets lazily rather than during <clinit>");
     }
 }

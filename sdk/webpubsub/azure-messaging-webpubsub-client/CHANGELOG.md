@@ -8,6 +8,8 @@
 
 ### Bugs Fixed
 
+- Improved handling of malformed or unexpected messages received from the service.
+
 ### Other Changes
 
 - Upgraded `netty-codec-http` from `4.2.19.Final` to `4.2.21.Final`.

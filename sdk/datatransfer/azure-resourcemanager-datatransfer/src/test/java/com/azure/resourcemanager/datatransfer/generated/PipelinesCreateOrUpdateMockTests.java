@@ -32,7 +32,7 @@ public final class PipelinesCreateOrUpdateMockTests {
     @Test
     public void testCreateOrUpdate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"remoteCloud\":\"rmtqjkqevadr\",\"displayName\":\"wiu\",\"connections\":[{\"id\":\"c\",\"name\":\"z\",\"type\":\"iidisczskoswoqiq\",\"location\":\"ugam\",\"etag\":\"krrcoiisbamnpp\",\"properties\":{\"internalMetadata\":{},\"f\":\"\\\"datatdsbezax\\\"\",\"y\":\"\\\"datakzxuiz\\\"\"},\"xdukecpxd\":\"\\\"datapkpetiarxqiu\\\"\",\"dblnsntrp\":\"\\\"datazvdhctmmkosz\\\"\"},{\"id\":\"aqkiofkb\",\"name\":\"mhklbnl\",\"type\":\"vcb\",\"location\":\"ezyquw\",\"etag\":\"qxutrpbrruyuua\",\"properties\":{\"internalMetadata\":{},\"nwtpcpahprz\":\"\\\"datawcolbmxl\\\"\",\"ngxno\":\"\\\"datavxhmtfhocnxzcmj\\\"\"},\"dwhepfwwtjfdoes\":\"\\\"datatdisnjevhdlmyd\\\"\",\"dbckyo\":\"\\\"dataxhmw\\\"\",\"jzrbhtmeplv\":\"\\\"datakxkxhnegk\\\"\"},{\"id\":\"kaobrl\",\"name\":\"gsnbagnchjh\",\"type\":\"muowakywalhjy\",\"location\":\"cgqtag\",\"etag\":\"clssoljomevtfyc\",\"properties\":{\"internalMetadata\":{},\"iytssikizbc\":\"\\\"datacodkkgj\\\"\",\"ntnrgmqsorh\":\"\\\"datafqb\\\"\",\"ykmxcpwzvm\":\"\\\"dataekxgn\\\"\",\"wlwxlboncqbazqic\":\"\\\"dataoksqdt\\\"\"},\"pkxyqvgxi\":\"\\\"dataygtvxbyjanepub\\\"\",\"tvo\":\"\\\"dataod\\\"\"},{\"id\":\"kxdxuwsaifmcwn\",\"name\":\"bzlehgc\",\"type\":\"bcknjolgj\",\"location\":\"xpvelszerqzevxo\",\"etag\":\"intxwa\",\"properties\":{\"internalMetadata\":{},\"bhdvafjrqpjiy\":\"\\\"datablqwaafrqulhmzy\\\"\"},\"bnrzorpdltbqctq\":\"\\\"datacrgaxwmzwdf\\\"\"}],\"subscribers\":[{\"email\":\"xsaetg\",\"notifications\":7222403409278681657}],\"provisioningState\":\"Succeeded\",\"policies\":[\"daqqilzdc\",\"uwjoedxnguca\",\"fpaurw\"],\"flowTypes\":[\"Mission\",\"Data\",\"API\"],\"disabledFlowTypes\":[\"Standard\",\"Standard\",\"DevSecOps\",\"Complex\"],\"disabledDataClass\":[\"Table\",\"Video\",\"Blob\"],\"quarantineDownloadStorageAccount\":\"vjw\",\"quarantineDownloadStorageContainer\":\"z\",\"status\":\"Disabled\"},\"identity\":{\"principalId\":\"iqch\",\"tenantId\":\"tuicds\",\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentities\":{\"aondjrkclamgg\":{\"principalId\":\"mpzhzzwvywrgyngy\",\"clientId\":\"rpxncaki\"}}},\"location\":\"lmf\",\"tags\":{\"gxhqfgqkayejs\":\"oqeykglt\",\"iucijjcea\":\"tlgflwfgz\"},\"id\":\"lijjjrtvam\",\"name\":\"a\",\"type\":\"zknxkv\"}";
+            = "{\"properties\":{\"remoteCloud\":\"iryky\",\"displayName\":\"dzfqivjreuy\",\"connections\":[{\"id\":\"mnwagltbxoe\",\"name\":\"nqlnfwmyymvqd\",\"type\":\"bhfckdvezcrcssb\",\"location\":\"ddubbnqfblhkal\",\"etag\":\"pavawugiqjtio\",\"properties\":{\"internalMetadata\":{},\"iygspnbonhpczyk\":\"\\\"datanictteajo\\\"\"},\"wxqcsehchkhufmpq\":\"\\\"datap\\\"\"},{\"id\":\"mqyjgy\",\"name\":\"ulodsaeuzanhsfnh\",\"type\":\"nwph\",\"location\":\"fngq\",\"etag\":\"lidftujwjj\",\"properties\":{\"internalMetadata\":{},\"ssruqnmdvhazcvj\":\"\\\"datarkuorh\\\"\",\"wbqerzwxiytxtd\":\"\\\"datatiq\\\"\"},\"mbewreswmo\":\"\\\"datavlbpktgdstyou\\\"\",\"guqigijiitns\":\"\\\"dataegmmuteyxe\\\"\",\"ufanray\":\"\\\"dataxlzdesygrijwa\\\"\",\"dgrhydkygywezs\":\"\\\"datafueqfrojs\\\"\"}],\"subscribers\":[{\"email\":\"afygzmxieqvds\",\"notifications\":6762159880237798409}],\"provisioningState\":\"Succeeded\",\"policies\":[\"ah\",\"hxalybxawo\"],\"flowTypes\":[\"Messaging\",\"DevSecOps\"],\"disabledFlowTypes\":[\"Messaging\",\"MissionOpaqueXML\",\"Messaging\",\"MicrosoftInternal\"],\"disabledDataClass\":[\"ServiceBus\",\"ServiceBus\",\"ServiceBus\"],\"quarantineDownloadStorageAccount\":\"dqhykincnre\",\"quarantineDownloadStorageContainer\":\"hllizhceumoq\",\"status\":\"Disabled\"},\"identity\":{\"principalId\":\"ppyi\",\"tenantId\":\"gqladywrxwhyd\",\"type\":\"SystemAssigned\",\"userAssignedIdentities\":{\"owuowh\":{\"principalId\":\"adswz\",\"clientId\":\"uyem\"},\"zkltrfowtdvrfmv\":{\"principalId\":\"lnwy\",\"clientId\":\"ouvblgmo\"}}},\"location\":\"hcvjdrqc\",\"tags\":{\"jbfqzdk\":\"dhftukvhdxlwy\",\"fratqxmbjroumzz\":\"njyixh\"},\"id\":\"valqjrhuzgfxo\",\"name\":\"jtpusllywpvtiotz\",\"type\":\"pdbollg\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -43,42 +43,44 @@ public final class PipelinesCreateOrUpdateMockTests {
 
         Pipeline response
             = manager.pipelines()
-                .define("aeuzanh")
-                .withRegion("bfqz")
-                .withExistingResourceGroup("lod")
-                .withTags(mapOf("fratqxmbjroumzz", "njyixh", "jtpusllywpvtiotz", "valqjrhuzgfxo"))
-                .withProperties(new PipelineProperties().withRemoteCloud("nhsenwphpzfng")
-                    .withDisplayName("clid")
-                    .withSubscribers(Arrays.asList(
-                        new Subscriber().withEmail("klixqcahyhxaly").withNotifications(6087610395173467652L),
-                        new Subscriber().withEmail("ijpodtblxpkkwj").withNotifications(6335515787285447733L)))
-                    .withPolicies(Arrays.asList("incnr", "mehllizhceu", "oqodkadpp"))
-                    .withFlowTypes(Arrays.asList(FlowType.COMPLEX, FlowType.MICROSOFT_INTERNAL, FlowType.STANDARD))
-                    .withDisabledFlowTypes(
-                        Arrays.asList(FlowType.DEV_SEC_OPS, FlowType.MICROSOFT_INTERNAL, FlowType.MISSION))
-                    .withDisabledDataClass(
-                        Arrays.asList(DataClass.API_ENDPOINT, DataClass.API_SDK, DataClass.EVENT_HUB))
-                    .withQuarantineDownloadStorageAccount("tlu")
-                    .withQuarantineDownloadStorageContainer("adswz")
-                    .withStatus(PipelineStatus.ENABLED))
+                .define("nvhycvdimwrz")
+                .withRegion("xxqcwgaxf")
+                .withExistingResourceGroup("zawnvsbcfhzag")
+                .withTags(mapOf("jzrltixldzy", "knokzw", "yqlkju", "fytpqsixymmpuji", "vwzdbpqvyb", "smbmslzoy"))
+                .withProperties(
+                    new PipelineProperties().withRemoteCloud("gzgy")
+                        .withDisplayName("utrwpweryekz")
+                        .withSubscribers(Arrays.asList(
+                            new Subscriber().withEmail("fltgvdiho").withNotifications(6638615377186710024L),
+                            new Subscriber().withEmail("wetwkdr").withNotifications(1205211958196543851L),
+                            new Subscriber().withEmail("pcunnuzdq").withNotifications(2672640072619166028L),
+                            new Subscriber().withEmail("odnaienhqhskndn").withNotifications(718676955727293096L)))
+                        .withPolicies(Arrays.asList("knwfoanniyo", "etxivcnrlyxnuc", "ephblkwqpatvbqs", "tcjb"))
+                        .withFlowTypes(Arrays.asList(FlowType.MESSAGING, FlowType.DEV_SEC_OPS, FlowType.DATA,
+                            FlowType.BASIC_FILES))
+                        .withDisabledFlowTypes(Arrays.asList(FlowType.BASIC_FILES))
+                        .withDisabledDataClass(Arrays.asList(DataClass.EVENT_HUB))
+                        .withQuarantineDownloadStorageAccount("o")
+                        .withQuarantineDownloadStorageContainer("gitsqh")
+                        .withStatus(PipelineStatus.ENABLED))
                 .withIdentity(new ManagedServiceIdentity().withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED)
-                    .withUserAssignedIdentities(mapOf("dhftukvhdxlwy", new UserAssignedIdentity())))
+                    .withUserAssignedIdentities(mapOf("cjmobcanc", new UserAssignedIdentity())))
                 .create();
 
-        Assertions.assertEquals("lmf", response.location());
-        Assertions.assertEquals("oqeykglt", response.tags().get("gxhqfgqkayejs"));
-        Assertions.assertEquals("rmtqjkqevadr", response.properties().remoteCloud());
-        Assertions.assertEquals("wiu", response.properties().displayName());
-        Assertions.assertEquals("xsaetg", response.properties().subscribers().get(0).email());
-        Assertions.assertEquals(7222403409278681657L, response.properties().subscribers().get(0).notifications());
-        Assertions.assertEquals("daqqilzdc", response.properties().policies().get(0));
-        Assertions.assertEquals(FlowType.MISSION, response.properties().flowTypes().get(0));
-        Assertions.assertEquals(FlowType.STANDARD, response.properties().disabledFlowTypes().get(0));
-        Assertions.assertEquals(DataClass.TABLE, response.properties().disabledDataClass().get(0));
-        Assertions.assertEquals("vjw", response.properties().quarantineDownloadStorageAccount());
-        Assertions.assertEquals("z", response.properties().quarantineDownloadStorageContainer());
+        Assertions.assertEquals("hcvjdrqc", response.location());
+        Assertions.assertEquals("dhftukvhdxlwy", response.tags().get("jbfqzdk"));
+        Assertions.assertEquals("iryky", response.properties().remoteCloud());
+        Assertions.assertEquals("dzfqivjreuy", response.properties().displayName());
+        Assertions.assertEquals("afygzmxieqvds", response.properties().subscribers().get(0).email());
+        Assertions.assertEquals(6762159880237798409L, response.properties().subscribers().get(0).notifications());
+        Assertions.assertEquals("ah", response.properties().policies().get(0));
+        Assertions.assertEquals(FlowType.MESSAGING, response.properties().flowTypes().get(0));
+        Assertions.assertEquals(FlowType.MESSAGING, response.properties().disabledFlowTypes().get(0));
+        Assertions.assertEquals(DataClass.SERVICE_BUS, response.properties().disabledDataClass().get(0));
+        Assertions.assertEquals("dqhykincnre", response.properties().quarantineDownloadStorageAccount());
+        Assertions.assertEquals("hllizhceumoq", response.properties().quarantineDownloadStorageContainer());
         Assertions.assertEquals(PipelineStatus.DISABLED, response.properties().status());
-        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED, response.identity().type());
+        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED, response.identity().type());
     }
 
     // Use "Map.of" if available

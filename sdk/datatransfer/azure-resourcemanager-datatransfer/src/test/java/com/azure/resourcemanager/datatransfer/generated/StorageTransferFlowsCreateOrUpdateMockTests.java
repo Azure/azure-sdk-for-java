@@ -28,7 +28,7 @@ public final class StorageTransferFlowsCreateOrUpdateMockTests {
     @Test
     public void testCreateOrUpdate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"pipeline\":\"uiadhbatecaatsdo\",\"flowId\":\"niucbdaombwiinj\",\"transferRole\":\"Source\",\"remoteTransferFlowResourceId\":\"l\",\"status\":\"Disabled\",\"forceDisabledStatus\":[\"ConnectionForceDisabled\"],\"flowProfileName\":\"owavvqxuajgcqw\",\"provisioningState\":\"Succeeded\",\"storageDataResourceId\":\"nkgfcfdr\"},\"identity\":{\"principalId\":\"i\",\"tenantId\":\"xtclhuulriqbyok\",\"type\":\"None\",\"userAssignedIdentities\":{\"pbpgnrholhujbfwx\":{\"principalId\":\"sxebrslttfyhcdjw\",\"clientId\":\"oardnagttpu\"},\"jhfv\":{\"principalId\":\"lkysolsyjp\",\"clientId\":\"slwhdmcvhtbb\"},\"mx\":{\"principalId\":\"wzbxpc\",\"clientId\":\"gihotjeco\"},\"xuy\":{\"principalId\":\"lrrskap\",\"clientId\":\"wie\"}}},\"location\":\"erltfokyk\",\"tags\":{\"grvkcxzznnuif\":\"myc\"},\"id\":\"rsejegprkj\",\"name\":\"uw\",\"type\":\"jmwvvbtuqkxxi\"}";
+            = "{\"properties\":{\"pipeline\":\"qiipsejb\",\"flowId\":\"si\",\"transferRole\":\"Destination\",\"remoteTransferFlowResourceId\":\"eswhd\",\"status\":\"Disabled\",\"forceDisabledStatus\":[\"PipelineForceDisabled\",\"ConnectionForceDisabled\",\"ConnectionForceDisabled\"],\"flowProfileName\":\"epywyjlnldpxottd\",\"provisioningState\":\"Succeeded\",\"storageDataResourceId\":\"ocqibz\"},\"identity\":{\"principalId\":\"weebiphryv\",\"tenantId\":\"wqwoqsratjhdhzyb\",\"type\":\"UserAssigned\",\"userAssignedIdentities\":{\"rfmzhwilz\":{\"principalId\":\"frzgdkkagvwukhs\",\"clientId\":\"mm\"},\"ltw\":{\"principalId\":\"nijmriprlkdne\",\"clientId\":\"tlrcxivcbkutpu\"},\"wa\":{\"principalId\":\"lu\",\"clientId\":\"nbpvzlq\"}}},\"location\":\"qnjckhmocg\",\"tags\":{\"gljkybsj\":\"gouarhwvixqq\",\"jhxpcvrd\":\"clrvtzqnrbctbh\"},\"id\":\"y\",\"name\":\"it\",\"type\":\"n\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -38,28 +38,27 @@ public final class StorageTransferFlowsCreateOrUpdateMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         StorageTransferFlow response = manager.storageTransferFlows()
-            .define("hoe")
-            .withRegion("wy")
-            .withExistingResourceGroup("ngdyfcixrhlcq")
-            .withProperties(new StorageTransferFlowProperties().withPipeline("goiutgw")
-                .withTransferRole(TransferRole.SOURCE)
-                .withRemoteTransferFlowResourceId("hncogmipnml")
-                .withFlowProfileName("i")
-                .withStorageDataResourceId("qgrvg"))
-            .withTags(mapOf("zfe", "bfqvzfjmspu"))
-            .withIdentity(new ManagedServiceIdentity().withType(ManagedServiceIdentityType.USER_ASSIGNED)
-                .withUserAssignedIdentities(mapOf("gleofjsbgbw", new UserAssignedIdentity(), "wixvtbouguxtndop",
-                    new UserAssignedIdentity(), "eaqbkixv", new UserAssignedIdentity())))
+            .define("fgvqcpdw")
+            .withRegion("gdtpe")
+            .withExistingResourceGroup("rkbhammgmqfm")
+            .withProperties(new StorageTransferFlowProperties().withPipeline("gquxweysland")
+                .withTransferRole(TransferRole.DESTINATION)
+                .withRemoteTransferFlowResourceId("gawnrrnquo")
+                .withFlowProfileName("mseobfsxstcyilbv")
+                .withStorageDataResourceId("xcjzlquze"))
+            .withTags(mapOf("b", "cyheqwbpqqncj"))
+            .withIdentity(new ManagedServiceIdentity().withType(ManagedServiceIdentityType.NONE)
+                .withUserAssignedIdentities(mapOf("pepiaeapfs", new UserAssignedIdentity())))
             .create();
 
-        Assertions.assertEquals("erltfokyk", response.location());
-        Assertions.assertEquals("myc", response.tags().get("grvkcxzznnuif"));
-        Assertions.assertEquals("uiadhbatecaatsdo", response.properties().pipeline());
-        Assertions.assertEquals(TransferRole.SOURCE, response.properties().transferRole());
-        Assertions.assertEquals("l", response.properties().remoteTransferFlowResourceId());
-        Assertions.assertEquals("owavvqxuajgcqw", response.properties().flowProfileName());
-        Assertions.assertEquals("nkgfcfdr", response.properties().storageDataResourceId());
-        Assertions.assertEquals(ManagedServiceIdentityType.NONE, response.identity().type());
+        Assertions.assertEquals("qnjckhmocg", response.location());
+        Assertions.assertEquals("gouarhwvixqq", response.tags().get("gljkybsj"));
+        Assertions.assertEquals("qiipsejb", response.properties().pipeline());
+        Assertions.assertEquals(TransferRole.DESTINATION, response.properties().transferRole());
+        Assertions.assertEquals("eswhd", response.properties().remoteTransferFlowResourceId());
+        Assertions.assertEquals("epywyjlnldpxottd", response.properties().flowProfileName());
+        Assertions.assertEquals("ocqibz", response.properties().storageDataResourceId());
+        Assertions.assertEquals(ManagedServiceIdentityType.USER_ASSIGNED, response.identity().type());
     }
 
     // Use "Map.of" if available

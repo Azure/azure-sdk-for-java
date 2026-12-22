@@ -202,8 +202,7 @@ public class TimeZoneAsyncClientTest extends TimeZoneClientTestBase {
     public void testAsyncGetConvertWindowsTimezoneToIana(HttpClient httpClient, TimeZoneServiceVersion serviceVersion) {
         TimeZoneAsyncClient client = getTimeZoneAsyncClient(httpClient, serviceVersion);
         StepVerifier.create(client.convertWindowsTimezoneToIana("pacific standard time", null))
-            .assertNext(actualResults -> validateConvertWindowsTimezoneToIana(
-                TestUtils.getExpectedConvertWindowsTimezoneToIana(), actualResults))
+            .assertNext(TimeZoneClientTestBase::validateConvertWindowsTimezoneToIana)
             .expectComplete()
             .verify(DEFAULT_TIMEOUT);
     }
@@ -216,8 +215,7 @@ public class TimeZoneAsyncClientTest extends TimeZoneClientTestBase {
         TimeZoneServiceVersion serviceVersion) {
         TimeZoneAsyncClient client = getTimeZoneAsyncClient(httpClient, serviceVersion);
         StepVerifier.create(client.convertWindowsTimezoneToIanaWithResponse("pacific standard time", null, null))
-            .assertNext(response -> validateConvertWindowsTimezoneToIanaWithResponse(
-                TestUtils.getExpectedConvertWindowsTimezoneToIana(), response))
+            .assertNext(TimeZoneClientTestBase::validateConvertWindowsTimezoneToIanaWithResponse)
             .expectComplete()
             .verify(DEFAULT_TIMEOUT);
     }
