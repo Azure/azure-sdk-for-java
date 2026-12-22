@@ -700,6 +700,25 @@ public class UrlBuilderTests {
     }
 
     @Test
+    public void parseIpv6Host() throws MalformedURLException {
+        for (UrlBuilder builder : new UrlBuilder[] {
+            UrlBuilder.parse("http://[2001:db8::1]:8080/path?a=b"),
+            UrlBuilder.parse(URI.create("http://[2001:db8::1]:8080/path?a=b").toURL()) }) {
+            assertEquals("http", builder.getScheme());
+            assertEquals("[2001:db8::1]", builder.getHost());
+            assertEquals(8080, builder.getPort());
+            assertEquals("/path", builder.getPath());
+            assertEquals("http://[2001:db8::1]:8080/path?a=b", builder.toString());
+        }
+    }
+
+    @Test
+    public void setIpv6Host() {
+        assertEquals("http://[::1]:8080",
+            new UrlBuilder().setScheme("http").setHost("[::1]").setPort(8080).toString());
+    }
+
+    @Test
     public void parallelParsing() throws InterruptedException {
         AtomicInteger callCount = new AtomicInteger();
         List<Callable<UrlBuilder>> tasks = IntStream.range(0, 20000).mapToObj(i -> (Callable<UrlBuilder>) () -> {

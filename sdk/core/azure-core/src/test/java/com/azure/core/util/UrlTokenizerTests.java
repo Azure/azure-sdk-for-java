@@ -150,6 +150,28 @@ public class UrlTokenizerTests {
         nextTest("/folder/index.html", UrlToken.host(""), UrlToken.path("/folder/index.html"));
     }
 
+    @Test
+    public void nextWithIpv6Host() {
+        nextTest("[::1]", UrlToken.host("[::1]"));
+    }
+
+    @Test
+    public void nextWithIpv6HostAndPort() {
+        nextTest("[::1]:8080", UrlToken.host("[::1]"), UrlToken.port("8080"));
+    }
+
+    @Test
+    public void nextWithSchemeAndIpv6HostAndPortAndPathAndQuery() {
+        nextTest("http://[2001:db8::1]:8080/index.html?a=b", UrlToken.scheme("http"), UrlToken.host("[2001:db8::1]"),
+            UrlToken.port("8080"), UrlToken.path("/index.html"), UrlToken.query("a=b"));
+    }
+
+    @Test
+    public void nextWithSchemeAndIpv6HostAndPath() {
+        nextTest("https://[2001:db8::1]/index.html", UrlToken.scheme("https"), UrlToken.host("[2001:db8::1]"),
+            UrlToken.path("/index.html"));
+    }
+
     private static void nextTest(String text, UrlToken... expectedTokens) {
         final UrlTokenizer tokenizer = new UrlTokenizer(text);
         final List<UrlToken> tokenList = new ArrayList<>();

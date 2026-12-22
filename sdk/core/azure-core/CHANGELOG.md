@@ -18,6 +18,7 @@
 - Removed Jackson `--initialize-at-build-time` directives and `-H:+ReportExceptionStackTraces` from `azure-core`'s
   GraalVM `native-image.properties`, and deferred `UTF-32BE`/`UTF-32LE` charset lookup in `ImplUtils` until a UTF-32
   BOM is decoded. ([#43146](https://github.com/Azure/azure-sdk-for-java/issues/43146))
+- Fixed `UrlBuilder` throwing `NumberFormatException` when the host is an IPv6 address, such as `http://[::1]:8080`.
 
 ### Other Changes
 
