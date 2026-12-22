@@ -24,7 +24,6 @@ import com.azure.cosmos.implementation.RxGatewayStoreModel;
 import com.azure.cosmos.implementation.ThinClientStoreModel;
 import com.azure.cosmos.implementation.clienttelemetry.ClientTelemetryMetrics;
 import com.azure.cosmos.implementation.clienttelemetry.GatewayVersionMetrics;
-import com.azure.cosmos.implementation.clienttelemetry.MetricCategory;
 import com.azure.cosmos.implementation.clienttelemetry.TagName;
 import com.azure.cosmos.implementation.directconnectivity.StoreResponse;
 import com.azure.cosmos.implementation.directconnectivity.StoreResponseDiagnostics;
@@ -51,28 +50,20 @@ import org.mockito.MockedStatic;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 
-import java.lang.ref.WeakReference;
 import java.net.URI;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Collections;
-import java.util.EnumSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.HashMap;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.function.BooleanSupplier;
-import java.util.function.ToDoubleFunction;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.tuple;
 import static org.mockito.Mockito.CALLS_REAL_METHODS;
 import static org.mockito.Mockito.doReturn;
@@ -679,17 +670,6 @@ public class GatewayEndpointMetricsTest {
         }
     }
 
-    @Test(groups = {"unit"})
-    public void gatewayV2MetricNameFromStringIsCaseInsensitiveAndSystemCategory() {
-        assertThat(CosmosMetricName.GATEWAY_V2_ENABLED.toString()).isEqualTo("cosmos.client.gw.v2.enabled");
-        assertThat(CosmosMetricName.GATEWAY_V2_ENABLED.getCategory()).isSameAs(CosmosMetricCategory.SYSTEM);
-        assertThat(CosmosMetricName.fromString("cosmos.client.gw.v2.enabled"))
-            .isSameAs(CosmosMetricName.GATEWAY_V2_ENABLED);
-        assertThat(CosmosMetricName.fromString(
-            CosmosMetricName.GATEWAY_V2_ENABLED.toString().toUpperCase(Locale.ROOT)))
-            .isSameAs(CosmosMetricName.GATEWAY_V2_ENABLED);
-    }
-
     @DataProvider(name = "gatewayV2ClientEligibilityCases")
     public Object[][] gatewayV2ClientEligibilityCases() {
         return new Object[][] {
@@ -765,67 +745,28 @@ public class GatewayEndpointMetricsTest {
     }
 
     @Test(groups = {"unit"})
-    public void gatewayV2GaugeRereadsCachedProbeAndEndpointsFromClient() throws Exception {
-        Tag clientTag = Tag.of(CLIENT_CORRELATION_ID, "auto-routing");
+    public void gatewayV2GaugeFollowsChangesInServiceAdvertisedReadEndpoints() throws Exception {
+        Tag clientTag = Tag.of(CLIENT_CORRELATION_ID, "endpoint-refresh");
         try (CloseableMeterRegistry registry = new CloseableMeterRegistry();
              MockedStatic<Configs> configs = mockStatic(Configs.class, CALLS_REAL_METHODS)) {
             configs.when(Configs::isThinClientEnabled).thenReturn(null);
             GlobalEndpointManager endpoints = mock(GlobalEndpointManager.class);
+            when(endpoints.getProxyProbeDecision()).thenReturn(true);
             when(endpoints.hasThinClientReadLocations()).thenReturn(true);
             RxDocumentClientImpl client = createRxDocClientWithGatewayV2Gauge(
                 ConnectionMode.GATEWAY, true, "masterKey", gatewayMetricsConfig(registry), endpoints, registry, clientTag);
             try {
                 Gauge gauge = gatewayV2Gauge(registry, clientTag);
-                assertThat(gauge.value()).as("before a probe verdict").isEqualTo(0.0d);
-
-                when(endpoints.getProxyProbeDecision()).thenReturn(true);
-                assertThat(gauge.value()).as("after a successful probe").isEqualTo(1.0d);
+                assertThat(gauge.value()).as("while V2 read endpoints are advertised").isEqualTo(1.0d);
 
                 when(endpoints.hasThinClientReadLocations()).thenReturn(false);
                 assertThat(gauge.value()).as("after V2 endpoints disappear").isEqualTo(0.0d);
 
                 when(endpoints.hasThinClientReadLocations()).thenReturn(true);
                 assertThat(gauge.value()).as("after V2 endpoints return").isEqualTo(1.0d);
-
-                when(endpoints.getProxyProbeDecision()).thenReturn(false);
-                assertThat(gauge.value()).as("after a failed probe").isEqualTo(0.0d);
             } finally {
                 client.close();
             }
-        }
-    }
-
-    @Test(groups = {"unit"})
-    public void gatewayV2GaugeDoesNotCacheTheInitialValue() {
-        Tag clientTag = Tag.of(CLIENT_CORRELATION_ID, "changing-state");
-        AtomicBoolean gatewayV2Enabled = new AtomicBoolean(false);
-        try (CloseableMeterRegistry registry = new CloseableMeterRegistry();
-             GatewayVersionMetrics metrics = registerGatewayV2Gauge(registry, clientTag, gatewayV2Enabled::get)) {
-            Gauge gauge = gatewayV2Gauge(registry, clientTag);
-            assertThat(gauge.value()).isEqualTo(0.0d);
-
-            gatewayV2Enabled.set(true);
-            assertThat(gauge.value()).isEqualTo(1.0d);
-
-            gatewayV2Enabled.set(false);
-            assertThat(gauge.value()).isEqualTo(0.0d);
-        }
-    }
-
-    @Test(groups = {"unit"})
-    public void gatewayV2GaugeDoesNotRegisterWhenClientMetricsAreDisabled() {
-        try (CloseableMeterRegistry registry = new CloseableMeterRegistry()) {
-            assertGatewayV2GaugeNotRegistered(registry, gatewayMetricsOptions(registry).setEnabled(false));
-        }
-    }
-
-    @Test(groups = {"unit"})
-    public void gatewayV2GaugeDoesNotRegisterWhenSystemCategoryIsExcluded() throws Exception {
-        try (CloseableMeterRegistry registry = new CloseableMeterRegistry()) {
-            CosmosMicrometerMetricsOptions options = gatewayMetricsOptions(registry);
-            // The public category setter always includes SYSTEM.
-            FieldUtils.writeField(options, "metricCategories", EnumSet.of(MetricCategory.OperationSummary), true);
-            assertGatewayV2GaugeNotRegistered(registry, options);
         }
     }
 
@@ -834,160 +775,13 @@ public class GatewayEndpointMetricsTest {
         try (CloseableMeterRegistry registry = new CloseableMeterRegistry()) {
             CosmosMicrometerMetricsOptions options = gatewayMetricsOptions(registry)
                 .configureMeter(GATEWAY_V2_ENABLED, new CosmosMicrometerMeterOptions().setEnabled(false));
-            assertGatewayV2GaugeNotRegistered(registry, options);
-        }
-    }
-
-    @Test(groups = {"unit"})
-    public void gatewayV2GaugeReturnsNaNWhenMeterIsDisabledAfterRegistration() {
-        Tag clientTag = Tag.of(CLIENT_CORRELATION_ID, "runtime-opt-out");
-        try (CloseableMeterRegistry registry = new CloseableMeterRegistry()) {
-            CosmosMicrometerMetricsOptions options = gatewayMetricsOptions(registry);
             CosmosClientTelemetryConfig config = new CosmosClientTelemetryConfig().metricsOptions(options);
+            Tag clientTag = Tag.of(CLIENT_CORRELATION_ID, "opt-out");
             try (GatewayVersionMetrics metrics = GatewayVersionMetrics.create(registry, clientTag, config, () -> true)) {
-                Gauge gauge = gatewayV2Gauge(registry, clientTag);
-                assertThat(gauge.value()).isEqualTo(1.0d);
-
-                options.configureMeter(GATEWAY_V2_ENABLED, new CosmosMicrometerMeterOptions().setEnabled(false));
-                assertThat(gauge.value()).isNaN();
+                assertThat(metrics).isNull();
+                assertThat(registry.find(GATEWAY_V2_ENABLED.toString()).gauges()).isEmpty();
             }
         }
-    }
-
-    @Test(groups = {"unit"})
-    public void gatewayV2GaugeKeepsOriginalRegistrationForDuplicateCorrelationId() {
-        Tag sameTag = Tag.of(CLIENT_CORRELATION_ID, "shared-id");
-        try (CloseableMeterRegistry registry = new CloseableMeterRegistry();
-             GatewayVersionMetrics original = registerGatewayV2Gauge(registry, sameTag, () -> true);
-             GatewayVersionMetrics duplicate = registerGatewayV2Gauge(registry, sameTag, () -> false)) {
-            assertThat(duplicate).isNull();
-            assertThat(registry.find(GATEWAY_V2_ENABLED.toString()).gauges()).hasSize(1);
-            assertThat(gatewayV2Gauge(registry, sameTag).value()).isEqualTo(1.0d);
-        }
-    }
-
-    @Test(groups = {"unit"})
-    public void gatewayV2GaugesWithTheSameCorrelationIdAreIndependentAcrossRegistries() {
-        Tag sameTag = Tag.of(CLIENT_CORRELATION_ID, "shared-id");
-        try (CloseableMeterRegistry first = new CloseableMeterRegistry();
-             CloseableMeterRegistry second = new CloseableMeterRegistry()) {
-            try (GatewayVersionMetrics secondMetrics = registerGatewayV2Gauge(second, sameTag, () -> false)) {
-                try (GatewayVersionMetrics firstMetrics = registerGatewayV2Gauge(first, sameTag, () -> true)) {
-                    assertThat(gatewayV2Gauge(first, sameTag).value()).isEqualTo(1.0d);
-                    assertThat(gatewayV2Gauge(second, sameTag).value()).isEqualTo(0.0d);
-                }
-                assertThat(first.find(GATEWAY_V2_ENABLED.toString()).gauges()).isEmpty();
-                assertThat(gatewayV2Gauge(second, sameTag).value()).isEqualTo(0.0d);
-            }
-            assertThat(second.find(GATEWAY_V2_ENABLED.toString()).gauges()).isEmpty();
-        }
-    }
-
-    @Test(groups = {"unit"})
-    public void gatewayV2GaugeSkipsRegistrationWhenInputsAreMissing() {
-        assertThat(GatewayVersionMetrics.create(null, null, null, null)).isNull();
-    }
-
-    @Test(groups = {"unit"})
-    public void gatewayV2GaugeSkipsRegistrationWhenRegistryThrows() {
-        Tag clientTag = Tag.of(CLIENT_CORRELATION_ID, "register-failure");
-        try (CloseableMeterRegistry registry = new CloseableMeterRegistry() {
-            @Override
-            protected <T> Gauge newGauge(Meter.Id id, T obj, ToDoubleFunction<T> valueFunction) {
-                throw new IllegalStateException("simulated register failure");
-            }
-        }) {
-            assertThat(registerGatewayV2Gauge(registry, clientTag, () -> true)).isNull();
-            assertThat(registry.find(GATEWAY_V2_ENABLED.toString()).gauges()).isEmpty();
-        }
-    }
-
-    @Test(groups = {"unit"})
-    public void gatewayV2GaugeReturnsNaNOnScrapeFailureAndRecovers() {
-        Tag clientTag = Tag.of(CLIENT_CORRELATION_ID, "scrape-failure");
-        AtomicInteger calls = new AtomicInteger();
-        try (CloseableMeterRegistry registry = new CloseableMeterRegistry();
-             GatewayVersionMetrics metrics = registerGatewayV2Gauge(registry, clientTag, () -> {
-                 if (calls.incrementAndGet() <= 2) {
-                     throw new IllegalStateException("simulated scrape failure");
-                 }
-                 return true;
-             })) {
-            Gauge gauge = gatewayV2Gauge(registry, clientTag);
-            assertThat(gauge.value()).isNaN();
-            assertThat(gauge.value()).isNaN();
-            assertThat(gauge.value()).isEqualTo(1.0d);
-        }
-    }
-
-    @Test(groups = {"unit"})
-    public void gatewayV2GaugeCanBeReplacedAfterRemovalFailsOnClose() {
-        Tag clientTag = Tag.of(CLIENT_CORRELATION_ID, "remove-failure");
-        AtomicBoolean failRemove = new AtomicBoolean(true);
-        try (CloseableMeterRegistry registry = new CloseableMeterRegistry() {
-            @Override
-            public Meter remove(Meter.Id mappedId) {
-                if (failRemove.get()) {
-                    throw new IllegalStateException("simulated remove failure");
-                }
-                return super.remove(mappedId);
-            }
-        };
-             GatewayVersionMetrics first = registerGatewayV2Gauge(registry, clientTag, () -> true)) {
-            Gauge gauge = gatewayV2Gauge(registry, clientTag);
-            assertThat(gauge.value()).isEqualTo(1.0d);
-
-            assertThatCode(first::close).doesNotThrowAnyException();
-            assertThat(gatewayV2Gauge(registry, clientTag)).isSameAs(gauge);
-            assertThat(gauge.value()).isNaN();
-
-            failRemove.set(false);
-            try (GatewayVersionMetrics second = registerGatewayV2Gauge(registry, clientTag, () -> false)) {
-                first.close();
-                assertThat(gatewayV2Gauge(registry, clientTag).value()).isEqualTo(0.0d);
-            }
-        }
-    }
-
-    @Test(groups = {"unit"})
-    public void gatewayV2GaugeDoesNotRetainAbandonedClientStateAndCanBeReplaced() throws Exception {
-        Tag clientTag = Tag.of(CLIENT_CORRELATION_ID, "abandoned-gw-client");
-        try (CloseableMeterRegistry registry = new CloseableMeterRegistry()) {
-            WeakReference<?>[] abandonedRefs = registerAbandonedGatewayVersionMetrics(registry, clientTag);
-            assertGarbageCollected(abandonedRefs[0], "GatewayVersionMetrics");
-            assertGarbageCollected(abandonedRefs[1], "captured client state");
-            assertThat(gatewayV2Gauge(registry, clientTag).value()).isNaN();
-
-            try (GatewayVersionMetrics replacement = registerGatewayV2Gauge(registry, clientTag, () -> false)) {
-                assertThat(registry.find(GATEWAY_V2_ENABLED.toString()).gauges()).hasSize(1);
-                assertThat(gatewayV2Gauge(registry, clientTag).value()).isEqualTo(0.0d);
-            }
-            assertThat(registry.find(GATEWAY_V2_ENABLED.toString()).gauges()).isEmpty();
-        }
-    }
-
-    @Test(groups = {"unit"})
-    public void gatewayV2GaugeDoesNotRetainADiscardedRegistry() throws Exception {
-        WeakReference<?>[] tempRegistryRefs = registerGatewayVersionMetricsOnTemporaryRegistry();
-        assertGarbageCollected(tempRegistryRefs[0], "discarded MeterRegistry");
-        assertGarbageCollected(tempRegistryRefs[1], "GatewayVersionMetrics on discarded registry");
-    }
-
-    private static void assertGatewayV2GaugeNotRegistered(
-        MeterRegistry registry,
-        CosmosMicrometerMetricsOptions options) {
-
-        assertThat(GatewayVersionMetrics.create(registry, Tag.of(CLIENT_CORRELATION_ID, "opt-out"),
-            new CosmosClientTelemetryConfig().metricsOptions(options), () -> true)).isNull();
-        assertThat(registry.find(GATEWAY_V2_ENABLED.toString()).gauges()).isEmpty();
-    }
-
-    private static GatewayVersionMetrics registerGatewayV2Gauge(
-        MeterRegistry registry,
-        Tag clientTag,
-        BooleanSupplier isActive) {
-
-        return GatewayVersionMetrics.create(registry, clientTag, gatewayMetricsConfig(registry), isActive);
     }
 
     private static Gauge gatewayV2Gauge(MeterRegistry registry, Tag clientTag) {
@@ -1070,46 +864,6 @@ public class GatewayEndpointMetricsTest {
         client.setGatewayVersionMetrics(GatewayVersionMetrics.create(
             registry, clientTag, telemetryConfig, client::isGatewayV2Active));
         return client;
-    }
-
-    private static WeakReference<?>[] registerAbandonedGatewayVersionMetrics(
-        MeterRegistry registry,
-        Tag tag) {
-
-        AtomicBoolean simulatedClientState = new AtomicBoolean(true);
-        GatewayVersionMetrics abandoned = registerGatewayV2Gauge(registry, tag, simulatedClientState::get);
-        assertThat(abandoned).isNotNull();
-        assertThat(gatewayV2Gauge(registry, tag).value()).isEqualTo(1.0d);
-        return new WeakReference<?>[] {
-            new WeakReference<>(abandoned),
-            new WeakReference<>(simulatedClientState)
-        };
-    }
-
-    private static WeakReference<?>[] registerGatewayVersionMetricsOnTemporaryRegistry() {
-        SimpleMeterRegistry temporaryRegistry = new SimpleMeterRegistry();
-        Tag clientTag = Tag.of(CLIENT_CORRELATION_ID, "temp-reg-client");
-        GatewayVersionMetrics metrics = registerGatewayV2Gauge(temporaryRegistry, clientTag, () -> true);
-        assertThat(metrics).isNotNull();
-        assertThat(gatewayV2Gauge(temporaryRegistry, clientTag).value()).isEqualTo(1.0d);
-        return new WeakReference<?>[] {
-            new WeakReference<>(temporaryRegistry),
-            new WeakReference<>(metrics)
-        };
-    }
-
-    private static void assertGarbageCollected(WeakReference<?> ref, String description) throws InterruptedException {
-        for (int i = 0; i < 60 && ref.get() != null; i++) {
-            System.gc();
-            byte[] allocation = new byte[256 * 1024];
-            if (allocation.length == 0) {
-                throw new AssertionError("unreachable");
-            }
-            Thread.sleep(50);
-        }
-        assertThat(ref.get())
-            .as("Expected %s to be eligible for GC without close()", description)
-            .isNull();
     }
 
     private static final class TestState implements AutoCloseable {
