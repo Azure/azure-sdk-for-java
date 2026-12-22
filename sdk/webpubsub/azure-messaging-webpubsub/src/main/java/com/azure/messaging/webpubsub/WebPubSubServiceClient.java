@@ -4,6 +4,8 @@
 
 package com.azure.messaging.webpubsub;
 
+import static com.azure.messaging.webpubsub.implementation.WebPubSubUtil.validatePathParameter;
+
 import com.azure.core.annotation.ReturnType;
 import com.azure.core.annotation.ServiceClient;
 import com.azure.core.annotation.ServiceMethod;
@@ -20,7 +22,6 @@ import com.azure.core.util.BinaryData;
 import com.azure.messaging.webpubsub.implementation.WebPubSubUtil;
 import com.azure.messaging.webpubsub.implementation.WebPubSubsImpl;
 import com.azure.messaging.webpubsub.implementation.models.AddToGroupsRequest;
-import com.azure.messaging.webpubsub.models.WebPubSubClientProtocol;
 import com.azure.messaging.webpubsub.models.GetClientAccessTokenOptions;
 import com.azure.messaging.webpubsub.models.WebPubSubClientAccessToken;
 import com.azure.messaging.webpubsub.models.WebPubSubContentType;
@@ -62,29 +63,14 @@ public final class WebPubSubServiceClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public WebPubSubClientAccessToken getClientAccessToken(GetClientAccessTokenOptions options) {
-        final WebPubSubClientProtocol webPubSubClientProtocol = options.getWebPubSubClientProtocol();
-        final String path;
-        switch (webPubSubClientProtocol.toString()) {
-            case "mqtt":
-                path = "clients/mqtt/hubs/";
-                break;
-
-            case "socketio":
-                path = "clients/socketio/hubs/";
-                break;
-
-            default:
-                path = "client/hubs/";
-                break;
-        }
+        final String audience = WebPubSubUtil.getClientAudience(endpoint, hub, options.getWebPubSubClientProtocol());
         if (this.keyCredential == null) {
             Response<BinaryData> response
                 = serviceClient.generateClientTokenWithResponse(hub, configureClientAccessTokenRequestOptions(options));
-            return WebPubSubUtil.createToken(WebPubSubUtil.getToken(response.getValue()), endpoint, hub, path);
+            return WebPubSubUtil.createToken(WebPubSubUtil.getToken(response.getValue()), audience);
         }
-        final String audience = endpoint + (endpoint.endsWith("/") ? "" : "/") + path + hub;
         final String token = WebPubSubAuthenticationPolicy.getAuthenticationToken(audience, options, keyCredential);
-        return WebPubSubUtil.createToken(token, endpoint, hub, path);
+        return WebPubSubUtil.createToken(token, audience);
     }
 
     /**
@@ -185,6 +171,7 @@ public final class WebPubSubServiceClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Boolean> connectionExistsWithResponse(String connectionId, RequestOptions requestOptions) {
+        validatePathParameter(connectionId, "connectionId");
         return this.serviceClient.connectionExistsWithResponse(hub, connectionId, requestOptions);
     }
 
@@ -200,6 +187,7 @@ public final class WebPubSubServiceClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> closeConnectionWithResponse(String connectionId, RequestOptions requestOptions) {
+        validatePathParameter(connectionId, "connectionId");
         return this.serviceClient.closeConnectionWithResponse(hub, connectionId, requestOptions);
     }
 
@@ -219,6 +207,7 @@ public final class WebPubSubServiceClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> sendToConnectionWithResponse(String connectionId, BinaryData message,
         WebPubSubContentType contentType, long contentLength, RequestOptions requestOptions) {
+        validatePathParameter(connectionId, "connectionId");
         if (requestOptions == null) {
             requestOptions = new RequestOptions();
         }
@@ -239,6 +228,7 @@ public final class WebPubSubServiceClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void sendToConnection(String connectionId, String message, WebPubSubContentType contentType) {
+        validatePathParameter(connectionId, "connectionId");
         this.sendToConnectionWithResponse(connectionId, BinaryData.fromString(message),
             new RequestOptions().setHeader(HttpHeaderName.CONTENT_TYPE, contentType.toString()));
     }
@@ -257,6 +247,7 @@ public final class WebPubSubServiceClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> sendToConnectionWithResponse(String connectionId, BinaryData message,
         RequestOptions requestOptions) {
+        validatePathParameter(connectionId, "connectionId");
         return this.serviceClient.sendToConnectionWithResponse(hub, connectionId, "", message, requestOptions);
     }
 
@@ -272,6 +263,7 @@ public final class WebPubSubServiceClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Boolean> groupExistsWithResponse(String group, RequestOptions requestOptions) {
+        validatePathParameter(group, "group");
         return this.serviceClient.groupExistsWithResponse(hub, group, requestOptions);
     }
 
@@ -291,6 +283,7 @@ public final class WebPubSubServiceClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> sendToGroupWithResponse(String group, BinaryData message, WebPubSubContentType contentType,
         long contentLength, RequestOptions requestOptions) {
+        validatePathParameter(group, "group");
         if (requestOptions == null) {
             requestOptions = new RequestOptions();
         }
@@ -311,6 +304,7 @@ public final class WebPubSubServiceClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void sendToGroup(String group, String message, WebPubSubContentType contentType) {
+        validatePathParameter(group, "group");
         sendToGroupWithResponse(group, BinaryData.fromString(message),
             new RequestOptions().setHeader(HttpHeaderName.CONTENT_TYPE, contentType.toString()));
     }
@@ -328,6 +322,7 @@ public final class WebPubSubServiceClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> sendToGroupWithResponse(String group, BinaryData message, RequestOptions requestOptions) {
+        validatePathParameter(group, "group");
         return this.serviceClient.sendToGroupWithResponse(hub, group, "", message, requestOptions);
     }
 
@@ -345,6 +340,8 @@ public final class WebPubSubServiceClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> addConnectionToGroupWithResponse(String group, String connectionId,
         RequestOptions requestOptions) {
+        validatePathParameter(group, "group");
+        validatePathParameter(connectionId, "connectionId");
         return this.serviceClient.addConnectionToGroupWithResponse(hub, group, connectionId, requestOptions);
     }
 
@@ -394,6 +391,8 @@ public final class WebPubSubServiceClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> removeConnectionFromGroupWithResponse(String group, String connectionId,
         RequestOptions requestOptions) {
+        validatePathParameter(group, "group");
+        validatePathParameter(connectionId, "connectionId");
         return this.serviceClient.removeConnectionFromGroupWithResponse(hub, group, connectionId, requestOptions);
     }
 
@@ -412,6 +411,7 @@ public final class WebPubSubServiceClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> removeConnectionFromAllGroupsWithResponse(String connectionId,
         RequestOptions requestOptions) {
+        validatePathParameter(connectionId, "connectionId");
         return this.serviceClient.removeConnectionFromAllGroupsWithResponse(hub, connectionId, requestOptions);
     }
 
@@ -427,6 +427,7 @@ public final class WebPubSubServiceClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Boolean> userExistsWithResponse(String userId, RequestOptions requestOptions) {
+        validatePathParameter(userId, "userId");
         return this.serviceClient.userExistsWithResponse(hub, userId, requestOptions);
     }
 
@@ -446,6 +447,7 @@ public final class WebPubSubServiceClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> sendToUserWithResponse(String userId, BinaryData message, WebPubSubContentType contentType,
         long contentLength, RequestOptions requestOptions) {
+        validatePathParameter(userId, "userId");
         if (requestOptions == null) {
             requestOptions = new RequestOptions();
         }
@@ -466,6 +468,7 @@ public final class WebPubSubServiceClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void sendToUser(String userId, String message, WebPubSubContentType contentType) {
+        validatePathParameter(userId, "userId");
         sendToUserWithResponse(userId, BinaryData.fromString(message),
             new RequestOptions().setHeader(HttpHeaderName.CONTENT_TYPE, contentType.toString()));
     }
@@ -483,6 +486,7 @@ public final class WebPubSubServiceClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> sendToUserWithResponse(String userId, BinaryData message, RequestOptions requestOptions) {
+        validatePathParameter(userId, "userId");
         return this.serviceClient.sendToUserWithResponse(hub, userId, "", message, requestOptions);
     }
 
@@ -499,6 +503,8 @@ public final class WebPubSubServiceClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> addUserToGroupWithResponse(String group, String userId, RequestOptions requestOptions) {
+        validatePathParameter(group, "group");
+        validatePathParameter(userId, "userId");
         return this.serviceClient.addUserToGroupWithResponse(hub, group, userId, requestOptions);
     }
 
@@ -515,6 +521,8 @@ public final class WebPubSubServiceClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> removeUserFromGroupWithResponse(String group, String userId, RequestOptions requestOptions) {
+        validatePathParameter(group, "group");
+        validatePathParameter(userId, "userId");
         return this.serviceClient.removeUserFromGroupWithResponse(hub, group, userId, requestOptions);
     }
 
@@ -530,6 +538,7 @@ public final class WebPubSubServiceClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> removeUserFromAllGroupsWithResponse(String userId, RequestOptions requestOptions) {
+        validatePathParameter(userId, "userId");
         return this.serviceClient.removeUserFromAllGroupsWithResponse(hub, userId, requestOptions);
     }
 
@@ -547,6 +556,8 @@ public final class WebPubSubServiceClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> grantPermissionWithResponse(WebPubSubPermission permission, String connectionId,
         RequestOptions requestOptions) {
+        validatePathParameter(connectionId, "connectionId");
+        validatePathParameter(permission.toString(), "permission");
         return this.serviceClient.grantPermissionWithResponse(hub, permission.toString(), connectionId, requestOptions);
     }
 
@@ -564,6 +575,8 @@ public final class WebPubSubServiceClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> revokePermissionWithResponse(WebPubSubPermission permission, String connectionId,
         RequestOptions requestOptions) {
+        validatePathParameter(connectionId, "connectionId");
+        validatePathParameter(permission.toString(), "permission");
         return this.serviceClient.revokePermissionWithResponse(hub, permission.toString(), connectionId,
             requestOptions);
     }
@@ -582,6 +595,8 @@ public final class WebPubSubServiceClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Boolean> checkPermissionWithResponse(WebPubSubPermission permission, String connectionId,
         RequestOptions requestOptions) {
+        validatePathParameter(connectionId, "connectionId");
+        validatePathParameter(permission.toString(), "permission");
         return this.serviceClient.checkPermissionWithResponse(hub, permission.toString(), connectionId, requestOptions);
     }
 
@@ -629,6 +644,7 @@ public final class WebPubSubServiceClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> closeGroupConnectionsWithResponse(String group, RequestOptions requestOptions) {
+        validatePathParameter(group, "group");
         return this.serviceClient.closeGroupConnectionsWithResponse(hub, group, requestOptions);
     }
 
@@ -653,6 +669,7 @@ public final class WebPubSubServiceClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> closeUserConnectionsWithResponse(String userId, RequestOptions requestOptions) {
+        validatePathParameter(userId, "userId");
         return this.serviceClient.closeUserConnectionsWithResponse(hub, userId, requestOptions);
     }
 
@@ -691,6 +708,7 @@ public final class WebPubSubServiceClient {
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<WebPubSubGroupConnection> listConnectionsInGroup(String group, RequestOptions requestOptions) {
+        validatePathParameter(group, "group");
         return this.serviceClient.listConnectionsInGroup(hub, group, requestOptions)
             .mapPage(binaryData -> binaryData.toObject(WebPubSubGroupConnection.class));
     }

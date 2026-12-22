@@ -307,6 +307,36 @@ public class VertxRequestWriteSubscriberTests {
         assertSame(failedExternally ? externalError : null, promise.future().cause());
     }
 
+    /**
+     * Tests that when the connection closes while a write is pending, and Vert.x reports the same exception instance to
+     * the request exception handler and to the response (which fails the promise), completing the pending write
+     * doesn't try to add the exception as a suppressed exception of itself.
+     */
+    @ParameterizedTest
+    @ValueSource(booleans = { false, true })
+    public void sameErrorReportedTwiceWhileWritingIsNotSelfSuppressed(boolean writeFails) {
+        RuntimeException closedError = new RuntimeException("Connection was closed");
+        AtomicReference<Handler<Throwable>> exceptionHandler = new AtomicReference<>();
+        Promise<HttpResponse> promise = Promise.promise();
+        Promise<Void> write = Promise.promise();
+        VertxRequestWriteSubscriber subscriber
+            = new VertxRequestWriteSubscriber(exceptionHandler::set, IGNORED_DRAIN_HANDLER, ignored -> write.future(),
+                () -> false, IGNORED_RESET, Future::succeededFuture, promise, null, Context.empty());
+
+        subscriber.onSubscribe(Operators.emptySubscription());
+        subscriber.onNext(ByteBuffer.wrap(DATA));
+        exceptionHandler.get().handle(closedError);
+        promise.fail(closedError);
+        if (writeFails) {
+            assertDoesNotThrow(() -> write.fail(closedError));
+        } else {
+            assertDoesNotThrow(() -> write.complete());
+        }
+
+        assertSame(closedError, promise.future().cause());
+        assertEquals(0, closedError.getSuppressed().length, "The error must not suppress itself.");
+    }
+
     @Test
     public void endFailureCompletesPendingPromise() {
         RuntimeException endError = new RuntimeException("End failed");

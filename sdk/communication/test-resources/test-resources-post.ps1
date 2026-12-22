@@ -3,9 +3,8 @@
 
 # This script is used to set up SIP Configuration domains for Azure Communication Services SIP Routing SDK GA tests
 
-# It is invoked by the https://github.com/Azure/azure-sdk-for-java/blob/main/eng/New-TestResources.ps1
-# script after the ARM template, defined in https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/storage/test-resources.json,
-# is finished being deployed. The ARM template is responsible for creating the Storage accounts needed for live tests.
+# The TestResources deployment script invokes this hook after provisioning the
+# Communication Services resource defined in test-resources.bicep.
 
 param (
   [hashtable] $DeploymentOutputs,

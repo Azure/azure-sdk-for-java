@@ -7,6 +7,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
+import com.azure.messaging.webpubsub.client.implementation.JsonReaderUtils;
 
 import java.io.IOException;
 
@@ -74,11 +75,11 @@ public final class ConnectedMessage extends WebPubSubMessage {
                 String fieldName = reader.getFieldName();
                 reader.nextToken();
                 if ("connectionId".equals(fieldName)) {
-                    connectionId = reader.getString();
+                    connectionId = JsonReaderUtils.readString(reader);
                 } else if ("userId".equals(fieldName)) {
-                    userId = reader.getString();
+                    userId = JsonReaderUtils.readString(reader);
                 } else if ("reconnectionToken".equals(fieldName)) {
-                    reconnectionToken = reader.getString();
+                    reconnectionToken = JsonReaderUtils.readString(reader);
                 } else {
                     reader.skipChildren();
                 }
