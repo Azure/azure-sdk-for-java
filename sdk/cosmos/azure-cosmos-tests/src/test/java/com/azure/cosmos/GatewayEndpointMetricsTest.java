@@ -737,28 +737,30 @@ public class GatewayEndpointMetricsTest {
 
     @Test(groups = {"unit"})
     public void closingClientRemovesOnlyItsGatewayV2GaugeFromSharedRegistry() throws Exception {
-        Tag remainingTag = Tag.of(CLIENT_CORRELATION_ID, "remaining");
-        Tag firstTag = Tag.of(CLIENT_CORRELATION_ID, "first");
+        Tag clientATag = Tag.of(CLIENT_CORRELATION_ID, "client-a");
+        Tag clientBTag = Tag.of(CLIENT_CORRELATION_ID, "client-b");
         try (CloseableMeterRegistry registry = new CloseableMeterRegistry()) {
             CosmosClientTelemetryConfig config = gatewayMetricsConfig(registry);
-            RxDocumentClientImpl remaining = createUnitRxClient(
-                ConnectionMode.DIRECT, false, "masterKey", config, mock(GlobalEndpointManager.class));
+            RxDocumentClientImpl clientB = createUnitRxClient(
+                ConnectionMode.GATEWAY, false, "masterKey", config, mock(GlobalEndpointManager.class));
             try {
-                attachGatewayV2Gauge(remaining, registry, remainingTag, config);
-                RxDocumentClientImpl first = createUnitRxClient(
+                attachGatewayV2Gauge(clientB, registry, clientBTag, config);
+                RxDocumentClientImpl clientA = createUnitRxClient(
                     ConnectionMode.GATEWAY, false, "masterKey", config, mock(GlobalEndpointManager.class));
                 try {
-                    attachGatewayV2Gauge(first, registry, firstTag, config);
-                    assertThat(gatewayV2Gauge(registry, firstTag).value()).isEqualTo(0.0d);
+                    attachGatewayV2Gauge(clientA, registry, clientATag, config);
+                    assertThat(gatewayV2Gauge(registry, clientATag).value()).isEqualTo(0.0d);
+                    assertThat(gatewayV2Gauge(registry, clientBTag).value()).isEqualTo(0.0d);
                 } finally {
-                    first.close();
+                    clientA.close();
                 }
 
-                assertThat(registry.find(GATEWAY_V2_ENABLED.toString()).tag(CLIENT_CORRELATION_ID, "first").gauge())
+                assertThat(registry.find(GATEWAY_V2_ENABLED.toString())
+                    .tag(CLIENT_CORRELATION_ID, clientATag.getValue()).gauge())
                     .isNull();
-                assertThat(gatewayV2Gauge(registry, remainingTag).value()).isEqualTo(0.0d);
+                assertThat(gatewayV2Gauge(registry, clientBTag).value()).isEqualTo(0.0d);
             } finally {
-                remaining.close();
+                clientB.close();
             }
             assertThat(registry.find(GATEWAY_V2_ENABLED.toString()).gauges()).isEmpty();
         }
