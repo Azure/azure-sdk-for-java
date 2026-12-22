@@ -18,6 +18,8 @@ import com.azure.resourcemanager.datatransfer.models.ListTransferFlowsByPipeline
 import com.azure.resourcemanager.datatransfer.models.ManagedServiceIdentity;
 import com.azure.resourcemanager.datatransfer.models.Pipeline;
 import com.azure.resourcemanager.datatransfer.models.PipelineProperties;
+import com.azure.resourcemanager.datatransfer.models.PipelinesPatch;
+import com.azure.resourcemanager.datatransfer.models.PipelinesPatchProperties;
 import com.azure.resourcemanager.datatransfer.models.ResourceBody;
 import com.azure.resourcemanager.datatransfer.models.Schema;
 import com.azure.resourcemanager.datatransfer.models.SchemasListResult;
@@ -93,6 +95,8 @@ public final class PipelineImpl implements Pipeline, Pipeline.Definition, Pipeli
 
     private String pipelineName;
 
+    private PipelinesPatch updatePipeline;
+
     public PipelineImpl withExistingResourceGroup(String resourceGroupName) {
         this.resourceGroupName = resourceGroupName;
         return this;
@@ -116,6 +120,7 @@ public final class PipelineImpl implements Pipeline, Pipeline.Definition, Pipeli
     }
 
     public PipelineImpl update() {
+        this.updatePipeline = new PipelinesPatch();
         return this;
     }
 
@@ -126,7 +131,7 @@ public final class PipelineImpl implements Pipeline, Pipeline.Definition, Pipeli
     public Pipeline apply(Context context) {
         this.innerObject = serviceManager.serviceClient()
             .getPipelines()
-            .createOrUpdate(resourceGroupName, pipelineName, this.innerModel(), context);
+            .update(resourceGroupName, pipelineName, updatePipeline, context);
         return this;
     }
 
@@ -229,8 +234,13 @@ public final class PipelineImpl implements Pipeline, Pipeline.Definition, Pipeli
     }
 
     public PipelineImpl withTags(Map<String, String> tags) {
-        this.innerModel().withTags(tags);
-        return this;
+        if (isInCreateMode()) {
+            this.innerModel().withTags(tags);
+            return this;
+        } else {
+            this.updatePipeline.withTags(tags);
+            return this;
+        }
     }
 
     public PipelineImpl withProperties(PipelineProperties properties) {
@@ -239,7 +249,21 @@ public final class PipelineImpl implements Pipeline, Pipeline.Definition, Pipeli
     }
 
     public PipelineImpl withIdentity(ManagedServiceIdentity identity) {
-        this.innerModel().withIdentity(identity);
+        if (isInCreateMode()) {
+            this.innerModel().withIdentity(identity);
+            return this;
+        } else {
+            this.updatePipeline.withIdentity(identity);
+            return this;
+        }
+    }
+
+    public PipelineImpl withProperties(PipelinesPatchProperties properties) {
+        this.updatePipeline.withProperties(properties);
         return this;
+    }
+
+    private boolean isInCreateMode() {
+        return this.innerModel() == null || this.innerModel().id() == null;
     }
 }
