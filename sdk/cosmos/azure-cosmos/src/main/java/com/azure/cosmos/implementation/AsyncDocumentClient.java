@@ -19,6 +19,7 @@ import com.azure.cosmos.implementation.interceptor.ITransportClientInterceptor;
 import com.azure.cosmos.implementation.perPartitionAutomaticFailover.GlobalPartitionEndpointManagerForPerPartitionAutomaticFailover;
 import com.azure.cosmos.implementation.perPartitionCircuitBreaker.GlobalPartitionEndpointManagerForPerPartitionCircuitBreaker;
 import com.azure.cosmos.implementation.clienttelemetry.ClientTelemetry;
+import com.azure.cosmos.implementation.clienttelemetry.GatewayVersionMetrics;
 import com.azure.cosmos.implementation.directconnectivity.AddressSelector;
 import com.azure.cosmos.implementation.faultinjection.IFaultInjectorProvider;
 import com.azure.cosmos.implementation.query.PartitionedQueryExecutionInfo;
@@ -1666,6 +1667,13 @@ public interface AsyncDocumentClient {
     GlobalPartitionEndpointManagerForPerPartitionCircuitBreaker getGlobalPartitionEndpointManagerForCircuitBreaker();
 
     GlobalPartitionEndpointManagerForPerPartitionAutomaticFailover getGlobalPartitionEndpointManagerForPerPartitionAutomaticFailover();
+
+    /**
+     * Transfers ownership of the client's gauge during initialization.
+     *
+     * @param metrics the gauge to remove on close, or {@code null} if not registered.
+     */
+    void setGatewayVersionMetrics(GatewayVersionMetrics metrics);
 
     /**
      * Indicates whether Gateway V2 (thin client) routing is currently active for this client.

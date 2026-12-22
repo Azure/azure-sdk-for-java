@@ -44,7 +44,9 @@ public final class GatewayVersionMetrics implements AutoCloseable {
 
     /**
      * Best-effort creates and registers the {@code cosmos.client.gw.v2.enabled} gauge on {@code registry}
-     * if {@link MetricCategory#System} and {@link CosmosMetricName#GATEWAY_V2_ENABLED} are enabled.
+     * if {@link com.azure.cosmos.models.CosmosMetricCategory#SYSTEM} and
+     * {@link CosmosMetricName#GATEWAY_V2_ENABLED} are enabled. The gauge belongs to this category
+     * because it can be sampled without an operation or request.
      *
      * @param registry the client's Micrometer {@link MeterRegistry}.
      * @param clientTag the client's escaped {@code ClientCorrelationId} tag.

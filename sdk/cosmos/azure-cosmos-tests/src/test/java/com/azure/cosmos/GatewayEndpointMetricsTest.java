@@ -739,6 +739,40 @@ public class GatewayEndpointMetricsTest {
     }
 
     @Test(groups = {"unit"})
+    public void closingClientRemovesOnlyItsGatewayV2GaugeFromSharedRegistry() throws Exception {
+        String meterName = CosmosMetricName.GATEWAY_V2_ENABLED.toString();
+        String corrKey = TagName.ClientCorrelationId.toString();
+        SimpleMeterRegistry registry = new SimpleMeterRegistry();
+        try {
+            CosmosClientTelemetryConfig config = new CosmosClientTelemetryConfig()
+                .metricsOptions(new CosmosMicrometerMetricsOptions().meterRegistry(registry).setEnabled(true));
+            RxDocumentClientImpl remaining = createUnitRxClient(
+                ConnectionMode.DIRECT, false, "master", config, mock(GlobalEndpointManager.class));
+            try {
+                remaining.setGatewayVersionMetrics(GatewayVersionMetrics.create(
+                    registry, Tag.of(corrKey, "remaining"), config, remaining::isGatewayV2Active));
+                RxDocumentClientImpl first = createUnitRxClient(
+                    ConnectionMode.GATEWAY, false, "master", config, mock(GlobalEndpointManager.class));
+                try {
+                    first.setGatewayVersionMetrics(GatewayVersionMetrics.create(
+                        registry, Tag.of(corrKey, "first"), config, first::isGatewayV2Active));
+                    assertThat(registry.find(meterName).gauges()).hasSize(2);
+                } finally {
+                    first.close();
+                }
+
+                assertThat(registry.find(meterName).tag(corrKey, "first").gauge()).isNull();
+                assertThat(registry.get(meterName).tag(corrKey, "remaining").gauge().value()).isEqualTo(0.0d);
+            } finally {
+                remaining.close();
+            }
+            assertThat(registry.find(meterName).gauges()).isEmpty();
+        } finally {
+            registry.close();
+        }
+    }
+
+    @Test(groups = {"unit"})
     public void gatewayV2GaugeReflectsDynamicAutoProbeAndLocationTransitions() throws Exception {
         String meterName = CosmosMetricName.GATEWAY_V2_ENABLED.toString();
         String corrKey = TagName.ClientCorrelationId.toString();

@@ -34,6 +34,7 @@ import com.azure.cosmos.implementation.caches.RxClientCollectionCache;
 import com.azure.cosmos.implementation.caches.RxCollectionCache;
 import com.azure.cosmos.implementation.caches.RxPartitionKeyRangeCache;
 import com.azure.cosmos.implementation.clienttelemetry.ClientTelemetry;
+import com.azure.cosmos.implementation.clienttelemetry.GatewayVersionMetrics;
 import com.azure.cosmos.implementation.cpu.CpuMemoryListener;
 import com.azure.cosmos.implementation.cpu.CpuMemoryMonitor;
 import com.azure.cosmos.implementation.directconnectivity.AddressSelector;
@@ -306,6 +307,7 @@ public class RxDocumentClientImpl implements AsyncDocumentClient, IAuthorization
     private final AtomicBoolean closed = new AtomicBoolean(false);
     private final int clientId;
     private ClientTelemetry clientTelemetry;
+    private volatile GatewayVersionMetrics gatewayVersionMetrics;
     private final ApiType apiType;
     private final CosmosEndToEndOperationLatencyPolicyConfig cosmosEndToEndOperationLatencyPolicyConfig;
 
@@ -7610,6 +7612,10 @@ public class RxDocumentClientImpl implements AsyncDocumentClient, IAuthorization
             activeClientsCnt.decrementAndGet();
             logger.info("Shutting down ...");
 
+            // Remove this client's gauge now. ClientTelemetryMetrics clears a shared registry only
+            // when its last client closes.
+            LifeCycleUtils.closeQuietly(this.gatewayVersionMetrics);
+
             if (this.globalPartitionEndpointManagerForPerPartitionCircuitBreaker != null) {
                 logger.info("Closing globalPartitionEndpointManagerForPerPartitionCircuitBreaker...");
                 LifeCycleUtils.closeQuietly(this.globalPartitionEndpointManagerForPerPartitionCircuitBreaker);
@@ -9161,14 +9167,18 @@ public class RxDocumentClientImpl implements AsyncDocumentClient, IAuthorization
     }
 
     @Override
+    public void setGatewayVersionMetrics(GatewayVersionMetrics metrics) {
+        this.gatewayVersionMetrics = metrics;
+    }
+
+    @Override
     public boolean isGatewayV2Active() {
         if (this.authorizationTokenType == AuthorizationTokenType.ResourceToken || this.resourceTokensMap != null) {
             return false;
         }
 
-        // The routing decision is a pure function of these live signals (zero I/O, no extra cache).
-        // The connectivity-probe verdict is forwarded as a tri-state (null = no decision rendered)
-        // so ThinClientConnectivityConfig remains the single authority interpreting it.
+        // The first two inputs check client configuration and advertised endpoints. The other two
+        // are nullable: an unset override defers to the cached probe result (null means no verdict).
         return this.thinClientConnectivityConfig != null
             && this.globalEndpointManager != null
             && ThinClientConnectivityConfig.isThinClientActiveForClient(
