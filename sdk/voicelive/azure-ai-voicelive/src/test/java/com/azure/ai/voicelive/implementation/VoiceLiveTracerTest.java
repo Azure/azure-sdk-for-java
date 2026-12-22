@@ -40,7 +40,9 @@ import org.junit.jupiter.params.provider.ValueSource;
 import java.net.URI;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -479,13 +481,17 @@ class VoiceLiveTracerTest {
             .setHeaders(Collections.singletonMap("instructions", "example-secret-header"));
         VoiceLiveFunctionDefinition function = new VoiceLiveFunctionDefinition("get_weather");
         List<VoiceLiveToolDefinition> tools = Arrays.asList(mcp, function);
+        Map<String, String> metadata = new LinkedHashMap<>();
+        metadata.put("type", "mcp");
+        metadata.put("correlation_id", "trace-test");
         ClientEventSessionUpdate sessionUpdate
-            = new ClientEventSessionUpdate(new VoiceLiveSessionOptions().setTools(tools)).setEventId("event1");
+            = new ClientEventSessionUpdate(new VoiceLiveSessionOptions().setTools(tools).setMetadata(metadata))
+                .setEventId("event1");
         String sessionJson = BinaryData.fromObject(sessionUpdate).toString();
         sessionTracer.traceSend(sessionUpdate, sessionJson);
 
-        ClientEventResponseCreate responseCreate
-            = new ClientEventResponseCreate().setResponse(new ResponseCreateParams().setTools(tools));
+        ClientEventResponseCreate responseCreate = new ClientEventResponseCreate()
+            .setResponse(new ResponseCreateParams().setTools(tools).setMetadata(metadata));
         sessionTracer.traceSend(responseCreate, BinaryData.fromObject(responseCreate).toString());
 
         String receivedJson = sessionJson.replace("\"session.update\"", "\"session.updated\"");
@@ -508,6 +514,7 @@ class VoiceLiveTracerTest {
                 String content = messageSpan.getEvents().get(0).getAttributes().get(VoiceLiveTracer.EVENT_CONTENT);
                 assertNotNull(content);
                 assertTrue(content.contains(expectedTools));
+                assertTrue(content.contains("\"metadata\":" + BinaryData.fromObject(metadata)));
                 assertFalse(content.contains("example-secret"));
             } else {
                 assertTrue(messageSpan.getEvents()

@@ -6,7 +6,9 @@ package com.azure.ai.voicelive.implementation;
 import java.io.IOException;
 import java.io.StringWriter;
 import java.net.URI;
+import java.util.ArrayList;
 import java.util.Base64;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
@@ -674,11 +676,43 @@ public final class VoiceLiveTracer {
 
     private static void addMessageContent(AttributesBuilder attributes, Map<?, ?> payload) {
         if (payload != null) {
-            String content = serializeTelemetryJson(payload);
+            Map<Object, Object> message = new LinkedHashMap<>(payload);
+            sanitizeMessageTools(message, "session");
+            sanitizeMessageTools(message, "response");
+            String content = serializeTelemetryJson(message);
             if (content != null) {
                 attributes.put(EVENT_CONTENT, content);
             }
         }
+    }
+
+    private static void sanitizeMessageTools(Map<Object, Object> message, String field) {
+        Object config = message.get(field);
+        if (config instanceof Map<?, ?>) {
+            Map<?, ?> configFields = (Map<?, ?>) config;
+            Object tools = configFields.get("tools");
+            if (tools instanceof List<?>) {
+                Map<Object, Object> sanitizedConfig = new LinkedHashMap<>(configFields);
+                sanitizedConfig.put("tools", sanitizeTools((List<?>) tools));
+                message.put(field, sanitizedConfig);
+            }
+        }
+    }
+
+    private static List<Object> sanitizeTools(List<?> tools) {
+        List<Object> sanitizedTools = new ArrayList<>(tools.size());
+        for (Object tool : tools) {
+            if (tool instanceof Map<?, ?> && "mcp".equals(((Map<?, ?>) tool).get("type"))) {
+                // Allow-list MCP tool metadata; even the server URL can contain credentials.
+                Map<String, String> sanitizedTool = new LinkedHashMap<>();
+                sanitizedTool.put("type", "mcp");
+                sanitizedTool.put("server_label", getStringField((Map<?, ?>) tool, "server_label"));
+                sanitizedTools.add(sanitizedTool);
+            } else {
+                sanitizedTools.add(tool);
+            }
+        }
+        return sanitizedTools;
     }
 
     private static String serializeTelemetryJson(Object value) {
@@ -696,15 +730,9 @@ public final class VoiceLiveTracer {
         if (value instanceof Map<?, ?>) {
             Map<?, ?> object = (Map<?, ?>) value;
             writer.writeStartObject();
-            if ("mcp".equals(object.get("type"))) {
-                // Only these fields are safe to trace; even the server URL can contain credentials.
-                writer.writeStringField("type", "mcp")
-                    .writeStringField("server_label", getStringField(object, "server_label"));
-            } else {
-                for (Map.Entry<?, ?> entry : object.entrySet()) {
-                    writer.writeFieldName(String.valueOf(entry.getKey()));
-                    writeTelemetryValue(writer, entry.getValue());
-                }
+            for (Map.Entry<?, ?> entry : object.entrySet()) {
+                writer.writeFieldName(String.valueOf(entry.getKey()));
+                writeTelemetryValue(writer, entry.getValue());
             }
             writer.writeEndObject();
         } else if (value instanceof List<?>) {
@@ -779,7 +807,7 @@ public final class VoiceLiveTracer {
         }
         Object tools = session.get("tools");
         if (tools instanceof List<?>) {
-            this.requestTools = serializeTelemetryJson(tools);
+            this.requestTools = serializeTelemetryJson(sanitizeTools((List<?>) tools));
         }
     }
 
