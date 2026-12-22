@@ -33,7 +33,10 @@ import static com.azure.spring.cloud.autoconfigure.implementation.jdbc.JdbcPrope
 import static com.azure.spring.cloud.autoconfigure.implementation.jdbc.JdbcPropertyConstants.MYSQL_PROPERTY_NAME_CONNECTION_ATTRIBUTES;
 import static com.azure.spring.cloud.autoconfigure.implementation.jdbc.JdbcPropertyConstants.POSTGRESQL_PROPERTY_NAME_APPLICATION_NAME;
 import static com.azure.spring.cloud.autoconfigure.implementation.jdbc.JdbcPropertyConstants.POSTGRESQL_PROPERTY_NAME_ASSUME_MIN_SERVER_VERSION;
+import static com.azure.spring.cloud.autoconfigure.implementation.jdbc.JdbcPropertyConstants.POSTGRESQL_PROPERTY_NAME_SSL_FACTORY;
+import static com.azure.spring.cloud.autoconfigure.implementation.jdbc.JdbcPropertyConstants.POSTGRESQL_PROPERTY_NAME_SSL_ROOT_CERT;
 import static com.azure.spring.cloud.autoconfigure.implementation.jdbc.JdbcPropertyConstants.POSTGRESQL_PROPERTY_VALUE_ASSUME_MIN_SERVER_VERSION;
+import static com.azure.spring.cloud.autoconfigure.implementation.jdbc.JdbcPropertyConstants.POSTGRESQL_PROPERTY_VALUE_SSL_FACTORY;
 import static com.azure.spring.cloud.autoconfigure.implementation.util.SpringPasswordlessPropertiesUtils.enhancePasswordlessProperties;
 
 
@@ -103,6 +106,7 @@ class JdbcPropertiesBeanPostProcessor implements BeanPostProcessor, EnvironmentA
             try {
                 JdbcConnectionStringEnhancer enhancer = new JdbcConnectionStringEnhancer(connectionString);
                 enhancer.enhanceProperties(buildEnhancedProperties(passwordlessPropertiesPrefix, databaseType, properties), true);
+                enhanceSslProperties(connectionString, enhancer);
                 enhanceUserAgent(databaseType, enhancer);
                 ((DataSourceProperties) bean).setUrl(enhancer.getJdbcUrl());
             } catch (IllegalArgumentException e) {
@@ -110,6 +114,21 @@ class JdbcPropertiesBeanPostProcessor implements BeanPostProcessor, EnvironmentA
             }
         }
         return bean;
+    }
+
+    /**
+     * The default PostgreSQL sslmode is verify-full, which with the driver's default SSL factory requires a root
+     * certificate file. Unless the user configured their own trust material, trust the JVM's default trust store,
+     * which includes the certificate authorities used by Azure Database for PostgreSQL.
+     */
+    private void enhanceSslProperties(JdbcConnectionString connectionString, JdbcConnectionStringEnhancer enhancer) {
+        if (DatabaseType.POSTGRESQL == connectionString.getDatabaseType()
+            && connectionString.getProperty(POSTGRESQL_PROPERTY_NAME_SSL_FACTORY) == null
+            && connectionString.getProperty(POSTGRESQL_PROPERTY_NAME_SSL_ROOT_CERT) == null) {
+            Map<String, String> sslProperties = new HashMap<>();
+            sslProperties.put(POSTGRESQL_PROPERTY_NAME_SSL_FACTORY, POSTGRESQL_PROPERTY_VALUE_SSL_FACTORY);
+            enhancer.enhanceProperties(sslProperties, true);
+        }
     }
 
     private void enhanceUserAgent(DatabaseType databaseType, JdbcConnectionStringEnhancer enhancer) {

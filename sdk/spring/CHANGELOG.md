@@ -14,6 +14,8 @@ Upgrade Spring Boot dependencies version to 4.2.0 and Spring Cloud dependencies 
 #### Breaking Changes
 
 - Auto-configured Azure Service Bus JMS connections no longer trust Java object types for deserialization by default. Applications that consume Java `ObjectMessage` payloads must explicitly configure `spring.jms.servicebus.deserialization.allow-list` for the required types. See the [Service Bus JMS configuration guidance](https://learn.microsoft.com/azure/developer/java/spring-framework/spring-jms-support#configuration). ([#51550](https://github.com/Azure/azure-sdk-for-java/pull/51550))
+- Passwordless Azure Database for PostgreSQL connections now default to `sslmode=verify-full` instead of `sslmode=require`, and default `sslfactory` to `org.postgresql.ssl.DefaultJavaSSLFactory` when neither `sslfactory` nor `sslrootcert` is set in the JDBC URL. The Microsoft Entra authentication plugin no longer sends the access token over connections that don't verify the server identity, so a JDBC URL that explicitly sets a weaker `sslmode` (such as `require`), or a custom `sslfactory` or `sslhostnameverifier`, now fails to connect.
+- Passwordless Azure Database for MySQL connections now default to `sslMode=VERIFY_IDENTITY` instead of `sslMode=REQUIRED`. The server certificate is validated against the JVM's default trust store unless `trustCertificateKeyStoreUrl` is set. The Microsoft Entra authentication plugin no longer sends the access token over connections that don't verify the server identity, so a JDBC URL that explicitly sets a weaker `sslMode` (such as `REQUIRED` or `VERIFY_CA`), or a custom `socketFactory`, now fails to connect.
 
 #### Bugs Fixed
 

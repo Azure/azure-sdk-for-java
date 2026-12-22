@@ -6,6 +6,10 @@ package com.azure.identity.extensions.jdbc.mysql;
 import com.azure.core.util.logging.ClientLogger;
 import com.azure.identity.extensions.implementation.template.AzureAuthenticationTemplate;
 import com.mysql.cj.callback.MysqlCallbackHandler;
+import com.mysql.cj.conf.PropertyDefinitions.SslMode;
+import com.mysql.cj.conf.PropertyKey;
+import com.mysql.cj.conf.PropertySet;
+import com.mysql.cj.exceptions.CJException;
 import com.mysql.cj.protocol.AuthenticationPlugin;
 import com.mysql.cj.protocol.Protocol;
 import com.mysql.cj.protocol.a.NativeConstants;
@@ -16,10 +20,17 @@ import java.util.Properties;
 
 /**
  * The authentication plugin that enables authentication with Microsoft Entra ID.
+ *
+ * <p>The Microsoft Entra access token is sent to the server as a cleartext password, so this plugin only releases the
+ * token over a connection whose server identity is verified: the effective {@code sslMode} must be
+ * {@code VERIFY_IDENTITY}, and if {@code socketFactory} is set, it must be
+ * {@code com.mysql.cj.protocol.StandardSocketFactory}. Otherwise authentication fails without acquiring or sending a
+ * token.</p>
  */
 public class AzureMysqlAuthenticationPlugin implements AuthenticationPlugin<NativePacketPayload> {
     private static final ClientLogger LOGGER = new ClientLogger(AzureMysqlAuthenticationPlugin.class);
     private static final String PLUGIN_NAME = "mysql_clear_password";
+    static final String STANDARD_SOCKET_FACTORY = "com.mysql.cj.protocol.StandardSocketFactory";
 
     private final AzureAuthenticationTemplate azureAuthenticationTemplate;
 
@@ -83,6 +94,14 @@ public class AzureMysqlAuthenticationPlugin implements AuthenticationPlugin<Nati
         if (fromServer == null) {
             response = new NativePacketPayload(new byte[0]);
         } else {
+            String insecureConnectionReason = getInsecureConnectionReason(protocol.getPropertySet());
+            if (insecureConnectionReason != null) {
+                throw LOGGER.logExceptionAsError(new CJException("Refusing to send the Microsoft Entra access token: "
+                    + insecureConnectionReason + " The access token is sent as a cleartext password and must only be "
+                    + "sent over TLS with verified server identity. Set 'sslMode=VERIFY_IDENTITY' and make sure the "
+                    + "server certificate is trusted, e.g. by the JVM's default trust store or "
+                    + "'trustCertificateKeyStoreUrl'."));
+            }
             if (protocol.getSocketConnection().isSSLEstablished()) {
                 try {
                     String password = azureAuthenticationTemplate.getTokenAsPassword();
@@ -118,6 +137,27 @@ public class AzureMysqlAuthenticationPlugin implements AuthenticationPlugin<Nati
 
     @Override
     public void setAuthenticationParameters(String username, String password) {
+    }
+
+    /**
+     * Uses the effective {@code sslMode} resolved by MySQL Connector/J, which already accounts for the legacy
+     * {@code useSSL}, {@code requireSSL} and {@code verifyServerCertificate} properties.
+     *
+     * @return null if the connection verifies the server identity, otherwise the reason it does not.
+     */
+    static String getInsecureConnectionReason(PropertySet propertySet) {
+        SslMode sslMode
+            = propertySet == null ? null : propertySet.<SslMode>getEnumProperty(PropertyKey.sslMode).getValue();
+        if (sslMode != SslMode.VERIFY_IDENTITY) {
+            return "'sslMode' is '" + sslMode + "', which does not verify the server identity.";
+        }
+        // A custom socket factory performs its own TLS handshake and may accept any server certificate.
+        String socketFactory = propertySet.getStringProperty(PropertyKey.socketFactory).getValue();
+        if (socketFactory != null && !STANDARD_SOCKET_FACTORY.equals(socketFactory)) {
+            return "'socketFactory' is '" + socketFactory + "', which is not the MySQL Connector/J socket factory "
+                + "known to validate the server certificate. Remove it to use '" + STANDARD_SOCKET_FACTORY + "'.";
+        }
+        return null;
     }
 
 }

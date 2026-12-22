@@ -34,6 +34,8 @@ class PostgreSqlAzureJdbcAutoConfigurationTest extends AbstractAzureJdbcAutoConf
         + AzureSpringIdentifier.AZURE_SPRING_POSTGRESQL_OAUTH;
     private static final String POSTGRESQL_ASSUME_MIN_SERVER_VERSION = POSTGRESQL_PROPERTY_NAME_ASSUME_MIN_SERVER_VERSION + "="
         + POSTGRESQL_PROPERTY_VALUE_ASSUME_MIN_SERVER_VERSION;
+    private static final String POSTGRESQL_SSL_FACTORY = JdbcPropertyConstants.POSTGRESQL_PROPERTY_NAME_SSL_FACTORY + "="
+        + JdbcPropertyConstants.POSTGRESQL_PROPERTY_VALUE_SSL_FACTORY;
 
     @Override
     void pluginNotOnClassPath() {
@@ -76,7 +78,8 @@ class PostgreSqlAzureJdbcAutoConfigurationTest extends AbstractAzureJdbcAutoConf
                     MANAGED_IDENTITY_ENABLED_DEFAULT,
                     SCOPES_DEFAULT,
                     POSTGRESQL_USER_AGENT,
-                    POSTGRESQL_ASSUME_MIN_SERVER_VERSION
+                    POSTGRESQL_ASSUME_MIN_SERVER_VERSION,
+                    POSTGRESQL_SSL_FACTORY
                 );
                 assertEquals(expectedUrl, dataSourceProperties.getUrl());
             });
@@ -100,6 +103,7 @@ class PostgreSqlAzureJdbcAutoConfigurationTest extends AbstractAzureJdbcAutoConf
                     PUBLIC_AUTHORITY_HOST_STRING,
                     POSTGRESQL_USER_AGENT,
                     POSTGRESQL_ASSUME_MIN_SERVER_VERSION,
+                    POSTGRESQL_SSL_FACTORY,
                     "azure.clientId=fake-clientId",
                     "azure.clientSecret=fake-clientSecret",
                     MANAGED_IDENTITY_ENABLED_DEFAULT,
