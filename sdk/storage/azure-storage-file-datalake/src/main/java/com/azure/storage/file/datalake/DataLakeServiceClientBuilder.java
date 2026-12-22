@@ -561,7 +561,10 @@ public class DataLakeServiceClientBuilder implements TokenCredentialTrait<DataLa
      * Applies when this builder constructs a pipeline with a {@link TokenCredential}. The default session mode,
      * {@link SessionContext.SessionMode#AUTO}, currently disables sessions. Set the context's session mode to
      * {@link SessionContext.SessionMode#ENABLED} to enable session authentication for eligible GET blob requests.
-     * Other requests, and requests for which session acquisition fails, use bearer token authentication.
+     * Other requests use bearer token authentication, as do eligible requests for a container whose session acquisition
+     * failed with HTTP 403, 5xx, or HTTP 400 with the {@code FeatureNotEnabled} error code. Other session acquisition
+     * failures are propagated to requests using the Blob pipeline that attempted acquisition. Requests from other clients
+     * waiting on that acquisition use their own bearer token authentication without starting a cooldown.
      * <p>
      * Session-enabled clients built with the same context instance share a session cache, including independently built
      * clients. Each client acquires sessions through its own Blob pipeline. The context can override the endpoint and
