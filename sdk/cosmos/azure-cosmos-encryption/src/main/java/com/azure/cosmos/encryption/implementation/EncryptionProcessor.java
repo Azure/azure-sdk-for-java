@@ -187,6 +187,7 @@ public class EncryptionProcessor {
                 return Mono.empty();
             });
         }).flatMap(ignoreVoid -> {
+            boolean authenticateTypeMarker = EncryptionSettings.isTypeMarkerAuthenticated(clientEncryptionPolicy);
             for (ClientEncryptionIncludedPath propertyToEncrypt : clientEncryptionPolicy.getIncludedPaths()) {
                 EncryptionType encryptionType = EncryptionType.Plaintext;
                 switch (CosmosEncryptionType.get(propertyToEncrypt.getEncryptionType())) {
@@ -204,7 +205,7 @@ public class EncryptionProcessor {
                 try {
                     this.encryptionSettings.setEncryptionSettingForProperty(propertyName,
                         EncryptionSettings.create(settingsByDekId.get(propertyToEncrypt.getClientEncryptionKeyId()),
-                            encryptionType),
+                            encryptionType, authenticateTypeMarker),
                         settingsByDekId.get(propertyToEncrypt.getClientEncryptionKeyId()).getEncryptionSettingTimeToLive());
                 } catch (MicrosoftDataEncryptionException ex) {
                     return Mono.error(ex);
@@ -539,9 +540,30 @@ public class EncryptionProcessor {
         }
     }
 
+    /**
+     * Encrypts a serialized value and prefixes the type marker. Under policy format version 3+ the marker is
+     * covered by the authentication tag.
+     *
+     * @param encryptionSettings settings for the property
+     * @param typeMarker type marker of the plaintext
+     * @param plainText serialized plaintext
+     * @return type marker followed by the ciphertext
+     * @throws MicrosoftDataEncryptionException if encryption fails
+     */
+    public static byte[] encryptWithTypeMarker(EncryptionSettings encryptionSettings, TypeMarker typeMarker,
+                                               byte[] plainText) throws MicrosoftDataEncryptionException {
+        byte marker = (byte) typeMarker.getValue();
+        byte[] cipherText = encryptionSettings.isAuthenticateTypeMarker()
+            ? encryptionSettings.getAeadAes256CbcHmac256EncryptionAlgorithm().encrypt(plainText, marker)
+            : encryptionSettings.getAeadAes256CbcHmac256EncryptionAlgorithm().encrypt(plainText);
+        byte[] cipherTextWithTypeMarker = new byte[cipherText.length + 1];
+        cipherTextWithTypeMarker[0] = marker;
+        System.arraycopy(cipherText, 0, cipherTextWithTypeMarker, 1, cipherText.length);
+        return cipherTextWithTypeMarker;
+    }
+
     public byte[] encryptAndSerializeValue(EncryptionSettings encryptionSettings, ObjectNode objectNode,
                                            JsonNode propertyValueHolder, String propertyName) throws MicrosoftDataEncryptionException {
-        byte[] cipherText;
         byte[] cipherTextWithTypeMarker;
         if (propertyName.equals(Constants.PROPERTY_NAME_ID)) {
             if (propertyValueHolder.getNodeType() != JsonNodeType.STRING) {
@@ -550,11 +572,8 @@ public class EncryptionProcessor {
             }
         }
         Pair<TypeMarker, byte[]> typeMarkerPair = toByteArray(propertyValueHolder);
-        cipherText =
-            encryptionSettings.getAeadAes256CbcHmac256EncryptionAlgorithm().encrypt(typeMarkerPair.getRight());
-        cipherTextWithTypeMarker = new byte[cipherText.length + 1];
-        cipherTextWithTypeMarker[0] = (byte) typeMarkerPair.getLeft().getValue();
-        System.arraycopy(cipherText, 0, cipherTextWithTypeMarker, 1, cipherText.length);
+        cipherTextWithTypeMarker = encryptWithTypeMarker(encryptionSettings, typeMarkerPair.getLeft(),
+            typeMarkerPair.getRight());
 
         if (propertyName.equals(Constants.PROPERTY_NAME_ID)) {
             // case: id does not support '/','\','?','#'. Convert Base64 string to Uri safe string
@@ -737,29 +756,38 @@ public class EncryptionProcessor {
 
     public JsonNode decryptAndSerializeValue(EncryptionSettings encryptionSettings, ObjectNode objectNode,
                                              JsonNode propertyValueHolder, String propertyName) throws MicrosoftDataEncryptionException, IOException {
-        byte[] cipherText;
         byte[] cipherTextWithTypeMarker;
         if (propertyName.equals(Constants.PROPERTY_NAME_ID)) {
             if (propertyValueHolder.getNodeType() == JsonNodeType.NULL) {
                 return null;
             }
+            if (!propertyValueHolder.isTextual()) {
+                throw new IllegalArgumentException("Expected an encrypted string value for property '"
+                    + propertyName + "'.");
+            }
             cipherTextWithTypeMarker = convertFromBase64UriSafeString(propertyValueHolder.asText());
         } else {
             cipherTextWithTypeMarker = propertyValueHolder.binaryValue();
         }
-        if (cipherTextWithTypeMarker == null || cipherTextWithTypeMarker.length == 0) {
-            throw new IllegalArgumentException("Expected a non-empty ciphertext value.");
+        // A valid value carries a type marker followed by at least one byte of ciphertext.
+        if (cipherTextWithTypeMarker == null || cipherTextWithTypeMarker.length < 2) {
+            throw new IllegalArgumentException("Expected a non-empty ciphertext value for property '"
+                + propertyName + "'.");
         }
-        cipherText = new byte[cipherTextWithTypeMarker.length - 1];
-        System.arraycopy(cipherTextWithTypeMarker, 1, cipherText, 0,
-            cipherTextWithTypeMarker.length - 1);
-        byte[] plainText = encryptionSettings.getAeadAes256CbcHmac256EncryptionAlgorithm().decrypt(cipherText);
+        byte marker = cipherTextWithTypeMarker[0];
+        TypeMarker typeMarker = TypeMarker.valueOf(marker)
+            .filter(candidate -> candidate != TypeMarker.NULL)
+            .orElseThrow(() -> new IllegalArgumentException("Unsupported type marker "
+                + (marker & 0xFF) + " for encrypted property '" + propertyName + "'."));
+        byte[] cipherText = Arrays.copyOfRange(cipherTextWithTypeMarker, 1, cipherTextWithTypeMarker.length);
+        byte[] plainText = encryptionSettings.isAuthenticateTypeMarker()
+            ? encryptionSettings.getAeadAes256CbcHmac256EncryptionAlgorithm().decrypt(cipherText, marker)
+            : encryptionSettings.getAeadAes256CbcHmac256EncryptionAlgorithm().decrypt(cipherText);
+        JsonNode decryptedValue = toJsonNode(plainText, typeMarker);
         if (objectNode != null && !objectNode.isNull()) {
-            objectNode.set(propertyName, toJsonNode(plainText,
-                TypeMarker.valueOf(cipherTextWithTypeMarker[0]).get()));
+            objectNode.set(propertyName, decryptedValue);
         }
-        return toJsonNode(plainText,
-            TypeMarker.valueOf(cipherTextWithTypeMarker[0]).get());
+        return decryptedValue;
     }
 
     public static Pair<TypeMarker, byte[]> toByteArray(JsonNode jsonNode) {
@@ -794,10 +822,13 @@ public class EncryptionProcessor {
             SqlSerializerFactory sqlSerializerFactory = new SqlSerializerFactory();
             switch (typeMarker) {
                 case BOOLEAN:
+                    requireSerializedWidth(serializedBytes, sqlSerializerFactory, Boolean.class, Boolean.FALSE, typeMarker);
                     return BooleanNode.valueOf((boolean) sqlSerializerFactory.getDefaultSerializer(Boolean.class).deserialize(serializedBytes));
                 case LONG:
+                    requireSerializedWidth(serializedBytes, sqlSerializerFactory, Long.class, 0L, typeMarker);
                     return LongNode.valueOf((long) sqlSerializerFactory.getDefaultSerializer(Long.class).deserialize(serializedBytes));
                 case DOUBLE:
+                    requireSerializedWidth(serializedBytes, sqlSerializerFactory, Double.class, 0d, typeMarker);
                     return DoubleNode.valueOf((double) sqlSerializerFactory.getDefaultSerializer(Double.class).deserialize(serializedBytes));
                 case STRING:
                     return TextNode.valueOf((String) SqlSerializerFactory.getOrCreate("varchar",
@@ -807,6 +838,16 @@ public class EncryptionProcessor {
             throw BridgeInternal.createCosmosException("Unable to convert byte[] to JSON", ex, null, 0, null);
         }
         throw BridgeInternal.createCosmosException(0, "Invalid or Unsupported Data Type Passed " + typeMarker);
+    }
+
+    // Fixed-width scalars must decode from exactly the width their serializer produces.
+    private static void requireSerializedWidth(byte[] serializedBytes, SqlSerializerFactory sqlSerializerFactory,
+                                               Class<?> clazz, Object sample, TypeMarker typeMarker)
+        throws MicrosoftDataEncryptionException {
+        int expectedWidth = sqlSerializerFactory.getDefaultSerializer(clazz).serialize(sample).length;
+        if (serializedBytes == null || serializedBytes.length != expectedWidth) {
+            throw new IllegalArgumentException("Decrypted value has an invalid length for type " + typeMarker + ".");
+        }
     }
 
     private String convertToBase64UriSafeString(byte[] bytesToProcess) {

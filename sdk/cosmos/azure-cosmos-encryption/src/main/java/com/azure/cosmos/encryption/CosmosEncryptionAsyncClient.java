@@ -246,7 +246,8 @@ public final class CosmosEncryptionAsyncClient implements Closeable {
             throw new IllegalArgumentException("Container without client encryption policy cannot be used");
         }
 
-        if (cosmosContainerResponse.getProperties().getClientEncryptionPolicy().getPolicyFormatVersion() > 2) {
+        if (cosmosContainerResponse.getProperties().getClientEncryptionPolicy().getPolicyFormatVersion()
+            > Constants.SUPPORTED_CLIENT_ENCRYPTION_POLICY_FORMAT_VERSION) {
             throw new UnsupportedOperationException("This version of the Encryption library cannot be used with this " +
                 "container. Please upgrade to the latest version of the same.");
         }

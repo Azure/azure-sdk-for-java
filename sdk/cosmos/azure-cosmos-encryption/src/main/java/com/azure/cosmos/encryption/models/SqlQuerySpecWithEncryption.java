@@ -97,11 +97,8 @@ public final class SqlQuerySpecWithEncryption {
                                     valueByte, JsonNode.class, internalDefaultSerializer());
                                 Pair<EncryptionProcessor.TypeMarker, byte[]> typeMarkerPair =
                                     EncryptionProcessor.toByteArray(itemJObj);
-                                byte[] cipherText =
-                                    encryptionSettings.getAeadAes256CbcHmac256EncryptionAlgorithm().encrypt(typeMarkerPair.getRight());
-                                byte[] cipherTextWithTypeMarker = new byte[cipherText.length + 1];
-                                cipherTextWithTypeMarker[0] = (byte) typeMarkerPair.getLeft().getValue();
-                                System.arraycopy(cipherText, 0, cipherTextWithTypeMarker, 1, cipherText.length);
+                                byte[] cipherTextWithTypeMarker = EncryptionProcessor.encryptWithTypeMarker(
+                                    encryptionSettings, typeMarkerPair.getLeft(), typeMarkerPair.getRight());
 
                                 SqlParameter encryptedParameter;
                                 if (propertyName.equals(Constants.PROPERTY_NAME_ID)) {

@@ -197,6 +197,35 @@ If you confirm that an item contains legacy mixed-type arrays:
 These items are partially encrypted, not wholly unencrypted: existing encrypted fields still require decryption.
 Do not treat authentication failures as plaintext or assume that raw stored items can be rewritten without decryption.
 
+### Client encryption policy format version 3
+
+Each encrypted value is stored as a one-byte type marker (string, long, double or boolean) followed by the
+ciphertext. With client encryption policy format versions 1 and 2, the integrity check covers the ciphertext but
+not the type marker. The reader rejects empty values, unknown type markers and scalars of the wrong length, but it
+cannot detect a type marker change among boolean, long and double values, which share the same 8-byte encoding.
+
+Format version 3 includes the type marker in the integrity check (algorithm version byte `0x02`, using the same
+layout as the .NET and JavaScript SDKs), so any change to the marker fails decryption. `new ClientEncryptionPolicy(paths)` uses format version 3 by default
+with an `azure-cosmos` version that includes this change. To keep the previous format, for example while older
+clients still use the container, pass the version explicitly:
+
+```java
+ClientEncryptionPolicy policy = new ClientEncryptionPolicy(paths, 2);
+```
+
+- The policy version is set when the container is created and applies to every encrypted path in the container.
+- Values written under versions 1 or 2 cannot be read from a version 3 container, and the reverse is also true.
+- Older library versions reject version 3 containers and ask you to upgrade. Upgrade every reader and writer
+  before you create version 3 containers, including containers created without an explicit version.
+- Existing containers keep the policy version they were created with.
+
+To move existing data, create a new container with format version 3. Read each item from the existing container
+through this SDK, validate the decrypted values against trusted data where you can, then write the item to the
+new container through this SDK. Do not copy raw encrypted values between containers.
+
+Known limitation: no format version binds an encrypted value to its property path or item id, so an encrypted value
+can still be moved to another encrypted path that uses the same key and encryption type.
+
 ### Enable Client Logging
 Azure Cosmos DB Java SDK v4 uses SLF4j as the logging facade that supports logging into popular logging frameworks such as log4j and logback.
 

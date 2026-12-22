@@ -3,12 +3,16 @@
 ### 2.33.0-beta.1 (Unreleased)
 
 #### Features Added
+* Added support for client encryption policy format version 3, which includes each encrypted value's type marker in its integrity check. Version 3 requires this library version for all readers and writers; see [format version 3](https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/cosmos/azure-cosmos-encryption/README.md#client-encryption-policy-format-version-3).
 
 #### Breaking Changes
+* With an `azure-cosmos` version that defaults `new ClientEncryptionPolicy(paths)` to format version 3, new containers created without an explicit version use format version 3, and earlier versions of this library reject them with an error asking to upgrade. Upgrade every reader and writer first, or pass format version 1 or 2 explicitly. Existing containers keep their policy version.
+* Reading an encrypted property now fails with `IllegalArgumentException` or `MicrosoftDataEncryptionException` when the stored value is empty, is not a string, has an unknown type marker, has a ciphertext that is not a whole number of cipher blocks, or decrypts to a boolean, long or double of the wrong length. Previously some of these values were decoded without an error. With policy format versions 1 and 2, a type marker change among boolean, long and double values, which share the same 8-byte encoding, is still not detected; use format version 3 to detect it.
 * Reading legacy mixed-type arrays with unencrypted scalars now fails by default with `IllegalStateException`; see [migration and opt-out guidance](https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/cosmos/azure-cosmos-encryption/README.md#legacy-mixed-type-arrays). - See [PR 51247](https://github.com/Azure/azure-sdk-for-java/pull/51247)
 
 #### Bugs Fixed
 * Fixed client-side encryption and decryption of mixed-type arrays for item and PATCH operations. - See [PR 51247](https://github.com/Azure/azure-sdk-for-java/pull/51247)
+* Fixed encryption error messages that previously surfaced as `MissingResourceException` instead of `MicrosoftDataEncryptionException`.
 
 #### Other Changes
 

@@ -3,11 +3,13 @@
 ### 4.84.0-beta.1 (Unreleased)
 
 #### Features Added
+* Added support for client encryption policy format version 3 in `ClientEncryptionPolicy`. Containers that use it require a version of `azure-cosmos-encryption` that supports format version 3.
 * Added the `cosmos.client.ppcb.failed_over_partitions` client gauge, reporting the count of physical partition ranges with at least one region marked unavailable by the per-partition circuit breaker per client and container when PPCB and client metrics are enabled. - See [PR 51321](https://github.com/Azure/azure-sdk-for-java/pull/51321)
 * Added `CosmosContainerProperties.setChangeFeedPreviousImageRetentionMode` to configure previous image capture for replace, patch, updating upsert, and delete operations in the all versions and deletes change feed on supported accounts.
 * Added the opt-in `ServiceEndpoint` metric tag to Gateway request metrics, identifying the HTTPS destination hostname and port without resource paths or query strings. - See [PR 50888](https://github.com/Azure/azure-sdk-for-java/pull/50888), [PR 50991](https://github.com/Azure/azure-sdk-for-java/pull/50991)
 
 #### Breaking Changes
+* `new ClientEncryptionPolicy(paths)` now defaults to policy format version 3 instead of 1. Containers created this way require a version of `azure-cosmos-encryption` that supports format version 3; pass version 1 or 2 explicitly to keep the previous format. Policies read from existing containers keep their stored version.
 
 #### Bugs Fixed
 * Fixed ORDER BY query continuation token values not being escaped correctly when resuming a query. - See [PR 51702](https://github.com/Azure/azure-sdk-for-java/pull/51702)

@@ -224,6 +224,10 @@ public class EncryptionProcessorAndSettingsTest {
     }
 
     private CosmosContainerProperties generateContainerWithCosmosEncryptionPolicy() {
+        return generateContainerWithCosmosEncryptionPolicy(1);
+    }
+
+    private CosmosContainerProperties generateContainerWithCosmosEncryptionPolicy(int policyFormatVersion) {
         CosmosContainerProperties containerProperties = new CosmosContainerProperties(UUID.randomUUID().toString(), "/mypk");
         cosmosContainerPropertiesAccessor.setSelfLink(containerProperties, "dbs/testDb/colls/testCol");
         ClientEncryptionIncludedPath includedPath1 = new ClientEncryptionIncludedPath();
@@ -233,7 +237,7 @@ public class EncryptionProcessorAndSettingsTest {
         includedPath1.setEncryptionAlgorithm(CosmosEncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA256.getName());
         List<ClientEncryptionIncludedPath> paths = new ArrayList<>();
         paths.add(includedPath1);
-        return containerProperties.setClientEncryptionPolicy(new ClientEncryptionPolicy(paths));
+        return containerProperties.setClientEncryptionPolicy(new ClientEncryptionPolicy(paths, policyFormatVersion));
     }
 
     private CosmosClientEncryptionKeyProperties generateClientEncryptionKeyProperties() throws JsonProcessingException {
@@ -322,7 +326,8 @@ public class EncryptionProcessorAndSettingsTest {
             {"[{\"label\":\"secret\"},true]", IllegalArgumentException.class},
             {"[{\"label\":\"secret\"},\"LEGACY_SECRET!\"]", IOException.class},
             {"[{\"label\":\"secret\"},\"\"]", IllegalArgumentException.class},
-            {"[{\"label\":\"secret\"},\"YWJjZA==\"]", MicrosoftDataEncryptionException.class},
+            {"[{\"label\":\"secret\"},\"YWJjZA==\"]", IllegalArgumentException.class},
+            {"[{\"label\":\"secret\"},\"BWFiYw==\"]", MicrosoftDataEncryptionException.class},
             {"[[\"secret\"],42]", IllegalArgumentException.class}
         };
     }
@@ -352,7 +357,8 @@ public class EncryptionProcessorAndSettingsTest {
             .hasMessageContaining("COSMOS_ENCRYPTION_MIXED_ARRAYS_ENABLED=false")
             .hasMessageNotContaining("secret")
             .hasMessageNotContaining("LEGACY_SECRET!")
-            .hasMessageNotContaining("YWJjZA==");
+            .hasMessageNotContaining("YWJjZA==")
+            .hasMessageNotContaining("BWFiYw==");
 
         EncryptionProcessor legacyReader = createEncryptionProcessor(false);
         JsonNode decryptedDocument = legacyReader.decrypt(storedDocument,
@@ -391,7 +397,7 @@ public class EncryptionProcessorAndSettingsTest {
         MicrosoftDataEncryptionException authenticationFailure =
             new MicrosoftDataEncryptionException("Authentication failed");
         Mockito.when(algorithm.decrypt(Mockito.any(byte[].class))).thenThrow(authenticationFailure);
-        JsonNode array = OBJECT_MAPPER.readTree("[\"AQID\"]");
+        JsonNode array = OBJECT_MAPPER.readTree("[\"BQID\"]");
 
         assertThatThrownBy(() -> encryptionProcessor.decryptAndSerializeProperty(settings, null, array,
             "sensitiveString"))
@@ -526,13 +532,18 @@ public class EncryptionProcessorAndSettingsTest {
     }
 
     private EncryptionProcessor createEncryptionProcessor() throws JsonProcessingException {
+        return createEncryptionProcessorWithPolicyVersion(1);
+    }
+
+    private EncryptionProcessor createEncryptionProcessorWithPolicyVersion(int policyFormatVersion)
+        throws JsonProcessingException {
         CosmosAsyncContainer cosmosAsyncContainer = Mockito.mock(CosmosAsyncContainer.class);
         CosmosEncryptionAsyncClient cosmosEncryptionAsyncClient = Mockito.mock(CosmosEncryptionAsyncClient.class);
         Mockito.when(cosmosEncryptionAsyncClientAccessor.isMixedArrayEncryptionEnabled(cosmosEncryptionAsyncClient))
             .thenReturn(EncryptionConfigs.isMixedArrayEncryptionEnabled());
         Mockito.when(cosmosEncryptionAsyncClient.getKeyEncryptionKeyResolver()).thenReturn(keyEncryptionKeyResolver);
         Mockito.when(cosmosEncryptionAsyncClientAccessor.getContainerPropertiesAsync(cosmosEncryptionAsyncClient,
-            Mockito.any(CosmosAsyncContainer.class), Mockito.anyBoolean())).thenReturn(Mono.just(generateContainerWithCosmosEncryptionPolicy()));
+            Mockito.any(CosmosAsyncContainer.class), Mockito.anyBoolean())).thenReturn(Mono.just(generateContainerWithCosmosEncryptionPolicy(policyFormatVersion)));
         Mockito.when(cosmosEncryptionAsyncClientAccessor.getClientEncryptionPropertiesAsync(cosmosEncryptionAsyncClient,
             Mockito.anyString(),
             Mockito.anyString(),
@@ -540,5 +551,109 @@ public class EncryptionProcessorAndSettingsTest {
         EncryptionKeyStoreProviderImpl encryptionKeyStoreProvider = new EncryptionKeyStoreProviderImpl(keyEncryptionKeyResolver, "TEST_KEY_RESOLVER");
         Mockito.when(cosmosEncryptionAsyncClientAccessor.getEncryptionKeyStoreProviderImpl(cosmosEncryptionAsyncClient)).thenReturn(encryptionKeyStoreProvider);
         return new EncryptionProcessor(cosmosAsyncContainer, cosmosEncryptionAsyncClient);
+    }
+
+    @DataProvider(name = "scalarValues")
+    public Object[][] scalarValues() {
+        return new Object[][] {{"\"secret\""}, {"42"}, {"4.5"}, {"true"}};
+    }
+
+    @Test(groups = {"unit"}, dataProvider = "scalarValues", timeOut = TIMEOUT)
+    public void typeMarkerAuthenticatedRoundTrip(String scalarJson) throws Exception {
+        EncryptionProcessor processor = createEncryptionProcessorWithPolicyVersion(3);
+        ObjectNode stored = encryptScalar(processor, scalarJson);
+
+        assertThat(stored.get("sensitiveString").binaryValue()[1]).isEqualTo((byte) 0x02);
+        assertThat(decryptStored(processor, stored).get("sensitiveString").toString()).isEqualTo(scalarJson);
+    }
+
+    @Test(groups = {"unit"}, timeOut = TIMEOUT)
+    public void typeMarkerChangeRejectedWhenAuthenticated() throws Exception {
+        EncryptionProcessor processor = createEncryptionProcessorWithPolicyVersion(3);
+
+        ObjectNode longToDouble = withMarker(encryptScalar(processor, "42"), EncryptionProcessor.TypeMarker.DOUBLE);
+        assertThatThrownBy(() -> decryptStored(processor, longToDouble))
+            .hasStackTraceContaining(MicrosoftDataEncryptionException.class.getName())
+            .hasStackTraceContaining("authentication tag");
+
+        ObjectNode longToString = withMarker(encryptScalar(processor, "42"), EncryptionProcessor.TypeMarker.STRING);
+        assertThatThrownBy(() -> decryptStored(processor, longToString))
+            .hasStackTraceContaining("authentication tag");
+    }
+
+    @Test(groups = {"unit"}, timeOut = TIMEOUT)
+    public void sameWidthTypeMarkerChangeNotDetectedBeforePolicyVersion3() throws Exception {
+        // Documented limitation: policy versions 1 and 2 do not authenticate the type marker.
+        EncryptionProcessor processor = createEncryptionProcessorWithPolicyVersion(1);
+        ObjectNode stored = withMarker(encryptScalar(processor, "42"), EncryptionProcessor.TypeMarker.DOUBLE);
+
+        assertThat(decryptStored(processor, stored).get("sensitiveString").isDouble()).isTrue();
+    }
+
+    @Test(groups = {"unit"}, timeOut = TIMEOUT)
+    public void scalarWidthMismatchRejected() throws Exception {
+        EncryptionProcessor processor = createEncryptionProcessorWithPolicyVersion(1);
+        ObjectNode stored = withMarker(encryptScalar(processor, "\"abc\""), EncryptionProcessor.TypeMarker.LONG);
+
+        assertThatThrownBy(() -> decryptStored(processor, stored))
+            .hasStackTraceContaining("invalid length for type LONG");
+    }
+
+    @DataProvider(name = "invalidEncryptedValues")
+    public Object[][] invalidEncryptedValues() {
+        return new Object[][] {
+            {"\"\"", "non-empty ciphertext"},
+            {"\"BQ==\"", "non-empty ciphertext"},
+            {"42", "non-empty ciphertext"},
+            {"\"CQEC\"", "Unsupported type marker 9"},
+            {"\"AQEC\"", "Unsupported type marker 1"},
+        };
+    }
+
+    @Test(groups = {"unit"}, dataProvider = "invalidEncryptedValues", timeOut = TIMEOUT)
+    public void invalidEncryptedValueRejected(String storedJson, String expectedMessage) throws Exception {
+        for (int policyFormatVersion : new int[] {1, 3}) {
+            EncryptionProcessor processor = createEncryptionProcessorWithPolicyVersion(policyFormatVersion);
+            ObjectNode stored = OBJECT_MAPPER.createObjectNode();
+            stored.put("id", "item");
+            stored.set("sensitiveString", OBJECT_MAPPER.readTree(storedJson));
+
+            assertThatThrownBy(() -> decryptStored(processor, stored))
+                .hasStackTraceContaining(expectedMessage);
+        }
+    }
+
+    @Test(groups = {"unit"}, timeOut = TIMEOUT)
+    public void valuesFromOtherPolicyVersionRejected() throws Exception {
+        EncryptionProcessor legacy = createEncryptionProcessorWithPolicyVersion(1);
+        EncryptionProcessor authenticated = createEncryptionProcessorWithPolicyVersion(3);
+
+        ObjectNode legacyValue = encryptScalar(legacy, "\"secret\"");
+        ObjectNode authenticatedValue = encryptScalar(authenticated, "\"secret\"");
+
+        assertThatThrownBy(() -> decryptStored(authenticated, legacyValue))
+            .hasStackTraceContaining("algorithm version 01");
+        assertThatThrownBy(() -> decryptStored(legacy, authenticatedValue))
+            .hasStackTraceContaining("algorithm version 02");
+    }
+
+    private static ObjectNode encryptScalar(EncryptionProcessor processor, String scalarJson) throws Exception {
+        ObjectNode document = OBJECT_MAPPER.createObjectNode();
+        document.put("id", "item");
+        document.set("sensitiveString", OBJECT_MAPPER.readTree(scalarJson));
+        JsonNode encrypted = processor.encryptObjectNode(document).block();
+        return (ObjectNode) OBJECT_MAPPER.readTree(OBJECT_MAPPER.writeValueAsBytes(encrypted));
+    }
+
+    private static JsonNode decryptStored(EncryptionProcessor processor, ObjectNode stored) throws Exception {
+        return processor.decrypt(OBJECT_MAPPER.writeValueAsBytes(stored),
+            CosmosItemSerializer.DEFAULT_SERIALIZER).block().getRight();
+    }
+
+    private static ObjectNode withMarker(ObjectNode stored, EncryptionProcessor.TypeMarker marker) throws IOException {
+        byte[] value = stored.get("sensitiveString").binaryValue();
+        value[0] = (byte) marker.getValue();
+        stored.put("sensitiveString", value);
+        return stored;
     }
 }
