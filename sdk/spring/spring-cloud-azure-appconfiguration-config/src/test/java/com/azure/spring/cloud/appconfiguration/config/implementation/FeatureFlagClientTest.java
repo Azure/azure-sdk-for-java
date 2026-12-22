@@ -259,12 +259,15 @@ public class FeatureFlagClientTest {
         assertEquals("All", feature.getConditions().getRequirementType());
     }
 
-    @Test
-    public void testFeatureFlagTelemetry() {
-        Feature feature = FeatureFlagClient.createFeature(TELEMETRY_FEATURE, TEST_ENDPOINT);
+    @ParameterizedTest
+    @CsvSource({ "'',''", "'" + EMPTY_LABEL + "',''", "prod,?label=prod" })
+    public void testFeatureFlagTelemetry(String label, String suffix) {
+        FeatureFlagConfigurationSetting flag = createItemFeatureFlag(
+            ".appconfig.featureflag/", "Delta", FEATURE_VALUE_TELEMETRY, label, FEATURE_FLAG_CONTENT_TYPE, TEST_E_TAG);
+        Feature feature = FeatureFlagClient.createFeature(flag, TEST_ENDPOINT);
         String featureFlagReference = String.format("%s/kv/%s", TEST_ENDPOINT, ".appconfig.featureflag/Delta");
 
-        assertEquals(featureFlagReference, feature.getTelemetry().getMetadata().get(FEATURE_FLAG_REFERENCE));
+        assertEquals(featureFlagReference + suffix, feature.getTelemetry().getMetadata().get(FEATURE_FLAG_REFERENCE));
         assertEquals(TEST_E_TAG, feature.getTelemetry().getMetadata().get(E_TAG));
     }
 
@@ -332,6 +335,23 @@ public class FeatureFlagClientTest {
         assertEquals(expectedAllocationId, feature.getTelemetry().getMetadata().get("AllocationId"));
     }
 
+    @Test
+    public void allocationIdMatchesDotNetProviderForUnicodeValues() {
+        String flagValue = "{\"variants\":[{\"name\":\"Control\",\"configuration_value\":\"지금 구매하기\"},"
+            + "{\"name\":\"Urgency\",\"configuration_value\":\"오늘만 20% 할인\"},"
+            + "{\"name\":\"Benefit\",\"configuration_value\":\"7일 무료 체험 후 결정\"}],"
+            + "\"allocation\":{\"default_when_disabled\":\"Control\",\"default_when_enabled\":\"Control\","
+            + "\"percentile\":[{\"variant\":\"Control\",\"from\":0,\"to\":50},"
+            + "{\"variant\":\"Urgency\",\"from\":50,\"to\":75},{\"variant\":\"Benefit\",\"from\":75,\"to\":100}],"
+            + "\"seed\":\"abexp-exp\"},\"telemetry\":{\"enabled\":true}}";
+        FeatureFlagConfigurationSetting flag = createItemFeatureFlag(
+            ".appconfig.featureflag/", "OfferCtaCopy", flagValue, FEATURE_LABEL, FEATURE_FLAG_CONTENT_TYPE, TEST_E_TAG);
+
+        Feature feature = FeatureFlagClient.createFeature(flag, TEST_ENDPOINT);
+
+        assertEquals("BPCjGOUN3BKCW5VL89b3", feature.getTelemetry().getMetadata().get("AllocationId"));
+    }
+
     // Fixed vectors from the .NET provider's FeatureManagementTests.WithAllocationId.
     private static Stream<Arguments> allocationIdReferenceVectors() {
         return Stream.of(
@@ -385,6 +405,11 @@ public class FeatureFlagClientTest {
             ".appconfig.featureflag/", "TestFeature", flagValue, FEATURE_LABEL, FEATURE_FLAG_CONTENT_TYPE, TEST_E_TAG);
         Feature feature = FeatureFlagClient.createFeature(featureFlag, TEST_ENDPOINT);
         return feature.getTelemetry().getMetadata().get("AllocationId");
+    }
+
+    @Test
+    public void allocationIdEscapesHtmlSensitiveCharacters() {
+        assertEquals("zROKnc1qsb7-swcv7I4Y", allocationIdForVariantValue("\"\\\"&'<>+`/\""));
     }
 
     @Test

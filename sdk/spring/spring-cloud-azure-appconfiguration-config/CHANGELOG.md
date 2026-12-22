@@ -8,6 +8,7 @@
 
 ### Bugs Fixed
 
+- Fixed feature flag telemetry to match .NET allocation IDs for escaped variant values and omit the empty label from feature flag references. ([#51631](https://github.com/Azure/azure-sdk-for-java/issues/51631))
 - Fixed label filters discarding repeated labels, ensuring configuration settings and feature flags load in the configured order with the last label taking precedence.
 
 ### Other Changes
