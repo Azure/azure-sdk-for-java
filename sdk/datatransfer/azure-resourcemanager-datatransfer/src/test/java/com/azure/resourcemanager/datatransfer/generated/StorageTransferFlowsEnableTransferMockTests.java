@@ -23,7 +23,7 @@ public final class StorageTransferFlowsEnableTransferMockTests {
     @Test
     public void testEnableTransfer() throws Exception {
         String responseStr
-            = "{\"properties\":{\"pipeline\":\"kzpatqtdi\",\"flowId\":\"xspvckojazb\",\"transferRole\":\"Source\",\"remoteTransferFlowResourceId\":\"spftesubzpv\",\"status\":\"Rejected\",\"forceDisabledStatus\":[\"FlowTypeForceDisabled\"],\"flowProfileName\":\"tcovqseusrfjb\",\"provisioningState\":\"Succeeded\",\"storageDataResourceId\":\"fxnxml\"},\"identity\":{\"principalId\":\"oswkjmdihdcyyyzl\",\"tenantId\":\"bwzjnufzrf\",\"type\":\"None\",\"userAssignedIdentities\":{\"ubjtvgjsxmtyjjv\":{\"principalId\":\"nn\",\"clientId\":\"rtftedz\"},\"sffofwanmhksca\":{\"principalId\":\"dpw\",\"clientId\":\"btdphti\"}}},\"location\":\"azcg\",\"tags\":{\"zokscvg\":\"riwgybjp\",\"gbyfgwe\":\"lix\",\"xlcskltez\":\"qkjvxprwpxsoohu\"},\"id\":\"ugggzlfbgrdcgu\",\"name\":\"srtmdylperpiltt\",\"type\":\"zgczfcmfpfbode\"}";
+            = "{\"properties\":{\"pipeline\":\"lawiubmomsgvvjhv\",\"flowId\":\"rlohe\",\"transferRole\":\"Destination\",\"remoteTransferFlowResourceId\":\"j\",\"status\":\"Enabled\",\"forceDisabledStatus\":[\"ConnectionForceDisabled\",\"FlowTypeForceDisabled\",\"PipelineForceDisabled\"],\"flowProfileName\":\"q\",\"provisioningState\":\"Succeeded\",\"storageDataResourceId\":\"swaeqkzfz\"},\"identity\":{\"principalId\":\"oshohtotrye\",\"tenantId\":\"khxrmexznlwkbf\",\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentities\":{\"yykyalu\":{\"principalId\":\"upzerufgjblcd\",\"clientId\":\"yfcemftz\"}}},\"location\":\"kd\",\"tags\":{\"zfjjnnuxxrkk\":\"httwdowr\"},\"id\":\"hmnulwem\",\"name\":\"dcifrhjulrsulwz\",\"type\":\"flu\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,16 +32,16 @@ public final class StorageTransferFlowsEnableTransferMockTests {
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        StorageTransferFlow response
-            = manager.storageTransferFlows().enableTransfer("sem", "mesrfsvpi", com.azure.core.util.Context.NONE);
+        StorageTransferFlow response = manager.storageTransferFlows()
+            .enableTransfer("ymlcfnzhmhsurlg", "qkpmmzpstau", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("azcg", response.location());
-        Assertions.assertEquals("riwgybjp", response.tags().get("zokscvg"));
-        Assertions.assertEquals("kzpatqtdi", response.properties().pipeline());
-        Assertions.assertEquals(TransferRole.SOURCE, response.properties().transferRole());
-        Assertions.assertEquals("spftesubzpv", response.properties().remoteTransferFlowResourceId());
-        Assertions.assertEquals("tcovqseusrfjb", response.properties().flowProfileName());
-        Assertions.assertEquals("fxnxml", response.properties().storageDataResourceId());
-        Assertions.assertEquals(ManagedServiceIdentityType.NONE, response.identity().type());
+        Assertions.assertEquals("kd", response.location());
+        Assertions.assertEquals("httwdowr", response.tags().get("zfjjnnuxxrkk"));
+        Assertions.assertEquals("lawiubmomsgvvjhv", response.properties().pipeline());
+        Assertions.assertEquals(TransferRole.DESTINATION, response.properties().transferRole());
+        Assertions.assertEquals("j", response.properties().remoteTransferFlowResourceId());
+        Assertions.assertEquals("q", response.properties().flowProfileName());
+        Assertions.assertEquals("swaeqkzfz", response.properties().storageDataResourceId());
+        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED, response.identity().type());
     }
 }

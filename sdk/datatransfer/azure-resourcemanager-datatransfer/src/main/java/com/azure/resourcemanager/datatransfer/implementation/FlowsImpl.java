@@ -17,7 +17,6 @@ import com.azure.resourcemanager.datatransfer.fluent.models.GetStreamConnectionS
 import com.azure.resourcemanager.datatransfer.fluent.models.StreamSourceAddressesInner;
 import com.azure.resourcemanager.datatransfer.models.Flow;
 import com.azure.resourcemanager.datatransfer.models.Flows;
-import com.azure.resourcemanager.datatransfer.models.FlowsPatch;
 import com.azure.resourcemanager.datatransfer.models.GetDestinationEndpointPortsResult;
 import com.azure.resourcemanager.datatransfer.models.GetDestinationEndpointsResult;
 import com.azure.resourcemanager.datatransfer.models.GetStreamConnectionStringResult;
@@ -56,15 +55,6 @@ public final class FlowsImpl implements Flows {
         } else {
             return null;
         }
-    }
-
-    public void update(String resourceGroupName, String connectionName, String flowName, FlowsPatch flow) {
-        this.update(resourceGroupName, connectionName, flowName, flow, Context.NONE);
-    }
-
-    public void update(String resourceGroupName, String connectionName, String flowName, FlowsPatch flow,
-        Context context) {
-        this.serviceClient().update(resourceGroupName, connectionName, flowName, flow, context);
     }
 
     public void delete(String resourceGroupName, String connectionName, String flowName) {

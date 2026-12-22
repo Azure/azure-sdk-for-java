@@ -262,12 +262,12 @@ public interface Pipeline {
          */
         interface WithProperties {
             /**
-             * Specifies the properties property: The set of configurable properties for the Pipeline resource..
+             * Specifies the properties property: Properties of pipelines patch body..
              * 
-             * @param properties The set of configurable properties for the Pipeline resource.
+             * @param properties Properties of pipelines patch body.
              * @return the next definition stage.
              */
-            Update withProperties(PipelineProperties properties);
+            Update withProperties(PipelinesPatchProperties properties);
         }
 
         /**
