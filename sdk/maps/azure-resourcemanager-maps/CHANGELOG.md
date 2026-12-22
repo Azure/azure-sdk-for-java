@@ -1,6 +1,6 @@
 # Release History
 
-## 1.2.0 (2026-12-10)
+## 2.0.0 (2026-12-10)
 
 - Azure Resource Manager Azure Maps client library for Java. This package contains Microsoft Azure SDK for Azure Maps Management SDK. Resource Provider. Package api-version 2026-12-01. For documentation on how to use this package, please see [Azure Management Libraries for Java](https://aka.ms/azsdk/java/mgmt).
 
