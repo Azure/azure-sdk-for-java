@@ -240,7 +240,7 @@
             <configuration>
               <rules>
                 <bannedDependencies>
-                  <includes combine.children="append">
+                  <includes>
                     <include>org.apache.arrow:arrow-format:[19.0.0]</include> <!-- {x-include-update;org.apache.arrow:arrow-format;external_dependency} -->
                     <include>com.google.flatbuffers:flatbuffers-java:[25.2.10]</include> <!-- {x-include-update;com.google.flatbuffers:flatbuffers-java;external_dependency} -->
                   </includes>
@@ -280,16 +280,6 @@
                   <exclude>com.azure:azure-storage-blob</exclude>
                 </excludes>
               </artifactSet>
-
-              <filters>
-                <filter>
-                  <artifact>com.azure:azure-storage-blob</artifact>
-                  <excludes>
-                    <exclude>com/azure/storage/blob/implementation/util/apachearrow/**</exclude>
-                    <exclude>com/azure/storage/blob/implementation/util/flatbuffers/**</exclude>
-                  </excludes>
-                </filter>
-              </filters>
 
               <relocations>
                 <relocation>

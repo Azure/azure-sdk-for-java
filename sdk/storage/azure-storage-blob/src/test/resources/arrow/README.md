@@ -52,6 +52,8 @@ only for an upstream version or fix that affects the retained sources, or when n
 accessors are needed. Keep the Blob POM, `eng/versioning/external_dependencies.txt`, and the
 Blob component governance manifest in sync. Match FlatBuffers to Arrow's `dep.fbs.version`.
 
+Run the source-refresh profile from the repository root with JDK 17 or later:
+
 ```powershell
 mvn -f sdk\storage\azure-storage-blob\pom.xml package "-Dshade-apache-arrow-format" "-DskipTests"
 ```
