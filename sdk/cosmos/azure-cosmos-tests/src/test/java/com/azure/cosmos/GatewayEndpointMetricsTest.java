@@ -765,8 +765,8 @@ public class GatewayEndpointMetricsTest {
     }
 
     @Test(groups = {"unit"})
-    public void gatewayV2GaugeFollowsCachedProbeVerdictWithoutAnOverride() throws Exception {
-        Tag clientTag = Tag.of(CLIENT_CORRELATION_ID, "auto-probe");
+    public void gatewayV2GaugeRereadsCachedProbeAndEndpointsFromClient() throws Exception {
+        Tag clientTag = Tag.of(CLIENT_CORRELATION_ID, "auto-routing");
         try (CloseableMeterRegistry registry = new CloseableMeterRegistry();
              MockedStatic<Configs> configs = mockStatic(Configs.class, CALLS_REAL_METHODS)) {
             configs.when(Configs::isThinClientEnabled).thenReturn(null);
@@ -778,14 +778,17 @@ public class GatewayEndpointMetricsTest {
                 Gauge gauge = gatewayV2Gauge(registry, clientTag);
                 assertThat(gauge.value()).as("before a probe verdict").isEqualTo(0.0d);
 
-                when(endpoints.getProxyProbeDecision()).thenReturn(false);
-                assertThat(gauge.value()).as("after a failed probe").isEqualTo(0.0d);
-
                 when(endpoints.getProxyProbeDecision()).thenReturn(true);
                 assertThat(gauge.value()).as("after a successful probe").isEqualTo(1.0d);
 
+                when(endpoints.hasThinClientReadLocations()).thenReturn(false);
+                assertThat(gauge.value()).as("after V2 endpoints disappear").isEqualTo(0.0d);
+
+                when(endpoints.hasThinClientReadLocations()).thenReturn(true);
+                assertThat(gauge.value()).as("after V2 endpoints return").isEqualTo(1.0d);
+
                 when(endpoints.getProxyProbeDecision()).thenReturn(false);
-                assertThat(gauge.value()).as("after the probe fails again").isEqualTo(0.0d);
+                assertThat(gauge.value()).as("after a failed probe").isEqualTo(0.0d);
             } finally {
                 client.close();
             }
@@ -793,28 +796,19 @@ public class GatewayEndpointMetricsTest {
     }
 
     @Test(groups = {"unit"})
-    public void gatewayV2GaugeDropsToZeroWhenV2EndpointsDisappearAndRecovers() throws Exception {
-        Tag clientTag = Tag.of(CLIENT_CORRELATION_ID, "endpoint-refresh");
+    public void gatewayV2GaugeSamplesCurrentStateOnEachRead() {
+        Tag clientTag = Tag.of(CLIENT_CORRELATION_ID, "changing-state");
+        AtomicBoolean active = new AtomicBoolean(false);
         try (CloseableMeterRegistry registry = new CloseableMeterRegistry();
-             MockedStatic<Configs> configs = mockStatic(Configs.class, CALLS_REAL_METHODS)) {
-            configs.when(Configs::isThinClientEnabled).thenReturn(null);
-            GlobalEndpointManager endpoints = mock(GlobalEndpointManager.class);
-            when(endpoints.getProxyProbeDecision()).thenReturn(true);
-            when(endpoints.hasThinClientReadLocations()).thenReturn(true);
-            RxDocumentClientImpl client = createRxDocClientWithGatewayV2Gauge(
-                ConnectionMode.GATEWAY, true, "masterKey", gatewayMetricsConfig(registry), endpoints, registry, clientTag);
-            try {
-                Gauge gauge = gatewayV2Gauge(registry, clientTag);
-                assertThat(gauge.value()).isEqualTo(1.0d);
+             GatewayVersionMetrics metrics = registerGatewayV2Gauge(registry, clientTag, active::get)) {
+            Gauge gauge = gatewayV2Gauge(registry, clientTag);
+            assertThat(gauge.value()).isEqualTo(0.0d);
 
-                when(endpoints.hasThinClientReadLocations()).thenReturn(false);
-                assertThat(gauge.value()).isEqualTo(0.0d);
+            active.set(true);
+            assertThat(gauge.value()).isEqualTo(1.0d);
 
-                when(endpoints.hasThinClientReadLocations()).thenReturn(true);
-                assertThat(gauge.value()).isEqualTo(1.0d);
-            } finally {
-                client.close();
-            }
+            active.set(false);
+            assertThat(gauge.value()).isEqualTo(0.0d);
         }
     }
 
@@ -964,13 +958,9 @@ public class GatewayEndpointMetricsTest {
             assertGarbageCollected(abandonedRefs[1], "captured client state");
             assertThat(gatewayV2Gauge(registry, clientTag).value()).isNaN();
 
-            AtomicBoolean active = new AtomicBoolean(false);
-            try (GatewayVersionMetrics replacement = registerGatewayV2Gauge(registry, clientTag, active::get)) {
+            try (GatewayVersionMetrics replacement = registerGatewayV2Gauge(registry, clientTag, () -> false)) {
                 assertThat(registry.find(GATEWAY_V2_ENABLED.toString()).gauges()).hasSize(1);
-                Gauge replacementGauge = gatewayV2Gauge(registry, clientTag);
-                assertThat(replacementGauge.value()).isEqualTo(0.0d);
-                active.set(true);
-                assertThat(replacementGauge.value()).isEqualTo(1.0d);
+                assertThat(gatewayV2Gauge(registry, clientTag).value()).isEqualTo(0.0d);
             }
             assertThat(registry.find(GATEWAY_V2_ENABLED.toString()).gauges()).isEmpty();
         }

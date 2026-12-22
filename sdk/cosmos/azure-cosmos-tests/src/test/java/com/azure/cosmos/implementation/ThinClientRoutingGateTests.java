@@ -172,12 +172,23 @@ public class ThinClientRoutingGateTests {
     }
 
     @Test(groups = "unit")
-    public void isThinClientActiveForClient_matchesRoutingGateTruthTable() {
+    public void clientEligibilityMatchesExpectedDecisionsAndEligibleReadRouting() {
         RxDocumentServiceRequest eligibleRead = mockDocumentRequest(OperationType.Read);
+        Boolean[] states = {null, Boolean.FALSE, Boolean.TRUE};
+        // Rows are override states; columns are probe verdicts. Both use the order above.
+        boolean[][] expectedWhenClientAndEndpointsAreEligible = {
+            {false, false, true},
+            {false, false, false},
+            {true, true, true}
+        };
         for (boolean canBeUsed : new boolean[] {false, true}) {
             for (boolean hasLocations : new boolean[] {false, true}) {
-                for (Boolean enabled : new Boolean[] {null, Boolean.FALSE, Boolean.TRUE}) {
-                    for (Boolean probe : new Boolean[] {null, Boolean.FALSE, Boolean.TRUE}) {
+                for (int overrideIndex = 0; overrideIndex < states.length; overrideIndex++) {
+                    for (int probeIndex = 0; probeIndex < states.length; probeIndex++) {
+                        Boolean enabled = states[overrideIndex];
+                        Boolean probe = states[probeIndex];
+                        boolean expected = canBeUsed && hasLocations
+                            && expectedWhenClientAndEndpointsAreEligible[overrideIndex][probeIndex];
                         boolean clientActive = ThinClientConnectivityConfig.isThinClientActiveForClient(
                             canBeUsed, hasLocations, enabled, probe);
                         boolean requestRouted = ThinClientConnectivityConfig.shouldUseThinClientStoreModel(
@@ -185,6 +196,7 @@ public class ThinClientRoutingGateTests {
                         assertThat(clientActive)
                             .as("canBeUsed=%s, hasLocations=%s, enabled=%s, probe=%s",
                                 canBeUsed, hasLocations, enabled, probe)
+                            .isEqualTo(expected)
                             .isEqualTo(requestRouted);
                     }
                 }
