@@ -22,7 +22,7 @@ public final class OffersListByPublisherMockTests {
     @Test
     public void testListByPublisher() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"provisioningState\":\"newnuwk\",\"publisherId\":\"zzetlvhdy\",\"content\":\"lvwywjvrlgqp\",\"contentVersion\":\"lzpddarcbcdw\",\"skuMappings\":[{\"catalogPlanId\":\"ebajadknms\",\"marketplaceSkuId\":\"doprwkampy\",\"marketplaceSkuVersions\":[\"bldz\",\"iudrcycmwhuzym\"]},{\"catalogPlanId\":\"hihqknlvkmnbzko\",\"marketplaceSkuId\":\"iildcpu\",\"marketplaceSkuVersions\":[\"quxsyjofp\",\"vedrobujn\",\"gybuxmqxigid\"]}]},\"id\":\"l\",\"name\":\"jgcpskgrhnytslg\",\"type\":\"az\"}]}";
+            = "{\"value\":[{\"properties\":{\"provisioningState\":\"sqosecxlngou\",\"publisherId\":\"izp\",\"content\":\"fxzspfyvslazippl\",\"contentVersion\":\"tdumjtycildrzn\",\"skuMappings\":[{\"catalogPlanId\":\"z\",\"marketplaceSkuId\":\"hkwxfugfzi\",\"marketplaceSkuVersions\":[\"duyjnqzbr\",\"cakmfckviyjuca\",\"nsbqoitwhmuc\",\"iuh\"]},{\"catalogPlanId\":\"yvehyk\",\"marketplaceSkuId\":\"lyqdvpqfbxgyc\",\"marketplaceSkuVersions\":[\"sdmtxqlefnoh\",\"yw\"]},{\"catalogPlanId\":\"opkyllreyenjpw\",\"marketplaceSkuId\":\"sfwtwrsvev\",\"marketplaceSkuVersions\":[\"qswxhqhgkhtbzvul\"]},{\"catalogPlanId\":\"vvjncpmyhtxgdmv\",\"marketplaceSkuId\":\"cmixmlwkfefbcyjr\",\"marketplaceSkuVersions\":[\"qeebudfyimooaezk\",\"omsgoihlqwbywaaz\",\"aeeekfztvna\"]}]},\"id\":\"bbt\",\"name\":\"wnoljdkx\",\"type\":\"mewyaolclzxkr\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,14 +32,14 @@ public final class OffersListByPublisherMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<Offer> response = manager.offers()
-            .listByPublisher("pgup", "jlbsmndafbncuyj", "ykcnhpplzhc", "zxjziuu", com.azure.core.util.Context.NONE);
+            .listByPublisher("gdobimor", "olxosgihtrxueqb", "xqfg", "znjqswshe", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("zzetlvhdy", response.iterator().next().publisherId());
-        Assertions.assertEquals("lvwywjvrlgqp", response.iterator().next().content());
-        Assertions.assertEquals("lzpddarcbcdw", response.iterator().next().contentVersion());
-        Assertions.assertEquals("ebajadknms", response.iterator().next().skuMappings().get(0).catalogPlanId());
-        Assertions.assertEquals("doprwkampy", response.iterator().next().skuMappings().get(0).marketplaceSkuId());
-        Assertions.assertEquals("bldz",
+        Assertions.assertEquals("izp", response.iterator().next().publisherId());
+        Assertions.assertEquals("fxzspfyvslazippl", response.iterator().next().content());
+        Assertions.assertEquals("tdumjtycildrzn", response.iterator().next().contentVersion());
+        Assertions.assertEquals("z", response.iterator().next().skuMappings().get(0).catalogPlanId());
+        Assertions.assertEquals("hkwxfugfzi", response.iterator().next().skuMappings().get(0).marketplaceSkuId());
+        Assertions.assertEquals("duyjnqzbr",
             response.iterator().next().skuMappings().get(0).marketplaceSkuVersions().get(0));
     }
 }

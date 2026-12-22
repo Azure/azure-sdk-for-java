@@ -10,6 +10,7 @@
   <version>1.0.0</version><!-- Need not change for every release-->
 
   <modules>
+    <module>azure-resourcemanager-marketplace-professionalservice</module>
     <module>azure-resourcemanager-marketplace-saas</module>
   </modules>
 </project>

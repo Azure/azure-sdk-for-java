@@ -167,7 +167,6 @@ public class BenchmarkOrchestrator {
                                 cosmosReporter = CosmosMetricsReporter.create(
                                     cosmosSimpleRegistry, config.getCosmosReporterConfig(),
                                     String.join("+", ops), config.getConcurrency());
-                                cosmosReporter.start(config.getPrintingInterval(), TimeUnit.SECONDS);
                                 break;
 
                             case APPLICATION_INSIGHTS:
@@ -202,7 +201,12 @@ public class BenchmarkOrchestrator {
                     // 3. Cool-down: wait for CPU to settle after data ingestion before measuring workload
                     CpuMonitor.awaitCoolDown(baselineCpu);
 
-                    // 4. Run workload — orchestrator dispatches operations across tenants
+                    // 4. Start CosmosMetricsReporter right before the active workload window
+                    if (cosmosReporter != null) {
+                        cosmosReporter.start(config.getPrintingInterval(), TimeUnit.SECONDS);
+                    }
+
+                    // 5. Run workload — orchestrator dispatches operations across tenants
                     runWorkloadWithFaultInjection(benchmarks, cycle, config, benchmarkScheduler);
                     logger.info("[LIFECYCLE] POST_WORKLOAD cycle={} timestamp={}", cycle, Instant.now());
 

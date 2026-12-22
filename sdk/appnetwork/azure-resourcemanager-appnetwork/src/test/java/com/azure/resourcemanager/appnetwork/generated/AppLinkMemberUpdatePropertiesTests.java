@@ -20,35 +20,35 @@ public final class AppLinkMemberUpdatePropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AppLinkMemberUpdateProperties model = BinaryData.fromString(
-            "{\"upgradeProfile\":{\"mode\":\"SelfManaged\",\"fullyManagedUpgradeProfile\":{\"releaseChannel\":\"Stable\"},\"selfManagedUpgradeProfile\":{\"version\":\"w\"}},\"connectivityProfile\":{\"eastWestGateway\":{\"visibility\":\"Internal\"},\"network\":\"vuhrhcffcyddgl\"}}")
+            "{\"upgradeProfile\":{\"mode\":\"FullyManaged\",\"fullyManagedUpgradeProfile\":{\"releaseChannel\":\"Stable\"},\"selfManagedUpgradeProfile\":{\"version\":\"pgvdf\"}},\"connectivityProfile\":{\"eastWestGateway\":{\"visibility\":\"External\"},\"network\":\"tutqxlngxlefgug\"}}")
             .toObject(AppLinkMemberUpdateProperties.class);
-        Assertions.assertEquals(UpgradeMode.SELF_MANAGED, model.upgradeProfile().mode());
+        Assertions.assertEquals(UpgradeMode.FULLY_MANAGED, model.upgradeProfile().mode());
         Assertions.assertEquals(UpgradeReleaseChannel.STABLE,
             model.upgradeProfile().fullyManagedUpgradeProfile().releaseChannel());
-        Assertions.assertEquals("w", model.upgradeProfile().selfManagedUpgradeProfile().version());
-        Assertions.assertEquals(EastWestGatewayVisibility.INTERNAL,
+        Assertions.assertEquals("pgvdf", model.upgradeProfile().selfManagedUpgradeProfile().version());
+        Assertions.assertEquals(EastWestGatewayVisibility.EXTERNAL,
             model.connectivityProfile().eastWestGateway().visibility());
-        Assertions.assertEquals("vuhrhcffcyddgl", model.connectivityProfile().network());
+        Assertions.assertEquals("tutqxlngxlefgug", model.connectivityProfile().network());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         AppLinkMemberUpdateProperties model = new AppLinkMemberUpdateProperties()
-            .withUpgradeProfile(new UpgradeProfileUpdate().withMode(UpgradeMode.SELF_MANAGED)
+            .withUpgradeProfile(new UpgradeProfileUpdate().withMode(UpgradeMode.FULLY_MANAGED)
                 .withFullyManagedUpgradeProfile(
                     new FullyManagedUpgradeProfileUpdate().withReleaseChannel(UpgradeReleaseChannel.STABLE))
-                .withSelfManagedUpgradeProfile(new SelfManagedUpgradeProfileUpdate().withVersion("w")))
+                .withSelfManagedUpgradeProfile(new SelfManagedUpgradeProfileUpdate().withVersion("pgvdf")))
             .withConnectivityProfile(new ConnectivityProfileUpdate()
                 .withEastWestGateway(
-                    new EastWestGatewayProfileUpdate().withVisibility(EastWestGatewayVisibility.INTERNAL))
-                .withNetwork("vuhrhcffcyddgl"));
+                    new EastWestGatewayProfileUpdate().withVisibility(EastWestGatewayVisibility.EXTERNAL))
+                .withNetwork("tutqxlngxlefgug"));
         model = BinaryData.fromObject(model).toObject(AppLinkMemberUpdateProperties.class);
-        Assertions.assertEquals(UpgradeMode.SELF_MANAGED, model.upgradeProfile().mode());
+        Assertions.assertEquals(UpgradeMode.FULLY_MANAGED, model.upgradeProfile().mode());
         Assertions.assertEquals(UpgradeReleaseChannel.STABLE,
             model.upgradeProfile().fullyManagedUpgradeProfile().releaseChannel());
-        Assertions.assertEquals("w", model.upgradeProfile().selfManagedUpgradeProfile().version());
-        Assertions.assertEquals(EastWestGatewayVisibility.INTERNAL,
+        Assertions.assertEquals("pgvdf", model.upgradeProfile().selfManagedUpgradeProfile().version());
+        Assertions.assertEquals(EastWestGatewayVisibility.EXTERNAL,
             model.connectivityProfile().eastWestGateway().visibility());
-        Assertions.assertEquals("vuhrhcffcyddgl", model.connectivityProfile().network());
+        Assertions.assertEquals("tutqxlngxlefgug", model.connectivityProfile().network());
     }
 }

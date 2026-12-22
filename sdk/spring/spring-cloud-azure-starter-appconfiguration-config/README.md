@@ -21,7 +21,7 @@ This starter packages the `spring-cloud-azure-appconfiguration-config-web` and `
 <dependency>
     <groupId>com.azure.spring</groupId>
     <artifactId>spring-cloud-azure-starter-appconfiguration-config</artifactId>
-    <version>7.5.1</version>
+    <version>7.6.0-beta.1</version>
 </dependency>
 ```
 [//]: # ({x-version-update-end})
@@ -33,7 +33,7 @@ When importing `spring-cloud-azure-dependencies:7.5.0`, also declare the followi
 <dependency>
     <groupId>com.azure.spring</groupId>
     <artifactId>spring-cloud-azure-appconfiguration-config-web</artifactId>
-    <version>7.5.1</version>
+    <version>7.6.0-beta.1</version>
 </dependency>
 ```
 [//]: # ({x-version-update-end})

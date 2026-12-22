@@ -13,6 +13,24 @@ import com.azure.resourcemanager.compute.workloadmanager.models.VersionPolicy;
  */
 public final class CapabilitiesCreateOrUpdateSamples {
     /*
+     * x-ms-original-file: 2026-11-01-preview/Capabilities_CreateOrUpdate_PodSnapshotRestore.json
+     */
+    /**
+     * Sample code: Enable the Pod Snapshot Restore capability with the default version policy.
+     * 
+     * @param manager Entry point to ComputeWorkloadManagerManager.
+     */
+    public static void enableThePodSnapshotRestoreCapabilityWithTheDefaultVersionPolicy(
+        com.azure.resourcemanager.compute.workloadmanager.ComputeWorkloadManagerManager manager) {
+        manager.capabilities()
+            .define("podSnapshotRestore")
+            .withExistingWorkloadSpace("rg-workload", "managed-agents-prod")
+            .withProperties(new CapabilityProperties())
+            .withKind(CapabilityKind.POD_SNAPSHOT_RESTORE)
+            .create();
+    }
+
+    /*
      * x-ms-original-file: 2026-11-01-preview/Capabilities_CreateOrUpdate_AgentSandbox.json
      */
     /**
@@ -24,7 +42,6 @@ public final class CapabilitiesCreateOrUpdateSamples {
         com.azure.resourcemanager.compute.workloadmanager.ComputeWorkloadManagerManager manager) {
         manager.capabilities()
             .define("agentSandbox")
-            .withRegion("eastus2")
             .withExistingWorkloadSpace("rg-workload", "managed-agents-prod")
             .withProperties(new CapabilityProperties().withVersionPolicy(VersionPolicy.SERVICE_MANAGED))
             .withKind(CapabilityKind.AGENT_SANDBOX)

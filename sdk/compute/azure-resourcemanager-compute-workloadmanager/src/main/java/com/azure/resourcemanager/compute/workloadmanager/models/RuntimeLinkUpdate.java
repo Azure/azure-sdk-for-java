@@ -9,18 +9,12 @@ import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
-import java.util.Map;
 
 /**
  * Mutable properties of a runtime link.
  */
 @Fluent
 public final class RuntimeLinkUpdate implements JsonSerializable<RuntimeLinkUpdate> {
-    /*
-     * Resource tags.
-     */
-    private Map<String, String> tags;
-
     /*
      * The resource-specific properties for this resource.
      */
@@ -30,26 +24,6 @@ public final class RuntimeLinkUpdate implements JsonSerializable<RuntimeLinkUpda
      * Creates an instance of RuntimeLinkUpdate class.
      */
     public RuntimeLinkUpdate() {
-    }
-
-    /**
-     * Get the tags property: Resource tags.
-     * 
-     * @return the tags value.
-     */
-    public Map<String, String> tags() {
-        return this.tags;
-    }
-
-    /**
-     * Set the tags property: Resource tags.
-     * 
-     * @param tags the tags value to set.
-     * @return the RuntimeLinkUpdate object itself.
-     */
-    public RuntimeLinkUpdate withTags(Map<String, String> tags) {
-        this.tags = tags;
-        return this;
     }
 
     /**
@@ -78,7 +52,6 @@ public final class RuntimeLinkUpdate implements JsonSerializable<RuntimeLinkUpda
     @Override
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
-        jsonWriter.writeMapField("tags", this.tags, (writer, element) -> writer.writeString(element));
         jsonWriter.writeJsonField("properties", this.properties);
         return jsonWriter.writeEndObject();
     }
@@ -94,10 +67,7 @@ public final class RuntimeLinkUpdate implements JsonSerializable<RuntimeLinkUpda
     public static RuntimeLinkUpdate fromJson(JsonReader jsonReader) throws IOException {
         return com.azure.resourcemanager.compute.workloadmanager.implementation.ResourceManagerUtils
             .readObject(jsonReader, RuntimeLinkUpdate::new, (deserializedRuntimeLinkUpdate, fieldName, reader) -> {
-                if ("tags".equals(fieldName)) {
-                    Map<String, String> tags = reader.readMap(reader1 -> reader1.getString());
-                    deserializedRuntimeLinkUpdate.tags = tags;
-                } else if ("properties".equals(fieldName)) {
+                if ("properties".equals(fieldName)) {
                     deserializedRuntimeLinkUpdate.properties = RuntimeLinkUpdateProperties.fromJson(reader);
                 } else {
                     reader.skipChildren();

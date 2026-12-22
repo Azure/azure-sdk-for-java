@@ -27,7 +27,7 @@ public final class UpdateRunsDeleteMockTests {
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        manager.updateRuns().delete("xbfckmoal", "axvwxtxuzh", "ojyffwflbkjc", "z", com.azure.core.util.Context.NONE);
+        manager.updateRuns().delete("dkckr", "ovqdmhcej", "tfsmacjak", "kqwxqds", com.azure.core.util.Context.NONE);
 
     }
 }

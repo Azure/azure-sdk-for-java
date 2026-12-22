@@ -1,14 +1,19 @@
 # Release History
 
-## 1.7.0-beta.1 (Unreleased)
-
-### Features Added
-
-### Breaking Changes
+## 1.6.3 (2026-12-20)
 
 ### Bugs Fixed
 
+- Added stricter validation for URL path parameters.
+
+## 1.6.2 (2026-12-11)
+
 ### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-core` from `1.61.0` to version `1.62.0`.
+- Upgraded `azure-core-http-netty` from `1.17.0` to version `1.18.0`.
 
 ## 1.6.1 (2026-11-02)
 

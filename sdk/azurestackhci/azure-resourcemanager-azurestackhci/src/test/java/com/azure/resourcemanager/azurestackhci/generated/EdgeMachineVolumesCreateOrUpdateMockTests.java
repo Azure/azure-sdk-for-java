@@ -23,7 +23,7 @@ public final class EdgeMachineVolumesCreateOrUpdateMockTests {
     @Test
     public void testCreateOrUpdate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"volumeConfiguration\":{\"reserved\":\"mmczupdcbg\"},\"reportedProperties\":{\"partitionId\":\"sdbk\",\"offsetInBytes\":5156085999852568552,\"name\":\"umgsiv\",\"path\":\"kscwbshfihvl\",\"parentDiskId\":\"ceylaulpuexyigxz\",\"isBoot\":true,\"sizeInBytes\":\"xdslspgnndef\",\"sizeRemainingInBytes\":\"sbyhwlvsvs\",\"fileSystem\":\"taprqtfkmvzrkp\"},\"provisioningState\":\"Succeeded\"},\"id\":\"dwfcuhbgftfv\",\"name\":\"ukkmv\",\"type\":\"enegpdqrjylw\"}";
+            = "{\"properties\":{\"volumeConfiguration\":{\"reserved\":\"dw\"},\"reportedProperties\":{\"partitionId\":\"euxgmigso\",\"offsetInBytes\":8295236265575961311,\"name\":\"n\",\"path\":\"iimerffhgvcymdd\",\"parentDiskId\":\"ilhggaj\",\"isBoot\":true,\"sizeInBytes\":\"bobmolj\",\"sizeRemainingInBytes\":\"chh\",\"fileSystem\":\"zi\"},\"provisioningState\":\"Succeeded\"},\"id\":\"quajpo\",\"name\":\"pdj\",\"type\":\"yotg\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,12 +33,12 @@ public final class EdgeMachineVolumesCreateOrUpdateMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         EdgeMachineVolume response = manager.edgeMachineVolumes()
-            .define("gubqkfnoxhvoyj")
-            .withExistingEdgeMachine("fbvhgykzov", "tvymdqaymqmyrn")
-            .withProperties(
-                new EdgeMachineVolumeProperties().withVolumeConfiguration(new VolumeConfiguration().withReserved("r")))
+            .define("omuogeqeapaseq")
+            .withExistingEdgeMachine("ppvjs", "uouoqtenq")
+            .withProperties(new EdgeMachineVolumeProperties()
+                .withVolumeConfiguration(new VolumeConfiguration().withReserved("pfre")))
             .create();
 
-        Assertions.assertEquals("mmczupdcbg", response.properties().volumeConfiguration().reserved());
+        Assertions.assertEquals("dw", response.properties().volumeConfiguration().reserved());
     }
 }

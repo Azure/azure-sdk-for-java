@@ -91,7 +91,7 @@ public abstract class KeyClientTestBase extends TestProxyTestBase {
     protected boolean isHsmEnabled = false;
     protected boolean runManagedHsmTest = false;
     protected boolean runReleaseKeyTest = getTestMode() == TestMode.PLAYBACK
-        || Configuration.getGlobalConfiguration().get("AZURE_KEYVAULT_ATTESTATION_URL") != null;
+        || TestUtils.getOptionalFixtureEndpoint("AZURE_KEYVAULT_ATTESTATION_URL", null) != null;
 
     private static TestMode initializeTestMode() {
         final String azureTestMode = Configuration.getGlobalConfiguration().get("AZURE_TEST_MODE");
@@ -451,7 +451,7 @@ public abstract class KeyClientTestBase extends TestProxyTestBase {
 
     void releaseKeyRunner(BiConsumer<CreateRsaKeyOptions, String> testRunner) {
         final String attestationUrl
-            = Configuration.getGlobalConfiguration().get("AZURE_KEYVAULT_ATTESTATION_URL", "https://localhost:8080");
+            = TestUtils.getOptionalFixtureEndpoint("AZURE_KEYVAULT_ATTESTATION_URL", "https://localhost:8080");
         final String releasePolicyContents = "{" + "\"anyOf\": [" + "{" + "\"allOf\": [" + "{"
             + "\"claim\": \"sdk-test\"," + "\"equals\": \"true\"" + "}" + "]," + "\"authority\": \"" + attestationUrl
             + "\"" + "}" + "]," + "\"version\": \"1.0.0\"" + "}";
@@ -562,7 +562,7 @@ public abstract class KeyClientTestBase extends TestProxyTestBase {
 
     public String getEndpoint() {
         final String endpoint = isHsmEnabled
-            ? Configuration.getGlobalConfiguration().get("AZURE_MANAGEDHSM_ENDPOINT", "https://localhost:8080")
+            ? TestUtils.getOptionalFixtureEndpoint("AZURE_MANAGEDHSM_ENDPOINT", "https://localhost:8080")
             : Configuration.getGlobalConfiguration().get("AZURE_KEYVAULT_ENDPOINT", "https://localhost:8080");
 
         Objects.requireNonNull(endpoint);

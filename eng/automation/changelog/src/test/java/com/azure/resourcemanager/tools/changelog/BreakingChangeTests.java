@@ -66,7 +66,7 @@ public class BreakingChangeTests {
             + "* `VALUE` was removed\n"
             + "* `sku()` was removed\n\n", breakingChange.getForChangelog());
         Assertions.assertEquals(java.util.Arrays.asList(
-            "`MyClass`: changed from a class to an interface.",
+            "`MyClass`: Changed from a class to an interface.",
             "`MyClass`: Required stage 3 was removed",
             "`MyClass`: `VALUE` was removed",
             "`MyClass`: `sku()` was removed"), breakingChange.getItems());

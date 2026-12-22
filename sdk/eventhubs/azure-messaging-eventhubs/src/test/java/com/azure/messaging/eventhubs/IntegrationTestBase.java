@@ -45,7 +45,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
  * Test base for running integration tests.
  */
 public abstract class IntegrationTestBase extends TestProxyTestBase {
-    // The number of partitions we create in test-resources.json.
+    // The number of partitions we create in test-resources.bicep.
     // Partitions 0 and 1 are used for consume-only operations. 2, 3, and 4 are used to publish or consume events.
     protected static final int NUMBER_OF_PARTITIONS = 5;
     protected static final List<String> EXPECTED_PARTITION_IDS

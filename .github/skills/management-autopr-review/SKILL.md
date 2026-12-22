@@ -227,9 +227,12 @@ verification. Resolved items cite resolution evidence without requesting
 action. Informational items provide context without requesting action.
 `MGMT-RELEASE-PLAN` cites the PR description. Reuse stable IDs across commits,
 except that a changed `MGMT-API-VERSION` value is emitted again as `New`.
-When a new head SHA passes the Java gate, include each still-applicable prior
-item as `Carried forward` in the replacement current-state comment; do not
-restate its question as `New`.
+A replacement requires a new concern, a newly verified resolution, or a
+material change to evidence or requested action. A new head SHA, unrelated
+Java changes, and unchanged findings or informational context do not count.
+Use `noop` before the critic when nothing changed, and again if no material
+change survives the critic. Only in a warranted replacement, include each
+still-applicable prior item as `Carried forward`, not `New`.
 
 Before raising a Warning, check relevant earlier resolutions and author
 replies, not only the latest workflow comment. A verified reply remains

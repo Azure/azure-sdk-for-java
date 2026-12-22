@@ -16,11 +16,11 @@ public final class RuntimeLinksUpdateSamples {
      * x-ms-original-file: 2026-11-01-preview/RuntimeLinks_Update.json
      */
     /**
-     * Sample code: Update runtime link capacity.
+     * Sample code: Update runtime link capacity intent.
      * 
      * @param manager Entry point to ComputeWorkloadManagerManager.
      */
-    public static void updateRuntimeLinkCapacity(
+    public static void updateRuntimeLinkCapacityIntent(
         com.azure.resourcemanager.compute.workloadmanager.ComputeWorkloadManagerManager manager) {
         RuntimeLink resource = manager.runtimeLinks()
             .getWithResponse("rg-workload", "managed-agents-prod", "default", com.azure.core.util.Context.NONE)

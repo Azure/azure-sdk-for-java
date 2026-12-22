@@ -55,7 +55,7 @@ public class FeedRangeTest extends TestSuiteBase {
         safeCloseSyncClient(houseKeepingClient);
     }
 
-    @Test(groups = { "emulator" }, timeOut = TIMEOUT)
+    @Test(groups = { "emulator" }, timeOut = CONTROL_PLANE_TIMEOUT)
     public void feedRange_RecreateContainerWithSameName() {
         String containerName = UUID.randomUUID().toString();
         String databaseName = preExistingDatabaseId;
@@ -74,7 +74,7 @@ public class FeedRangeTest extends TestSuiteBase {
         }
     }
 
-    @Test(groups = { "emulator" }, timeOut = TIMEOUT)
+    @Test(groups = { "emulator" }, timeOut = CONTROL_PLANE_TIMEOUT)
     public void feedRange_withForceRefresh() {
         String containerName = UUID.randomUUID().toString();
         String databaseName = preExistingDatabaseId;
@@ -97,7 +97,7 @@ public class FeedRangeTest extends TestSuiteBase {
         houseKeepingClient.getDatabase(databaseName).getContainer(containerName).delete();
     }
 
-    @Test(groups = { "emulator" }, timeOut = TIMEOUT)
+    @Test(groups = { "emulator" }, timeOut = CONTROL_PLANE_TIMEOUT)
     public void feedRange_noForceRefresh() {
         String containerName = UUID.randomUUID().toString();
         String databaseName = preExistingDatabaseId;

@@ -11,7 +11,7 @@ public final class StorageInitiatorTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         StorageInitiator model = BinaryData.fromString(
-            "{\"initiatorType\":\"iSCSI\",\"initiatorIdentifier\":\"ultassae\",\"portWorldWideName\":\"wnaze\",\"ethernetAdapterName\":\"bkajlcyizy\",\"ethernetAdapterMacAddress\":\"cvxodkrvfsxxby\",\"operationalStatus\":\"sqlv\"}")
+            "{\"initiatorType\":\"Unknown\",\"initiatorIdentifier\":\"jauwcgxefnohaitr\",\"portWorldWideName\":\"izerw\",\"ethernetAdapterName\":\"dasmxu\",\"ethernetAdapterMacAddress\":\"fbngfcocef\",\"operationalStatus\":\"riylfmpztra\"}")
             .toObject(StorageInitiator.class);
     }
 }

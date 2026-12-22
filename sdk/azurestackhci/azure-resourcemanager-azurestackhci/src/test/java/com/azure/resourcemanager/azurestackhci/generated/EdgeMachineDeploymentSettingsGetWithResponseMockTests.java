@@ -22,7 +22,7 @@ public final class EdgeMachineDeploymentSettingsGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"provisioningState\":\"Updating\",\"deploymentConfiguration\":{\"version\":\"itxrrgkwiyoyh\",\"scaleUnits\":[{\"deploymentData\":{\"storageType\":\"SANFC\"}},{\"deploymentData\":{\"storageType\":\"SANFC\"}},{\"deploymentData\":{\"storageType\":\"SANFC\"}},{\"deploymentData\":{\"storageType\":\"S2D\"}}]},\"reportedProperties\":{\"validationStatus\":{\"status\":\"kwoytcach\",\"steps\":[{},{}]},\"deploymentStatus\":{\"status\":\"uewlfwfiikqcdnzs\",\"steps\":[{},{},{},{}]}}},\"id\":\"gne\",\"name\":\"o\",\"type\":\"mcrxlyzoaho\"}";
+            = "{\"properties\":{\"provisioningState\":\"Deleted\",\"deploymentConfiguration\":{\"version\":\"cnbgibklscwdko\",\"scaleUnits\":[{\"deploymentData\":{\"storageType\":\"S2D\"}},{\"deploymentData\":{\"storageType\":\"SANFC\"}}]},\"reportedProperties\":{\"validationStatus\":{\"status\":\"v\",\"steps\":[{},{}]},\"deploymentStatus\":{\"status\":\"t\",\"steps\":[{}]}}},\"id\":\"retsny\",\"name\":\"ceulbyz\",\"type\":\"c\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,11 +32,11 @@ public final class EdgeMachineDeploymentSettingsGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         EdgeMachineDeploymentSetting response = manager.edgeMachineDeploymentSettings()
-            .getWithResponse("eaeyzwloqrmgdhym", "pvlxtywu", "hj", com.azure.core.util.Context.NONE)
+            .getWithResponse("wcgjjioqwuuogdkp", "mwr", "uqjde", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("itxrrgkwiyoyh", response.properties().deploymentConfiguration().version());
-        Assertions.assertEquals(NodeStorageType.SAN_FC,
+        Assertions.assertEquals("cnbgibklscwdko", response.properties().deploymentConfiguration().version());
+        Assertions.assertEquals(NodeStorageType.S2D,
             response.properties().deploymentConfiguration().scaleUnits().get(0).deploymentData().storageType());
     }
 }

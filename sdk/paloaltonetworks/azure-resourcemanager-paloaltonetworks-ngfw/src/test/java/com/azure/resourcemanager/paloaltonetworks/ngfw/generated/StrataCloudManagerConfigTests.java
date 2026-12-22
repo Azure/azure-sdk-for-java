@@ -12,14 +12,14 @@ public final class StrataCloudManagerConfigTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         StrataCloudManagerConfig model
-            = BinaryData.fromString("{\"cloudManagerName\":\"gdyftumrtwna\"}").toObject(StrataCloudManagerConfig.class);
-        Assertions.assertEquals("gdyftumrtwna", model.cloudManagerName());
+            = BinaryData.fromString("{\"cloudManagerName\":\"ejwcwwqiok\"}").toObject(StrataCloudManagerConfig.class);
+        Assertions.assertEquals("ejwcwwqiok", model.cloudManagerName());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        StrataCloudManagerConfig model = new StrataCloudManagerConfig().withCloudManagerName("gdyftumrtwna");
+        StrataCloudManagerConfig model = new StrataCloudManagerConfig().withCloudManagerName("ejwcwwqiok");
         model = BinaryData.fromObject(model).toObject(StrataCloudManagerConfig.class);
-        Assertions.assertEquals("gdyftumrtwna", model.cloudManagerName());
+        Assertions.assertEquals("ejwcwwqiok", model.cloudManagerName());
     }
 }

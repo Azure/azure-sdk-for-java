@@ -9,7 +9,7 @@ package com.azure.resourcemanager.azurestackhci.generated;
  */
 public final class EdgeMachineJobsGetSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineJobs_Get_ProvisionOs.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineJobs_Get_ProvisionOs.json
      */
     /**
      * Sample code: EdgeMachineJobs_Get_ProvisionOs.
@@ -23,7 +23,7 @@ public final class EdgeMachineJobsGetSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineJobs_Get_CollectLog.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineJobs_Get_CollectLog.json
      */
     /**
      * Sample code: EdgeMachineJobs_Get_CollectLog.
@@ -37,7 +37,7 @@ public final class EdgeMachineJobsGetSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineJobs_Get_RemoteSupport.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineJobs_Get_RemoteSupport.json
      */
     /**
      * Sample code: EdgeMachineJobs_Get_RemoteSupport.

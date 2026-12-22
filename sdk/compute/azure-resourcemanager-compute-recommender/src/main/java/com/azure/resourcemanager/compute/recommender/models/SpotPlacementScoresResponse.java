@@ -48,6 +48,14 @@ public interface SpotPlacementScoresResponse {
     List<PlacementScore> placementScores();
 
     /**
+     * Gets the priority property: The virtual machine priority the placement scores were generated for, either `Spot`
+     * or `SpotPlus`. Always returned, including when the request omitted `priority`.
+     * 
+     * @return the priority value.
+     */
+    SpotPlacementPriority priority();
+
+    /**
      * Gets the inner com.azure.resourcemanager.compute.recommender.fluent.models.SpotPlacementScoresResponseInner
      * object.
      * 
