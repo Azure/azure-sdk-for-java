@@ -721,11 +721,10 @@ public class GatewayEndpointMetricsTest {
             GlobalEndpointManager endpoints = mock(GlobalEndpointManager.class);
             when(endpoints.hasThinClientReadLocations()).thenReturn(hasLocations);
             when(endpoints.getProxyProbeDecision()).thenReturn(probeDecision);
-            CosmosClientTelemetryConfig config = gatewayMetricsConfig(registry);
             Tag clientTag = Tag.of(CLIENT_CORRELATION_ID, ClientTelemetryMetrics.escape("client #1/" + authMode));
-            RxDocumentClientImpl client = createUnitRxClient(mode, http2Enabled, authMode, config, endpoints);
+            RxDocumentClientImpl client = createRxDocClientWithGatewayV2Gauge(
+                mode, http2Enabled, authMode, gatewayMetricsConfig(registry), endpoints, registry, clientTag);
             try {
-                attachGatewayV2Gauge(client, registry, clientTag, config);
                 Gauge gauge = gatewayV2Gauge(registry, clientTag);
                 assertThat(gauge.getId().getTags()).as(scenario).containsExactly(clientTag);
                 assertThat(gauge.value()).as(scenario).isEqualTo(expectedValue);
@@ -741,14 +740,13 @@ public class GatewayEndpointMetricsTest {
         Tag clientBTag = Tag.of(CLIENT_CORRELATION_ID, "client-b");
         try (CloseableMeterRegistry registry = new CloseableMeterRegistry()) {
             CosmosClientTelemetryConfig config = gatewayMetricsConfig(registry);
-            RxDocumentClientImpl clientB = createUnitRxClient(
-                ConnectionMode.GATEWAY, false, "masterKey", config, mock(GlobalEndpointManager.class));
+            RxDocumentClientImpl clientB = createRxDocClientWithGatewayV2Gauge(
+                ConnectionMode.GATEWAY, false, "masterKey", config, mock(GlobalEndpointManager.class), registry, clientBTag);
             try {
-                attachGatewayV2Gauge(clientB, registry, clientBTag, config);
-                RxDocumentClientImpl clientA = createUnitRxClient(
-                    ConnectionMode.GATEWAY, false, "masterKey", config, mock(GlobalEndpointManager.class));
+                RxDocumentClientImpl clientA = createRxDocClientWithGatewayV2Gauge(
+                    ConnectionMode.GATEWAY, false, "masterKey", config, mock(GlobalEndpointManager.class),
+                    registry, clientATag);
                 try {
-                    attachGatewayV2Gauge(clientA, registry, clientATag, config);
                     assertThat(gatewayV2Gauge(registry, clientATag).value()).isEqualTo(0.0d);
                     assertThat(gatewayV2Gauge(registry, clientBTag).value()).isEqualTo(0.0d);
                 } finally {
@@ -774,10 +772,9 @@ public class GatewayEndpointMetricsTest {
             configs.when(Configs::isThinClientEnabled).thenReturn(null);
             GlobalEndpointManager endpoints = mock(GlobalEndpointManager.class);
             when(endpoints.hasThinClientReadLocations()).thenReturn(true);
-            CosmosClientTelemetryConfig config = gatewayMetricsConfig(registry);
-            RxDocumentClientImpl client = createUnitRxClient(ConnectionMode.GATEWAY, true, "masterKey", config, endpoints);
+            RxDocumentClientImpl client = createRxDocClientWithGatewayV2Gauge(
+                ConnectionMode.GATEWAY, true, "masterKey", gatewayMetricsConfig(registry), endpoints, registry, clientTag);
             try {
-                attachGatewayV2Gauge(client, registry, clientTag, config);
                 Gauge gauge = gatewayV2Gauge(registry, clientTag);
                 assertThat(gauge.value()).as("before a probe verdict").isEqualTo(0.0d);
 
@@ -804,10 +801,9 @@ public class GatewayEndpointMetricsTest {
             GlobalEndpointManager endpoints = mock(GlobalEndpointManager.class);
             when(endpoints.getProxyProbeDecision()).thenReturn(true);
             when(endpoints.hasThinClientReadLocations()).thenReturn(true);
-            CosmosClientTelemetryConfig config = gatewayMetricsConfig(registry);
-            RxDocumentClientImpl client = createUnitRxClient(ConnectionMode.GATEWAY, true, "masterKey", config, endpoints);
+            RxDocumentClientImpl client = createRxDocClientWithGatewayV2Gauge(
+                ConnectionMode.GATEWAY, true, "masterKey", gatewayMetricsConfig(registry), endpoints, registry, clientTag);
             try {
-                attachGatewayV2Gauge(client, registry, clientTag, config);
                 Gauge gauge = gatewayV2Gauge(registry, clientTag);
                 assertThat(gauge.value()).isEqualTo(1.0d);
 
@@ -996,15 +992,6 @@ public class GatewayEndpointMetricsTest {
         assertThat(registry.find(GATEWAY_V2_ENABLED.toString()).gauges()).isEmpty();
     }
 
-    private static void attachGatewayV2Gauge(
-        RxDocumentClientImpl client,
-        MeterRegistry registry,
-        Tag clientTag,
-        CosmosClientTelemetryConfig config) {
-
-        client.setGatewayVersionMetrics(GatewayVersionMetrics.create(registry, clientTag, config, client::isGatewayV2Active));
-    }
-
     private static GatewayVersionMetrics registerGatewayV2Gauge(
         MeterRegistry registry,
         Tag clientTag,
@@ -1029,12 +1016,14 @@ public class GatewayEndpointMetricsTest {
     private static class CloseableMeterRegistry extends SimpleMeterRegistry implements AutoCloseable {
     }
 
-    private static RxDocumentClientImpl createUnitRxClient(
+    private static RxDocumentClientImpl createRxDocClientWithGatewayV2Gauge(
         ConnectionMode mode,
         boolean http2Enabled,
         String authMode,
         CosmosClientTelemetryConfig telemetryConfig,
-        GlobalEndpointManager mockGem) throws Exception {
+        GlobalEndpointManager endpoints,
+        MeterRegistry registry,
+        Tag clientTag) throws Exception {
 
         ConnectionPolicy policy;
         if (mode == ConnectionMode.DIRECT) {
@@ -1087,7 +1076,9 @@ public class GatewayEndpointMetricsTest {
             null,
             false,
             null);
-        FieldUtils.writeField(client, "globalEndpointManager", mockGem, true);
+        FieldUtils.writeField(client, "globalEndpointManager", endpoints, true);
+        client.setGatewayVersionMetrics(GatewayVersionMetrics.create(
+            registry, clientTag, telemetryConfig, client::isGatewayV2Active));
         return client;
     }
 
