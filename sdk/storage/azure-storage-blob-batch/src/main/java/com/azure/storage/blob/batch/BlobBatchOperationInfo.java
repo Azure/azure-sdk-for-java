@@ -94,7 +94,8 @@ final class BlobBatchOperationInfo {
         if (!CoreUtils.isNullOrEmpty(urlQuery)) {
             urlPath = urlPath + "?" + urlQuery;
         }
-        appendWithNewline(batchRequestBuilder, method + " " + rejectWhitespaceAndControlChars(urlPath) + " " + HTTP_VERSION);
+        appendWithNewline(batchRequestBuilder,
+            method + " " + rejectWhitespaceAndControlChars(urlPath) + " " + HTTP_VERSION);
 
         /*
          * The 'x-ms-version' header is removed from batch operations as all batch operations will use the
