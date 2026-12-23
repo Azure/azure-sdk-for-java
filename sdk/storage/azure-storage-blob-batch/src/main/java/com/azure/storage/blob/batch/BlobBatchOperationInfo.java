@@ -94,7 +94,7 @@ final class BlobBatchOperationInfo {
         if (!CoreUtils.isNullOrEmpty(urlQuery)) {
             urlPath = urlPath + "?" + urlQuery;
         }
-        appendWithNewline(batchRequestBuilder, method + " " + urlPath + " " + HTTP_VERSION);
+        appendWithNewline(batchRequestBuilder, method + " " + validateRequestTarget(urlPath) + " " + HTTP_VERSION);
 
         /*
          * The 'x-ms-version' header is removed from batch operations as all batch operations will use the
@@ -142,6 +142,24 @@ final class BlobBatchOperationInfo {
 
     private static void appendWithNewline(StringBuilder stringBuilder, String value) {
         stringBuilder.append(value).append(BlobBatchHelper.HTTP_NEWLINE);
+    }
+
+    /*
+     * Rejects any whitespace or control character in an inner request target (path and query) before it is serialized
+     * into the multipart batch body. The request target is delimited by spaces and the request line is terminated by a
+     * line break, so any of these characters could split the line. They must be percent-encoded in a valid URL.
+     */
+    private static String validateRequestTarget(String value) {
+        for (int i = 0; i < value.length(); i++) {
+            char c = value.charAt(i);
+            if (c <= ' ' || c == 0x7F) {
+                throw LOGGER.logExceptionAsError(new IllegalArgumentException(
+                    "Batch operation URLs must not contain unencoded whitespace or control characters. Prohibited "
+                        + "character 0x" + Integer.toHexString(c) + " found at index " + i
+                        + " of the URL path and query."));
+            }
+        }
+        return value;
     }
 
     /*

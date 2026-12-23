@@ -7,6 +7,7 @@
 ### Breaking Changes
 
 ### Bugs Fixed
+- Fixed a bug where unencoded whitespace and control characters in a blob URL passed to `BlobBatch.deleteBlob` or `BlobBatch.setBlobAccessTier` were written to the batch request body. Submitting such a batch now throws an `IllegalArgumentException`.
 
 ### Other Changes
 
