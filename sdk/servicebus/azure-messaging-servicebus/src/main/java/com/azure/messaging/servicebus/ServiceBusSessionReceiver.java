@@ -103,6 +103,7 @@ class ServiceBusSessionReceiver implements AsyncCloseable, AutoCloseable {
             .map(message -> {
                 final ServiceBusReceivedMessage deserialized
                     = messageSerializer.deserialize(message, ServiceBusReceivedMessage.class);
+                deserialized.setSessionLink(receiveLink);
 
                 if (!CoreUtils.isNullOrEmpty(deserialized.getLockToken()) && deserialized.getLockedUntil() != null) {
                     lockContainer.addOrUpdate(deserialized.getLockToken(), deserialized.getLockedUntil(),

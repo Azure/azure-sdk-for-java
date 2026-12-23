@@ -39,6 +39,7 @@ import com.azure.messaging.servicebus.implementation.ServiceBusManagementNode;
 import com.azure.messaging.servicebus.implementation.ServiceBusProcessorClientOptions;
 import com.azure.messaging.servicebus.implementation.ServiceBusReactorAmqpConnection;
 import com.azure.messaging.servicebus.implementation.ServiceBusReactorReceiver;
+import com.azure.messaging.servicebus.implementation.ServiceBusReceiveLink;
 import com.azure.messaging.servicebus.implementation.instrumentation.ReceiverKind;
 import com.azure.messaging.servicebus.implementation.instrumentation.ServiceBusReceiverInstrumentation;
 import com.azure.messaging.servicebus.implementation.instrumentation.ServiceBusTracer;
@@ -1309,6 +1310,67 @@ class ServiceBusReceiverAsyncClientTest {
 
         // Act & Assert
         StepVerifier.create(sessionReceiver.setSessionState(bytes)).expectComplete().verify(DEFAULT_TIMEOUT);
+    }
+
+    @ParameterizedTest
+    @CsvSource({ "true,removed", "false,removed", "true,replaced", "false,replaced", "true,closed", "false,closed" })
+    void messageSessionStateRejectsInactiveSession(boolean read, String lifecycle) {
+        final byte[] state = new byte[] { 1, 2, 3 };
+        final ServiceBusSessionManager manager = mock(ServiceBusSessionManager.class);
+        final ServiceBusReceiverAsyncClient client = new ServiceBusReceiverAsyncClient(NAMESPACE, ENTITY_PATH,
+            ENTITY_TYPE, createNamedSessionOptions(ServiceBusReceiveMode.PEEK_LOCK, PREFETCH, null, false, SESSION_ID),
+            connectionCacheWrapper, CLEANUP_INTERVAL, instrumentation, messageSerializer, onClientClose, manager);
+        when(receivedMessage.getSessionId()).thenReturn(SESSION_ID);
+        final ServiceBusReceiveLink originalLink = mock(ServiceBusReceiveLink.class);
+        when(originalLink.getLinkName()).thenReturn("original-link");
+        when(receivedMessage.getSessionLink()).thenReturn(originalLink);
+        when(manager.getLinkName(SESSION_ID)).thenReturn("original-link");
+        final Mono<?> operation
+            = read ? client.getSessionState(receivedMessage) : client.setSessionState(receivedMessage, state);
+        if ("removed".equals(lifecycle)) {
+            when(manager.getLinkName(SESSION_ID)).thenReturn(null);
+        } else if ("replaced".equals(lifecycle)) {
+            when(manager.getLinkName(SESSION_ID)).thenReturn("replacement-link");
+        } else {
+            when(originalLink.isDisposed()).thenReturn(true);
+        }
+        when(managementNode.getSessionState(SESSION_ID, null)).thenReturn(Mono.just(state));
+        when(managementNode.setSessionState(SESSION_ID, state, null)).thenReturn(Mono.empty());
+        try {
+            StepVerifier.create(operation).expectError(IllegalStateException.class).verify(DEFAULT_TIMEOUT);
+            verify(managementNode, never()).getSessionState(anyString(), any());
+            verify(managementNode, never()).setSessionState(anyString(), any(), any());
+        } finally {
+            client.close();
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = { true, false })
+    void messageSessionStatePreservesEmptyReadAndClear(boolean read) {
+        final ServiceBusSessionManager manager = mock(ServiceBusSessionManager.class);
+        final ServiceBusReceiverAsyncClient client = new ServiceBusReceiverAsyncClient(NAMESPACE, ENTITY_PATH,
+            ENTITY_TYPE, createNamedSessionOptions(ServiceBusReceiveMode.PEEK_LOCK, PREFETCH, null, false, SESSION_ID),
+            connectionCacheWrapper, CLEANUP_INTERVAL, instrumentation, messageSerializer, onClientClose, manager);
+        final ServiceBusReceiveLink link = mock(ServiceBusReceiveLink.class);
+        when(link.getLinkName()).thenReturn("original-link");
+        when(manager.getLinkName(SESSION_ID)).thenReturn("original-link");
+        when(receivedMessage.getSessionId()).thenReturn(SESSION_ID);
+        when(receivedMessage.getSessionLink()).thenReturn(link);
+        when(managementNode.getSessionState(SESSION_ID, "original-link")).thenReturn(Mono.empty());
+        when(managementNode.setSessionState(SESSION_ID, null, "original-link")).thenReturn(Mono.empty());
+        try {
+            final Mono<?> operation
+                = read ? client.getSessionState(receivedMessage) : client.setSessionState(receivedMessage, null);
+            StepVerifier.create(operation).expectComplete().verify(DEFAULT_TIMEOUT);
+            if (read) {
+                verify(managementNode).getSessionState(SESSION_ID, "original-link");
+            } else {
+                verify(managementNode).setSessionState(SESSION_ID, null, "original-link");
+            }
+        } finally {
+            client.close();
+        }
     }
 
     /**
