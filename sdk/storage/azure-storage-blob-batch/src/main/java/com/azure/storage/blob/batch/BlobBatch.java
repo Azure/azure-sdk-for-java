@@ -211,7 +211,7 @@ public final class BlobBatch {
 
     private Response<Void> deleteBlobHelper(String urlPath, DeleteSnapshotsOptionType deleteOptions,
         BlobRequestConditions blobRequestConditions) {
-        BlobBatchOperationInfo.validateRequestTarget(urlPath);
+        BlobBatchOperationInfo.rejectWhitespaceAndControlChars(urlPath);
         setBatchType(BlobBatchType.DELETE);
         return createBatchOperation(blobAsyncClient.deleteWithResponse(deleteOptions, blobRequestConditions), urlPath,
             EXPECTED_DELETE_STATUS_CODES);
@@ -336,7 +336,7 @@ public final class BlobBatch {
 
     private Response<Void> setBlobAccessTierHelper(String blobPath, AccessTier tier, RehydratePriority priority,
         String leaseId, String tagsConditions) {
-        BlobBatchOperationInfo.validateRequestTarget(blobPath);
+        BlobBatchOperationInfo.rejectWhitespaceAndControlChars(blobPath);
         setBatchType(BlobBatchType.SET_TIER);
         return createBatchOperation(
             blobAsyncClient.setAccessTierWithResponse(new BlobSetAccessTierOptions(tier).setLeaseId(leaseId)

@@ -94,7 +94,7 @@ final class BlobBatchOperationInfo {
         if (!CoreUtils.isNullOrEmpty(urlQuery)) {
             urlPath = urlPath + "?" + urlQuery;
         }
-        appendWithNewline(batchRequestBuilder, method + " " + validateRequestTarget(urlPath) + " " + HTTP_VERSION);
+        appendWithNewline(batchRequestBuilder, method + " " + rejectWhitespaceAndControlChars(urlPath) + " " + HTTP_VERSION);
 
         /*
          * The 'x-ms-version' header is removed from batch operations as all batch operations will use the
@@ -151,7 +151,7 @@ final class BlobBatchOperationInfo {
      * never contain these characters. Rejecting (rather than stripping) preserves the semantics of the authorized
      * request.
      */
-    static String validateRequestTarget(String requestTarget) {
+    static String rejectWhitespaceAndControlChars(String requestTarget) {
         if (requestTarget != null) {
             for (int i = 0; i < requestTarget.length(); i++) {
                 char c = requestTarget.charAt(i);
