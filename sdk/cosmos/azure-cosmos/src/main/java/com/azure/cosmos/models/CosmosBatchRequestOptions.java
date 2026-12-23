@@ -54,6 +54,7 @@ public final class CosmosBatchRequestOptions {
         this.thresholds = toBeCloned.thresholds;
         this.customSerializer = toBeCloned.customSerializer;
         this.throughputControlGroupName = toBeCloned.throughputControlGroupName;
+        this.e2ePolicy = toBeCloned.e2ePolicy;
 
         if (toBeCloned.excludeRegions != null) {
             this.excludeRegions = new ArrayList<>(toBeCloned.excludeRegions);
@@ -296,6 +297,27 @@ public final class CosmosBatchRequestOptions {
     CosmosBatchRequestOptions setEndToEndOperationLatencyPolicyConfig(CosmosEndToEndOperationLatencyPolicyConfig e2ePolicy) {
         this.e2ePolicy = e2ePolicy;
         return this;
+    }
+
+    /**
+     * Sets the end-to-end latency policy for this transactional batch. A non-null policy overrides the client-level
+     * policy for this request, even if the request policy is disabled.
+     * <p>
+     * The timeout starts after item serialization and assembly of the batch body. It covers request execution
+     * and retries, including encoding the assembled body for transmission.
+     * A timeout after dispatch does not indicate whether the batch committed. Verify the outcome before retrying
+     * a batch with non-idempotent writes.
+     * <p>
+     * Batch latency can grow with the number of operations in the batch. Enforcing this timeout may cancel a batch
+     * before it completes; callers are responsible for choosing the availability trade-off.
+     *
+     * @param endToEndOperationLatencyPolicyConfig the latency policy, or {@code null} to use the default behavior.
+     * @return this {@link CosmosBatchRequestOptions} instance.
+     */
+    public CosmosBatchRequestOptions setCosmosEndToEndOperationLatencyPolicyConfig(
+        CosmosEndToEndOperationLatencyPolicyConfig endToEndOperationLatencyPolicyConfig) {
+
+        return this.setEndToEndOperationLatencyPolicyConfig(endToEndOperationLatencyPolicyConfig);
     }
 
     CosmosBatchRequestOptions setOperationContextAndListenerTuple(OperationContextAndListenerTuple operationContextAndListenerTuple) {
