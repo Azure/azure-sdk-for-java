@@ -10,9 +10,11 @@ trigger:
     include:
       - sdk/migrate/ci.yml
       - sdk/migrate/azure-resourcemanager-migrate-containerappsassessments/
+      - sdk/migrate/azure-resourcemanager-migrate-businesscases/
     exclude:
       - sdk/migrate/pom.xml
       - sdk/migrate/azure-resourcemanager-migrate-containerappsassessments/pom.xml
+      - sdk/migrate/azure-resourcemanager-migrate-businesscases/pom.xml
 
 pr:
   branches:
@@ -25,13 +27,19 @@ pr:
     include:
       - sdk/migrate/ci.yml
       - sdk/migrate/azure-resourcemanager-migrate-containerappsassessments/
+      - sdk/migrate/azure-resourcemanager-migrate-businesscases/
     exclude:
       - sdk/migrate/pom.xml
       - sdk/migrate/azure-resourcemanager-migrate-containerappsassessments/pom.xml
+      - sdk/migrate/azure-resourcemanager-migrate-businesscases/pom.xml
 
 parameters:
   - name: release_azureresourcemanagermigratecontainerappsassessments
     displayName: azure-resourcemanager-migrate-containerappsassessments
+    type: boolean
+    default: false
+  - name: release_azureresourcemanagermigratebusinesscases
+    displayName: azure-resourcemanager-migrate-businesscases
     type: boolean
     default: false
 
@@ -44,3 +52,7 @@ extends:
         groupId: com.azure.resourcemanager
         safeName: azureresourcemanagermigratecontainerappsassessments
         releaseInBatch: ${{ parameters.release_azureresourcemanagermigratecontainerappsassessments }}
+      - name: azure-resourcemanager-migrate-businesscases
+        groupId: com.azure.resourcemanager
+        safeName: azureresourcemanagermigratebusinesscases
+        releaseInBatch: ${{ parameters.release_azureresourcemanagermigratebusinesscases }}
