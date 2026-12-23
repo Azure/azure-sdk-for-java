@@ -3,6 +3,7 @@
 
 package com.azure.messaging.webpubsub.client;
 
+import com.azure.core.util.BinaryData;
 import com.azure.messaging.webpubsub.client.implementation.WebPubSubClientState;
 import com.azure.messaging.webpubsub.client.implementation.models.AckMessage;
 import com.azure.messaging.webpubsub.client.implementation.models.ConnectedMessage;
@@ -13,6 +14,7 @@ import com.azure.messaging.webpubsub.client.implementation.websocket.WebSocketCl
 import com.azure.messaging.webpubsub.client.implementation.websocket.WebSocketSession;
 import com.azure.messaging.webpubsub.client.models.ConnectFailedException;
 import com.azure.messaging.webpubsub.client.models.ConnectedEvent;
+import com.azure.messaging.webpubsub.client.models.WebPubSubDataFormat;
 import com.azure.messaging.webpubsub.client.models.WebPubSubResult;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -100,6 +102,33 @@ public class MockClientTests {
         Assertions.assertEquals(1L, joinResult.getAckId());
         Assertions.assertEquals(2L, sendResult.getAckId());
         Assertions.assertIterableEquals(Arrays.asList(1L, 2L), ackIds);
+    }
+
+    @Test
+    public void testSendInvalidJsonContentThrows() {
+        List<Long> ackIds = new ArrayList<>();
+        AtomicReference<Consumer<WebPubSubMessage>> messageHandlerReference = new AtomicReference<>();
+
+        WebSocketClient mockWsClient = (cec, path, loggerReference, messageHandler, openHandler, closeHandler) -> {
+            messageHandlerReference.set(messageHandler);
+            WebSocketSession mockWsSession = new MockWebSocketSession(true, messageHandlerReference, ackIds);
+            openHandler.accept(mockWsSession);
+            messageHandler.accept(new ConnectedMessage("mock_connection_id"));
+            return mockWsSession;
+        };
+
+        WebPubSubClientBuilder builder = new WebPubSubClientBuilder();
+        builder.webSocketClient = mockWsClient;
+        WebPubSubClient client = builder.clientAccessUrl("mock").buildClient();
+
+        client.start();
+        BinaryData content = BinaryData.fromString("{\"key\":\"value\"},\"group\":\"other\"");
+
+        Assertions.assertThrows(IllegalArgumentException.class,
+            () -> client.sendToGroup("group", content, WebPubSubDataFormat.JSON));
+        Assertions.assertThrows(IllegalArgumentException.class,
+            () -> client.sendEvent("event", content, WebPubSubDataFormat.JSON));
+        Assertions.assertTrue(ackIds.isEmpty());
     }
 
     private static void sendConnectedEvent(Consumer<WebPubSubMessage> messageHandler) {
