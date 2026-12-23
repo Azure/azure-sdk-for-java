@@ -402,7 +402,7 @@ public final class ConnectionsListPendingFlowsListSamples {
 ### Connections_Update
 
 ```java
-import com.azure.resourcemanager.datatransfer.models.ConnectionsPatch;
+import com.azure.resourcemanager.datatransfer.models.Connection;
 
 /**
  * Samples for Connections Update.
@@ -418,8 +418,10 @@ public final class ConnectionsUpdateSamples {
      */
     public static void
         updatesTheConnectionResource(com.azure.resourcemanager.datatransfer.DataTransferManager manager) {
-        manager.connections()
-            .update("testRG", "testConnection", new ConnectionsPatch(), com.azure.core.util.Context.NONE);
+        Connection resource = manager.connections()
+            .getByResourceGroupWithResponse("testRG", "testConnection", com.azure.core.util.Context.NONE)
+            .getValue();
+        resource.update().apply();
     }
 }
 ```
@@ -989,7 +991,7 @@ public final class FlowsSetSourceAddressesSamples {
 ### Flows_Update
 
 ```java
-import com.azure.resourcemanager.datatransfer.models.FlowsPatch;
+import com.azure.resourcemanager.datatransfer.models.Flow;
 
 /**
  * Samples for Flows Update.
@@ -1004,8 +1006,10 @@ public final class FlowsUpdateSamples {
      * @param manager Entry point to DataTransferManager.
      */
     public static void updatesTheFlowResource(com.azure.resourcemanager.datatransfer.DataTransferManager manager) {
-        manager.flows()
-            .update("testRG", "testConnection", "testFlow", new FlowsPatch(), com.azure.core.util.Context.NONE);
+        Flow resource = manager.flows()
+            .getWithResponse("testRG", "testConnection", "testFlow", com.azure.core.util.Context.NONE)
+            .getValue();
+        resource.update().apply();
     }
 }
 ```
@@ -1632,7 +1636,7 @@ public final class PipelinesRejectTransferFlowSamples {
 ### Pipelines_Update
 
 ```java
-import com.azure.resourcemanager.datatransfer.models.PipelinesPatch;
+import com.azure.resourcemanager.datatransfer.models.Pipeline;
 
 /**
  * Samples for Pipelines Update.
@@ -1647,7 +1651,10 @@ public final class PipelinesUpdateSamples {
      * @param manager Entry point to DataTransferManager.
      */
     public static void updatesThePipelineResource(com.azure.resourcemanager.datatransfer.DataTransferManager manager) {
-        manager.pipelines().update("testRG", "testPipeline", new PipelinesPatch(), com.azure.core.util.Context.NONE);
+        Pipeline resource = manager.pipelines()
+            .getByResourceGroupWithResponse("testRG", "testPipeline", com.azure.core.util.Context.NONE)
+            .getValue();
+        resource.update().apply();
     }
 }
 ```

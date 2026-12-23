@@ -18,6 +18,7 @@ import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
 
 /**
  * Cache for expiring values with shared single-flight acquisition.
@@ -42,7 +43,7 @@ public final class AutoRefreshingCache<CachedValue> {
     private static final Duration BACKGROUND_ACQUIRE_TIMEOUT = Duration.ofSeconds(30);
     private static final double JITTER_WINDOW_START_RATIO = 0.8d;
 
-    private final Supplier<Mono<CachedValue>> asyncSupplier;
+    private final Function<UnaryOperator<Mono<CachedValue>>, Mono<CachedValue>> loader;
     private final Function<CachedValue, OffsetDateTime> expirationExtractor;
     private final Clock clock;
     private final Scheduler timeoutScheduler;
@@ -65,7 +66,30 @@ public final class AutoRefreshingCache<CachedValue> {
 
     AutoRefreshingCache(Supplier<Mono<CachedValue>> asyncSupplier,
         Function<CachedValue, OffsetDateTime> expirationExtractor, Clock clock, Scheduler timeoutScheduler) {
-        this.asyncSupplier = Objects.requireNonNull(asyncSupplier, "'asyncSupplier' cannot be null.");
+        this(defaultLoader(asyncSupplier), expirationExtractor, clock, timeoutScheduler);
+    }
+
+    private static <T> Function<UnaryOperator<Mono<T>>, Mono<T>> defaultLoader(Supplier<Mono<T>> supplier) {
+        Objects.requireNonNull(supplier, "'asyncSupplier' cannot be null.");
+        return applyTimeout -> applyTimeout.apply(Mono.defer(supplier));
+    }
+
+    /**
+     * Creates a cache whose loader can handle background timeouts in the context of the individual acquisition.
+     *
+     * @param loader A loader that must apply the supplied timeout operator to the acquisition before handling errors.
+     * The operator leaves foreground acquisitions unchanged.
+     * @param expirationExtractor Extracts each value's expiration.
+     * @param clock The clock used for cache decisions.
+     */
+    public AutoRefreshingCache(Function<UnaryOperator<Mono<CachedValue>>, Mono<CachedValue>> loader,
+        Function<CachedValue, OffsetDateTime> expirationExtractor, Clock clock) {
+        this(loader, expirationExtractor, clock, Schedulers.parallel());
+    }
+
+    private AutoRefreshingCache(Function<UnaryOperator<Mono<CachedValue>>, Mono<CachedValue>> loader,
+        Function<CachedValue, OffsetDateTime> expirationExtractor, Clock clock, Scheduler timeoutScheduler) {
+        this.loader = Objects.requireNonNull(loader, "'loader' cannot be null.");
         this.expirationExtractor = Objects.requireNonNull(expirationExtractor, "'expirationExtractor' cannot be null.");
         this.clock = Objects.requireNonNull(clock, "'clock' cannot be null.");
         this.timeoutScheduler = Objects.requireNonNull(timeoutScheduler, "'timeoutScheduler' cannot be null.");
@@ -174,12 +198,12 @@ public final class AutoRefreshingCache<CachedValue> {
     }
 
     private Mono<CachedValue> startAcquisition(ValueAcquisition<CachedValue> acquisition, boolean background) {
-        Mono<CachedValue> source = Mono.defer(asyncSupplier)
-            .switchIfEmpty(Mono.error(new IllegalStateException("The value supplier completed without a value.")));
-        if (background) {
-            source = source.timeout(BACKGROUND_ACQUIRE_TIMEOUT, timeoutScheduler);
-        }
-        return source.doOnNext(value -> complete(acquisition, value))
+        UnaryOperator<Mono<CachedValue>> applyTimeout = background
+            ? source -> source.timeout(BACKGROUND_ACQUIRE_TIMEOUT, timeoutScheduler)
+            : UnaryOperator.identity();
+        return Mono.defer(() -> loader.apply(applyTimeout))
+            .switchIfEmpty(Mono.error(new IllegalStateException("The value supplier completed without a value.")))
+            .doOnNext(value -> complete(acquisition, value))
             .doOnError(error -> fail(acquisition, error))
             .cache();
     }
