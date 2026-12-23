@@ -11,5 +11,6 @@
 
   <modules>
     <module>azure-resourcemanager-migrate-containerappsassessments</module>
+    <module>azure-resourcemanager-migrate-machineassessments</module>
   </modules>
 </project>
