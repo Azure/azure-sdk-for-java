@@ -3041,7 +3041,7 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    private static final String TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE = "2026-05-01";
+    private static final String TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE = "2026-07-01";
 
     private static final String APPLICATION_JSON = "application/json";
 
@@ -3089,7 +3089,7 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
         }
         return withContext(context -> {
             Mono<Response<Flux<ByteBuffer>>> mono = service
-                .putBastionShareableLink(this.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+                .putBastionShareableLink(this.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                     this.getSubscriptionId(), resourceGroupName, bastionHostName, APPLICATION_JSON, bslRequest, context)
                 .cache();
             return Mono
@@ -3136,7 +3136,7 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
         }
         context = this.mergeContext(context);
         Mono<Response<Flux<ByteBuffer>>> mono = service
-            .putBastionShareableLink(this.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.getSubscriptionId(),
+            .putBastionShareableLink(this.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.getSubscriptionId(),
                 resourceGroupName, bastionHostName, APPLICATION_JSON, bslRequest, context)
             .cache();
         return Mono
@@ -3211,7 +3211,7 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
             bslRequest.validate();
         }
         return withContext(
-            context -> service.deleteBastionShareableLink(this.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            context -> service.deleteBastionShareableLink(this.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                 this.getSubscriptionId(), resourceGroupName, bastionHostName, APPLICATION_JSON, bslRequest, context),
             () -> this.getContext());
     }
@@ -3247,7 +3247,7 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
             bslRequest.validate();
         }
         context = this.mergeContext(context);
-        return service.deleteBastionShareableLink(this.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.deleteBastionShareableLink(this.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.getSubscriptionId(), resourceGroupName, bastionHostName, APPLICATION_JSON, bslRequest, context);
     }
 
@@ -3358,7 +3358,7 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
             bslTokenRequest.validate();
         }
         return withContext(context -> service.deleteBastionShareableLinkByToken(this.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.getSubscriptionId(), resourceGroupName, bastionHostName,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.getSubscriptionId(), resourceGroupName, bastionHostName,
             APPLICATION_JSON, bslTokenRequest, context), () -> this.getContext());
     }
 
@@ -3394,7 +3394,7 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
             bslTokenRequest.validate();
         }
         context = this.mergeContext(context);
-        return service.deleteBastionShareableLinkByToken(this.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.deleteBastionShareableLinkByToken(this.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.getSubscriptionId(), resourceGroupName, bastionHostName, APPLICATION_JSON, bslTokenRequest, context);
     }
 
@@ -3519,7 +3519,7 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
         }
         return withContext(
             context -> service
-                .getBastionShareableLink(this.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+                .getBastionShareableLink(this.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                     this.getSubscriptionId(), resourceGroupName, bastionHostName, APPLICATION_JSON, bslRequest, context)
                 .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
             () -> this.getContext());
@@ -3558,7 +3558,7 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
         }
         context = this.mergeContext(context);
         return service
-            .getBastionShareableLink(this.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.getSubscriptionId(),
+            .getBastionShareableLink(this.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.getSubscriptionId(),
                 resourceGroupName, bastionHostName, APPLICATION_JSON, bslRequest, context)
             .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
@@ -3633,7 +3633,7 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
         return withContext(context -> {
             Mono<Response<Flux<ByteBuffer>>> mono
                 = service
-                    .getActiveSessions(this.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+                    .getActiveSessions(this.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                         this.getSubscriptionId(), resourceGroupName, bastionHostName, APPLICATION_JSON, context)
                     .cache();
             return Mono
@@ -3673,7 +3673,7 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
         }
         context = this.mergeContext(context);
         Mono<Response<Flux<ByteBuffer>>> mono = service
-            .getActiveSessions(this.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.getSubscriptionId(),
+            .getActiveSessions(this.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.getSubscriptionId(),
                 resourceGroupName, bastionHostName, APPLICATION_JSON, context)
             .cache();
         return Mono
@@ -3756,7 +3756,7 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
         }
         return withContext(
             context -> service
-                .disconnectActiveSessions(this.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+                .disconnectActiveSessions(this.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                     this.getSubscriptionId(), resourceGroupName, bastionHostName, APPLICATION_JSON, sessionIds, context)
                 .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
             () -> this.getContext());
@@ -3795,8 +3795,8 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
         }
         context = this.mergeContext(context);
         return service
-            .disconnectActiveSessions(this.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.getSubscriptionId(),
-                resourceGroupName, bastionHostName, APPLICATION_JSON, sessionIds, context)
+            .disconnectActiveSessions(this.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
+                this.getSubscriptionId(), resourceGroupName, bastionHostName, APPLICATION_JSON, sessionIds, context)
             .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
@@ -3856,7 +3856,7 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
             return Mono.error(validationError);
         }
         return withContext(context -> service.expressRouteProviderPort(this.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.getSubscriptionId(), providerport, APPLICATION_JSON, context),
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.getSubscriptionId(), providerport, APPLICATION_JSON, context),
             () -> this.getContext());
     }
 
@@ -3881,7 +3881,7 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
             return Mono.error(validationError);
         }
         context = this.mergeContext(context);
-        return service.expressRouteProviderPort(this.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.expressRouteProviderPort(this.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.getSubscriptionId(), providerport, APPLICATION_JSON, context);
     }
 
@@ -3925,7 +3925,7 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
             parameters.validate();
         }
         return withContext(context -> service.listActiveConnectivityConfigurations(this.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.getSubscriptionId(), resourceGroupName, networkManagerName, top,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.getSubscriptionId(), resourceGroupName, networkManagerName, top,
             APPLICATION_JSON, APPLICATION_JSON, parameters, context), () -> this.getContext());
     }
 
@@ -3964,7 +3964,7 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
             parameters.validate();
         }
         context = this.mergeContext(context);
-        return service.listActiveConnectivityConfigurations(this.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.listActiveConnectivityConfigurations(this.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.getSubscriptionId(), resourceGroupName, networkManagerName, top, APPLICATION_JSON, APPLICATION_JSON,
             parameters, context);
     }
@@ -4016,7 +4016,7 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
             parameters.validate();
         }
         return withContext(context -> service.listActiveSecurityAdminRules(this.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.getSubscriptionId(), resourceGroupName, networkManagerName, top,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.getSubscriptionId(), resourceGroupName, networkManagerName, top,
             APPLICATION_JSON, APPLICATION_JSON, parameters, context), () -> this.getContext());
     }
 
@@ -4055,7 +4055,7 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
             parameters.validate();
         }
         context = this.mergeContext(context);
-        return service.listActiveSecurityAdminRules(this.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.listActiveSecurityAdminRules(this.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.getSubscriptionId(), resourceGroupName, networkManagerName, top, APPLICATION_JSON, APPLICATION_JSON,
             parameters, context);
     }
@@ -4108,7 +4108,7 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
             parameters.validate();
         }
         return withContext(context -> service.listNetworkManagerEffectiveConnectivityConfigurations(this.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.getSubscriptionId(), resourceGroupName, virtualNetworkName, top,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.getSubscriptionId(), resourceGroupName, virtualNetworkName, top,
             APPLICATION_JSON, APPLICATION_JSON, parameters, context), () -> this.getContext());
     }
 
@@ -4148,7 +4148,7 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
         }
         context = this.mergeContext(context);
         return service.listNetworkManagerEffectiveConnectivityConfigurations(this.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.getSubscriptionId(), resourceGroupName, virtualNetworkName, top,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.getSubscriptionId(), resourceGroupName, virtualNetworkName, top,
             APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
@@ -4202,7 +4202,7 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
             parameters.validate();
         }
         return withContext(context -> service.listNetworkManagerEffectiveSecurityAdminRules(this.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.getSubscriptionId(), resourceGroupName, virtualNetworkName, top,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.getSubscriptionId(), resourceGroupName, virtualNetworkName, top,
             APPLICATION_JSON, APPLICATION_JSON, parameters, context), () -> this.getContext());
     }
 
@@ -4242,7 +4242,7 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
         }
         context = this.mergeContext(context);
         return service.listNetworkManagerEffectiveSecurityAdminRules(this.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.getSubscriptionId(), resourceGroupName, virtualNetworkName, top,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.getSubscriptionId(), resourceGroupName, virtualNetworkName, top,
             APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
@@ -4289,7 +4289,7 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
             return Mono.error(validationError);
         }
         return withContext(
-            context -> service.supportedSecurityProviders(this.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            context -> service.supportedSecurityProviders(this.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                 this.getSubscriptionId(), resourceGroupName, virtualWANName, APPLICATION_JSON, context),
             () -> this.getContext());
     }
@@ -4319,7 +4319,7 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
             return Mono.error(validationError);
         }
         context = this.mergeContext(context);
-        return service.supportedSecurityProviders(this.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.supportedSecurityProviders(this.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.getSubscriptionId(), resourceGroupName, virtualWANName, APPLICATION_JSON, context);
     }
 
@@ -4365,7 +4365,7 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
             vpnClientParams.validate();
         }
         return withContext(context -> service.generatevirtualwanvpnserverconfigurationvpnprofile(this.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.getSubscriptionId(), resourceGroupName, virtualWANName,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.getSubscriptionId(), resourceGroupName, virtualWANName,
             APPLICATION_JSON, APPLICATION_JSON, vpnClientParams, context), () -> this.getContext());
     }
 
@@ -4404,7 +4404,7 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
         }
         context = this.mergeContext(context);
         return service.generatevirtualwanvpnserverconfigurationvpnprofile(this.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.getSubscriptionId(), resourceGroupName, virtualWANName,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.getSubscriptionId(), resourceGroupName, virtualWANName,
             APPLICATION_JSON, APPLICATION_JSON, vpnClientParams, context);
     }
 
@@ -4525,7 +4525,7 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
             return Mono.error(validationError);
         }
         return withContext(
-            context -> service.checkDnsNameAvailability(this.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            context -> service.checkDnsNameAvailability(this.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                 this.getSubscriptionId(), location, domainNameLabel, APPLICATION_JSON, context),
             () -> this.getContext());
     }
@@ -4557,7 +4557,7 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
             return Mono.error(validationError);
         }
         context = this.mergeContext(context);
-        return service.checkDnsNameAvailability(this.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.checkDnsNameAvailability(this.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.getSubscriptionId(), location, domainNameLabel, APPLICATION_JSON, context);
     }
 

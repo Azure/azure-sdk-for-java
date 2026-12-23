@@ -9,7 +9,7 @@ package com.azure.resourcemanager.network.generated;
  */
 public final class InboundSecurityRuleOperationGetSamples {
     /*
-     * x-ms-original-file: 2026-05-01/InboundSecurityRuleSourceIPGet.json
+     * x-ms-original-file: 2026-07-01/InboundSecurityRuleSourceIPGet.json
      */
     /**
      * Sample code: Get a Permanent Internet Ingress rule with SourceIP load distribution.
@@ -24,7 +24,7 @@ public final class InboundSecurityRuleOperationGetSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-05-01/InboundSecurityRuleGet.json
+     * x-ms-original-file: 2026-07-01/InboundSecurityRuleGet.json
      */
     /**
      * Sample code: Create Network Virtual Appliance Inbound Security Rules.
@@ -39,7 +39,7 @@ public final class InboundSecurityRuleOperationGetSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-05-01/InboundSecurityRuleSourceIPProtocolGet.json
+     * x-ms-original-file: 2026-07-01/InboundSecurityRuleSourceIPProtocolGet.json
      */
     /**
      * Sample code: Get a Permanent Internet Ingress rule with SourceIPProtocol load distribution.

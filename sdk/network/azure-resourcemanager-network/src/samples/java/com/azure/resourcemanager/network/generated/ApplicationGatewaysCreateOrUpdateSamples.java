@@ -60,7 +60,7 @@ import java.util.Map;
  */
 public final class ApplicationGatewaysCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-05-01/ApplicationGatewayCreateBasicV2.json
+     * x-ms-original-file: 2026-07-01/ApplicationGatewayCreateBasicV2.json
      */
     /**
      * Sample code: Create Basic_v2 Application Gateway.
@@ -184,7 +184,7 @@ public final class ApplicationGatewaysCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-05-01/ApplicationGatewayCreate.json
+     * x-ms-original-file: 2026-07-01/ApplicationGatewayCreate.json
      */
     /**
      * Sample code: Create Application Gateway.
@@ -360,7 +360,7 @@ public final class ApplicationGatewaysCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-05-01/ApplicationGatewayCreateBasicWafV2.json
+     * x-ms-original-file: 2026-07-01/ApplicationGatewayCreateBasicWafV2.json
      */
     /**
      * Sample code: Create Basic_WAF_v2 Application Gateway.

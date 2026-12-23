@@ -121,7 +121,7 @@ public final class RouteFilterRulesClientImpl implements RouteFilterRulesClient 
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    private static final String TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE = "2026-05-01";
+    private static final String TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE = "2026-07-01";
 
     private static final String APPLICATION_JSON = "application/json";
 
@@ -155,7 +155,7 @@ public final class RouteFilterRulesClientImpl implements RouteFilterRulesClient 
             return Mono.error(validationError);
         }
         return withContext(
-            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                 this.client.getSubscriptionId(), resourceGroupName, routeFilterName, ruleName, context),
             () -> this.client.getContext());
     }
@@ -189,7 +189,7 @@ public final class RouteFilterRulesClientImpl implements RouteFilterRulesClient 
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, routeFilterName, ruleName, context);
     }
 
@@ -292,7 +292,7 @@ public final class RouteFilterRulesClientImpl implements RouteFilterRulesClient 
         if ((validationError = validateNotNull(ruleName, "ruleName")) != null) {
             return Mono.error(validationError);
         }
-        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, routeFilterName, ruleName, APPLICATION_JSON, context),
             () -> this.client.getContext());
     }
@@ -327,7 +327,7 @@ public final class RouteFilterRulesClientImpl implements RouteFilterRulesClient 
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, routeFilterName, ruleName, APPLICATION_JSON, context);
     }
 
@@ -374,7 +374,7 @@ public final class RouteFilterRulesClientImpl implements RouteFilterRulesClient 
             routeFilterRuleParameters.validate();
         }
         return withContext(context -> service.createOrUpdate(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, routeFilterName,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, routeFilterName,
             ruleName, APPLICATION_JSON, APPLICATION_JSON, routeFilterRuleParameters, context),
             () -> this.client.getContext());
     }
@@ -414,7 +414,7 @@ public final class RouteFilterRulesClientImpl implements RouteFilterRulesClient 
             routeFilterRuleParameters.validate();
         }
         context = this.client.mergeContext(context);
-        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, routeFilterName, ruleName, APPLICATION_JSON,
             APPLICATION_JSON, routeFilterRuleParameters, context);
     }
@@ -542,7 +542,7 @@ public final class RouteFilterRulesClientImpl implements RouteFilterRulesClient 
         }
         return withContext(
             context -> service
-                .listByRouteFilter(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+                .listByRouteFilter(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                     this.client.getSubscriptionId(), resourceGroupName, routeFilterName, APPLICATION_JSON, context)
                 .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
             () -> this.client.getContext());
@@ -575,7 +575,7 @@ public final class RouteFilterRulesClientImpl implements RouteFilterRulesClient 
         }
         context = this.client.mergeContext(context);
         return service
-            .listByRouteFilter(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            .listByRouteFilter(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                 this.client.getSubscriptionId(), resourceGroupName, routeFilterName, APPLICATION_JSON, context)
             .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }

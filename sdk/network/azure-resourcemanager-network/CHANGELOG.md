@@ -1,14 +1,55 @@
 # Release History
 
-## 2.65.0-beta.1 (Unreleased)
+## 2.65.0 (2026-12-23)
 
-### Features Added
 
 ### Breaking Changes
 
-### Bugs Fixed
+#### `models.ProxyResourceVirtualNetworkApplianceCapabilityProperties` was removed
 
-### Other Changes
+#### `models.Nat64Capability` was modified
+
+* `withProperties(models.VirtualNetworkApplianceCapabilityProperties)` was removed
+
+#### `models.PLGatewayFastpathCapability` was modified
+
+* `withProperties(models.VirtualNetworkApplianceCapabilityProperties)` was removed
+
+#### `models.PLGatewayCapability` was modified
+
+* `withProperties(models.VirtualNetworkApplianceCapabilityProperties)` was removed
+
+#### `models.PLIPForwardersCapability` was modified
+
+* `withProperties(models.VirtualNetworkApplianceCapabilityProperties)` was removed
+
+### Features Added
+
+- Package API version: Microsoft.Network to `2026-07-01`.
+* `models.NspCreateMode` was added
+
+#### `models.ApplicationGatewayBackendSettings` was modified
+
+* `validateCertChainAndExpiry()` was added
+* `validateSni()` was added
+* `withPickServerNameIndicationFromBackendAddress(java.lang.Boolean)` was added
+* `withValidateSni(java.lang.Boolean)` was added
+* `pickServerNameIndicationFromBackendAddress()` was added
+* `withValidateCertChainAndExpiry(java.lang.Boolean)` was added
+
+#### `models.ApplicationGatewayOnDemandProbe` was modified
+
+* `serverNameIndication()` was added
+* `pickServerNameIndicationFromBackendSettings()` was added
+* `withServerNameIndication(java.lang.String)` was added
+* `withPickServerNameIndicationFromBackendSettings(java.lang.Boolean)` was added
+
+#### `models.HubIpAddresses` was modified
+
+* `publicIPv6s()` was added
+* `withPublicIPv6s(models.HubPublicIpAddresses)` was added
+* `withPrivateIPv6Address(java.lang.String)` was added
+* `privateIPv6Address()` was added
 
 ## 2.64.1 (2026-12-11)
 

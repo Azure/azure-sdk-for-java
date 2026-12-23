@@ -13,7 +13,7 @@ import java.util.Arrays;
  */
 public final class ExpressRouteCrossConnectionsShutDownBgpForCircuitMigrationSamples {
     /*
-     * x-ms-original-file: 2026-05-01/ExpressRouteCrossConnectionShutDownBgpForCircuitMigration.json
+     * x-ms-original-file: 2026-07-01/ExpressRouteCrossConnectionShutDownBgpForCircuitMigration.json
      */
     /**
      * Sample code: ShutDownBgpForExpressRouteCircuitMigration.

@@ -30,6 +30,11 @@ public final class ApplicationGatewayProbePropertiesFormat
     private String host;
 
     /*
+     * Server name indication for TLS protocol probe.
+     */
+    private String serverNameIndication;
+
+    /*
      * Relative path of probe. Valid path starts from '/'. Probe is sent to <Protocol>://<host>:<port><path>.
      */
     private String path;
@@ -78,6 +83,11 @@ public final class ApplicationGatewayProbePropertiesFormat
      * false.
      */
     private Boolean enableProbeProxyProtocolHeader;
+
+    /*
+     * Whether to pick server name indication from the backend settings for Tls protocol. Default value is true.
+     */
+    private Boolean pickServerNameIndicationFromBackendSettings;
 
     /*
      * The provisioning state of the probe resource.
@@ -133,6 +143,26 @@ public final class ApplicationGatewayProbePropertiesFormat
      */
     public ApplicationGatewayProbePropertiesFormat withHost(String host) {
         this.host = host;
+        return this;
+    }
+
+    /**
+     * Get the serverNameIndication property: Server name indication for TLS protocol probe.
+     * 
+     * @return the serverNameIndication value.
+     */
+    public String serverNameIndication() {
+        return this.serverNameIndication;
+    }
+
+    /**
+     * Set the serverNameIndication property: Server name indication for TLS protocol probe.
+     * 
+     * @param serverNameIndication the serverNameIndication value to set.
+     * @return the ApplicationGatewayProbePropertiesFormat object itself.
+     */
+    public ApplicationGatewayProbePropertiesFormat withServerNameIndication(String serverNameIndication) {
+        this.serverNameIndication = serverNameIndication;
         return this;
     }
 
@@ -334,6 +364,29 @@ public final class ApplicationGatewayProbePropertiesFormat
     }
 
     /**
+     * Get the pickServerNameIndicationFromBackendSettings property: Whether to pick server name indication from the
+     * backend settings for Tls protocol. Default value is true.
+     * 
+     * @return the pickServerNameIndicationFromBackendSettings value.
+     */
+    public Boolean pickServerNameIndicationFromBackendSettings() {
+        return this.pickServerNameIndicationFromBackendSettings;
+    }
+
+    /**
+     * Set the pickServerNameIndicationFromBackendSettings property: Whether to pick server name indication from the
+     * backend settings for Tls protocol. Default value is true.
+     * 
+     * @param pickServerNameIndicationFromBackendSettings the pickServerNameIndicationFromBackendSettings value to set.
+     * @return the ApplicationGatewayProbePropertiesFormat object itself.
+     */
+    public ApplicationGatewayProbePropertiesFormat
+        withPickServerNameIndicationFromBackendSettings(Boolean pickServerNameIndicationFromBackendSettings) {
+        this.pickServerNameIndicationFromBackendSettings = pickServerNameIndicationFromBackendSettings;
+        return this;
+    }
+
+    /**
      * Get the provisioningState property: The provisioning state of the probe resource.
      * 
      * @return the provisioningState value.
@@ -385,6 +438,7 @@ public final class ApplicationGatewayProbePropertiesFormat
         jsonWriter.writeStartObject();
         jsonWriter.writeStringField("protocol", this.protocol == null ? null : this.protocol.toString());
         jsonWriter.writeStringField("host", this.host);
+        jsonWriter.writeStringField("serverNameIndication", this.serverNameIndication);
         jsonWriter.writeStringField("path", this.path);
         jsonWriter.writeNumberField("interval", this.interval);
         jsonWriter.writeNumberField("timeout", this.timeout);
@@ -394,6 +448,8 @@ public final class ApplicationGatewayProbePropertiesFormat
         jsonWriter.writeNumberField("minServers", this.minServers);
         jsonWriter.writeJsonField("match", this.match);
         jsonWriter.writeBooleanField("enableProbeProxyProtocolHeader", this.enableProbeProxyProtocolHeader);
+        jsonWriter.writeBooleanField("pickServerNameIndicationFromBackendSettings",
+            this.pickServerNameIndicationFromBackendSettings);
         jsonWriter.writeNumberField("port", this.port);
         return jsonWriter.writeEndObject();
     }
@@ -415,6 +471,8 @@ public final class ApplicationGatewayProbePropertiesFormat
                         = ApplicationGatewayProtocol.fromString(reader.getString());
                 } else if ("host".equals(fieldName)) {
                     deserializedApplicationGatewayProbePropertiesFormat.host = reader.getString();
+                } else if ("serverNameIndication".equals(fieldName)) {
+                    deserializedApplicationGatewayProbePropertiesFormat.serverNameIndication = reader.getString();
                 } else if ("path".equals(fieldName)) {
                     deserializedApplicationGatewayProbePropertiesFormat.path = reader.getString();
                 } else if ("interval".equals(fieldName)) {
@@ -440,6 +498,9 @@ public final class ApplicationGatewayProbePropertiesFormat
                         = ApplicationGatewayProbeHealthResponseMatch.fromJson(reader);
                 } else if ("enableProbeProxyProtocolHeader".equals(fieldName)) {
                     deserializedApplicationGatewayProbePropertiesFormat.enableProbeProxyProtocolHeader
+                        = reader.getNullable(JsonReader::getBoolean);
+                } else if ("pickServerNameIndicationFromBackendSettings".equals(fieldName)) {
+                    deserializedApplicationGatewayProbePropertiesFormat.pickServerNameIndicationFromBackendSettings
                         = reader.getNullable(JsonReader::getBoolean);
                 } else if ("provisioningState".equals(fieldName)) {
                     deserializedApplicationGatewayProbePropertiesFormat.provisioningState

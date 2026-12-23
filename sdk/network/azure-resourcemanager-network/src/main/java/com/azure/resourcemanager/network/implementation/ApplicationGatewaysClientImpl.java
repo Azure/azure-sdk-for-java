@@ -265,7 +265,7 @@ public final class ApplicationGatewaysClientImpl implements InnerSupportsGet<App
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    private static final String TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE = "2026-05-01";
+    private static final String TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE = "2026-07-01";
 
     private static final String APPLICATION_JSON = "application/json";
 
@@ -296,7 +296,7 @@ public final class ApplicationGatewaysClientImpl implements InnerSupportsGet<App
             return Mono.error(validationError);
         }
         return withContext(
-            context -> service.getByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            context -> service.getByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                 this.client.getSubscriptionId(), resourceGroupName, applicationGatewayName, APPLICATION_JSON, context),
             () -> this.client.getContext());
     }
@@ -326,7 +326,7 @@ public final class ApplicationGatewaysClientImpl implements InnerSupportsGet<App
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.getByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.getByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, applicationGatewayName, APPLICATION_JSON, context);
     }
 
@@ -371,7 +371,7 @@ public final class ApplicationGatewaysClientImpl implements InnerSupportsGet<App
             parameters.validate();
         }
         return withContext(context -> service.createOrUpdate(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
             applicationGatewayName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
             () -> this.client.getContext());
     }
@@ -407,7 +407,7 @@ public final class ApplicationGatewaysClientImpl implements InnerSupportsGet<App
             parameters.validate();
         }
         context = this.client.mergeContext(context);
-        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, applicationGatewayName, APPLICATION_JSON,
             APPLICATION_JSON, parameters, context);
     }
@@ -520,9 +520,10 @@ public final class ApplicationGatewaysClientImpl implements InnerSupportsGet<App
         } else {
             parameters.validate();
         }
-        return withContext(context -> service.updateTags(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-            this.client.getSubscriptionId(), resourceGroupName, applicationGatewayName, APPLICATION_JSON,
-            APPLICATION_JSON, parameters, context), () -> this.client.getContext());
+        return withContext(context -> service.updateTags(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            applicationGatewayName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -556,7 +557,7 @@ public final class ApplicationGatewaysClientImpl implements InnerSupportsGet<App
             parameters.validate();
         }
         context = this.client.mergeContext(context);
-        return service.updateTags(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.updateTags(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, applicationGatewayName, APPLICATION_JSON,
             APPLICATION_JSON, parameters, context);
     }
@@ -598,7 +599,7 @@ public final class ApplicationGatewaysClientImpl implements InnerSupportsGet<App
             return Mono.error(validationError);
         }
         return withContext(
-            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                 this.client.getSubscriptionId(), resourceGroupName, applicationGatewayName, context),
             () -> this.client.getContext());
     }
@@ -628,7 +629,7 @@ public final class ApplicationGatewaysClientImpl implements InnerSupportsGet<App
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, applicationGatewayName, context);
     }
 
@@ -732,7 +733,7 @@ public final class ApplicationGatewaysClientImpl implements InnerSupportsGet<App
         }
         return withContext(
             context -> service
-                .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+                .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                     this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
                 .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
             () -> this.client.getContext());
@@ -761,7 +762,7 @@ public final class ApplicationGatewaysClientImpl implements InnerSupportsGet<App
         }
         context = this.client.mergeContext(context);
         return service
-            .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                 this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
             .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
@@ -817,7 +818,7 @@ public final class ApplicationGatewaysClientImpl implements InnerSupportsGet<App
         }
         return withContext(
             context -> service
-                .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(),
+                .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(),
                     APPLICATION_JSON, context)
                 .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
             () -> this.client.getContext());
@@ -841,7 +842,7 @@ public final class ApplicationGatewaysClientImpl implements InnerSupportsGet<App
         }
         context = this.client.mergeContext(context);
         return service
-            .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(),
+            .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(),
                 APPLICATION_JSON, context)
             .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
@@ -894,7 +895,7 @@ public final class ApplicationGatewaysClientImpl implements InnerSupportsGet<App
             return Mono.error(validationError);
         }
         return withContext(
-            context -> service.start(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            context -> service.start(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                 this.client.getSubscriptionId(), resourceGroupName, applicationGatewayName, context),
             () -> this.client.getContext());
     }
@@ -924,7 +925,7 @@ public final class ApplicationGatewaysClientImpl implements InnerSupportsGet<App
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.start(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.start(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, applicationGatewayName, context);
     }
 
@@ -1021,7 +1022,7 @@ public final class ApplicationGatewaysClientImpl implements InnerSupportsGet<App
             return Mono.error(validationError);
         }
         return withContext(
-            context -> service.stop(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            context -> service.stop(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                 this.client.getSubscriptionId(), resourceGroupName, applicationGatewayName, context),
             () -> this.client.getContext());
     }
@@ -1051,7 +1052,7 @@ public final class ApplicationGatewaysClientImpl implements InnerSupportsGet<App
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.stop(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.stop(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, applicationGatewayName, context);
     }
 
@@ -1148,7 +1149,7 @@ public final class ApplicationGatewaysClientImpl implements InnerSupportsGet<App
             return Mono.error(validationError);
         }
         return withContext(context -> service.backendHealth(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
             applicationGatewayName, expand, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
@@ -1179,7 +1180,7 @@ public final class ApplicationGatewaysClientImpl implements InnerSupportsGet<App
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.backendHealth(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.backendHealth(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, applicationGatewayName, expand, APPLICATION_JSON,
             context);
     }
@@ -1318,7 +1319,7 @@ public final class ApplicationGatewaysClientImpl implements InnerSupportsGet<App
             probeRequest.validate();
         }
         return withContext(context -> service.backendHealthOnDemand(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
             applicationGatewayName, expand, APPLICATION_JSON, APPLICATION_JSON, probeRequest, context),
             () -> this.client.getContext());
     }
@@ -1357,7 +1358,7 @@ public final class ApplicationGatewaysClientImpl implements InnerSupportsGet<App
             probeRequest.validate();
         }
         context = this.client.mergeContext(context);
-        return service.backendHealthOnDemand(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.backendHealthOnDemand(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, applicationGatewayName, expand, APPLICATION_JSON,
             APPLICATION_JSON, probeRequest, context);
     }
@@ -1506,7 +1507,7 @@ public final class ApplicationGatewaysClientImpl implements InnerSupportsGet<App
             return Mono.error(validationError);
         }
         return withContext(context -> service.listAvailableSslOptions(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), APPLICATION_JSON, context),
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), APPLICATION_JSON, context),
             () -> this.client.getContext());
     }
 
@@ -1528,7 +1529,7 @@ public final class ApplicationGatewaysClientImpl implements InnerSupportsGet<App
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.listAvailableSslOptions(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.listAvailableSslOptions(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), APPLICATION_JSON, context);
     }
 
@@ -1567,7 +1568,7 @@ public final class ApplicationGatewaysClientImpl implements InnerSupportsGet<App
         }
         return withContext(
             context -> service
-                .listAvailableSslPredefinedPolicies(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+                .listAvailableSslPredefinedPolicies(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                     this.client.getSubscriptionId(), APPLICATION_JSON, context)
                 .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
             () -> this.client.getContext());
@@ -1592,7 +1593,7 @@ public final class ApplicationGatewaysClientImpl implements InnerSupportsGet<App
         }
         context = this.client.mergeContext(context);
         return service
-            .listAvailableSslPredefinedPolicies(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            .listAvailableSslPredefinedPolicies(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                 this.client.getSubscriptionId(), APPLICATION_JSON, context)
             .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
@@ -1646,7 +1647,7 @@ public final class ApplicationGatewaysClientImpl implements InnerSupportsGet<App
             return Mono.error(validationError);
         }
         return withContext(
-            context -> service.getSslPredefinedPolicy(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            context -> service.getSslPredefinedPolicy(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                 this.client.getSubscriptionId(), predefinedPolicyName, APPLICATION_JSON, context),
             () -> this.client.getContext());
     }
@@ -1673,7 +1674,7 @@ public final class ApplicationGatewaysClientImpl implements InnerSupportsGet<App
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.getSslPredefinedPolicy(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.getSslPredefinedPolicy(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), predefinedPolicyName, APPLICATION_JSON, context);
     }
 
@@ -1706,7 +1707,7 @@ public final class ApplicationGatewaysClientImpl implements InnerSupportsGet<App
         }
         return withContext(
             context -> service.listAvailableServerVariables(this.client.getEndpoint(),
-                TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), APPLICATION_JSON, context),
+                TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), APPLICATION_JSON, context),
             () -> this.client.getContext());
     }
 
@@ -1726,7 +1727,7 @@ public final class ApplicationGatewaysClientImpl implements InnerSupportsGet<App
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.listAvailableServerVariables(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.listAvailableServerVariables(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), APPLICATION_JSON, context);
     }
 
@@ -1757,7 +1758,7 @@ public final class ApplicationGatewaysClientImpl implements InnerSupportsGet<App
         }
         return withContext(
             context -> service.listAvailableRequestHeaders(this.client.getEndpoint(),
-                TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), APPLICATION_JSON, context),
+                TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), APPLICATION_JSON, context),
             () -> this.client.getContext());
     }
 
@@ -1777,7 +1778,7 @@ public final class ApplicationGatewaysClientImpl implements InnerSupportsGet<App
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.listAvailableRequestHeaders(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.listAvailableRequestHeaders(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), APPLICATION_JSON, context);
     }
 
@@ -1808,7 +1809,7 @@ public final class ApplicationGatewaysClientImpl implements InnerSupportsGet<App
         }
         return withContext(
             context -> service.listAvailableResponseHeaders(this.client.getEndpoint(),
-                TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), APPLICATION_JSON, context),
+                TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), APPLICATION_JSON, context),
             () -> this.client.getContext());
     }
 
@@ -1828,7 +1829,7 @@ public final class ApplicationGatewaysClientImpl implements InnerSupportsGet<App
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.listAvailableResponseHeaders(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.listAvailableResponseHeaders(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), APPLICATION_JSON, context);
     }
 
@@ -1859,7 +1860,7 @@ public final class ApplicationGatewaysClientImpl implements InnerSupportsGet<App
             return Mono.error(validationError);
         }
         return withContext(context -> service.listAvailableWafRuleSets(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), APPLICATION_JSON, context),
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), APPLICATION_JSON, context),
             () -> this.client.getContext());
     }
 
@@ -1881,7 +1882,7 @@ public final class ApplicationGatewaysClientImpl implements InnerSupportsGet<App
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.listAvailableWafRuleSets(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.listAvailableWafRuleSets(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), APPLICATION_JSON, context);
     }
 

@@ -117,7 +117,7 @@ public final class NatRulesClientImpl implements NatRulesClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    private static final String TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE = "2026-05-01";
+    private static final String TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE = "2026-07-01";
 
     private static final String APPLICATION_JSON = "application/json";
 
@@ -150,7 +150,7 @@ public final class NatRulesClientImpl implements NatRulesClient {
         if ((validationError = validateNotNull(natRuleName, "natRuleName")) != null) {
             return Mono.error(validationError);
         }
-        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, gatewayName, natRuleName, APPLICATION_JSON, context),
             () -> this.client.getContext());
     }
@@ -185,7 +185,7 @@ public final class NatRulesClientImpl implements NatRulesClient {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, gatewayName, natRuleName, APPLICATION_JSON, context);
     }
 
@@ -232,7 +232,7 @@ public final class NatRulesClientImpl implements NatRulesClient {
             natRuleParameters.validate();
         }
         return withContext(context -> service.createOrUpdate(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, gatewayName,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, gatewayName,
             natRuleName, APPLICATION_JSON, APPLICATION_JSON, natRuleParameters, context),
             () -> this.client.getContext());
     }
@@ -273,7 +273,7 @@ public final class NatRulesClientImpl implements NatRulesClient {
             natRuleParameters.validate();
         }
         context = this.client.mergeContext(context);
-        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, gatewayName, natRuleName, APPLICATION_JSON,
             APPLICATION_JSON, natRuleParameters, context);
     }
@@ -392,7 +392,7 @@ public final class NatRulesClientImpl implements NatRulesClient {
             return Mono.error(validationError);
         }
         return withContext(
-            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                 this.client.getSubscriptionId(), resourceGroupName, gatewayName, natRuleName, context),
             () -> this.client.getContext());
     }
@@ -427,7 +427,7 @@ public final class NatRulesClientImpl implements NatRulesClient {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, gatewayName, natRuleName, context);
     }
 
@@ -541,7 +541,7 @@ public final class NatRulesClientImpl implements NatRulesClient {
         }
         return withContext(
             context -> service
-                .listByVpnGateway(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+                .listByVpnGateway(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                     this.client.getSubscriptionId(), resourceGroupName, gatewayName, APPLICATION_JSON, context)
                 .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
             () -> this.client.getContext());
@@ -574,7 +574,7 @@ public final class NatRulesClientImpl implements NatRulesClient {
         }
         context = this.client.mergeContext(context);
         return service
-            .listByVpnGateway(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            .listByVpnGateway(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                 this.client.getSubscriptionId(), resourceGroupName, gatewayName, APPLICATION_JSON, context)
             .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }

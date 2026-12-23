@@ -96,7 +96,7 @@ public final class VipSwapsClientImpl implements VipSwapsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    private static final String TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE = "2026-05-01";
+    private static final String TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE = "2026-07-01";
 
     private static final String SWAP = "swap";
 
@@ -124,7 +124,7 @@ public final class VipSwapsClientImpl implements VipSwapsClient {
             return Mono.error(validationError);
         }
         return withContext(
-            context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                 this.client.getSubscriptionId(), groupName, resourceName, SWAP, APPLICATION_JSON, context),
             () -> this.client.getContext());
     }
@@ -156,7 +156,7 @@ public final class VipSwapsClientImpl implements VipSwapsClient {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), groupName, resourceName, SWAP, APPLICATION_JSON, context);
     }
 
@@ -198,7 +198,7 @@ public final class VipSwapsClientImpl implements VipSwapsClient {
             parameters.validate();
         }
         return withContext(
-            context -> service.create(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            context -> service.create(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                 this.client.getSubscriptionId(), groupName, resourceName, SWAP, APPLICATION_JSON, parameters, context),
             () -> this.client.getContext());
     }
@@ -235,7 +235,7 @@ public final class VipSwapsClientImpl implements VipSwapsClient {
             parameters.validate();
         }
         context = this.client.mergeContext(context);
-        return service.create(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.create(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), groupName, resourceName, SWAP, APPLICATION_JSON, parameters, context);
     }
 
@@ -337,7 +337,7 @@ public final class VipSwapsClientImpl implements VipSwapsClient {
             return Mono.error(validationError);
         }
         return withContext(
-            context -> service.list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            context -> service.list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                 this.client.getSubscriptionId(), groupName, resourceName, APPLICATION_JSON, context),
             () -> this.client.getContext());
     }
@@ -369,7 +369,7 @@ public final class VipSwapsClientImpl implements VipSwapsClient {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), groupName, resourceName, APPLICATION_JSON, context);
     }
 

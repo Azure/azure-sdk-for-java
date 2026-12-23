@@ -148,6 +148,29 @@ public final class ApplicationGatewayProbeInner extends SubResource {
     }
 
     /**
+     * Get the serverNameIndication property: Server name indication for TLS protocol probe.
+     * 
+     * @return the serverNameIndication value.
+     */
+    public String serverNameIndication() {
+        return this.innerProperties() == null ? null : this.innerProperties().serverNameIndication();
+    }
+
+    /**
+     * Set the serverNameIndication property: Server name indication for TLS protocol probe.
+     * 
+     * @param serverNameIndication the serverNameIndication value to set.
+     * @return the ApplicationGatewayProbeInner object itself.
+     */
+    public ApplicationGatewayProbeInner withServerNameIndication(String serverNameIndication) {
+        if (this.innerProperties() == null) {
+            this.innerProperties = new ApplicationGatewayProbePropertiesFormat();
+        }
+        this.innerProperties().withServerNameIndication(serverNameIndication);
+        return this;
+    }
+
+    /**
      * Get the path property: Relative path of probe. Valid path starts from '/'. Probe is sent to
      * &lt;Protocol&gt;://&lt;host&gt;:&lt;port&gt;&lt;path&gt;.
      * 
@@ -366,6 +389,35 @@ public final class ApplicationGatewayProbeInner extends SubResource {
             this.innerProperties = new ApplicationGatewayProbePropertiesFormat();
         }
         this.innerProperties().withEnableProbeProxyProtocolHeader(enableProbeProxyProtocolHeader);
+        return this;
+    }
+
+    /**
+     * Get the pickServerNameIndicationFromBackendSettings property: Whether to pick server name indication from the
+     * backend settings for Tls protocol. Default value is true.
+     * 
+     * @return the pickServerNameIndicationFromBackendSettings value.
+     */
+    public Boolean pickServerNameIndicationFromBackendSettings() {
+        return this.innerProperties() == null
+            ? null
+            : this.innerProperties().pickServerNameIndicationFromBackendSettings();
+    }
+
+    /**
+     * Set the pickServerNameIndicationFromBackendSettings property: Whether to pick server name indication from the
+     * backend settings for Tls protocol. Default value is true.
+     * 
+     * @param pickServerNameIndicationFromBackendSettings the pickServerNameIndicationFromBackendSettings value to set.
+     * @return the ApplicationGatewayProbeInner object itself.
+     */
+    public ApplicationGatewayProbeInner
+        withPickServerNameIndicationFromBackendSettings(Boolean pickServerNameIndicationFromBackendSettings) {
+        if (this.innerProperties() == null) {
+            this.innerProperties = new ApplicationGatewayProbePropertiesFormat();
+        }
+        this.innerProperties()
+            .withPickServerNameIndicationFromBackendSettings(pickServerNameIndicationFromBackendSettings);
         return this;
     }
 

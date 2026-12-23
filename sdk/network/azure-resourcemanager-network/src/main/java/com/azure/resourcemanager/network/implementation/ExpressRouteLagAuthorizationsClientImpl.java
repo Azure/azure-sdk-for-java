@@ -136,7 +136,7 @@ public final class ExpressRouteLagAuthorizationsClientImpl implements ExpressRou
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    private static final String TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE = "2026-05-01";
+    private static final String TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE = "2026-07-01";
 
     private static final String APPLICATION_JSON = "application/json";
 
@@ -169,7 +169,7 @@ public final class ExpressRouteLagAuthorizationsClientImpl implements ExpressRou
         if ((validationError = validateNotNull(authorizationName, "authorizationName")) != null) {
             return Mono.error(validationError);
         }
-        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, expressRouteLagName, authorizationName,
             APPLICATION_JSON, context), () -> this.client.getContext());
     }
@@ -204,7 +204,7 @@ public final class ExpressRouteLagAuthorizationsClientImpl implements ExpressRou
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, expressRouteLagName, authorizationName,
             APPLICATION_JSON, context);
     }
@@ -255,7 +255,7 @@ public final class ExpressRouteLagAuthorizationsClientImpl implements ExpressRou
             authorizationParameters.validate();
         }
         return withContext(
-            context -> service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            context -> service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                 this.client.getSubscriptionId(), resourceGroupName, expressRouteLagName, authorizationName,
                 APPLICATION_JSON, APPLICATION_JSON, authorizationParameters, context),
             () -> this.client.getContext());
@@ -298,7 +298,7 @@ public final class ExpressRouteLagAuthorizationsClientImpl implements ExpressRou
             authorizationParameters.validate();
         }
         context = this.client.mergeContext(context);
-        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, expressRouteLagName, authorizationName,
             APPLICATION_JSON, APPLICATION_JSON, authorizationParameters, context);
     }
@@ -428,7 +428,7 @@ public final class ExpressRouteLagAuthorizationsClientImpl implements ExpressRou
             return Mono.error(validationError);
         }
         return withContext(
-            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                 this.client.getSubscriptionId(), resourceGroupName, expressRouteLagName, authorizationName, context),
             () -> this.client.getContext());
     }
@@ -462,7 +462,7 @@ public final class ExpressRouteLagAuthorizationsClientImpl implements ExpressRou
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, expressRouteLagName, authorizationName, context);
     }
 
@@ -578,7 +578,7 @@ public final class ExpressRouteLagAuthorizationsClientImpl implements ExpressRou
         }
         return withContext(
             context -> service
-                .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(),
+                .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(),
                     resourceGroupName, expressRouteLagName, APPLICATION_JSON, context)
                 .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
             () -> this.client.getContext());
@@ -611,7 +611,7 @@ public final class ExpressRouteLagAuthorizationsClientImpl implements ExpressRou
         }
         context = this.client.mergeContext(context);
         return service
-            .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(),
+            .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(),
                 resourceGroupName, expressRouteLagName, APPLICATION_JSON, context)
             .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
@@ -672,7 +672,7 @@ public final class ExpressRouteLagAuthorizationsClientImpl implements ExpressRou
         if ((validationError = validateNotNull(authorizationName, "authorizationName")) != null) {
             return Mono.error(validationError);
         }
-        return withContext(context -> service.listKeys(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return withContext(context -> service.listKeys(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, expressRouteLagName, authorizationName,
             APPLICATION_JSON, context), () -> this.client.getContext());
     }
@@ -707,7 +707,7 @@ public final class ExpressRouteLagAuthorizationsClientImpl implements ExpressRou
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.listKeys(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.listKeys(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, expressRouteLagName, authorizationName,
             APPLICATION_JSON, context);
     }

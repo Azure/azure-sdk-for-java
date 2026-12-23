@@ -89,7 +89,7 @@ public final class InboundSecurityRuleOperationsClientImpl implements InboundSec
             Context context);
     }
 
-    private static final String TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE = "2026-05-01";
+    private static final String TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE = "2026-07-01";
 
     private static final String APPLICATION_JSON = "application/json";
 
@@ -118,7 +118,7 @@ public final class InboundSecurityRuleOperationsClientImpl implements InboundSec
         if ((validationError = validateNotNull(ruleCollectionName, "ruleCollectionName")) != null) {
             return Mono.error(validationError);
         }
-        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkVirtualApplianceName, ruleCollectionName,
             APPLICATION_JSON, context), () -> this.client.getContext());
     }
@@ -153,7 +153,7 @@ public final class InboundSecurityRuleOperationsClientImpl implements InboundSec
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkVirtualApplianceName, ruleCollectionName,
             APPLICATION_JSON, context);
     }
@@ -205,7 +205,7 @@ public final class InboundSecurityRuleOperationsClientImpl implements InboundSec
             parameters.validate();
         }
         return withContext(context -> service.createOrUpdate(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
             networkVirtualApplianceName, ruleCollectionName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
             () -> this.client.getContext());
     }
@@ -248,7 +248,7 @@ public final class InboundSecurityRuleOperationsClientImpl implements InboundSec
             parameters.validate();
         }
         context = this.client.mergeContext(context);
-        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkVirtualApplianceName, ruleCollectionName,
             APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
