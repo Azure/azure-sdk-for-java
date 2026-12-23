@@ -12,13 +12,13 @@ public final class SkuDetailsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SkuDetails model = BinaryData.fromString(
-            "{\"sku\":\"a\",\"vCpu\":1233927611,\"ram\":2038479554,\"monthlyPrice\":5.60354618959752,\"currency\":\"usps\",\"offeringId\":\"sdvlmfwdgzxulucv\"}")
+            "{\"sku\":\"t\",\"vCpu\":312657559,\"ram\":1646867307,\"monthlyPrice\":43.00019748458778,\"currency\":\"ronzmyhgfip\",\"offeringId\":\"xkmcwaekrrjre\"}")
             .toObject(SkuDetails.class);
-        Assertions.assertEquals("a", model.sku());
-        Assertions.assertEquals(1233927611, model.vCpu());
-        Assertions.assertEquals(2038479554, model.ram());
-        Assertions.assertEquals(5.60354618959752D, model.monthlyPrice());
-        Assertions.assertEquals("usps", model.currency());
-        Assertions.assertEquals("sdvlmfwdgzxulucv", model.offeringId());
+        Assertions.assertEquals("t", model.sku());
+        Assertions.assertEquals(312657559, model.vCpu());
+        Assertions.assertEquals(1646867307, model.ram());
+        Assertions.assertEquals(43.00019748458778D, model.monthlyPrice());
+        Assertions.assertEquals("ronzmyhgfip", model.currency());
+        Assertions.assertEquals("xkmcwaekrrjre", model.offeringId());
     }
 }

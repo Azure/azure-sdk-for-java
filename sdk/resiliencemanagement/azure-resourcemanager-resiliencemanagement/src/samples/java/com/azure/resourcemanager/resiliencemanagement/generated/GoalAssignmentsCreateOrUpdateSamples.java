@@ -16,7 +16,7 @@ import java.util.Arrays;
  */
 public final class GoalAssignmentsCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/GoalAssignments_CreateOrUpdate_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-30-preview/GoalAssignments_CreateOrUpdate_MaximumSet_Gen.json
      */
     /**
      * Sample code: GoalAssignments_CreateOrUpdate_MaximumSet.
@@ -37,7 +37,7 @@ public final class GoalAssignmentsCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-11-30-preview/GoalAssignments_CreateOrUpdate_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-12-30-preview/GoalAssignments_CreateOrUpdate_MinimumSet_Gen.json
      */
     /**
      * Sample code: GoalAssignments_CreateOrUpdate_MinimumSet.

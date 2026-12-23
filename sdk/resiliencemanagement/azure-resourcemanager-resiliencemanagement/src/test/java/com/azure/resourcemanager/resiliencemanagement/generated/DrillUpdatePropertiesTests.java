@@ -25,35 +25,35 @@ public final class DrillUpdatePropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         DrillUpdateProperties model = BinaryData.fromString(
-            "{\"recoveryPlanProperties\":{\"identity\":{\"type\":\"UserAssigned\",\"userAssignedIdentity\":\"bjjidjksyxky\"},\"recoveryPlanId\":\"xevbl\",\"recoveryPlanResourceExcludedCount\":1474038091},\"goalAssignmentProperties\":{\"identity\":{\"type\":\"UserAssigned\",\"userAssignedIdentity\":\"jlageu\"},\"goalAssignmentId\":\"lxunsmjbnkppxy\"},\"drillAssetProperties\":{\"subscription\":\"nlsvxeiz\",\"region\":\"gwklnsr\",\"resourceGroup\":\"feycxcktp\"},\"chaosResourceProperties\":{\"identity\":{\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentity\":\"rteeamm\"},\"chaosResourceIdentityForFaults\":{\"type\":\"UserAssigned\",\"userAssignedIdentity\":\"ekkkzd\"},\"chaosResourceId\":\"tkgdojbmxva\",\"faultDurationInMin\":1970813347},\"rbacSetupMode\":\"Manual\",\"monitoringProperties\":{\"identity\":{\"type\":\"UserAssigned\",\"userAssignedIdentity\":\"ecuijpxtxs\"},\"logAnalyticsWorkspaceId\":\"prtujwsawdd\",\"rawMetricsDataCollectionRuleId\":\"babxvitit\",\"serviceGroupMetricsDataCollectionRuleId\":\"zeexavoxtfgle\",\"dataCollectionEndpointId\":\"m\"},\"healthModelMonitoringProperties\":{\"identity\":{\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentity\":\"pypqtgsfj\"},\"healthModelId\":\"cbslhhx\"},\"sliMonitoringProperties\":{\"identity\":{\"type\":\"None\",\"userAssignedIdentity\":\"vodhtn\"},\"slis\":[{\"sliId\":\"rudhzmmesckdl\",\"type\":\"Availability\"},{\"sliId\":\"gzrcxfailcfxwmdb\",\"type\":\"Latency\"}]}}")
+            "{\"recoveryPlanProperties\":{\"identity\":{\"type\":\"None\",\"userAssignedIdentity\":\"sjnygqdnfwqzdzgt\"},\"recoveryPlanId\":\"axhnfh\",\"recoveryPlanResourceExcludedCount\":661071291},\"goalAssignmentProperties\":{\"identity\":{\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentity\":\"ouwivkxoyzunbixx\"},\"goalAssignmentId\":\"ikvcpwp\"},\"drillAssetProperties\":{\"subscription\":\"lrcivtsoxfrke\",\"region\":\"xpmyyefrpmpdnq\",\"resourceGroup\":\"ka\"},\"chaosResourceProperties\":{\"identity\":{\"type\":\"None\",\"userAssignedIdentity\":\"vmm\"},\"chaosResourceIdentityForFaults\":{\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentity\":\"qfr\"},\"chaosResourceId\":\"lkzmegnitgvkxl\",\"faultDurationInMin\":1806013013},\"rbacSetupMode\":\"AutomatedBuiltinRoles\",\"monitoringProperties\":{\"identity\":{\"type\":\"UserAssigned\",\"userAssignedIdentity\":\"ealzxwhcansymoyq\"},\"logAnalyticsWorkspaceId\":\"wigdi\",\"rawMetricsDataCollectionRuleId\":\"kbxgom\",\"serviceGroupMetricsDataCollectionRuleId\":\"juwasqvdaeyyguxa\",\"dataCollectionEndpointId\":\"sqzhzbezkg\"},\"healthModelMonitoringProperties\":{\"identity\":{\"type\":\"UserAssigned\",\"userAssignedIdentity\":\"dxasicddyvv\"},\"healthModelId\":\"skgfmocwahpq\"},\"sliMonitoringProperties\":{\"identity\":{\"type\":\"UserAssigned\",\"userAssignedIdentity\":\"eaahhvjhhn\"},\"slis\":[{\"sliId\":\"zybbj\",\"type\":\"Availability\"}]}}")
             .toObject(DrillUpdateProperties.class);
-        Assertions.assertEquals(ManagedServiceIdentityType.USER_ASSIGNED,
-            model.recoveryPlanProperties().identity().type());
-        Assertions.assertEquals("bjjidjksyxky", model.recoveryPlanProperties().identity().userAssignedIdentity());
-        Assertions.assertEquals(ManagedServiceIdentityType.USER_ASSIGNED,
-            model.goalAssignmentProperties().identity().type());
-        Assertions.assertEquals("jlageu", model.goalAssignmentProperties().identity().userAssignedIdentity());
-        Assertions.assertEquals("nlsvxeiz", model.drillAssetProperties().subscription());
-        Assertions.assertEquals("gwklnsr", model.drillAssetProperties().region());
-        Assertions.assertEquals("feycxcktp", model.drillAssetProperties().resourceGroup());
+        Assertions.assertEquals(ManagedServiceIdentityType.NONE, model.recoveryPlanProperties().identity().type());
+        Assertions.assertEquals("sjnygqdnfwqzdzgt", model.recoveryPlanProperties().identity().userAssignedIdentity());
         Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED,
-            model.chaosResourceProperties().identity().type());
-        Assertions.assertEquals("rteeamm", model.chaosResourceProperties().identity().userAssignedIdentity());
-        Assertions.assertEquals(ManagedServiceIdentityType.USER_ASSIGNED,
+            model.goalAssignmentProperties().identity().type());
+        Assertions.assertEquals("ouwivkxoyzunbixx", model.goalAssignmentProperties().identity().userAssignedIdentity());
+        Assertions.assertEquals("lrcivtsoxfrke", model.drillAssetProperties().subscription());
+        Assertions.assertEquals("xpmyyefrpmpdnq", model.drillAssetProperties().region());
+        Assertions.assertEquals("ka", model.drillAssetProperties().resourceGroup());
+        Assertions.assertEquals(ManagedServiceIdentityType.NONE, model.chaosResourceProperties().identity().type());
+        Assertions.assertEquals("vmm", model.chaosResourceProperties().identity().userAssignedIdentity());
+        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED,
             model.chaosResourceProperties().chaosResourceIdentityForFaults().type());
-        Assertions.assertEquals("ekkkzd",
+        Assertions.assertEquals("qfr",
             model.chaosResourceProperties().chaosResourceIdentityForFaults().userAssignedIdentity());
-        Assertions.assertEquals(RBACSetupMode.MANUAL, model.rbacSetupMode());
+        Assertions.assertEquals(RBACSetupMode.AUTOMATED_BUILTIN_ROLES, model.rbacSetupMode());
         Assertions.assertEquals(ManagedServiceIdentityType.USER_ASSIGNED,
             model.monitoringProperties().identity().type());
-        Assertions.assertEquals("ecuijpxtxs", model.monitoringProperties().identity().userAssignedIdentity());
-        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED,
+        Assertions.assertEquals("ealzxwhcansymoyq", model.monitoringProperties().identity().userAssignedIdentity());
+        Assertions.assertEquals(ManagedServiceIdentityType.USER_ASSIGNED,
             model.healthModelMonitoringProperties().identity().type());
-        Assertions.assertEquals("pypqtgsfj", model.healthModelMonitoringProperties().identity().userAssignedIdentity());
-        Assertions.assertEquals("cbslhhx", model.healthModelMonitoringProperties().healthModelId());
-        Assertions.assertEquals(ManagedServiceIdentityType.NONE, model.sliMonitoringProperties().identity().type());
-        Assertions.assertEquals("vodhtn", model.sliMonitoringProperties().identity().userAssignedIdentity());
-        Assertions.assertEquals("rudhzmmesckdl", model.sliMonitoringProperties().slis().get(0).sliId());
+        Assertions.assertEquals("dxasicddyvv",
+            model.healthModelMonitoringProperties().identity().userAssignedIdentity());
+        Assertions.assertEquals("skgfmocwahpq", model.healthModelMonitoringProperties().healthModelId());
+        Assertions.assertEquals(ManagedServiceIdentityType.USER_ASSIGNED,
+            model.sliMonitoringProperties().identity().type());
+        Assertions.assertEquals("eaahhvjhhn", model.sliMonitoringProperties().identity().userAssignedIdentity());
+        Assertions.assertEquals("zybbj", model.sliMonitoringProperties().slis().get(0).sliId());
         Assertions.assertEquals(SliType.AVAILABILITY, model.sliMonitoringProperties().slis().get(0).type());
     }
 
@@ -61,63 +61,60 @@ public final class DrillUpdatePropertiesTests {
     public void testSerialize() throws Exception {
         DrillUpdateProperties model = new DrillUpdateProperties()
             .withRecoveryPlanProperties(new RecoveryPlanPropertiesOfDrill()
-                .withIdentity(new AssociatedIdentity().withType(ManagedServiceIdentityType.USER_ASSIGNED)
-                    .withUserAssignedIdentity("bjjidjksyxky")))
-            .withGoalAssignmentProperties(new GoalAssignmentPropertiesOfDrill()
-                .withIdentity(new AssociatedIdentity().withType(ManagedServiceIdentityType.USER_ASSIGNED)
-                    .withUserAssignedIdentity("jlageu")))
-            .withDrillAssetProperties(new AssetPropertiesOfDrill().withSubscription("nlsvxeiz")
-                .withRegion("gwklnsr")
-                .withResourceGroup("feycxcktp"))
+                .withIdentity(new AssociatedIdentity().withType(ManagedServiceIdentityType.NONE)
+                    .withUserAssignedIdentity("sjnygqdnfwqzdzgt")))
+            .withGoalAssignmentProperties(new GoalAssignmentPropertiesOfDrill().withIdentity(
+                new AssociatedIdentity().withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED)
+                    .withUserAssignedIdentity("ouwivkxoyzunbixx")))
+            .withDrillAssetProperties(new AssetPropertiesOfDrill().withSubscription("lrcivtsoxfrke")
+                .withRegion("xpmyyefrpmpdnq")
+                .withResourceGroup("ka"))
             .withChaosResourceProperties(new ChaosResourcePropertiesOfDrill()
                 .withIdentity(
-                    new AssociatedIdentity().withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED)
-                        .withUserAssignedIdentity("rteeamm"))
+                    new AssociatedIdentity().withType(ManagedServiceIdentityType.NONE).withUserAssignedIdentity("vmm"))
                 .withChaosResourceIdentityForFaults(
-                    new AssociatedIdentity().withType(ManagedServiceIdentityType.USER_ASSIGNED)
-                        .withUserAssignedIdentity("ekkkzd")))
-            .withRbacSetupMode(RBACSetupMode.MANUAL)
-            .withMonitoringProperties(new MonitoringPropertiesOfDrill().withIdentity(
-                new AssociatedIdentity().withType(ManagedServiceIdentityType.USER_ASSIGNED)
-                    .withUserAssignedIdentity("ecuijpxtxs")))
-            .withHealthModelMonitoringProperties(new HealthModelMonitoringProperties()
-                .withIdentity(
                     new AssociatedIdentity().withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED)
-                        .withUserAssignedIdentity("pypqtgsfj"))
-                .withHealthModelId("cbslhhx"))
+                        .withUserAssignedIdentity("qfr")))
+            .withRbacSetupMode(RBACSetupMode.AUTOMATED_BUILTIN_ROLES)
+            .withMonitoringProperties(new MonitoringPropertiesOfDrill()
+                .withIdentity(new AssociatedIdentity().withType(ManagedServiceIdentityType.USER_ASSIGNED)
+                    .withUserAssignedIdentity("ealzxwhcansymoyq")))
+            .withHealthModelMonitoringProperties(new HealthModelMonitoringProperties()
+                .withIdentity(new AssociatedIdentity().withType(ManagedServiceIdentityType.USER_ASSIGNED)
+                    .withUserAssignedIdentity("dxasicddyvv"))
+                .withHealthModelId("skgfmocwahpq"))
             .withSliMonitoringProperties(new SliMonitoringProperties()
-                .withIdentity(new AssociatedIdentity().withType(ManagedServiceIdentityType.NONE)
-                    .withUserAssignedIdentity("vodhtn"))
-                .withSlis(Arrays.asList(new SliSelection().withSliId("rudhzmmesckdl").withType(SliType.AVAILABILITY),
-                    new SliSelection().withSliId("gzrcxfailcfxwmdb").withType(SliType.LATENCY))));
+                .withIdentity(new AssociatedIdentity().withType(ManagedServiceIdentityType.USER_ASSIGNED)
+                    .withUserAssignedIdentity("eaahhvjhhn"))
+                .withSlis(Arrays.asList(new SliSelection().withSliId("zybbj").withType(SliType.AVAILABILITY))));
         model = BinaryData.fromObject(model).toObject(DrillUpdateProperties.class);
-        Assertions.assertEquals(ManagedServiceIdentityType.USER_ASSIGNED,
-            model.recoveryPlanProperties().identity().type());
-        Assertions.assertEquals("bjjidjksyxky", model.recoveryPlanProperties().identity().userAssignedIdentity());
-        Assertions.assertEquals(ManagedServiceIdentityType.USER_ASSIGNED,
-            model.goalAssignmentProperties().identity().type());
-        Assertions.assertEquals("jlageu", model.goalAssignmentProperties().identity().userAssignedIdentity());
-        Assertions.assertEquals("nlsvxeiz", model.drillAssetProperties().subscription());
-        Assertions.assertEquals("gwklnsr", model.drillAssetProperties().region());
-        Assertions.assertEquals("feycxcktp", model.drillAssetProperties().resourceGroup());
+        Assertions.assertEquals(ManagedServiceIdentityType.NONE, model.recoveryPlanProperties().identity().type());
+        Assertions.assertEquals("sjnygqdnfwqzdzgt", model.recoveryPlanProperties().identity().userAssignedIdentity());
         Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED,
-            model.chaosResourceProperties().identity().type());
-        Assertions.assertEquals("rteeamm", model.chaosResourceProperties().identity().userAssignedIdentity());
-        Assertions.assertEquals(ManagedServiceIdentityType.USER_ASSIGNED,
+            model.goalAssignmentProperties().identity().type());
+        Assertions.assertEquals("ouwivkxoyzunbixx", model.goalAssignmentProperties().identity().userAssignedIdentity());
+        Assertions.assertEquals("lrcivtsoxfrke", model.drillAssetProperties().subscription());
+        Assertions.assertEquals("xpmyyefrpmpdnq", model.drillAssetProperties().region());
+        Assertions.assertEquals("ka", model.drillAssetProperties().resourceGroup());
+        Assertions.assertEquals(ManagedServiceIdentityType.NONE, model.chaosResourceProperties().identity().type());
+        Assertions.assertEquals("vmm", model.chaosResourceProperties().identity().userAssignedIdentity());
+        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED,
             model.chaosResourceProperties().chaosResourceIdentityForFaults().type());
-        Assertions.assertEquals("ekkkzd",
+        Assertions.assertEquals("qfr",
             model.chaosResourceProperties().chaosResourceIdentityForFaults().userAssignedIdentity());
-        Assertions.assertEquals(RBACSetupMode.MANUAL, model.rbacSetupMode());
+        Assertions.assertEquals(RBACSetupMode.AUTOMATED_BUILTIN_ROLES, model.rbacSetupMode());
         Assertions.assertEquals(ManagedServiceIdentityType.USER_ASSIGNED,
             model.monitoringProperties().identity().type());
-        Assertions.assertEquals("ecuijpxtxs", model.monitoringProperties().identity().userAssignedIdentity());
-        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED,
+        Assertions.assertEquals("ealzxwhcansymoyq", model.monitoringProperties().identity().userAssignedIdentity());
+        Assertions.assertEquals(ManagedServiceIdentityType.USER_ASSIGNED,
             model.healthModelMonitoringProperties().identity().type());
-        Assertions.assertEquals("pypqtgsfj", model.healthModelMonitoringProperties().identity().userAssignedIdentity());
-        Assertions.assertEquals("cbslhhx", model.healthModelMonitoringProperties().healthModelId());
-        Assertions.assertEquals(ManagedServiceIdentityType.NONE, model.sliMonitoringProperties().identity().type());
-        Assertions.assertEquals("vodhtn", model.sliMonitoringProperties().identity().userAssignedIdentity());
-        Assertions.assertEquals("rudhzmmesckdl", model.sliMonitoringProperties().slis().get(0).sliId());
+        Assertions.assertEquals("dxasicddyvv",
+            model.healthModelMonitoringProperties().identity().userAssignedIdentity());
+        Assertions.assertEquals("skgfmocwahpq", model.healthModelMonitoringProperties().healthModelId());
+        Assertions.assertEquals(ManagedServiceIdentityType.USER_ASSIGNED,
+            model.sliMonitoringProperties().identity().type());
+        Assertions.assertEquals("eaahhvjhhn", model.sliMonitoringProperties().identity().userAssignedIdentity());
+        Assertions.assertEquals("zybbj", model.sliMonitoringProperties().slis().get(0).sliId());
         Assertions.assertEquals(SliType.AVAILABILITY, model.sliMonitoringProperties().slis().get(0).type());
     }
 }

@@ -17,11 +17,11 @@ public final class FailoverRequestTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         FailoverRequest model = BinaryData.fromString(
-            "{\"failoverDirection\":\"FromSpecificLocations\",\"failoverRequestProperties\":{\"sourceLocations\":[\"ikpzimejza\",\"lfzxiavrmbzonoki\"],\"selectedResourceIds\":[\"q\"],\"executionConfigurations\":{\"userConsent\":\"Unspecified\"}}}")
+            "{\"failoverDirection\":\"FromSpecificLocations\",\"failoverRequestProperties\":{\"sourceLocations\":[\"ifrvtpu\"],\"selectedResourceIds\":[\"mqlgk\",\"btndo\"],\"executionConfigurations\":{\"userConsent\":\"Unspecified\"}}}")
             .toObject(FailoverRequest.class);
         Assertions.assertEquals(FailoverDirectionTypes.FROM_SPECIFIC_LOCATIONS, model.failoverDirection());
-        Assertions.assertEquals("ikpzimejza", model.failoverRequestProperties().sourceLocations().get(0));
-        Assertions.assertEquals("q", model.failoverRequestProperties().selectedResourceIds().get(0));
+        Assertions.assertEquals("ifrvtpu", model.failoverRequestProperties().sourceLocations().get(0));
+        Assertions.assertEquals("mqlgk", model.failoverRequestProperties().selectedResourceIds().get(0));
         Assertions.assertEquals(UserConsent.UNSPECIFIED,
             model.failoverRequestProperties().executionConfigurations().userConsent());
     }
@@ -30,14 +30,13 @@ public final class FailoverRequestTests {
     public void testSerialize() throws Exception {
         FailoverRequest model = new FailoverRequest()
             .withFailoverDirection(FailoverDirectionTypes.FROM_SPECIFIC_LOCATIONS)
-            .withFailoverRequestProperties(new FailoverRequestProperties()
-                .withSourceLocations(Arrays.asList("ikpzimejza", "lfzxiavrmbzonoki"))
-                .withSelectedResourceIds(Arrays.asList("q"))
+            .withFailoverRequestProperties(new FailoverRequestProperties().withSourceLocations(Arrays.asList("ifrvtpu"))
+                .withSelectedResourceIds(Arrays.asList("mqlgk", "btndo"))
                 .withExecutionConfigurations(new ExecutionConfigurations().withUserConsent(UserConsent.UNSPECIFIED)));
         model = BinaryData.fromObject(model).toObject(FailoverRequest.class);
         Assertions.assertEquals(FailoverDirectionTypes.FROM_SPECIFIC_LOCATIONS, model.failoverDirection());
-        Assertions.assertEquals("ikpzimejza", model.failoverRequestProperties().sourceLocations().get(0));
-        Assertions.assertEquals("q", model.failoverRequestProperties().selectedResourceIds().get(0));
+        Assertions.assertEquals("ifrvtpu", model.failoverRequestProperties().sourceLocations().get(0));
+        Assertions.assertEquals("mqlgk", model.failoverRequestProperties().selectedResourceIds().get(0));
         Assertions.assertEquals(UserConsent.UNSPECIFIED,
             model.failoverRequestProperties().executionConfigurations().userConsent());
     }

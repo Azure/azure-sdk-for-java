@@ -398,7 +398,7 @@ public final class ResilienceManagementManagementClientImpl implements Resilienc
         this.defaultPollInterval = defaultPollInterval;
         this.endpoint = endpoint;
         this.subscriptionId = subscriptionId;
-        this.apiVersion = "2026-11-30-preview";
+        this.apiVersion = "2026-12-30-preview";
         this.operations = new OperationsClientImpl(this);
         this.operationStatus = new OperationStatusClientImpl(this);
         this.goalAssignments = new GoalAssignmentsClientImpl(this);

@@ -32,10 +32,10 @@ public final class DrillRunsReprotectMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         manager.drillRuns()
-            .reprotect("dm", "tzlnglxpn", "vyoanfbcswqagywv", "xigvjrktpgaeuk",
-                new DrillRunReprotectRequest().withReprotectProperties(
-                    new ReprotectRequest().withReprotectRequestProperties(new ReprotectRequestProperties()
-                        .withSelectedResourceIds(Arrays.asList("hpmwhqnucsk", "hsidsjtdlpbnin")))),
+            .reprotect("so", "ljuxl", "bectvtfjmskdch", "aiubavlzwpvgmfa",
+                new DrillRunReprotectRequest().withReprotectProperties(new ReprotectRequest()
+                    .withReprotectRequestProperties(new ReprotectRequestProperties().withSelectedResourceIds(
+                        Arrays.asList("zmgokedgjqafk", "krokzrthqetwpqrt", "aoznq", "ixiezeag")))),
                 com.azure.core.util.Context.NONE);
 
     }

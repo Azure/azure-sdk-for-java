@@ -12,15 +12,16 @@ public final class DrillRunAddNotesRequestTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         DrillRunAddNotesRequest model = BinaryData
-            .fromString("{\"notes\":\"ta\",\"timestamp\":\"2021-03-05T18:11:46Z\",\"author\":\"dlpukhpyrne\"}")
+            .fromString(
+                "{\"notes\":\"lwntsjgqrs\",\"timestamp\":\"2021-01-13T13:07:30Z\",\"author\":\"uuuybnchrsziz\"}")
             .toObject(DrillRunAddNotesRequest.class);
-        Assertions.assertEquals("ta", model.notes());
+        Assertions.assertEquals("lwntsjgqrs", model.notes());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        DrillRunAddNotesRequest model = new DrillRunAddNotesRequest().withNotes("ta");
+        DrillRunAddNotesRequest model = new DrillRunAddNotesRequest().withNotes("lwntsjgqrs");
         model = BinaryData.fromObject(model).toObject(DrillRunAddNotesRequest.class);
-        Assertions.assertEquals("ta", model.notes());
+        Assertions.assertEquals("lwntsjgqrs", model.notes());
     }
 }

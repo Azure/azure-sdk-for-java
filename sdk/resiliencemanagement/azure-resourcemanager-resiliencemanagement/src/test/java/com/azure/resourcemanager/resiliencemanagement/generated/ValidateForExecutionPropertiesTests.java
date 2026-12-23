@@ -13,20 +13,21 @@ import org.junit.jupiter.api.Assertions;
 public final class ValidateForExecutionPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        ValidateForExecutionProperties model
-            = BinaryData.fromString("{\"operationName\":\"Failover\",\"sourceLocations\":[\"hbqzmizakakankjp\",\"n\"]}")
-                .toObject(ValidateForExecutionProperties.class);
-        Assertions.assertEquals(DrillRunTasks.FAILOVER, model.operationName());
-        Assertions.assertEquals("hbqzmizakakankjp", model.sourceLocations().get(0));
+        ValidateForExecutionProperties model = BinaryData
+            .fromString(
+                "{\"operationName\":\"FailoverReverse\",\"sourceLocations\":[\"gukkjqnvbroy\",\"a\",\"xulcdisdos\"]}")
+            .toObject(ValidateForExecutionProperties.class);
+        Assertions.assertEquals(DrillRunTasks.FAILOVER_REVERSE, model.operationName());
+        Assertions.assertEquals("gukkjqnvbroy", model.sourceLocations().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ValidateForExecutionProperties model
-            = new ValidateForExecutionProperties().withOperationName(DrillRunTasks.FAILOVER)
-                .withSourceLocations(Arrays.asList("hbqzmizakakankjp", "n"));
+            = new ValidateForExecutionProperties().withOperationName(DrillRunTasks.FAILOVER_REVERSE)
+                .withSourceLocations(Arrays.asList("gukkjqnvbroy", "a", "xulcdisdos"));
         model = BinaryData.fromObject(model).toObject(ValidateForExecutionProperties.class);
-        Assertions.assertEquals(DrillRunTasks.FAILOVER, model.operationName());
-        Assertions.assertEquals("hbqzmizakakankjp", model.sourceLocations().get(0));
+        Assertions.assertEquals(DrillRunTasks.FAILOVER_REVERSE, model.operationName());
+        Assertions.assertEquals("gukkjqnvbroy", model.sourceLocations().get(0));
     }
 }

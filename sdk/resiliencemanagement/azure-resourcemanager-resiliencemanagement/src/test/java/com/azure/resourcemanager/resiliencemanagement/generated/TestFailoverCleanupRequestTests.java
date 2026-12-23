@@ -12,14 +12,14 @@ public final class TestFailoverCleanupRequestTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         TestFailoverCleanupRequest model
-            = BinaryData.fromString("{\"comments\":\"esutrgjupauutpw\"}").toObject(TestFailoverCleanupRequest.class);
-        Assertions.assertEquals("esutrgjupauutpw", model.comments());
+            = BinaryData.fromString("{\"comments\":\"tbghhavgrvkf\"}").toObject(TestFailoverCleanupRequest.class);
+        Assertions.assertEquals("tbghhavgrvkf", model.comments());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        TestFailoverCleanupRequest model = new TestFailoverCleanupRequest().withComments("esutrgjupauutpw");
+        TestFailoverCleanupRequest model = new TestFailoverCleanupRequest().withComments("tbghhavgrvkf");
         model = BinaryData.fromObject(model).toObject(TestFailoverCleanupRequest.class);
-        Assertions.assertEquals("esutrgjupauutpw", model.comments());
+        Assertions.assertEquals("tbghhavgrvkf", model.comments());
     }
 }

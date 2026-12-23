@@ -12,16 +12,16 @@ public final class CyberResiliencyResourcePropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CyberResiliencyResourceProperties model = BinaryData.fromString(
-            "{\"resiliencyType\":\"CyberResiliency\",\"workloadType\":\"SapAseInAzureVm\",\"protectedItemDetails\":[{\"vaultResourceId\":\"ggkfpagaowpul\",\"containerResourceId\":\"blylsyxkqjnsj\",\"protectedItemId\":\"vti\",\"protectionState\":\"Protected\",\"location\":\"dszue\",\"recoveryLocations\":[\"bzkfzbeyvpn\",\"icvi\"]},{\"vaultResourceId\":\"kjj\",\"containerResourceId\":\"xrbuukzclew\",\"protectedItemId\":\"mlwpazt\",\"protectionState\":\"NotProtected\",\"location\":\"ncckw\",\"recoveryLocations\":[\"qwhxxbuyqaxzfeqz\",\"ppriol\",\"or\",\"altol\"]},{\"vaultResourceId\":\"cwsobqwcs\",\"containerResourceId\":\"nwdcfhu\",\"protectedItemId\":\"dpfuvg\",\"protectionState\":\"Unknown\",\"location\":\"jcanvxbvtvudut\",\"recoveryLocations\":[\"rmrlxqtvcof\",\"dflvkg\",\"u\",\"gdknnqv\"]}],\"membershipThroughServiceGroupMembers\":[\"nqntorudsgsahm\",\"yc\"],\"recoveryConfigProfileId\":\"auwjuetaebu\",\"inclusionEligibility\":\"CannotBeIncluded\"}")
+            "{\"resiliencyType\":\"CyberResiliency\",\"workloadType\":\"OracleInAzureVm\",\"protectedItemDetails\":[{\"vaultResourceId\":\"rvxaglrvimjwosy\",\"containerResourceId\":\"itc\",\"protectedItemId\":\"fcktqumiekke\",\"protectionState\":\"Unknown\",\"location\":\"hlyfjhdgqgg\",\"recoveryLocations\":[\"unygaeqid\",\"qfatpxllrxcyjm\"]},{\"vaultResourceId\":\"dsuvarmywdmjsjqb\",\"containerResourceId\":\"hyxxrwlycoduhpk\",\"protectedItemId\":\"gymare\",\"protectionState\":\"Protected\",\"location\":\"xqugjhkycubedd\",\"recoveryLocations\":[\"ofwq\",\"zqalkrmnjijpx\",\"cqqudf\",\"byxbaaabjy\"]}],\"membershipThroughServiceGroupMembers\":[\"ffimrzrtuzqogsex\",\"evfdnwnwm\",\"wzsyyceuzs\",\"i\"],\"recoveryConfigProfileId\":\"ud\",\"inclusionEligibility\":\"CanBeIncluded\"}")
             .toObject(CyberResiliencyResourceProperties.class);
-        Assertions.assertEquals("auwjuetaebu", model.recoveryConfigProfileId());
+        Assertions.assertEquals("ud", model.recoveryConfigProfileId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         CyberResiliencyResourceProperties model
-            = new CyberResiliencyResourceProperties().withRecoveryConfigProfileId("auwjuetaebu");
+            = new CyberResiliencyResourceProperties().withRecoveryConfigProfileId("ud");
         model = BinaryData.fromObject(model).toObject(CyberResiliencyResourceProperties.class);
-        Assertions.assertEquals("auwjuetaebu", model.recoveryConfigProfileId());
+        Assertions.assertEquals("ud", model.recoveryConfigProfileId());
     }
 }

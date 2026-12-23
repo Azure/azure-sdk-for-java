@@ -47,41 +47,42 @@ public final class DrillsUpdateMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         manager.drills()
-            .update("alswbnfd", "epl",
+            .update("qbglcjkaysp", "hz",
                 new DrillUpdate()
-                    .withIdentity(
-                        new ManagedServiceIdentity().withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED)
-                            .withUserAssignedIdentities(mapOf("rbhmpfulubef", new UserAssignedIdentity())))
+                    .withIdentity(new ManagedServiceIdentity().withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED)
+                        .withUserAssignedIdentities(
+                            mapOf("zdpv", new UserAssignedIdentity(), "ww", new UserAssignedIdentity())))
                     .withProperties(new DrillUpdateProperties()
                         .withRecoveryPlanProperties(new RecoveryPlanPropertiesOfDrill().withIdentity(
                             new AssociatedIdentity().withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED)
-                                .withUserAssignedIdentity("fbfunun")))
+                                .withUserAssignedIdentity("zdajlskzptjxu")))
                         .withGoalAssignmentProperties(new GoalAssignmentPropertiesOfDrill()
-                            .withIdentity(new AssociatedIdentity().withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED)
-                                .withUserAssignedIdentity("lzvfictnkjjwg")))
-                        .withDrillAssetProperties(new AssetPropertiesOfDrill().withSubscription("mhmjpjs")
-                            .withRegion("dfpdqwtygevg")
-                            .withResourceGroup("sehar"))
-                        .withChaosResourceProperties(new ChaosResourcePropertiesOfDrill()
                             .withIdentity(new AssociatedIdentity().withType(ManagedServiceIdentityType.NONE)
-                                .withUserAssignedIdentity("qnrxtmbpjptn"))
-                            .withChaosResourceIdentityForFaults(new AssociatedIdentity()
-                                .withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED)
-                                .withUserAssignedIdentity("hrsidq")))
-                        .withRbacSetupMode(RBACSetupMode.MANUAL)
-                        .withMonitoringProperties(new MonitoringPropertiesOfDrill()
-                            .withIdentity(new AssociatedIdentity().withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED)
-                                .withUserAssignedIdentity("atw")))
-                        .withHealthModelMonitoringProperties(new HealthModelMonitoringProperties().withIdentity(
-                            new AssociatedIdentity().withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED)
-                                .withUserAssignedIdentity("ctuhspfefyihduye"))
-                            .withHealthModelId("yldphm"))
-                        .withSliMonitoringProperties(new SliMonitoringProperties()
+                                .withUserAssignedIdentity("cgcjeinuehokamv")))
+                        .withDrillAssetProperties(new AssetPropertiesOfDrill()
+                            .withSubscription("q")
+                            .withRegion("abzfivf")
+                            .withResourceGroup("pysthhz"))
+                        .withChaosResourceProperties(new ChaosResourcePropertiesOfDrill()
                             .withIdentity(new AssociatedIdentity()
                                 .withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED)
-                                .withUserAssignedIdentity("cgsuthhlln"))
-                            .withSlis(Arrays.asList(new SliSelection().withSliId("y").withType(SliType.AVAILABILITY),
-                                new SliSelection().withSliId("fxexlfciatxtjrr").withType(SliType.LATENCY))))),
+                                .withUserAssignedIdentity("wyy"))
+                            .withChaosResourceIdentityForFaults(new AssociatedIdentity()
+                                .withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED)
+                                .withUserAssignedIdentity("g")))
+                        .withRbacSetupMode(RBACSetupMode.AUTOMATED_BUILTIN_ROLES)
+                        .withMonitoringProperties(new MonitoringPropertiesOfDrill()
+                            .withIdentity(new AssociatedIdentity().withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED)
+                                .withUserAssignedIdentity("gmihzpimcqr")))
+                        .withHealthModelMonitoringProperties(new HealthModelMonitoringProperties().withIdentity(
+                            new AssociatedIdentity().withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED)
+                                .withUserAssignedIdentity("uvqarwzxu"))
+                            .withHealthModelId("rebluimmbwxsf"))
+                        .withSliMonitoringProperties(new SliMonitoringProperties()
+                            .withIdentity(new AssociatedIdentity().withType(ManagedServiceIdentityType.USER_ASSIGNED)
+                                .withUserAssignedIdentity("b"))
+                            .withSlis(Arrays
+                                .asList(new SliSelection().withSliId("ekraokqkbudbt").withType(SliType.LATENCY))))),
                 com.azure.core.util.Context.NONE);
 
     }

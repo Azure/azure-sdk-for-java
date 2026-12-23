@@ -14,20 +14,21 @@ import org.junit.jupiter.api.Assertions;
 public final class DrillRunReprotectRequestTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        DrillRunReprotectRequest model = BinaryData.fromString(
-            "{\"reprotectProperties\":{\"reprotectRequestProperties\":{\"selectedResourceIds\":[\"kzmkwklsnoxaxmqe\",\"alhhjnhgwydyynfs\",\"khgb\"]}}}")
+        DrillRunReprotectRequest model = BinaryData
+            .fromString(
+                "{\"reprotectProperties\":{\"reprotectRequestProperties\":{\"selectedResourceIds\":[\"rxhtvso\"]}}}")
             .toObject(DrillRunReprotectRequest.class);
-        Assertions.assertEquals("kzmkwklsnoxaxmqe",
+        Assertions.assertEquals("rxhtvso",
             model.reprotectProperties().reprotectRequestProperties().selectedResourceIds().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        DrillRunReprotectRequest model = new DrillRunReprotectRequest().withReprotectProperties(
-            new ReprotectRequest().withReprotectRequestProperties(new ReprotectRequestProperties()
-                .withSelectedResourceIds(Arrays.asList("kzmkwklsnoxaxmqe", "alhhjnhgwydyynfs", "khgb"))));
+        DrillRunReprotectRequest model = new DrillRunReprotectRequest()
+            .withReprotectProperties(new ReprotectRequest().withReprotectRequestProperties(
+                new ReprotectRequestProperties().withSelectedResourceIds(Arrays.asList("rxhtvso"))));
         model = BinaryData.fromObject(model).toObject(DrillRunReprotectRequest.class);
-        Assertions.assertEquals("kzmkwklsnoxaxmqe",
+        Assertions.assertEquals("rxhtvso",
             model.reprotectProperties().reprotectRequestProperties().selectedResourceIds().get(0));
     }
 }

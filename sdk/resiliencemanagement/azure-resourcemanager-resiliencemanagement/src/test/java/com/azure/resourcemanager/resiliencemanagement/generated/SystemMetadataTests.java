@@ -13,8 +13,8 @@ public final class SystemMetadataTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SystemMetadata model = BinaryData.fromString(
-            "{\"initialConfig\":\"Pending\",\"resourceTypeCategories\":[\"AzureSiteRecoveryVMsPresent\",\"AzureSiteRecoveryVMsPresent\",\"AzureSiteRecoveryVMsPresent\"]}")
+            "{\"initialConfig\":\"Complete\",\"resourceTypeCategories\":[\"AzureSiteRecoveryVMsPresent\",\"AzureSiteRecoveryVMsPresent\",\"AzureSiteRecoveryVMsPresent\"]}")
             .toObject(SystemMetadata.class);
-        Assertions.assertEquals(InitialConfig.PENDING, model.initialConfig());
+        Assertions.assertEquals(InitialConfig.COMPLETE, model.initialConfig());
     }
 }

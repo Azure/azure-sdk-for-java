@@ -38,112 +38,19 @@ public final class GoalAssignmentsUpdateGoalResourcesMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         manager.goalAssignments()
-            .updateGoalResources("hmqrhvthlaiwdc", "smlzzhzdtxetlgy",
+            .updateGoalResources("zvlnsnnjz", "pafolp",
                 new UpdateGoalResourceRequest()
                     .withResources(
                         Arrays
                             .asList(
                                 new GoalResourceInner()
-                                    .withProperties(
-                                        new GoalResourceProperties().withResourceArmId("qvlnnpxybafiqgea")
-                                            .withZonalResiliency(new ResiliencyProperties()
-                                                .withGoalParticipation(ExclusionState.INCLUDED)
-                                                .withAttestationStatus(AttestationState.NOT_ATTESTED)
-                                                .withUserConfirmation(Arrays.asList(
-                                                    new UserConfirmationItem()
-                                                        .withSolutionDisplayName(
-                                                            SolutionDisplayName.VM_IN_MULTI_ZONE_VMSS)
-                                                        .withConfirmationStatus(ConfirmationStatus.APPROVED_BY_USER),
-                                                    new UserConfirmationItem()
-                                                        .withSolutionDisplayName(
-                                                            SolutionDisplayName.VM_IN_MULTI_ZONE_VMSS)
-                                                        .withConfirmationStatus(ConfirmationStatus.APPROVAL_PENDING),
-                                                    new UserConfirmationItem()
-                                                        .withSolutionDisplayName(
-                                                            SolutionDisplayName.VM_IN_MULTI_ZONE_VMSS)
-                                                        .withConfirmationStatus(ConfirmationStatus.REJECTED_BY_USER))))
-                                            .withRegionalResiliency(new ResiliencyProperties()
-                                                .withGoalParticipation(ExclusionState.EXCLUDED)
+                                    .withProperties(new GoalResourceProperties().withResourceArmId("amxqzragpgdphtv")
+                                        .withZonalResiliency(
+                                            new ResiliencyProperties().withGoalParticipation(ExclusionState.EXCLUDED)
                                                 .withAttestationStatus(AttestationState.NOT_ATTESTED)
                                                 .withUserConfirmation(Arrays.asList(new UserConfirmationItem()
                                                     .withSolutionDisplayName(SolutionDisplayName.VM_IN_MULTI_ZONE_VMSS)
-                                                    .withConfirmationStatus(ConfirmationStatus.APPROVED_BY_USER))))),
-                                new GoalResourceInner()
-                                    .withProperties(new GoalResourceProperties().withResourceArmId("cit")
-                                        .withZonalResiliency(new ResiliencyProperties()
-                                            .withGoalParticipation(ExclusionState.INCLUDED)
-                                            .withAttestationStatus(AttestationState.MANUALLY_ATTESTED)
-                                            .withUserConfirmation(Arrays.asList(
-                                                new UserConfirmationItem().withSolutionDisplayName(
-                                                    SolutionDisplayName.VM_IN_MULTI_ZONE_VMSS)
-                                                    .withConfirmationStatus(ConfirmationStatus.APPROVAL_PENDING),
-                                                new UserConfirmationItem()
-                                                    .withSolutionDisplayName(SolutionDisplayName.VM_IN_MULTI_ZONE_VMSS)
                                                     .withConfirmationStatus(ConfirmationStatus.APPROVAL_NOT_NEEDED))))
-                                        .withRegionalResiliency(new ResiliencyProperties()
-                                            .withGoalParticipation(ExclusionState.INCLUDED)
-                                            .withAttestationStatus(AttestationState.MANUALLY_ATTESTED)
-                                            .withUserConfirmation(Arrays.asList(
-                                                new UserConfirmationItem()
-                                                    .withSolutionDisplayName(
-                                                        SolutionDisplayName.ZONE_PINNED_VM_WITH_ZRS_DISK)
-                                                    .withConfirmationStatus(ConfirmationStatus.APPROVAL_PENDING),
-                                                new UserConfirmationItem()
-                                                    .withSolutionDisplayName(SolutionDisplayName.VM_IN_MULTI_ZONE_VMSS)
-                                                    .withConfirmationStatus(ConfirmationStatus.APPROVAL_PENDING))))),
-                                new GoalResourceInner()
-                                    .withProperties(new GoalResourceProperties().withResourceArmId("hmpqvw")
-                                        .withZonalResiliency(new ResiliencyProperties()
-                                            .withGoalParticipation(ExclusionState.EXCLUDED)
-                                            .withAttestationStatus(AttestationState.MANUALLY_ATTESTED)
-                                            .withUserConfirmation(
-                                                Arrays.asList(
-                                                    new UserConfirmationItem()
-                                                        .withSolutionDisplayName(
-                                                            SolutionDisplayName.VM_IN_MULTI_ZONE_VMSS)
-                                                        .withConfirmationStatus(ConfirmationStatus.APPROVAL_NOT_NEEDED),
-                                                    new UserConfirmationItem()
-                                                        .withSolutionDisplayName(
-                                                            SolutionDisplayName.VM_IN_MULTI_ZONE_VMSS)
-                                                        .withConfirmationStatus(
-                                                            ConfirmationStatus.APPROVAL_NOT_NEEDED))))
-                                        .withRegionalResiliency(new ResiliencyProperties()
-                                            .withGoalParticipation(ExclusionState.INCLUDED)
-                                            .withAttestationStatus(AttestationState.NOT_ATTESTED)
-                                            .withUserConfirmation(Arrays.asList(
-                                                new UserConfirmationItem()
-                                                    .withSolutionDisplayName(
-                                                        SolutionDisplayName.ZONE_PINNED_VM_WITH_ZRS_DISK)
-                                                    .withConfirmationStatus(ConfirmationStatus.APPROVAL_PENDING),
-                                                new UserConfirmationItem()
-                                                    .withSolutionDisplayName(
-                                                        SolutionDisplayName.ZONE_PINNED_VM_WITH_ZRS_DISK)
-                                                    .withConfirmationStatus(ConfirmationStatus.APPROVED_BY_USER),
-                                                new UserConfirmationItem()
-                                                    .withSolutionDisplayName(
-                                                        SolutionDisplayName.ZONE_PINNED_VM_WITH_ZRS_DISK)
-                                                    .withConfirmationStatus(ConfirmationStatus.REJECTED_BY_USER))))),
-                                new GoalResourceInner()
-                                    .withProperties(new GoalResourceProperties().withResourceArmId("frexcrseqw")
-                                        .withZonalResiliency(new ResiliencyProperties()
-                                            .withGoalParticipation(ExclusionState.EXCLUDED)
-                                            .withAttestationStatus(AttestationState.MANUALLY_ATTESTED)
-                                            .withUserConfirmation(Arrays.asList(
-                                                new UserConfirmationItem()
-                                                    .withSolutionDisplayName(
-                                                        SolutionDisplayName.ZONE_PINNED_VM_WITH_ZRS_DISK)
-                                                    .withConfirmationStatus(ConfirmationStatus.REJECTED_BY_USER),
-                                                new UserConfirmationItem()
-                                                    .withSolutionDisplayName(
-                                                        SolutionDisplayName.ZONE_PINNED_VM_WITH_ZRS_DISK)
-                                                    .withConfirmationStatus(ConfirmationStatus.APPROVAL_PENDING),
-                                                new UserConfirmationItem()
-                                                    .withSolutionDisplayName(SolutionDisplayName.VM_IN_MULTI_ZONE_VMSS)
-                                                    .withConfirmationStatus(ConfirmationStatus.APPROVED_BY_USER),
-                                                new UserConfirmationItem()
-                                                    .withSolutionDisplayName(
-                                                        SolutionDisplayName.ZONE_PINNED_VM_WITH_ZRS_DISK)
-                                                    .withConfirmationStatus(ConfirmationStatus.REJECTED_BY_USER))))
                                         .withRegionalResiliency(
                                             new ResiliencyProperties().withGoalParticipation(ExclusionState.EXCLUDED)
                                                 .withAttestationStatus(AttestationState.MANUALLY_ATTESTED)
@@ -154,13 +61,123 @@ public final class GoalAssignmentsUpdateGoalResourcesMockTests {
                                                         .withConfirmationStatus(ConfirmationStatus.REJECTED_BY_USER),
                                                     new UserConfirmationItem()
                                                         .withSolutionDisplayName(
-                                                            SolutionDisplayName.ZONE_PINNED_VM_WITH_ZRS_DISK)
-                                                        .withConfirmationStatus(ConfirmationStatus.REJECTED_BY_USER),
+                                                            SolutionDisplayName.VM_IN_MULTI_ZONE_VMSS)
+                                                        .withConfirmationStatus(ConfirmationStatus.APPROVAL_PENDING),
                                                     new UserConfirmationItem()
                                                         .withSolutionDisplayName(
                                                             SolutionDisplayName.VM_IN_MULTI_ZONE_VMSS)
                                                         .withConfirmationStatus(
-                                                            ConfirmationStatus.APPROVAL_NOT_NEEDED))))))),
+                                                            ConfirmationStatus.APPROVED_BY_USER))))),
+                                new GoalResourceInner()
+                                    .withProperties(
+                                        new GoalResourceProperties().withResourceArmId("etlgydlhqvlnnpx")
+                                            .withZonalResiliency(new ResiliencyProperties()
+                                                .withGoalParticipation(ExclusionState.EXCLUDED)
+                                                .withAttestationStatus(AttestationState.NOT_ATTESTED)
+                                                .withUserConfirmation(Arrays.asList(
+                                                    new UserConfirmationItem().withSolutionDisplayName(
+                                                        SolutionDisplayName.VM_IN_MULTI_ZONE_VMSS)
+                                                        .withConfirmationStatus(ConfirmationStatus.APPROVED_BY_USER),
+                                                    new UserConfirmationItem()
+                                                        .withSolutionDisplayName(
+                                                            SolutionDisplayName.VM_IN_MULTI_ZONE_VMSS)
+                                                        .withConfirmationStatus(ConfirmationStatus.APPROVAL_NOT_NEEDED),
+                                                    new UserConfirmationItem()
+                                                        .withSolutionDisplayName(
+                                                            SolutionDisplayName.ZONE_PINNED_VM_WITH_ZRS_DISK)
+                                                        .withConfirmationStatus(ConfirmationStatus.REJECTED_BY_USER))))
+                                            .withRegionalResiliency(new ResiliencyProperties()
+                                                .withGoalParticipation(ExclusionState.INCLUDED)
+                                                .withAttestationStatus(AttestationState.NOT_ATTESTED)
+                                                .withUserConfirmation(Arrays.asList(
+                                                    new UserConfirmationItem()
+                                                        .withSolutionDisplayName(
+                                                            SolutionDisplayName.ZONE_PINNED_VM_WITH_ZRS_DISK)
+                                                        .withConfirmationStatus(ConfirmationStatus.APPROVAL_PENDING),
+                                                    new UserConfirmationItem()
+                                                        .withSolutionDisplayName(
+                                                            SolutionDisplayName.ZONE_PINNED_VM_WITH_ZRS_DISK)
+                                                        .withConfirmationStatus(ConfirmationStatus.REJECTED_BY_USER),
+                                                    new UserConfirmationItem()
+                                                        .withSolutionDisplayName(
+                                                            SolutionDisplayName.ZONE_PINNED_VM_WITH_ZRS_DISK)
+                                                        .withConfirmationStatus(ConfirmationStatus.APPROVAL_PENDING),
+                                                    new UserConfirmationItem()
+                                                        .withSolutionDisplayName(
+                                                            SolutionDisplayName.VM_IN_MULTI_ZONE_VMSS)
+                                                        .withConfirmationStatus(
+                                                            ConfirmationStatus.APPROVED_BY_USER))))),
+                                new GoalResourceInner()
+                                    .withProperties(new GoalResourceProperties().withResourceArmId("acht")
+                                        .withZonalResiliency(new ResiliencyProperties()
+                                            .withGoalParticipation(ExclusionState.EXCLUDED)
+                                            .withAttestationStatus(AttestationState.NOT_ATTESTED)
+                                            .withUserConfirmation(Arrays.asList(
+                                                new UserConfirmationItem()
+                                                    .withSolutionDisplayName(
+                                                        SolutionDisplayName.ZONE_PINNED_VM_WITH_ZRS_DISK)
+                                                    .withConfirmationStatus(ConfirmationStatus.APPROVAL_NOT_NEEDED),
+                                                new UserConfirmationItem()
+                                                    .withSolutionDisplayName(
+                                                        SolutionDisplayName.ZONE_PINNED_VM_WITH_ZRS_DISK)
+                                                    .withConfirmationStatus(ConfirmationStatus.REJECTED_BY_USER),
+                                                new UserConfirmationItem()
+                                                    .withSolutionDisplayName(SolutionDisplayName.VM_IN_MULTI_ZONE_VMSS)
+                                                    .withConfirmationStatus(ConfirmationStatus.APPROVAL_PENDING),
+                                                new UserConfirmationItem()
+                                                    .withSolutionDisplayName(SolutionDisplayName.VM_IN_MULTI_ZONE_VMSS)
+                                                    .withConfirmationStatus(ConfirmationStatus.APPROVED_BY_USER))))
+                                        .withRegionalResiliency(new ResiliencyProperties()
+                                            .withGoalParticipation(ExclusionState.EXCLUDED)
+                                            .withAttestationStatus(AttestationState.MANUALLY_ATTESTED)
+                                            .withUserConfirmation(Arrays.asList(
+                                                new UserConfirmationItem()
+                                                    .withSolutionDisplayName(
+                                                        SolutionDisplayName.ZONE_PINNED_VM_WITH_ZRS_DISK)
+                                                    .withConfirmationStatus(ConfirmationStatus.REJECTED_BY_USER),
+                                                new UserConfirmationItem()
+                                                    .withSolutionDisplayName(SolutionDisplayName.VM_IN_MULTI_ZONE_VMSS)
+                                                    .withConfirmationStatus(ConfirmationStatus.APPROVAL_PENDING))))),
+                                new GoalResourceInner()
+                                    .withProperties(
+                                        new GoalResourceProperties().withResourceArmId("cbrwi")
+                                            .withZonalResiliency(new ResiliencyProperties()
+                                                .withGoalParticipation(ExclusionState.EXCLUDED)
+                                                .withAttestationStatus(AttestationState.MANUALLY_ATTESTED)
+                                                .withUserConfirmation(Arrays.asList(
+                                                    new UserConfirmationItem()
+                                                        .withSolutionDisplayName(
+                                                            SolutionDisplayName.VM_IN_MULTI_ZONE_VMSS)
+                                                        .withConfirmationStatus(ConfirmationStatus.APPROVAL_NOT_NEEDED),
+                                                    new UserConfirmationItem()
+                                                        .withSolutionDisplayName(
+                                                            SolutionDisplayName.ZONE_PINNED_VM_WITH_ZRS_DISK)
+                                                        .withConfirmationStatus(ConfirmationStatus.APPROVAL_PENDING),
+                                                    new UserConfirmationItem()
+                                                        .withSolutionDisplayName(
+                                                            SolutionDisplayName.ZONE_PINNED_VM_WITH_ZRS_DISK)
+                                                        .withConfirmationStatus(ConfirmationStatus.APPROVED_BY_USER),
+                                                    new UserConfirmationItem()
+                                                        .withSolutionDisplayName(
+                                                            SolutionDisplayName.ZONE_PINNED_VM_WITH_ZRS_DISK)
+                                                        .withConfirmationStatus(ConfirmationStatus.REJECTED_BY_USER))))
+                                            .withRegionalResiliency(new ResiliencyProperties()
+                                                .withGoalParticipation(ExclusionState.INCLUDED)
+                                                .withAttestationStatus(AttestationState.MANUALLY_ATTESTED)
+                                                .withUserConfirmation(Arrays.asList(
+                                                    new UserConfirmationItem()
+                                                        .withSolutionDisplayName(
+                                                            SolutionDisplayName.VM_IN_MULTI_ZONE_VMSS)
+                                                        .withConfirmationStatus(ConfirmationStatus.REJECTED_BY_USER),
+                                                    new UserConfirmationItem()
+                                                        .withSolutionDisplayName(
+                                                            SolutionDisplayName.ZONE_PINNED_VM_WITH_ZRS_DISK)
+                                                        .withConfirmationStatus(ConfirmationStatus.APPROVAL_NOT_NEEDED),
+                                                    new UserConfirmationItem()
+                                                        .withSolutionDisplayName(
+                                                            SolutionDisplayName.VM_IN_MULTI_ZONE_VMSS)
+                                                        .withConfirmationStatus(
+                                                            ConfirmationStatus.APPROVAL_PENDING))))))),
                 com.azure.core.util.Context.NONE);
 
     }

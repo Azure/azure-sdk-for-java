@@ -13,28 +13,28 @@ public final class ResourceCustomProtectionSettingTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ResourceCustomProtectionSetting model = BinaryData.fromString(
-            "{\"protectionSolutionType\":\"CustomRunbook\",\"failoverAction\":{\"resourceId\":\"hyxxrwlycoduhpk\"},\"failoverCommitAction\":{\"resourceId\":\"gymare\"},\"testFailoverAction\":{\"resourceId\":\"ajxq\"},\"testFailoverCleanupAction\":{\"resourceId\":\"jhkycub\"},\"reprotectAction\":{\"resourceId\":\"dgssofwqmzqal\"}}")
+            "{\"protectionSolutionType\":\"CustomRunbook\",\"failoverAction\":{\"resourceId\":\"tncvokot\"},\"failoverCommitAction\":{\"resourceId\":\"xdy\"},\"testFailoverAction\":{\"resourceId\":\"syocogjltdtbnnha\"},\"testFailoverCleanupAction\":{\"resourceId\":\"ocrkvcikh\"},\"reprotectAction\":{\"resourceId\":\"p\"}}")
             .toObject(ResourceCustomProtectionSetting.class);
-        Assertions.assertEquals("hyxxrwlycoduhpk", model.failoverAction().resourceId());
-        Assertions.assertEquals("gymare", model.failoverCommitAction().resourceId());
-        Assertions.assertEquals("ajxq", model.testFailoverAction().resourceId());
-        Assertions.assertEquals("jhkycub", model.testFailoverCleanupAction().resourceId());
-        Assertions.assertEquals("dgssofwqmzqal", model.reprotectAction().resourceId());
+        Assertions.assertEquals("tncvokot", model.failoverAction().resourceId());
+        Assertions.assertEquals("xdy", model.failoverCommitAction().resourceId());
+        Assertions.assertEquals("syocogjltdtbnnha", model.testFailoverAction().resourceId());
+        Assertions.assertEquals("ocrkvcikh", model.testFailoverCleanupAction().resourceId());
+        Assertions.assertEquals("p", model.reprotectAction().resourceId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ResourceCustomProtectionSetting model = new ResourceCustomProtectionSetting()
-            .withFailoverAction(new ResourceCustomProtectionAction().withResourceId("hyxxrwlycoduhpk"))
-            .withFailoverCommitAction(new ResourceCustomProtectionAction().withResourceId("gymare"))
-            .withTestFailoverAction(new ResourceCustomProtectionAction().withResourceId("ajxq"))
-            .withTestFailoverCleanupAction(new ResourceCustomProtectionAction().withResourceId("jhkycub"))
-            .withReprotectAction(new ResourceCustomProtectionAction().withResourceId("dgssofwqmzqal"));
+            .withFailoverAction(new ResourceCustomProtectionAction().withResourceId("tncvokot"))
+            .withFailoverCommitAction(new ResourceCustomProtectionAction().withResourceId("xdy"))
+            .withTestFailoverAction(new ResourceCustomProtectionAction().withResourceId("syocogjltdtbnnha"))
+            .withTestFailoverCleanupAction(new ResourceCustomProtectionAction().withResourceId("ocrkvcikh"))
+            .withReprotectAction(new ResourceCustomProtectionAction().withResourceId("p"));
         model = BinaryData.fromObject(model).toObject(ResourceCustomProtectionSetting.class);
-        Assertions.assertEquals("hyxxrwlycoduhpk", model.failoverAction().resourceId());
-        Assertions.assertEquals("gymare", model.failoverCommitAction().resourceId());
-        Assertions.assertEquals("ajxq", model.testFailoverAction().resourceId());
-        Assertions.assertEquals("jhkycub", model.testFailoverCleanupAction().resourceId());
-        Assertions.assertEquals("dgssofwqmzqal", model.reprotectAction().resourceId());
+        Assertions.assertEquals("tncvokot", model.failoverAction().resourceId());
+        Assertions.assertEquals("xdy", model.failoverCommitAction().resourceId());
+        Assertions.assertEquals("syocogjltdtbnnha", model.testFailoverAction().resourceId());
+        Assertions.assertEquals("ocrkvcikh", model.testFailoverCleanupAction().resourceId());
+        Assertions.assertEquals("p", model.reprotectAction().resourceId());
     }
 }

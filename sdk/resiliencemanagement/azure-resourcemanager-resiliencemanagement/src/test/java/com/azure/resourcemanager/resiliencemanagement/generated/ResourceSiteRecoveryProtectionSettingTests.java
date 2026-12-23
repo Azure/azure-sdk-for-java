@@ -17,34 +17,32 @@ public final class ResourceSiteRecoveryProtectionSettingTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ResourceSiteRecoveryProtectionSetting model = BinaryData.fromString(
-            "{\"protectionSolutionType\":\"AzureSiteRecovery\",\"testFailoverParams\":{\"networkResourceId\":\"qudf\"},\"testFailoverCleanupParams\":{\"comments\":\"xbaaabjyv\"},\"reprotectParams\":{\"diskReprotectInputDetails\":[{\"diskResourceId\":\"m\",\"stagingStorageAccountResourceId\":\"rtuzqogs\"},{\"diskResourceId\":\"nevfdnw\",\"stagingStorageAccountResourceId\":\"mewzsyyc\"},{\"diskResourceId\":\"zsoibjudpfrxtr\",\"stagingStorageAccountResourceId\":\"zvaytdwkqbr\"},{\"diskResourceId\":\"bpaxhexiilivpdt\",\"stagingStorageAccountResourceId\":\"r\"}]}}")
+            "{\"protectionSolutionType\":\"AzureSiteRecovery\",\"testFailoverParams\":{\"networkResourceId\":\"gxqquezik\"},\"testFailoverCleanupParams\":{\"comments\":\"gxk\"},\"reprotectParams\":{\"diskReprotectInputDetails\":[{\"diskResourceId\":\"melwuipiccjz\",\"stagingStorageAccountResourceId\":\"ivgvvcna\"},{\"diskResourceId\":\"hyrnxxmu\",\"stagingStorageAccountResourceId\":\"dndrdvstkwqqtche\"}]}}")
             .toObject(ResourceSiteRecoveryProtectionSetting.class);
-        Assertions.assertEquals("qudf", model.testFailoverParams().networkResourceId());
-        Assertions.assertEquals("xbaaabjyv", model.testFailoverCleanupParams().comments());
-        Assertions.assertEquals("m", model.reprotectParams().diskReprotectInputDetails().get(0).diskResourceId());
-        Assertions.assertEquals("rtuzqogs",
+        Assertions.assertEquals("gxqquezik", model.testFailoverParams().networkResourceId());
+        Assertions.assertEquals("gxk", model.testFailoverCleanupParams().comments());
+        Assertions.assertEquals("melwuipiccjz",
+            model.reprotectParams().diskReprotectInputDetails().get(0).diskResourceId());
+        Assertions.assertEquals("ivgvvcna",
             model.reprotectParams().diskReprotectInputDetails().get(0).stagingStorageAccountResourceId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ResourceSiteRecoveryProtectionSetting model = new ResourceSiteRecoveryProtectionSetting()
-            .withTestFailoverParams(new ResourceSiteRecoveryTestFailoverParams().withNetworkResourceId("qudf"))
-            .withTestFailoverCleanupParams(
-                new ResourceSiteRecoveryTestFailoverCleanupParams().withComments("xbaaabjyv"))
+            .withTestFailoverParams(new ResourceSiteRecoveryTestFailoverParams().withNetworkResourceId("gxqquezik"))
+            .withTestFailoverCleanupParams(new ResourceSiteRecoveryTestFailoverCleanupParams().withComments("gxk"))
             .withReprotectParams(new ResourceSiteRecoveryReprotectParams().withDiskReprotectInputDetails(Arrays.asList(
-                new DiskReprotectInputDetails().withDiskResourceId("m").withStagingStorageAccountResourceId("rtuzqogs"),
-                new DiskReprotectInputDetails().withDiskResourceId("nevfdnw")
-                    .withStagingStorageAccountResourceId("mewzsyyc"),
-                new DiskReprotectInputDetails().withDiskResourceId("zsoibjudpfrxtr")
-                    .withStagingStorageAccountResourceId("zvaytdwkqbr"),
-                new DiskReprotectInputDetails().withDiskResourceId("bpaxhexiilivpdt")
-                    .withStagingStorageAccountResourceId("r"))));
+                new DiskReprotectInputDetails().withDiskResourceId("melwuipiccjz")
+                    .withStagingStorageAccountResourceId("ivgvvcna"),
+                new DiskReprotectInputDetails().withDiskResourceId("hyrnxxmu")
+                    .withStagingStorageAccountResourceId("dndrdvstkwqqtche"))));
         model = BinaryData.fromObject(model).toObject(ResourceSiteRecoveryProtectionSetting.class);
-        Assertions.assertEquals("qudf", model.testFailoverParams().networkResourceId());
-        Assertions.assertEquals("xbaaabjyv", model.testFailoverCleanupParams().comments());
-        Assertions.assertEquals("m", model.reprotectParams().diskReprotectInputDetails().get(0).diskResourceId());
-        Assertions.assertEquals("rtuzqogs",
+        Assertions.assertEquals("gxqquezik", model.testFailoverParams().networkResourceId());
+        Assertions.assertEquals("gxk", model.testFailoverCleanupParams().comments());
+        Assertions.assertEquals("melwuipiccjz",
+            model.reprotectParams().diskReprotectInputDetails().get(0).diskResourceId());
+        Assertions.assertEquals("ivgvvcna",
             model.reprotectParams().diskReprotectInputDetails().get(0).stagingStorageAccountResourceId());
     }
 }

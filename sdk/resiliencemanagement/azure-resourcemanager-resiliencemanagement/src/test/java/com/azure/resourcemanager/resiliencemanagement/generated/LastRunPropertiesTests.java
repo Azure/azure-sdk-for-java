@@ -11,7 +11,7 @@ public final class LastRunPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         LastRunProperties model = BinaryData.fromString(
-            "{\"lastRunTime\":\"2021-04-20T01:39:51Z\",\"lastRunState\":\"Pending\",\"lastRunDuration\":\"PT139H1M44S\",\"lastRunAttestation\":\"Success\",\"lastRunRecoveryTimeActual\":\"PT144H41M29S\"}")
+            "{\"lastRunTime\":\"2021-02-01T18:40:39Z\",\"lastRunState\":\"InProgress\",\"lastRunDuration\":\"PT213H45M28S\",\"lastRunAttestation\":\"Success\",\"lastRunRecoveryTimeActual\":\"PT41H15M32S\"}")
             .toObject(LastRunProperties.class);
     }
 }

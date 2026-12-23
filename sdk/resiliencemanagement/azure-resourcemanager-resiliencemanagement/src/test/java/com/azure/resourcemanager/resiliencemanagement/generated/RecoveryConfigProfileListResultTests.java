@@ -17,22 +17,22 @@ public final class RecoveryConfigProfileListResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RecoveryConfigProfileListResult model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"workloadType\":\"AzureFileShare\",\"targetScope\":{\"subscriptionId\":\"mkh\",\"location\":\"xobbcswsrt\"},\"workloadConfig\":{\"workloadType\":\"WorkloadConfig\"},\"recoveryPointPolicy\":{\"type\":\"Random\",\"startTime\":\"2020-12-21T02:20:19Z\",\"endTime\":\"2021-05-09T19:46:23Z\",\"lookbackDuration\":\"PT88H9M49S\",\"backupType\":[\"Log\",\"Snapshot\",\"Snapshot\"],\"recoveryPointHealthStatus\":\"HealthyAndUnknown\"},\"provisioningState\":\"Failed\",\"needsAttention\":false,\"attentionReasons\":[\"xzvlvqhjkbegib\",\"nmxiebwwaloayqc\",\"wrtz\"],\"effectiveConfiguration\":{\"workloadConfig\":{\"workloadType\":\"WorkloadConfig\"}}},\"id\":\"gwyzm\",\"name\":\"txon\",\"type\":\"mtsavjcbpwxqp\"}],\"nextLink\":\"knftguvriuh\"}")
+            "{\"value\":[{\"properties\":{\"workloadType\":\"OracleInAzureVm\",\"targetScope\":{\"subscriptionId\":\"tskzbbtdzumveek\",\"location\":\"pwo\"},\"workloadConfig\":{\"workloadType\":\"WorkloadConfig\"},\"recoveryPointPolicy\":{\"type\":\"Latest\",\"startTime\":\"2021-10-10T22:25:32Z\",\"endTime\":\"2021-10-16T05:20:45Z\",\"lookbackDuration\":\"PT94H50M40S\",\"backupType\":[\"Streaming\"],\"recoveryPointHealthStatus\":\"HealthyOnly\"},\"provisioningState\":\"Failed\",\"needsAttention\":false,\"attentionReasons\":[\"ttouwaboekqvkel\",\"smv\",\"xwyjsflhhc\",\"aln\"],\"effectiveConfiguration\":{\"workloadConfig\":{\"workloadType\":\"WorkloadConfig\"}}},\"id\":\"isxyawjoyaqcslyj\",\"name\":\"kiidzyex\",\"type\":\"nelixhnrztfo\"},{\"properties\":{\"workloadType\":\"SqlDatabaseInAzureVm\",\"targetScope\":{\"subscriptionId\":\"nxknalaulp\",\"location\":\"ggdtpnapnyiro\"},\"workloadConfig\":{\"workloadType\":\"WorkloadConfig\"},\"recoveryPointPolicy\":{\"type\":\"Latest\",\"startTime\":\"2021-01-29T15:08:53Z\",\"endTime\":\"2021-04-09T10:21:10Z\",\"lookbackDuration\":\"PT45H11M25S\",\"backupType\":[\"Snapshot\",\"Snapshot\",\"Streaming\",\"Log\"],\"recoveryPointHealthStatus\":\"All\"},\"provisioningState\":\"NeedsAttention\",\"needsAttention\":false,\"attentionReasons\":[\"c\"],\"effectiveConfiguration\":{\"workloadConfig\":{\"workloadType\":\"WorkloadConfig\"}}},\"id\":\"n\",\"name\":\"wwncwzzhxgk\",\"type\":\"rmgucnap\"}],\"nextLink\":\"eoellwptfdygp\"}")
             .toObject(RecoveryConfigProfileListResult.class);
-        Assertions.assertEquals("mkh", model.value().get(0).properties().targetScope().subscriptionId());
-        Assertions.assertEquals("xobbcswsrt", model.value().get(0).properties().targetScope().location());
-        Assertions.assertEquals(RecoveryPointPolicyType.RANDOM,
+        Assertions.assertEquals("tskzbbtdzumveek", model.value().get(0).properties().targetScope().subscriptionId());
+        Assertions.assertEquals("pwo", model.value().get(0).properties().targetScope().location());
+        Assertions.assertEquals(RecoveryPointPolicyType.LATEST,
             model.value().get(0).properties().recoveryPointPolicy().type());
-        Assertions.assertEquals(OffsetDateTime.parse("2020-12-21T02:20:19Z"),
+        Assertions.assertEquals(OffsetDateTime.parse("2021-10-10T22:25:32Z"),
             model.value().get(0).properties().recoveryPointPolicy().startTime());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-05-09T19:46:23Z"),
+        Assertions.assertEquals(OffsetDateTime.parse("2021-10-16T05:20:45Z"),
             model.value().get(0).properties().recoveryPointPolicy().endTime());
-        Assertions.assertEquals(Duration.parse("PT88H9M49S"),
+        Assertions.assertEquals(Duration.parse("PT94H50M40S"),
             model.value().get(0).properties().recoveryPointPolicy().lookbackDuration());
-        Assertions.assertEquals(BackupType.LOG,
+        Assertions.assertEquals(BackupType.STREAMING,
             model.value().get(0).properties().recoveryPointPolicy().backupType().get(0));
-        Assertions.assertEquals(RecoveryPointHealthStatus.HEALTHY_AND_UNKNOWN,
+        Assertions.assertEquals(RecoveryPointHealthStatus.HEALTHY_ONLY,
             model.value().get(0).properties().recoveryPointPolicy().recoveryPointHealthStatus());
-        Assertions.assertEquals("knftguvriuh", model.nextLink());
+        Assertions.assertEquals("eoellwptfdygp", model.nextLink());
     }
 }

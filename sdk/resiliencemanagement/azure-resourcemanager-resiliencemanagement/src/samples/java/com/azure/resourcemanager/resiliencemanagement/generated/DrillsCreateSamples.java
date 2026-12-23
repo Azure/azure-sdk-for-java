@@ -28,7 +28,7 @@ import java.util.Map;
  */
 public final class DrillsCreateSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/Drills_Create_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-30-preview/Drills_Create_MaximumSet_Gen.json
      */
     /**
      * Sample code: Drills_Create_MaximumSet.

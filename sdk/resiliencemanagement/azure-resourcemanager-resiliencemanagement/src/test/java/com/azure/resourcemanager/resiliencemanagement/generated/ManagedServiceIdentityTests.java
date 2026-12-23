@@ -16,18 +16,18 @@ public final class ManagedServiceIdentityTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ManagedServiceIdentity model = BinaryData.fromString(
-            "{\"principalId\":\"kyqxjvuujqgidokg\",\"tenantId\":\"jyoxgvclt\",\"type\":\"UserAssigned\",\"userAssignedIdentities\":{\"fsm\":{\"principalId\":\"ghkjeszzhbi\",\"clientId\":\"txfvgx\"},\"bmpukgriwflz\":{\"principalId\":\"eh\",\"clientId\":\"vecxgodebfqkk\"}}}")
+            "{\"principalId\":\"puz\",\"tenantId\":\"ispnqzahmgkbrp\",\"type\":\"None\",\"userAssignedIdentities\":{\"buynhijggm\":{\"principalId\":\"bnuqqkpik\",\"clientId\":\"rgvtqag\"},\"jrunmpxtt\":{\"principalId\":\"fsiarbutr\",\"clientId\":\"pnazzm\"},\"qidybyx\":{\"principalId\":\"hrbnlankxmyskpbh\",\"clientId\":\"btkcxywnytnrsyn\"}}}")
             .toObject(ManagedServiceIdentity.class);
-        Assertions.assertEquals(ManagedServiceIdentityType.USER_ASSIGNED, model.type());
+        Assertions.assertEquals(ManagedServiceIdentityType.NONE, model.type());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ManagedServiceIdentity model = new ManagedServiceIdentity().withType(ManagedServiceIdentityType.USER_ASSIGNED)
-            .withUserAssignedIdentities(
-                mapOf("fsm", new UserAssignedIdentity(), "bmpukgriwflz", new UserAssignedIdentity()));
+        ManagedServiceIdentity model = new ManagedServiceIdentity().withType(ManagedServiceIdentityType.NONE)
+            .withUserAssignedIdentities(mapOf("buynhijggm", new UserAssignedIdentity(), "jrunmpxtt",
+                new UserAssignedIdentity(), "qidybyx", new UserAssignedIdentity()));
         model = BinaryData.fromObject(model).toObject(ManagedServiceIdentity.class);
-        Assertions.assertEquals(ManagedServiceIdentityType.USER_ASSIGNED, model.type());
+        Assertions.assertEquals(ManagedServiceIdentityType.NONE, model.type());
     }
 
     // Use "Map.of" if available

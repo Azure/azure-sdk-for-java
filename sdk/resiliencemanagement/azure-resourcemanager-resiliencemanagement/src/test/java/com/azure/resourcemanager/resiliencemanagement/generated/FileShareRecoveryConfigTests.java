@@ -21,39 +21,39 @@ public final class FileShareRecoveryConfigTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         FileShareRecoveryConfig model = BinaryData.fromString(
-            "{\"workloadType\":\"AzureFileShare\",\"targetNamePrefix\":\"rqhakauha\",\"storageAccount\":{\"armResourceType\":\"hsfwxosowzxcug\",\"provisioningMode\":\"Existing\",\"resourceId\":\"oxdjebwpuc\",\"dependsOn\":[\"vo\",\"bvmeuecivy\",\"zceuojgjrw\",\"ueiotwmcdyt\"]},\"targetFolderPath\":\"wit\",\"identity\":{\"principalId\":\"jawgqwg\",\"tenantId\":\"ni\",\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentities\":{\"btdhxujznbm\":{\"principalId\":\"kpycgklwndnhjd\",\"clientId\":\"whvylw\"}}},\"copyOptions\":\"Skip\"}")
+            "{\"workloadType\":\"AzureFileShare\",\"targetNamePrefix\":\"ni\",\"storageAccount\":{\"armResourceType\":\"kxfbkpycgklwndn\",\"provisioningMode\":\"Existing\",\"resourceId\":\"uwhvylwzbtdhxujz\",\"dependsOn\":[\"pow\",\"wpr\"]},\"targetFolderPath\":\"lve\",\"identity\":{\"principalId\":\"upjm\",\"tenantId\":\"fxobbcsws\",\"type\":\"SystemAssigned\",\"userAssignedIdentities\":{\"kbegibt\":{\"principalId\":\"plrbpbewtghf\",\"clientId\":\"lcgwxzvlvqh\"},\"gmtsavjcbpwxqpsr\":{\"principalId\":\"xiebwwaloayqcg\",\"clientId\":\"tzjuzgwyzmhtxo\"},\"yriwwroyqb\":{\"principalId\":\"ftguv\",\"clientId\":\"uhprwmdyvxqt\"}}},\"copyOptions\":\"Overwrite\"}")
             .toObject(FileShareRecoveryConfig.class);
-        Assertions.assertEquals("rqhakauha", model.targetNamePrefix());
-        Assertions.assertEquals("hsfwxosowzxcug", model.storageAccount().armResourceType());
+        Assertions.assertEquals("ni", model.targetNamePrefix());
+        Assertions.assertEquals("kxfbkpycgklwndn", model.storageAccount().armResourceType());
         Assertions.assertEquals(TargetProvisioningMode.EXISTING, model.storageAccount().provisioningMode());
-        Assertions.assertEquals("oxdjebwpuc", model.storageAccount().resourceId());
-        Assertions.assertEquals("vo", model.storageAccount().dependsOn().get(0));
-        Assertions.assertEquals("wit", model.targetFolderPath());
-        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED, model.identity().type());
-        Assertions.assertEquals(CopyOptions.SKIP, model.copyOptions());
+        Assertions.assertEquals("uwhvylwzbtdhxujz", model.storageAccount().resourceId());
+        Assertions.assertEquals("pow", model.storageAccount().dependsOn().get(0));
+        Assertions.assertEquals("lve", model.targetFolderPath());
+        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED, model.identity().type());
+        Assertions.assertEquals(CopyOptions.OVERWRITE, model.copyOptions());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        FileShareRecoveryConfig model = new FileShareRecoveryConfig().withTargetNamePrefix("rqhakauha")
-            .withStorageAccount(new TargetResourceSpec().withArmResourceType("hsfwxosowzxcug")
+        FileShareRecoveryConfig model = new FileShareRecoveryConfig().withTargetNamePrefix("ni")
+            .withStorageAccount(new TargetResourceSpec().withArmResourceType("kxfbkpycgklwndn")
                 .withProvisioningMode(TargetProvisioningMode.EXISTING)
-                .withResourceId("oxdjebwpuc")
-                .withDependsOn(Arrays.asList("vo", "bvmeuecivy", "zceuojgjrw", "ueiotwmcdyt")))
-            .withTargetFolderPath("wit")
-            .withIdentity(
-                new ManagedServiceIdentity().withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED)
-                    .withUserAssignedIdentities(mapOf("btdhxujznbm", new UserAssignedIdentity())))
-            .withCopyOptions(CopyOptions.SKIP);
+                .withResourceId("uwhvylwzbtdhxujz")
+                .withDependsOn(Arrays.asList("pow", "wpr")))
+            .withTargetFolderPath("lve")
+            .withIdentity(new ManagedServiceIdentity().withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED)
+                .withUserAssignedIdentities(mapOf("kbegibt", new UserAssignedIdentity(), "gmtsavjcbpwxqpsr",
+                    new UserAssignedIdentity(), "yriwwroyqb", new UserAssignedIdentity())))
+            .withCopyOptions(CopyOptions.OVERWRITE);
         model = BinaryData.fromObject(model).toObject(FileShareRecoveryConfig.class);
-        Assertions.assertEquals("rqhakauha", model.targetNamePrefix());
-        Assertions.assertEquals("hsfwxosowzxcug", model.storageAccount().armResourceType());
+        Assertions.assertEquals("ni", model.targetNamePrefix());
+        Assertions.assertEquals("kxfbkpycgklwndn", model.storageAccount().armResourceType());
         Assertions.assertEquals(TargetProvisioningMode.EXISTING, model.storageAccount().provisioningMode());
-        Assertions.assertEquals("oxdjebwpuc", model.storageAccount().resourceId());
-        Assertions.assertEquals("vo", model.storageAccount().dependsOn().get(0));
-        Assertions.assertEquals("wit", model.targetFolderPath());
-        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED, model.identity().type());
-        Assertions.assertEquals(CopyOptions.SKIP, model.copyOptions());
+        Assertions.assertEquals("uwhvylwzbtdhxujz", model.storageAccount().resourceId());
+        Assertions.assertEquals("pow", model.storageAccount().dependsOn().get(0));
+        Assertions.assertEquals("lve", model.targetFolderPath());
+        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED, model.identity().type());
+        Assertions.assertEquals(CopyOptions.OVERWRITE, model.copyOptions());
     }
 
     // Use "Map.of" if available

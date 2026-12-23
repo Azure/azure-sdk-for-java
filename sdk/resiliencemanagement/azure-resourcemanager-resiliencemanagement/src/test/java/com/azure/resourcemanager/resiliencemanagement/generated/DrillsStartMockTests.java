@@ -30,7 +30,7 @@ public final class DrillsStartMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         manager.drills()
-            .start("i", "bs", "hajqfuk", new DrillStartRequest().withMode(DrillMode.FAILOVER),
+            .start("flanfkgxsyao", "uzowpuohdkcpr", "ukxrzti", new DrillStartRequest().withMode(DrillMode.FAILOVER),
                 com.azure.core.util.Context.NONE);
 
     }

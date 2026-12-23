@@ -14,20 +14,20 @@ public final class CyberResiliencyPlanPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CyberResiliencyPlanProperties model = BinaryData.fromString(
-            "{\"resiliencyType\":\"CyberResiliency\",\"targetEnvironment\":{\"targetSubscriptionIds\":[\"hgyxzkonoc\",\"koklya\",\"uconuqszfkbey\",\"ewrmjmwvvjektc\"],\"targetLocations\":[\"enhwlrs\",\"frzpwvlqdqgb\"]}}")
+            "{\"resiliencyType\":\"CyberResiliency\",\"targetEnvironment\":{\"targetSubscriptionIds\":[\"wrmjmwvvjektc\",\"senhwlrs\",\"frzpwvlqdqgb\",\"qylihkaetckt\"],\"targetLocations\":[\"civfsnkymuctq\",\"jf\",\"ebrjcxe\"]}}")
             .toObject(CyberResiliencyPlanProperties.class);
-        Assertions.assertEquals("hgyxzkonoc", model.targetEnvironment().targetSubscriptionIds().get(0));
-        Assertions.assertEquals("enhwlrs", model.targetEnvironment().targetLocations().get(0));
+        Assertions.assertEquals("wrmjmwvvjektc", model.targetEnvironment().targetSubscriptionIds().get(0));
+        Assertions.assertEquals("civfsnkymuctq", model.targetEnvironment().targetLocations().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         CyberResiliencyPlanProperties model
             = new CyberResiliencyPlanProperties().withTargetEnvironment(new TargetEnvironment()
-                .withTargetSubscriptionIds(Arrays.asList("hgyxzkonoc", "koklya", "uconuqszfkbey", "ewrmjmwvvjektc"))
-                .withTargetLocations(Arrays.asList("enhwlrs", "frzpwvlqdqgb")));
+                .withTargetSubscriptionIds(Arrays.asList("wrmjmwvvjektc", "senhwlrs", "frzpwvlqdqgb", "qylihkaetckt"))
+                .withTargetLocations(Arrays.asList("civfsnkymuctq", "jf", "ebrjcxe")));
         model = BinaryData.fromObject(model).toObject(CyberResiliencyPlanProperties.class);
-        Assertions.assertEquals("hgyxzkonoc", model.targetEnvironment().targetSubscriptionIds().get(0));
-        Assertions.assertEquals("enhwlrs", model.targetEnvironment().targetLocations().get(0));
+        Assertions.assertEquals("wrmjmwvvjektc", model.targetEnvironment().targetSubscriptionIds().get(0));
+        Assertions.assertEquals("civfsnkymuctq", model.targetEnvironment().targetLocations().get(0));
     }
 }

@@ -20,7 +20,7 @@ import reactor.core.publisher.Mono;
 public final class RecoveryPlanActionsFailoverCommitMockTests {
     @Test
     public void testFailoverCommit() throws Exception {
-        String responseStr = "{\"jobId\":\"jgydzul\"}";
+        String responseStr = "{\"jobId\":\"hctmmkosz\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -30,8 +30,8 @@ public final class RecoveryPlanActionsFailoverCommitMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         RecoveryPlanActionBaseResponse response = manager.recoveryPlanActions()
-            .failoverCommit("kmktpvwxqcseh", "hkhufm", "qumq", com.azure.core.util.Context.NONE);
+            .failoverCommit("zxuizhyhnepkpe", "iarxqiubxdukec", "xdazv", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("jgydzul", response.jobId());
+        Assertions.assertEquals("hctmmkosz", response.jobId());
     }
 }

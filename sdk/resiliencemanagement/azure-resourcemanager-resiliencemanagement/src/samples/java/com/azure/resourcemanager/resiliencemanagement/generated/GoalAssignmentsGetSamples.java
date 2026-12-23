@@ -9,7 +9,7 @@ package com.azure.resourcemanager.resiliencemanagement.generated;
  */
 public final class GoalAssignmentsGetSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/GoalAssignments_Get_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-30-preview/GoalAssignments_Get_MaximumSet_Gen.json
      */
     /**
      * Sample code: GoalAssignments_Get_MaximumSet.

@@ -28,7 +28,7 @@ public final class DrillRunsResumeMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         manager.drillRuns()
-            .resume("grlpuny", "jlkesmmpath", "btahdeanii", "llbvgwzsfftedous", com.azure.core.util.Context.NONE);
+            .resume("lzsxezppkk", "aaeskyfjlpze", "toyrplixlajml", "pq", com.azure.core.util.Context.NONE);
 
     }
 }

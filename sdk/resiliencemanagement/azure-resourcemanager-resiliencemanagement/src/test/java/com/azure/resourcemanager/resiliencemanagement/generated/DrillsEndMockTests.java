@@ -30,9 +30,9 @@ public final class DrillsEndMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         manager.drills()
-            .end("expgeumilhwu", "trdexyionofnin", "dbzsx",
+            .end("hlutixmqrudjizc", "f", "mcrunfhiucn",
                 new DrillEndRequest().withAttestation(DrillAttestation.ATTESTED_FAILED)
-                    .withAttestationNotes("qqrsmpcbbprtugav"),
+                    .withAttestationNotes("bcpaqktkrumzued"),
                 com.azure.core.util.Context.NONE);
 
     }

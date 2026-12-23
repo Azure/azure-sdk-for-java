@@ -21,39 +21,37 @@ public final class RecoveryConfigProfilePropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RecoveryConfigProfileProperties model = BinaryData.fromString(
-            "{\"workloadType\":\"OracleInAzureVm\",\"targetScope\":{\"subscriptionId\":\"avxbniwdjswztsdb\",\"location\":\"gnxytxhpzxbz\"},\"workloadConfig\":{\"workloadType\":\"WorkloadConfig\"},\"recoveryPointPolicy\":{\"type\":\"Random\",\"startTime\":\"2021-03-26T15:31:42Z\",\"endTime\":\"2021-06-30T00:42:02Z\",\"lookbackDuration\":\"PT94H57M\",\"backupType\":[\"Snapshot\"],\"recoveryPointHealthStatus\":\"HealthyAndUnknown\"},\"provisioningState\":\"Failed\",\"needsAttention\":false,\"attentionReasons\":[\"lbbovplw\"],\"effectiveConfiguration\":{\"workloadConfig\":{\"workloadType\":\"WorkloadConfig\"}}}")
+            "{\"workloadType\":\"SapHanaInAzureVm\",\"targetScope\":{\"subscriptionId\":\"kn\",\"location\":\"ws\"},\"workloadConfig\":{\"workloadType\":\"WorkloadConfig\"},\"recoveryPointPolicy\":{\"type\":\"Random\",\"startTime\":\"2021-04-27T01:09:59Z\",\"endTime\":\"2021-06-10T13:25:17Z\",\"lookbackDuration\":\"PT172H43M39S\",\"backupType\":[\"Log\"],\"recoveryPointHealthStatus\":\"All\"},\"provisioningState\":\"Updating\",\"needsAttention\":false,\"attentionReasons\":[\"nmic\"],\"effectiveConfiguration\":{\"workloadConfig\":{\"workloadType\":\"WorkloadConfig\"}}}")
             .toObject(RecoveryConfigProfileProperties.class);
-        Assertions.assertEquals("avxbniwdjswztsdb", model.targetScope().subscriptionId());
-        Assertions.assertEquals("gnxytxhpzxbz", model.targetScope().location());
+        Assertions.assertEquals("kn", model.targetScope().subscriptionId());
+        Assertions.assertEquals("ws", model.targetScope().location());
         Assertions.assertEquals(RecoveryPointPolicyType.RANDOM, model.recoveryPointPolicy().type());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-03-26T15:31:42Z"), model.recoveryPointPolicy().startTime());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-06-30T00:42:02Z"), model.recoveryPointPolicy().endTime());
-        Assertions.assertEquals(Duration.parse("PT94H57M"), model.recoveryPointPolicy().lookbackDuration());
-        Assertions.assertEquals(BackupType.SNAPSHOT, model.recoveryPointPolicy().backupType().get(0));
-        Assertions.assertEquals(RecoveryPointHealthStatus.HEALTHY_AND_UNKNOWN,
-            model.recoveryPointPolicy().recoveryPointHealthStatus());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-04-27T01:09:59Z"), model.recoveryPointPolicy().startTime());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-06-10T13:25:17Z"), model.recoveryPointPolicy().endTime());
+        Assertions.assertEquals(Duration.parse("PT172H43M39S"), model.recoveryPointPolicy().lookbackDuration());
+        Assertions.assertEquals(BackupType.LOG, model.recoveryPointPolicy().backupType().get(0));
+        Assertions.assertEquals(RecoveryPointHealthStatus.ALL, model.recoveryPointPolicy().recoveryPointHealthStatus());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         RecoveryConfigProfileProperties model = new RecoveryConfigProfileProperties()
-            .withTargetScope(new TargetScope().withSubscriptionId("avxbniwdjswztsdb").withLocation("gnxytxhpzxbz"))
+            .withTargetScope(new TargetScope().withSubscriptionId("kn").withLocation("ws"))
             .withWorkloadConfig(new WorkloadConfig())
             .withRecoveryPointPolicy(new RecoveryPointPolicy().withType(RecoveryPointPolicyType.RANDOM)
-                .withStartTime(OffsetDateTime.parse("2021-03-26T15:31:42Z"))
-                .withEndTime(OffsetDateTime.parse("2021-06-30T00:42:02Z"))
-                .withLookbackDuration(Duration.parse("PT94H57M"))
-                .withBackupType(Arrays.asList(BackupType.SNAPSHOT))
-                .withRecoveryPointHealthStatus(RecoveryPointHealthStatus.HEALTHY_AND_UNKNOWN));
+                .withStartTime(OffsetDateTime.parse("2021-04-27T01:09:59Z"))
+                .withEndTime(OffsetDateTime.parse("2021-06-10T13:25:17Z"))
+                .withLookbackDuration(Duration.parse("PT172H43M39S"))
+                .withBackupType(Arrays.asList(BackupType.LOG))
+                .withRecoveryPointHealthStatus(RecoveryPointHealthStatus.ALL));
         model = BinaryData.fromObject(model).toObject(RecoveryConfigProfileProperties.class);
-        Assertions.assertEquals("avxbniwdjswztsdb", model.targetScope().subscriptionId());
-        Assertions.assertEquals("gnxytxhpzxbz", model.targetScope().location());
+        Assertions.assertEquals("kn", model.targetScope().subscriptionId());
+        Assertions.assertEquals("ws", model.targetScope().location());
         Assertions.assertEquals(RecoveryPointPolicyType.RANDOM, model.recoveryPointPolicy().type());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-03-26T15:31:42Z"), model.recoveryPointPolicy().startTime());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-06-30T00:42:02Z"), model.recoveryPointPolicy().endTime());
-        Assertions.assertEquals(Duration.parse("PT94H57M"), model.recoveryPointPolicy().lookbackDuration());
-        Assertions.assertEquals(BackupType.SNAPSHOT, model.recoveryPointPolicy().backupType().get(0));
-        Assertions.assertEquals(RecoveryPointHealthStatus.HEALTHY_AND_UNKNOWN,
-            model.recoveryPointPolicy().recoveryPointHealthStatus());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-04-27T01:09:59Z"), model.recoveryPointPolicy().startTime());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-06-10T13:25:17Z"), model.recoveryPointPolicy().endTime());
+        Assertions.assertEquals(Duration.parse("PT172H43M39S"), model.recoveryPointPolicy().lookbackDuration());
+        Assertions.assertEquals(BackupType.LOG, model.recoveryPointPolicy().backupType().get(0));
+        Assertions.assertEquals(RecoveryPointHealthStatus.ALL, model.recoveryPointPolicy().recoveryPointHealthStatus());
     }
 }

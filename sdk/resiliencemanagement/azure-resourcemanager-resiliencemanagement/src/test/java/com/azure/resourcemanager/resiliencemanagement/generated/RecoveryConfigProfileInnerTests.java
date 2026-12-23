@@ -22,19 +22,19 @@ public final class RecoveryConfigProfileInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RecoveryConfigProfileInner model = BinaryData.fromString(
-            "{\"properties\":{\"workloadType\":\"SapHanaInAzureVm\",\"targetScope\":{\"subscriptionId\":\"xdbabphlwr\",\"location\":\"lfktsths\"},\"workloadConfig\":{\"workloadType\":\"WorkloadConfig\"},\"recoveryPointPolicy\":{\"type\":\"Random\",\"startTime\":\"2021-02-05T13:57:46Z\",\"endTime\":\"2021-03-03T23:30:35Z\",\"lookbackDuration\":\"PT19H44M14S\",\"backupType\":[\"Log\"],\"recoveryPointHealthStatus\":\"All\"},\"provisioningState\":\"Failed\",\"needsAttention\":false,\"attentionReasons\":[\"uedck\",\"ywbiexzfeyueax\",\"bxu\",\"wbhqwal\"],\"effectiveConfiguration\":{\"workloadConfig\":{\"workloadType\":\"WorkloadConfig\"}}},\"id\":\"yoxa\",\"name\":\"pdkzjancuxr\",\"type\":\"d\"}")
+            "{\"properties\":{\"workloadType\":\"SqlDatabaseInAzureVm\",\"targetScope\":{\"subscriptionId\":\"uhxwtctyqiklbbov\",\"location\":\"lwzbhvgyugu\"},\"workloadConfig\":{\"workloadType\":\"WorkloadConfig\"},\"recoveryPointPolicy\":{\"type\":\"Random\",\"startTime\":\"2021-10-31T02:07:56Z\",\"endTime\":\"2021-02-10T21:25:55Z\",\"lookbackDuration\":\"PT14H20M22S\",\"backupType\":[\"Streaming\",\"Snapshot\"],\"recoveryPointHealthStatus\":\"HealthyAndUnknown\"},\"provisioningState\":\"Succeeded\",\"needsAttention\":false,\"attentionReasons\":[\"xnkjzkdesl\",\"vlopwiyighx\",\"kdwzbaiuebbaumny\",\"upedeojnabckhs\"],\"effectiveConfiguration\":{\"workloadConfig\":{\"workloadType\":\"WorkloadConfig\"}}},\"id\":\"psiebtfhvpes\",\"name\":\"pskrdqmh\",\"type\":\"jdhtldwkyzxu\"}")
             .toObject(RecoveryConfigProfileInner.class);
-        Assertions.assertEquals("xdbabphlwr", model.properties().targetScope().subscriptionId());
-        Assertions.assertEquals("lfktsths", model.properties().targetScope().location());
+        Assertions.assertEquals("uhxwtctyqiklbbov", model.properties().targetScope().subscriptionId());
+        Assertions.assertEquals("lwzbhvgyugu", model.properties().targetScope().location());
         Assertions.assertEquals(RecoveryPointPolicyType.RANDOM, model.properties().recoveryPointPolicy().type());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-02-05T13:57:46Z"),
+        Assertions.assertEquals(OffsetDateTime.parse("2021-10-31T02:07:56Z"),
             model.properties().recoveryPointPolicy().startTime());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-03-03T23:30:35Z"),
+        Assertions.assertEquals(OffsetDateTime.parse("2021-02-10T21:25:55Z"),
             model.properties().recoveryPointPolicy().endTime());
-        Assertions.assertEquals(Duration.parse("PT19H44M14S"),
+        Assertions.assertEquals(Duration.parse("PT14H20M22S"),
             model.properties().recoveryPointPolicy().lookbackDuration());
-        Assertions.assertEquals(BackupType.LOG, model.properties().recoveryPointPolicy().backupType().get(0));
-        Assertions.assertEquals(RecoveryPointHealthStatus.ALL,
+        Assertions.assertEquals(BackupType.STREAMING, model.properties().recoveryPointPolicy().backupType().get(0));
+        Assertions.assertEquals(RecoveryPointHealthStatus.HEALTHY_AND_UNKNOWN,
             model.properties().recoveryPointPolicy().recoveryPointHealthStatus());
     }
 
@@ -42,26 +42,26 @@ public final class RecoveryConfigProfileInnerTests {
     public void testSerialize() throws Exception {
         RecoveryConfigProfileInner model
             = new RecoveryConfigProfileInner().withProperties(new RecoveryConfigProfileProperties()
-                .withTargetScope(new TargetScope().withSubscriptionId("xdbabphlwr").withLocation("lfktsths"))
+                .withTargetScope(new TargetScope().withSubscriptionId("uhxwtctyqiklbbov").withLocation("lwzbhvgyugu"))
                 .withWorkloadConfig(new WorkloadConfig())
                 .withRecoveryPointPolicy(new RecoveryPointPolicy().withType(RecoveryPointPolicyType.RANDOM)
-                    .withStartTime(OffsetDateTime.parse("2021-02-05T13:57:46Z"))
-                    .withEndTime(OffsetDateTime.parse("2021-03-03T23:30:35Z"))
-                    .withLookbackDuration(Duration.parse("PT19H44M14S"))
-                    .withBackupType(Arrays.asList(BackupType.LOG))
-                    .withRecoveryPointHealthStatus(RecoveryPointHealthStatus.ALL)));
+                    .withStartTime(OffsetDateTime.parse("2021-10-31T02:07:56Z"))
+                    .withEndTime(OffsetDateTime.parse("2021-02-10T21:25:55Z"))
+                    .withLookbackDuration(Duration.parse("PT14H20M22S"))
+                    .withBackupType(Arrays.asList(BackupType.STREAMING, BackupType.SNAPSHOT))
+                    .withRecoveryPointHealthStatus(RecoveryPointHealthStatus.HEALTHY_AND_UNKNOWN)));
         model = BinaryData.fromObject(model).toObject(RecoveryConfigProfileInner.class);
-        Assertions.assertEquals("xdbabphlwr", model.properties().targetScope().subscriptionId());
-        Assertions.assertEquals("lfktsths", model.properties().targetScope().location());
+        Assertions.assertEquals("uhxwtctyqiklbbov", model.properties().targetScope().subscriptionId());
+        Assertions.assertEquals("lwzbhvgyugu", model.properties().targetScope().location());
         Assertions.assertEquals(RecoveryPointPolicyType.RANDOM, model.properties().recoveryPointPolicy().type());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-02-05T13:57:46Z"),
+        Assertions.assertEquals(OffsetDateTime.parse("2021-10-31T02:07:56Z"),
             model.properties().recoveryPointPolicy().startTime());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-03-03T23:30:35Z"),
+        Assertions.assertEquals(OffsetDateTime.parse("2021-02-10T21:25:55Z"),
             model.properties().recoveryPointPolicy().endTime());
-        Assertions.assertEquals(Duration.parse("PT19H44M14S"),
+        Assertions.assertEquals(Duration.parse("PT14H20M22S"),
             model.properties().recoveryPointPolicy().lookbackDuration());
-        Assertions.assertEquals(BackupType.LOG, model.properties().recoveryPointPolicy().backupType().get(0));
-        Assertions.assertEquals(RecoveryPointHealthStatus.ALL,
+        Assertions.assertEquals(BackupType.STREAMING, model.properties().recoveryPointPolicy().backupType().get(0));
+        Assertions.assertEquals(RecoveryPointHealthStatus.HEALTHY_AND_UNKNOWN,
             model.properties().recoveryPointPolicy().recoveryPointHealthStatus());
     }
 }

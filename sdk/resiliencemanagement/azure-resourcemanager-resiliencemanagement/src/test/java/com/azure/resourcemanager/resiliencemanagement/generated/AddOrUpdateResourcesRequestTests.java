@@ -19,58 +19,65 @@ public final class AddOrUpdateResourcesRequestTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AddOrUpdateResourcesRequest model = BinaryData.fromString(
-            "{\"faultDurationInMin\":517735759,\"resourceLists\":{\"includeResources\":[{\"id\":\"bpmzzn\",\"faultProperties\":{\"availableFaults\":[{\"faultUrn\":\"yaqitmhheioqaqhv\",\"faultName\":\"eufuqyrxpdlcgql\",\"targetResourceId\":\"ismjqfrddgamqu\"},{\"faultUrn\":\"iosrsjuivfcdis\",\"faultName\":\"irnxz\",\"targetResourceId\":\"czexrxzbujrtrhqv\"}],\"defaultFault\":{\"faultUrn\":\"evkh\",\"faultName\":\"nlnzonzlrpi\",\"targetResourceId\":\"yw\"},\"overriddenDefaultFault\":{\"faultUrn\":\"vjtszcofize\",\"faultName\":\"tdhgbjkvrelj\",\"targetResourceId\":\"amurvzmlovuan\"},\"customFault\":{\"faultName\":\"hcxlpm\",\"scriptResourceId\":\"erbdk\"}}},{\"id\":\"lvidizozs\",\"faultProperties\":{\"availableFaults\":[{\"faultUrn\":\"xjmonf\",\"faultName\":\"gnwncypuuwwlt\",\"targetResourceId\":\"uqj\"},{\"faultUrn\":\"tzenk\",\"faultName\":\"if\",\"targetResourceId\":\"zhmkdasvflyh\"},{\"faultUrn\":\"xcudchxgsr\",\"faultName\":\"oldforobw\",\"targetResourceId\":\"lvizb\"},{\"faultUrn\":\"hfovvacqpbtu\",\"faultName\":\"dxe\",\"targetResourceId\":\"zab\"}],\"defaultFault\":{\"faultUrn\":\"l\",\"faultName\":\"wumuaslzk\",\"targetResourceId\":\"rrwoycqucwyhahn\"},\"overriddenDefaultFault\":{\"faultUrn\":\"drkywuhps\",\"faultName\":\"fuurutlwexx\",\"targetResourceId\":\"lalniex\"},\"customFault\":{\"faultName\":\"rzpgep\",\"scriptResourceId\":\"tybbwwpgda\"}}},{\"id\":\"chzyvlixqnrk\",\"faultProperties\":{\"availableFaults\":[{\"faultUrn\":\"ibn\",\"faultName\":\"mysu\",\"targetResourceId\":\"swqrntvlwijp\"},{\"faultUrn\":\"ttexoqqpwcyyufmh\",\"faultName\":\"uncuw\",\"targetResourceId\":\"qspkcdqzhlctd\"},{\"faultUrn\":\"unqndyfpchrqb\",\"faultName\":\"jjrcgegydc\",\"targetResourceId\":\"boxjumvq\"}],\"defaultFault\":{\"faultUrn\":\"lihrraiouaubr\",\"faultName\":\"tloqxfuojrn\",\"targetResourceId\":\"iflrzpasccbiu\"},\"overriddenDefaultFault\":{\"faultUrn\":\"zdlyjdfqw\",\"faultName\":\"kyoqufdv\",\"targetResourceId\":\"uzslzojhpctfnmdx\"},\"customFault\":{\"faultName\":\"ngfdgugeyzihgrky\",\"scriptResourceId\":\"i\"}}},{\"id\":\"absnmfpp\",\"faultProperties\":{\"availableFaults\":[{\"faultUrn\":\"evy\",\"faultName\":\"yhsgz\",\"targetResourceId\":\"czbgomfgbeg\"}],\"defaultFault\":{\"faultUrn\":\"gleohi\",\"faultName\":\"etnluankrrfx\",\"targetResourceId\":\"eebtijvacvb\"},\"overriddenDefaultFault\":{\"faultUrn\":\"z\",\"faultName\":\"qqxlajr\",\"targetResourceId\":\"wxacevehj\"},\"customFault\":{\"faultName\":\"yxoaf\",\"scriptResourceId\":\"aoqltfaey\"}}}],\"excludeResources\":[\"mfgvxirpghriypo\"],\"updateResources\":[{\"id\":\"hlqhykprlpy\",\"faultProperties\":{\"availableFaults\":[{\"faultUrn\":\"iq\",\"faultName\":\"smexiitdf\",\"targetResourceId\":\"xtyasiibmiyb\"},{\"faultUrn\":\"nustgnljh\",\"faultName\":\"mgixhcmavmqfou\",\"targetResourceId\":\"or\"}],\"defaultFault\":{\"faultUrn\":\"gyyprotwy\",\"faultName\":\"undmbx\",\"targetResourceId\":\"ugcmjkavlgorb\"},\"overriddenDefaultFault\":{\"faultUrn\":\"tp\",\"faultName\":\"dtzfjltfvnzcy\",\"targetResourceId\":\"t\"},\"customFault\":{\"faultName\":\"p\",\"scriptResourceId\":\"opv\"}}},{\"id\":\"bdb\",\"faultProperties\":{\"availableFaults\":[{\"faultUrn\":\"q\",\"faultName\":\"hedsvqwthmkyib\",\"targetResourceId\":\"ysi\"},{\"faultUrn\":\"sgqcwdho\",\"faultName\":\"sdtmcdzs\",\"targetResourceId\":\"fcohdxbzlmcmu\"},{\"faultUrn\":\"pcvhdbevwqqxeys\",\"faultName\":\"onqzinkfkbgbzbow\",\"targetResourceId\":\"eqocljmygvk\"},{\"faultUrn\":\"qkjjeokbz\",\"faultName\":\"fezrx\",\"targetResourceId\":\"czurtlei\"}],\"defaultFault\":{\"faultUrn\":\"xbkwv\",\"faultName\":\"gnzvdfbzdixzm\",\"targetResourceId\":\"pnodawopqhe\"},\"overriddenDefaultFault\":{\"faultUrn\":\"ptmcgsbostzelnd\",\"faultName\":\"atutmzlbiojlvfhr\",\"targetResourceId\":\"bpneqvcwwyyurm\"},\"customFault\":{\"faultName\":\"hppr\",\"scriptResourceId\":\"rsnm\"}}},{\"id\":\"k\",\"faultProperties\":{\"availableFaults\":[{\"faultUrn\":\"jnhlbkpbzpcpiljh\",\"faultName\":\"hzvechndbnwieho\",\"targetResourceId\":\"ewjwiuubw\"},{\"faultUrn\":\"fqsfa\",\"faultName\":\"aqtferr\",\"targetResourceId\":\"wexjkmfxapjwogq\"},{\"faultUrn\":\"nobpudcdabtqwpw\",\"faultName\":\"awbzasqb\",\"targetResourceId\":\"clj\"}],\"defaultFault\":{\"faultUrn\":\"yexaoguy\",\"faultName\":\"i\",\"targetResourceId\":\"ids\"},\"overriddenDefaultFault\":{\"faultUrn\":\"ultxijjumfq\",\"faultName\":\"azlnqnmcjngzqdqx\",\"targetResourceId\":\"bjwgnyfus\"},\"customFault\":{\"faultName\":\"svtui\",\"scriptResourceId\":\"zh\"}}},{\"id\":\"jqg\",\"faultProperties\":{\"availableFaults\":[{\"faultUrn\":\"mlrqryxynqnz\",\"faultName\":\"dpsovwxznptgo\",\"targetResourceId\":\"iyb\"}],\"defaultFault\":{\"faultUrn\":\"bp\",\"faultName\":\"hv\",\"targetResourceId\":\"slkvntjl\"},\"overriddenDefaultFault\":{\"faultUrn\":\"gjkskyrioov\",\"faultName\":\"idsxwaabzmifry\",\"targetResourceId\":\"znmmaxrizkzobgo\"},\"customFault\":{\"faultName\":\"lhslnelxieixyn\",\"scriptResourceId\":\"lxecwcrojphslh\"}}}]},\"forceInclusionAndUpdate\":\"Disable\"}")
+            "{\"faultDurationInMin\":343258165,\"resourceLists\":{\"includeResources\":[{\"id\":\"sldrizetpwbral\",\"faultProperties\":{\"availableFaults\":[{\"faultUrn\":\"phbqz\",\"faultName\":\"izakak\",\"targetResourceId\":\"nkjpdnjzha\"},{\"faultUrn\":\"oylhjlmuoyxprimr\",\"faultName\":\"opteecj\",\"targetResourceId\":\"eislstvasylwx\"},{\"faultUrn\":\"zaum\",\"faultName\":\"eoohguufuzboyj\",\"targetResourceId\":\"thwtzol\"},{\"faultUrn\":\"a\",\"faultName\":\"mwmdxmebwjscjpa\",\"targetResourceId\":\"lxveabfqx\"}],\"defaultFault\":{\"faultUrn\":\"wmqtibx\",\"faultName\":\"ijddtvqc\",\"targetResourceId\":\"tad\"},\"overriddenDefaultFault\":{\"faultUrn\":\"aeukm\",\"faultName\":\"sieekpndzaapm\",\"targetResourceId\":\"dqmeqwigpibudq\"},\"customFault\":{\"faultName\":\"xebeybpmz\",\"scriptResourceId\":\"nrtffyaqi\"}}},{\"id\":\"mhh\",\"faultProperties\":{\"availableFaults\":[{\"faultUrn\":\"aqh\",\"faultName\":\"seufuqy\",\"targetResourceId\":\"xpdlcgqlsis\"},{\"faultUrn\":\"jqfrddgamquh\",\"faultName\":\"os\",\"targetResourceId\":\"sjuivfcdisyir\"},{\"faultUrn\":\"xzhczexrxz\",\"faultName\":\"ujrtrhqvwr\",\"targetResourceId\":\"vk\"}],\"defaultFault\":{\"faultUrn\":\"nlnzonzlrpi\",\"faultName\":\"yw\",\"targetResourceId\":\"cvjtszcofiz\"},\"overriddenDefaultFault\":{\"faultUrn\":\"tdhgbjkvrelj\",\"faultName\":\"amurvzmlovuan\",\"targetResourceId\":\"shcxlpmjerbdk\"},\"customFault\":{\"faultName\":\"vidizozsdb\",\"scriptResourceId\":\"cxjmonfdgnwncyp\"}}},{\"id\":\"uwwltvuqjctz\",\"faultProperties\":{\"availableFaults\":[{\"faultUrn\":\"if\",\"faultName\":\"zhmkdasvflyh\",\"targetResourceId\":\"xcudchxgsr\"},{\"faultUrn\":\"oldforobw\",\"faultName\":\"lvizb\",\"targetResourceId\":\"hfovvacqpbtu\"}],\"defaultFault\":{\"faultUrn\":\"xesz\",\"faultName\":\"bbelawumuaslzk\",\"targetResourceId\":\"rrwoycqucwyhahn\"},\"overriddenDefaultFault\":{\"faultUrn\":\"drkywuhps\",\"faultName\":\"fuurutlwexx\",\"targetResourceId\":\"lalniex\"},\"customFault\":{\"faultName\":\"rzpgep\",\"scriptResourceId\":\"tybbwwpgda\"}}},{\"id\":\"chzyvlixqnrk\",\"faultProperties\":{\"availableFaults\":[{\"faultUrn\":\"ibn\",\"faultName\":\"mysu\",\"targetResourceId\":\"swqrntvlwijp\"},{\"faultUrn\":\"ttexoqqpwcyyufmh\",\"faultName\":\"uncuw\",\"targetResourceId\":\"qspkcdqzhlctd\"},{\"faultUrn\":\"unqndyfpchrqb\",\"faultName\":\"jjrcgegydc\",\"targetResourceId\":\"boxjumvq\"}],\"defaultFault\":{\"faultUrn\":\"lihrraiouaubr\",\"faultName\":\"tloqxfuojrn\",\"targetResourceId\":\"iflrzpasccbiu\"},\"overriddenDefaultFault\":{\"faultUrn\":\"zdlyjdfqw\",\"faultName\":\"kyoqufdv\",\"targetResourceId\":\"uzslzojhpctfnmdx\"},\"customFault\":{\"faultName\":\"ngfdgugeyzihgrky\",\"scriptResourceId\":\"i\"}}}],\"excludeResources\":[\"snmfpphojeevy\",\"yhsgz\"],\"updateResources\":[{\"id\":\"bgomfgbegl\",\"faultProperties\":{\"availableFaults\":[{\"faultUrn\":\"o\",\"faultName\":\"i\",\"targetResourceId\":\"etnluankrrfx\"},{\"faultUrn\":\"eebtijvacvb\",\"faultName\":\"qzbqqxlajrnwxa\",\"targetResourceId\":\"evehjkuyxoaf\"}],\"defaultFault\":{\"faultUrn\":\"oqltfae\",\"faultName\":\"linmfgv\",\"targetResourceId\":\"irpghriypoqeyh\"},\"overriddenDefaultFault\":{\"faultUrn\":\"h\",\"faultName\":\"kprlpyznuc\",\"targetResourceId\":\"qdsmexiit\"},\"customFault\":{\"faultName\":\"uxtyasiibmi\",\"scriptResourceId\":\"bnn\"}}},{\"id\":\"stgnl\",\"faultProperties\":{\"availableFaults\":[{\"faultUrn\":\"g\",\"faultName\":\"xhcmavmqfoudo\",\"targetResourceId\":\"hcgyyprotwyp\"},{\"faultUrn\":\"ndm\",\"faultName\":\"xhugcm\",\"targetResourceId\":\"k\"},{\"faultUrn\":\"vlgo\",\"faultName\":\"bmftpmdt\",\"targetResourceId\":\"fjltfvnzcyjtotp\"},{\"faultUrn\":\"opv\",\"faultName\":\"bdb\",\"targetResourceId\":\"qgqqihedsvqwthmk\"}],\"defaultFault\":{\"faultUrn\":\"bcysih\",\"faultName\":\"gqcwdhohsdtmc\",\"targetResourceId\":\"zsu\"},\"overriddenDefaultFault\":{\"faultUrn\":\"ohdxbzlmcmu\",\"faultName\":\"pcvhdbevwqqxeys\",\"targetResourceId\":\"onqzinkfkbgbzbow\"},\"customFault\":{\"faultName\":\"qocl\",\"scriptResourceId\":\"mygvkzqkj\"}}},{\"id\":\"eokbze\",\"faultProperties\":{\"availableFaults\":[{\"faultUrn\":\"xcczurtl\",\"faultName\":\"ipqxbkwvzgnzv\",\"targetResourceId\":\"fbzdixzmqpnoda\"}],\"defaultFault\":{\"faultUrn\":\"pqhe\",\"faultName\":\"jptmcgsbost\",\"targetResourceId\":\"eln\"},\"overriddenDefaultFault\":{\"faultUrn\":\"atutmzlbiojlvfhr\",\"faultName\":\"bpneqvcwwyyurm\",\"targetResourceId\":\"chpp\"},\"customFault\":{\"faultName\":\"rsnm\",\"scriptResourceId\":\"k\"}}}]},\"forceInclusionAndUpdate\":\"Enable\"}")
             .toObject(AddOrUpdateResourcesRequest.class);
-        Assertions.assertEquals(517735759, model.faultDurationInMin());
-        Assertions.assertEquals("bpmzzn", model.resourceLists().includeResources().get(0).id());
-        Assertions.assertEquals("vjtszcofize",
+        Assertions.assertEquals(343258165, model.faultDurationInMin());
+        Assertions.assertEquals("sldrizetpwbral", model.resourceLists().includeResources().get(0).id());
+        Assertions.assertEquals("aeukm",
             model.resourceLists().includeResources().get(0).faultProperties().overriddenDefaultFault().faultUrn());
-        Assertions.assertEquals("tdhgbjkvrelj",
+        Assertions.assertEquals("sieekpndzaapm",
             model.resourceLists().includeResources().get(0).faultProperties().overriddenDefaultFault().faultName());
-        Assertions.assertEquals("amurvzmlovuan",
+        Assertions.assertEquals("dqmeqwigpibudq",
             model.resourceLists()
                 .includeResources()
                 .get(0)
                 .faultProperties()
                 .overriddenDefaultFault()
                 .targetResourceId());
-        Assertions.assertEquals("hcxlpm",
+        Assertions.assertEquals("xebeybpmz",
             model.resourceLists().includeResources().get(0).faultProperties().customFault().faultName());
-        Assertions.assertEquals("erbdk",
+        Assertions.assertEquals("nrtffyaqi",
             model.resourceLists().includeResources().get(0).faultProperties().customFault().scriptResourceId());
-        Assertions.assertEquals("mfgvxirpghriypo", model.resourceLists().excludeResources().get(0));
-        Assertions.assertEquals("hlqhykprlpy", model.resourceLists().updateResources().get(0).id());
-        Assertions.assertEquals("tp",
+        Assertions.assertEquals("snmfpphojeevy", model.resourceLists().excludeResources().get(0));
+        Assertions.assertEquals("bgomfgbegl", model.resourceLists().updateResources().get(0).id());
+        Assertions.assertEquals("h",
             model.resourceLists().updateResources().get(0).faultProperties().overriddenDefaultFault().faultUrn());
-        Assertions.assertEquals("dtzfjltfvnzcy",
+        Assertions.assertEquals("kprlpyznuc",
             model.resourceLists().updateResources().get(0).faultProperties().overriddenDefaultFault().faultName());
-        Assertions.assertEquals("t",
+        Assertions.assertEquals("qdsmexiit",
             model.resourceLists()
                 .updateResources()
                 .get(0)
                 .faultProperties()
                 .overriddenDefaultFault()
                 .targetResourceId());
-        Assertions.assertEquals("p",
+        Assertions.assertEquals("uxtyasiibmi",
             model.resourceLists().updateResources().get(0).faultProperties().customFault().faultName());
-        Assertions.assertEquals("opv",
+        Assertions.assertEquals("bnn",
             model.resourceLists().updateResources().get(0).faultProperties().customFault().scriptResourceId());
-        Assertions.assertEquals(ForceInclusionAndUpdate.DISABLE, model.forceInclusionAndUpdate());
+        Assertions.assertEquals(ForceInclusionAndUpdate.ENABLE, model.forceInclusionAndUpdate());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        AddOrUpdateResourcesRequest model = new AddOrUpdateResourcesRequest().withFaultDurationInMin(517735759)
+        AddOrUpdateResourcesRequest model = new AddOrUpdateResourcesRequest().withFaultDurationInMin(343258165)
             .withResourceLists(new ResourceLists()
                 .withIncludeResources(Arrays.asList(
-                    new IncludeOrUpdateResource().withId("bpmzzn")
+                    new IncludeOrUpdateResource().withId("sldrizetpwbral")
                         .withFaultProperties(new FaultProperties()
-                            .withOverriddenDefaultFault(new FaultDetails().withFaultUrn("vjtszcofize")
-                                .withFaultName("tdhgbjkvrelj")
-                                .withTargetResourceId("amurvzmlovuan"))
+                            .withOverriddenDefaultFault(new FaultDetails().withFaultUrn("aeukm")
+                                .withFaultName("sieekpndzaapm")
+                                .withTargetResourceId("dqmeqwigpibudq"))
                             .withCustomFault(
-                                new CustomFaultDetails().withFaultName("hcxlpm").withScriptResourceId("erbdk"))),
-                    new IncludeOrUpdateResource().withId("lvidizozs")
+                                new CustomFaultDetails().withFaultName("xebeybpmz").withScriptResourceId("nrtffyaqi"))),
+                    new IncludeOrUpdateResource().withId("mhh")
+                        .withFaultProperties(new FaultProperties()
+                            .withOverriddenDefaultFault(new FaultDetails().withFaultUrn("tdhgbjkvrelj")
+                                .withFaultName("amurvzmlovuan")
+                                .withTargetResourceId("shcxlpmjerbdk"))
+                            .withCustomFault(new CustomFaultDetails().withFaultName("vidizozsdb")
+                                .withScriptResourceId("cxjmonfdgnwncyp"))),
+                    new IncludeOrUpdateResource().withId("uwwltvuqjctz")
                         .withFaultProperties(new FaultProperties()
                             .withOverriddenDefaultFault(new FaultDetails().withFaultUrn("drkywuhps")
                                 .withFaultName("fuurutlwexx")
@@ -82,78 +89,67 @@ public final class AddOrUpdateResourcesRequestTests {
                             .withOverriddenDefaultFault(new FaultDetails().withFaultUrn("zdlyjdfqw")
                                 .withFaultName("kyoqufdv")
                                 .withTargetResourceId("uzslzojhpctfnmdx"))
-                            .withCustomFault(new CustomFaultDetails()
-                                .withFaultName("ngfdgugeyzihgrky")
-                                .withScriptResourceId("i"))),
-                    new IncludeOrUpdateResource().withId("absnmfpp")
-                        .withFaultProperties(new FaultProperties()
-                            .withOverriddenDefaultFault(new FaultDetails().withFaultUrn("z")
-                                .withFaultName("qqxlajr")
-                                .withTargetResourceId("wxacevehj"))
                             .withCustomFault(
-                                new CustomFaultDetails().withFaultName("yxoaf").withScriptResourceId("aoqltfaey")))))
-                .withExcludeResources(Arrays.asList("mfgvxirpghriypo"))
-                .withUpdateResources(Arrays.asList(new IncludeOrUpdateResource().withId("hlqhykprlpy")
-                    .withFaultProperties(new FaultProperties().withOverriddenDefaultFault(
-                        new FaultDetails().withFaultUrn("tp").withFaultName("dtzfjltfvnzcy").withTargetResourceId("t"))
-                        .withCustomFault(new CustomFaultDetails().withFaultName("p").withScriptResourceId("opv"))),
-                    new IncludeOrUpdateResource().withId("bdb")
+                                new CustomFaultDetails().withFaultName("ngfdgugeyzihgrky").withScriptResourceId("i")))))
+                .withExcludeResources(Arrays.asList("snmfpphojeevy", "yhsgz"))
+                .withUpdateResources(Arrays.asList(
+                    new IncludeOrUpdateResource().withId("bgomfgbegl")
                         .withFaultProperties(new FaultProperties()
-                            .withOverriddenDefaultFault(new FaultDetails().withFaultUrn("ptmcgsbostzelnd")
-                                .withFaultName("atutmzlbiojlvfhr")
-                                .withTargetResourceId("bpneqvcwwyyurm"))
+                            .withOverriddenDefaultFault(new FaultDetails().withFaultUrn("h")
+                                .withFaultName("kprlpyznuc")
+                                .withTargetResourceId("qdsmexiit"))
                             .withCustomFault(
-                                new CustomFaultDetails().withFaultName("hppr").withScriptResourceId("rsnm"))),
-                    new IncludeOrUpdateResource().withId("k")
+                                new CustomFaultDetails().withFaultName("uxtyasiibmi").withScriptResourceId("bnn"))),
+                    new IncludeOrUpdateResource().withId("stgnl")
                         .withFaultProperties(new FaultProperties()
-                            .withOverriddenDefaultFault(new FaultDetails().withFaultUrn("ultxijjumfq")
-                                .withFaultName("azlnqnmcjngzqdqx")
-                                .withTargetResourceId("bjwgnyfus"))
+                            .withOverriddenDefaultFault(new FaultDetails().withFaultUrn("ohdxbzlmcmu")
+                                .withFaultName("pcvhdbevwqqxeys")
+                                .withTargetResourceId("onqzinkfkbgbzbow"))
                             .withCustomFault(
-                                new CustomFaultDetails().withFaultName("svtui").withScriptResourceId("zh"))),
-                    new IncludeOrUpdateResource().withId("jqg")
+                                new CustomFaultDetails().withFaultName("qocl").withScriptResourceId("mygvkzqkj"))),
+                    new IncludeOrUpdateResource().withId("eokbze")
                         .withFaultProperties(new FaultProperties()
-                            .withOverriddenDefaultFault(new FaultDetails().withFaultUrn("gjkskyrioov")
-                                .withFaultName("idsxwaabzmifry")
-                                .withTargetResourceId("znmmaxrizkzobgo"))
-                            .withCustomFault(new CustomFaultDetails().withFaultName("lhslnelxieixyn")
-                                .withScriptResourceId("lxecwcrojphslh"))))))
-            .withForceInclusionAndUpdate(ForceInclusionAndUpdate.DISABLE);
+                            .withOverriddenDefaultFault(new FaultDetails().withFaultUrn("atutmzlbiojlvfhr")
+                                .withFaultName("bpneqvcwwyyurm")
+                                .withTargetResourceId("chpp"))
+                            .withCustomFault(
+                                new CustomFaultDetails().withFaultName("rsnm").withScriptResourceId("k"))))))
+            .withForceInclusionAndUpdate(ForceInclusionAndUpdate.ENABLE);
         model = BinaryData.fromObject(model).toObject(AddOrUpdateResourcesRequest.class);
-        Assertions.assertEquals(517735759, model.faultDurationInMin());
-        Assertions.assertEquals("bpmzzn", model.resourceLists().includeResources().get(0).id());
-        Assertions.assertEquals("vjtszcofize",
+        Assertions.assertEquals(343258165, model.faultDurationInMin());
+        Assertions.assertEquals("sldrizetpwbral", model.resourceLists().includeResources().get(0).id());
+        Assertions.assertEquals("aeukm",
             model.resourceLists().includeResources().get(0).faultProperties().overriddenDefaultFault().faultUrn());
-        Assertions.assertEquals("tdhgbjkvrelj",
+        Assertions.assertEquals("sieekpndzaapm",
             model.resourceLists().includeResources().get(0).faultProperties().overriddenDefaultFault().faultName());
-        Assertions.assertEquals("amurvzmlovuan",
+        Assertions.assertEquals("dqmeqwigpibudq",
             model.resourceLists()
                 .includeResources()
                 .get(0)
                 .faultProperties()
                 .overriddenDefaultFault()
                 .targetResourceId());
-        Assertions.assertEquals("hcxlpm",
+        Assertions.assertEquals("xebeybpmz",
             model.resourceLists().includeResources().get(0).faultProperties().customFault().faultName());
-        Assertions.assertEquals("erbdk",
+        Assertions.assertEquals("nrtffyaqi",
             model.resourceLists().includeResources().get(0).faultProperties().customFault().scriptResourceId());
-        Assertions.assertEquals("mfgvxirpghriypo", model.resourceLists().excludeResources().get(0));
-        Assertions.assertEquals("hlqhykprlpy", model.resourceLists().updateResources().get(0).id());
-        Assertions.assertEquals("tp",
+        Assertions.assertEquals("snmfpphojeevy", model.resourceLists().excludeResources().get(0));
+        Assertions.assertEquals("bgomfgbegl", model.resourceLists().updateResources().get(0).id());
+        Assertions.assertEquals("h",
             model.resourceLists().updateResources().get(0).faultProperties().overriddenDefaultFault().faultUrn());
-        Assertions.assertEquals("dtzfjltfvnzcy",
+        Assertions.assertEquals("kprlpyznuc",
             model.resourceLists().updateResources().get(0).faultProperties().overriddenDefaultFault().faultName());
-        Assertions.assertEquals("t",
+        Assertions.assertEquals("qdsmexiit",
             model.resourceLists()
                 .updateResources()
                 .get(0)
                 .faultProperties()
                 .overriddenDefaultFault()
                 .targetResourceId());
-        Assertions.assertEquals("p",
+        Assertions.assertEquals("uxtyasiibmi",
             model.resourceLists().updateResources().get(0).faultProperties().customFault().faultName());
-        Assertions.assertEquals("opv",
+        Assertions.assertEquals("bnn",
             model.resourceLists().updateResources().get(0).faultProperties().customFault().scriptResourceId());
-        Assertions.assertEquals(ForceInclusionAndUpdate.DISABLE, model.forceInclusionAndUpdate());
+        Assertions.assertEquals(ForceInclusionAndUpdate.ENABLE, model.forceInclusionAndUpdate());
     }
 }

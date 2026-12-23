@@ -14,13 +14,13 @@ public final class UnifiedResilienceItemRegionalResiliencyPostureTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         UnifiedResilienceItemRegionalResiliencyPosture model = BinaryData.fromString(
-            "{\"enabledResourceCount\":3251493649331143627,\"notEnabledResourceCount\":6762729498294788760,\"notEvaluatedResourceCount\":7659679722740105630,\"userConfirmationNeededCount\":2356627399054945429,\"evaluationDateTime\":\"2021-07-25T09:35:14Z\",\"estimatedRecoveryPointObjective\":\"PT4H\"}")
+            "{\"enabledResourceCount\":1290302634644263235,\"notEnabledResourceCount\":5312369710955679591,\"notEvaluatedResourceCount\":8298485303331231105,\"userConfirmationNeededCount\":2087142634218611186,\"evaluationDateTime\":\"2021-05-25T23:27:54Z\",\"estimatedRecoveryPointObjective\":\"PT15M\"}")
             .toObject(UnifiedResilienceItemRegionalResiliencyPosture.class);
-        Assertions.assertEquals(3251493649331143627L, model.enabledResourceCount());
-        Assertions.assertEquals(6762729498294788760L, model.notEnabledResourceCount());
-        Assertions.assertEquals(7659679722740105630L, model.notEvaluatedResourceCount());
-        Assertions.assertEquals(2356627399054945429L, model.userConfirmationNeededCount());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-07-25T09:35:14Z"), model.evaluationDateTime());
-        Assertions.assertEquals(IsoDuration.PT4H, model.estimatedRecoveryPointObjective());
+        Assertions.assertEquals(1290302634644263235L, model.enabledResourceCount());
+        Assertions.assertEquals(5312369710955679591L, model.notEnabledResourceCount());
+        Assertions.assertEquals(8298485303331231105L, model.notEvaluatedResourceCount());
+        Assertions.assertEquals(2087142634218611186L, model.userConfirmationNeededCount());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-05-25T23:27:54Z"), model.evaluationDateTime());
+        Assertions.assertEquals(IsoDuration.PT15M, model.estimatedRecoveryPointObjective());
     }
 }

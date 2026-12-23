@@ -14,24 +14,24 @@ public final class TargetResourceSpecTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         TargetResourceSpec model = BinaryData.fromString(
-            "{\"armResourceType\":\"pvfadmwsrcr\",\"provisioningMode\":\"Existing\",\"resourceId\":\"vgomz\",\"dependsOn\":[\"isgwbnbbeldawkz\",\"ali\"]}")
+            "{\"armResourceType\":\"mcqibycnojv\",\"provisioningMode\":\"Existing\",\"resourceId\":\"fqsgzvahapjy\",\"dependsOn\":[\"vgqzcjrvxd\",\"zlmwlxkvugfhz\",\"vawjvzunlu\",\"hnnpr\"]}")
             .toObject(TargetResourceSpec.class);
-        Assertions.assertEquals("pvfadmwsrcr", model.armResourceType());
+        Assertions.assertEquals("mcqibycnojv", model.armResourceType());
         Assertions.assertEquals(TargetProvisioningMode.EXISTING, model.provisioningMode());
-        Assertions.assertEquals("vgomz", model.resourceId());
-        Assertions.assertEquals("isgwbnbbeldawkz", model.dependsOn().get(0));
+        Assertions.assertEquals("fqsgzvahapjy", model.resourceId());
+        Assertions.assertEquals("vgqzcjrvxd", model.dependsOn().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        TargetResourceSpec model = new TargetResourceSpec().withArmResourceType("pvfadmwsrcr")
+        TargetResourceSpec model = new TargetResourceSpec().withArmResourceType("mcqibycnojv")
             .withProvisioningMode(TargetProvisioningMode.EXISTING)
-            .withResourceId("vgomz")
-            .withDependsOn(Arrays.asList("isgwbnbbeldawkz", "ali"));
+            .withResourceId("fqsgzvahapjy")
+            .withDependsOn(Arrays.asList("vgqzcjrvxd", "zlmwlxkvugfhz", "vawjvzunlu", "hnnpr"));
         model = BinaryData.fromObject(model).toObject(TargetResourceSpec.class);
-        Assertions.assertEquals("pvfadmwsrcr", model.armResourceType());
+        Assertions.assertEquals("mcqibycnojv", model.armResourceType());
         Assertions.assertEquals(TargetProvisioningMode.EXISTING, model.provisioningMode());
-        Assertions.assertEquals("vgomz", model.resourceId());
-        Assertions.assertEquals("isgwbnbbeldawkz", model.dependsOn().get(0));
+        Assertions.assertEquals("fqsgzvahapjy", model.resourceId());
+        Assertions.assertEquals("vgqzcjrvxd", model.dependsOn().get(0));
     }
 }

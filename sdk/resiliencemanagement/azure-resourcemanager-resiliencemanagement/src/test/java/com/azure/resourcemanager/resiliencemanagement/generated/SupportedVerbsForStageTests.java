@@ -13,10 +13,10 @@ import org.junit.jupiter.api.Assertions;
 public final class SupportedVerbsForStageTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        SupportedVerbsForStage model = BinaryData
-            .fromString("{\"drillRunStage\":\"Failover\",\"supportedVerbs\":[\"MarkAsComplete\",\"Start\",\"Retry\"]}")
-            .toObject(SupportedVerbsForStage.class);
-        Assertions.assertEquals(DrillRunSubtasks.FAILOVER, model.drillRunStage());
+        SupportedVerbsForStage model
+            = BinaryData.fromString("{\"drillRunStage\":\"Reprotect\",\"supportedVerbs\":[\"MarkAsComplete\"]}")
+                .toObject(SupportedVerbsForStage.class);
+        Assertions.assertEquals(DrillRunSubtasks.REPROTECT, model.drillRunStage());
         Assertions.assertEquals(DrillRunOperationVerbs.MARK_AS_COMPLETE, model.supportedVerbs().get(0));
     }
 }

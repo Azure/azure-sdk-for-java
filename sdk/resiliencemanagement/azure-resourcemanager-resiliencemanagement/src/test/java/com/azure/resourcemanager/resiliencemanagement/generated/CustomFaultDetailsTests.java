@@ -12,17 +12,17 @@ public final class CustomFaultDetailsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CustomFaultDetails model
-            = BinaryData.fromString("{\"faultName\":\"ekpndzaapmudq\",\"scriptResourceId\":\"eqw\"}")
+            = BinaryData.fromString("{\"faultName\":\"iftxfkf\",\"scriptResourceId\":\"egprhptil\"}")
                 .toObject(CustomFaultDetails.class);
-        Assertions.assertEquals("ekpndzaapmudq", model.faultName());
-        Assertions.assertEquals("eqw", model.scriptResourceId());
+        Assertions.assertEquals("iftxfkf", model.faultName());
+        Assertions.assertEquals("egprhptil", model.scriptResourceId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        CustomFaultDetails model = new CustomFaultDetails().withFaultName("ekpndzaapmudq").withScriptResourceId("eqw");
+        CustomFaultDetails model = new CustomFaultDetails().withFaultName("iftxfkf").withScriptResourceId("egprhptil");
         model = BinaryData.fromObject(model).toObject(CustomFaultDetails.class);
-        Assertions.assertEquals("ekpndzaapmudq", model.faultName());
-        Assertions.assertEquals("eqw", model.scriptResourceId());
+        Assertions.assertEquals("iftxfkf", model.faultName());
+        Assertions.assertEquals("egprhptil", model.scriptResourceId());
     }
 }

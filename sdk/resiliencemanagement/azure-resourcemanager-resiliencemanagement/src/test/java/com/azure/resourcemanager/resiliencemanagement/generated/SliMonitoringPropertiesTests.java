@@ -17,25 +17,25 @@ public final class SliMonitoringPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SliMonitoringProperties model = BinaryData.fromString(
-            "{\"identity\":{\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentity\":\"gsgbpfgzdjt\"},\"slis\":[{\"sliId\":\"zflbqvg\",\"type\":\"Latency\"},{\"sliId\":\"vl\",\"type\":\"Availability\"}]}")
+            "{\"identity\":{\"type\":\"UserAssigned\",\"userAssignedIdentity\":\"eypxiutcxapzhyr\"},\"slis\":[{\"sliId\":\"togebjoxsl\",\"type\":\"Availability\"},{\"sliId\":\"nhl\",\"type\":\"Latency\"}]}")
             .toObject(SliMonitoringProperties.class);
-        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED, model.identity().type());
-        Assertions.assertEquals("gsgbpfgzdjt", model.identity().userAssignedIdentity());
-        Assertions.assertEquals("zflbqvg", model.slis().get(0).sliId());
-        Assertions.assertEquals(SliType.LATENCY, model.slis().get(0).type());
+        Assertions.assertEquals(ManagedServiceIdentityType.USER_ASSIGNED, model.identity().type());
+        Assertions.assertEquals("eypxiutcxapzhyr", model.identity().userAssignedIdentity());
+        Assertions.assertEquals("togebjoxsl", model.slis().get(0).sliId());
+        Assertions.assertEquals(SliType.AVAILABILITY, model.slis().get(0).type());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         SliMonitoringProperties model = new SliMonitoringProperties()
-            .withIdentity(new AssociatedIdentity().withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED)
-                .withUserAssignedIdentity("gsgbpfgzdjt"))
-            .withSlis(Arrays.asList(new SliSelection().withSliId("zflbqvg").withType(SliType.LATENCY),
-                new SliSelection().withSliId("vl").withType(SliType.AVAILABILITY)));
+            .withIdentity(new AssociatedIdentity().withType(ManagedServiceIdentityType.USER_ASSIGNED)
+                .withUserAssignedIdentity("eypxiutcxapzhyr"))
+            .withSlis(Arrays.asList(new SliSelection().withSliId("togebjoxsl").withType(SliType.AVAILABILITY),
+                new SliSelection().withSliId("nhl").withType(SliType.LATENCY)));
         model = BinaryData.fromObject(model).toObject(SliMonitoringProperties.class);
-        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED, model.identity().type());
-        Assertions.assertEquals("gsgbpfgzdjt", model.identity().userAssignedIdentity());
-        Assertions.assertEquals("zflbqvg", model.slis().get(0).sliId());
-        Assertions.assertEquals(SliType.LATENCY, model.slis().get(0).type());
+        Assertions.assertEquals(ManagedServiceIdentityType.USER_ASSIGNED, model.identity().type());
+        Assertions.assertEquals("eypxiutcxapzhyr", model.identity().userAssignedIdentity());
+        Assertions.assertEquals("togebjoxsl", model.slis().get(0).sliId());
+        Assertions.assertEquals(SliType.AVAILABILITY, model.slis().get(0).type());
     }
 }

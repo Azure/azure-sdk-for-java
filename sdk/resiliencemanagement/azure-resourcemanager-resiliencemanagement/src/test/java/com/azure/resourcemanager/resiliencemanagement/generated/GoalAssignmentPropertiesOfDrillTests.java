@@ -13,20 +13,19 @@ import org.junit.jupiter.api.Assertions;
 public final class GoalAssignmentPropertiesOfDrillTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        GoalAssignmentPropertiesOfDrill model = BinaryData
-            .fromString(
-                "{\"identity\":{\"type\":\"None\",\"userAssignedIdentity\":\"zkvyklx\"},\"goalAssignmentId\":\"yja\"}")
+        GoalAssignmentPropertiesOfDrill model = BinaryData.fromString(
+            "{\"identity\":{\"type\":\"None\",\"userAssignedIdentity\":\"nhnzeyqxt\"},\"goalAssignmentId\":\"fzqlqhycavod\"}")
             .toObject(GoalAssignmentPropertiesOfDrill.class);
         Assertions.assertEquals(ManagedServiceIdentityType.NONE, model.identity().type());
-        Assertions.assertEquals("zkvyklx", model.identity().userAssignedIdentity());
+        Assertions.assertEquals("nhnzeyqxt", model.identity().userAssignedIdentity());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         GoalAssignmentPropertiesOfDrill model = new GoalAssignmentPropertiesOfDrill().withIdentity(
-            new AssociatedIdentity().withType(ManagedServiceIdentityType.NONE).withUserAssignedIdentity("zkvyklx"));
+            new AssociatedIdentity().withType(ManagedServiceIdentityType.NONE).withUserAssignedIdentity("nhnzeyqxt"));
         model = BinaryData.fromObject(model).toObject(GoalAssignmentPropertiesOfDrill.class);
         Assertions.assertEquals(ManagedServiceIdentityType.NONE, model.identity().type());
-        Assertions.assertEquals("zkvyklx", model.identity().userAssignedIdentity());
+        Assertions.assertEquals("nhnzeyqxt", model.identity().userAssignedIdentity());
     }
 }

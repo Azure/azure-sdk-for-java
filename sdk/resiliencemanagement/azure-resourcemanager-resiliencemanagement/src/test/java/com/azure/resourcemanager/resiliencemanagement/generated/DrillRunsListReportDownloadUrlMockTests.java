@@ -22,7 +22,7 @@ public final class DrillRunsListReportDownloadUrlMockTests {
     @Test
     public void testListReportDownloadUrl() throws Exception {
         String responseStr
-            = "{\"format\":\"Html\",\"downloadUrl\":\"xgnuyeamcmhu\",\"expiryTimestamp\":\"2021-08-04T19:36:01Z\"}";
+            = "{\"format\":\"Html\",\"downloadUrl\":\"dusspyszekbhwlka\",\"expiryTimestamp\":\"2021-07-10T03:11:24Z\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,7 +32,7 @@ public final class DrillRunsListReportDownloadUrlMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         ListReportDownloadUrlResponse response = manager.drillRuns()
-            .listReportDownloadUrl("rfgdrwj", "yewhfjsrwq", "xet", "gcwvrrmdqntycna",
+            .listReportDownloadUrl("jfowxwy", "vcxjsgbipcukdvek", "buhoduchv", "scrdp",
                 new ListReportDownloadUrlRequest().withFormat(DrillReportFormat.HTML),
                 com.azure.core.util.Context.NONE);
 

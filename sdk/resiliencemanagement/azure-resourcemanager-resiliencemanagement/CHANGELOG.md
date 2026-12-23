@@ -1,14 +1,47 @@
 # Release History
 
-## 1.1.0-beta.2 (Unreleased)
+## 1.1.0-beta.2 (2026-12-23)
+
+- Azure Resource Manager Resilience Management client library for Java. This package contains Microsoft Azure SDK for Resilience Management Management SDK.  Package api-version 2026-12-30-preview. For documentation on how to use this package, please see [Azure Management Libraries for Java](https://aka.ms/azsdk/java/mgmt).
 
 ### Features Added
 
-### Breaking Changes
+- Package API version: Microsoft.AzureResilienceManagement to `2026-12-30-preview`.
+* `models.RestoreFilterType` was added
 
-### Bugs Fixed
+* `models.RestoreResourceFilter` was added
 
-### Other Changes
+* `models.FetchRecoveryPointsRequest` was added
+
+* `models.RecoveryResourcePolicySet` was added
+
+* `models.RecoveryPlanRestoreContent` was added
+
+* `models.RecoveryResourcesInput` was added
+
+* `models.RecoveryGroupsInput` was added
+
+#### `models.RecoveryPlanActions` was modified
+
+* `fetchRecoveryPoints(java.lang.String,java.lang.String,java.lang.String)` was added
+* `validateForRestore(java.lang.String,java.lang.String,java.lang.String)` was added
+* `fetchRecoveryPoints(java.lang.String,java.lang.String,java.lang.String,models.FetchRecoveryPointsRequest,com.azure.core.util.Context)` was added
+* `restore(java.lang.String,java.lang.String,java.lang.String,models.RecoveryPlanRestoreContent,com.azure.core.util.Context)` was added
+* `validateForRestore(java.lang.String,java.lang.String,java.lang.String,models.RecoveryPlanRestoreContent,com.azure.core.util.Context)` was added
+* `restore(java.lang.String,java.lang.String,java.lang.String)` was added
+
+#### `models.ResourceProtectionSolutionType` was modified
+
+* `AZURE_BACKUP_DATA_PROTECTION` was added
+* `AZURE_BACKUP_RECOVERY_SERVICES` was added
+
+#### `models.ResourceInclusionDisabledReason` was modified
+
+* `NOT_RECOVERABLE_IN_TARGET_LOCATIONS` was added
+
+#### `models.JobErrorInfo` was modified
+
+* `additionalErrorDetails()` was added
 
 ## 1.1.0-beta.1 (2026-11-03)
 

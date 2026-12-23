@@ -14,27 +14,27 @@ public final class FaultPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         FaultProperties model = BinaryData.fromString(
-            "{\"availableFaults\":[{\"faultUrn\":\"ajoylhjl\",\"faultName\":\"uo\",\"targetResourceId\":\"xprimrsop\"}],\"defaultFault\":{\"faultUrn\":\"ecj\",\"faultName\":\"eislstvasylwx\",\"targetResourceId\":\"zaum\"},\"overriddenDefaultFault\":{\"faultUrn\":\"oohgu\",\"faultName\":\"fuzboyjathwtzolb\",\"targetResourceId\":\"emwmdxmebwjs\"},\"customFault\":{\"faultName\":\"p\",\"scriptResourceId\":\"hlxvea\"}}")
+            "{\"availableFaults\":[{\"faultUrn\":\"jsvg\",\"faultName\":\"rwhryvycytd\",\"targetResourceId\":\"lxgccknfnwmbtm\"}],\"defaultFault\":{\"faultUrn\":\"dvjdhttza\",\"faultName\":\"fedxihchrphkm\",\"targetResourceId\":\"rjdqnsdfzp\"},\"overriddenDefaultFault\":{\"faultUrn\":\"tg\",\"faultName\":\"ylkdghrje\",\"targetResourceId\":\"utlwxezwzhok\"},\"customFault\":{\"faultName\":\"wnhhtqlgehgppip\",\"scriptResourceId\":\"fhpfeoajvgcxtx\"}}")
             .toObject(FaultProperties.class);
-        Assertions.assertEquals("oohgu", model.overriddenDefaultFault().faultUrn());
-        Assertions.assertEquals("fuzboyjathwtzolb", model.overriddenDefaultFault().faultName());
-        Assertions.assertEquals("emwmdxmebwjs", model.overriddenDefaultFault().targetResourceId());
-        Assertions.assertEquals("p", model.customFault().faultName());
-        Assertions.assertEquals("hlxvea", model.customFault().scriptResourceId());
+        Assertions.assertEquals("tg", model.overriddenDefaultFault().faultUrn());
+        Assertions.assertEquals("ylkdghrje", model.overriddenDefaultFault().faultName());
+        Assertions.assertEquals("utlwxezwzhok", model.overriddenDefaultFault().targetResourceId());
+        Assertions.assertEquals("wnhhtqlgehgppip", model.customFault().faultName());
+        Assertions.assertEquals("fhpfeoajvgcxtx", model.customFault().scriptResourceId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         FaultProperties model = new FaultProperties()
-            .withOverriddenDefaultFault(new FaultDetails().withFaultUrn("oohgu")
-                .withFaultName("fuzboyjathwtzolb")
-                .withTargetResourceId("emwmdxmebwjs"))
-            .withCustomFault(new CustomFaultDetails().withFaultName("p").withScriptResourceId("hlxvea"));
+            .withOverriddenDefaultFault(
+                new FaultDetails().withFaultUrn("tg").withFaultName("ylkdghrje").withTargetResourceId("utlwxezwzhok"))
+            .withCustomFault(
+                new CustomFaultDetails().withFaultName("wnhhtqlgehgppip").withScriptResourceId("fhpfeoajvgcxtx"));
         model = BinaryData.fromObject(model).toObject(FaultProperties.class);
-        Assertions.assertEquals("oohgu", model.overriddenDefaultFault().faultUrn());
-        Assertions.assertEquals("fuzboyjathwtzolb", model.overriddenDefaultFault().faultName());
-        Assertions.assertEquals("emwmdxmebwjs", model.overriddenDefaultFault().targetResourceId());
-        Assertions.assertEquals("p", model.customFault().faultName());
-        Assertions.assertEquals("hlxvea", model.customFault().scriptResourceId());
+        Assertions.assertEquals("tg", model.overriddenDefaultFault().faultUrn());
+        Assertions.assertEquals("ylkdghrje", model.overriddenDefaultFault().faultName());
+        Assertions.assertEquals("utlwxezwzhok", model.overriddenDefaultFault().targetResourceId());
+        Assertions.assertEquals("wnhhtqlgehgppip", model.customFault().faultName());
+        Assertions.assertEquals("fhpfeoajvgcxtx", model.customFault().scriptResourceId());
     }
 }

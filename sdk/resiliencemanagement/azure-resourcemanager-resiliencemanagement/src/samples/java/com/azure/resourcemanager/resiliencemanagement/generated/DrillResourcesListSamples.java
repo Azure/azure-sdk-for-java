@@ -9,7 +9,7 @@ package com.azure.resourcemanager.resiliencemanagement.generated;
  */
 public final class DrillResourcesListSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/DrillResources_List_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-30-preview/DrillResources_List_MaximumSet_Gen.json
      */
     /**
      * Sample code: DrillResources_List_MaximumSet.
@@ -23,7 +23,7 @@ public final class DrillResourcesListSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-11-30-preview/DrillResources_List_Regional.json
+     * x-ms-original-file: 2026-12-30-preview/DrillResources_List_Regional.json
      */
     /**
      * Sample code: DrillResources_List_Regional.

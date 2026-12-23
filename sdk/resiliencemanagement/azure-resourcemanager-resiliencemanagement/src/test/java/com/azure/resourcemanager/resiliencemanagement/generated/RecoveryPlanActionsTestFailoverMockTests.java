@@ -26,7 +26,7 @@ import reactor.core.publisher.Mono;
 public final class RecoveryPlanActionsTestFailoverMockTests {
     @Test
     public void testTestFailover() throws Exception {
-        String responseStr = "{\"jobId\":\"ydkygywezskieca\"}";
+        String responseStr = "{\"jobId\":\"xhmw\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -36,15 +36,14 @@ public final class RecoveryPlanActionsTestFailoverMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         RecoveryPlanActionBaseResponse response = manager.recoveryPlanActions()
-            .testFailover("ssruqnmdvhazcvj", "tiq", "wbqerzwxiytxtd",
-                new FailoverRequest().withFailoverDirection(FailoverDirectionTypes.FROM_SPECIFIC_LOCATIONS)
-                    .withFailoverRequestProperties(new FailoverRequestProperties()
-                        .withSourceLocations(Arrays.asList("lbpktg", "styoua", "bewreswmowegmmut", "yxey"))
-                        .withSelectedResourceIds(Arrays.asList("igijiitnspxlz", "es", "grijwaiufanrayb", "ueqfrojsyd"))
-                        .withExecutionConfigurations(
-                            new ExecutionConfigurations().withUserConsent(UserConsent.UNSPECIFIED))),
+            .testFailover("sqxutr", "brruyuuatv", "mbjwcolbmxlb", new FailoverRequest()
+                .withFailoverDirection(FailoverDirectionTypes.FROM_SPECIFIC_LOCATIONS)
+                .withFailoverRequestProperties(new FailoverRequestProperties()
+                    .withSourceLocations(Arrays.asList("cpahprzrvxhm", "fhocnxzcmj", "ngxno", "rxtd"))
+                    .withSelectedResourceIds(Arrays.asList("jevhdlmydidw", "epfwwt", "f", "o"))
+                    .withExecutionConfigurations(new ExecutionConfigurations().withUserConsent(UserConsent.ALLOWED))),
                 com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("ydkygywezskieca", response.jobId());
+        Assertions.assertEquals("xhmw", response.jobId());
     }
 }

@@ -13,16 +13,16 @@ public final class SliSelectionTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SliSelection model
-            = BinaryData.fromString("{\"sliId\":\"fcq\",\"type\":\"Availability\"}").toObject(SliSelection.class);
-        Assertions.assertEquals("fcq", model.sliId());
-        Assertions.assertEquals(SliType.AVAILABILITY, model.type());
+            = BinaryData.fromString("{\"sliId\":\"rqnkkzjcjbtr\",\"type\":\"Latency\"}").toObject(SliSelection.class);
+        Assertions.assertEquals("rqnkkzjcjbtr", model.sliId());
+        Assertions.assertEquals(SliType.LATENCY, model.type());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        SliSelection model = new SliSelection().withSliId("fcq").withType(SliType.AVAILABILITY);
+        SliSelection model = new SliSelection().withSliId("rqnkkzjcjbtr").withType(SliType.LATENCY);
         model = BinaryData.fromObject(model).toObject(SliSelection.class);
-        Assertions.assertEquals("fcq", model.sliId());
-        Assertions.assertEquals(SliType.AVAILABILITY, model.type());
+        Assertions.assertEquals("rqnkkzjcjbtr", model.sliId());
+        Assertions.assertEquals(SliType.LATENCY, model.type());
     }
 }

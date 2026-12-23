@@ -15,22 +15,22 @@ public final class FailoverRequestPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         FailoverRequestProperties model = BinaryData.fromString(
-            "{\"sourceLocations\":[\"zpfrla\",\"szrnwo\"],\"selectedResourceIds\":[\"dfpwpjylwbtlhfls\",\"cdhszf\"],\"executionConfigurations\":{\"userConsent\":\"Allowed\"}}")
+            "{\"sourceLocations\":[\"bjcntujitc\",\"ed\",\"twwaezkojvdcpzf\",\"qouicybxarzgsz\"],\"selectedResourceIds\":[\"x\",\"iqopidoamciod\",\"khazxkhnzbonlwn\",\"oegokdwbwh\"],\"executionConfigurations\":{\"userConsent\":\"Unspecified\"}}")
             .toObject(FailoverRequestProperties.class);
-        Assertions.assertEquals("zpfrla", model.sourceLocations().get(0));
-        Assertions.assertEquals("dfpwpjylwbtlhfls", model.selectedResourceIds().get(0));
-        Assertions.assertEquals(UserConsent.ALLOWED, model.executionConfigurations().userConsent());
+        Assertions.assertEquals("bjcntujitc", model.sourceLocations().get(0));
+        Assertions.assertEquals("x", model.selectedResourceIds().get(0));
+        Assertions.assertEquals(UserConsent.UNSPECIFIED, model.executionConfigurations().userConsent());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        FailoverRequestProperties model
-            = new FailoverRequestProperties().withSourceLocations(Arrays.asList("zpfrla", "szrnwo"))
-                .withSelectedResourceIds(Arrays.asList("dfpwpjylwbtlhfls", "cdhszf"))
-                .withExecutionConfigurations(new ExecutionConfigurations().withUserConsent(UserConsent.ALLOWED));
+        FailoverRequestProperties model = new FailoverRequestProperties()
+            .withSourceLocations(Arrays.asList("bjcntujitc", "ed", "twwaezkojvdcpzf", "qouicybxarzgsz"))
+            .withSelectedResourceIds(Arrays.asList("x", "iqopidoamciod", "khazxkhnzbonlwn", "oegokdwbwh"))
+            .withExecutionConfigurations(new ExecutionConfigurations().withUserConsent(UserConsent.UNSPECIFIED));
         model = BinaryData.fromObject(model).toObject(FailoverRequestProperties.class);
-        Assertions.assertEquals("zpfrla", model.sourceLocations().get(0));
-        Assertions.assertEquals("dfpwpjylwbtlhfls", model.selectedResourceIds().get(0));
-        Assertions.assertEquals(UserConsent.ALLOWED, model.executionConfigurations().userConsent());
+        Assertions.assertEquals("bjcntujitc", model.sourceLocations().get(0));
+        Assertions.assertEquals("x", model.selectedResourceIds().get(0));
+        Assertions.assertEquals(UserConsent.UNSPECIFIED, model.executionConfigurations().userConsent());
     }
 }

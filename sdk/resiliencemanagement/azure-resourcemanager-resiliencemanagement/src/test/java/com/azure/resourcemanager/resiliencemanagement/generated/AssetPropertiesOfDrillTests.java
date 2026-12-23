@@ -12,21 +12,21 @@ public final class AssetPropertiesOfDrillTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AssetPropertiesOfDrill model = BinaryData
-            .fromString("{\"subscription\":\"fmmfblcqcu\",\"region\":\"bgq\",\"resourceGroup\":\"rtalmet\"}")
+            .fromString("{\"subscription\":\"gxdbeesmie\",\"region\":\"nlrariaawiuagy\",\"resourceGroup\":\"qfby\"}")
             .toObject(AssetPropertiesOfDrill.class);
-        Assertions.assertEquals("fmmfblcqcu", model.subscription());
-        Assertions.assertEquals("bgq", model.region());
-        Assertions.assertEquals("rtalmet", model.resourceGroup());
+        Assertions.assertEquals("gxdbeesmie", model.subscription());
+        Assertions.assertEquals("nlrariaawiuagy", model.region());
+        Assertions.assertEquals("qfby", model.resourceGroup());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        AssetPropertiesOfDrill model = new AssetPropertiesOfDrill().withSubscription("fmmfblcqcu")
-            .withRegion("bgq")
-            .withResourceGroup("rtalmet");
+        AssetPropertiesOfDrill model = new AssetPropertiesOfDrill().withSubscription("gxdbeesmie")
+            .withRegion("nlrariaawiuagy")
+            .withResourceGroup("qfby");
         model = BinaryData.fromObject(model).toObject(AssetPropertiesOfDrill.class);
-        Assertions.assertEquals("fmmfblcqcu", model.subscription());
-        Assertions.assertEquals("bgq", model.region());
-        Assertions.assertEquals("rtalmet", model.resourceGroup());
+        Assertions.assertEquals("gxdbeesmie", model.subscription());
+        Assertions.assertEquals("nlrariaawiuagy", model.region());
+        Assertions.assertEquals("qfby", model.resourceGroup());
     }
 }

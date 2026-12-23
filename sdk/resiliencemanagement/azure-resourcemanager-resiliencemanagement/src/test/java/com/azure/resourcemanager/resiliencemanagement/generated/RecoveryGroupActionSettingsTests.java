@@ -11,7 +11,7 @@ public final class RecoveryGroupActionSettingsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RecoveryGroupActionSettings model = BinaryData.fromString(
-            "{\"actionTask\":\"PreActionTask\",\"actionSequence\":2131502112,\"recoveryGroupActionType\":\"CustomRunbook\",\"actionName\":\"nwqjnoba\",\"actionDescription\":\"hdd\"}")
+            "{\"actionTask\":\"PostActionTask\",\"actionSequence\":641782608,\"recoveryGroupActionType\":\"CustomRunbook\",\"actionName\":\"nsgowzfttst\",\"actionDescription\":\"tlahbq\"}")
             .toObject(RecoveryGroupActionSettings.class);
     }
 }

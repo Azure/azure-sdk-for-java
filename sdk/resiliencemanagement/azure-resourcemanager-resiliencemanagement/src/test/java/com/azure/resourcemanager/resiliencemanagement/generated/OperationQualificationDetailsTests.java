@@ -15,35 +15,35 @@ public final class OperationQualificationDetailsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         OperationQualificationDetails model = BinaryData.fromString(
-            "{\"qualificationState\":\"Qualified\",\"notQualifiedReasons\":[\"tywubxcbihwq\",\"nfdn\",\"wjchrdg\",\"ihxumwctondzj\"],\"resourceFeasibilityReviews\":[{\"feasibilityType\":\"SkuCapacity\",\"resourceType\":\"fdlwg\",\"currentTargetSku\":{\"sku\":\"tsbwtovvtgse\",\"vCpu\":800109726,\"ram\":405729519,\"monthlyPrice\":86.50866308786492,\"currency\":\"knpirgnepttwq\",\"offeringId\":\"niffcdmqnroj\"},\"status\":\"Unavailable\",\"recommendedTargetSkus\":[{\"sku\":\"nkrxfrddhcr\",\"vCpu\":2089008391,\"ram\":415634986,\"monthlyPrice\":52.32598811155832,\"currency\":\"sxiftozq\",\"offeringId\":\"hftwesgog\"},{\"sku\":\"zhonnxkrlgnyhmo\",\"vCpu\":759181941,\"ram\":954408257,\"monthlyPrice\":35.89205748038255,\"currency\":\"rghxjb\",\"offeringId\":\"qxvcxgfrpdsofb\"}]},{\"feasibilityType\":\"SkuCapacity\",\"resourceType\":\"rnsvbuswd\",\"currentTargetSku\":{\"sku\":\"yybyc\",\"vCpu\":81774332,\"ram\":1155428031,\"monthlyPrice\":60.749411943022366,\"currency\":\"f\",\"offeringId\":\"nopqgikyzirtx\"},\"status\":\"NotApplicable\",\"recommendedTargetSkus\":[{\"sku\":\"zejntps\",\"vCpu\":1675293509,\"ram\":354517921,\"monthlyPrice\":5.127976063922823,\"currency\":\"kr\",\"offeringId\":\"xtqmieoxor\"}]}]}")
+            "{\"qualificationState\":\"Unknown\",\"notQualifiedReasons\":[\"pikpz\",\"mejzanlfzxia\",\"rmbzo\"],\"resourceFeasibilityReviews\":[{\"feasibilityType\":\"SkuCapacity\",\"resourceType\":\"xrjqcirgzpfrlazs\",\"currentTargetSku\":{\"sku\":\"nwoiind\",\"vCpu\":369486551,\"ram\":941939967,\"monthlyPrice\":37.82158454441199,\"currency\":\"tlhflsjcdhszf\",\"offeringId\":\"fbgofeljagrqmqh\"},\"status\":\"Flagged\",\"recommendedTargetSkus\":[{\"sku\":\"iiiojnalghf\",\"vCpu\":763336670,\"ram\":1165278651,\"monthlyPrice\":29.857296974175963,\"currency\":\"wueluqhhahhxv\",\"offeringId\":\"mzkwpjg\"},{\"sku\":\"wspughftqsxhqx\",\"vCpu\":318834407,\"ram\":649615996,\"monthlyPrice\":34.591916764066355,\"currency\":\"igrjguufzdm\",\"offeringId\":\"qtfihwhbotzinga\"},{\"sku\":\"vppho\",\"vCpu\":1799279870,\"ram\":1534302042,\"monthlyPrice\":94.45262022835654,\"currency\":\"amvdkfwynwcvtbv\",\"offeringId\":\"yhmtnvyqiat\"},{\"sku\":\"zwpcnpwzcjaesg\",\"vCpu\":298074003,\"ram\":2127288077,\"monthlyPrice\":36.206616812173564,\"currency\":\"uq\",\"offeringId\":\"wygzlvdnkfxusem\"}]},{\"feasibilityType\":\"SkuCapacity\",\"resourceType\":\"zrmuhapfcqdps\",\"currentTargetSku\":{\"sku\":\"qvpsvuoymg\",\"vCpu\":182894224,\"ram\":1049949782,\"monthlyPrice\":93.47907828465051,\"currency\":\"pqlmfe\",\"offeringId\":\"erqwkyhkobopg\"},\"status\":\"NotApplicable\",\"recommendedTargetSkus\":[{\"sku\":\"owepbqpcrfkb\",\"vCpu\":2104767633,\"ram\":561719480,\"monthlyPrice\":75.48316331780255,\"currency\":\"wxlp\",\"offeringId\":\"kftnkhtjsyin\"}]}]}")
             .toObject(OperationQualificationDetails.class);
-        Assertions.assertEquals(QualificationState.QUALIFIED, model.qualificationState());
-        Assertions.assertEquals("tywubxcbihwq", model.notQualifiedReasons().get(0));
+        Assertions.assertEquals(QualificationState.UNKNOWN, model.qualificationState());
+        Assertions.assertEquals("pikpz", model.notQualifiedReasons().get(0));
         Assertions.assertEquals(ResourceFeasibilityReviewType.SKU_CAPACITY,
             model.resourceFeasibilityReviews().get(0).feasibilityType());
-        Assertions.assertEquals("fdlwg", model.resourceFeasibilityReviews().get(0).resourceType());
-        Assertions.assertEquals("tsbwtovvtgse", model.resourceFeasibilityReviews().get(0).currentTargetSku().sku());
-        Assertions.assertEquals(800109726, model.resourceFeasibilityReviews().get(0).currentTargetSku().vCpu());
-        Assertions.assertEquals(405729519, model.resourceFeasibilityReviews().get(0).currentTargetSku().ram());
-        Assertions.assertEquals(86.50866308786492D,
+        Assertions.assertEquals("xrjqcirgzpfrlazs", model.resourceFeasibilityReviews().get(0).resourceType());
+        Assertions.assertEquals("nwoiind", model.resourceFeasibilityReviews().get(0).currentTargetSku().sku());
+        Assertions.assertEquals(369486551, model.resourceFeasibilityReviews().get(0).currentTargetSku().vCpu());
+        Assertions.assertEquals(941939967, model.resourceFeasibilityReviews().get(0).currentTargetSku().ram());
+        Assertions.assertEquals(37.82158454441199D,
             model.resourceFeasibilityReviews().get(0).currentTargetSku().monthlyPrice());
-        Assertions.assertEquals("knpirgnepttwq",
+        Assertions.assertEquals("tlhflsjcdhszf",
             model.resourceFeasibilityReviews().get(0).currentTargetSku().currency());
-        Assertions.assertEquals("niffcdmqnroj",
+        Assertions.assertEquals("fbgofeljagrqmqh",
             model.resourceFeasibilityReviews().get(0).currentTargetSku().offeringId());
-        Assertions.assertEquals(ResourceFeasibilityReviewStatus.UNAVAILABLE,
+        Assertions.assertEquals(ResourceFeasibilityReviewStatus.FLAGGED,
             model.resourceFeasibilityReviews().get(0).status());
-        Assertions.assertEquals("nkrxfrddhcr",
+        Assertions.assertEquals("iiiojnalghf",
             model.resourceFeasibilityReviews().get(0).recommendedTargetSkus().get(0).sku());
-        Assertions.assertEquals(2089008391,
+        Assertions.assertEquals(763336670,
             model.resourceFeasibilityReviews().get(0).recommendedTargetSkus().get(0).vCpu());
-        Assertions.assertEquals(415634986,
+        Assertions.assertEquals(1165278651,
             model.resourceFeasibilityReviews().get(0).recommendedTargetSkus().get(0).ram());
-        Assertions.assertEquals(52.32598811155832D,
+        Assertions.assertEquals(29.857296974175963D,
             model.resourceFeasibilityReviews().get(0).recommendedTargetSkus().get(0).monthlyPrice());
-        Assertions.assertEquals("sxiftozq",
+        Assertions.assertEquals("wueluqhhahhxv",
             model.resourceFeasibilityReviews().get(0).recommendedTargetSkus().get(0).currency());
-        Assertions.assertEquals("hftwesgog",
+        Assertions.assertEquals("mzkwpjg",
             model.resourceFeasibilityReviews().get(0).recommendedTargetSkus().get(0).offeringId());
     }
 }

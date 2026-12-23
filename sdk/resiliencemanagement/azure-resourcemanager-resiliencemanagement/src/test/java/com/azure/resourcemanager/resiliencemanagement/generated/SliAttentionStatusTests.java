@@ -13,9 +13,9 @@ public final class SliAttentionStatusTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SliAttentionStatus model = BinaryData.fromString(
-            "{\"sliId\":\"ulcsethwwnpj\",\"type\":\"Availability\",\"exists\":\"Exists\",\"typeMatch\":\"Matched\",\"drillRbacOnDestinationAmw\":\"Set\",\"rbacNeededOnDestinationAmws\":[\"ahfbous\",\"fepgfew\",\"twly\",\"gncxykxhdj\"]}")
+            "{\"sliId\":\"jhf\",\"type\":\"Availability\",\"exists\":\"Exists\",\"typeMatch\":\"Mismatched\",\"drillRbacOnDestinationAmw\":\"NotSet\",\"rbacNeededOnDestinationAmws\":[\"wotey\",\"wcluqovekqvgq\"]}")
             .toObject(SliAttentionStatus.class);
-        Assertions.assertEquals("ulcsethwwnpj", model.sliId());
+        Assertions.assertEquals("jhf", model.sliId());
         Assertions.assertEquals(SliType.AVAILABILITY, model.type());
     }
 }

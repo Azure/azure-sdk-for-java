@@ -21,7 +21,7 @@ import reactor.core.publisher.Mono;
 public final class RecoveryPlanActionsTestFailoverCleanupMockTests {
     @Test
     public void testTestFailoverCleanup() throws Exception {
-        String responseStr = "{\"jobId\":\"ncn\"}";
+        String responseStr = "{\"jobId\":\"snbagnchjhg\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,9 +31,9 @@ public final class RecoveryPlanActionsTestFailoverCleanupMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         RecoveryPlanActionBaseResponse response = manager.recoveryPlanActions()
-            .testFailoverCleanup("ygzmxieqvdsmak", "ixqcahyhxalybxaw", "ijpodtblxpkkwj",
-                new TestFailoverCleanupRequest().withComments("odqhyk"), com.azure.core.util.Context.NONE);
+            .testFailoverCleanup("dbckyo", "kxkxhnegk", "jzrbhtmeplv",
+                new TestFailoverCleanupRequest().withComments("aobrlbp"), com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("ncn", response.jobId());
+        Assertions.assertEquals("snbagnchjhg", response.jobId());
     }
 }

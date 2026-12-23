@@ -14,22 +14,24 @@ public final class HealthModelMonitoringPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         HealthModelMonitoringProperties model = BinaryData.fromString(
-            "{\"identity\":{\"type\":\"None\",\"userAssignedIdentity\":\"fiwrxgkn\"},\"healthModelId\":\"uvyinzqodfvpgs\"}")
+            "{\"identity\":{\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentity\":\"slqxi\"},\"healthModelId\":\"hrmooi\"}")
             .toObject(HealthModelMonitoringProperties.class);
-        Assertions.assertEquals(ManagedServiceIdentityType.NONE, model.identity().type());
-        Assertions.assertEquals("fiwrxgkn", model.identity().userAssignedIdentity());
-        Assertions.assertEquals("uvyinzqodfvpgs", model.healthModelId());
+        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED, model.identity().type());
+        Assertions.assertEquals("slqxi", model.identity().userAssignedIdentity());
+        Assertions.assertEquals("hrmooi", model.healthModelId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        HealthModelMonitoringProperties model = new HealthModelMonitoringProperties()
-            .withIdentity(
-                new AssociatedIdentity().withType(ManagedServiceIdentityType.NONE).withUserAssignedIdentity("fiwrxgkn"))
-            .withHealthModelId("uvyinzqodfvpgs");
+        HealthModelMonitoringProperties model
+            = new HealthModelMonitoringProperties()
+                .withIdentity(
+                    new AssociatedIdentity().withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED)
+                        .withUserAssignedIdentity("slqxi"))
+                .withHealthModelId("hrmooi");
         model = BinaryData.fromObject(model).toObject(HealthModelMonitoringProperties.class);
-        Assertions.assertEquals(ManagedServiceIdentityType.NONE, model.identity().type());
-        Assertions.assertEquals("fiwrxgkn", model.identity().userAssignedIdentity());
-        Assertions.assertEquals("uvyinzqodfvpgs", model.healthModelId());
+        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED, model.identity().type());
+        Assertions.assertEquals("slqxi", model.identity().userAssignedIdentity());
+        Assertions.assertEquals("hrmooi", model.healthModelId());
     }
 }

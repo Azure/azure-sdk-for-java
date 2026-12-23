@@ -13,7 +13,7 @@ public final class ResourceProtectionSolutionSettingsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ResourceProtectionSolutionSettings model = BinaryData.fromString(
-            "{\"protectionSolutionType\":\"None\",\"replicationMode\":\"ActiveActive\",\"protectionStatus\":\"Protected\",\"resourceId\":\"xw\",\"activeLocation\":\"zk\",\"activeLocations\":[\"qreyfkzi\",\"fjawneaivxwczel\",\"c\",\"r\"],\"activePhysicalZones\":[\"feaenwab\",\"atklddxbjhwuaa\",\"oz\"],\"recoveryLocations\":[\"ph\",\"oulpjrv\",\"ag\",\"rvimjwosytxitcsk\"],\"replicationRole\":\"Replica\",\"primaryResource\":\"qumiek\",\"replicaResources\":[\"zikhl\",\"fjhdg\",\"gge\"],\"isAutoFailover\":false,\"failoverState\":\"None\",\"testFailoverState\":\"None\"}")
+            "{\"protectionSolutionType\":\"AzureNetAppFiles\",\"replicationMode\":\"ActiveActive\",\"protectionStatus\":\"Protected\",\"resourceId\":\"lquuijfqkacewii\",\"activeLocation\":\"pubjibw\",\"activeLocations\":[\"tohqkvpuvksgp\"],\"activePhysicalZones\":[\"kn\",\"n\",\"synljphuopxodl\",\"iyntorzihle\"],\"recoveryLocations\":[\"swsrms\",\"yzrpzbchckqqzq\",\"ox\"],\"replicationRole\":\"Replica\",\"primaryResource\":\"iizynkedyatrwyh\",\"replicaResources\":[\"bzyh\",\"itsmypyyn\",\"cdpu\"],\"isAutoFailover\":true,\"failoverState\":\"None\",\"testFailoverState\":\"None\"}")
             .toObject(ResourceProtectionSolutionSettings.class);
         Assertions.assertEquals(ReplicationMode.ACTIVE_ACTIVE, model.replicationMode());
     }

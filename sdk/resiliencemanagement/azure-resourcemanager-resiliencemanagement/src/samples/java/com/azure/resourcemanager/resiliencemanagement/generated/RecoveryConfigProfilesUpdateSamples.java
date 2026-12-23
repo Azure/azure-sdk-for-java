@@ -22,7 +22,7 @@ import java.util.Arrays;
  */
 public final class RecoveryConfigProfilesUpdateSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/RecoveryConfigProfiles_Update_SqlDatabase.json
+     * x-ms-original-file: 2026-12-30-preview/RecoveryConfigProfiles_Update_SqlDatabase.json
      */
     /**
      * Sample code: RecoveryConfigProfiles_Update_SqlDatabase.
@@ -43,7 +43,7 @@ public final class RecoveryConfigProfilesUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-11-30-preview/RecoveryConfigProfiles_Update.json
+     * x-ms-original-file: 2026-12-30-preview/RecoveryConfigProfiles_Update.json
      */
     /**
      * Sample code: RecoveryConfigProfiles_Update.

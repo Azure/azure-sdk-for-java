@@ -9,7 +9,7 @@ package com.azure.resourcemanager.resiliencemanagement.generated;
  */
 public final class RecoveryJobsGetSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/RecoveryJobs_Get_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-30-preview/RecoveryJobs_Get_MaximumSet_Gen.json
      */
     /**
      * Sample code: RecoveryJobs_Get_MaximumSet.
@@ -18,6 +18,21 @@ public final class RecoveryJobsGetSamples {
      */
     public static void
         recoveryJobsGetMaximumSet(com.azure.resourcemanager.resiliencemanagement.ResilienceManagementManager manager) {
+        manager.recoveryJobs()
+            .getWithResponse("sampleServiceGroupName", "samplePlanName", "c56888ef-9ced-4001-a6d4-7145a0309bdb",
+                com.azure.core.util.Context.NONE);
+    }
+
+    /*
+     * x-ms-original-file: 2026-12-30-preview/RecoveryJobs_Get_RestoreReadinessFailures.json
+     */
+    /**
+     * Sample code: Get restore validation job and task failures with nested backend errors.
+     * 
+     * @param manager Entry point to ResilienceManagementManager.
+     */
+    public static void getRestoreValidationJobAndTaskFailuresWithNestedBackendErrors(
+        com.azure.resourcemanager.resiliencemanagement.ResilienceManagementManager manager) {
         manager.recoveryJobs()
             .getWithResponse("sampleServiceGroupName", "samplePlanName", "c56888ef-9ced-4001-a6d4-7145a0309bdb",
                 com.azure.core.util.Context.NONE);

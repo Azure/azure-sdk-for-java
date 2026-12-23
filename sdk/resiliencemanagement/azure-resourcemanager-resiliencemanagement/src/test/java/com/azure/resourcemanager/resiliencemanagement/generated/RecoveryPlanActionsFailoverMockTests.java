@@ -26,7 +26,7 @@ import reactor.core.publisher.Mono;
 public final class RecoveryPlanActionsFailoverMockTests {
     @Test
     public void testFailover() throws Exception {
-        String responseStr = "{\"jobId\":\"spnbonhpcz\"}";
+        String responseStr = "{\"jobId\":\"kuztdsbezaxyfu\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -36,14 +36,14 @@ public final class RecoveryPlanActionsFailoverMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         RecoveryPlanActionBaseResponse response = manager.recoveryPlanActions()
-            .failover("vcuartrhun", "pirykycndzfqiv", "reuykbbmnwagl", new FailoverRequest()
+            .failover("pusllywpv", "iotzbpdbollgryfq", "uasigr", new FailoverRequest()
                 .withFailoverDirection(FailoverDirectionTypes.FROM_SPECIFIC_LOCATIONS)
                 .withFailoverRequestProperties(new FailoverRequestProperties()
-                    .withSourceLocations(Arrays.asList("eeonqlnfwm", "ymvqdbpbhfckdvez", "rcssbzhddubbnq"))
-                    .withSelectedResourceIds(Arrays.asList("h", "alehpav", "wugiqjti", "gqgdminictteajoh"))
+                    .withSourceLocations(Arrays.asList("c", "equygdjboqgrmtq", "kqevadrmmw", "uawvcmjzk"))
+                    .withSelectedResourceIds(Arrays.asList("disczskos", "oqiqazugamx", "krrcoiisbamnpp"))
                     .withExecutionConfigurations(new ExecutionConfigurations().withUserConsent(UserConsent.ALLOWED))),
                 com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("spnbonhpcz", response.jobId());
+        Assertions.assertEquals("kuztdsbezaxyfu", response.jobId());
     }
 }

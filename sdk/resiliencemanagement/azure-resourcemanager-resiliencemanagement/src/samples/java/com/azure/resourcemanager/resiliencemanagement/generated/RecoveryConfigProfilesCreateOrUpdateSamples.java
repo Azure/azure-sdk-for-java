@@ -23,7 +23,7 @@ import java.util.Arrays;
  */
 public final class RecoveryConfigProfilesCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/RecoveryConfigProfiles_CreateOrUpdate_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-30-preview/RecoveryConfigProfiles_CreateOrUpdate_MaximumSet_Gen.json
      */
     /**
      * Sample code: RecoveryConfigProfiles_CreateOrUpdate_MaximumSet.

@@ -36,16 +36,15 @@ public final class DrillRunsFailOverMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         manager.drillRuns()
-            .failOver("u", "dkyzbfvxov", "kxiuxqggvqr", "hyhlwcjsqg",
-                new DrillRunFailoverRequest().withAutoFailover(AutoFailover.DISABLE)
+            .failOver("adxkxeqbwpntghy", "sa", "cdrnxsl", "vlzladl",
+                new DrillRunFailoverRequest().withAutoFailover(AutoFailover.ENABLE)
                     .withFailoverProperties(
                         new FailoverRequest().withFailoverDirection(FailoverDirectionTypes.FROM_SPECIFIC_LOCATIONS)
-                            .withFailoverRequestProperties(
-                                new FailoverRequestProperties().withSourceLocations(Arrays.asList("bxrqrkijp"))
-                                    .withSelectedResourceIds(
-                                        Arrays.asList("lsdxeqztvxwmw", "mjswenawwamecle", "ioulndhzyoe", "jhtollh"))
-                                    .withExecutionConfigurations(
-                                        new ExecutionConfigurations().withUserConsent(UserConsent.UNSPECIFIED)))),
+                            .withFailoverRequestProperties(new FailoverRequestProperties()
+                                .withSourceLocations(Arrays.asList("qhvfd", "qjwkrhwz", "anojisgglmvokat"))
+                                .withSelectedResourceIds(Arrays.asList("jctibpvbkae", "xsmzygdf", "akw", "eivmak"))
+                                .withExecutionConfigurations(
+                                    new ExecutionConfigurations().withUserConsent(UserConsent.UNSPECIFIED)))),
                 com.azure.core.util.Context.NONE);
 
     }
