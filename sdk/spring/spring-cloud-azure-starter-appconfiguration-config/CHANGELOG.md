@@ -1,14 +1,8 @@
 # Release History
 
-## 7.6.0-beta.1 (Unreleased)
+## 7.6.0 (2026-12-23)
 
-### Features Added
-
-### Breaking Changes
-
-### Bugs Fixed
-
-### Other Changes
+Please refer to [spring/CHANGELOG.md](https://github.com/Azure/azure-sdk-for-java/tree/main/sdk/spring/CHANGELOG.md#760-2026-12-23) for more details.
 
 ## 7.5.1 (2026-11-30)
 
