@@ -52,8 +52,8 @@ public final class GatewayVersionMetrics implements AutoCloseable {
      * @param clientTag the client's escaped {@code ClientCorrelationId} tag.
      * @param telemetryConfig the client's telemetry configuration.
      * @param isGatewayV2ActiveSupplier zero-I/O supplier reporting whether Gateway V2 is currently active.
-     * @return a registered {@link GatewayVersionMetrics} instance, or {@code null} if disabled, skipped due to an
-     *     existing active gauge with the same correlation ID, or if registration fails.
+     * @return a registered {@link GatewayVersionMetrics} instance, or {@code null} if disabled, a gauge with
+     *     the same correlation ID is already registered, or registration fails.
      */
     public static GatewayVersionMetrics create(
         MeterRegistry registry,
@@ -75,16 +75,12 @@ public final class GatewayVersionMetrics implements AutoCloseable {
                 .tag(clientTag.getKey(), clientTag.getValue())
                 .gauge();
             if (existing != null) {
-                if (Double.isNaN(existing.value())) {
-                    registry.remove(existing);
-                } else {
-                    LOGGER.warn(
-                        "Gauge '{}' with {}='{}' is already registered by another active client; skipping duplicate registration",
-                        meterName,
-                        clientTag.getKey(),
-                        clientTag.getValue());
-                    return null;
-                }
+                LOGGER.warn(
+                    "Gauge '{}' with {}='{}' is already registered; skipping duplicate registration",
+                    meterName,
+                    clientTag.getKey(),
+                    clientTag.getValue());
+                return null;
             }
 
             GatewayVersionMetrics instance = new GatewayVersionMetrics(
