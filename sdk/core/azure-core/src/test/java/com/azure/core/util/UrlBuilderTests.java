@@ -714,8 +714,7 @@ public class UrlBuilderTests {
 
     @Test
     public void setIpv6Host() {
-        assertEquals("http://[::1]:8080",
-            new UrlBuilder().setScheme("http").setHost("[::1]").setPort(8080).toString());
+        assertEquals("http://[::1]:8080", new UrlBuilder().setScheme("http").setHost("[::1]").setPort(8080).toString());
     }
 
     @Test
