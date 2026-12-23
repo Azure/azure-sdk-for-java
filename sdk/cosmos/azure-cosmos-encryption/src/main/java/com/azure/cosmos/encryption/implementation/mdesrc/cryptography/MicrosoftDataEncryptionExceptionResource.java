@@ -21,7 +21,7 @@ public final class MicrosoftDataEncryptionExceptionResource extends ListResource
      * @return error message
      */
     public static String getResource(String key) {
-        return MicrosoftDataEncryptionExceptionResource.getBundle("com.microsoft.data.encryption.cryptography.MicrosoftDataEncryptionExceptionResource").getString(key);
+        return MicrosoftDataEncryptionExceptionResource.getBundle(MicrosoftDataEncryptionExceptionResource.class.getName()).getString(key);
     }
 
     protected Object[][] getContents() {
@@ -35,9 +35,11 @@ public final class MicrosoftDataEncryptionExceptionResource extends ListResource
             {"R_NullEncryptionSettings", "Value cannot be null. (Parameter 'encryptionSettings [Com.Microsoft.Data.Encryption.Cryptography.EncryptionSettings]') "},
             {"R_PlaintextEncryptionSettings", "The {0} EncryptionType cannot be Plaintext in this context. "},
             {"R_InvalidCipherTextSize",
-                    "Specified ciphertext has an invalid size of {0} bytes, which is below the minimum {1} bytes required for decryption."},
+                    "Specified ciphertext has an invalid size of {0} bytes; at least {1} bytes and a whole number of cipher blocks are required for decryption."},
             {"R_InvalidAlgorithmVersion",
-                    "The specified ciphertext's encryption algorithm version {0} does not match the expected encryption algorithm version '01'. "},
+                    "The specified ciphertext''s encryption algorithm version {0} does not match the expected encryption algorithm version {1}. "},
+            {"R_InvalidAuthenticationTag",
+                    "The specified ciphertext's authentication tag does not match the expected value. "},
             {"R_InvalidDataEncryptionKey",
                     "name cannot be null or empty or consist of only whitespace. "},
             {"R_InvalidKeySize", "rootKey must contain {0} elements. "}, {"R_IllegalOffset", "Illegal offset minutes."},

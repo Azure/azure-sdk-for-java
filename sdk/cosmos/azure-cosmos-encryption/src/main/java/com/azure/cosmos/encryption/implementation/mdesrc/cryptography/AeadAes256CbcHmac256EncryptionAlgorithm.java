@@ -14,6 +14,7 @@ import javax.crypto.spec.IvParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 import java.security.InvalidAlgorithmParameterException;
 import java.security.InvalidKeyException;
+import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.text.MessageFormat;
@@ -34,6 +35,8 @@ public class AeadAes256CbcHmac256EncryptionAlgorithm extends DataProtector {
     // Stores data encryption key which includes root key and derived keys
     private DataEncryptionKey columnEncryptionkey;
     private byte algorithmVersion = 0x1;
+    // Version 0x2 binds a caller-supplied type marker into the authentication tag.
+    private static final byte TYPE_MARKER_ALGORITHM_VERSION = 0x2;
     // This variable indicate whether encryption type is deterministic (if true)
     // or random (if false)
     private boolean isDeterministic = false;
@@ -114,7 +117,20 @@ public class AeadAes256CbcHmac256EncryptionAlgorithm extends DataProtector {
 
     @Override
     public byte[] encrypt(byte[] plaintext) throws MicrosoftDataEncryptionException {
-        return encryptData(plaintext, true);
+        return encryptData(plaintext, true, null);
+    }
+
+    /**
+     * Encrypts plain text with algorithm version 0x2, whose tag is
+     * HMAC-SHA256(macKey, 0x02 || typeMarker || IV || ciphertext || 0x01).
+     *
+     * @param plaintext text to be encrypted
+     * @param typeMarker type marker authenticated together with the ciphertext
+     * @return cipher text
+     * @throws MicrosoftDataEncryptionException if encryption fails
+     */
+    public byte[] encrypt(byte[] plaintext, byte typeMarker) throws MicrosoftDataEncryptionException {
+        return encryptData(plaintext, true, typeMarker);
     }
 
     /**
@@ -129,6 +145,11 @@ public class AeadAes256CbcHmac256EncryptionAlgorithm extends DataProtector {
      */
     protected byte[] encryptData(byte[] plainText,
             boolean hasAuthenticationTag) throws MicrosoftDataEncryptionException {
+        return encryptData(plainText, hasAuthenticationTag, null);
+    }
+
+    private byte[] encryptData(byte[] plainText,
+            boolean hasAuthenticationTag, Byte typeMarker) throws MicrosoftDataEncryptionException {
         // we will generate this initialization vector based whether
         // this encryption type is deterministic
         assert (plainText != null);
@@ -167,7 +188,7 @@ public class AeadAes256CbcHmac256EncryptionAlgorithm extends DataProtector {
         byte[] outBuffer = new byte[outputBufSize];
 
         // Copying the version to output buffer
-        outBuffer[0] = algorithmVersion;
+        outBuffer[0] = typeMarker == null ? algorithmVersion : TYPE_MARKER_ALGORITHM_VERSION;
         // Coping IV to the output buffer
         System.arraycopy(iv, 0, outBuffer, ivStartIndex, iv.length);
 
@@ -193,14 +214,8 @@ public class AeadAes256CbcHmac256EncryptionAlgorithm extends DataProtector {
 
             if (hasAuthenticationTag) {
 
-                Mac hmac = Mac.getInstance("HmacSHA256");
-                SecretKeySpec initkey = new SecretKeySpec(columnEncryptionkey.getMacKeyBytes(), "HmacSHA256");
-                hmac.init(initkey);
-                hmac.update(version, 0, version.length);
-                hmac.update(iv, 0, iv.length);
-                hmac.update(outBuffer, cipherStartIndex, numBlocks * blockSizeInBytes);
-                hmac.update(versionSize, 0, version.length);
-                byte[] hash = hmac.doFinal();
+                byte[] hash = prepareAuthenticationTag(iv, outBuffer, cipherStartIndex,
+                        numBlocks * blockSizeInBytes, typeMarker);
                 // coping the authentication tag in the output buffer which holds cipher text
                 System.arraycopy(hash, 0, outBuffer, hmacStartIndex, authenticationTagLen);
 
@@ -222,7 +237,20 @@ public class AeadAes256CbcHmac256EncryptionAlgorithm extends DataProtector {
 
     @Override
     public byte[] decrypt(byte[] ciphertext) throws MicrosoftDataEncryptionException {
-        return decryptData(ciphertext, true);
+        return decryptData(ciphertext, true, null);
+    }
+
+    /**
+     * Decrypts cipher text produced by {@link #encrypt(byte[], byte)}; fails unless the version byte is 0x2 and
+     * the authentication tag covers the supplied type marker.
+     *
+     * @param ciphertext data to be decrypted
+     * @param typeMarker expected type marker
+     * @return plain text
+     * @throws MicrosoftDataEncryptionException if decryption or authentication fails
+     */
+    public byte[] decrypt(byte[] ciphertext, byte typeMarker) throws MicrosoftDataEncryptionException {
+        return decryptData(ciphertext, true, typeMarker);
     }
 
     /**
@@ -236,8 +264,10 @@ public class AeadAes256CbcHmac256EncryptionAlgorithm extends DataProtector {
      * @throws MicrosoftDataEncryptionException
      */
     private byte[] decryptData(byte[] cipherText,
-            boolean hasAuthenticationTag) throws MicrosoftDataEncryptionException {
-        assert (cipherText != null);
+            boolean hasAuthenticationTag, Byte typeMarker) throws MicrosoftDataEncryptionException {
+        if (cipherText == null) {
+            throw new MicrosoftDataEncryptionException();
+        }
 
         byte[] iv = new byte[blockSizeInBytes];
 
@@ -246,15 +276,23 @@ public class AeadAes256CbcHmac256EncryptionAlgorithm extends DataProtector {
 
         // Here we check if length of cipher text is more than minimum value,
         // if not exception is thrown
-        if (cipherText.length < minimumCipherTextLength) {
-            throw new MicrosoftDataEncryptionException();
+        int headerLength = 1 + (hasAuthenticationTag ? keySizeInBytes : 0) + blockSizeInBytes;
+        if (cipherText.length < minimumCipherTextLength
+                || (cipherText.length - headerLength) % blockSizeInBytes != 0) {
+            MessageFormat form = new MessageFormat(
+                    MicrosoftDataEncryptionExceptionResource.getResource("R_InvalidCipherTextSize"));
+            Object[] msgArgs = {cipherText.length, minimumCipherTextLength};
+            throw new MicrosoftDataEncryptionException(form.format(msgArgs));
         }
 
-        // Validate the version byte
+        // Validate the version byte; each mode accepts only its own version.
         int startIndex = 0;
-        if (cipherText[startIndex] != algorithmVersion) {
-            throw new MicrosoftDataEncryptionException();
-
+        byte expectedVersion = typeMarker == null ? algorithmVersion : TYPE_MARKER_ALGORITHM_VERSION;
+        if (cipherText[startIndex] != expectedVersion) {
+            MessageFormat form = new MessageFormat(
+                    MicrosoftDataEncryptionExceptionResource.getResource("R_InvalidAlgorithmVersion"));
+            Object[] msgArgs = {String.format("%02X", cipherText[startIndex]), String.format("%02X", expectedVersion)};
+            throw new MicrosoftDataEncryptionException(form.format(msgArgs));
         }
 
         startIndex += 1;
@@ -279,21 +317,19 @@ public class AeadAes256CbcHmac256EncryptionAlgorithm extends DataProtector {
         if (hasAuthenticationTag) {
             byte[] authenticationTag;
             try {
-                authenticationTag = prepareAuthenticationTag(iv, cipherText, cipherTextOffset, cipherTextCount);
+                authenticationTag = prepareAuthenticationTag(iv, cipherText, cipherTextOffset, cipherTextCount,
+                        typeMarker);
             } catch (InvalidKeyException | NoSuchAlgorithmException e) {
                 MessageFormat form = new MessageFormat(
                         MicrosoftDataEncryptionExceptionResource.getResource("R_InvalidCipherTextSize"));
                 Object[] msgArgs = {cipherText.length, minimumCipherTextLength};
                 throw new MicrosoftDataEncryptionException(form.format(msgArgs));
             }
-            if (!(SecurityUtility.compareBytes(authenticationTag, cipherText, authenticationTagOffset,
-                    cipherTextCount))) {
-                MessageFormat form = new MessageFormat(
-                        MicrosoftDataEncryptionExceptionResource.getResource("R_InvalidAlgorithmVersion"));
-                // converting byte to Hexa Decimal
-                Object[] msgArgs = {String.format("%02X ", cipherText[startIndex]),
-                        String.format("%02X ")};
-                throw new MicrosoftDataEncryptionException(form.format(msgArgs));
+            byte[] storedTag = Arrays.copyOfRange(cipherText, authenticationTagOffset,
+                    authenticationTagOffset + keySizeInBytes);
+            if (!MessageDigest.isEqual(authenticationTag, storedTag)) {
+                throw new MicrosoftDataEncryptionException(
+                        MicrosoftDataEncryptionExceptionResource.getResource("R_InvalidAuthenticationTag"));
             }
 
         }
@@ -360,7 +396,7 @@ public class AeadAes256CbcHmac256EncryptionAlgorithm extends DataProtector {
      * @throws InvalidKeyException
      */
     private byte[] prepareAuthenticationTag(byte[] iv, byte[] cipherText, int offset,
-            int length) throws NoSuchAlgorithmException, InvalidKeyException {
+            int length, Byte typeMarker) throws NoSuchAlgorithmException, InvalidKeyException {
         assert (cipherText != null);
         byte[] computedHash;
         byte[] authenticationTag = new byte[keySizeInBytes];
@@ -368,7 +404,12 @@ public class AeadAes256CbcHmac256EncryptionAlgorithm extends DataProtector {
         Mac hmac = Mac.getInstance("HmacSHA256");
         SecretKeySpec key = new SecretKeySpec(columnEncryptionkey.getMacKeyBytes(), "HmacSHA256");
         hmac.init(key);
-        hmac.update(version, 0, version.length);
+        if (typeMarker == null) {
+            hmac.update(version, 0, version.length);
+        } else {
+            hmac.update(TYPE_MARKER_ALGORITHM_VERSION);
+            hmac.update(typeMarker);
+        }
         hmac.update(iv, 0, iv.length);
         hmac.update(cipherText, offset, length);
         hmac.update(versionSize, 0, version.length);

@@ -13,6 +13,7 @@ import com.azure.cosmos.encryption.models.CosmosEncryptionType;
 import com.azure.cosmos.implementation.Utils;
 import com.azure.cosmos.implementation.caches.AsyncCache;
 import com.azure.cosmos.models.ClientEncryptionIncludedPath;
+import com.azure.cosmos.models.ClientEncryptionPolicy;
 import com.azure.cosmos.models.CosmosClientEncryptionKeyProperties;
 import com.azure.cosmos.models.CosmosContainerProperties;
 import org.slf4j.Logger;
@@ -38,6 +39,7 @@ public final class EncryptionSettings {
     private ProtectedDataEncryptionKey dataEncryptionKey;
     private AeadAes256CbcHmac256EncryptionAlgorithm aeadAes256CbcHmac256EncryptionAlgorithm;
     private EncryptionType encryptionType;
+    private boolean authenticateTypeMarker;
     private String databaseRid;
     private CosmosClientEncryptionKeyProperties cosmosClientEncryptionKeyProperties;
     private List<String> partitionKeyPaths;
@@ -118,7 +120,8 @@ public final class EncryptionSettings {
                                         break;
                                 }
                                 try {
-                                    encryptionSettings = EncryptionSettings.create(encryptionSettings, encryptionType);
+                                    encryptionSettings = EncryptionSettings.create(encryptionSettings, encryptionType,
+                                        isTypeMarkerAuthenticated(cosmosContainerProperties.getClientEncryptionPolicy()));
                                 } catch (MicrosoftDataEncryptionException e) {
                                     return Mono.error(e);
                                 }
@@ -214,6 +217,22 @@ public final class EncryptionSettings {
         this.encryptionType = encryptionType;
     }
 
+    /**
+     * @return whether the type marker is covered by the authentication tag (client encryption policy version 3+).
+     */
+    public boolean isAuthenticateTypeMarker() {
+        return authenticateTypeMarker;
+    }
+
+    void setAuthenticateTypeMarker(boolean authenticateTypeMarker) {
+        this.authenticateTypeMarker = authenticateTypeMarker;
+    }
+
+    static boolean isTypeMarkerAuthenticated(ClientEncryptionPolicy clientEncryptionPolicy) {
+        return clientEncryptionPolicy != null && clientEncryptionPolicy.getPolicyFormatVersion()
+            >= Constants.AUTHENTICATED_TYPE_MARKER_POLICY_FORMAT_VERSION;
+    }
+
     public String getDatabaseRid() {
         return databaseRid;
     }
@@ -238,8 +257,10 @@ public final class EncryptionSettings {
 
     static EncryptionSettings create(
         EncryptionSettings settingsForKey,
-        EncryptionType encryptionType) throws MicrosoftDataEncryptionException {
+        EncryptionType encryptionType,
+        boolean authenticateTypeMarker) throws MicrosoftDataEncryptionException {
         EncryptionSettings encryptionSettings = new EncryptionSettings();
+        encryptionSettings.setAuthenticateTypeMarker(authenticateTypeMarker);
         encryptionSettings.setDatabaseRid(settingsForKey.getDatabaseRid());
         encryptionSettings.setClientEncryptionKeyId(settingsForKey.clientEncryptionKeyId);
         encryptionSettings.setDataEncryptionKey(settingsForKey.getDataEncryptionKey());

@@ -34,11 +34,12 @@ public final class ClientEncryptionPolicy {
      * Constructor.
      *
      * @param paths list of path of the item that need encryption along with path-specific settings.
-     *              the PolicyFormatVersion will be set to 1 which is the default value.
-     *              Note: If you need to include partition key or id field paths as part of the ClientEncryptionPolicy, please set PolicyFormatVersion to 2.
+     *              the PolicyFormatVersion will be set to 3 which is the default value. Version 3 requires an
+     *              encryption library version that supports it; to keep the previous format for containers used by
+     *              older clients, pass PolicyFormatVersion 1 or 2 explicitly.
      */
     public ClientEncryptionPolicy(List<ClientEncryptionIncludedPath> paths) {
-        this.policyFormatVersion = 1;
+        this.policyFormatVersion = 3;
         validateIncludedPaths(paths, policyFormatVersion);
         this.includedPaths = paths;
     }
@@ -47,12 +48,16 @@ public final class ClientEncryptionPolicy {
      * Constructor.
      *
      * @param paths list of path of the item that need encryption along with path-specific settings.
-     * @param policyFormatVersion version of the client encryption policy definition. Current supported versions are 1 and 2. Default version is 1.
-     *                            Note: If you need to include partition key or id field paths as part of the ClientEncryptionPolicy, please set PolicyFormatVersion to 2.
+     * @param policyFormatVersion version of the client encryption policy definition. Current supported versions are 1, 2
+     *                            and 3. Default version is 3.
+     *                            Note: If you need to include partition key or id field paths as part of the ClientEncryptionPolicy, please set PolicyFormatVersion to 2 or 3.
+     *                            Version 3 additionally includes each value's type marker in the integrity check of the
+     *                            encrypted value. It requires an encryption library version that supports it; older
+     *                            versions cannot read or write such containers.
      */
     public ClientEncryptionPolicy(List<ClientEncryptionIncludedPath> paths, int policyFormatVersion) {
-        if (policyFormatVersion > 2 || policyFormatVersion < 1) {
-            throw new IllegalArgumentException("Supported versions of client encryption policy are 1 and 2.");
+        if (policyFormatVersion > 3 || policyFormatVersion < 1) {
+            throw new IllegalArgumentException("Supported versions of client encryption policy are 1, 2 and 3.");
         }
         this.policyFormatVersion = policyFormatVersion;
         validateIncludedPaths(paths, policyFormatVersion);

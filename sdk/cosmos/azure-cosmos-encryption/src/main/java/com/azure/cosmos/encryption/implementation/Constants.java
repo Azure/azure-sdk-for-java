@@ -27,4 +27,9 @@ public class Constants {
     public static final String DATABASE_RID_HEADER = "x-ms-cosmos-database-rid";
 
     public static final String PROPERTY_NAME_ID = "id";
+
+    public static final int SUPPORTED_CLIENT_ENCRYPTION_POLICY_FORMAT_VERSION = 3;
+
+    // Policy format version from which the type marker is covered by the authentication tag.
+    public static final int AUTHENTICATED_TYPE_MARKER_POLICY_FORMAT_VERSION = 3;
 }

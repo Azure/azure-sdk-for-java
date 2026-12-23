@@ -6,7 +6,11 @@ package com.azure.cosmos.models;
 import com.azure.cosmos.implementation.Utils;
 import org.testng.annotations.Test;
 
+import java.util.Collections;
+import java.util.List;
+
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 public class ClientEncryptionPolicyTest {
 
@@ -31,5 +35,24 @@ public class ClientEncryptionPolicyTest {
 
         //Currently service is not returning policyFormatVersion, so validating V2 policy deserialization
         assertThat(containerProperties.getClientEncryptionPolicy().getPolicyFormatVersion()).isEqualTo(2);
+    }
+
+    @Test(groups = { "unit" })
+    public void policyFormatVersionRange() {
+        ClientEncryptionIncludedPath path = new ClientEncryptionIncludedPath();
+        path.setPath("/id");
+        path.setClientEncryptionKeyId("dekId1");
+        path.setEncryptionType("Deterministic");
+        path.setEncryptionAlgorithm("AEAD_AES_256_CBC_HMAC_SHA256");
+        List<ClientEncryptionIncludedPath> paths = Collections.singletonList(path);
+
+        assertThat(new ClientEncryptionPolicy(paths).getPolicyFormatVersion()).isEqualTo(3);
+        assertThat(new ClientEncryptionPolicy(paths, 2).getPolicyFormatVersion()).isEqualTo(2);
+        assertThat(new ClientEncryptionPolicy(paths, 3).getPolicyFormatVersion()).isEqualTo(3);
+        assertThatThrownBy(() -> new ClientEncryptionPolicy(paths, 4))
+            .isInstanceOf(IllegalArgumentException.class)
+            .hasMessage("Supported versions of client encryption policy are 1, 2 and 3.");
+        assertThatThrownBy(() -> new ClientEncryptionPolicy(paths, 0))
+            .isInstanceOf(IllegalArgumentException.class);
     }
 }
