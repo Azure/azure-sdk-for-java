@@ -8,3 +8,4 @@
 
 - Package API version: Microsoft.Migrate to `2026-08-01-preview`.
 - Initial release for the azure-resourcemanager-migrate-waves Java SDK.
+
