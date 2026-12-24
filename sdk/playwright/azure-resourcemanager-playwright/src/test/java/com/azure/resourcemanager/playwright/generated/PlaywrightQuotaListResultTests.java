@@ -12,8 +12,8 @@ public final class PlaywrightQuotaListResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         PlaywrightQuotaListResult model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"freeTrial\":{\"workspaceId\":\"lcuiywgqywgndr\",\"state\":\"Expired\"},\"provisioningState\":\"Creating\"},\"id\":\"gpphrcgyn\",\"name\":\"ocpecfvmmco\",\"type\":\"fsxlzevgbmqjqa\"},{\"properties\":{\"freeTrial\":{\"workspaceId\":\"pmivkwlzu\",\"state\":\"NotApplicable\"},\"provisioningState\":\"Canceled\"},\"id\":\"nfnbacfionlebxe\",\"name\":\"qgtz\",\"type\":\"dpnqbq\"},{\"properties\":{\"freeTrial\":{\"workspaceId\":\"rjfeallnwsubisnj\",\"state\":\"Expired\"},\"provisioningState\":\"Creating\"},\"id\":\"gnzscxaqwo\",\"name\":\"chcbonqvpkvlrxnj\",\"type\":\"ase\"}],\"nextLink\":\"heoflokeyyienjbd\"}")
+            "{\"value\":[{\"properties\":{\"freeTrial\":{\"workspaceId\":\"ibmadgakeqsrxy\",\"state\":\"Active\"},\"provisioningState\":\"Canceled\"},\"id\":\"dqytbciqfouflmm\",\"name\":\"kzsmodm\",\"type\":\"lougpbkw\"},{\"properties\":{\"freeTrial\":{\"workspaceId\":\"tduqktapspwgcuer\",\"state\":\"NotApplicable\"},\"provisioningState\":\"Deleting\"},\"id\":\"o\",\"name\":\"vqwhbmdgbbjfd\",\"type\":\"gmbmbexppbh\"}],\"nextLink\":\"qrolfpf\"}")
             .toObject(PlaywrightQuotaListResult.class);
-        Assertions.assertEquals("heoflokeyyienjbd", model.nextLink());
+        Assertions.assertEquals("qrolfpf", model.nextLink());
     }
 }

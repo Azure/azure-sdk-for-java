@@ -21,7 +21,7 @@ public final class PlaywrightWorkspaceQuotasGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"freeTrial\":{\"createdAt\":\"2021-10-13T05:34:59Z\",\"expiryAt\":\"2021-05-14T23:49:15Z\",\"allocatedValue\":1879031505,\"usedValue\":58.588714734653905,\"percentageUsed\":8.818243833224171},\"provisioningState\":\"Succeeded\"},\"id\":\"gwb\",\"name\":\"b\",\"type\":\"e\"}";
+            = "{\"properties\":{\"freeTrial\":{\"createdAt\":\"2021-03-07T22:56:31Z\",\"expiryAt\":\"2021-09-20T08:20:08Z\",\"allocatedValue\":523315995,\"usedValue\":12.561756753135633,\"percentageUsed\":65.84357446363236},\"provisioningState\":\"Deleting\"},\"id\":\"ocpecfvmmco\",\"name\":\"fsxlzevgbmqjqa\",\"type\":\"c\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,7 +31,8 @@ public final class PlaywrightWorkspaceQuotasGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PlaywrightWorkspaceQuota response = manager.playwrightWorkspaceQuotas()
-            .getWithResponse("aex", "pvfadmwsrcr", QuotaName.EXECUTION_MINUTES, com.azure.core.util.Context.NONE)
+            .getWithResponse("skanyk", "zlcuiywgqywgndrv", QuotaName.EXECUTION_MINUTES,
+                com.azure.core.util.Context.NONE)
             .getValue();
 
     }

@@ -21,7 +21,7 @@ public final class PlaywrightWorkspaceQuotasListByPlaywrightWorkspaceMockTests {
     @Test
     public void testListByPlaywrightWorkspace() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"freeTrial\":{\"createdAt\":\"2021-03-28T02:13:16Z\",\"expiryAt\":\"2021-01-01T20:16:56Z\",\"allocatedValue\":798376166,\"usedValue\":65.41161636204728,\"percentageUsed\":26.60670164383164},\"provisioningState\":\"Canceled\"},\"id\":\"z\",\"name\":\"cugicjoox\",\"type\":\"j\"}]}";
+            = "{\"value\":[{\"properties\":{\"freeTrial\":{\"createdAt\":\"2021-02-16T15:30:37Z\",\"expiryAt\":\"2021-08-08T12:04:59Z\",\"allocatedValue\":1131419469,\"usedValue\":23.59330413675117,\"percentageUsed\":69.87356033655476},\"provisioningState\":\"Accepted\"},\"id\":\"nqbqqwxr\",\"name\":\"feallnwsu\",\"type\":\"isnjampmngnz\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,7 +31,7 @@ public final class PlaywrightWorkspaceQuotasListByPlaywrightWorkspaceMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<PlaywrightWorkspaceQuota> response = manager.playwrightWorkspaceQuotas()
-            .listByPlaywrightWorkspace("dawkzbali", "urqhaka", com.azure.core.util.Context.NONE);
+            .listByPlaywrightWorkspace("pmivkwlzu", "ccfwnfnbacfion", com.azure.core.util.Context.NONE);
 
     }
 }
