@@ -1,10 +1,11 @@
 # Release History
 
-## 2.68.0 (2026-12-22)
+## 2.69.0-beta.1 (2026-12-24)
+
+- Package API version: Microsoft.ContainerService to `2026-10-02-preview`.
 
 ### Features Added
 
-- Package API version: Microsoft.ContainerService to `2026-10-02-preview`.
 * `models.CloudShellNetworkProfile` was added
 
 * `models.CloudShellStorageProfileMode` was added
@@ -149,8 +150,6 @@
 
 * `models.ResourceSkuLocationInfo` was added
 
-* `models.ControlPlaneScalingSize` was added
-
 * `models.AgentPoolUpdateProperties` was added
 
 * `models.MachineHardwareProfile` was added
@@ -257,8 +256,6 @@
 
 * `models.UpgradeIssueType` was added
 
-* `models.ManagedClusterControlPlaneScalingProfile` was added
-
 * `models.AddonAutoscaling` was added
 
 * `models.NetworkProfileForSnapshot` was added
@@ -294,14 +291,14 @@
 
 #### `models.ContainerServiceNetworkProfile` was modified
 
-* `withClusterApiConnectivityProfile(models.ClusterApiConnectivityProfile)` was added
-* `clusterApiConnectivityProfile()` was added
-* `withPodLinkLocalAccess(models.PodLinkLocalAccess)` was added
 * `podLinkLocalAccess()` was added
+* `withPodLinkLocalAccess(models.PodLinkLocalAccess)` was added
+* `withClusterApiConnectivityProfile(models.ClusterApiConnectivityProfile)` was added
 * `withNatGatewayId(java.lang.String)` was added
-* `kubeProxyConfig()` was added
 * `withKubeProxyConfig(models.ContainerServiceNetworkProfileKubeProxyConfig)` was added
+* `kubeProxyConfig()` was added
 * `natGatewayId()` was added
+* `clusterApiConnectivityProfile()` was added
 
 #### `models.AgentPoolMode` was modified
 
@@ -322,8 +319,8 @@
 
 #### `models.ManagedClusterWorkloadAutoScalerProfileVerticalPodAutoscaler` was modified
 
-* `addonAutoscaling()` was added
 * `withAddonAutoscaling(models.AddonAutoscaling)` was added
+* `addonAutoscaling()` was added
 
 #### `models.IdentityBindingProperties` was modified
 
@@ -333,29 +330,29 @@
 #### `models.ManagedClusterAgentPoolProfile` was modified
 
 * `withFlexNodesProfile(models.AgentPoolFlexNodesProfile)` was added
-* `withNodeInitializationTaints(java.util.List)` was added
-* `withPreparedImageSpecificationProfile(models.PreparedImageSpecificationProfile)` was added
-* `withUpgradeStrategy(models.UpgradeStrategy)` was added
 * `withUpgradeSettingsBlueGreen(models.AgentPoolBlueGreenUpgradeSettings)` was added
 * `withEnableOSDiskFullCaching(java.lang.Boolean)` was added
+* `withUpgradeStrategy(models.UpgradeStrategy)` was added
+* `withNodeInitializationTaints(java.util.List)` was added
+* `withPreparedImageSpecificationProfile(models.PreparedImageSpecificationProfile)` was added
 
 #### `models.NvidiaGPUProfile` was modified
 
-* `migStrategy()` was added
-* `withMigProfiles(java.util.List)` was added
-* `withMigStrategy(models.MigStrategy)` was added
-* `withDriverMode(models.NvidiaDriverMode)` was added
-* `driverMode()` was added
 * `migProfiles()` was added
+* `withDriverMode(models.NvidiaDriverMode)` was added
+* `migStrategy()` was added
+* `driverMode()` was added
+* `withMigStrategy(models.MigStrategy)` was added
+* `withMigProfiles(java.util.List)` was added
 
 #### `models.ManagedClusterSecurityProfile` was modified
 
-* `nodeRestriction()` was added
-* `imageIntegrity()` was added
-* `withImageIntegrity(models.ManagedClusterSecurityProfileImageIntegrity)` was added
 * `withServiceAccountImagePullProfile(models.ServiceAccountImagePullProfile)` was added
-* `withNodeRestriction(models.ManagedClusterSecurityProfileNodeRestriction)` was added
+* `imageIntegrity()` was added
 * `serviceAccountImagePullProfile()` was added
+* `withNodeRestriction(models.ManagedClusterSecurityProfileNodeRestriction)` was added
+* `withImageIntegrity(models.ManagedClusterSecurityProfileImageIntegrity)` was added
+* `nodeRestriction()` was added
 
 #### `models.AgentPoolType` was modified
 
@@ -363,8 +360,8 @@
 
 #### `models.ManagedClusterIngressProfileWebAppRouting` was modified
 
-* `defaultDomain()` was added
 * `withDefaultDomain(models.ManagedClusterIngressDefaultDomainProfile)` was added
+* `defaultDomain()` was added
 
 #### `models.ManagedClusterLoadBalancerProfile` was modified
 
@@ -391,9 +388,9 @@
 #### `models.AgentPoolNetworkProfile` was modified
 
 * `withSecondaryNetworkInterfaces(java.util.List)` was added
-* `nodePublicIPPrefixIDs()` was added
-* `secondaryNetworkInterfaces()` was added
 * `withNodePublicIPPrefixIDs(java.util.List)` was added
+* `secondaryNetworkInterfaces()` was added
+* `nodePublicIPPrefixIDs()` was added
 
 #### `models.LoadBalancerSku` was modified
 
@@ -401,18 +398,18 @@
 
 #### `models.MachineNetworkProperties` was modified
 
+* `nodePublicIpTags()` was added
 * `podIPAllocationMode()` was added
-* `vnetSubnetId()` was added
+* `podSubnetId()` was added
+* `withNodePublicIpPrefixId(java.lang.String)` was added
 * `enableNodePublicIp()` was added
 * `withPodIPAllocationMode(models.PodIpAllocationMode)` was added
-* `withPodSubnetId(java.lang.String)` was added
 * `nodePublicIpPrefixId()` was added
-* `withNodePublicIpPrefixId(java.lang.String)` was added
-* `withVnetSubnetId(java.lang.String)` was added
-* `podSubnetId()` was added
+* `withPodSubnetId(java.lang.String)` was added
 * `withNodePublicIpTags(java.util.List)` was added
-* `nodePublicIpTags()` was added
+* `withVnetSubnetId(java.lang.String)` was added
 * `withEnableNodePublicIp(java.lang.Boolean)` was added
+* `vnetSubnetId()` was added
 
 #### `models.WorkloadRuntime` was modified
 
@@ -421,7 +418,6 @@
 #### `models.OSSku` was modified
 
 * `MARINER` was added
-* `UBUNTU2604` was added
 * `FLATCAR` was added
 * `WINDOWS_ANNUAL` was added
 
@@ -436,10 +432,10 @@
 
 #### `models.AgentPoolUpgradeSettings` was modified
 
-* `withUpgradeGateSettings(models.UpgradeGateSettings)` was added
 * `withMaxBlockedNodes(java.lang.String)` was added
-* `upgradeGateSettings()` was added
 * `maxBlockedNodes()` was added
+* `withUpgradeGateSettings(models.UpgradeGateSettings)` was added
+* `upgradeGateSettings()` was added
 
 #### `models.ClusterUpgradeSettings` was modified
 
@@ -452,49 +448,71 @@
 
 #### `models.KubeletConfig` was modified
 
-* `withSeccompDefault(models.SeccompDefault)` was added
-* `withSoftEvictionGracePeriod(models.SoftEvictionGracePeriod)` was added
+* `evictionMaxPodGracePeriodInSeconds()` was added
+* `withKubeReserved(models.KubeReserved)` was added
+* `softEvictionThreshold()` was added
+* `kubeReserved()` was added
 * `withEvictionMaxPodGracePeriodInSeconds(java.lang.Integer)` was added
+* `withSoftEvictionGracePeriod(models.SoftEvictionGracePeriod)` was added
 * `withSoftEvictionThreshold(models.SoftEvictionThreshold)` was added
 * `withHardEvictionThreshold(models.HardEvictionThreshold)` was added
-* `softEvictionGracePeriod()` was added
-* `withKubeReserved(models.KubeReserved)` was added
 * `seccompDefault()` was added
-* `evictionMaxPodGracePeriodInSeconds()` was added
-* `kubeReserved()` was added
+* `withSeccompDefault(models.SeccompDefault)` was added
 * `hardEvictionThreshold()` was added
-* `softEvictionThreshold()` was added
+* `softEvictionGracePeriod()` was added
 
 #### `models.MachineProperties` was modified
 
+* `tags()` was added
+* `hardware()` was added
+* `withNetwork(models.MachineNetworkProperties)` was added
+* `mode()` was added
+* `withEvictionPolicy(models.ScaleSetEvictionPolicy)` was added
+* `withOperatingSystem(models.MachineOSProfile)` was added
 * `withCapacityReservation(models.CapacityReservation)` was added
+* `withTags(java.util.Map)` was added
+* `capacityReservation()` was added
+* `nodeImageVersion()` was added
+* `withSecurity(models.MachineSecurityProfile)` was added
+* `billing()` was added
+* `operatingSystem()` was added
+* `withBilling(models.MachineBillingProfile)` was added
+* `withKubernetes(models.MachineKubernetesProfile)` was added
+* `status()` was added
+* `priority()` was added
+* `eTag()` was added
+* `flexNodesProfile()` was added
 * `evictionPolicy()` was added
 * `withMode(models.AgentPoolMode)` was added
-* `eTag()` was added
-* `hardware()` was added
-* `withEvictionPolicy(models.ScaleSetEvictionPolicy)` was added
-* `withLocalDNSProfile(models.LocalDnsProfile)` was added
-* `billing()` was added
-* `provisioningState()` was added
-* `status()` was added
-* `withPriority(models.ScaleSetPriority)` was added
-* `withTags(java.util.Map)` was added
-* `flexNodesProfile()` was added
-* `security()` was added
-* `withBilling(models.MachineBillingProfile)` was added
-* `mode()` was added
-* `nodeImageVersion()` was added
-* `tags()` was added
-* `withSecurity(models.MachineSecurityProfile)` was added
-* `withOperatingSystem(models.MachineOSProfile)` was added
-* `operatingSystem()` was added
-* `capacityReservation()` was added
-* `kubernetes()` was added
 * `localDNSProfile()` was added
-* `withNetwork(models.MachineNetworkProperties)` was added
-* `withKubernetes(models.MachineKubernetesProfile)` was added
-* `priority()` was added
+* `withLocalDNSProfile(models.LocalDnsProfile)` was added
+* `security()` was added
+* `kubernetes()` was added
 * `withHardware(models.MachineHardwareProfile)` was added
+* `provisioningState()` was added
+* `withPriority(models.ScaleSetPriority)` was added
+
+
+## 2.68.0 (2026-12-22)
+
+### Features Added
+
+- Package API version: Microsoft.ContainerService to `2026-10-01`.
+* `models.ControlPlaneScalingSize` was added
+
+* `models.ManagedClusterControlPlaneScalingProfile` was added
+
+#### `models.OSSku` was modified
+
+* `UBUNTU2604` was added
+
+## 2.67.1 (2026-12-11)
+
+### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-resourcemanager-resources` from `2.56.1` to version `2.56.2`.
 
 ## 2.68.0-beta.1 (2026-11-17)
 
@@ -984,14 +1002,6 @@
 * `withSecurity(models.MachineSecurityProfile)` was added
 * `capacityReservation()` was added
 * `withNetwork(models.MachineNetworkProperties)` was added
-
-## 2.67.1 (2026-12-11)
-
-### Other Changes
-
-#### Dependency Updates
-
-- Upgraded `azure-resourcemanager-resources` from `2.56.1` to version `2.56.2`.
 
 ## 2.67.0 (2026-11-11)
 
