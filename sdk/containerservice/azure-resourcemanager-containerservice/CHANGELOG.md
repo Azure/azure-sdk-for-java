@@ -1,14 +1,17 @@
 # Release History
 
-## 2.68.0-beta.2 (Unreleased)
+## 2.68.0 (2026-12-22)
 
 ### Features Added
 
-### Breaking Changes
+- Package API version: Microsoft.ContainerService to `2026-10-01`.
+* `models.ControlPlaneScalingSize` was added
 
-### Bugs Fixed
+* `models.ManagedClusterControlPlaneScalingProfile` was added
 
-### Other Changes
+#### `models.OSSku` was modified
+
+* `UBUNTU2604` was added
 
 ## 2.68.0-beta.1 (2026-11-17)
 
