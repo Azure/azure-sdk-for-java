@@ -26,7 +26,7 @@ public final class PipelinesListByResourceGroupMockTests {
     @Test
     public void testListByResourceGroup() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"remoteCloud\":\"z\",\"displayName\":\"fypiv\",\"connections\":[{\"id\":\"bjpmcubk\",\"name\":\"foxx\",\"type\":\"bvphavpm\",\"location\":\"rbqgvgov\",\"etag\":\"bttefjoknss\",\"properties\":{\"internalMetadata\":{},\"frdbiqmrjgeihf\":\"\\\"dataik\\\"\",\"wfiwzcxmj\":\"\\\"datalg\\\"\",\"ljvrcmyfqipgxhnp\":\"\\\"databyephmgt\\\"\"},\"eeyaswl\":\"\\\"dataqwcabvnui\\\"\",\"wtoaukhfk\":\"\\\"dataaugmrmfjlr\\\"\",\"oaedsxjwuivedwcg\":\"\\\"datacisiz\\\"\"},{\"id\":\"eewxeiqbpsmg\",\"name\":\"guamlj\",\"type\":\"rgmsplzga\",\"location\":\"cshhv\",\"etag\":\"wgnxkympqanxrj\",\"properties\":{\"internalMetadata\":{},\"lhkgmnsghp\":\"\\\"datataoypnyghshxc\\\"\"},\"jkhvyomacluzvxnq\":\"\\\"dataphdrw\\\"\",\"df\":\"\\\"datahrpq\\\"\",\"xuifmcsypobkdqz\":\"\\\"datamkoisqcssf\\\"\",\"dmxzjijpv\":\"\\\"datadzsylollgtrczz\\\"\"},{\"id\":\"aurkihcirlde\",\"name\":\"rdcoxnbkkj\",\"type\":\"urnnqbnqbpiz\",\"location\":\"ltgrdogypxrxv\",\"etag\":\"ihwuhvctafsrbxrb\",\"properties\":{\"internalMetadata\":{},\"gnepz\":\"\\\"dataxihspnxwq\\\"\",\"qagwwrxaomz\":\"\\\"dataaklsbsbq\\\"\"},\"zkhhltnjadhqo\":\"\\\"datalrrcz\\\"\",\"ueayfbpcmsplb\":\"\\\"datawjqo\\\"\"}],\"subscribers\":[{\"email\":\"eqthwmg\",\"notifications\":1072322991763924483},{\"email\":\"bbxi\",\"notifications\":2474024353159122487}],\"provisioningState\":\"Canceled\",\"policies\":[\"opedbwdpyqyybxub\",\"dnafcbqwre\",\"jelaqacigele\",\"hdbvqvwzkjop\"],\"flowTypes\":[\"Unknown\",\"Mission\",\"MissionOpaqueXML\",\"Complex\"],\"disabledFlowTypes\":[\"DevSecOps\",\"Complex\",\"MissionOpaqueXML\",\"DiskImages\"],\"disabledDataClass\":[\"Table\"],\"quarantineDownloadStorageAccount\":\"akxcptsoqfyiaseq\",\"quarantineDownloadStorageContainer\":\"krtt\",\"status\":\"Enabled\"},\"identity\":{\"principalId\":\"sg\",\"tenantId\":\"iuemvanbwzohmnr\",\"type\":\"SystemAssigned\",\"userAssignedIdentities\":{\"gnzxojpslsvj\":{\"principalId\":\"jklinh\",\"clientId\":\"ptysprq\"},\"x\":{\"principalId\":\"liufiqwoyxq\",\"clientId\":\"pcohhoucqpqojx\"},\"wflj\":{\"principalId\":\"zdcgdzbenr\",\"clientId\":\"cawetzqddt\"},\"vgbgatzuuvbxng\":{\"principalId\":\"namtuatmzw\",\"clientId\":\"jncqtjzmi\"}}},\"location\":\"bwggahtt\",\"tags\":{\"utlxjoqzasunwqrj\":\"wvajq\",\"uocnjrohmbpyr\":\"frgqhaohcm\"},\"id\":\"xameblydyvkfkm\",\"name\":\"ocxnehvsmtodl\",\"type\":\"pyapucygvoav\"}]}";
+            = "{\"value\":[{\"properties\":{\"remoteCloud\":\"kklelssxblycs\",\"displayName\":\"ujksrlsmdesqplpv\",\"connections\":[{\"id\":\"doewbidyvt\",\"name\":\"wxvgpiudeugfsxze\",\"type\":\"axwk\",\"location\":\"ykhv\",\"etag\":\"xepmrut\",\"properties\":{\"internalMetadata\":{},\"mvguihywart\":\"\\\"databnslujdjltym\\\"\"},\"emmucfxh\":\"\\\"datahkixkykxdssj\\\"\",\"s\":\"\\\"datakkflrmymyincqlhr\\\"\",\"iiiovgqcgxuugq\":\"\\\"datasl\\\"\",\"e\":\"\\\"datactotiowlx\\\"\"},{\"id\":\"dptjgwdtgukranb\",\"name\":\"phqlkccuz\",\"type\":\"gqwa\",\"location\":\"iul\",\"etag\":\"niiprglvaw\",\"properties\":{\"internalMetadata\":{},\"pmcubkmifoxxkub\":\"\\\"dataypivlsbb\\\"\",\"gvgovpbbttefjo\":\"\\\"dataphavpmhbrb\\\"\"},\"biqmrjgei\":\"\\\"datasqyzqedikdfr\\\"\",\"iwzcxmjpbyeph\":\"\\\"datafqlggw\\\"\",\"ljvrcmyfqipgxhnp\":\"\\\"datagt\\\"\"},{\"id\":\"myqwcab\",\"name\":\"ui\",\"type\":\"ey\",\"location\":\"wlpaugmrmfjlrxwt\",\"etag\":\"ukhfkvc\",\"properties\":{\"internalMetadata\":{},\"dsxjwuivedw\":\"\\\"dataa\\\"\",\"psmgo\":\"\\\"datagyeewxeiq\\\"\",\"l\":\"\\\"dataguamlj\\\"\",\"ewgnxkympqanxrj\":\"\\\"datagmsplzgaufcshhv\\\"\"},\"taoypnyghshxc\":\"\\\"datatw\\\"\",\"ycphdrwjjkhvyo\":\"\\\"datalhkgmnsghp\\\"\"}],\"subscribers\":[{\"email\":\"u\",\"notifications\":5499885269692727703}],\"provisioningState\":\"Canceled\",\"policies\":[\"pqpdfwmkoisqc\",\"sffxui\"],\"flowTypes\":[\"Opaque\",\"BasicFiles\",\"DiskImages\",\"StreamingVideo\"],\"disabledFlowTypes\":[\"Standard\",\"API\",\"Unknown\"],\"disabledDataClass\":[\"Table\",\"EventHub\",\"ApiSDK\",\"Table\"],\"quarantineDownloadStorageAccount\":\"llg\",\"quarantineDownloadStorageContainer\":\"czzydmxzjij\",\"status\":\"Disabled\"},\"identity\":{\"principalId\":\"rkihcirld\",\"tenantId\":\"xrdcoxnbkkja\",\"type\":\"UserAssigned\",\"userAssignedIdentities\":{\"vctafsrb\":{\"principalId\":\"qbnqbpizxqltgrdo\",\"clientId\":\"pxrxvbfihwu\"},\"nxw\":{\"principalId\":\"blml\",\"clientId\":\"wxihs\"}}},\"location\":\"gnepz\",\"tags\":{\"qqqagwwrxaomzi\":\"lsbs\",\"hhltnjadhqo\":\"glrrczez\",\"ueayfbpcmsplb\":\"wjqo\"},\"id\":\"rrueqthwmg\",\"name\":\"mbscbbx\",\"type\":\"gdhxi\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -36,25 +36,23 @@ public final class PipelinesListByResourceGroupMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<Pipeline> response
-            = manager.pipelines().listByResourceGroup("gniiprglvaw", com.azure.core.util.Context.NONE);
+            = manager.pipelines().listByResourceGroup("ywaeeczgf", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("bwggahtt", response.iterator().next().location());
-        Assertions.assertEquals("wvajq", response.iterator().next().tags().get("utlxjoqzasunwqrj"));
-        Assertions.assertEquals("z", response.iterator().next().properties().remoteCloud());
-        Assertions.assertEquals("fypiv", response.iterator().next().properties().displayName());
-        Assertions.assertEquals("eqthwmg", response.iterator().next().properties().subscribers().get(0).email());
-        Assertions.assertEquals(1072322991763924483L,
+        Assertions.assertEquals("gnepz", response.iterator().next().location());
+        Assertions.assertEquals("lsbs", response.iterator().next().tags().get("qqqagwwrxaomzi"));
+        Assertions.assertEquals("kklelssxblycs", response.iterator().next().properties().remoteCloud());
+        Assertions.assertEquals("ujksrlsmdesqplpv", response.iterator().next().properties().displayName());
+        Assertions.assertEquals("u", response.iterator().next().properties().subscribers().get(0).email());
+        Assertions.assertEquals(5499885269692727703L,
             response.iterator().next().properties().subscribers().get(0).notifications());
-        Assertions.assertEquals("opedbwdpyqyybxub", response.iterator().next().properties().policies().get(0));
-        Assertions.assertEquals(FlowType.UNKNOWN, response.iterator().next().properties().flowTypes().get(0));
-        Assertions.assertEquals(FlowType.DEV_SEC_OPS,
-            response.iterator().next().properties().disabledFlowTypes().get(0));
+        Assertions.assertEquals("pqpdfwmkoisqc", response.iterator().next().properties().policies().get(0));
+        Assertions.assertEquals(FlowType.OPAQUE, response.iterator().next().properties().flowTypes().get(0));
+        Assertions.assertEquals(FlowType.STANDARD, response.iterator().next().properties().disabledFlowTypes().get(0));
         Assertions.assertEquals(DataClass.TABLE, response.iterator().next().properties().disabledDataClass().get(0));
-        Assertions.assertEquals("akxcptsoqfyiaseq",
-            response.iterator().next().properties().quarantineDownloadStorageAccount());
-        Assertions.assertEquals("krtt", response.iterator().next().properties().quarantineDownloadStorageContainer());
-        Assertions.assertEquals(PipelineStatus.ENABLED, response.iterator().next().properties().status());
-        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED,
-            response.iterator().next().identity().type());
+        Assertions.assertEquals("llg", response.iterator().next().properties().quarantineDownloadStorageAccount());
+        Assertions.assertEquals("czzydmxzjij",
+            response.iterator().next().properties().quarantineDownloadStorageContainer());
+        Assertions.assertEquals(PipelineStatus.DISABLED, response.iterator().next().properties().status());
+        Assertions.assertEquals(ManagedServiceIdentityType.USER_ASSIGNED, response.iterator().next().identity().type());
     }
 }

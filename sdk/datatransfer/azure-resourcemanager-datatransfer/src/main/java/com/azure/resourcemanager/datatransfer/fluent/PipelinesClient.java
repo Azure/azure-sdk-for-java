@@ -135,7 +135,7 @@ public interface PipelinesClient {
      * @return the {@link SyncPoller} for polling of the pipeline resource definition.
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    SyncPoller<PollResult<Void>, Void> beginUpdate(String resourceGroupName, String pipelineName,
+    SyncPoller<PollResult<PipelineInner>, PipelineInner> beginUpdate(String resourceGroupName, String pipelineName,
         PipelinesPatch pipeline);
 
     /**
@@ -152,7 +152,7 @@ public interface PipelinesClient {
      * @return the {@link SyncPoller} for polling of the pipeline resource definition.
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    SyncPoller<PollResult<Void>, Void> beginUpdate(String resourceGroupName, String pipelineName,
+    SyncPoller<PollResult<PipelineInner>, PipelineInner> beginUpdate(String resourceGroupName, String pipelineName,
         PipelinesPatch pipeline, Context context);
 
     /**
@@ -165,9 +165,10 @@ public interface PipelinesClient {
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.core.management.exception.ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the pipeline resource definition.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    void update(String resourceGroupName, String pipelineName, PipelinesPatch pipeline);
+    PipelineInner update(String resourceGroupName, String pipelineName, PipelinesPatch pipeline);
 
     /**
      * Applies partial updates to an existing Pipeline resource. This operation supports patch semantics and returns the
@@ -180,9 +181,10 @@ public interface PipelinesClient {
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.core.management.exception.ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the pipeline resource definition.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    void update(String resourceGroupName, String pipelineName, PipelinesPatch pipeline, Context context);
+    PipelineInner update(String resourceGroupName, String pipelineName, PipelinesPatch pipeline, Context context);
 
     /**
      * Deletes the specified Pipeline resource.

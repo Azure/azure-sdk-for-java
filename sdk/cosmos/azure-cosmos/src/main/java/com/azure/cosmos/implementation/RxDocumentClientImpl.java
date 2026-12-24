@@ -34,6 +34,7 @@ import com.azure.cosmos.implementation.caches.RxClientCollectionCache;
 import com.azure.cosmos.implementation.caches.RxCollectionCache;
 import com.azure.cosmos.implementation.caches.RxPartitionKeyRangeCache;
 import com.azure.cosmos.implementation.clienttelemetry.ClientTelemetry;
+import com.azure.cosmos.implementation.clienttelemetry.GatewayVersionMetrics;
 import com.azure.cosmos.implementation.cpu.CpuMemoryListener;
 import com.azure.cosmos.implementation.cpu.CpuMemoryMonitor;
 import com.azure.cosmos.implementation.directconnectivity.AddressSelector;
@@ -306,6 +307,7 @@ public class RxDocumentClientImpl implements AsyncDocumentClient, IAuthorization
     private final AtomicBoolean closed = new AtomicBoolean(false);
     private final int clientId;
     private ClientTelemetry clientTelemetry;
+    private volatile GatewayVersionMetrics gatewayVersionMetrics;
     private final ApiType apiType;
     private final CosmosEndToEndOperationLatencyPolicyConfig cosmosEndToEndOperationLatencyPolicyConfig;
 
@@ -7610,6 +7612,10 @@ public class RxDocumentClientImpl implements AsyncDocumentClient, IAuthorization
             activeClientsCnt.decrementAndGet();
             logger.info("Shutting down ...");
 
+            // Remove this client's gauge now. ClientTelemetryMetrics clears a shared registry only
+            // when its last client closes.
+            LifeCycleUtils.closeQuietly(this.gatewayVersionMetrics);
+
             if (this.globalPartitionEndpointManagerForPerPartitionCircuitBreaker != null) {
                 logger.info("Closing globalPartitionEndpointManagerForPerPartitionCircuitBreaker...");
                 LifeCycleUtils.closeQuietly(this.globalPartitionEndpointManagerForPerPartitionCircuitBreaker);
@@ -9158,6 +9164,25 @@ public class RxDocumentClientImpl implements AsyncDocumentClient, IAuthorization
 
     public boolean useThinClient() {
         return this.thinClientConnectivityConfig.canThinClientBeUsed();
+    }
+
+    @Override
+    public void setGatewayVersionMetrics(GatewayVersionMetrics metrics) {
+        this.gatewayVersionMetrics = metrics;
+    }
+
+    @Override
+    public boolean isGatewayV2Active() {
+        if (this.authorizationTokenType == AuthorizationTokenType.ResourceToken || this.resourceTokensMap != null) {
+            return false;
+        }
+
+        // Use cached endpoint and probe state; the connectivity config checks transport and the override.
+        return this.thinClientConnectivityConfig != null
+            && this.globalEndpointManager != null
+            && this.thinClientConnectivityConfig.isThinClientActiveForClient(
+                this.globalEndpointManager.hasThinClientReadLocations(),
+                this.globalEndpointManager.getProxyProbeDecision());
     }
 
     private boolean useThinClientStoreModel(RxDocumentServiceRequest request) {

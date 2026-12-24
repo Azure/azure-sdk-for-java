@@ -376,6 +376,14 @@ public final class CosmosMetricName {
         CosmosMetricCategory.SYSTEM);
 
     /**
+     * Indicates whether Gateway V2 (thin client) routing is currently active for the client ({@code 1.0})
+     * or not ({@code 0.0}) (Gauge)
+     */
+    public static final CosmosMetricName GATEWAY_V2_ENABLED = new CosmosMetricName(
+        nameOf("gw.v2.enabled"),
+        CosmosMetricCategory.SYSTEM);
+
+    /**
      * Distribution summary over snapshot of acquired channels for the endpoint at time
      * of a request (DistributionSummary)
      */
@@ -510,6 +518,7 @@ public final class CosmosMetricName {
         map.put(nameOf("rntbd.req.rspsize"), CosmosMetricName.DIRECT_REQUEST_SIZE_RESPONSE);
         map.put(nameOf("system.freememoryavailable"), CosmosMetricName.SYSTEM_MEMORY_FREE);
         map.put(nameOf("system.avgcpuload"), CosmosMetricName.SYSTEM_CPU);
+        map.put(nameOf("gw.v2.enabled"), CosmosMetricName.GATEWAY_V2_ENABLED);
         map.put(
             nameOf("req.rntbd.stats.endpoint.acquiredchannels"),
             CosmosMetricName.LEGACY_DIRECT_ENDPOINT_STATISTICS_ACQUIRED);
