@@ -11,7 +11,7 @@ public final class WorkspacePropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         WorkspaceProperties model
-            = BinaryData.fromString("{\"provisioningState\":\"Analyzing\"}").toObject(WorkspaceProperties.class);
+            = BinaryData.fromString("{\"provisioningState\":\"Succeeded\"}").toObject(WorkspaceProperties.class);
     }
 
     @org.junit.jupiter.api.Test

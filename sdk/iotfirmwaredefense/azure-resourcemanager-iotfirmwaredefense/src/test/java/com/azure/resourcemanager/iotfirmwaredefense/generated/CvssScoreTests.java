@@ -13,11 +13,11 @@ public final class CvssScoreTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CvssScore model = BinaryData.fromString(
-            "{\"version\":1895244941,\"score\":75.30674083437194,\"vectorString\":\"vwvxyslqbhsfx\",\"exploitMaturity\":\"NOT_DEFINED\"}")
+            "{\"version\":692695288,\"score\":42.3145438912358,\"vectorString\":\"hkfpbs\",\"exploitMaturity\":\"NOT_DEFINED\"}")
             .toObject(CvssScore.class);
-        Assertions.assertEquals(1895244941, model.version());
-        Assertions.assertEquals(75.30674083437194D, model.score());
-        Assertions.assertEquals("vwvxyslqbhsfx", model.vectorString());
+        Assertions.assertEquals(692695288, model.version());
+        Assertions.assertEquals(42.3145438912358D, model.score());
+        Assertions.assertEquals("hkfpbs", model.vectorString());
         Assertions.assertEquals(ExploitMaturityLevel.NOT_DEFINED, model.exploitMaturity());
     }
 }

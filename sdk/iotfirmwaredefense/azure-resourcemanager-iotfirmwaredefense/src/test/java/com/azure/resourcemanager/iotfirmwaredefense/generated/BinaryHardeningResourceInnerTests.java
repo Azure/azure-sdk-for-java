@@ -13,18 +13,18 @@ public final class BinaryHardeningResourceInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         BinaryHardeningResourceInner model = BinaryData.fromString(
-            "{\"properties\":{\"binaryHardeningId\":\"lyxwjkcprbnwbx\",\"securityHardeningFeatures\":{\"noExecute\":true,\"positionIndependentExecutable\":false,\"relocationReadOnly\":true,\"canary\":false,\"stripped\":true},\"executableArchitecture\":\"rujqg\",\"filePath\":\"muouqfp\",\"executableClass\":\"x86\",\"runpath\":\"bngui\",\"rpath\":\"wu\",\"provisioningState\":\"Failed\"},\"id\":\"zxufiz\",\"name\":\"ckyfih\",\"type\":\"fidfvzw\"}")
+            "{\"properties\":{\"binaryHardeningId\":\"vzwdzuhtymwis\",\"securityHardeningFeatures\":{\"noExecute\":true,\"positionIndependentExecutable\":true,\"relocationReadOnly\":false,\"canary\":false,\"stripped\":false},\"executableArchitecture\":\"aop\",\"filePath\":\"mijcmmxdcufufs\",\"executableClass\":\"x86\",\"runpath\":\"zidnsezcxtbzsgfy\",\"rpath\":\"sne\",\"provisioningState\":\"Extracting\"},\"id\":\"z\",\"name\":\"eiachboosflnr\",\"type\":\"sfqpteehz\"}")
             .toObject(BinaryHardeningResourceInner.class);
-        Assertions.assertEquals("lyxwjkcprbnwbx", model.binaryHardeningId());
+        Assertions.assertEquals("vzwdzuhtymwis", model.binaryHardeningId());
         Assertions.assertTrue(model.securityHardeningFeatures().noExecute());
-        Assertions.assertFalse(model.securityHardeningFeatures().positionIndependentExecutable());
-        Assertions.assertTrue(model.securityHardeningFeatures().relocationReadOnly());
+        Assertions.assertTrue(model.securityHardeningFeatures().positionIndependentExecutable());
+        Assertions.assertFalse(model.securityHardeningFeatures().relocationReadOnly());
         Assertions.assertFalse(model.securityHardeningFeatures().canary());
-        Assertions.assertTrue(model.securityHardeningFeatures().stripped());
-        Assertions.assertEquals("rujqg", model.executableArchitecture());
-        Assertions.assertEquals("muouqfp", model.filePath());
+        Assertions.assertFalse(model.securityHardeningFeatures().stripped());
+        Assertions.assertEquals("aop", model.executableArchitecture());
+        Assertions.assertEquals("mijcmmxdcufufs", model.filePath());
         Assertions.assertEquals(ExecutableClass.X86, model.executableClass());
-        Assertions.assertEquals("bngui", model.runpath());
-        Assertions.assertEquals("wu", model.rpath());
+        Assertions.assertEquals("zidnsezcxtbzsgfy", model.runpath());
+        Assertions.assertEquals("sne", model.rpath());
     }
 }

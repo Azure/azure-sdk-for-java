@@ -31,6 +31,7 @@ import com.azure.resourcemanager.iotfirmwaredefense.implementation.CryptoKeysImp
 import com.azure.resourcemanager.iotfirmwaredefense.implementation.CvesImpl;
 import com.azure.resourcemanager.iotfirmwaredefense.implementation.FirmwaresImpl;
 import com.azure.resourcemanager.iotfirmwaredefense.implementation.IoTFirmwareDefenseMgmtClientBuilder;
+import com.azure.resourcemanager.iotfirmwaredefense.implementation.LatestCvesImpl;
 import com.azure.resourcemanager.iotfirmwaredefense.implementation.OperationsImpl;
 import com.azure.resourcemanager.iotfirmwaredefense.implementation.PasswordHashesImpl;
 import com.azure.resourcemanager.iotfirmwaredefense.implementation.SbomComponentsImpl;
@@ -43,6 +44,7 @@ import com.azure.resourcemanager.iotfirmwaredefense.models.CryptoCertificates;
 import com.azure.resourcemanager.iotfirmwaredefense.models.CryptoKeys;
 import com.azure.resourcemanager.iotfirmwaredefense.models.Cves;
 import com.azure.resourcemanager.iotfirmwaredefense.models.Firmwares;
+import com.azure.resourcemanager.iotfirmwaredefense.models.LatestCves;
 import com.azure.resourcemanager.iotfirmwaredefense.models.Operations;
 import com.azure.resourcemanager.iotfirmwaredefense.models.PasswordHashes;
 import com.azure.resourcemanager.iotfirmwaredefense.models.SbomComponents;
@@ -76,6 +78,8 @@ public final class IoTFirmwareDefenseManager {
     private CryptoKeys cryptoKeys;
 
     private Cves cves;
+
+    private LatestCves latestCves;
 
     private PasswordHashes passwordHashes;
 
@@ -384,6 +388,18 @@ public final class IoTFirmwareDefenseManager {
             this.cves = new CvesImpl(clientObject.getCves(), this);
         }
         return cves;
+    }
+
+    /**
+     * Gets the resource collection API of LatestCves.
+     * 
+     * @return Resource collection API of LatestCves.
+     */
+    public LatestCves latestCves() {
+        if (this.latestCves == null) {
+            this.latestCves = new LatestCvesImpl(clientObject.getLatestCves(), this);
+        }
+        return latestCves;
     }
 
     /**

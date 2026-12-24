@@ -23,7 +23,7 @@ public final class BinaryHardeningsListByFirmwareMockTests {
     @Test
     public void testListByFirmware() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"binaryHardeningId\":\"ae\",\"securityHardeningFeatures\":{\"noExecute\":false,\"positionIndependentExecutable\":false,\"relocationReadOnly\":true,\"canary\":true,\"stripped\":true},\"executableArchitecture\":\"qzpiyyl\",\"filePath\":\"lnswhcc\",\"executableClass\":\"x86\",\"runpath\":\"aivwitqscywu\",\"rpath\":\"woluhczbwemhair\",\"provisioningState\":\"Pending\"},\"id\":\"z\",\"name\":\"wmsweypqwd\",\"type\":\"ggicccnxqhue\"}]}";
+            = "{\"value\":[{\"properties\":{\"binaryHardeningId\":\"lvez\",\"securityHardeningFeatures\":{\"noExecute\":true,\"positionIndependentExecutable\":false,\"relocationReadOnly\":true,\"canary\":false,\"stripped\":false},\"executableArchitecture\":\"wkyhkobopgxe\",\"filePath\":\"owepbqpcrfkb\",\"executableClass\":\"x64\",\"runpath\":\"njv\",\"rpath\":\"wxlp\",\"provisioningState\":\"Extracting\"},\"id\":\"tn\",\"name\":\"htjsying\",\"type\":\"fq\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,18 +33,18 @@ public final class BinaryHardeningsListByFirmwareMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<BinaryHardeningResource> response = manager.binaryHardenings()
-            .listByFirmware("bminrfdwoyuhhzi", "iefozbhdmsml", "zqhof", com.azure.core.util.Context.NONE);
+            .listByFirmware("semdwzrmu", "apfcqdpsq", "qvpsvuoymg", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("ae", response.iterator().next().binaryHardeningId());
-        Assertions.assertFalse(response.iterator().next().securityHardeningFeatures().noExecute());
+        Assertions.assertEquals("lvez", response.iterator().next().binaryHardeningId());
+        Assertions.assertTrue(response.iterator().next().securityHardeningFeatures().noExecute());
         Assertions.assertFalse(response.iterator().next().securityHardeningFeatures().positionIndependentExecutable());
         Assertions.assertTrue(response.iterator().next().securityHardeningFeatures().relocationReadOnly());
-        Assertions.assertTrue(response.iterator().next().securityHardeningFeatures().canary());
-        Assertions.assertTrue(response.iterator().next().securityHardeningFeatures().stripped());
-        Assertions.assertEquals("qzpiyyl", response.iterator().next().executableArchitecture());
-        Assertions.assertEquals("lnswhcc", response.iterator().next().filePath());
-        Assertions.assertEquals(ExecutableClass.X86, response.iterator().next().executableClass());
-        Assertions.assertEquals("aivwitqscywu", response.iterator().next().runpath());
-        Assertions.assertEquals("woluhczbwemhair", response.iterator().next().rpath());
+        Assertions.assertFalse(response.iterator().next().securityHardeningFeatures().canary());
+        Assertions.assertFalse(response.iterator().next().securityHardeningFeatures().stripped());
+        Assertions.assertEquals("wkyhkobopgxe", response.iterator().next().executableArchitecture());
+        Assertions.assertEquals("owepbqpcrfkb", response.iterator().next().filePath());
+        Assertions.assertEquals(ExecutableClass.X64, response.iterator().next().executableClass());
+        Assertions.assertEquals("njv", response.iterator().next().runpath());
+        Assertions.assertEquals("wxlp", response.iterator().next().rpath());
     }
 }

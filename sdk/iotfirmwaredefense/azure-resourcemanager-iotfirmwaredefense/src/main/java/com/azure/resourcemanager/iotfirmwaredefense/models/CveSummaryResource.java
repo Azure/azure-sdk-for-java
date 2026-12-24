@@ -55,6 +55,11 @@ public final class CveSummaryResource extends SummaryResourceProperties {
      */
     private String schemaVersion;
 
+    /*
+     * Total number of CVEs found in the CISA KEV (Known Exploited Vulnerabilities) catalog.
+     */
+    private Long cisaKevCount;
+
     /**
      * Creates an instance of CveSummaryResource class.
      */
@@ -135,6 +140,16 @@ public final class CveSummaryResource extends SummaryResourceProperties {
     }
 
     /**
+     * Get the cisaKevCount property: Total number of CVEs found in the CISA KEV (Known Exploited Vulnerabilities)
+     * catalog.
+     * 
+     * @return the cisaKevCount value.
+     */
+    public Long cisaKevCount() {
+        return this.cisaKevCount;
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override
@@ -148,6 +163,7 @@ public final class CveSummaryResource extends SummaryResourceProperties {
         jsonWriter.writeNumberField("lowCveCount", this.lowCveCount);
         jsonWriter.writeNumberField("unknownCveCount", this.unknownCveCount);
         jsonWriter.writeStringField("schemaVersion", this.schemaVersion);
+        jsonWriter.writeNumberField("cisaKevCount", this.cisaKevCount);
         return jsonWriter.writeEndObject();
     }
 
@@ -185,6 +201,8 @@ public final class CveSummaryResource extends SummaryResourceProperties {
                     deserializedCveSummaryResource.unknownCveCount = reader.getNullable(JsonReader::getLong);
                 } else if ("schemaVersion".equals(fieldName)) {
                     deserializedCveSummaryResource.schemaVersion = reader.getString();
+                } else if ("cisaKevCount".equals(fieldName)) {
+                    deserializedCveSummaryResource.cisaKevCount = reader.getNullable(JsonReader::getLong);
                 } else {
                     reader.skipChildren();
                 }

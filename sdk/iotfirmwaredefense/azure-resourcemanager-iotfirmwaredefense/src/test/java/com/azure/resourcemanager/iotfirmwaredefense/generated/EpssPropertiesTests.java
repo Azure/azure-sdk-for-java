@@ -11,9 +11,9 @@ import org.junit.jupiter.api.Assertions;
 public final class EpssPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        EpssProperties model = BinaryData.fromString("{\"score\":81.30636963126993,\"percentile\":63.213526033589716}")
+        EpssProperties model = BinaryData.fromString("{\"score\":14.079251337033272,\"percentile\":57.32810639523159}")
             .toObject(EpssProperties.class);
-        Assertions.assertEquals(81.30636963126993D, model.score());
-        Assertions.assertEquals(63.213526033589716D, model.percentile());
+        Assertions.assertEquals(14.079251337033272D, model.score());
+        Assertions.assertEquals(57.32810639523159D, model.percentile());
     }
 }

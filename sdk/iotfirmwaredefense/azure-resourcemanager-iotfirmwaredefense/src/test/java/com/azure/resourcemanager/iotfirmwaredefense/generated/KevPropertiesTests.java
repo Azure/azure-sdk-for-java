@@ -14,11 +14,11 @@ public final class KevPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         KevProperties model = BinaryData.fromString(
-            "{\"knownRansomwareCampaignUse\":\"Unknown\",\"dateAdded\":\"2021-08-04T15:53:59Z\",\"remediationDueDate\":\"2021-05-01T17:10:45Z\",\"requiredAction\":\"twss\"}")
+            "{\"knownRansomwareCampaignUse\":\"Known\",\"dateAdded\":\"2021-01-14T07:52:43Z\",\"remediationDueDate\":\"2021-02-10T10:28:36Z\",\"requiredAction\":\"dzyexznelixh\"}")
             .toObject(KevProperties.class);
-        Assertions.assertEquals(RansomwareCampaignUse.UNKNOWN, model.knownRansomwareCampaignUse());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-08-04T15:53:59Z"), model.dateAdded());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-05-01T17:10:45Z"), model.remediationDueDate());
-        Assertions.assertEquals("twss", model.requiredAction());
+        Assertions.assertEquals(RansomwareCampaignUse.KNOWN, model.knownRansomwareCampaignUse());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-01-14T07:52:43Z"), model.dateAdded());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-02-10T10:28:36Z"), model.remediationDueDate());
+        Assertions.assertEquals("dzyexznelixh", model.requiredAction());
     }
 }

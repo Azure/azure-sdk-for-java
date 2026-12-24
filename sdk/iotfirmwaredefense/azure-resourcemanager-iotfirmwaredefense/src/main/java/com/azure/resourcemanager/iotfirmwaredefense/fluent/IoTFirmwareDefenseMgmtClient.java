@@ -96,6 +96,13 @@ public interface IoTFirmwareDefenseMgmtClient {
     CvesClient getCves();
 
     /**
+     * Gets the LatestCvesClient object to access its operations.
+     * 
+     * @return the LatestCvesClient object.
+     */
+    LatestCvesClient getLatestCves();
+
+    /**
      * Gets the PasswordHashesClient object to access its operations.
      * 
      * @return the PasswordHashesClient object.

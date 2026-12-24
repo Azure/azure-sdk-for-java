@@ -12,8 +12,8 @@ public final class UsageMetricListResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         UsageMetricListResult model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"monthlyFirmwareUploadCount\":4327896689449869677,\"totalFirmwareCount\":2698439393081810654,\"provisioningState\":\"Extracting\"},\"id\":\"mg\",\"name\":\"opkwhojv\",\"type\":\"ajqgxy\"},{\"properties\":{\"monthlyFirmwareUploadCount\":7500274521983784453,\"totalFirmwareCount\":8191946554711009380,\"provisioningState\":\"Canceled\"},\"id\":\"vmkcx\",\"name\":\"zapvhelx\",\"type\":\"rgly\"},{\"properties\":{\"monthlyFirmwareUploadCount\":1729923694834862702,\"totalFirmwareCount\":3729632374595732416,\"provisioningState\":\"Canceled\"},\"id\":\"uejrjxgc\",\"name\":\"qibrhosxsdqrhzoy\",\"type\":\"i\"}],\"nextLink\":\"rq\"}")
+            "{\"value\":[{\"properties\":{\"monthlyFirmwareUploadCount\":3114947430528398041,\"totalFirmwareCount\":5159545753987045687,\"provisioningState\":\"Succeeded\"},\"id\":\"yfxrx\",\"name\":\"l\",\"type\":\"ptramxj\"},{\"properties\":{\"monthlyFirmwareUploadCount\":2475556644072842504,\"totalFirmwareCount\":3439463629591406612,\"provisioningState\":\"Canceled\"},\"id\":\"qlcvydy\",\"name\":\"atdooaojkniod\",\"type\":\"oo\"},{\"properties\":{\"monthlyFirmwareUploadCount\":5265443310761432993,\"totalFirmwareCount\":8980911642598746949,\"provisioningState\":\"Pending\"},\"id\":\"msbvdkcrodtjinf\",\"name\":\"jlfltkacjvefkdlf\",\"type\":\"akggkfpag\"},{\"properties\":{\"monthlyFirmwareUploadCount\":2480554516910832581,\"totalFirmwareCount\":7470928565678818829,\"provisioningState\":\"Pending\"},\"id\":\"lyls\",\"name\":\"xkqjnsjervt\",\"type\":\"agxsdszuemps\"}],\"nextLink\":\"kfzbeyvpnqicvi\"}")
             .toObject(UsageMetricListResult.class);
-        Assertions.assertEquals("rq", model.nextLink());
+        Assertions.assertEquals("kfzbeyvpnqicvi", model.nextLink());
     }
 }

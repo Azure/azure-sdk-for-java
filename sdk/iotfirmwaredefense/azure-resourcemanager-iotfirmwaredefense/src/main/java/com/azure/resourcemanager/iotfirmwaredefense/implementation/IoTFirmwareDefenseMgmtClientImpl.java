@@ -33,6 +33,7 @@ import com.azure.resourcemanager.iotfirmwaredefense.fluent.CryptoKeysClient;
 import com.azure.resourcemanager.iotfirmwaredefense.fluent.CvesClient;
 import com.azure.resourcemanager.iotfirmwaredefense.fluent.FirmwaresClient;
 import com.azure.resourcemanager.iotfirmwaredefense.fluent.IoTFirmwareDefenseMgmtClient;
+import com.azure.resourcemanager.iotfirmwaredefense.fluent.LatestCvesClient;
 import com.azure.resourcemanager.iotfirmwaredefense.fluent.OperationsClient;
 import com.azure.resourcemanager.iotfirmwaredefense.fluent.PasswordHashesClient;
 import com.azure.resourcemanager.iotfirmwaredefense.fluent.SbomComponentsClient;
@@ -237,6 +238,20 @@ public final class IoTFirmwareDefenseMgmtClientImpl implements IoTFirmwareDefens
     }
 
     /**
+     * The LatestCvesClient object to access its operations.
+     */
+    private final LatestCvesClient latestCves;
+
+    /**
+     * Gets the LatestCvesClient object to access its operations.
+     * 
+     * @return the LatestCvesClient object.
+     */
+    public LatestCvesClient getLatestCves() {
+        return this.latestCves;
+    }
+
+    /**
      * The PasswordHashesClient object to access its operations.
      */
     private final PasswordHashesClient passwordHashes;
@@ -323,7 +338,7 @@ public final class IoTFirmwareDefenseMgmtClientImpl implements IoTFirmwareDefens
         this.defaultPollInterval = defaultPollInterval;
         this.endpoint = endpoint;
         this.subscriptionId = subscriptionId;
-        this.apiVersion = "2026-06-01-preview";
+        this.apiVersion = "2026-10-01-preview";
         this.operations = new OperationsClientImpl(this);
         this.firmwares = new FirmwaresClientImpl(this);
         this.workspaces = new WorkspacesClientImpl(this);
@@ -331,6 +346,7 @@ public final class IoTFirmwareDefenseMgmtClientImpl implements IoTFirmwareDefens
         this.cryptoCertificates = new CryptoCertificatesClientImpl(this);
         this.cryptoKeys = new CryptoKeysClientImpl(this);
         this.cves = new CvesClientImpl(this);
+        this.latestCves = new LatestCvesClientImpl(this);
         this.passwordHashes = new PasswordHashesClientImpl(this);
         this.sbomComponents = new SbomComponentsClientImpl(this);
         this.summaries = new SummariesClientImpl(this);
