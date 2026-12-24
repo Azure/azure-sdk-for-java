@@ -89,9 +89,9 @@ public final class NetworkSecurityPerimetersClientImpl implements InnerSupportsG
             @HeaderParam("Accept") String accept, Context context);
 
         @Put("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Network/networkSecurityPerimeters/{networkSecurityPerimeterName}")
-        @ExpectedResponses({ 200, 201 })
+        @ExpectedResponses({ 200, 201, 202 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Mono<Response<NetworkSecurityPerimeterInner>> createOrUpdate(@HostParam("endpoint") String endpoint,
+        Mono<Response<Flux<ByteBuffer>>> createOrUpdate(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
             @PathParam("resourceGroupName") String resourceGroupName,
             @PathParam("networkSecurityPerimeterName") String networkSecurityPerimeterName,
@@ -153,7 +153,7 @@ public final class NetworkSecurityPerimetersClientImpl implements InnerSupportsG
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    private static final String TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE = "2026-05-01";
+    private static final String TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE = "2026-07-01";
 
     private static final String APPLICATION_JSON = "application/json";
 
@@ -184,7 +184,7 @@ public final class NetworkSecurityPerimetersClientImpl implements InnerSupportsG
             return Mono.error(validationError);
         }
         return withContext(context -> service.getByResourceGroup(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
             networkSecurityPerimeterName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
@@ -214,7 +214,7 @@ public final class NetworkSecurityPerimetersClientImpl implements InnerSupportsG
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.getByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.getByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkSecurityPerimeterName, APPLICATION_JSON,
             context);
     }
@@ -243,7 +243,7 @@ public final class NetworkSecurityPerimetersClientImpl implements InnerSupportsG
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<NetworkSecurityPerimeterInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
+    public Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String networkSecurityPerimeterName, NetworkSecurityPerimeterInner parameters) {
         IllegalArgumentException validationError;
         if ((validationError = validateClientProperties()) != null) {
@@ -261,7 +261,7 @@ public final class NetworkSecurityPerimetersClientImpl implements InnerSupportsG
             parameters.validate();
         }
         return withContext(context -> service.createOrUpdate(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
             networkSecurityPerimeterName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
             () -> this.client.getContext());
     }
@@ -280,7 +280,7 @@ public final class NetworkSecurityPerimetersClientImpl implements InnerSupportsG
      * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<Response<NetworkSecurityPerimeterInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
+    private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String networkSecurityPerimeterName, NetworkSecurityPerimeterInner parameters, Context context) {
         IllegalArgumentException validationError;
         if ((validationError = validateClientProperties()) != null) {
@@ -298,33 +298,103 @@ public final class NetworkSecurityPerimetersClientImpl implements InnerSupportsG
             parameters.validate();
         }
         context = this.client.mergeContext(context);
-        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkSecurityPerimeterName, APPLICATION_JSON,
             APPLICATION_JSON, parameters, context);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public PollerFlux<PollResult<NetworkSecurityPerimeterInner>, NetworkSecurityPerimeterInner>
+        beginCreateOrUpdateAsync(String resourceGroupName, String networkSecurityPerimeterName,
+            NetworkSecurityPerimeterInner parameters) {
+        Mono<Response<Flux<ByteBuffer>>> mono
+            = createOrUpdateWithResponseAsync(resourceGroupName, networkSecurityPerimeterName, parameters);
+        return this.client.<NetworkSecurityPerimeterInner, NetworkSecurityPerimeterInner>getLroResult(mono,
+            this.client.getHttpPipeline(), NetworkSecurityPerimeterInner.class, NetworkSecurityPerimeterInner.class,
+            this.client.getContext());
+    }
+
+    /**
+     * Creates or updates a Network Security Perimeter.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param networkSecurityPerimeterName The name of the network security perimeter.
+     * @param parameters Parameter supplied to create or update the network security perimeter.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of the Network Security Perimeter resource.
+     */
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    private PollerFlux<PollResult<NetworkSecurityPerimeterInner>, NetworkSecurityPerimeterInner>
+        beginCreateOrUpdateAsync(String resourceGroupName, String networkSecurityPerimeterName,
+            NetworkSecurityPerimeterInner parameters, Context context) {
+        context = this.client.mergeContext(context);
+        Mono<Response<Flux<ByteBuffer>>> mono
+            = createOrUpdateWithResponseAsync(resourceGroupName, networkSecurityPerimeterName, parameters, context);
+        return this.client.<NetworkSecurityPerimeterInner, NetworkSecurityPerimeterInner>getLroResult(mono,
+            this.client.getHttpPipeline(), NetworkSecurityPerimeterInner.class, NetworkSecurityPerimeterInner.class,
+            context);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public SyncPoller<PollResult<NetworkSecurityPerimeterInner>, NetworkSecurityPerimeterInner> beginCreateOrUpdate(
+        String resourceGroupName, String networkSecurityPerimeterName, NetworkSecurityPerimeterInner parameters) {
+        return this.beginCreateOrUpdateAsync(resourceGroupName, networkSecurityPerimeterName, parameters)
+            .getSyncPoller();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public SyncPoller<PollResult<NetworkSecurityPerimeterInner>, NetworkSecurityPerimeterInner> beginCreateOrUpdate(
+        String resourceGroupName, String networkSecurityPerimeterName, NetworkSecurityPerimeterInner parameters,
+        Context context) {
+        return this.beginCreateOrUpdateAsync(resourceGroupName, networkSecurityPerimeterName, parameters, context)
+            .getSyncPoller();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<NetworkSecurityPerimeterInner> createOrUpdateAsync(String resourceGroupName,
         String networkSecurityPerimeterName, NetworkSecurityPerimeterInner parameters) {
-        return createOrUpdateWithResponseAsync(resourceGroupName, networkSecurityPerimeterName, parameters)
-            .flatMap(res -> Mono.justOrEmpty(res.getValue()));
+        return beginCreateOrUpdateAsync(resourceGroupName, networkSecurityPerimeterName, parameters).last()
+            .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    @Override
+    /**
+     * Creates or updates a Network Security Perimeter.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param networkSecurityPerimeterName The name of the network security perimeter.
+     * @param parameters Parameter supplied to create or update the network security perimeter.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the Network Security Perimeter resource on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<NetworkSecurityPerimeterInner> createOrUpdateWithResponse(String resourceGroupName,
+    private Mono<NetworkSecurityPerimeterInner> createOrUpdateAsync(String resourceGroupName,
         String networkSecurityPerimeterName, NetworkSecurityPerimeterInner parameters, Context context) {
-        return createOrUpdateWithResponseAsync(resourceGroupName, networkSecurityPerimeterName, parameters, context)
-            .block();
+        return beginCreateOrUpdateAsync(resourceGroupName, networkSecurityPerimeterName, parameters, context).last()
+            .flatMap(this.client::getLroFinalResultOrError);
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public NetworkSecurityPerimeterInner createOrUpdate(String resourceGroupName, String networkSecurityPerimeterName,
         NetworkSecurityPerimeterInner parameters) {
-        return createOrUpdateWithResponse(resourceGroupName, networkSecurityPerimeterName, parameters, Context.NONE)
-            .getValue();
+        return createOrUpdateAsync(resourceGroupName, networkSecurityPerimeterName, parameters).block();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public NetworkSecurityPerimeterInner createOrUpdate(String resourceGroupName, String networkSecurityPerimeterName,
+        NetworkSecurityPerimeterInner parameters, Context context) {
+        return createOrUpdateAsync(resourceGroupName, networkSecurityPerimeterName, parameters, context).block();
     }
 
     @Override
@@ -346,7 +416,7 @@ public final class NetworkSecurityPerimetersClientImpl implements InnerSupportsG
         } else {
             parameters.validate();
         }
-        return withContext(context -> service.patch(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return withContext(context -> service.patch(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkSecurityPerimeterName, APPLICATION_JSON,
             APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
@@ -383,7 +453,7 @@ public final class NetworkSecurityPerimetersClientImpl implements InnerSupportsG
             parameters.validate();
         }
         context = this.client.mergeContext(context);
-        return service.patch(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.patch(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkSecurityPerimeterName, APPLICATION_JSON,
             APPLICATION_JSON, parameters, context);
     }
@@ -424,7 +494,7 @@ public final class NetworkSecurityPerimetersClientImpl implements InnerSupportsG
         if ((validationError = validateNotNull(networkSecurityPerimeterName, "networkSecurityPerimeterName")) != null) {
             return Mono.error(validationError);
         }
-        return withContext(context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return withContext(context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkSecurityPerimeterName, forceDeletion, context),
             () -> this.client.getContext());
     }
@@ -455,7 +525,7 @@ public final class NetworkSecurityPerimetersClientImpl implements InnerSupportsG
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkSecurityPerimeterName, forceDeletion, context);
     }
 
@@ -594,7 +664,7 @@ public final class NetworkSecurityPerimetersClientImpl implements InnerSupportsG
         }
         return withContext(
             context -> service
-                .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+                .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                     this.client.getSubscriptionId(), resourceGroupName, top, skipToken, APPLICATION_JSON, context)
                 .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
             () -> this.client.getContext());
@@ -628,7 +698,7 @@ public final class NetworkSecurityPerimetersClientImpl implements InnerSupportsG
         }
         context = this.client.mergeContext(context);
         return service
-            .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                 this.client.getSubscriptionId(), resourceGroupName, top, skipToken, APPLICATION_JSON, context)
             .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
@@ -709,7 +779,7 @@ public final class NetworkSecurityPerimetersClientImpl implements InnerSupportsG
         }
         return withContext(
             context -> service
-                .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(),
+                .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(),
                     top, skipToken, APPLICATION_JSON, context)
                 .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
             () -> this.client.getContext());
@@ -739,7 +809,7 @@ public final class NetworkSecurityPerimetersClientImpl implements InnerSupportsG
         }
         context = this.client.mergeContext(context);
         return service
-            .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), top,
+            .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), top,
                 skipToken, APPLICATION_JSON, context)
             .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }

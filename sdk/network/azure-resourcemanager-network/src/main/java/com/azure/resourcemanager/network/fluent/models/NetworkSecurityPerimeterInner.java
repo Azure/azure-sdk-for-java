@@ -10,6 +10,7 @@ import com.azure.core.util.logging.ClientLogger;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
+import com.azure.resourcemanager.network.models.NspCreateMode;
 import com.azure.resourcemanager.network.models.NspProvisioningState;
 import com.azure.resourcemanager.network.models.SecurityPerimeterTrackedResource;
 import java.io.IOException;
@@ -134,6 +135,62 @@ public final class NetworkSecurityPerimeterInner extends SecurityPerimeterTracke
      */
     public String perimeterGuid() {
         return this.innerProperties() == null ? null : this.innerProperties().perimeterGuid();
+    }
+
+    /**
+     * Get the createMode property: The perimeter creation mode. When omitted, the createMode is set to Default. This
+     * property cannot be changed after creation.
+     * 
+     * @return the createMode value.
+     */
+    public NspCreateMode createMode() {
+        return this.innerProperties() == null ? null : this.innerProperties().createMode();
+    }
+
+    /**
+     * Set the createMode property: The perimeter creation mode. When omitted, the createMode is set to Default. This
+     * property cannot be changed after creation.
+     * 
+     * @param createMode the createMode value to set.
+     * @return the NetworkSecurityPerimeterInner object itself.
+     */
+    public NetworkSecurityPerimeterInner withCreateMode(NspCreateMode createMode) {
+        if (this.innerProperties() == null) {
+            this.innerProperties = new NetworkSecurityPerimeterProperties();
+        }
+        this.innerProperties().withCreateMode(createMode);
+        return this;
+    }
+
+    /**
+     * Get the remotePerimeterId property: The resource ID of the primary network security perimeter in another region
+     * for which the geo-linked perimeter is created. Required when createMode is GeoLinkedPerimeter and empty for a
+     * primary perimeter. The source/primary perimeter can itself be a geo-linked perimeter. This property cannot be
+     * changed after creation. E.g.
+     * "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Network/networkSecurityPerimeters/{networkSecurityPerimeterName}".
+     * 
+     * @return the remotePerimeterId value.
+     */
+    public String remotePerimeterId() {
+        return this.innerProperties() == null ? null : this.innerProperties().remotePerimeterId();
+    }
+
+    /**
+     * Set the remotePerimeterId property: The resource ID of the primary network security perimeter in another region
+     * for which the geo-linked perimeter is created. Required when createMode is GeoLinkedPerimeter and empty for a
+     * primary perimeter. The source/primary perimeter can itself be a geo-linked perimeter. This property cannot be
+     * changed after creation. E.g.
+     * "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Network/networkSecurityPerimeters/{networkSecurityPerimeterName}".
+     * 
+     * @param remotePerimeterId the remotePerimeterId value to set.
+     * @return the NetworkSecurityPerimeterInner object itself.
+     */
+    public NetworkSecurityPerimeterInner withRemotePerimeterId(String remotePerimeterId) {
+        if (this.innerProperties() == null) {
+            this.innerProperties = new NetworkSecurityPerimeterProperties();
+        }
+        this.innerProperties().withRemotePerimeterId(remotePerimeterId);
+        return this;
     }
 
     /**

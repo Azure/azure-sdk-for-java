@@ -17,7 +17,7 @@ import java.util.Arrays;
  */
 public final class InboundSecurityRuleOperationCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-05-01/InboundSecurityRuleSourceIPProtocolPut.json
+     * x-ms-original-file: 2026-07-01/InboundSecurityRuleSourceIPProtocolPut.json
      */
     /**
      * Sample code: Create or update a Permanent Internet Ingress rule with SourceIPProtocol load distribution.
@@ -42,7 +42,7 @@ public final class InboundSecurityRuleOperationCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-05-01/InboundSecurityRuleSourceIPPut.json
+     * x-ms-original-file: 2026-07-01/InboundSecurityRuleSourceIPPut.json
      */
     /**
      * Sample code: Create or update a Permanent Internet Ingress rule with SourceIP load distribution.
@@ -67,7 +67,7 @@ public final class InboundSecurityRuleOperationCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-05-01/InboundSecurityRulePut.json
+     * x-ms-original-file: 2026-07-01/InboundSecurityRulePut.json
      */
     /**
      * Sample code: Create Network Virtual Appliance Inbound Security Rules.

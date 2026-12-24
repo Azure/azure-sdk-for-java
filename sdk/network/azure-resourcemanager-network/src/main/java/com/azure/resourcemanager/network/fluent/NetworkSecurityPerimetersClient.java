@@ -97,8 +97,55 @@ public interface NetworkSecurityPerimetersClient extends InnerSupportsGet<Networ
      * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<Response<NetworkSecurityPerimeterInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
+    Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String networkSecurityPerimeterName, NetworkSecurityPerimeterInner parameters);
+
+    /**
+     * Creates or updates a Network Security Perimeter.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param networkSecurityPerimeterName The name of the network security perimeter.
+     * @param parameters Parameter supplied to create or update the network security perimeter.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws com.azure.core.management.exception.ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of the Network Security Perimeter resource.
+     */
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    PollerFlux<PollResult<NetworkSecurityPerimeterInner>, NetworkSecurityPerimeterInner> beginCreateOrUpdateAsync(
+        String resourceGroupName, String networkSecurityPerimeterName, NetworkSecurityPerimeterInner parameters);
+
+    /**
+     * Creates or updates a Network Security Perimeter.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param networkSecurityPerimeterName The name of the network security perimeter.
+     * @param parameters Parameter supplied to create or update the network security perimeter.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws com.azure.core.management.exception.ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of the Network Security Perimeter resource.
+     */
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    SyncPoller<PollResult<NetworkSecurityPerimeterInner>, NetworkSecurityPerimeterInner> beginCreateOrUpdate(
+        String resourceGroupName, String networkSecurityPerimeterName, NetworkSecurityPerimeterInner parameters);
+
+    /**
+     * Creates or updates a Network Security Perimeter.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param networkSecurityPerimeterName The name of the network security perimeter.
+     * @param parameters Parameter supplied to create or update the network security perimeter.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws com.azure.core.management.exception.ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of the Network Security Perimeter resource.
+     */
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    SyncPoller<PollResult<NetworkSecurityPerimeterInner>, NetworkSecurityPerimeterInner> beginCreateOrUpdate(
+        String resourceGroupName, String networkSecurityPerimeterName, NetworkSecurityPerimeterInner parameters,
+        Context context);
 
     /**
      * Creates or updates a Network Security Perimeter.
@@ -121,22 +168,6 @@ public interface NetworkSecurityPerimetersClient extends InnerSupportsGet<Networ
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param networkSecurityPerimeterName The name of the network security perimeter.
      * @param parameters Parameter supplied to create or update the network security perimeter.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws com.azure.core.management.exception.ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the Network Security Perimeter resource along with {@link Response}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    Response<NetworkSecurityPerimeterInner> createOrUpdateWithResponse(String resourceGroupName,
-        String networkSecurityPerimeterName, NetworkSecurityPerimeterInner parameters, Context context);
-
-    /**
-     * Creates or updates a Network Security Perimeter.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkSecurityPerimeterName The name of the network security perimeter.
-     * @param parameters Parameter supplied to create or update the network security perimeter.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.core.management.exception.ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
@@ -145,6 +176,22 @@ public interface NetworkSecurityPerimetersClient extends InnerSupportsGet<Networ
     @ServiceMethod(returns = ReturnType.SINGLE)
     NetworkSecurityPerimeterInner createOrUpdate(String resourceGroupName, String networkSecurityPerimeterName,
         NetworkSecurityPerimeterInner parameters);
+
+    /**
+     * Creates or updates a Network Security Perimeter.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param networkSecurityPerimeterName The name of the network security perimeter.
+     * @param parameters Parameter supplied to create or update the network security perimeter.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws com.azure.core.management.exception.ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the Network Security Perimeter resource.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    NetworkSecurityPerimeterInner createOrUpdate(String resourceGroupName, String networkSecurityPerimeterName,
+        NetworkSecurityPerimeterInner parameters, Context context);
 
     /**
      * Patch Tags for a Network Security Perimeter.

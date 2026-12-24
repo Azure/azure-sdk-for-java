@@ -34,7 +34,7 @@ import java.util.Map;
  */
 public final class NetworkVirtualAppliancesCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-05-01/NetworkVirtualApplianceVnetNetworkProfilePut.json
+     * x-ms-original-file: 2026-07-01/NetworkVirtualApplianceVnetNetworkProfilePut.json
      */
     /**
      * Sample code: Create NVA in VNet with PrivateNic &amp; PublicNic, including NetworkProfile.
@@ -103,7 +103,7 @@ public final class NetworkVirtualAppliancesCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-05-01/NetworkVirtualApplianceVhubIPv4Put.json
+     * x-ms-original-file: 2026-07-01/NetworkVirtualApplianceVhubIPv4Put.json
      */
     /**
      * Sample code: Create NVA in Virtual Hub for IPv4.
@@ -162,7 +162,7 @@ public final class NetworkVirtualAppliancesCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-05-01/NetworkVirtualApplianceVhubSourceIPPut.json
+     * x-ms-original-file: 2026-07-01/NetworkVirtualApplianceVhubSourceIPPut.json
      */
     /**
      * Sample code: Create or update a managed NVA in a virtual hub with SourceIP load distribution.
@@ -187,7 +187,7 @@ public final class NetworkVirtualAppliancesCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-05-01/NetworkVirtualApplianceVhubDualStackPut.json
+     * x-ms-original-file: 2026-07-01/NetworkVirtualApplianceVhubDualStackPut.json
      */
     /**
      * Sample code: Create NVA in Virtual Hub for IPv4 and IPv6.
@@ -217,7 +217,7 @@ public final class NetworkVirtualAppliancesCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-05-01/NetworkVirtualApplianceVnetBasicPut.json
+     * x-ms-original-file: 2026-07-01/NetworkVirtualApplianceVnetBasicPut.json
      */
     /**
      * Sample code: Create NVA in VNet with PrivateNic &amp; PublicNic.
@@ -256,7 +256,7 @@ public final class NetworkVirtualAppliancesCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-05-01/NetworkVirtualAppliancePut.json
+     * x-ms-original-file: 2026-07-01/NetworkVirtualAppliancePut.json
      */
     /**
      * Sample code: Create NetworkVirtualAppliance.
@@ -315,7 +315,7 @@ public final class NetworkVirtualAppliancesCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-05-01/NetworkVirtualApplianceVhubSourceIPProtocolPut.json
+     * x-ms-original-file: 2026-07-01/NetworkVirtualApplianceVhubSourceIPProtocolPut.json
      */
     /**
      * Sample code: Create or update a managed NVA in a virtual hub with SourceIPProtocol load distribution.
@@ -340,7 +340,7 @@ public final class NetworkVirtualAppliancesCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-05-01/NetworkVirtualApplianceVnetAdditionalPublicPut.json
+     * x-ms-original-file: 2026-07-01/NetworkVirtualApplianceVnetAdditionalPublicPut.json
      */
     /**
      * Sample code: Create NVA in VNet with PrivateNic, PublicNic &amp; AdditionalPublicNic.
@@ -384,7 +384,7 @@ public final class NetworkVirtualAppliancesCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-05-01/NetworkVirtualApplianceVnetDualStackPut.json
+     * x-ms-original-file: 2026-07-01/NetworkVirtualApplianceVnetDualStackPut.json
      */
     /**
      * Sample code: Create NVA in VNet for IPv4 and IPv6.
@@ -422,7 +422,7 @@ public final class NetworkVirtualAppliancesCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-05-01/NetworkVirtualApplianceSaaSPut.json
+     * x-ms-original-file: 2026-07-01/NetworkVirtualApplianceSaaSPut.json
      */
     /**
      * Sample code: Create SaaS NetworkVirtualAppliance.
@@ -441,7 +441,7 @@ public final class NetworkVirtualAppliancesCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-05-01/NetworkVirtualApplianceVnetIPv4Put.json
+     * x-ms-original-file: 2026-07-01/NetworkVirtualApplianceVnetIPv4Put.json
      */
     /**
      * Sample code: Create NVA in VNet for IPv4.
@@ -479,7 +479,7 @@ public final class NetworkVirtualAppliancesCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-05-01/NetworkVirtualApplianceVnetAdditionalPrivatePut.json
+     * x-ms-original-file: 2026-07-01/NetworkVirtualApplianceVnetAdditionalPrivatePut.json
      */
     /**
      * Sample code: Create NVA in VNet with PrivateNic, PublicNic &amp; AdditionalPrivateNic.
@@ -523,7 +523,7 @@ public final class NetworkVirtualAppliancesCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-05-01/NetworkVirtualApplianceVnetIngressPut.json
+     * x-ms-original-file: 2026-07-01/NetworkVirtualApplianceVnetIngressPut.json
      */
     /**
      * Sample code: Create NVA in VNet with PrivateNic &amp; PublicNic, including Internet-Ingress.

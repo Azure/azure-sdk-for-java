@@ -68,7 +68,7 @@ public final class ServiceTagsClientImpl implements ServiceTagsClient {
             @PathParam("location") String location, @HeaderParam("Accept") String accept, Context context);
     }
 
-    private static final String TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE = "2026-05-01";
+    private static final String TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE = "2026-07-01";
 
     private static final String APPLICATION_JSON = "application/json";
 
@@ -90,7 +90,7 @@ public final class ServiceTagsClientImpl implements ServiceTagsClient {
         if ((validationError = validateNotNull(location, "location")) != null) {
             return Mono.error(validationError);
         }
-        return withContext(context -> service.list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return withContext(context -> service.list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), location, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
@@ -115,7 +115,7 @@ public final class ServiceTagsClientImpl implements ServiceTagsClient {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), location, APPLICATION_JSON, context);
     }
 

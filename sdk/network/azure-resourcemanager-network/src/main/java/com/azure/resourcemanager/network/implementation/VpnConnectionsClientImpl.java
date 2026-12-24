@@ -141,7 +141,7 @@ public final class VpnConnectionsClientImpl implements VpnConnectionsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    private static final String TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE = "2026-05-01";
+    private static final String TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE = "2026-07-01";
 
     private static final String APPLICATION_JSON = "application/json";
 
@@ -174,7 +174,7 @@ public final class VpnConnectionsClientImpl implements VpnConnectionsClient {
         if ((validationError = validateNotNull(connectionName, "connectionName")) != null) {
             return Mono.error(validationError);
         }
-        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, gatewayName, connectionName, APPLICATION_JSON, context),
             () -> this.client.getContext());
     }
@@ -208,7 +208,7 @@ public final class VpnConnectionsClientImpl implements VpnConnectionsClient {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, gatewayName, connectionName, APPLICATION_JSON, context);
     }
 
@@ -255,7 +255,7 @@ public final class VpnConnectionsClientImpl implements VpnConnectionsClient {
             vpnConnectionParameters.validate();
         }
         return withContext(context -> service.createOrUpdate(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, gatewayName,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, gatewayName,
             connectionName, APPLICATION_JSON, APPLICATION_JSON, vpnConnectionParameters, context),
             () -> this.client.getContext());
     }
@@ -295,7 +295,7 @@ public final class VpnConnectionsClientImpl implements VpnConnectionsClient {
             vpnConnectionParameters.validate();
         }
         context = this.client.mergeContext(context);
-        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, gatewayName, connectionName, APPLICATION_JSON,
             APPLICATION_JSON, vpnConnectionParameters, context);
     }
@@ -413,7 +413,7 @@ public final class VpnConnectionsClientImpl implements VpnConnectionsClient {
             return Mono.error(validationError);
         }
         return withContext(
-            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                 this.client.getSubscriptionId(), resourceGroupName, gatewayName, connectionName, context),
             () -> this.client.getContext());
     }
@@ -447,7 +447,7 @@ public final class VpnConnectionsClientImpl implements VpnConnectionsClient {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, gatewayName, connectionName, context);
     }
 
@@ -555,7 +555,7 @@ public final class VpnConnectionsClientImpl implements VpnConnectionsClient {
             parameters.validate();
         }
         return withContext(context -> service.startPacketCapture(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, gatewayName,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, gatewayName,
             vpnConnectionName, APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
@@ -594,7 +594,7 @@ public final class VpnConnectionsClientImpl implements VpnConnectionsClient {
             parameters.validate();
         }
         context = this.client.mergeContext(context);
-        return service.startPacketCapture(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.startPacketCapture(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, gatewayName, vpnConnectionName, APPLICATION_JSON,
             parameters, context);
     }
@@ -736,7 +736,7 @@ public final class VpnConnectionsClientImpl implements VpnConnectionsClient {
             parameters.validate();
         }
         return withContext(context -> service.stopPacketCapture(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, gatewayName,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, gatewayName,
             vpnConnectionName, APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
@@ -774,7 +774,7 @@ public final class VpnConnectionsClientImpl implements VpnConnectionsClient {
             parameters.validate();
         }
         context = this.client.mergeContext(context);
-        return service.stopPacketCapture(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.stopPacketCapture(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, gatewayName, vpnConnectionName, APPLICATION_JSON,
             parameters, context);
     }
@@ -918,7 +918,7 @@ public final class VpnConnectionsClientImpl implements VpnConnectionsClient {
         }
         return withContext(
             context -> service
-                .listByVpnGateway(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+                .listByVpnGateway(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                     this.client.getSubscriptionId(), resourceGroupName, gatewayName, APPLICATION_JSON, context)
                 .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
             () -> this.client.getContext());
@@ -951,7 +951,7 @@ public final class VpnConnectionsClientImpl implements VpnConnectionsClient {
         }
         context = this.client.mergeContext(context);
         return service
-            .listByVpnGateway(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            .listByVpnGateway(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                 this.client.getSubscriptionId(), resourceGroupName, gatewayName, APPLICATION_JSON, context)
             .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }

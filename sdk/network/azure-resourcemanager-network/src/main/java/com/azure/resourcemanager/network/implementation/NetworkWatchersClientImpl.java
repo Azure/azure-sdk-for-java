@@ -368,7 +368,7 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    private static final String TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE = "2026-05-01";
+    private static final String TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE = "2026-07-01";
 
     private static final String APPLICATION_JSON = "application/json";
 
@@ -399,7 +399,7 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             return Mono.error(validationError);
         }
         return withContext(
-            context -> service.getByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            context -> service.getByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                 this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, APPLICATION_JSON, context),
             () -> this.client.getContext());
     }
@@ -430,7 +430,7 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.getByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.getByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, APPLICATION_JSON, context);
     }
 
@@ -474,8 +474,9 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             parameters.validate();
         }
         return withContext(context -> service.createOrUpdate(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, networkWatcherName,
-            APPLICATION_JSON, APPLICATION_JSON, parameters, context), () -> this.client.getContext());
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            networkWatcherName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -509,7 +510,7 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             parameters.validate();
         }
         context = this.client.mergeContext(context);
-        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, APPLICATION_JSON, APPLICATION_JSON,
             parameters, context);
     }
@@ -555,9 +556,10 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
         } else {
             parameters.validate();
         }
-        return withContext(context -> service.updateTags(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-            this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, APPLICATION_JSON, APPLICATION_JSON,
-            parameters, context), () -> this.client.getContext());
+        return withContext(context -> service.updateTags(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            networkWatcherName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -591,7 +593,7 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             parameters.validate();
         }
         context = this.client.mergeContext(context);
-        return service.updateTags(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.updateTags(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, APPLICATION_JSON, APPLICATION_JSON,
             parameters, context);
     }
@@ -632,7 +634,7 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             return Mono.error(validationError);
         }
         return withContext(
-            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                 this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, context),
             () -> this.client.getContext());
     }
@@ -662,7 +664,7 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, context);
     }
 
@@ -764,7 +766,7 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
         }
         return withContext(
             context -> service
-                .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+                .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                     this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
                 .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
             () -> this.client.getContext());
@@ -793,7 +795,7 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
         }
         context = this.client.mergeContext(context);
         return service
-            .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                 this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
             .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
@@ -849,7 +851,7 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
         }
         return withContext(
             context -> service
-                .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(),
+                .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(),
                     APPLICATION_JSON, context)
                 .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
             () -> this.client.getContext());
@@ -873,7 +875,7 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
         }
         context = this.client.mergeContext(context);
         return service
-            .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(),
+            .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(),
                 APPLICATION_JSON, context)
             .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
@@ -931,8 +933,9 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             parameters.validate();
         }
         return withContext(context -> service.getTopology(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, networkWatcherName,
-            APPLICATION_JSON, APPLICATION_JSON, parameters, context), () -> this.client.getContext());
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            networkWatcherName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -967,7 +970,7 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             parameters.validate();
         }
         context = this.client.mergeContext(context);
-        return service.getTopology(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.getTopology(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, APPLICATION_JSON, APPLICATION_JSON,
             parameters, context);
     }
@@ -1014,8 +1017,9 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             parameters.validate();
         }
         return withContext(context -> service.verifyIpFlow(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, networkWatcherName,
-            APPLICATION_JSON, APPLICATION_JSON, parameters, context), () -> this.client.getContext());
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            networkWatcherName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1050,7 +1054,7 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             parameters.validate();
         }
         context = this.client.mergeContext(context);
-        return service.verifyIpFlow(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.verifyIpFlow(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, APPLICATION_JSON, APPLICATION_JSON,
             parameters, context);
     }
@@ -1163,9 +1167,10 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
         } else {
             parameters.validate();
         }
-        return withContext(context -> service.getNextHop(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-            this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, APPLICATION_JSON, APPLICATION_JSON,
-            parameters, context), () -> this.client.getContext());
+        return withContext(context -> service.getNextHop(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            networkWatcherName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1199,7 +1204,7 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             parameters.validate();
         }
         context = this.client.mergeContext(context);
-        return service.getNextHop(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.getNextHop(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, APPLICATION_JSON, APPLICATION_JSON,
             parameters, context);
     }
@@ -1311,8 +1316,9 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             parameters.validate();
         }
         return withContext(context -> service.getVMSecurityRules(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, networkWatcherName,
-            APPLICATION_JSON, APPLICATION_JSON, parameters, context), () -> this.client.getContext());
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            networkWatcherName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1347,7 +1353,7 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             parameters.validate();
         }
         context = this.client.mergeContext(context);
-        return service.getVMSecurityRules(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.getVMSecurityRules(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, APPLICATION_JSON, APPLICATION_JSON,
             parameters, context);
     }
@@ -1466,8 +1472,9 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             parameters.validate();
         }
         return withContext(context -> service.getTroubleshooting(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, networkWatcherName,
-            APPLICATION_JSON, APPLICATION_JSON, parameters, context), () -> this.client.getContext());
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            networkWatcherName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1502,7 +1509,7 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             parameters.validate();
         }
         context = this.client.mergeContext(context);
-        return service.getTroubleshooting(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.getTroubleshooting(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, APPLICATION_JSON, APPLICATION_JSON,
             parameters, context);
     }
@@ -1616,8 +1623,9 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             parameters.validate();
         }
         return withContext(context -> service.getTroubleshootingResult(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, networkWatcherName,
-            APPLICATION_JSON, APPLICATION_JSON, parameters, context), () -> this.client.getContext());
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            networkWatcherName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1652,7 +1660,7 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             parameters.validate();
         }
         context = this.client.mergeContext(context);
-        return service.getTroubleshootingResult(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.getTroubleshootingResult(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, APPLICATION_JSON, APPLICATION_JSON,
             parameters, context);
     }
@@ -1771,8 +1779,9 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             parameters.validate();
         }
         return withContext(context -> service.setFlowLogConfiguration(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, networkWatcherName,
-            APPLICATION_JSON, APPLICATION_JSON, parameters, context), () -> this.client.getContext());
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            networkWatcherName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1807,7 +1816,7 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             parameters.validate();
         }
         context = this.client.mergeContext(context);
-        return service.setFlowLogConfiguration(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.setFlowLogConfiguration(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, APPLICATION_JSON, APPLICATION_JSON,
             parameters, context);
     }
@@ -1924,8 +1933,9 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             parameters.validate();
         }
         return withContext(context -> service.getFlowLogStatus(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, networkWatcherName,
-            APPLICATION_JSON, APPLICATION_JSON, parameters, context), () -> this.client.getContext());
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            networkWatcherName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1960,7 +1970,7 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             parameters.validate();
         }
         context = this.client.mergeContext(context);
-        return service.getFlowLogStatus(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.getFlowLogStatus(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, APPLICATION_JSON, APPLICATION_JSON,
             parameters, context);
     }
@@ -2076,8 +2086,9 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             parameters.validate();
         }
         return withContext(context -> service.checkConnectivity(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, networkWatcherName,
-            APPLICATION_JSON, APPLICATION_JSON, parameters, context), () -> this.client.getContext());
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            networkWatcherName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2113,7 +2124,7 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             parameters.validate();
         }
         context = this.client.mergeContext(context);
-        return service.checkConnectivity(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.checkConnectivity(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, APPLICATION_JSON, APPLICATION_JSON,
             parameters, context);
     }
@@ -2233,7 +2244,7 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
         }
         return withContext(
             context -> service.getAzureReachabilityReport(this.client.getEndpoint(),
-                TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+                TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
                 networkWatcherName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
             () -> this.client.getContext());
     }
@@ -2270,7 +2281,7 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             parameters.validate();
         }
         context = this.client.mergeContext(context);
-        return service.getAzureReachabilityReport(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.getAzureReachabilityReport(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, APPLICATION_JSON, APPLICATION_JSON,
             parameters, context);
     }
@@ -2392,8 +2403,9 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             parameters.validate();
         }
         return withContext(context -> service.listAvailableProviders(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, networkWatcherName,
-            APPLICATION_JSON, APPLICATION_JSON, parameters, context), () -> this.client.getContext());
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            networkWatcherName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2429,7 +2441,7 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             parameters.validate();
         }
         context = this.client.mergeContext(context);
-        return service.listAvailableProviders(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.listAvailableProviders(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, APPLICATION_JSON, APPLICATION_JSON,
             parameters, context);
     }
@@ -2550,7 +2562,7 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
         }
         return withContext(
             context -> service.getNetworkConfigurationDiagnostic(this.client.getEndpoint(),
-                TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+                TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
                 networkWatcherName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
             () -> this.client.getContext());
     }
@@ -2591,9 +2603,9 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             parameters.validate();
         }
         context = this.client.mergeContext(context);
-        return service.getNetworkConfigurationDiagnostic(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-            this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, APPLICATION_JSON, APPLICATION_JSON,
-            parameters, context);
+        return service.getNetworkConfigurationDiagnostic(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            networkWatcherName, APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
     @Override
@@ -2731,9 +2743,11 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
         } else {
             body.validate();
         }
-        return withContext(context -> service.connectionAnalyzersCreate(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, networkWatcherName,
-            connectionAnalyzerName, APPLICATION_JSON, APPLICATION_JSON, body, context), () -> this.client.getContext());
+        return withContext(
+            context -> service.connectionAnalyzersCreate(this.client.getEndpoint(),
+                TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+                networkWatcherName, connectionAnalyzerName, APPLICATION_JSON, APPLICATION_JSON, body, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2772,7 +2786,7 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             body.validate();
         }
         context = this.client.mergeContext(context);
-        return service.connectionAnalyzersCreate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.connectionAnalyzersCreate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, connectionAnalyzerName,
             APPLICATION_JSON, APPLICATION_JSON, body, context);
     }
@@ -2897,8 +2911,8 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             return Mono.error(validationError);
         }
         return withContext(context -> service.connectionAnalyzersGet(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, networkWatcherName,
-            connectionAnalyzerName, APPLICATION_JSON, context), () -> this.client.getContext());
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            networkWatcherName, connectionAnalyzerName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -2931,7 +2945,7 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.connectionAnalyzersGet(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.connectionAnalyzersGet(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, connectionAnalyzerName,
             APPLICATION_JSON, context);
     }
@@ -2978,8 +2992,8 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             return Mono.error(validationError);
         }
         return withContext(context -> service.connectionAnalyzersDelete(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, networkWatcherName,
-            connectionAnalyzerName, context), () -> this.client.getContext());
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            networkWatcherName, connectionAnalyzerName, context), () -> this.client.getContext());
     }
 
     /**
@@ -3011,7 +3025,7 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.connectionAnalyzersDelete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.connectionAnalyzersDelete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, connectionAnalyzerName, context);
     }
 
@@ -3129,7 +3143,7 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
         }
         return withContext(
             context -> service.connectionAnalyzersUpdateTags(this.client.getEndpoint(),
-                TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+                TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
                 networkWatcherName, connectionAnalyzerName, APPLICATION_JSON, APPLICATION_JSON, body, context),
             () -> this.client.getContext());
     }
@@ -3171,7 +3185,7 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             body.validate();
         }
         context = this.client.mergeContext(context);
-        return service.connectionAnalyzersUpdateTags(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.connectionAnalyzersUpdateTags(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, connectionAnalyzerName,
             APPLICATION_JSON, APPLICATION_JSON, body, context);
     }
@@ -3225,7 +3239,7 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
         }
         return withContext(
             context -> service
-                .connectionAnalyzersList(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+                .connectionAnalyzersList(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                     this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, APPLICATION_JSON, context)
                 .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
             () -> this.client.getContext());
@@ -3257,7 +3271,7 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
         }
         context = this.client.mergeContext(context);
         return service
-            .connectionAnalyzersList(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            .connectionAnalyzersList(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                 this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, APPLICATION_JSON, context)
             .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
@@ -3321,8 +3335,8 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             return Mono.error(validationError);
         }
         return withContext(context -> service.connectionAnalyzersQuery(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, networkWatcherName,
-            connectionAnalyzerName, APPLICATION_JSON, context), () -> this.client.getContext());
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            networkWatcherName, connectionAnalyzerName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -3355,7 +3369,7 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.connectionAnalyzersQuery(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.connectionAnalyzersQuery(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, connectionAnalyzerName,
             APPLICATION_JSON, context);
     }

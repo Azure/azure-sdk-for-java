@@ -9,7 +9,7 @@ package com.azure.resourcemanager.network.generated;
  */
 public final class FirewallPolicyKubeSelectorGroupsDeleteSamples {
     /*
-     * x-ms-original-file: 2026-05-01/FirewallPolicyKubeSelectorGroupDelete.json
+     * x-ms-original-file: 2026-07-01/FirewallPolicyKubeSelectorGroupDelete.json
      */
     /**
      * Sample code: Delete FirewallPolicyKubeSelectorGroup.

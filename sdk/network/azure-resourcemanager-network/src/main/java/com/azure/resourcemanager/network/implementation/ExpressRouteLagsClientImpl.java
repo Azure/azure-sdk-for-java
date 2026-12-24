@@ -224,7 +224,7 @@ public final class ExpressRouteLagsClientImpl implements InnerSupportsGet<Expres
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    private static final String TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE = "2026-05-01";
+    private static final String TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE = "2026-07-01";
 
     private static final String APPLICATION_JSON = "application/json";
 
@@ -255,7 +255,7 @@ public final class ExpressRouteLagsClientImpl implements InnerSupportsGet<Expres
             return Mono.error(validationError);
         }
         return withContext(
-            context -> service.getByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            context -> service.getByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                 this.client.getSubscriptionId(), resourceGroupName, expressRouteLagName, APPLICATION_JSON, context),
             () -> this.client.getContext());
     }
@@ -285,7 +285,7 @@ public final class ExpressRouteLagsClientImpl implements InnerSupportsGet<Expres
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.getByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.getByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, expressRouteLagName, APPLICATION_JSON, context);
     }
 
@@ -329,7 +329,7 @@ public final class ExpressRouteLagsClientImpl implements InnerSupportsGet<Expres
             resource.validate();
         }
         return withContext(context -> service.createOrUpdate(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
             expressRouteLagName, APPLICATION_JSON, APPLICATION_JSON, resource, context),
             () -> this.client.getContext());
     }
@@ -365,7 +365,7 @@ public final class ExpressRouteLagsClientImpl implements InnerSupportsGet<Expres
             resource.validate();
         }
         context = this.client.mergeContext(context);
-        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, expressRouteLagName, APPLICATION_JSON, APPLICATION_JSON,
             resource, context);
     }
@@ -476,7 +476,7 @@ public final class ExpressRouteLagsClientImpl implements InnerSupportsGet<Expres
         } else {
             properties.validate();
         }
-        return withContext(context -> service.update(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return withContext(context -> service.update(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, expressRouteLagName, APPLICATION_JSON, APPLICATION_JSON,
             properties, context), () -> this.client.getContext());
     }
@@ -512,7 +512,7 @@ public final class ExpressRouteLagsClientImpl implements InnerSupportsGet<Expres
             properties.validate();
         }
         context = this.client.mergeContext(context);
-        return service.update(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.update(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, expressRouteLagName, APPLICATION_JSON, APPLICATION_JSON,
             properties, context);
     }
@@ -554,7 +554,7 @@ public final class ExpressRouteLagsClientImpl implements InnerSupportsGet<Expres
             return Mono.error(validationError);
         }
         return withContext(
-            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                 this.client.getSubscriptionId(), resourceGroupName, expressRouteLagName, context),
             () -> this.client.getContext());
     }
@@ -584,7 +584,7 @@ public final class ExpressRouteLagsClientImpl implements InnerSupportsGet<Expres
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, expressRouteLagName, context);
     }
 
@@ -686,7 +686,7 @@ public final class ExpressRouteLagsClientImpl implements InnerSupportsGet<Expres
         }
         return withContext(
             context -> service
-                .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+                .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                     this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
                 .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
             () -> this.client.getContext());
@@ -714,7 +714,7 @@ public final class ExpressRouteLagsClientImpl implements InnerSupportsGet<Expres
         }
         context = this.client.mergeContext(context);
         return service
-            .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                 this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
             .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
@@ -769,7 +769,7 @@ public final class ExpressRouteLagsClientImpl implements InnerSupportsGet<Expres
         }
         return withContext(
             context -> service
-                .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(),
+                .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(),
                     APPLICATION_JSON, context)
                 .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
             () -> this.client.getContext());
@@ -792,7 +792,7 @@ public final class ExpressRouteLagsClientImpl implements InnerSupportsGet<Expres
         }
         context = this.client.mergeContext(context);
         return service
-            .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(),
+            .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(),
                 APPLICATION_JSON, context)
             .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
@@ -850,7 +850,7 @@ public final class ExpressRouteLagsClientImpl implements InnerSupportsGet<Expres
             body.validate();
         }
         return withContext(context -> service.generateLoa(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
             expressRouteLagName, APPLICATION_JSON, APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
@@ -887,7 +887,7 @@ public final class ExpressRouteLagsClientImpl implements InnerSupportsGet<Expres
             body.validate();
         }
         context = this.client.mergeContext(context);
-        return service.generateLoa(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.generateLoa(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, expressRouteLagName, APPLICATION_JSON, APPLICATION_JSON,
             body, context);
     }
@@ -931,7 +931,7 @@ public final class ExpressRouteLagsClientImpl implements InnerSupportsGet<Expres
         if ((validationError = validateNotNull(linkName, "linkName")) != null) {
             return Mono.error(validationError);
         }
-        return withContext(context -> service.linksGet(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return withContext(context -> service.linksGet(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, expressRouteLagName, linkName, APPLICATION_JSON,
             context), () -> this.client.getContext());
     }
@@ -965,7 +965,7 @@ public final class ExpressRouteLagsClientImpl implements InnerSupportsGet<Expres
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.linksGet(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.linksGet(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, expressRouteLagName, linkName, APPLICATION_JSON,
             context);
     }
@@ -1017,7 +1017,7 @@ public final class ExpressRouteLagsClientImpl implements InnerSupportsGet<Expres
         }
         return withContext(
             context -> service
-                .linksList(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+                .linksList(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                     this.client.getSubscriptionId(), resourceGroupName, expressRouteLagName, APPLICATION_JSON, context)
                 .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
             () -> this.client.getContext());
@@ -1050,7 +1050,7 @@ public final class ExpressRouteLagsClientImpl implements InnerSupportsGet<Expres
         }
         context = this.client.mergeContext(context);
         return service
-            .linksList(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(),
+            .linksList(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(),
                 resourceGroupName, expressRouteLagName, APPLICATION_JSON, context)
             .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
@@ -1113,9 +1113,9 @@ public final class ExpressRouteLagsClientImpl implements InnerSupportsGet<Expres
         if ((validationError = validateNotNull(memberName, "memberName")) != null) {
             return Mono.error(validationError);
         }
-        return withContext(context -> service.membersGet(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-            this.client.getSubscriptionId(), resourceGroupName, expressRouteLagName, linkName, memberName,
-            APPLICATION_JSON, context), () -> this.client.getContext());
+        return withContext(context -> service.membersGet(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            expressRouteLagName, linkName, memberName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -1151,7 +1151,7 @@ public final class ExpressRouteLagsClientImpl implements InnerSupportsGet<Expres
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.membersGet(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.membersGet(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, expressRouteLagName, linkName, memberName,
             APPLICATION_JSON, context);
     }
@@ -1210,7 +1210,7 @@ public final class ExpressRouteLagsClientImpl implements InnerSupportsGet<Expres
         }
         return withContext(
             context -> service
-                .membersList(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+                .membersList(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                     this.client.getSubscriptionId(), resourceGroupName, expressRouteLagName, linkName, APPLICATION_JSON,
                     context)
                 .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
@@ -1248,7 +1248,7 @@ public final class ExpressRouteLagsClientImpl implements InnerSupportsGet<Expres
         }
         context = this.client.mergeContext(context);
         return service
-            .membersList(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            .membersList(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                 this.client.getSubscriptionId(), resourceGroupName, expressRouteLagName, linkName, APPLICATION_JSON,
                 context)
             .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));

@@ -25,6 +25,16 @@ public final class HubIpAddresses implements JsonSerializable<HubIpAddresses> {
      */
     private String privateIpAddress;
 
+    /*
+     * Public IPv6 addresses associated with azure firewall. This field is optional.
+     */
+    private HubPublicIpAddresses publicIPv6s;
+
+    /*
+     * Private IPv6 Address associated with azure firewall.
+     */
+    private String privateIPv6Address;
+
     /**
      * Creates an instance of HubIpAddresses class.
      */
@@ -72,6 +82,46 @@ public final class HubIpAddresses implements JsonSerializable<HubIpAddresses> {
     }
 
     /**
+     * Get the publicIPv6s property: Public IPv6 addresses associated with azure firewall. This field is optional.
+     * 
+     * @return the publicIPv6s value.
+     */
+    public HubPublicIpAddresses publicIPv6s() {
+        return this.publicIPv6s;
+    }
+
+    /**
+     * Set the publicIPv6s property: Public IPv6 addresses associated with azure firewall. This field is optional.
+     * 
+     * @param publicIPv6s the publicIPv6s value to set.
+     * @return the HubIpAddresses object itself.
+     */
+    public HubIpAddresses withPublicIPv6s(HubPublicIpAddresses publicIPv6s) {
+        this.publicIPv6s = publicIPv6s;
+        return this;
+    }
+
+    /**
+     * Get the privateIPv6Address property: Private IPv6 Address associated with azure firewall.
+     * 
+     * @return the privateIPv6Address value.
+     */
+    public String privateIPv6Address() {
+        return this.privateIPv6Address;
+    }
+
+    /**
+     * Set the privateIPv6Address property: Private IPv6 Address associated with azure firewall.
+     * 
+     * @param privateIPv6Address the privateIPv6Address value to set.
+     * @return the HubIpAddresses object itself.
+     */
+    public HubIpAddresses withPrivateIPv6Address(String privateIPv6Address) {
+        this.privateIPv6Address = privateIPv6Address;
+        return this;
+    }
+
+    /**
      * Validates the instance.
      * 
      * @throws IllegalArgumentException thrown if the instance is not valid.
@@ -79,6 +129,9 @@ public final class HubIpAddresses implements JsonSerializable<HubIpAddresses> {
     public void validate() {
         if (publicIPs() != null) {
             publicIPs().validate();
+        }
+        if (publicIPv6s() != null) {
+            publicIPv6s().validate();
         }
     }
 
@@ -90,6 +143,8 @@ public final class HubIpAddresses implements JsonSerializable<HubIpAddresses> {
         jsonWriter.writeStartObject();
         jsonWriter.writeJsonField("publicIPs", this.publicIPs);
         jsonWriter.writeStringField("privateIPAddress", this.privateIpAddress);
+        jsonWriter.writeJsonField("publicIPv6s", this.publicIPv6s);
+        jsonWriter.writeStringField("privateIPv6Address", this.privateIPv6Address);
         return jsonWriter.writeEndObject();
     }
 
@@ -108,6 +163,10 @@ public final class HubIpAddresses implements JsonSerializable<HubIpAddresses> {
                     deserializedHubIpAddresses.publicIPs = HubPublicIpAddresses.fromJson(reader);
                 } else if ("privateIPAddress".equals(fieldName)) {
                     deserializedHubIpAddresses.privateIpAddress = reader.getString();
+                } else if ("publicIPv6s".equals(fieldName)) {
+                    deserializedHubIpAddresses.publicIPv6s = HubPublicIpAddresses.fromJson(reader);
+                } else if ("privateIPv6Address".equals(fieldName)) {
+                    deserializedHubIpAddresses.privateIPv6Address = reader.getString();
                 } else {
                     reader.skipChildren();
                 }

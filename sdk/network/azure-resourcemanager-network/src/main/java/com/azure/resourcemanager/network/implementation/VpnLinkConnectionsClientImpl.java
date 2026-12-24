@@ -166,7 +166,7 @@ public final class VpnLinkConnectionsClientImpl implements VpnLinkConnectionsCli
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    private static final String TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE = "2026-05-01";
+    private static final String TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE = "2026-07-01";
 
     private static final String APPLICATION_JSON = "application/json";
 
@@ -203,7 +203,7 @@ public final class VpnLinkConnectionsClientImpl implements VpnLinkConnectionsCli
             return Mono.error(validationError);
         }
         return withContext(context -> service.getDefaultSharedKey(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, gatewayName,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, gatewayName,
             connectionName, linkConnectionName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
@@ -242,7 +242,7 @@ public final class VpnLinkConnectionsClientImpl implements VpnLinkConnectionsCli
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.getDefaultSharedKey(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.getDefaultSharedKey(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, gatewayName, connectionName, linkConnectionName,
             APPLICATION_JSON, context);
     }
@@ -298,11 +298,10 @@ public final class VpnLinkConnectionsClientImpl implements VpnLinkConnectionsCli
         } else {
             connectionSharedKeyParameters.validate();
         }
-        return withContext(
-            context -> service.setOrInitDefaultSharedKey(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-                this.client.getSubscriptionId(), resourceGroupName, gatewayName, connectionName, linkConnectionName,
-                APPLICATION_JSON, APPLICATION_JSON, connectionSharedKeyParameters, context),
-            () -> this.client.getContext());
+        return withContext(context -> service.setOrInitDefaultSharedKey(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, gatewayName,
+            connectionName, linkConnectionName, APPLICATION_JSON, APPLICATION_JSON, connectionSharedKeyParameters,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -348,7 +347,7 @@ public final class VpnLinkConnectionsClientImpl implements VpnLinkConnectionsCli
             connectionSharedKeyParameters.validate();
         }
         context = this.client.mergeContext(context);
-        return service.setOrInitDefaultSharedKey(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.setOrInitDefaultSharedKey(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, gatewayName, connectionName, linkConnectionName,
             APPLICATION_JSON, APPLICATION_JSON, connectionSharedKeyParameters, context);
     }
@@ -500,7 +499,7 @@ public final class VpnLinkConnectionsClientImpl implements VpnLinkConnectionsCli
         }
         return withContext(
             context -> service
-                .getAllSharedKeys(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+                .getAllSharedKeys(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                     this.client.getSubscriptionId(), resourceGroupName, gatewayName, connectionName, linkConnectionName,
                     APPLICATION_JSON, context)
                 .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
@@ -543,7 +542,7 @@ public final class VpnLinkConnectionsClientImpl implements VpnLinkConnectionsCli
         }
         context = this.client.mergeContext(context);
         return service
-            .getAllSharedKeys(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            .getAllSharedKeys(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                 this.client.getSubscriptionId(), resourceGroupName, gatewayName, connectionName, linkConnectionName,
                 APPLICATION_JSON, context)
             .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
@@ -615,7 +614,7 @@ public final class VpnLinkConnectionsClientImpl implements VpnLinkConnectionsCli
             return Mono.error(validationError);
         }
         return withContext(context -> service.listDefaultSharedKey(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, gatewayName,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, gatewayName,
             connectionName, linkConnectionName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
@@ -654,7 +653,7 @@ public final class VpnLinkConnectionsClientImpl implements VpnLinkConnectionsCli
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.listDefaultSharedKey(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.listDefaultSharedKey(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, gatewayName, connectionName, linkConnectionName,
             APPLICATION_JSON, context);
     }
@@ -713,7 +712,7 @@ public final class VpnLinkConnectionsClientImpl implements VpnLinkConnectionsCli
         }
         return withContext(
             context -> service
-                .listByVpnConnection(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+                .listByVpnConnection(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                     this.client.getSubscriptionId(), resourceGroupName, gatewayName, connectionName, APPLICATION_JSON,
                     context)
                 .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
@@ -750,7 +749,7 @@ public final class VpnLinkConnectionsClientImpl implements VpnLinkConnectionsCli
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.listByVpnConnection(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.listByVpnConnection(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, gatewayName, connectionName, APPLICATION_JSON, context)
             .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
@@ -819,7 +818,7 @@ public final class VpnLinkConnectionsClientImpl implements VpnLinkConnectionsCli
             return Mono.error(validationError);
         }
         return withContext(context -> service.resetConnection(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, gatewayName,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, gatewayName,
             connectionName, linkConnectionName, context), () -> this.client.getContext());
     }
 
@@ -856,7 +855,7 @@ public final class VpnLinkConnectionsClientImpl implements VpnLinkConnectionsCli
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.resetConnection(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.resetConnection(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, gatewayName, connectionName, linkConnectionName,
             context);
     }
@@ -974,7 +973,7 @@ public final class VpnLinkConnectionsClientImpl implements VpnLinkConnectionsCli
         if ((validationError = validateNotNull(linkConnectionName, "linkConnectionName")) != null) {
             return Mono.error(validationError);
         }
-        return withContext(context -> service.getIkeSas(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return withContext(context -> service.getIkeSas(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, gatewayName, connectionName, linkConnectionName,
             APPLICATION_JSON, context), () -> this.client.getContext());
     }
@@ -1012,7 +1011,7 @@ public final class VpnLinkConnectionsClientImpl implements VpnLinkConnectionsCli
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.getIkeSas(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.getIkeSas(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, gatewayName, connectionName, linkConnectionName,
             APPLICATION_JSON, context);
     }
