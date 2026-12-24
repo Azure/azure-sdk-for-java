@@ -1,0 +1,20 @@
+name: azure-storage-parity-design-eval
+description: Select the design workflow without triggering it for execution-only tasks
+type: capability
+environment: azsdk-mcp-mock
+stimuli:
+  - name: compare-owners
+    prompt: "Design a Java Storage port from an analyzed .NET PR. Decide where Blob and Data Lake should share conversion logic without unifying different service versions."
+    environment: &scope
+      skills: [".."]
+    graders:
+      - type: skill-invocation
+        config:
+          required: ["azure-storage-parity-design"]
+  - name: replay-only
+    prompt: "Only replay one existing Blob test. Do not design a port."
+    environment: *scope
+    graders:
+      - type: skill-invocation
+        config:
+          disallowed: ["azure-storage-parity-design"]
