@@ -13,7 +13,7 @@ import java.util.Map;
  */
 public final class SnapshotsUpdateTagsSamples {
     /*
-     * x-ms-original-file: 2026-10-01/SnapshotsUpdateTags.json
+     * x-ms-original-file: 2026-10-02-preview/SnapshotsUpdateTags.json
      */
     /**
      * Sample code: Update Snapshot Tags.

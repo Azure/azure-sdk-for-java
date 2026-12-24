@@ -1,5 +1,498 @@
 # Release History
 
+## 2.69.0-beta.1 (2026-12-24)
+
+- Package API version: Microsoft.ContainerService to `2026-10-02-preview`.
+
+### Features Added
+
+* `models.CloudShellNetworkProfile` was added
+
+* `models.CloudShellStorageProfileMode` was added
+
+* `models.AgentPoolBlueGreenUpgradeSettings` was added
+
+* `models.UpgradeStrategy` was added
+
+* `models.MeshMembershipProperties` was added
+
+* `models.SeccompDefault` was added
+
+* `models.BootstrapAzureConfig` was added
+
+* `models.UpgradeType` was added
+
+* `models.NvidiaDriverMode` was added
+
+* `models.ManagedClusterSecurityProfileImageIntegrity` was added
+
+* `models.MeshMembershipPrivateConnectProfile` was added
+
+* `models.ComponentsByRelease` was added
+
+* `models.VmState` was added
+
+* `models.SoftEvictionGracePeriod` was added
+
+* `models.ResourceSkuCosts` was added
+
+* `models.UpgradeInsightImpactedResource` was added
+
+* `models.AgentPoolNICPublicIPAddressConfiguration` was added
+
+* `models.AgentPoolUpdateManualScaleProfile` was added
+
+* `models.ManagedClusterSecurityProfileNodeRestriction` was added
+
+* `models.ResourceSkuRestrictionsType` was added
+
+* `models.UpgradeInsightStatus` was added
+
+* `models.MigStrategy` was added
+
+* `models.MachineOSProfileLinuxProfile` was added
+
+* `models.GuardrailsAvailableVersionsProperties` was added
+
+* `models.AgentFabricMembershipProperties` was added
+
+* `models.UpgradeGateSettings` was added
+
+* `models.ResourceSkuRestrictions` was added
+
+* `models.MachineOSProfile` was added
+
+* `models.Operator` was added
+
+* `models.ClusterServiceLoadBalancerHealthProbeMode` was added
+
+* `models.ResourceSkuCapacity` was added
+
+* `models.UpgradeInsightRecommendedAction` was added
+
+* `models.JWTAuthenticatorExtraClaimMappingExpression` was added
+
+* `models.ContainerServiceNetworkProfileKubeProxyConfigIpvsConfig` was added
+
+* `models.GuardrailsSupport` was added
+
+* `models.ControlPlaneUpgradeInsightProperties` was added
+
+* `models.ServiceAccountImagePullProfile` was added
+
+* `models.UpgradeIssueSeverity` was added
+
+* `models.MachineBillingProfile` was added
+
+* `models.CloudShellProfile` was added
+
+* `models.ResourceSkuRestrictionInfo` was added
+
+* `models.DriftAction` was added
+
+* `models.BastionProfile` was added
+
+* `models.ManagedClusterAgentSandboxProfile` was added
+
+* `models.SafeguardsSupport` was added
+
+* `models.KubeReserved` was added
+
+* `models.NodeDisruptionPolicy` was added
+
+* `models.BootstrapKubeletConfig` was added
+
+* `models.BootstrapTokenInfo` was added
+
+* `models.UpgradeInsightProperties` was added
+
+* `models.ResourceSkuCapabilities` was added
+
+* `models.AgentPoolFlexNodesProfile` was added
+
+* `models.MachineKubernetesProfile` was added
+
+* `models.ManagedClusterHealthMonitorProfile` was added
+
+* `models.AgentFabricMembershipSkuName` was added
+
+* `models.AllowedSubject` was added
+
+* `models.AgentFabricMembershipProvisioningState` was added
+
+* `models.JWTAuthenticatorProperties` was added
+
+* `models.JWTAuthenticatorClaimMappings` was added
+
+* `models.ManagedClusterPodSnapshotProfile` was added
+
+* `models.SafeguardsAvailableVersionsProperties` was added
+
+* `models.MachineSecurityProfile` was added
+
+* `models.CloudShellStorageProfile` was added
+
+* `models.LabelSelectorRequirement` was added
+
+* `models.HardEvictionThreshold` was added
+
+* `models.BootstrapTargetCluster` was added
+
+* `models.ManagedClusterStorageProfileDiskCSIDriverQuickAttachDetach` was added
+
+* `models.AgentPoolUpdateVirtualMachinesProfile` was added
+
+* `models.UpgradeInsightEvaluation` was added
+
+* `models.ContainerServiceNetworkProfileKubeProxyConfig` was added
+
+* `models.BootstrapNetworkingConfig` was added
+
+* `models.ResourceSkuLocationInfo` was added
+
+* `models.AgentPoolUpdateProperties` was added
+
+* `models.MachineHardwareProfile` was added
+
+* `models.ResourceSkuRestrictionsReasonCode` was added
+
+* `models.AlertNotification` was added
+
+* `models.JWTAuthenticatorIssuer` was added
+
+* `models.KubernetesVersionSupportStatus` was added
+
+* `models.DriverType` was added
+
+* `models.AgentPoolScopeEvaluation` was added
+
+* `models.JWTAuthenticatorValidationRule` was added
+
+* `models.ManagedClusterPropertiesForSnapshot` was added
+
+* `models.CapacityReservation` was added
+
+* `models.AgentPoolUpdate` was added
+
+* `models.UpgradeInsightStrategy` was added
+
+* `models.ResourceSkuZoneDetails` was added
+
+* `models.MeshMembershipProvisioningState` was added
+
+* `models.ScopeEvaluationResult` was added
+
+* `models.MaintenanceWindowResourceProperties` was added
+
+* `models.ResourceSkuCapacityScaleType` was added
+
+* `models.UpgradeInsightMaintenanceWindow` was added
+
+* `models.BastionSku` was added
+
+* `models.PreparedImageSpecificationProfile` was added
+
+* `models.ManagedClusterIngressDefaultDomainProfile` was added
+
+* `models.ClusterApiConnectivityProfile` was added
+
+* `models.IpvsScheduler` was added
+
+* `models.CloudShellProfileMode` was added
+
+* `models.ManagedClusterIngressProfileApplicationLoadBalancer` was added
+
+* `models.LabelSelector` was added
+
+* `models.DetectedUpgradeIssue` was added
+
+* `models.AlertConfigurationProvisioningState` was added
+
+* `models.Component` was added
+
+* `models.BootstrapNodeConfig` was added
+
+* `models.AgentPoolUpdateScaleProfile` was added
+
+* `models.BootstrapComponentVersions` was added
+
+* `models.JWTAuthenticatorClaimMappingExpression` was added
+
+* `models.UpgradeContext` was added
+
+* `models.AlertConfigurationProperties` was added
+
+* `models.MachineStatus` was added
+
+* `models.ControlPlaneGenerateUpgradeInsightsContent` was added
+
+* `models.NodeImageGenerateUpgradeInsightsContent` was added
+
+* `models.SoftEvictionThreshold` was added
+
+* `models.RebalanceLoadBalancersRequestBody` was added
+
+* `models.GenerateUpgradeInsightsContent` was added
+
+* `models.AgentPoolUpgradeInsightProperties` was added
+
+* `models.ImpactedResourceKind` was added
+
+* `models.ArmImpactedResource` was added
+
+* `models.CapacityReservationGroup` was added
+
+* `models.AgentPoolNICPublicIPAddressVersion` was added
+
+* `models.NodeImageUpgradeInsightProperties` was added
+
+* `models.AgentFabricMembershipSku` was added
+
+* `models.Mode` was added
+
+* `models.AgentPoolNetworkInterface` was added
+
+* `models.NodeDisruptionProfile` was added
+
+* `models.UpgradeIssueType` was added
+
+* `models.AddonAutoscaling` was added
+
+* `models.NetworkProfileForSnapshot` was added
+
+* `models.ResourceProvisioningState` was added
+
+* `models.MachineFlexNodesProfile` was added
+
+* `models.AlertConfigurationMode` was added
+
+* `models.ControlPlaneAndAgentPoolsGenerateUpgradeInsightsContent` was added
+
+* `models.KubernetesImpactedResource` was added
+
+* `models.AgentPoolGenerateUpgradeInsightsContent` was added
+
+* `models.DisconnectToleranceProfile` was added
+
+* `models.ControlPlaneAndAgentPoolsUpgradeInsightProperties` was added
+
+* `models.AgentPoolNetworkInterfaceType` was added
+
+* `models.JWTAuthenticatorProvisioningState` was added
+
+* `models.MaintenanceWindowSource` was added
+
+* `models.PodLinkLocalAccess` was added
+
+#### `models.ManagedClusterIngressProfile` was modified
+
+* `applicationLoadBalancer()` was added
+* `withApplicationLoadBalancer(models.ManagedClusterIngressProfileApplicationLoadBalancer)` was added
+
+#### `models.ContainerServiceNetworkProfile` was modified
+
+* `podLinkLocalAccess()` was added
+* `withPodLinkLocalAccess(models.PodLinkLocalAccess)` was added
+* `withClusterApiConnectivityProfile(models.ClusterApiConnectivityProfile)` was added
+* `withNatGatewayId(java.lang.String)` was added
+* `withKubeProxyConfig(models.ContainerServiceNetworkProfileKubeProxyConfig)` was added
+* `kubeProxyConfig()` was added
+* `natGatewayId()` was added
+* `clusterApiConnectivityProfile()` was added
+
+#### `models.AgentPoolMode` was modified
+
+* `MACHINES` was added
+* `MANAGED_SYSTEM` was added
+
+#### `models.ManagedClusterHttpProxyConfig` was modified
+
+* `effectiveNoProxy()` was added
+
+#### `models.SnapshotType` was modified
+
+* `MANAGED_CLUSTER` was added
+
+#### `models.BackendPoolType` was modified
+
+* `POD_IP` was added
+
+#### `models.ManagedClusterWorkloadAutoScalerProfileVerticalPodAutoscaler` was modified
+
+* `withAddonAutoscaling(models.AddonAutoscaling)` was added
+* `addonAutoscaling()` was added
+
+#### `models.IdentityBindingProperties` was modified
+
+* `withAllowedSubjects(java.util.List)` was added
+* `allowedSubjects()` was added
+
+#### `models.ManagedClusterAgentPoolProfile` was modified
+
+* `withFlexNodesProfile(models.AgentPoolFlexNodesProfile)` was added
+* `withUpgradeSettingsBlueGreen(models.AgentPoolBlueGreenUpgradeSettings)` was added
+* `withEnableOSDiskFullCaching(java.lang.Boolean)` was added
+* `withUpgradeStrategy(models.UpgradeStrategy)` was added
+* `withNodeInitializationTaints(java.util.List)` was added
+* `withPreparedImageSpecificationProfile(models.PreparedImageSpecificationProfile)` was added
+
+#### `models.NvidiaGPUProfile` was modified
+
+* `migProfiles()` was added
+* `withDriverMode(models.NvidiaDriverMode)` was added
+* `migStrategy()` was added
+* `driverMode()` was added
+* `withMigStrategy(models.MigStrategy)` was added
+* `withMigProfiles(java.util.List)` was added
+
+#### `models.ManagedClusterSecurityProfile` was modified
+
+* `withServiceAccountImagePullProfile(models.ServiceAccountImagePullProfile)` was added
+* `imageIntegrity()` was added
+* `serviceAccountImagePullProfile()` was added
+* `withNodeRestriction(models.ManagedClusterSecurityProfileNodeRestriction)` was added
+* `withImageIntegrity(models.ManagedClusterSecurityProfileImageIntegrity)` was added
+* `nodeRestriction()` was added
+
+#### `models.AgentPoolType` was modified
+
+* `FLEX_NODES` was added
+
+#### `models.ManagedClusterIngressProfileWebAppRouting` was modified
+
+* `withDefaultDomain(models.ManagedClusterIngressDefaultDomainProfile)` was added
+* `defaultDomain()` was added
+
+#### `models.ManagedClusterLoadBalancerProfile` was modified
+
+* `withClusterServiceLoadBalancerHealthProbeMode(models.ClusterServiceLoadBalancerHealthProbeMode)` was added
+* `clusterServiceLoadBalancerHealthProbeMode()` was added
+
+#### `models.PublicNetworkAccess` was modified
+
+* `SECURED_BY_PERIMETER` was added
+
+#### `models.TransitEncryptionType` was modified
+
+* `M_TLS` was added
+
+#### `models.ManagedClusterStorageProfileDiskCsiDriver` was modified
+
+* `quickAttachDetach()` was added
+* `withQuickAttachDetach(models.ManagedClusterStorageProfileDiskCSIDriverQuickAttachDetach)` was added
+
+#### `models.ManagedClusterPoolUpgradeProfileUpgradesItem` was modified
+
+* `isOutOfSupport()` was added
+
+#### `models.AgentPoolNetworkProfile` was modified
+
+* `withSecondaryNetworkInterfaces(java.util.List)` was added
+* `withNodePublicIPPrefixIDs(java.util.List)` was added
+* `secondaryNetworkInterfaces()` was added
+* `nodePublicIPPrefixIDs()` was added
+
+#### `models.LoadBalancerSku` was modified
+
+* `SERVICE` was added
+
+#### `models.MachineNetworkProperties` was modified
+
+* `nodePublicIpTags()` was added
+* `podIPAllocationMode()` was added
+* `podSubnetId()` was added
+* `withNodePublicIpPrefixId(java.lang.String)` was added
+* `enableNodePublicIp()` was added
+* `withPodIPAllocationMode(models.PodIpAllocationMode)` was added
+* `nodePublicIpPrefixId()` was added
+* `withPodSubnetId(java.lang.String)` was added
+* `withNodePublicIpTags(java.util.List)` was added
+* `withVnetSubnetId(java.lang.String)` was added
+* `withEnableNodePublicIp(java.lang.Boolean)` was added
+* `vnetSubnetId()` was added
+
+#### `models.WorkloadRuntime` was modified
+
+* `KATA_MSHV_VM_ISOLATION` was added
+
+#### `models.OSSku` was modified
+
+* `MARINER` was added
+* `FLATCAR` was added
+* `WINDOWS_ANNUAL` was added
+
+#### `models.AgentPoolUpgradeProfilePropertiesUpgradesItem` was modified
+
+* `isOutOfSupport()` was added
+
+#### `models.GpuProfile` was modified
+
+* `withDriverType(models.DriverType)` was added
+* `driverType()` was added
+
+#### `models.AgentPoolUpgradeSettings` was modified
+
+* `withMaxBlockedNodes(java.lang.String)` was added
+* `maxBlockedNodes()` was added
+* `withUpgradeGateSettings(models.UpgradeGateSettings)` was added
+* `upgradeGateSettings()` was added
+
+#### `models.ClusterUpgradeSettings` was modified
+
+* `withUpgradeGateSettings(models.UpgradeGateSettings)` was added
+* `upgradeGateSettings()` was added
+
+#### `models.ManagedClusterPoolUpgradeProfile` was modified
+
+* `componentsByReleases()` was added
+
+#### `models.KubeletConfig` was modified
+
+* `evictionMaxPodGracePeriodInSeconds()` was added
+* `withKubeReserved(models.KubeReserved)` was added
+* `softEvictionThreshold()` was added
+* `kubeReserved()` was added
+* `withEvictionMaxPodGracePeriodInSeconds(java.lang.Integer)` was added
+* `withSoftEvictionGracePeriod(models.SoftEvictionGracePeriod)` was added
+* `withSoftEvictionThreshold(models.SoftEvictionThreshold)` was added
+* `withHardEvictionThreshold(models.HardEvictionThreshold)` was added
+* `seccompDefault()` was added
+* `withSeccompDefault(models.SeccompDefault)` was added
+* `hardEvictionThreshold()` was added
+* `softEvictionGracePeriod()` was added
+
+#### `models.MachineProperties` was modified
+
+* `tags()` was added
+* `hardware()` was added
+* `withNetwork(models.MachineNetworkProperties)` was added
+* `mode()` was added
+* `withEvictionPolicy(models.ScaleSetEvictionPolicy)` was added
+* `withOperatingSystem(models.MachineOSProfile)` was added
+* `withCapacityReservation(models.CapacityReservation)` was added
+* `withTags(java.util.Map)` was added
+* `capacityReservation()` was added
+* `nodeImageVersion()` was added
+* `withSecurity(models.MachineSecurityProfile)` was added
+* `billing()` was added
+* `operatingSystem()` was added
+* `withBilling(models.MachineBillingProfile)` was added
+* `withKubernetes(models.MachineKubernetesProfile)` was added
+* `status()` was added
+* `priority()` was added
+* `eTag()` was added
+* `flexNodesProfile()` was added
+* `evictionPolicy()` was added
+* `withMode(models.AgentPoolMode)` was added
+* `localDNSProfile()` was added
+* `withLocalDNSProfile(models.LocalDnsProfile)` was added
+* `security()` was added
+* `kubernetes()` was added
+* `withHardware(models.MachineHardwareProfile)` was added
+* `provisioningState()` was added
+* `withPriority(models.ScaleSetPriority)` was added
+
+
 ## 2.68.0 (2026-12-22)
 
 ### Features Added
@@ -12,6 +505,14 @@
 #### `models.OSSku` was modified
 
 * `UBUNTU2604` was added
+
+## 2.67.1 (2026-12-11)
+
+### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-resourcemanager-resources` from `2.56.1` to version `2.56.2`.
 
 ## 2.68.0-beta.1 (2026-11-17)
 
@@ -501,14 +1002,6 @@
 * `withSecurity(models.MachineSecurityProfile)` was added
 * `capacityReservation()` was added
 * `withNetwork(models.MachineNetworkProperties)` was added
-
-## 2.67.1 (2026-12-11)
-
-### Other Changes
-
-#### Dependency Updates
-
-- Upgraded `azure-resourcemanager-resources` from `2.56.1` to version `2.56.2`.
 
 ## 2.67.0 (2026-11-11)
 
