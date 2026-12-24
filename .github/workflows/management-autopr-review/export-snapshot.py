@@ -7,7 +7,7 @@ import subprocess
 
 AUTHORS = {"azure-sdk", "azure-sdk-automation[bot]", "app/azure-sdk-automation"}
 TRUSTED_ASSOCIATIONS = {"OWNER", "MEMBER", "COLLABORATOR"}
-LIMIT = 5_000_000
+LIMIT = 50_000_000
 JAVA_TYPE = r"[A-Za-z_$][\w$]*"
 LIST_RETURN = re.compile(rf"\b({JAVA_TYPE}(?:\.{JAVA_TYPE})*(?:\s*<[^;{{}}()]{{1,512}}>)?)\s+list[\w$]*\s*\(")
 
@@ -117,11 +117,17 @@ def export(pr_endpoint, repo, number, output):
     if eligible:
         budget = LIMIT
 
+        def check_size(name, size):
+            if size > budget:
+                raise ValueError(
+                    f"Review snapshot exceeds the {LIMIT:,}-byte limit: "
+                    f"{name} needs {size:,} bytes; {budget:,} bytes remain"
+                )
+
         def write(name, data):
             nonlocal budget
+            check_size(name, len(data))
             budget -= len(data)
-            if budget < 0:
-                raise ValueError("Review snapshot exceeds the size limit")
             (output / name).write_bytes(data)
 
         modules = sorted({value for path in paths if (value := module(path))})
@@ -155,8 +161,7 @@ def export(pr_endpoint, repo, number, output):
                         if label == "base" and oid == new.get(path):
                             entry["base"] = entry["head"]
                             continue
-                        if int(git("cat-file", "-s", oid)) > budget:
-                            raise ValueError("Review snapshot exceeds the size limit")
+                        check_size(f"{path} ({label})", int(git("cat-file", "-s", oid)))
                         name = f"{i}-{label}.txt"
                         data = git("cat-file", "blob", oid)
                         write(name, data)
