@@ -12,19 +12,19 @@ public final class ResourceCrossZoneVmRecoveryProtectionSettingTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ResourceCrossZoneVmRecoveryProtectionSetting model = BinaryData.fromString(
-            "{\"protectionSolutionType\":\"CrossZoneVMRecovery\",\"targetZone\":\"dkcrodt\",\"capacityReservationGroupId\":\"nfwjlfltkacjvefk\"}")
+            "{\"protectionSolutionType\":\"CrossZoneVMRecovery\",\"targetZone\":\"xbvtvudu\",\"capacityReservationGroupId\":\"cormr\"}")
             .toObject(ResourceCrossZoneVmRecoveryProtectionSetting.class);
-        Assertions.assertEquals("dkcrodt", model.targetZone());
-        Assertions.assertEquals("nfwjlfltkacjvefk", model.capacityReservationGroupId());
+        Assertions.assertEquals("xbvtvudu", model.targetZone());
+        Assertions.assertEquals("cormr", model.capacityReservationGroupId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ResourceCrossZoneVmRecoveryProtectionSetting model
-            = new ResourceCrossZoneVmRecoveryProtectionSetting().withTargetZone("dkcrodt")
-                .withCapacityReservationGroupId("nfwjlfltkacjvefk");
+            = new ResourceCrossZoneVmRecoveryProtectionSetting().withTargetZone("xbvtvudu")
+                .withCapacityReservationGroupId("cormr");
         model = BinaryData.fromObject(model).toObject(ResourceCrossZoneVmRecoveryProtectionSetting.class);
-        Assertions.assertEquals("dkcrodt", model.targetZone());
-        Assertions.assertEquals("nfwjlfltkacjvefk", model.capacityReservationGroupId());
+        Assertions.assertEquals("xbvtvudu", model.targetZone());
+        Assertions.assertEquals("cormr", model.capacityReservationGroupId());
     }
 }

@@ -22,7 +22,7 @@ import java.util.Arrays;
  */
 public final class RecoveryConfigProfilesUpdateSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/RecoveryConfigProfiles_Update_SqlDatabase.json
+     * x-ms-original-file: 2026-12-31-preview/RecoveryConfigProfiles_Update_SqlDatabase.json
      */
     /**
      * Sample code: RecoveryConfigProfiles_Update_SqlDatabase.
@@ -37,13 +37,13 @@ public final class RecoveryConfigProfilesUpdateSamples {
                     .withProperties(new RecoveryConfigProfileProperties().withWorkloadConfig(new WorkloadConfig())
                         .withRecoveryPointPolicy(new RecoveryPointPolicy().withType(RecoveryPointPolicyType.RANDOM)
                             .withLookbackDuration(Duration.parse("P10D"))
-                            .withBackupType(Arrays.asList(BackupType.STREAMING, BackupType.SNAPSHOT))
+                            .withBackupType(Arrays.asList(BackupType.FULL_DIFFERENTIAL, BackupType.SNAPSHOT))
                             .withRecoveryPointHealthStatus(RecoveryPointHealthStatus.HEALTHY_ONLY))),
                 com.azure.core.util.Context.NONE);
     }
 
     /*
-     * x-ms-original-file: 2026-11-30-preview/RecoveryConfigProfiles_Update.json
+     * x-ms-original-file: 2026-12-31-preview/RecoveryConfigProfiles_Update.json
      */
     /**
      * Sample code: RecoveryConfigProfiles_Update.

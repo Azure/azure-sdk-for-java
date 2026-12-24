@@ -1,14 +1,80 @@
 # Release History
 
-## 1.1.0-beta.2 (Unreleased)
+## 1.1.0-beta.2 (2026-12-24)
 
-### Features Added
+- Azure Resource Manager Resilience Management client library for Java. This package contains Microsoft Azure SDK for Resilience Management Management SDK.  Package api-version 2026-12-31-preview. For documentation on how to use this package, please see [Azure Management Libraries for Java](https://aka.ms/azsdk/java/mgmt).
 
 ### Breaking Changes
 
-### Bugs Fixed
+#### `models.BackupType` was modified
 
-### Other Changes
+* `LOG` was removed
+* `STREAMING` was removed
+
+### Features Added
+
+- Package API version: Microsoft.AzureResilienceManagement to `2026-12-31-preview`.
+* `models.JobAdditionalDetail` was added
+
+* `models.RestoreFilterType` was added
+
+* `models.RestoreResourceFilter` was added
+
+* `models.FetchRecoveryPointsRequest` was added
+
+* `models.RecoveryResourcePolicySet` was added
+
+* `models.RecoveryPlanRestoreContent` was added
+
+* `models.RecoveryResourcesInput` was added
+
+* `models.RecoveryGroupsInput` was added
+
+* `models.CyberRecoveryRestoreReadinessStatus` was added
+
+#### `models.CyberResiliencyPlanProperties` was modified
+
+* `latestRestoreReadinessStatus()` was added
+
+#### `models.RecoveryResourceInclusionEligibility` was modified
+
+* `UNSUPPORTED` was added
+
+#### `models.BackupType` was modified
+
+* `FULL_DIFFERENTIAL` was added
+* `FULL_DIFFERENTIAL_AND_LOG` was added
+* `SNAPSHOT_AND_LOG` was added
+
+#### `models.RecoveryPlanActions` was modified
+
+* `restore(java.lang.String,java.lang.String,java.lang.String,models.RecoveryPlanRestoreContent,com.azure.core.util.Context)` was added
+* `fetchRecoveryPoints(java.lang.String,java.lang.String,java.lang.String)` was added
+* `validateForRestore(java.lang.String,java.lang.String,java.lang.String)` was added
+* `validateForRestore(java.lang.String,java.lang.String,java.lang.String,models.RecoveryPlanRestoreContent,com.azure.core.util.Context)` was added
+* `restore(java.lang.String,java.lang.String,java.lang.String)` was added
+* `fetchRecoveryPoints(java.lang.String,java.lang.String,java.lang.String,models.FetchRecoveryPointsRequest,com.azure.core.util.Context)` was added
+
+#### `models.ResourceProtectionSolutionType` was modified
+
+* `AZURE_BACKUP_DATA_PROTECTION` was added
+* `AZURE_BACKUP_RECOVERY_SERVICES` was added
+
+#### `models.ResourceInclusionDisabledReason` was modified
+
+* `NOT_RECOVERABLE_IN_TARGET_LOCATIONS` was added
+
+#### `models.JobExtendedInfo` was modified
+
+* `additionalDetails()` was added
+
+#### `models.RecoveryJobResourceProperties` was modified
+
+* `recoveryGroupId()` was added
+
+#### `models.JobErrorInfo` was modified
+
+* `additionalErrorDetails()` was added
 
 ## 1.1.0-beta.1 (2026-11-03)
 

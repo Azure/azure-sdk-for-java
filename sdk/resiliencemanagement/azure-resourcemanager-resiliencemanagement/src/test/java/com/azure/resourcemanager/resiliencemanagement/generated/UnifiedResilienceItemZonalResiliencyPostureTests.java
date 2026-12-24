@@ -13,12 +13,12 @@ public final class UnifiedResilienceItemZonalResiliencyPostureTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         UnifiedResilienceItemZonalResiliencyPosture model = BinaryData.fromString(
-            "{\"enabledResourceCount\":4845601652796313398,\"notEnabledResourceCount\":4750990582872101677,\"notEvaluatedResourceCount\":1167026751673523681,\"userConfirmationNeededCount\":5888852580442201180,\"evaluationDateTime\":\"2021-09-01T06:41:41Z\"}")
+            "{\"enabledResourceCount\":124868329182332670,\"notEnabledResourceCount\":8896352345822905640,\"notEvaluatedResourceCount\":4828836916532649247,\"userConfirmationNeededCount\":3531624930963004551,\"evaluationDateTime\":\"2021-01-15T22:54:45Z\"}")
             .toObject(UnifiedResilienceItemZonalResiliencyPosture.class);
-        Assertions.assertEquals(4845601652796313398L, model.enabledResourceCount());
-        Assertions.assertEquals(4750990582872101677L, model.notEnabledResourceCount());
-        Assertions.assertEquals(1167026751673523681L, model.notEvaluatedResourceCount());
-        Assertions.assertEquals(5888852580442201180L, model.userConfirmationNeededCount());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-09-01T06:41:41Z"), model.evaluationDateTime());
+        Assertions.assertEquals(124868329182332670L, model.enabledResourceCount());
+        Assertions.assertEquals(8896352345822905640L, model.notEnabledResourceCount());
+        Assertions.assertEquals(4828836916532649247L, model.notEvaluatedResourceCount());
+        Assertions.assertEquals(3531624930963004551L, model.userConfirmationNeededCount());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-01-15T22:54:45Z"), model.evaluationDateTime());
     }
 }

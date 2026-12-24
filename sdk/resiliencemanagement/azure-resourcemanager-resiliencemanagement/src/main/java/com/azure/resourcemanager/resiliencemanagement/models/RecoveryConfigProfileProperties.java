@@ -199,13 +199,13 @@ public final class RecoveryConfigProfileProperties implements JsonSerializable<R
                 String fieldName = reader.getFieldName();
                 reader.nextToken();
 
-                if ("workloadType".equals(fieldName)) {
-                    deserializedRecoveryConfigProfileProperties.workloadType
-                        = WorkloadType.fromString(reader.getString());
-                } else if ("targetScope".equals(fieldName)) {
+                if ("targetScope".equals(fieldName)) {
                     deserializedRecoveryConfigProfileProperties.targetScope = TargetScope.fromJson(reader);
                 } else if ("workloadConfig".equals(fieldName)) {
                     deserializedRecoveryConfigProfileProperties.workloadConfig = WorkloadConfig.fromJson(reader);
+                } else if ("workloadType".equals(fieldName)) {
+                    deserializedRecoveryConfigProfileProperties.workloadType
+                        = WorkloadType.fromString(reader.getString());
                 } else if ("recoveryPointPolicy".equals(fieldName)) {
                     deserializedRecoveryConfigProfileProperties.recoveryPointPolicy
                         = RecoveryPointPolicy.fromJson(reader);

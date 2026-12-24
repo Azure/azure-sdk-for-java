@@ -93,8 +93,10 @@
 - [CheckReadiness](#recoveryplanactions_checkreadiness)
 - [Failover](#recoveryplanactions_failover)
 - [FailoverCommit](#recoveryplanactions_failovercommit)
+- [FetchRecoveryPoints](#recoveryplanactions_fetchrecoverypoints)
 - [Finalize](#recoveryplanactions_finalize)
 - [Reprotect](#recoveryplanactions_reprotect)
+- [Restore](#recoveryplanactions_restore)
 - [TestFailover](#recoveryplanactions_testfailover)
 - [TestFailoverCleanup](#recoveryplanactions_testfailovercleanup)
 - [UpdateResources](#recoveryplanactions_updateresources)
@@ -102,6 +104,7 @@
 - [ValidateForFailoverCommit](#recoveryplanactions_validateforfailovercommit)
 - [ValidateForOperation](#recoveryplanactions_validateforoperation)
 - [ValidateForReprotect](#recoveryplanactions_validateforreprotect)
+- [ValidateForRestore](#recoveryplanactions_validateforrestore)
 - [ValidateForTestFailover](#recoveryplanactions_validatefortestfailover)
 - [ValidateForTestFailoverCleanup](#recoveryplanactions_validatefortestfailovercleanup)
 
@@ -139,7 +142,7 @@
  */
 public final class DrillResourcesGetSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/DrillResources_Get_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/DrillResources_Get_MaximumSet_Gen.json
      */
     /**
      * Sample code: DrillResources_Get_MaximumSet.
@@ -154,7 +157,7 @@ public final class DrillResourcesGetSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-11-30-preview/DrillResources_Get_Regional.json
+     * x-ms-original-file: 2026-12-31-preview/DrillResources_Get_Regional.json
      */
     /**
      * Sample code: DrillResources_Get_Regional.
@@ -178,7 +181,7 @@ public final class DrillResourcesGetSamples {
  */
 public final class DrillResourcesListSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/DrillResources_List_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/DrillResources_List_MaximumSet_Gen.json
      */
     /**
      * Sample code: DrillResources_List_MaximumSet.
@@ -192,7 +195,7 @@ public final class DrillResourcesListSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-11-30-preview/DrillResources_List_Regional.json
+     * x-ms-original-file: 2026-12-31-preview/DrillResources_List_Regional.json
      */
     /**
      * Sample code: DrillResources_List_Regional.
@@ -215,7 +218,7 @@ public final class DrillResourcesListSamples {
  */
 public final class DrillRunResourcesGetSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/DrillRunResources_Get_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/DrillRunResources_Get_MaximumSet_Gen.json
      */
     /**
      * Sample code: DrillRunResources_Get_MaximumSet.
@@ -239,7 +242,7 @@ public final class DrillRunResourcesGetSamples {
  */
 public final class DrillRunResourcesListSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/DrillRunResources_List_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/DrillRunResources_List_MaximumSet_Gen.json
      */
     /**
      * Sample code: DrillRunResources_List_MaximumSet.
@@ -265,7 +268,7 @@ import com.azure.resourcemanager.resiliencemanagement.models.DrillRunAddNotesReq
  */
 public final class DrillRunsAddNotesSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/DrillRuns_AddNotes_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/DrillRuns_AddNotes_MaximumSet_Gen.json
      */
     /**
      * Sample code: DrillRuns_AddNotes_MaximumSet.
@@ -296,7 +299,7 @@ import java.util.Arrays;
  */
 public final class DrillRunsFailOverSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/DrillRuns_FailOver_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/DrillRuns_FailOver_MaximumSet_Gen.json
      */
     /**
      * Sample code: DrillRuns_FailOver_MaximumSet.
@@ -325,7 +328,7 @@ public final class DrillRunsFailOverSamples {
  */
 public final class DrillRunsGenerateReportSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/DrillRuns_GenerateReport_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/DrillRuns_GenerateReport_MaximumSet_Gen.json
      */
     /**
      * Sample code: DrillRuns_GenerateReport_MaximumSet.
@@ -349,7 +352,7 @@ public final class DrillRunsGenerateReportSamples {
  */
 public final class DrillRunsGetSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/DrillRuns_Get_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/DrillRuns_Get_MaximumSet_Gen.json
      */
     /**
      * Sample code: DrillRuns_Get_MaximumSet.
@@ -373,7 +376,7 @@ public final class DrillRunsGetSamples {
  */
 public final class DrillRunsListSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/DrillRuns_List_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/DrillRuns_List_MaximumSet_Gen.json
      */
     /**
      * Sample code: DrillRuns_List_MaximumSet.
@@ -398,7 +401,7 @@ import com.azure.resourcemanager.resiliencemanagement.models.ListReportDownloadU
  */
 public final class DrillRunsListReportDownloadUrlSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/DrillRuns_ListReportDownloadUrl_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/DrillRuns_ListReportDownloadUrl_MaximumSet_Gen.json
      */
     /**
      * Sample code: DrillRuns_ListReportDownloadUrl_MaximumSet.
@@ -427,7 +430,7 @@ import com.azure.resourcemanager.resiliencemanagement.models.MarkAsCompleteReque
  */
 public final class DrillRunsMarkAsCompleteSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/DrillRuns_MarkAsComplete_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/DrillRuns_MarkAsComplete_MaximumSet_Gen.json
      */
     /**
      * Sample code: DrillRuns_MarkAsComplete_MaximumSet.
@@ -453,7 +456,7 @@ public final class DrillRunsMarkAsCompleteSamples {
  */
 public final class DrillRunsReprotectSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/DrillRuns_Reprotect_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/DrillRuns_Reprotect_MaximumSet_Gen.json
      */
     /**
      * Sample code: DrillRuns_Reprotect_MaximumSet.
@@ -477,7 +480,7 @@ public final class DrillRunsReprotectSamples {
  */
 public final class DrillRunsResumeSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/DrillRuns_Resume_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/DrillRuns_Resume_MaximumSet_Gen.json
      */
     /**
      * Sample code: DrillRuns_Resume_MaximumSet.
@@ -510,7 +513,7 @@ import java.util.Arrays;
  */
 public final class DrillsAddOrUpdateResourcesSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/Drills_AddOrUpdateResources_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/Drills_AddOrUpdateResources_MaximumSet_Gen.json
      */
     /**
      * Sample code: Drills_AddOrUpdateResources_MaximumSet.
@@ -579,7 +582,7 @@ import java.util.Map;
  */
 public final class DrillsCreateSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/Drills_Create_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/Drills_Create_MaximumSet_Gen.json
      */
     /**
      * Sample code: Drills_Create_MaximumSet.
@@ -658,7 +661,7 @@ public final class DrillsCreateSamples {
  */
 public final class DrillsDeleteSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/Drills_Delete_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/Drills_Delete_MaximumSet_Gen.json
      */
     /**
      * Sample code: Drills_Delete_MaximumSet.
@@ -683,7 +686,7 @@ import com.azure.resourcemanager.resiliencemanagement.models.DrillEndRequest;
  */
 public final class DrillsEndSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/Drills_End_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/Drills_End_MaximumSet_Gen.json
      */
     /**
      * Sample code: Drills_End_MaximumSet.
@@ -709,7 +712,7 @@ public final class DrillsEndSamples {
  */
 public final class DrillsGetSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/Drills_Get_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/Drills_Get_MaximumSet_Gen.json
      */
     /**
      * Sample code: Drills_Get_MaximumSet.
@@ -731,7 +734,7 @@ public final class DrillsGetSamples {
  */
 public final class DrillsListSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/Drills_List_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/Drills_List_MaximumSet_Gen.json
      */
     /**
      * Sample code: Drills_List_MaximumSet.
@@ -753,7 +756,7 @@ public final class DrillsListSamples {
  */
 public final class DrillsResyncReadinessCheckSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/Drills_ResyncReadinessCheck_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/Drills_ResyncReadinessCheck_MaximumSet_Gen.json
      */
     /**
      * Sample code: Drills_ResyncReadinessCheck_MaximumSet.
@@ -779,7 +782,7 @@ import com.azure.resourcemanager.resiliencemanagement.models.DrillStartRequest;
  */
 public final class DrillsStartSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/Drills_Start_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/Drills_Start_MaximumSet_Gen.json
      */
     /**
      * Sample code: Drills_Start_MaximumSet.
@@ -822,7 +825,7 @@ import java.util.Map;
  */
 public final class DrillsUpdateSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/Drills_Update_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/Drills_Update_MaximumSet_Gen.json
      */
     /**
      * Sample code: Drills_Update_MaximumSet.
@@ -901,7 +904,7 @@ import java.util.Arrays;
  */
 public final class DrillsValidateForExecutionSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/Drills_ValidateForExecution_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/Drills_ValidateForExecution_MaximumSet_Gen.json
      */
     /**
      * Sample code: Drills_ValidateForExecution_MaximumSet.
@@ -929,7 +932,7 @@ import com.azure.resourcemanager.resiliencemanagement.models.EnrollmentPropertie
  */
 public final class EnrollmentsCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/Enrollments_CreateOrUpdate_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/Enrollments_CreateOrUpdate_MaximumSet_Gen.json
      */
     /**
      * Sample code: Enrollments_CreateOrUpdate_MaximumSet.
@@ -956,7 +959,7 @@ public final class EnrollmentsCreateOrUpdateSamples {
  */
 public final class EnrollmentsDeleteSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/Enrollments_Delete_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/Enrollments_Delete_MaximumSet_Gen.json
      */
     /**
      * Sample code: Enrollments_Delete_MaximumSet.
@@ -979,7 +982,7 @@ public final class EnrollmentsDeleteSamples {
  */
 public final class EnrollmentsGetSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/Enrollments_Get_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/Enrollments_Get_MaximumSet_Gen.json
      */
     /**
      * Sample code: Enrollments_Get_MaximumSet.
@@ -1002,7 +1005,7 @@ public final class EnrollmentsGetSamples {
  */
 public final class EnrollmentsListSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/Enrollments_List_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/Enrollments_List_MaximumSet_Gen.json
      */
     /**
      * Sample code: Enrollments_List_MaximumSet.
@@ -1031,7 +1034,7 @@ import java.util.Arrays;
  */
 public final class GoalAssignmentsCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/GoalAssignments_CreateOrUpdate_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/GoalAssignments_CreateOrUpdate_MaximumSet_Gen.json
      */
     /**
      * Sample code: GoalAssignments_CreateOrUpdate_MaximumSet.
@@ -1052,7 +1055,7 @@ public final class GoalAssignmentsCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-11-30-preview/GoalAssignments_CreateOrUpdate_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/GoalAssignments_CreateOrUpdate_MinimumSet_Gen.json
      */
     /**
      * Sample code: GoalAssignments_CreateOrUpdate_MinimumSet.
@@ -1076,7 +1079,7 @@ public final class GoalAssignmentsCreateOrUpdateSamples {
  */
 public final class GoalAssignmentsDeleteSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/GoalAssignments_Delete_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/GoalAssignments_Delete_MaximumSet_Gen.json
      */
     /**
      * Sample code: GoalAssignments_Delete_MaximumSet.
@@ -1098,7 +1101,7 @@ public final class GoalAssignmentsDeleteSamples {
  */
 public final class GoalAssignmentsGetSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/GoalAssignments_Get_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/GoalAssignments_Get_MaximumSet_Gen.json
      */
     /**
      * Sample code: GoalAssignments_Get_MaximumSet.
@@ -1120,7 +1123,7 @@ public final class GoalAssignmentsGetSamples {
  */
 public final class GoalAssignmentsListSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/GoalAssignments_List_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/GoalAssignments_List_MaximumSet_Gen.json
      */
     /**
      * Sample code: GoalAssignments_List_MaximumSet.
@@ -1133,7 +1136,7 @@ public final class GoalAssignmentsListSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-11-30-preview/GoalAssignments_List_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/GoalAssignments_List_MinimumSet_Gen.json
      */
     /**
      * Sample code: GoalAssignments_List_MinimumSet.
@@ -1158,7 +1161,7 @@ import java.util.Arrays;
  */
 public final class GoalAssignmentsRecommendCapacitySamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/GoalAssignments_RecommendCapacity_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/GoalAssignments_RecommendCapacity_MaximumSet_Gen.json
      */
     /**
      * Sample code: GoalAssignments_RecommendCapacity_MaximumSet.
@@ -1184,7 +1187,7 @@ public final class GoalAssignmentsRecommendCapacitySamples {
  */
 public final class GoalAssignmentsRefreshGoalResourcesSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/GoalAssignments_RefreshGoalResources_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/GoalAssignments_RefreshGoalResources_MaximumSet_Gen.json
      */
     /**
      * Sample code: GoalAssignments_RefreshGoalResources_MaximumSet.
@@ -1213,7 +1216,7 @@ import java.util.Arrays;
  */
 public final class GoalAssignmentsUpdateSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/GoalAssignments_Update_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/GoalAssignments_Update_MaximumSet_Gen.json
      */
     /**
      * Sample code: GoalAssignments_Update_MaximumSet.
@@ -1251,7 +1254,7 @@ import java.util.Arrays;
  */
 public final class GoalAssignmentsUpdateGoalResourcesSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/GoalAssignments_UpdateGoalResources_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/GoalAssignments_UpdateGoalResources_MaximumSet_Gen.json
      */
     /**
      * Sample code: GoalAssignments_UpdateGoalResources_MaximumSet.
@@ -1287,7 +1290,7 @@ public final class GoalAssignmentsUpdateGoalResourcesSamples {
  */
 public final class GoalResourcesGetSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/GoalResources_Get_Complete_Example.json
+     * x-ms-original-file: 2026-12-31-preview/GoalResources_Get_Complete_Example.json
      */
     /**
      * Sample code: GoalResources_Get_Complete_Example.
@@ -1302,7 +1305,7 @@ public final class GoalResourcesGetSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-11-30-preview/GoalResources_Get_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/GoalResources_Get_MaximumSet_Gen.json
      */
     /**
      * Sample code: GoalResources_Get_MaximumSet.
@@ -1316,7 +1319,7 @@ public final class GoalResourcesGetSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-11-30-preview/GoalResources_Get_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/GoalResources_Get_MinimumSet_Gen.json
      */
     /**
      * Sample code: GoalResources_Get_MinimumSet.
@@ -1338,7 +1341,7 @@ public final class GoalResourcesGetSamples {
  */
 public final class GoalResourcesListSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/GoalResources_List_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/GoalResources_List_MaximumSet_Gen.json
      */
     /**
      * Sample code: GoalResources_List_MaximumSet.
@@ -1360,7 +1363,7 @@ public final class GoalResourcesListSamples {
  */
 public final class OperationStatusGetSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/OperationStatus_Get_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/OperationStatus_Get_MaximumSet_Gen.json
      */
     /**
      * Sample code: OperationStatus_Get_MaximumSet.
@@ -1383,7 +1386,7 @@ public final class OperationStatusGetSamples {
  */
 public final class OperationsListSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/Operations_List_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/Operations_List_MinimumSet_Gen.json
      */
     /**
      * Sample code: Operations_List_MinimumSet.
@@ -1396,7 +1399,7 @@ public final class OperationsListSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-11-30-preview/Operations_List_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/Operations_List_MaximumSet_Gen.json
      */
     /**
      * Sample code: Operations_List_MaximumSet.
@@ -1432,7 +1435,7 @@ import java.util.Arrays;
  */
 public final class RecoveryConfigProfilesCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/RecoveryConfigProfiles_CreateOrUpdate_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/RecoveryConfigProfiles_CreateOrUpdate_MaximumSet_Gen.json
      */
     /**
      * Sample code: RecoveryConfigProfiles_CreateOrUpdate_MaximumSet.
@@ -1488,7 +1491,7 @@ public final class RecoveryConfigProfilesCreateOrUpdateSamples {
  */
 public final class RecoveryConfigProfilesDeleteSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/RecoveryConfigProfiles_Delete_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/RecoveryConfigProfiles_Delete_MaximumSet_Gen.json
      */
     /**
      * Sample code: RecoveryConfigProfiles_Delete_MaximumSet.
@@ -1511,7 +1514,7 @@ public final class RecoveryConfigProfilesDeleteSamples {
  */
 public final class RecoveryConfigProfilesGetSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/RecoveryConfigProfiles_Get_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/RecoveryConfigProfiles_Get_MaximumSet_Gen.json
      */
     /**
      * Sample code: RecoveryConfigProfiles_Get_MaximumSet.
@@ -1535,7 +1538,7 @@ public final class RecoveryConfigProfilesGetSamples {
  */
 public final class RecoveryConfigProfilesListSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/RecoveryConfigProfiles_List_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/RecoveryConfigProfiles_List_MaximumSet_Gen.json
      */
     /**
      * Sample code: RecoveryConfigProfiles_List_MaximumSet.
@@ -1570,7 +1573,7 @@ import java.util.Arrays;
  */
 public final class RecoveryConfigProfilesUpdateSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/RecoveryConfigProfiles_Update_SqlDatabase.json
+     * x-ms-original-file: 2026-12-31-preview/RecoveryConfigProfiles_Update_SqlDatabase.json
      */
     /**
      * Sample code: RecoveryConfigProfiles_Update_SqlDatabase.
@@ -1585,13 +1588,13 @@ public final class RecoveryConfigProfilesUpdateSamples {
                     .withProperties(new RecoveryConfigProfileProperties().withWorkloadConfig(new WorkloadConfig())
                         .withRecoveryPointPolicy(new RecoveryPointPolicy().withType(RecoveryPointPolicyType.RANDOM)
                             .withLookbackDuration(Duration.parse("P10D"))
-                            .withBackupType(Arrays.asList(BackupType.STREAMING, BackupType.SNAPSHOT))
+                            .withBackupType(Arrays.asList(BackupType.FULL_DIFFERENTIAL, BackupType.SNAPSHOT))
                             .withRecoveryPointHealthStatus(RecoveryPointHealthStatus.HEALTHY_ONLY))),
                 com.azure.core.util.Context.NONE);
     }
 
     /*
-     * x-ms-original-file: 2026-11-30-preview/RecoveryConfigProfiles_Update.json
+     * x-ms-original-file: 2026-12-31-preview/RecoveryConfigProfiles_Update.json
      */
     /**
      * Sample code: RecoveryConfigProfiles_Update.
@@ -1637,7 +1640,7 @@ public final class RecoveryConfigProfilesUpdateSamples {
  */
 public final class RecoveryJobResourcesGetSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/RecoveryJobResources_Get_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/RecoveryJobResources_Get_MaximumSet_Gen.json
      */
     /**
      * Sample code: RecoveryJobResources_Get_MaximumSet.
@@ -1661,7 +1664,7 @@ public final class RecoveryJobResourcesGetSamples {
  */
 public final class RecoveryJobResourcesListSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/RecoveryJobResources_List_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/RecoveryJobResources_List_MaximumSet_Gen.json
      */
     /**
      * Sample code: RecoveryJobResources_List_MaximumSet.
@@ -1687,7 +1690,7 @@ import com.azure.resourcemanager.resiliencemanagement.models.RecoveryActionReque
  */
 public final class RecoveryJobsCancelSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/RecoveryJobs_Cancel_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/RecoveryJobs_Cancel_MaximumSet_Gen.json
      */
     /**
      * Sample code: RecoveryJobs_Cancel_MaximumSet.
@@ -1712,7 +1715,7 @@ public final class RecoveryJobsCancelSamples {
  */
 public final class RecoveryJobsGetSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/RecoveryJobs_Get_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/RecoveryJobs_Get_MaximumSet_Gen.json
      */
     /**
      * Sample code: RecoveryJobs_Get_MaximumSet.
@@ -1721,6 +1724,21 @@ public final class RecoveryJobsGetSamples {
      */
     public static void
         recoveryJobsGetMaximumSet(com.azure.resourcemanager.resiliencemanagement.ResilienceManagementManager manager) {
+        manager.recoveryJobs()
+            .getWithResponse("sampleServiceGroupName", "samplePlanName", "c56888ef-9ced-4001-a6d4-7145a0309bdb",
+                com.azure.core.util.Context.NONE);
+    }
+
+    /*
+     * x-ms-original-file: 2026-12-31-preview/RecoveryJobs_Get_RestoreReadinessFailures.json
+     */
+    /**
+     * Sample code: Get restore validation job and task failures with nested backend errors.
+     * 
+     * @param manager Entry point to ResilienceManagementManager.
+     */
+    public static void getRestoreValidationJobAndTaskFailuresWithNestedBackendErrors(
+        com.azure.resourcemanager.resiliencemanagement.ResilienceManagementManager manager) {
         manager.recoveryJobs()
             .getWithResponse("sampleServiceGroupName", "samplePlanName", "c56888ef-9ced-4001-a6d4-7145a0309bdb",
                 com.azure.core.util.Context.NONE);
@@ -1736,7 +1754,7 @@ public final class RecoveryJobsGetSamples {
  */
 public final class RecoveryJobsListSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/RecoveryJobs_List_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/RecoveryJobs_List_MaximumSet_Gen.json
      */
     /**
      * Sample code: RecoveryJobs_List_MaximumSet.
@@ -1760,7 +1778,7 @@ import com.azure.resourcemanager.resiliencemanagement.models.RecoveryActionReque
  */
 public final class RecoveryJobsResumeSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/RecoveryJobs_Resume_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/RecoveryJobs_Resume_MaximumSet_Gen.json
      */
     /**
      * Sample code: RecoveryJobs_Resume_MaximumSet.
@@ -1785,7 +1803,7 @@ public final class RecoveryJobsResumeSamples {
  */
 public final class RecoveryJobsRetrySamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/RecoveryJobs_Retry_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/RecoveryJobs_Retry_MaximumSet_Gen.json
      */
     /**
      * Sample code: RecoveryJobs_Retry_MaximumSet.
@@ -1809,7 +1827,7 @@ public final class RecoveryJobsRetrySamples {
  */
 public final class RecoveryPlanActionsCheckReadinessSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/RecoveryPlanActions_CheckReadiness_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/RecoveryPlanActions_CheckReadiness_MaximumSet_Gen.json
      */
     /**
      * Sample code: RecoveryPlanActions_CheckReadiness_MaximumSet.
@@ -1839,7 +1857,7 @@ import java.util.Arrays;
  */
 public final class RecoveryPlanActionsFailoverSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/RecoveryPlanActions_Failover_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/RecoveryPlanActions_Failover_MaximumSet_Gen.json
      */
     /**
      * Sample code: RecoveryPlanActions_Failover_MaximumSet.
@@ -1869,7 +1887,7 @@ public final class RecoveryPlanActionsFailoverSamples {
  */
 public final class RecoveryPlanActionsFailoverCommitSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/RecoveryPlanActions_FailoverCommit_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/RecoveryPlanActions_FailoverCommit_MaximumSet_Gen.json
      */
     /**
      * Sample code: RecoveryPlanActions_FailoverCommit_MaximumSet.
@@ -1884,6 +1902,69 @@ public final class RecoveryPlanActionsFailoverCommitSamples {
 }
 ```
 
+### RecoveryPlanActions_FetchRecoveryPoints
+
+```java
+import com.azure.resourcemanager.resiliencemanagement.models.BackupType;
+import com.azure.resourcemanager.resiliencemanagement.models.FetchRecoveryPointsRequest;
+import com.azure.resourcemanager.resiliencemanagement.models.RecoveryGroupsInput;
+import com.azure.resourcemanager.resiliencemanagement.models.RecoveryPointHealthStatus;
+import com.azure.resourcemanager.resiliencemanagement.models.RecoveryPointPolicy;
+import com.azure.resourcemanager.resiliencemanagement.models.RecoveryPointPolicyType;
+import com.azure.resourcemanager.resiliencemanagement.models.RecoveryResourcePolicySet;
+import java.time.Duration;
+import java.util.Arrays;
+
+/**
+ * Samples for RecoveryPlanActions FetchRecoveryPoints.
+ */
+public final class RecoveryPlanActionsFetchRecoveryPointsSamples {
+    /*
+     * x-ms-original-file: 2026-12-31-preview/RecoveryPlanActions_FetchRecoveryPoints_MinimumSet.json
+     */
+    /**
+     * Sample code: Fetch recovery points for all included recovery resources using policy defaults.
+     * 
+     * @param manager Entry point to ResilienceManagementManager.
+     */
+    public static void fetchRecoveryPointsForAllIncludedRecoveryResourcesUsingPolicyDefaults(
+        com.azure.resourcemanager.resiliencemanagement.ResilienceManagementManager manager) {
+        manager.recoveryPlanActions()
+            .fetchRecoveryPoints("sampleServiceGroupName", "d02c569b-7362-4815-a215-f92a17865f33", "samplePlanName",
+                null, com.azure.core.util.Context.NONE);
+    }
+
+    /*
+     * x-ms-original-file: 2026-12-31-preview/RecoveryPlanActions_FetchRecoveryPoints_MaximumSet.json
+     */
+    /**
+     * Sample code: Fetch recovery points with plan, recovery group, and recovery resource policy overrides.
+     * 
+     * @param manager Entry point to ResilienceManagementManager.
+     */
+    public static void fetchRecoveryPointsWithPlanRecoveryGroupAndRecoveryResourcePolicyOverrides(
+        com.azure.resourcemanager.resiliencemanagement.ResilienceManagementManager manager) {
+        manager.recoveryPlanActions()
+            .fetchRecoveryPoints("sampleServiceGroupName", "d02c569b-7362-4815-a215-f92a17865f33", "samplePlanName",
+                new FetchRecoveryPointsRequest()
+                    .withRecoveryPointPolicy(new RecoveryPointPolicy().withType(RecoveryPointPolicyType.LATEST)
+                        .withBackupType(Arrays.asList(BackupType.SNAPSHOT))
+                        .withRecoveryPointHealthStatus(RecoveryPointHealthStatus.HEALTHY_AND_UNKNOWN))
+                    .withRecoveryGroups(Arrays
+                        .asList(new RecoveryGroupsInput().withRecoveryGroupId("82647166-048a-4914-9b48-90514eb8de4e")
+                            .withRecoveryPointPolicy(new RecoveryPointPolicy().withType(RecoveryPointPolicyType.RANDOM)
+                                .withLookbackDuration(Duration.parse("P7D"))
+                                .withBackupType(Arrays.asList(BackupType.SNAPSHOT))
+                                .withRecoveryPointHealthStatus(RecoveryPointHealthStatus.HEALTHY_ONLY))))
+                    .withRecoveryResources(Arrays.asList(new RecoveryResourcePolicySet()
+                        .withRecoveryResourceIds(Arrays.asList("23456789-0123-4567-8901-234567890123"))
+                        .withRecoveryPointPolicy(new RecoveryPointPolicy().withType(RecoveryPointPolicyType.LATEST)
+                            .withBackupType(Arrays.asList(BackupType.FULL_DIFFERENTIAL))))),
+                com.azure.core.util.Context.NONE);
+    }
+}
+```
+
 ### RecoveryPlanActions_Finalize
 
 ```java
@@ -1892,7 +1973,7 @@ public final class RecoveryPlanActionsFailoverCommitSamples {
  */
 public final class RecoveryPlanActionsFinalizeSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/RecoveryPlanActions_Finalize_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/RecoveryPlanActions_Finalize_MaximumSet_Gen.json
      */
     /**
      * Sample code: RecoveryPlanActions_Finalize_MaximumSet.
@@ -1919,7 +2000,7 @@ import java.util.Arrays;
  */
 public final class RecoveryPlanActionsReprotectSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/RecoveryPlanActions_Reprotect_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/RecoveryPlanActions_Reprotect_MaximumSet_Gen.json
      */
     /**
      * Sample code: RecoveryPlanActions_Reprotect_MaximumSet.
@@ -1932,6 +2013,76 @@ public final class RecoveryPlanActionsReprotectSamples {
             .reprotect("sampleServiceGroupName", "qmn", "samplePlanName", new ReprotectRequest()
                 .withReprotectRequestProperties(new ReprotectRequestProperties().withSelectedResourceIds(Arrays.asList(
                     "/providers/Microsoft.Management/serviceGroups/sampleServiceGroupName/providers/Microsoft.AzureResilienceManagement/recoveryPlans/samplePlanName/recoveryResources/12345678-9012-3456-7890-123456789012"))),
+                com.azure.core.util.Context.NONE);
+    }
+}
+```
+
+### RecoveryPlanActions_Restore
+
+```java
+import com.azure.resourcemanager.resiliencemanagement.models.BackupType;
+import com.azure.resourcemanager.resiliencemanagement.models.RecoveryGroupsInput;
+import com.azure.resourcemanager.resiliencemanagement.models.RecoveryPlanRestoreContent;
+import com.azure.resourcemanager.resiliencemanagement.models.RecoveryPointHealthStatus;
+import com.azure.resourcemanager.resiliencemanagement.models.RecoveryPointPolicy;
+import com.azure.resourcemanager.resiliencemanagement.models.RecoveryPointPolicyType;
+import com.azure.resourcemanager.resiliencemanagement.models.RecoveryResourcesInput;
+import com.azure.resourcemanager.resiliencemanagement.models.RestoreFilterType;
+import com.azure.resourcemanager.resiliencemanagement.models.RestoreResourceFilter;
+import com.azure.resourcemanager.resiliencemanagement.models.WorkloadType;
+import java.time.Duration;
+import java.time.OffsetDateTime;
+import java.util.Arrays;
+
+/**
+ * Samples for RecoveryPlanActions Restore.
+ */
+public final class RecoveryPlanActionsRestoreSamples {
+    /*
+     * x-ms-original-file: 2026-12-31-preview/RecoveryPlanActions_Restore_MaximumSet.json
+     */
+    /**
+     * Sample code: Restore selected recovery resources with recovery group and operation policies.
+     * 
+     * @param manager Entry point to ResilienceManagementManager.
+     */
+    public static void restoreSelectedRecoveryResourcesWithRecoveryGroupAndOperationPolicies(
+        com.azure.resourcemanager.resiliencemanagement.ResilienceManagementManager manager) {
+        manager.recoveryPlanActions()
+            .restore("sampleServiceGroupName", "d02c569b-7362-4815-a215-f92a17865f33", "samplePlanName",
+                new RecoveryPlanRestoreContent()
+                    .withResourceFilter(new RestoreResourceFilter().withFilterType(RestoreFilterType.INCLUDE)
+                        .withRecoveryResources(Arrays.asList(
+                            new RecoveryResourcesInput().withRecoveryResourceId("12345678-9012-3456-7890-123456789012")
+                                .withRecoveryPointId("recovery-point-001"),
+                            new RecoveryResourcesInput().withRecoveryResourceId("23456789-0123-4567-8901-234567890123")
+                                .withPointInTime(OffsetDateTime.parse("2026-12-29T08:30:00Z"))))
+                        .withWorkloadTypes(Arrays.asList(WorkloadType.AZURE_VM))
+                        .withRecoveryGroups(Arrays.asList(new RecoveryGroupsInput()
+                            .withRecoveryGroupId("82647166-048a-4914-9b48-90514eb8de4e")
+                            .withRecoveryPointPolicy(new RecoveryPointPolicy().withType(RecoveryPointPolicyType.RANDOM)
+                                .withLookbackDuration(Duration.parse("P7D"))
+                                .withBackupType(Arrays.asList(BackupType.SNAPSHOT))
+                                .withRecoveryPointHealthStatus(RecoveryPointHealthStatus.HEALTHY_ONLY)))))
+                    .withRecoveryPointPolicy(new RecoveryPointPolicy().withType(RecoveryPointPolicyType.LATEST)
+                        .withBackupType(Arrays.asList(BackupType.SNAPSHOT))
+                        .withRecoveryPointHealthStatus(RecoveryPointHealthStatus.ALL)),
+                com.azure.core.util.Context.NONE);
+    }
+
+    /*
+     * x-ms-original-file: 2026-12-31-preview/RecoveryPlanActions_Restore_MinimumSet.json
+     */
+    /**
+     * Sample code: Restore all included recovery resources using policy defaults.
+     * 
+     * @param manager Entry point to ResilienceManagementManager.
+     */
+    public static void restoreAllIncludedRecoveryResourcesUsingPolicyDefaults(
+        com.azure.resourcemanager.resiliencemanagement.ResilienceManagementManager manager) {
+        manager.recoveryPlanActions()
+            .restore("sampleServiceGroupName", "d02c569b-7362-4815-a215-f92a17865f33", "samplePlanName", null,
                 com.azure.core.util.Context.NONE);
     }
 }
@@ -1952,7 +2103,7 @@ import java.util.Arrays;
  */
 public final class RecoveryPlanActionsTestFailoverSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/RecoveryPlanActions_TestFailover_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/RecoveryPlanActions_TestFailover_MaximumSet_Gen.json
      */
     /**
      * Sample code: RecoveryPlanActions_TestFailover_MaximumSet.
@@ -1984,7 +2135,7 @@ import com.azure.resourcemanager.resiliencemanagement.models.TestFailoverCleanup
  */
 public final class RecoveryPlanActionsTestFailoverCleanupSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/RecoveryPlanActions_TestFailoverCleanup_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/RecoveryPlanActions_TestFailoverCleanup_MaximumSet_Gen.json
      */
     /**
      * Sample code: RecoveryPlanActions_TestFailoverCleanup_MaximumSet.
@@ -2019,7 +2170,7 @@ import java.util.Arrays;
  */
 public final class RecoveryPlanActionsUpdateResourcesSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/RecoveryPlanActions_UpdateResources_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/RecoveryPlanActions_UpdateResources_MaximumSet_Gen.json
      */
     /**
      * Sample code: RecoveryPlanActions_UpdateResources_MaximumSet.
@@ -2061,7 +2212,7 @@ import java.util.Arrays;
  */
 public final class RecoveryPlanActionsValidateForFailoverSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/RecoveryPlanActions_ValidateForFailover_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/RecoveryPlanActions_ValidateForFailover_MaximumSet_Gen.json
      */
     /**
      * Sample code: RecoveryPlanActions_ValidateForFailover_MaximumSet.
@@ -2088,7 +2239,7 @@ public final class RecoveryPlanActionsValidateForFailoverSamples {
  */
 public final class RecoveryPlanActionsValidateForFailoverCommitSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/RecoveryPlanActions_ValidateForFailoverCommit_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/RecoveryPlanActions_ValidateForFailoverCommit_MaximumSet_Gen.json
      */
     /**
      * Sample code: RecoveryPlanActions_ValidateForFailoverCommit_MaximumSet.
@@ -2115,7 +2266,7 @@ import com.azure.resourcemanager.resiliencemanagement.models.ValidateForOperatio
  */
 public final class RecoveryPlanActionsValidateForOperationSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/RecoveryPlanActions_ValidateForOperation_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/RecoveryPlanActions_ValidateForOperation_MaximumSet_Gen.json
      */
     /**
      * Sample code: RecoveryPlanActions_ValidateForOperation_MaximumSet.
@@ -2144,7 +2295,7 @@ import java.util.Arrays;
  */
 public final class RecoveryPlanActionsValidateForReprotectSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/RecoveryPlanActions_ValidateForReprotect_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/RecoveryPlanActions_ValidateForReprotect_MaximumSet_Gen.json
      */
     /**
      * Sample code: RecoveryPlanActions_ValidateForReprotect_MaximumSet.
@@ -2157,6 +2308,98 @@ public final class RecoveryPlanActionsValidateForReprotectSamples {
             .validateForReprotect("nrhlfd", "qmn", "samplePlanName", new ReprotectRequest()
                 .withReprotectRequestProperties(new ReprotectRequestProperties().withSelectedResourceIds(Arrays.asList(
                     "/providers/Microsoft.Management/serviceGroups/sampleServiceGroupName/providers/Microsoft.AzureResilienceManagement/recoveryPlans/samplePlanName/recoveryResources/12345678-9012-3456-7890-123456789012"))),
+                com.azure.core.util.Context.NONE);
+    }
+}
+```
+
+### RecoveryPlanActions_ValidateForRestore
+
+```java
+import com.azure.resourcemanager.resiliencemanagement.models.BackupType;
+import com.azure.resourcemanager.resiliencemanagement.models.RecoveryGroupsInput;
+import com.azure.resourcemanager.resiliencemanagement.models.RecoveryPlanRestoreContent;
+import com.azure.resourcemanager.resiliencemanagement.models.RecoveryPointHealthStatus;
+import com.azure.resourcemanager.resiliencemanagement.models.RecoveryPointPolicy;
+import com.azure.resourcemanager.resiliencemanagement.models.RecoveryPointPolicyType;
+import com.azure.resourcemanager.resiliencemanagement.models.RecoveryResourcesInput;
+import com.azure.resourcemanager.resiliencemanagement.models.RestoreFilterType;
+import com.azure.resourcemanager.resiliencemanagement.models.RestoreResourceFilter;
+import com.azure.resourcemanager.resiliencemanagement.models.WorkloadType;
+import java.time.OffsetDateTime;
+import java.util.Arrays;
+
+/**
+ * Samples for RecoveryPlanActions ValidateForRestore.
+ */
+public final class RecoveryPlanActionsValidateForRestoreSamples {
+    /*
+     * x-ms-original-file: 2026-12-31-preview/RecoveryPlanActions_ValidateForRestore_ExcludeResources.json
+     */
+    /**
+     * Sample code: Validate restore readiness excluding selected resources and recovery groups.
+     * 
+     * @param manager Entry point to ResilienceManagementManager.
+     */
+    public static void validateRestoreReadinessExcludingSelectedResourcesAndRecoveryGroups(
+        com.azure.resourcemanager.resiliencemanagement.ResilienceManagementManager manager) {
+        manager.recoveryPlanActions()
+            .validateForRestore("sampleServiceGroupName", "d02c569b-7362-4815-a215-f92a17865f33", "samplePlanName",
+                new RecoveryPlanRestoreContent().withResourceFilter(new RestoreResourceFilter()
+                    .withFilterType(RestoreFilterType.EXCLUDE)
+                    .withRecoveryResources(Arrays.asList(
+                        new RecoveryResourcesInput().withRecoveryResourceId("12345678-9012-3456-7890-123456789012")))
+                    .withWorkloadTypes(Arrays.asList(WorkloadType.AZURE_FILE_SHARE))
+                    .withRecoveryGroups(Arrays.asList(
+                        new RecoveryGroupsInput().withRecoveryGroupId("82647166-048a-4914-9b48-90514eb8de4e")))),
+                com.azure.core.util.Context.NONE);
+    }
+
+    /*
+     * x-ms-original-file: 2026-12-31-preview/RecoveryPlanActions_ValidateForRestore_MinimumSet.json
+     */
+    /**
+     * Sample code: Validate restore readiness for all included recovery resources.
+     * 
+     * @param manager Entry point to ResilienceManagementManager.
+     */
+    public static void validateRestoreReadinessForAllIncludedRecoveryResources(
+        com.azure.resourcemanager.resiliencemanagement.ResilienceManagementManager manager) {
+        manager.recoveryPlanActions()
+            .validateForRestore("sampleServiceGroupName", "d02c569b-7362-4815-a215-f92a17865f33", "samplePlanName",
+                null, com.azure.core.util.Context.NONE);
+    }
+
+    /*
+     * x-ms-original-file: 2026-12-31-preview/RecoveryPlanActions_ValidateForRestore_MaximumSet.json
+     */
+    /**
+     * Sample code: Validate restore readiness with resource selections and recovery group policies.
+     * 
+     * @param manager Entry point to ResilienceManagementManager.
+     */
+    public static void validateRestoreReadinessWithResourceSelectionsAndRecoveryGroupPolicies(
+        com.azure.resourcemanager.resiliencemanagement.ResilienceManagementManager manager) {
+        manager.recoveryPlanActions()
+            .validateForRestore("sampleServiceGroupName", "d02c569b-7362-4815-a215-f92a17865f33", "samplePlanName",
+                new RecoveryPlanRestoreContent()
+                    .withResourceFilter(new RestoreResourceFilter().withFilterType(RestoreFilterType.INCLUDE)
+                        .withRecoveryResources(Arrays.asList(
+                            new RecoveryResourcesInput().withRecoveryResourceId("12345678-9012-3456-7890-123456789012")
+                                .withRecoveryPointId("recovery-point-001"),
+                            new RecoveryResourcesInput().withRecoveryResourceId("23456789-0123-4567-8901-234567890123")
+                                .withPointInTime(OffsetDateTime.parse("2026-12-29T08:30:00Z"))))
+                        .withWorkloadTypes(Arrays.asList(WorkloadType.AZURE_VM))
+                        .withRecoveryGroups(Arrays.asList(new RecoveryGroupsInput()
+                            .withRecoveryGroupId("82647166-048a-4914-9b48-90514eb8de4e")
+                            .withRecoveryPointPolicy(new RecoveryPointPolicy().withType(RecoveryPointPolicyType.LATEST)
+                                .withBackupType(Arrays.asList(BackupType.SNAPSHOT))
+                                .withRecoveryPointHealthStatus(RecoveryPointHealthStatus.HEALTHY_AND_UNKNOWN)))))
+                    .withRecoveryPointPolicy(new RecoveryPointPolicy().withType(RecoveryPointPolicyType.RANDOM)
+                        .withStartTime(OffsetDateTime.parse("2026-12-20T00:00:00Z"))
+                        .withEndTime(OffsetDateTime.parse("2026-12-27T00:00:00Z"))
+                        .withBackupType(Arrays.asList(BackupType.SNAPSHOT))
+                        .withRecoveryPointHealthStatus(RecoveryPointHealthStatus.HEALTHY_ONLY)),
                 com.azure.core.util.Context.NONE);
     }
 }
@@ -2175,7 +2418,7 @@ import java.util.Arrays;
  */
 public final class RecoveryPlanActionsValidateForTestFailoverSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/RecoveryPlanActions_ValidateForTestFailover_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/RecoveryPlanActions_ValidateForTestFailover_MaximumSet_Gen.json
      */
     /**
      * Sample code: RecoveryPlanActions_ValidateForTestFailover_MaximumSet.
@@ -2202,7 +2445,7 @@ public final class RecoveryPlanActionsValidateForTestFailoverSamples {
  */
 public final class RecoveryPlanActionsValidateForTestFailoverCleanupSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/RecoveryPlanActions_ValidateForTestFailoverCleanup_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/RecoveryPlanActions_ValidateForTestFailoverCleanup_MaximumSet_Gen.json
      */
     /**
      * Sample code: RecoveryPlanActions_ValidateForTestFailoverCleanup_MaximumSet.
@@ -2246,7 +2489,7 @@ import java.util.Map;
  */
 public final class RecoveryPlansCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/RecoveryPlans_CreateOrUpdate_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/RecoveryPlans_CreateOrUpdate_MaximumSet_Gen.json
      */
     /**
      * Sample code: RecoveryPlans_CreateOrUpdate_MaximumSet.
@@ -2654,7 +2897,7 @@ public final class RecoveryPlansCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-11-30-preview/RecoveryPlans_CreateOrUpdate_CyberRecovery.json
+     * x-ms-original-file: 2026-12-31-preview/RecoveryPlans_CreateOrUpdate_CyberRecovery.json
      */
     /**
      * Sample code: RecoveryPlans_CreateOrUpdate_CyberRecovery.
@@ -2714,7 +2957,7 @@ public final class RecoveryPlansCreateOrUpdateSamples {
  */
 public final class RecoveryPlansDeleteSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/RecoveryPlans_Delete_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/RecoveryPlans_Delete_MaximumSet_Gen.json
      */
     /**
      * Sample code: RecoveryPlans_Delete_MaximumSet.
@@ -2736,7 +2979,7 @@ public final class RecoveryPlansDeleteSamples {
  */
 public final class RecoveryPlansGetSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/RecoveryPlans_Get_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/RecoveryPlans_Get_MaximumSet_Gen.json
      */
     /**
      * Sample code: RecoveryPlans_Get_MaximumSet.
@@ -2750,7 +2993,7 @@ public final class RecoveryPlansGetSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-11-30-preview/RecoveryPlans_Get_CyberRecovery.json
+     * x-ms-original-file: 2026-12-31-preview/RecoveryPlans_Get_CyberRecovery.json
      */
     /**
      * Sample code: RecoveryPlans_Get_CyberRecovery.
@@ -2773,7 +3016,7 @@ public final class RecoveryPlansGetSamples {
  */
 public final class RecoveryPlansListSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/RecoveryPlans_List_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/RecoveryPlans_List_MaximumSet_Gen.json
      */
     /**
      * Sample code: RecoveryPlans_List_MaximumSet.
@@ -2811,7 +3054,7 @@ import java.util.Map;
  */
 public final class RecoveryPlansUpdateSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/RecoveryPlans_Update_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/RecoveryPlans_Update_MaximumSet_Gen.json
      */
     /**
      * Sample code: RecoveryPlans_Update_MaximumSet.
@@ -4044,7 +4287,7 @@ public final class RecoveryPlansUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-11-30-preview/RecoveryPlans_Update_CyberRecovery.json
+     * x-ms-original-file: 2026-12-31-preview/RecoveryPlans_Update_CyberRecovery.json
      */
     /**
      * Sample code: RecoveryPlans_Update_CyberRecovery.
@@ -4086,7 +4329,7 @@ public final class RecoveryPlansUpdateSamples {
  */
 public final class RecoveryResourcesGetSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/RecoveryResources_Get_CrossZoneVMRecovery.json
+     * x-ms-original-file: 2026-12-31-preview/RecoveryResources_Get_CrossZoneVMRecovery.json
      */
     /**
      * Sample code: RecoveryResources_Get_CrossZoneVMRecovery.
@@ -4101,7 +4344,7 @@ public final class RecoveryResourcesGetSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-11-30-preview/RecoveryResources_Get_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/RecoveryResources_Get_MaximumSet_Gen.json
      */
     /**
      * Sample code: RecoveryResources_Get_MaximumSet.
@@ -4125,7 +4368,7 @@ public final class RecoveryResourcesGetSamples {
  */
 public final class RecoveryResourcesListSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/RecoveryResources_List_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/RecoveryResources_List_MaximumSet_Gen.json
      */
     /**
      * Sample code: RecoveryResources_List_MaximumSet.
@@ -4147,7 +4390,7 @@ public final class RecoveryResourcesListSamples {
  */
 public final class UnifiedResilienceItemsGetSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/UnifiedResilienceItems_Get_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/UnifiedResilienceItems_Get_MaximumSet_Gen.json
      */
     /**
      * Sample code: UnifiedResilienceItems_Get_MaximumSet.
@@ -4169,7 +4412,7 @@ public final class UnifiedResilienceItemsGetSamples {
  */
 public final class UnifiedResilienceItemsListSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/UnifiedResilienceItems_List_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/UnifiedResilienceItems_List_MaximumSet_Gen.json
      */
     /**
      * Sample code: UnifiedResilienceItems_List_MaximumSet.
@@ -4183,7 +4426,7 @@ public final class UnifiedResilienceItemsListSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-11-30-preview/UnifiedResilienceItems_List_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/UnifiedResilienceItems_List_MinimumSet_Gen.json
      */
     /**
      * Sample code: UnifiedResilienceItems_List_MinimumSet.
@@ -4210,7 +4453,7 @@ import java.util.Map;
  */
 public final class UsagePlansCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/UsagePlans_CreateOrUpdate_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/UsagePlans_CreateOrUpdate_MaximumSet_Gen.json
      */
     /**
      * Sample code: UsagePlans_CreateOrUpdate_MaximumSet.
@@ -4250,7 +4493,7 @@ public final class UsagePlansCreateOrUpdateSamples {
  */
 public final class UsagePlansDeleteSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/UsagePlans_Delete_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/UsagePlans_Delete_MaximumSet_Gen.json
      */
     /**
      * Sample code: UsagePlans_Delete_MaximumSet.
@@ -4272,7 +4515,7 @@ public final class UsagePlansDeleteSamples {
  */
 public final class UsagePlansGetByResourceGroupSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/UsagePlans_Get_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/UsagePlans_Get_MaximumSet_Gen.json
      */
     /**
      * Sample code: UsagePlans_Get_MaximumSet.
@@ -4295,7 +4538,7 @@ public final class UsagePlansGetByResourceGroupSamples {
  */
 public final class UsagePlansListSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/UsagePlans_ListBySubscription_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/UsagePlans_ListBySubscription_MaximumSet_Gen.json
      */
     /**
      * Sample code: UsagePlans_ListBySubscription_MaximumSet.
@@ -4317,7 +4560,7 @@ public final class UsagePlansListSamples {
  */
 public final class UsagePlansListByResourceGroupSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/UsagePlans_ListByResourceGroup_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/UsagePlans_ListByResourceGroup_MaximumSet_Gen.json
      */
     /**
      * Sample code: UsagePlans_ListByResourceGroup_MaximumSet.
@@ -4343,7 +4586,7 @@ import java.util.Map;
  */
 public final class UsagePlansUpdateSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/UsagePlans_Update_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/UsagePlans_Update_MaximumSet_Gen.json
      */
     /**
      * Sample code: UsagePlans_Update_MaximumSet.

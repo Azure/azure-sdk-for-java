@@ -47,8 +47,8 @@ public final class RecoveryPointPolicy implements JsonSerializable<RecoveryPoint
     private Duration lookbackDuration;
 
     /*
-     * The explicit, non-empty list of unique backup mechanisms to consider. Random selection cannot include Log, even
-     * when other mechanisms are also selected.
+     * The explicit, non-empty list of unique backup mechanisms to consider. Random selection cannot include a backup
+     * type that contains log backups, even when other mechanisms are also selected.
      */
     private List<BackupType> backupType;
 
@@ -156,7 +156,7 @@ public final class RecoveryPointPolicy implements JsonSerializable<RecoveryPoint
 
     /**
      * Get the backupType property: The explicit, non-empty list of unique backup mechanisms to consider. Random
-     * selection cannot include Log, even when other mechanisms are also selected.
+     * selection cannot include a backup type that contains log backups, even when other mechanisms are also selected.
      * 
      * @return the backupType value.
      */
@@ -166,7 +166,7 @@ public final class RecoveryPointPolicy implements JsonSerializable<RecoveryPoint
 
     /**
      * Set the backupType property: The explicit, non-empty list of unique backup mechanisms to consider. Random
-     * selection cannot include Log, even when other mechanisms are also selected.
+     * selection cannot include a backup type that contains log backups, even when other mechanisms are also selected.
      * 
      * @param backupType the backupType value to set.
      * @return the RecoveryPointPolicy object itself.

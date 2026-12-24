@@ -25,6 +25,11 @@ public final class CyberResiliencyPlanProperties extends RecoveryPlanResiliencyP
      */
     private TargetEnvironment targetEnvironment;
 
+    /*
+     * The status of the most recent restore readiness check of the recovery plan.
+     */
+    private CyberRecoveryRestoreReadinessStatus latestRestoreReadinessStatus;
+
     /**
      * Creates an instance of CyberResiliencyPlanProperties class.
      */
@@ -62,6 +67,16 @@ public final class CyberResiliencyPlanProperties extends RecoveryPlanResiliencyP
     }
 
     /**
+     * Get the latestRestoreReadinessStatus property: The status of the most recent restore readiness check of the
+     * recovery plan.
+     * 
+     * @return the latestRestoreReadinessStatus value.
+     */
+    public CyberRecoveryRestoreReadinessStatus latestRestoreReadinessStatus() {
+        return this.latestRestoreReadinessStatus;
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override
@@ -95,6 +110,9 @@ public final class CyberResiliencyPlanProperties extends RecoveryPlanResiliencyP
                 } else if ("resiliencyType".equals(fieldName)) {
                     deserializedCyberResiliencyPlanProperties.resiliencyType
                         = ResiliencyType.fromString(reader.getString());
+                } else if ("latestRestoreReadinessStatus".equals(fieldName)) {
+                    deserializedCyberResiliencyPlanProperties.latestRestoreReadinessStatus
+                        = CyberRecoveryRestoreReadinessStatus.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }

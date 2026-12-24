@@ -65,6 +65,18 @@ public final class ResourceProtectionSolutionType extends ExpandableStringEnum<R
     public static final ResourceProtectionSolutionType AZURE_COSMOS_DB = fromString("AzureCosmosDB");
 
     /**
+     * Resource is protected with Azure Backup using a Recovery Services vault.
+     */
+    public static final ResourceProtectionSolutionType AZURE_BACKUP_RECOVERY_SERVICES
+        = fromString("AzureBackupRecoveryServices");
+
+    /**
+     * Resource is protected with Azure Backup using a Data Protection backup vault.
+     */
+    public static final ResourceProtectionSolutionType AZURE_BACKUP_DATA_PROTECTION
+        = fromString("AzureBackupDataProtection");
+
+    /**
      * Creates a new instance of ResourceProtectionSolutionType value.
      * 
      * @deprecated Use the {@link #fromString(String)} factory method.
