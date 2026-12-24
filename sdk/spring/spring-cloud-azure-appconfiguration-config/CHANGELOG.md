@@ -1,6 +1,6 @@
 # Release History
 
-## 7.6.0-beta.1 (Unreleased)
+## 7.7.0-beta.1 (Unreleased)
 
 ### Features Added
 
@@ -8,11 +8,12 @@
 
 ### Bugs Fixed
 
-- Fixed label filters discarding repeated labels, ensuring configuration settings and feature flags load in the configured order with the last label taking precedence.
-
 ### Other Changes
 
-- Property-source names now list labels in load order (lowest to highest priority) instead of reverse order.
+## 7.6.0 (2026-12-23)
+
+Please refer to [spring/CHANGELOG.md](https://github.com/Azure/azure-sdk-for-java/tree/main/sdk/spring/CHANGELOG.md#760-2026-12-23) for more details.
+
 ## 7.5.0 (2026-11-24)
 
 Please refer to [spring/CHANGELOG.md](https://github.com/Azure/azure-sdk-for-java/tree/main/sdk/spring/CHANGELOG.md#750-2026-11-24) for more details.

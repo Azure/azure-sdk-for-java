@@ -1,13 +1,23 @@
 # Release History
 
-## 7.6.0-beta.1 (Unreleased)
-Upgrade Spring Boot dependencies version to 4.2.0 and Spring Cloud dependencies version to 2026.0.0
+## 7.6.0 (2026-12-23)
+- This release is compatible with Spring Boot 4.0.0-4.2.0. (Note: 4.2.x (x>0) should be supported, but they aren't tested with this release.)
+- This release is compatible with Spring Cloud 2025.1.0-2026.0.0. (Note: 2026.0.x (x>0) should be supported, but they aren't tested with this release.)
+
+### Spring Cloud Azure Dependencies (BOM)
+
+This release continues to use `azure-sdk-bom` 1.3.10.
 
 ### Spring Cloud Azure App Configuration Config
 
 #### Bugs Fixed
 
 - Fixed configuration loading for feature flags with variant definitions and telemetry enabled. Allocation IDs now include all non-null variant values using deterministic JSON, so value changes update the ID while equivalent object key orders do not. After upgrading, affected flags can have different telemetry allocation IDs, causing telemetry collected before and after the upgrade to be grouped separately. Configuration values and variant assignments are unchanged. ([#51469](https://github.com/Azure/azure-sdk-for-java/pull/51469))
+- Fixed label filters discarding repeated labels, ensuring configuration settings and feature flags load in the configured order with the last label taking precedence.
+
+#### Other Changes
+
+- Property-source names now list labels in load order (lowest to highest priority) instead of reverse order.
 
 ### Spring Cloud Azure Autoconfigure
 
@@ -24,6 +34,10 @@ Upgrade Spring Boot dependencies version to 4.2.0 and Spring Cloud dependencies 
 - Rejected HTTP error responses during OIDC discovery and signing key retrieval, even when a custom handler suppresses the error. ([#51433](https://github.com/Azure/azure-sdk-for-java/pull/51433))
 - Preserved encoded pagination links when using `RestClient` for Microsoft Graph membership requests. ([#51433](https://github.com/Azure/azure-sdk-for-java/pull/51433))
 - Scoped JWT timeouts to the default JWKS and discovery request factory. Factories installed by application customizers or configurers take precedence. ([#51433](https://github.com/Azure/azure-sdk-for-java/pull/51433))
+
+### Azure Spring Data Cosmos
+This section includes changes in `azure-spring-data-cosmos` module.
+Please refer to [azure-spring-data-cosmos/CHANGELOG.md](https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/spring/azure-spring-data-cosmos/CHANGELOG.md#760-2026-12-23) for more details.
 
 ## 6.6.0 (2026-11-24)
 - This release is compatible with Spring Boot 3.5.0-3.5.14. (Note: 3.5.x (x>14) should be supported, but they aren't tested with this release.)
