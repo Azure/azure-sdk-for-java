@@ -10,6 +10,8 @@
 
 - Improved handling of malformed or unexpected messages received from the service.
 
+- `sendToGroup` and `sendEvent` now validate content sent with `WebPubSubDataFormat.JSON` and throw `IllegalArgumentException` if it is not a single valid JSON value. Valid content is written into the message as compact JSON. Previously the content was written as-is and invalid content produced a malformed message.
+
 ### Other Changes
 
 - Upgraded `netty-codec-http` from `4.2.19.Final` to `4.2.21.Final`.

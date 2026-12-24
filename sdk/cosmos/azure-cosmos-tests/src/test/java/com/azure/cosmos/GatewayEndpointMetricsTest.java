@@ -4,6 +4,9 @@
 package com.azure.cosmos;
 
 import com.azure.cosmos.implementation.ClientSideRequestStatistics;
+import com.azure.cosmos.implementation.Configs;
+import com.azure.cosmos.implementation.ConnectionPolicy;
+import com.azure.cosmos.implementation.Constants;
 import com.azure.cosmos.implementation.DiagnosticsClientContext;
 import com.azure.cosmos.implementation.FeedResponseDiagnostics;
 import com.azure.cosmos.implementation.HttpConstants;
@@ -11,13 +14,16 @@ import com.azure.cosmos.implementation.GlobalEndpointManager;
 import com.azure.cosmos.implementation.ImplementationBridgeHelpers;
 import com.azure.cosmos.implementation.OperationType;
 import com.azure.cosmos.implementation.PartitionKeyRange;
+import com.azure.cosmos.implementation.Permission;
 import com.azure.cosmos.implementation.QueryCompatibilityMode;
 import com.azure.cosmos.implementation.RequestTimeline;
 import com.azure.cosmos.implementation.ResourceType;
+import com.azure.cosmos.implementation.RxDocumentClientImpl;
 import com.azure.cosmos.implementation.RxDocumentServiceRequest;
 import com.azure.cosmos.implementation.RxGatewayStoreModel;
 import com.azure.cosmos.implementation.ThinClientStoreModel;
 import com.azure.cosmos.implementation.clienttelemetry.ClientTelemetryMetrics;
+import com.azure.cosmos.implementation.clienttelemetry.GatewayVersionMetrics;
 import com.azure.cosmos.implementation.clienttelemetry.TagName;
 import com.azure.cosmos.implementation.directconnectivity.StoreResponse;
 import com.azure.cosmos.implementation.directconnectivity.StoreResponseDiagnostics;
@@ -33,11 +39,14 @@ import com.azure.cosmos.models.CosmosMicrometerMetricsOptions;
 import com.azure.cosmos.test.faultinjection.FaultInjectionServerErrorType;
 import com.azure.cosmos.test.implementation.faultinjection.FaultInjectionServerErrorResultInternal;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.Meter;
+import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Tag;
 import io.micrometer.core.instrument.config.MeterFilter;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.apache.commons.lang3.reflect.FieldUtils;
+import org.mockito.MockedStatic;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 
@@ -56,11 +65,17 @@ import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
+import static org.mockito.Mockito.CALLS_REAL_METHODS;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.when;
 
 public class GatewayEndpointMetricsTest {
     private static final String SERVICE_ENDPOINT = TagName.ServiceEndpoint.toString();
+    private static final CosmosMetricName GATEWAY_V2_ENABLED = CosmosMetricName.GATEWAY_V2_ENABLED;
+    private static final String CLIENT_CORRELATION_ID = TagName.ClientCorrelationId.toString();
     private static final RequestTimeline REQUEST_TIMELINE = RequestTimeline.of(
         new RequestTimeline.Event(RequestTimeline.EventName.REQUEST_SENT, Instant.EPOCH, Instant.EPOCH.plusMillis(1)));
 
@@ -654,6 +669,207 @@ public class GatewayEndpointMetricsTest {
             assertThat(state.registry.get(CosmosMetricName.REQUEST_SUMMARY_GATEWAY_REQUESTS.toString())
                 .tag(SERVICE_ENDPOINT, "NONE").counter().count()).isEqualTo(1);
         }
+    }
+
+    @DataProvider(name = "gatewayV2ClientEligibilityCases")
+    public Object[][] gatewayV2ClientEligibilityCases() {
+        return new Object[][] {
+            // scenario, mode, HTTP/2, override, V2 endpoints, probe, auth mode, expected gauge, override reads
+            {"opt-in without a probe verdict", ConnectionMode.GATEWAY, true, true, true, null, "masterKey", 1.0d, 1},
+            {"no V2 endpoints", ConnectionMode.GATEWAY, true, true, false, true, "masterKey", 0.0d, 0},
+            {"HTTP/2 disabled", ConnectionMode.GATEWAY, false, true, true, true, "masterKey", 0.0d, 0},
+            {"explicit opt-out", ConnectionMode.GATEWAY, true, false, true, true, "masterKey", 0.0d, 1},
+            {"resource-token auth", ConnectionMode.GATEWAY, true, true, true, true, "resourceToken", 0.0d, 0},
+            {"permission-feed auth", ConnectionMode.GATEWAY, true, true, true, true, "permissionFeed", 0.0d, 0},
+            {"Direct mode", ConnectionMode.DIRECT, true, true, true, true, "masterKey", 0.0d, 0}
+        };
+    }
+
+    @Test(groups = {"unit"}, dataProvider = "gatewayV2ClientEligibilityCases")
+    public void gatewayV2GaugeReportsClientEligibilityBeforeAnyRequests(
+        String scenario,
+        ConnectionMode mode,
+        boolean http2Enabled,
+        boolean thinClientOverride,
+        boolean hasLocations,
+        Boolean probeDecision,
+        String authMode,
+        double expectedValue,
+        int expectedOverrideReads) throws Exception {
+
+        try (CloseableMeterRegistry registry = new CloseableMeterRegistry();
+             MockedStatic<Configs> configs = mockStatic(Configs.class, CALLS_REAL_METHODS)) {
+            configs.when(Configs::isThinClientEnabled).thenReturn(thinClientOverride);
+            GlobalEndpointManager endpoints = mock(GlobalEndpointManager.class);
+            when(endpoints.hasThinClientReadLocations()).thenReturn(hasLocations);
+            when(endpoints.getProxyProbeDecision()).thenReturn(probeDecision);
+            Tag clientTag = Tag.of(CLIENT_CORRELATION_ID, ClientTelemetryMetrics.escape("client #1/" + authMode));
+            RxDocumentClientImpl client = createRxDocClientWithGatewayV2Gauge(
+                mode, http2Enabled, authMode, gatewayMetricsConfig(registry), endpoints, registry, clientTag);
+            try {
+                Gauge gauge = gatewayV2Gauge(registry, clientTag);
+                assertThat(gauge.getId().getTags()).as(scenario).containsExactly(clientTag);
+                configs.clearInvocations();
+                assertThat(gauge.value()).as(scenario).isEqualTo(expectedValue);
+                configs.verify(Configs::isThinClientEnabled, times(expectedOverrideReads));
+            } finally {
+                client.close();
+            }
+        }
+    }
+
+    @Test(groups = {"unit"})
+    public void closingClientRemovesOnlyItsGatewayV2GaugeFromSharedRegistry() throws Exception {
+        Tag clientATag = Tag.of(CLIENT_CORRELATION_ID, "client-a");
+        Tag clientBTag = Tag.of(CLIENT_CORRELATION_ID, "client-b");
+        try (CloseableMeterRegistry registry = new CloseableMeterRegistry()) {
+            CosmosClientTelemetryConfig config = gatewayMetricsConfig(registry);
+            RxDocumentClientImpl clientB = createRxDocClientWithGatewayV2Gauge(
+                ConnectionMode.GATEWAY, false, "masterKey", config, mock(GlobalEndpointManager.class), registry, clientBTag);
+            try {
+                RxDocumentClientImpl clientA = createRxDocClientWithGatewayV2Gauge(
+                    ConnectionMode.GATEWAY, false, "masterKey", config, mock(GlobalEndpointManager.class),
+                    registry, clientATag);
+                try {
+                    assertThat(gatewayV2Gauge(registry, clientATag).value()).isEqualTo(0.0d);
+                    assertThat(gatewayV2Gauge(registry, clientBTag).value()).isEqualTo(0.0d);
+                } finally {
+                    clientA.close();
+                }
+
+                assertThat(registry.find(GATEWAY_V2_ENABLED.toString())
+                    .tag(CLIENT_CORRELATION_ID, clientATag.getValue()).gauge())
+                    .isNull();
+                assertThat(gatewayV2Gauge(registry, clientBTag).value()).isEqualTo(0.0d);
+            } finally {
+                clientB.close();
+            }
+            assertThat(registry.find(GATEWAY_V2_ENABLED.toString()).gauges()).isEmpty();
+        }
+    }
+
+    @Test(groups = {"unit"})
+    public void gatewayV2GaugeFollowsChangesInServiceAdvertisedReadEndpoints() throws Exception {
+        Tag clientTag = Tag.of(CLIENT_CORRELATION_ID, "endpoint-refresh");
+        try (CloseableMeterRegistry registry = new CloseableMeterRegistry();
+             MockedStatic<Configs> configs = mockStatic(Configs.class, CALLS_REAL_METHODS)) {
+            configs.when(Configs::isThinClientEnabled).thenReturn(null);
+            GlobalEndpointManager endpoints = mock(GlobalEndpointManager.class);
+            when(endpoints.getProxyProbeDecision()).thenReturn(true);
+            when(endpoints.hasThinClientReadLocations()).thenReturn(true);
+            RxDocumentClientImpl client = createRxDocClientWithGatewayV2Gauge(
+                ConnectionMode.GATEWAY, true, "masterKey", gatewayMetricsConfig(registry), endpoints, registry, clientTag);
+            try {
+                Gauge gauge = gatewayV2Gauge(registry, clientTag);
+                configs.clearInvocations();
+                assertThat(gauge.value()).as("while V2 read endpoints are advertised").isEqualTo(1.0d);
+                configs.verify(Configs::isThinClientEnabled);
+
+                when(endpoints.hasThinClientReadLocations()).thenReturn(false);
+                assertThat(gauge.value()).as("after V2 endpoints disappear").isEqualTo(0.0d);
+
+                when(endpoints.hasThinClientReadLocations()).thenReturn(true);
+                assertThat(gauge.value()).as("after V2 endpoints return").isEqualTo(1.0d);
+            } finally {
+                client.close();
+            }
+        }
+    }
+
+    @Test(groups = {"unit"})
+    public void gatewayV2GaugeDoesNotRegisterWhenMeterIsDisabled() {
+        try (CloseableMeterRegistry registry = new CloseableMeterRegistry()) {
+            CosmosMicrometerMetricsOptions options = gatewayMetricsOptions(registry)
+                .configureMeter(GATEWAY_V2_ENABLED, new CosmosMicrometerMeterOptions().setEnabled(false));
+            CosmosClientTelemetryConfig config = new CosmosClientTelemetryConfig().metricsOptions(options);
+            Tag clientTag = Tag.of(CLIENT_CORRELATION_ID, "opt-out");
+            try (GatewayVersionMetrics metrics = GatewayVersionMetrics.create(registry, clientTag, config, () -> true)) {
+                assertThat(metrics).isNull();
+                assertThat(registry.find(GATEWAY_V2_ENABLED.toString()).gauges()).isEmpty();
+            }
+        }
+    }
+
+    private static Gauge gatewayV2Gauge(MeterRegistry registry, Tag clientTag) {
+        return registry.get(GATEWAY_V2_ENABLED.toString()).tag(clientTag.getKey(), clientTag.getValue()).gauge();
+    }
+
+    private static CosmosClientTelemetryConfig gatewayMetricsConfig(MeterRegistry registry) {
+        return new CosmosClientTelemetryConfig().metricsOptions(gatewayMetricsOptions(registry));
+    }
+
+    private static CosmosMicrometerMetricsOptions gatewayMetricsOptions(MeterRegistry registry) {
+        return new CosmosMicrometerMetricsOptions().meterRegistry(registry).setEnabled(true);
+    }
+
+    // Micrometer exposes close() without implementing AutoCloseable.
+    private static class CloseableMeterRegistry extends SimpleMeterRegistry implements AutoCloseable {
+    }
+
+    private static RxDocumentClientImpl createRxDocClientWithGatewayV2Gauge(
+        ConnectionMode mode,
+        boolean http2Enabled,
+        String authMode,
+        CosmosClientTelemetryConfig telemetryConfig,
+        GlobalEndpointManager endpoints,
+        MeterRegistry registry,
+        Tag clientTag) throws Exception {
+
+        ConnectionPolicy policy;
+        if (mode == ConnectionMode.DIRECT) {
+            policy = new ConnectionPolicy(DirectConnectionConfig.getDefaultConfig());
+        } else {
+            GatewayConnectionConfig gwConfig = new GatewayConnectionConfig();
+            gwConfig.getHttp2ConnectionConfig().setEnabled(http2Enabled);
+            policy = new ConnectionPolicy(gwConfig);
+        }
+
+        String masterOrResourceToken = null;
+        List<Permission> permissionFeed = null;
+        if ("masterKey".equals(authMode)) {
+            masterOrResourceToken =
+                "C2y6yDjf5/R+ob0N8A7Cgv30VRDJIWEHLM+4QDU5DE2nQ9nDuVTqobD4b8mGGyPMbIZnqyMsEcaGQy67XIw/Jw==";
+        } else if ("resourceToken".equals(authMode)) {
+            masterOrResourceToken = "type=resource&ver=1&sig=testSignature";
+        } else if ("permissionFeed".equals(authMode)) {
+            Permission permission = new Permission();
+            permission.setResourceLink("dbs/testDb/colls/testColl");
+            permission.set(Constants.Properties.TOKEN, "type=resource&ver=1&sig=testSignature");
+            permissionFeed = Collections.singletonList(permission);
+        } else {
+            throw new IllegalArgumentException("Unknown test auth mode: " + authMode);
+        }
+
+        RxDocumentClientImpl client = new RxDocumentClientImpl(
+            URI.create("https://testaccount.documents.azure.com:443/"),
+            masterOrResourceToken,
+            permissionFeed,
+            policy,
+            ConsistencyLevel.SESSION,
+            null,
+            new Configs(),
+            null,
+            null,
+            null,
+            false,
+            false,
+            false,
+            null,
+            null,
+            telemetryConfig,
+            "test-client",
+            null,
+            null,
+            null,
+            CosmosItemSerializer.DEFAULT_SERIALIZER,
+            false,
+            null,
+            false,
+            null);
+        FieldUtils.writeField(client, "globalEndpointManager", endpoints, true);
+        client.setGatewayVersionMetrics(GatewayVersionMetrics.create(
+            registry, clientTag, telemetryConfig, client::isGatewayV2Active));
+        return client;
     }
 
     private static final class TestState implements AutoCloseable {
