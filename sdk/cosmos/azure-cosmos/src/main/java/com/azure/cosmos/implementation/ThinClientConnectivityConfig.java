@@ -34,12 +34,38 @@ public final class ThinClientConnectivityConfig {
      * enabled, and {@code COSMOS.THINCLIENT_ENABLED} not {@code false}. Evaluated lazily.
      */
     public boolean canThinClientBeUsed() {
-        return !Boolean.FALSE.equals(Configs.isThinClientEnabled())
-            && this.connectionPolicy.getConnectionMode() == ConnectionMode.GATEWAY
+        return !Boolean.FALSE.equals(Configs.isThinClientEnabled()) && this.isGatewayWithHttp2Enabled();
+    }
+
+    private boolean isGatewayWithHttp2Enabled() {
+        return this.connectionPolicy.getConnectionMode() == ConnectionMode.GATEWAY
             && this.connectionPolicy.getHttp2ConnectionConfig() != null
             && ImplementationBridgeHelpers.Http2ConnectionConfigHelper
                 .getHttp2ConnectionConfigAccessor()
                 .isEffectivelyEnabled(this.connectionPolicy.getHttp2ConnectionConfig());
+    }
+
+    /**
+     * Reports whether this client can route eligible requests through Gateway V2, without network I/O.
+     * Once Gateway mode, HTTP/2, and advertised read endpoints are confirmed, an explicit
+     * {@code COSMOS.THINCLIENT_ENABLED} override takes precedence over the cached probe verdict.
+     * When unset, only a successful probe permits Gateway V2.
+     *
+     * @param hasThinClientReadLocations whether the service advertises thin-client regional endpoints.
+     * @param proxyProbeDecision the cached connectivity-probe verdict, or {@code null} if none is available.
+     * @return {@code true} if Gateway V2 (thin client) is active for the client, {@code false} otherwise.
+     */
+    public boolean isThinClientActiveForClient(boolean hasThinClientReadLocations, Boolean proxyProbeDecision) {
+        if (!this.isGatewayWithHttp2Enabled()) {
+            return false;
+        }
+
+        if (!hasThinClientReadLocations) {
+            return false;
+        }
+
+        Boolean override = Configs.isThinClientEnabled();
+        return override != null ? override : Boolean.TRUE.equals(proxyProbeDecision);
     }
 
     /**

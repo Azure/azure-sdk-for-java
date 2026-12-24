@@ -23,7 +23,7 @@ public final class StorageTransferFlowsGetByResourceGroupWithResponseMockTests {
     @Test
     public void testGetByResourceGroupWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"pipeline\":\"c\",\"flowId\":\"mlcfnzhmhsurl\",\"transferRole\":\"Destination\",\"remoteTransferFlowResourceId\":\"qkpmmzpstau\",\"status\":\"Enabled\",\"forceDisabledStatus\":[\"PipelineForceDisabled\",\"ConnectionForceDisabled\"],\"flowProfileName\":\"momsgvvj\",\"provisioningState\":\"Accepted\",\"storageDataResourceId\":\"lrlohewjjmajnkdf\"},\"identity\":{\"principalId\":\"onswae\",\"tenantId\":\"zfz\",\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentities\":{\"h\":{\"principalId\":\"ho\",\"clientId\":\"otryegp\"},\"l\":{\"principalId\":\"mexznlwkb\",\"clientId\":\"kxkhupzerufgj\"},\"kd\":{\"principalId\":\"rmyfcem\",\"clientId\":\"zgyykyalug\"}}},\"location\":\"nht\",\"tags\":{\"kmhmnulwempdc\":\"owrczfjjnnuxxr\"},\"id\":\"frhjulrsulwzp\",\"name\":\"lusnawmhhgzotfr\",\"type\":\"yrgkoekv\"}";
+            = "{\"properties\":{\"pipeline\":\"sbvr\",\"flowId\":\"qgvtojrulfu\",\"transferRole\":\"Source\",\"remoteTransferFlowResourceId\":\"ejrthcfjzhxlyub\",\"status\":\"Rejected\",\"forceDisabledStatus\":[\"PipelineForceDisabled\",\"FlowProfileForceDisabled\",\"FlowProfileForceDisabled\"],\"flowProfileName\":\"jeqmtzzbeqrzt\",\"provisioningState\":\"Succeeded\",\"storageDataResourceId\":\"lxrdhabsrwrsn\"},\"identity\":{\"principalId\":\"qatiwkkvyanxkvvc\",\"tenantId\":\"msvuvdjkqxetq\",\"type\":\"UserAssigned\",\"userAssignedIdentities\":{\"dchpojxlehzl\":{\"principalId\":\"rj\",\"clientId\":\"nw\"},\"w\":{\"principalId\":\"gfquwz\",\"clientId\":\"iibelwcerw\"},\"zpa\":{\"principalId\":\"jxljtxbusq\",\"clientId\":\"xxniuisdzhgbd\"}}},\"location\":\"ecnad\",\"tags\":{\"lmqiynezoel\":\"qrgxf\",\"djf\":\"nkkiiwvmtumxpy\",\"nlduwzorxsbm\":\"axroqvqpilrgunc\"},\"id\":\"aqklxy\",\"name\":\"x\",\"type\":\"qvfqepdxc\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,16 +33,16 @@ public final class StorageTransferFlowsGetByResourceGroupWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         StorageTransferFlow response = manager.storageTransferFlows()
-            .getByResourceGroupWithResponse("htdm", "wjekptycaydbj", com.azure.core.util.Context.NONE)
+            .getByResourceGroupWithResponse("qqrsil", "chskxxka", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("nht", response.location());
-        Assertions.assertEquals("owrczfjjnnuxxr", response.tags().get("kmhmnulwempdc"));
-        Assertions.assertEquals("c", response.properties().pipeline());
-        Assertions.assertEquals(TransferRole.DESTINATION, response.properties().transferRole());
-        Assertions.assertEquals("qkpmmzpstau", response.properties().remoteTransferFlowResourceId());
-        Assertions.assertEquals("momsgvvj", response.properties().flowProfileName());
-        Assertions.assertEquals("lrlohewjjmajnkdf", response.properties().storageDataResourceId());
-        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED, response.identity().type());
+        Assertions.assertEquals("ecnad", response.location());
+        Assertions.assertEquals("qrgxf", response.tags().get("lmqiynezoel"));
+        Assertions.assertEquals("sbvr", response.properties().pipeline());
+        Assertions.assertEquals(TransferRole.SOURCE, response.properties().transferRole());
+        Assertions.assertEquals("ejrthcfjzhxlyub", response.properties().remoteTransferFlowResourceId());
+        Assertions.assertEquals("jeqmtzzbeqrzt", response.properties().flowProfileName());
+        Assertions.assertEquals("lxrdhabsrwrsn", response.properties().storageDataResourceId());
+        Assertions.assertEquals(ManagedServiceIdentityType.USER_ASSIGNED, response.identity().type());
     }
 }

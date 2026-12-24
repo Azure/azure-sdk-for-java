@@ -46,6 +46,7 @@ import com.azure.cosmos.models.ModelBridgeInternal;
 import com.azure.cosmos.models.PartitionKey;
 import com.azure.cosmos.models.SqlQuerySpec;
 import com.azure.cosmos.util.CosmosPagedIterable;
+import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.Measurement;
 import io.micrometer.core.instrument.Meter;
 import io.micrometer.core.instrument.MeterRegistry;
@@ -1294,6 +1295,10 @@ public class ClientMetricsTest extends BatchTestBase {
 
         assertThat(CosmosMetricName.fromString("cosmos.client.req.rntbd.bulkOpCountPerEvaluation"))
             .isSameAs(CosmosMetricName.REQUEST_SUMMARY_DIRECT_BULK_OP_COUNT_PER_EVALUATION);
+        assertThat(CosmosMetricName.fromString("cosmos.client.gw.v2.enabled"))
+            .isSameAs(CosmosMetricName.GATEWAY_V2_ENABLED);
+        assertThat(CosmosMetricName.fromString("COSMOS.CLIENT.GW.V2.ENABLED"))
+            .isSameAs(CosmosMetricName.GATEWAY_V2_ENABLED);
 //        assertThat(CosmosMetricName.fromString("cosmos.client.req.rntbd.bulkOpRetriedCountPerEvaluation"))
 //            .isSameAs(CosmosMetricName.REQUEST_SUMMARY_DIRECT_BULK_OP_RETRIED_COUNT_PER_EVALUATION);
 //        assertThat(CosmosMetricName.fromString("cosmos.client.req.rntbd.bulkGlobalOpCount"))
@@ -1705,6 +1710,12 @@ public class ClientMetricsTest extends BatchTestBase {
             }
 
             if (this.client.asyncClient().getConnectionPolicy().getConnectionMode() == ConnectionMode.DIRECT) {
+                Gauge gatewayV2Gauge = this.meterRegistry.get(CosmosMetricName.GATEWAY_V2_ENABLED.toString())
+                    .tag(this.clientCorrelationTag.getKey(), this.clientCorrelationTag.getValue())
+                    .gauge();
+                assertThat(gatewayV2Gauge.getId().getTags()).containsExactly(this.clientCorrelationTag);
+                assertThat(gatewayV2Gauge.value()).isEqualTo(0.0d);
+
                 this.assertMetrics("cosmos.client.req.rntbd.latency", true, expectedRequestTag);
                 this.assertMetricsWithPopulatedRegionName("cosmos.client.req.rntbd.latency");
                 this.assertMetrics("cosmos.client.req.rntbd.backendLatency", true, expectedRequestTag);

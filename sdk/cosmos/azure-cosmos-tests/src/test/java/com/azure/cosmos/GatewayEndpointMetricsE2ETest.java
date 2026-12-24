@@ -32,6 +32,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.DistributionSummary;
+import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.Meter;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Tag;
@@ -254,6 +255,12 @@ public class GatewayEndpointMetricsE2ETest extends TestSuiteBase {
                     CosmosContainer container = client.getDatabase(database.getId()).getContainer(containerId);
                     Tag correlationTag = client.asyncClient().getClientCorrelationTag();
 
+                    Gauge gwV2Gauge = registry.get(CosmosMetricName.GATEWAY_V2_ENABLED.toString())
+                        .tag(correlationTag.getKey(), correlationTag.getValue())
+                        .gauge();
+                    assertThat(gwV2Gauge.getId().getTags()).containsExactly(correlationTag);
+                    assertThat(gwV2Gauge.value()).isEqualTo(gatewayV2 ? 1.0d : 0.0d);
+
                     for (int i = 0; i < 2; i++) {
                         String id = UUID.randomUUID().toString();
                         ObjectNode document = OBJECT_MAPPER.createObjectNode()
@@ -288,6 +295,7 @@ public class GatewayEndpointMetricsE2ETest extends TestSuiteBase {
                         }
                     }
                 }
+                assertThat(registry.find(CosmosMetricName.GATEWAY_V2_ENABLED.toString()).gauges()).isEmpty();
             } finally {
                 registry.close();
             }

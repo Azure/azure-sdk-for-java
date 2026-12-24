@@ -135,8 +135,8 @@ public interface FlowsClient {
      * @return the {@link SyncPoller} for polling of the flow resource definition.
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    SyncPoller<PollResult<Void>, Void> beginUpdate(String resourceGroupName, String connectionName, String flowName,
-        FlowsPatch flow);
+    SyncPoller<PollResult<FlowInner>, FlowInner> beginUpdate(String resourceGroupName, String connectionName,
+        String flowName, FlowsPatch flow);
 
     /**
      * Updates the flow resource.
@@ -152,8 +152,8 @@ public interface FlowsClient {
      * @return the {@link SyncPoller} for polling of the flow resource definition.
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    SyncPoller<PollResult<Void>, Void> beginUpdate(String resourceGroupName, String connectionName, String flowName,
-        FlowsPatch flow, Context context);
+    SyncPoller<PollResult<FlowInner>, FlowInner> beginUpdate(String resourceGroupName, String connectionName,
+        String flowName, FlowsPatch flow, Context context);
 
     /**
      * Updates the flow resource.
@@ -165,9 +165,10 @@ public interface FlowsClient {
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.core.management.exception.ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the flow resource definition.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    void update(String resourceGroupName, String connectionName, String flowName, FlowsPatch flow);
+    FlowInner update(String resourceGroupName, String connectionName, String flowName, FlowsPatch flow);
 
     /**
      * Updates the flow resource.
@@ -180,9 +181,11 @@ public interface FlowsClient {
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.core.management.exception.ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the flow resource definition.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    void update(String resourceGroupName, String connectionName, String flowName, FlowsPatch flow, Context context);
+    FlowInner update(String resourceGroupName, String connectionName, String flowName, FlowsPatch flow,
+        Context context);
 
     /**
      * Deletes the flow resource.

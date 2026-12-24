@@ -23,8 +23,7 @@ import reactor.core.publisher.Mono;
 public final class PipelinesApproveTransferFlowMockTests {
     @Test
     public void testApproveTransferFlow() throws Exception {
-        String responseStr
-            = "{\"id\":[{\"id\":\"wispkxk\",\"status\":\"ApprovedWaitingToBeLinked\"},{\"id\":\"fkndl\",\"status\":\"Disabled\"}]}";
+        String responseStr = "{\"id\":[{\"id\":\"ruffgllukk\",\"status\":\"Rejected\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -34,12 +33,12 @@ public final class PipelinesApproveTransferFlowMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         TransferFlowResponseBody response = manager.pipelines()
-            .approveTransferFlow("ovwmbjlzqsczpgvd", "napfdqwowftpt",
-                new TransferFlowRequestBody().withId(Arrays.asList("jtks", "h", "cgqyhleseyq", "hvyeldotj"))
-                    .withStatusReason("kwiswskukjtas"),
+            .approveTransferFlow("akpoldtvevbo", "lz",
+                new TransferFlowRequestBody().withId(Arrays.asList("knyuxgvttxpn", "upzaamrdixtre"))
+                    .withStatusReason("dswys"),
                 com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("wispkxk", response.id().get(0).id());
-        Assertions.assertEquals(CommonTransferFlowStatus.APPROVED_WAITING_TO_BE_LINKED, response.id().get(0).status());
+        Assertions.assertEquals("ruffgllukk", response.id().get(0).id());
+        Assertions.assertEquals(CommonTransferFlowStatus.REJECTED, response.id().get(0).status());
     }
 }

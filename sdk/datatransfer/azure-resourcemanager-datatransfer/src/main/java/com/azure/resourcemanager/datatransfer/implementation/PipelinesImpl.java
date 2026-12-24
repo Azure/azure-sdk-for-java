@@ -23,7 +23,6 @@ import com.azure.resourcemanager.datatransfer.models.ListFlowsByPipelineResult;
 import com.azure.resourcemanager.datatransfer.models.ListTransferFlowsByPipelineRequestBody;
 import com.azure.resourcemanager.datatransfer.models.Pipeline;
 import com.azure.resourcemanager.datatransfer.models.Pipelines;
-import com.azure.resourcemanager.datatransfer.models.PipelinesPatch;
 import com.azure.resourcemanager.datatransfer.models.ResourceBody;
 import com.azure.resourcemanager.datatransfer.models.Schema;
 import com.azure.resourcemanager.datatransfer.models.SchemasListResult;
@@ -59,14 +58,6 @@ public final class PipelinesImpl implements Pipelines {
         } else {
             return null;
         }
-    }
-
-    public void update(String resourceGroupName, String pipelineName, PipelinesPatch pipeline) {
-        this.update(resourceGroupName, pipelineName, pipeline, Context.NONE);
-    }
-
-    public void update(String resourceGroupName, String pipelineName, PipelinesPatch pipeline, Context context) {
-        this.serviceClient().update(resourceGroupName, pipelineName, pipeline, context);
     }
 
     public void deleteByResourceGroup(String resourceGroupName, String pipelineName) {
