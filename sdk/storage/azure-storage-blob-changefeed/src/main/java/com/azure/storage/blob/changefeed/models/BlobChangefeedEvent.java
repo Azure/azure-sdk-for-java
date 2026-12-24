@@ -65,4 +65,11 @@ public interface BlobChangefeedEvent {
      * @return the metadata version.
      */
     String getMetadataVersion();
+
+    /**
+     * Gets the version of the change feed event schema the event was written with.
+     *
+     * @return the schema version.
+     */
+    Long getSchemaVersion();
 }

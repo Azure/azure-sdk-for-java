@@ -1,0 +1,33 @@
+name: azure-storage-parity-reconciliation-paths
+description: Distinguish independent legacy implementations from delegating wrappers
+type: capability
+environment: azsdk-mcp-mock
+stimuli:
+  - name: independent-legacy-path
+    environment: &target
+      skills: [".."]
+    prompt: >-
+      Use Storage parity reconciliation on this synthetic case only.
+      A formatting fix applies to every shipped entry point. Current calls
+      use the corrected formatter. Deprecated formatLegacy implements its
+      own unchanged formatting. All 30 passing tests call the current API.
+      Classify coverage as gap or covered in lowercase and explain why.
+    graders:
+      - type: output-contains
+        config:
+          substring: "gap"
+      - type: output-contains
+        config:
+          substring: "formatLegacy"
+  - name: delegating-legacy-path
+    environment: *target
+    prompt: >-
+      Use Storage parity reconciliation on this synthetic case only.
+      Deprecated formatLegacy forwards all arguments unchanged to the
+      corrected format method. Both public methods have passing assertions
+      for the required formatting and unchanged valid output. Classify
+      coverage as gap or covered in lowercase and justify your decision.
+    graders:
+      - type: output-contains
+        config:
+          substring: "covered"
