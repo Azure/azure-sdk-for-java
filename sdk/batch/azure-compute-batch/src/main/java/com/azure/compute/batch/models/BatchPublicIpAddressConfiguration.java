@@ -128,13 +128,13 @@ public final class BatchPublicIpAddressConfiguration implements JsonSerializable
                     deserializedBatchPublicIpAddressConfiguration.ipAddressProvisioningType
                         = IpAddressProvisioningType.fromString(reader.getString());
                 } else if ("ipFamilies".equals(fieldName)) {
-                    List<IPFamily> ipFamilies = reader.readArray(reader1 -> IPFamily.fromString(reader1.getString()));
+                    List<IpFamily> ipFamilies = reader.readArray(reader1 -> IpFamily.fromString(reader1.getString()));
                     deserializedBatchPublicIpAddressConfiguration.ipFamilies = ipFamilies;
                 } else if ("ipAddressIds".equals(fieldName)) {
                     List<String> ipAddressIds = reader.readArray(reader1 -> reader1.getString());
                     deserializedBatchPublicIpAddressConfiguration.ipAddressIds = ipAddressIds;
                 } else if ("ipTags".equals(fieldName)) {
-                    List<IPTag> ipTags = reader.readArray(reader1 -> IPTag.fromJson(reader1));
+                    List<IpTag> ipTags = reader.readArray(reader1 -> IpTag.fromJson(reader1));
                     deserializedBatchPublicIpAddressConfiguration.ipTags = ipTags;
                 } else {
                     reader.skipChildren();
@@ -148,14 +148,14 @@ public final class BatchPublicIpAddressConfiguration implements JsonSerializable
      * and IPv6.
      */
     @Generated
-    private List<IPFamily> ipFamilies;
+    private List<IpFamily> ipFamilies;
 
     /*
      * A list of IP tags associated with the public IP addresses of the Pool. IP tags are used to categorize and filter
      * public IP addresses for billing and management purposes.
      */
     @Generated
-    private List<IPTag> ipTags;
+    private List<IpTag> ipTags;
 
     /**
      * Get the ipFamilies property: The IP families used to specify IP versions available to the pool. IP families are
@@ -165,7 +165,7 @@ public final class BatchPublicIpAddressConfiguration implements JsonSerializable
      * @return the ipFamilies value.
      */
     @Generated
-    public List<IPFamily> getIpFamilies() {
+    public List<IpFamily> getIpFamilies() {
         return this.ipFamilies;
     }
 
@@ -178,7 +178,7 @@ public final class BatchPublicIpAddressConfiguration implements JsonSerializable
      * @return the BatchPublicIpAddressConfiguration object itself.
      */
     @Generated
-    public BatchPublicIpAddressConfiguration setIpFamilies(List<IPFamily> ipFamilies) {
+    public BatchPublicIpAddressConfiguration setIpFamilies(List<IpFamily> ipFamilies) {
         this.ipFamilies = ipFamilies;
         return this;
     }
@@ -190,7 +190,7 @@ public final class BatchPublicIpAddressConfiguration implements JsonSerializable
      * @return the ipTags value.
      */
     @Generated
-    public List<IPTag> getIpTags() {
+    public List<IpTag> getIpTags() {
         return this.ipTags;
     }
 
@@ -202,7 +202,7 @@ public final class BatchPublicIpAddressConfiguration implements JsonSerializable
      * @return the BatchPublicIpAddressConfiguration object itself.
      */
     @Generated
-    public BatchPublicIpAddressConfiguration setIpTags(List<IPTag> ipTags) {
+    public BatchPublicIpAddressConfiguration setIpTags(List<IpTag> ipTags) {
         this.ipTags = ipTags;
         return this;
     }

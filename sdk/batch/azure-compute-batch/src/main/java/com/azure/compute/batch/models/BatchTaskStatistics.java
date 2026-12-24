@@ -29,19 +29,6 @@ public final class BatchTaskStatistics implements JsonSerializable<BatchTaskStat
     private final String url;
 
     /*
-     * The start time of the time range covered by the statistics.
-     */
-    @Generated
-    private final OffsetDateTime startTime;
-
-    /*
-     * The time at which the statistics were last updated. All statistics are limited to the range between startTime and
-     * lastUpdateTime.
-     */
-    @Generated
-    private final OffsetDateTime lastUpdateTime;
-
-    /*
      * The total user mode CPU time (summed across all cores and all Compute Nodes) consumed by the Task. The time
      * duration is specified in ISO 8601 format.
      */
@@ -76,8 +63,8 @@ public final class BatchTaskStatistics implements JsonSerializable<BatchTaskStat
      * Creates an instance of BatchTaskStatistics class.
      *
      * @param url the url value to set.
-     * @param startTime the startTime value to set.
-     * @param lastUpdateTime the lastUpdateTime value to set.
+     * @param startedAt the startedAt value to set.
+     * @param lastModifiedAt the lastModifiedAt value to set.
      * @param userCpuTime the userCpuTime value to set.
      * @param kernelCpuTime the kernelCpuTime value to set.
      * @param wallClockTime the wallClockTime value to set.
@@ -88,12 +75,12 @@ public final class BatchTaskStatistics implements JsonSerializable<BatchTaskStat
      * @param waitTime the waitTime value to set.
      */
     @Generated
-    private BatchTaskStatistics(String url, OffsetDateTime startTime, OffsetDateTime lastUpdateTime,
+    private BatchTaskStatistics(String url, OffsetDateTime startedAt, OffsetDateTime lastModifiedAt,
         Duration userCpuTime, Duration kernelCpuTime, Duration wallClockTime, long readIops, long writeIops,
         double readIoGiB, double writeIoGiB, Duration waitTime) {
         this.url = url;
-        this.startTime = startTime;
-        this.lastUpdateTime = lastUpdateTime;
+        this.startedAt = startedAt;
+        this.lastModifiedAt = lastModifiedAt;
         this.userCpuTime = userCpuTime;
         this.kernelCpuTime = kernelCpuTime;
         this.wallClockTime = wallClockTime;
@@ -115,24 +102,13 @@ public final class BatchTaskStatistics implements JsonSerializable<BatchTaskStat
     }
 
     /**
-     * Get the startTime property: The start time of the time range covered by the statistics.
+     * Get the startedAt property: The start time of the time range covered by the statistics.
      *
-     * @return the startTime value.
+     * @return the startedAt value.
      */
     @Generated
-    public OffsetDateTime getStartTime() {
-        return this.startTime;
-    }
-
-    /**
-     * Get the lastUpdateTime property: The time at which the statistics were last updated. All statistics are limited
-     * to the range between startTime and lastUpdateTime.
-     *
-     * @return the lastUpdateTime value.
-     */
-    @Generated
-    public OffsetDateTime getLastUpdateTime() {
-        return this.lastUpdateTime;
+    public OffsetDateTime getStartedAt() {
+        return this.startedAt;
     }
 
     /**
@@ -191,9 +167,9 @@ public final class BatchTaskStatistics implements JsonSerializable<BatchTaskStat
         jsonWriter.writeStartObject();
         jsonWriter.writeStringField("url", this.url);
         jsonWriter.writeStringField("startTime",
-            this.startTime == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.startTime));
+            this.startedAt == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.startedAt));
         jsonWriter.writeStringField("lastUpdateTime",
-            this.lastUpdateTime == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.lastUpdateTime));
+            this.lastModifiedAt == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.lastModifiedAt));
         jsonWriter.writeStringField("userCPUTime", CoreUtils.durationToStringWithDays(this.userCpuTime));
         jsonWriter.writeStringField("kernelCPUTime", CoreUtils.durationToStringWithDays(this.kernelCpuTime));
         jsonWriter.writeStringField("wallClockTime", CoreUtils.durationToStringWithDays(this.wallClockTime));
@@ -218,8 +194,8 @@ public final class BatchTaskStatistics implements JsonSerializable<BatchTaskStat
     public static BatchTaskStatistics fromJson(JsonReader jsonReader) throws IOException {
         return jsonReader.readObject(reader -> {
             String url = null;
-            OffsetDateTime startTime = null;
-            OffsetDateTime lastUpdateTime = null;
+            OffsetDateTime startedAt = null;
+            OffsetDateTime lastModifiedAt = null;
             Duration userCpuTime = null;
             Duration kernelCpuTime = null;
             Duration wallClockTime = null;
@@ -234,10 +210,10 @@ public final class BatchTaskStatistics implements JsonSerializable<BatchTaskStat
                 if ("url".equals(fieldName)) {
                     url = reader.getString();
                 } else if ("startTime".equals(fieldName)) {
-                    startTime = reader
+                    startedAt = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else if ("lastUpdateTime".equals(fieldName)) {
-                    lastUpdateTime = reader
+                    lastModifiedAt = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else if ("userCPUTime".equals(fieldName)) {
                     userCpuTime = reader.getNullable(nonNullReader -> Duration.parse(nonNullReader.getString()));
@@ -261,7 +237,7 @@ public final class BatchTaskStatistics implements JsonSerializable<BatchTaskStat
                     reader.skipChildren();
                 }
             }
-            return new BatchTaskStatistics(url, startTime, lastUpdateTime, userCpuTime, kernelCpuTime, wallClockTime,
+            return new BatchTaskStatistics(url, startedAt, lastModifiedAt, userCpuTime, kernelCpuTime, wallClockTime,
                 readIops, writeIops, readIoGiB, writeIoGiB, waitTime);
         });
     }
@@ -328,5 +304,29 @@ public final class BatchTaskStatistics implements JsonSerializable<BatchTaskStat
     @Generated
     public double getWriteIoGiB() {
         return this.writeIoGiB;
+    }
+
+    /*
+     * The start time of the time range covered by the statistics.
+     */
+    @Generated
+    private final OffsetDateTime startedAt;
+
+    /*
+     * The time at which the statistics were last updated. All statistics are limited to the range between startTime and
+     * lastUpdateTime.
+     */
+    @Generated
+    private final OffsetDateTime lastModifiedAt;
+
+    /**
+     * Get the lastModifiedAt property: The time at which the statistics were last updated. All statistics are limited
+     * to the range between startTime and lastUpdateTime.
+     *
+     * @return the lastModifiedAt value.
+     */
+    @Generated
+    public OffsetDateTime getLastModifiedAt() {
+        return this.lastModifiedAt;
     }
 }

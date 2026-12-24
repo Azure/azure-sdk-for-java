@@ -327,8 +327,8 @@ public class PoolTests extends BatchClientTestBase {
 
             // Assertions
             Assertions.assertNotNull(stats);
-            Assertions.assertEquals(OffsetDateTime.parse("2022-01-01T00:00:00Z"), stats.getStartTime());
-            Assertions.assertEquals(OffsetDateTime.parse("2022-01-01T01:00:00Z"), stats.getLastUpdateTime());
+            Assertions.assertEquals(OffsetDateTime.parse("2022-01-01T00:00:00Z"), stats.getStartedAt());
+            Assertions.assertEquals(OffsetDateTime.parse("2022-01-01T01:00:00Z"), stats.getLastUpdatedAt());
             Assertions.assertEquals(50.5, stats.getAvgCpuPercentage());
             Assertions.assertEquals(2.5, stats.getAvgMemoryGiB());
             Assertions.assertEquals(3.0, stats.getPeakMemoryGiB());

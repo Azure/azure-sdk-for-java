@@ -51,42 +51,16 @@ public final class BatchPool implements JsonSerializable<BatchPool> {
     private String eTag;
 
     /*
-     * The last modified time of the Pool. This is the last time at which the Pool level data, such as the
-     * targetDedicatedNodes or enableAutoscale settings, changed. It does not factor in node-level changes such as a
-     * Compute Node changing state.
-     */
-    @Generated
-    private OffsetDateTime lastModified;
-
-    /*
-     * The creation time of the Pool.
-     */
-    @Generated
-    private OffsetDateTime creationTime;
-
-    /*
      * The current state of the Pool.
      */
     @Generated
     private BatchPoolState state;
 
     /*
-     * The time at which the Pool entered its current state.
-     */
-    @Generated
-    private OffsetDateTime stateTransitionTime;
-
-    /*
      * Whether the Pool is resizing.
      */
     @Generated
     private AllocationState allocationState;
-
-    /*
-     * The time at which the Pool entered its current allocation state.
-     */
-    @Generated
-    private OffsetDateTime allocationStateTransitionTime;
 
     /*
      * The size of virtual machines in the Pool. All virtual machines in a Pool are the same size. For information about
@@ -218,20 +192,13 @@ public final class BatchPool implements JsonSerializable<BatchPool> {
      * The list of user Accounts to be created on each Compute Node in the Pool.
      */
     @Generated
-    private List<UserAccount> userAccounts;
+    private List<TaskUserAccount> userAccounts;
 
     /*
      * A list of name-value pairs associated with the Pool as metadata.
      */
     @Generated
     private List<BatchMetadataItem> metadata;
-
-    /*
-     * Mount storage using specified file system for the entire lifetime of the pool. Mount the storage using Azure
-     * fileshare, NFS, CIFS or Blobfuse based file system.
-     */
-    @Generated
-    private List<MountConfiguration> mountConfiguration;
 
     /*
      * The identity of the Batch pool, if configured. The list of user identities associated with the Batch pool. The
@@ -302,25 +269,25 @@ public final class BatchPool implements JsonSerializable<BatchPool> {
     }
 
     /**
-     * Get the lastModified property: The last modified time of the Pool. This is the last time at which the Pool level
-     * data, such as the targetDedicatedNodes or enableAutoscale settings, changed. It does not factor in node-level
-     * changes such as a Compute Node changing state.
+     * Get the lastModifiedAt property: The last modified time of the Pool. This is the last time at which the Pool
+     * level data, such as the targetDedicatedNodes or enableAutoscale settings, changed. It does not factor in
+     * node-level changes such as a Compute Node changing state.
      *
-     * @return the lastModified value.
+     * @return the lastModifiedAt value.
      */
     @Generated
-    public OffsetDateTime getLastModified() {
-        return this.lastModified;
+    public OffsetDateTime getLastModifiedAt() {
+        return this.lastModifiedAt;
     }
 
     /**
-     * Get the creationTime property: The creation time of the Pool.
+     * Get the createdAt property: The creation time of the Pool.
      *
-     * @return the creationTime value.
+     * @return the createdAt value.
      */
     @Generated
-    public OffsetDateTime getCreationTime() {
-        return this.creationTime;
+    public OffsetDateTime getCreatedAt() {
+        return this.createdAt;
     }
 
     /**
@@ -334,13 +301,13 @@ public final class BatchPool implements JsonSerializable<BatchPool> {
     }
 
     /**
-     * Get the stateTransitionTime property: The time at which the Pool entered its current state.
+     * Get the stateTransitionedAt property: The time at which the Pool entered its current state.
      *
-     * @return the stateTransitionTime value.
+     * @return the stateTransitionedAt value.
      */
     @Generated
-    public OffsetDateTime getStateTransitionTime() {
-        return this.stateTransitionTime;
+    public OffsetDateTime getStateTransitionedAt() {
+        return this.stateTransitionedAt;
     }
 
     /**
@@ -354,13 +321,13 @@ public final class BatchPool implements JsonSerializable<BatchPool> {
     }
 
     /**
-     * Get the allocationStateTransitionTime property: The time at which the Pool entered its current allocation state.
+     * Get the allocationStateTransitionedAt property: The time at which the Pool entered its current allocation state.
      *
-     * @return the allocationStateTransitionTime value.
+     * @return the allocationStateTransitionedAt value.
      */
     @Generated
-    public OffsetDateTime getAllocationStateTransitionTime() {
-        return this.allocationStateTransitionTime;
+    public OffsetDateTime getAllocationStateTransitionedAt() {
+        return this.allocationStateTransitionedAt;
     }
 
     /**
@@ -572,7 +539,7 @@ public final class BatchPool implements JsonSerializable<BatchPool> {
      * @return the userAccounts value.
      */
     @Generated
-    public List<UserAccount> getUserAccounts() {
+    public List<TaskUserAccount> getUserAccounts() {
         return this.userAccounts;
     }
 
@@ -587,14 +554,14 @@ public final class BatchPool implements JsonSerializable<BatchPool> {
     }
 
     /**
-     * Get the mountConfiguration property: Mount storage using specified file system for the entire lifetime of the
+     * Get the mountConfigurations property: Mount storage using specified file system for the entire lifetime of the
      * pool. Mount the storage using Azure fileshare, NFS, CIFS or Blobfuse based file system.
      *
-     * @return the mountConfiguration value.
+     * @return the mountConfigurations value.
      */
     @Generated
-    public List<MountConfiguration> getMountConfiguration() {
-        return this.mountConfiguration;
+    public List<MountConfiguration> getMountConfigurations() {
+        return this.mountConfigurations;
     }
 
     /**
@@ -655,15 +622,15 @@ public final class BatchPool implements JsonSerializable<BatchPool> {
                 } else if ("eTag".equals(fieldName)) {
                     deserializedBatchPool.eTag = reader.getString();
                 } else if ("lastModified".equals(fieldName)) {
-                    deserializedBatchPool.lastModified = reader
+                    deserializedBatchPool.lastModifiedAt = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else if ("creationTime".equals(fieldName)) {
-                    deserializedBatchPool.creationTime = reader
+                    deserializedBatchPool.createdAt = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else if ("state".equals(fieldName)) {
                     deserializedBatchPool.state = BatchPoolState.fromString(reader.getString());
                 } else if ("stateTransitionTime".equals(fieldName)) {
-                    deserializedBatchPool.stateTransitionTime = reader
+                    deserializedBatchPool.stateTransitionedAt = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else if ("vmSize".equals(fieldName)) {
                     deserializedBatchPool.vmSize = reader.getString();
@@ -676,7 +643,7 @@ public final class BatchPool implements JsonSerializable<BatchPool> {
                 } else if ("allocationState".equals(fieldName)) {
                     deserializedBatchPool.allocationState = AllocationState.fromString(reader.getString());
                 } else if ("allocationStateTransitionTime".equals(fieldName)) {
-                    deserializedBatchPool.allocationStateTransitionTime = reader
+                    deserializedBatchPool.allocationStateTransitionedAt = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else if ("virtualMachineConfiguration".equals(fieldName)) {
                     deserializedBatchPool.virtualMachineConfiguration = VirtualMachineConfiguration.fromJson(reader);
@@ -716,7 +683,7 @@ public final class BatchPool implements JsonSerializable<BatchPool> {
                 } else if ("taskSchedulingPolicy".equals(fieldName)) {
                     deserializedBatchPool.taskSchedulingPolicy = BatchTaskSchedulingPolicy.fromJson(reader);
                 } else if ("userAccounts".equals(fieldName)) {
-                    List<UserAccount> userAccounts = reader.readArray(reader1 -> UserAccount.fromJson(reader1));
+                    List<TaskUserAccount> userAccounts = reader.readArray(reader1 -> TaskUserAccount.fromJson(reader1));
                     deserializedBatchPool.userAccounts = userAccounts;
                 } else if ("metadata".equals(fieldName)) {
                     List<BatchMetadataItem> metadata = reader.readArray(reader1 -> BatchMetadataItem.fromJson(reader1));
@@ -724,9 +691,9 @@ public final class BatchPool implements JsonSerializable<BatchPool> {
                 } else if ("stats".equals(fieldName)) {
                     deserializedBatchPool.poolStatistics = BatchPoolStatistics.fromJson(reader);
                 } else if ("mountConfiguration".equals(fieldName)) {
-                    List<MountConfiguration> mountConfiguration
+                    List<MountConfiguration> mountConfigurations
                         = reader.readArray(reader1 -> MountConfiguration.fromJson(reader1));
-                    deserializedBatchPool.mountConfiguration = mountConfiguration;
+                    deserializedBatchPool.mountConfigurations = mountConfigurations;
                 } else if ("identity".equals(fieldName)) {
                     deserializedBatchPool.identity = BatchPoolIdentity.fromJson(reader);
                 } else if ("upgradePolicy".equals(fieldName)) {
@@ -780,4 +747,37 @@ public final class BatchPool implements JsonSerializable<BatchPool> {
     public VirtualMachineSkuProfile getVmSkuProfile() {
         return this.vmSkuProfile;
     }
+
+    /*
+     * The last modified time of the Pool. This is the last time at which the Pool level data, such as the
+     * targetDedicatedNodes or enableAutoscale settings, changed. It does not factor in node-level changes such as a
+     * Compute Node changing state.
+     */
+    @Generated
+    private OffsetDateTime lastModifiedAt;
+
+    /*
+     * The creation time of the Pool.
+     */
+    @Generated
+    private OffsetDateTime createdAt;
+
+    /*
+     * The time at which the Pool entered its current state.
+     */
+    @Generated
+    private OffsetDateTime stateTransitionedAt;
+
+    /*
+     * The time at which the Pool entered its current allocation state.
+     */
+    @Generated
+    private OffsetDateTime allocationStateTransitionedAt;
+
+    /*
+     * Mount storage using specified file system for the entire lifetime of the pool. Mount the storage using Azure
+     * fileshare, NFS, CIFS or Blobfuse based file system.
+     */
+    @Generated
+    private List<MountConfiguration> mountConfigurations;
 }
