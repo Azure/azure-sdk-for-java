@@ -9,7 +9,7 @@
 
 #### Bugs Fixed
 * Fixed client-side encryption and decryption of mixed-type arrays for item and PATCH operations. - See [PR 51247](https://github.com/Azure/azure-sdk-for-java/pull/51247)
-* Fixed authentication tag verification during decryption so that the full tag is always checked, and an invalid tag is now reported as a decryption error.
+* Fixed authentication tag verification during decryption so that the full tag is always checked, and an invalid tag is now reported as a decryption error. - See [PR 51816](https://github.com/Azure/azure-sdk-for-java/pull/51816)
 
 #### Other Changes
 
