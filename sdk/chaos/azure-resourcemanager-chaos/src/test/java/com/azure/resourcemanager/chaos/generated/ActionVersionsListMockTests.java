@@ -21,7 +21,7 @@ public final class ActionVersionsListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"canonicalId\":\"tnjuhpsprkzyaupi\",\"displayName\":\"cxnafbwqrooh\",\"description\":\"ovmaonurjtum\",\"actionName\":\"ihpvecmslclblyj\",\"version\":\"tbsjuscvsf\",\"actionType\":\"Continuous\",\"supportedTargetTypes\":[{\"targetType\":\"gxuupbezqccydrtc\",\"requiredPermissions\":[\"d\",\"kkyihzt\",\"eq\"]},{\"targetType\":\"qzgwldoychil\",\"requiredPermissions\":[\"cfehuwaoagu\",\"icq\"]},{\"targetType\":\"izs\",\"requiredPermissions\":[\"sjvh\",\"weftkwq\",\"jp\"]},{\"targetType\":\"sse\",\"requiredPermissions\":[\"pwamcxtczhupeuk\",\"ijdu\",\"yespydjfbocyv\"]}],\"parametersSchema\":{},\"recommendedRoles\":[\"rtywi\",\"dmhlakuflgbhgau\",\"cdixmx\",\"f\"]},\"id\":\"ryjqgdkf\",\"name\":\"ozo\",\"type\":\"oqbvjhvefgwbmqj\"}]}";
+            = "{\"value\":[{\"properties\":{\"canonicalId\":\"xrblmliowxihs\",\"displayName\":\"xwqagnepzw\",\"description\":\"lsbs\",\"actionName\":\"qqagwwr\",\"version\":\"omzisglrrcz\",\"actionType\":\"Discrete\",\"supportedTargetTypes\":[{\"targetType\":\"tnjadhq\",\"requiredPermissions\":[\"jqoyueayfbpcm\"]},{\"targetType\":\"lbyrru\",\"requiredPermissions\":[\"hwmgnmbscbbxig\",\"hxiidlopedb\",\"dpyqyybxubmd\"]},{\"targetType\":\"fcbqwremjela\",\"requiredPermissions\":[\"igeleohd\",\"vqvwzkjopwbe\",\"nrlkwzdqy\",\"x\"]},{\"targetType\":\"akxcptsoqfyiaseq\",\"requiredPermissions\":[\"rttzrazisgykiu\"]}],\"parametersSchema\":{},\"recommendedRoles\":[\"nbwzohmnrxxbso\",\"klinhmdptysprq\",\"gnzxojpslsvj\",\"pli\"]},\"id\":\"iqwoyxqvapcoh\",\"name\":\"oucqpqojx\",\"type\":\"x\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,7 +31,7 @@ public final class ActionVersionsListMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<ActionVersion> response
-            = manager.actionVersions().list("ewdogiyetesy", "vidbztjhqtfb", "vnynkb", com.azure.core.util.Context.NONE);
+            = manager.actionVersions().list("gypxrxvbfihwuhvc", "a", "s", com.azure.core.util.Context.NONE);
 
     }
 }

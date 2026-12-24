@@ -28,7 +28,7 @@ public final class CapabilitiesDeleteWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         manager.capabilities()
-            .deleteWithResponse("fotang", "fhnykzcugs", "vxwlmzqwmvtxnj", "xmcuqud", "cvclxynpdk", "gfabuiyjibuzphdu",
+            .deleteWithResponse("jjyuojqtobax", "j", "ytunlbfjkwr", "snkq", "hsyrqunj", "hdenxaulk",
                 com.azure.core.util.Context.NONE);
 
     }

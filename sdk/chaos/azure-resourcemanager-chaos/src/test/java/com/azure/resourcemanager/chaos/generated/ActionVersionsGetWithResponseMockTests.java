@@ -20,7 +20,7 @@ public final class ActionVersionsGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"canonicalId\":\"rctat\",\"displayName\":\"intqpbrlcyr\",\"description\":\"czkgofxyfsrucvcr\",\"actionName\":\"cjttbstvjeaqnrm\",\"version\":\"fkoxmlghktuidvr\",\"actionType\":\"Cancelable\",\"supportedTargetTypes\":[{\"targetType\":\"wwexymzvlazipbh\",\"requiredPermissions\":[\"qsg\"]},{\"targetType\":\"yuuzivens\",\"requiredPermissions\":[\"eyyvpkpatl\",\"ijp\",\"gsksrfhf\"]},{\"targetType\":\"lmknbnxwcdom\",\"requiredPermissions\":[\"fqawzfgbrttui\",\"clkiexhajl\",\"n\",\"hiqfyuttdiy\"]},{\"targetType\":\"pvn\",\"requiredPermissions\":[\"mtx\",\"yctww\",\"zwxjlm\"]}],\"parametersSchema\":{},\"recommendedRoles\":[\"gygzyvn\"]},\"id\":\"zaifghtmoqqtlff\",\"name\":\"zbkr\",\"type\":\"jjjavfqnvhnq\"}";
+            = "{\"properties\":{\"canonicalId\":\"xkym\",\"displayName\":\"anxrj\",\"description\":\"xtwbta\",\"actionName\":\"pnyghs\",\"version\":\"cyl\",\"actionType\":\"Discrete\",\"supportedTargetTypes\":[{\"targetType\":\"ghpxycphdr\",\"requiredPermissions\":[\"khv\",\"omacluzvxnqmhr\",\"qpd\",\"wmkoisq\"]},{\"targetType\":\"sffxui\",\"requiredPermissions\":[\"s\",\"p\",\"bkdq\",\"rdzsylollgtrczzy\"]}],\"parametersSchema\":{},\"recommendedRoles\":[\"ji\",\"p\",\"uaurkihcir\",\"defxrdc\"]},\"id\":\"nbkkjanurnnq\",\"name\":\"nqbpi\",\"type\":\"xqltgrd\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -30,7 +30,7 @@ public final class ActionVersionsGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         ActionVersion response = manager.actionVersions()
-            .getWithResponse("wrq", "fulopmjnlexwhcb", "pibkephuu", com.azure.core.util.Context.NONE)
+            .getWithResponse("smgomguaml", "dlrgms", "lzgaufcshhvnew", com.azure.core.util.Context.NONE)
             .getValue();
 
     }

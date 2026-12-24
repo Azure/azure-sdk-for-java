@@ -22,7 +22,7 @@ public final class ConnectionsGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"kind\":\"ChaosAgent\",\"targetResourceId\":\"tdisnjevhdlmyd\",\"principalId\":\"whepfww\",\"tenantId\":\"f\",\"certificateSubjectName\":\"esxxhmwcdbckyoi\",\"certificateIssuer\":\"kxhnegknj\",\"dataPlaneEndpoint\":\"bhtmeplvuk\",\"status\":\"Connected\",\"provisioningState\":\"Creating\"},\"id\":\"pgsn\",\"name\":\"agnchjhgemuowaky\",\"type\":\"a\"}";
+            = "{\"properties\":{\"kind\":\"AksExtension\",\"targetResourceId\":\"euzanhs\",\"principalId\":\"hse\",\"tenantId\":\"phpzfngqjcl\",\"certificateSubjectName\":\"ftujwjjufw\",\"certificateIssuer\":\"qrkuor\",\"dataPlaneEndpoint\":\"ssruqnmdvhazcvj\",\"status\":\"Connected\",\"provisioningState\":\"Failed\"},\"id\":\"bqerzwx\",\"name\":\"ytxtdgu\",\"type\":\"vlbpktgdstyou\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,14 +32,14 @@ public final class ConnectionsGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         Connection response = manager.connections()
-            .getWithResponse("ocnxz", "mj", "ngxno", com.azure.core.util.Context.NONE)
+            .getWithResponse("hufmpq", "mqyjgy", "zulo", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals(ConnectionKind.CHAOS_AGENT, response.properties().kind());
-        Assertions.assertEquals("tdisnjevhdlmyd", response.properties().targetResourceId());
-        Assertions.assertEquals("whepfww", response.properties().principalId());
-        Assertions.assertEquals("f", response.properties().tenantId());
-        Assertions.assertEquals("esxxhmwcdbckyoi", response.properties().certificateSubjectName());
-        Assertions.assertEquals("kxhnegknj", response.properties().certificateIssuer());
+        Assertions.assertEquals(ConnectionKind.AKS_EXTENSION, response.properties().kind());
+        Assertions.assertEquals("euzanhs", response.properties().targetResourceId());
+        Assertions.assertEquals("hse", response.properties().principalId());
+        Assertions.assertEquals("phpzfngqjcl", response.properties().tenantId());
+        Assertions.assertEquals("ftujwjjufw", response.properties().certificateSubjectName());
+        Assertions.assertEquals("qrkuor", response.properties().certificateIssuer());
     }
 }

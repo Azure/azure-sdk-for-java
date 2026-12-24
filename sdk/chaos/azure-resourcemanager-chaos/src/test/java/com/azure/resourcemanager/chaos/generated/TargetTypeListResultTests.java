@@ -12,8 +12,8 @@ public final class TargetTypeListResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         TargetTypeListResult model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"displayName\":\"rvkwc\",\"description\":\"ql\",\"propertiesSchema\":\"x\",\"resourceTypes\":[\"zheydbsdshmk\",\"maehvbbxurip\"]},\"id\":\"fnhtbaxkgxyw\",\"name\":\"ckpyklyhplu\",\"type\":\"dpvruud\"}],\"nextLink\":\"zibt\"}")
+            "{\"value\":[{\"properties\":{\"displayName\":\"uzlm\",\"description\":\"elfk\",\"propertiesSchema\":\"plcrpwjxeznoig\",\"resourceTypes\":[\"jwmwkpnbs\",\"zejjoqk\",\"gfhsxttaugzxn\",\"aa\"]},\"id\":\"xdtnkdmkqjjlw\",\"name\":\"envrkpyouaibrebq\",\"type\":\"aysjkixqtnqttez\"},{\"properties\":{\"displayName\":\"fffiak\",\"description\":\"pqqmted\",\"propertiesSchema\":\"mmji\",\"resourceTypes\":[\"ozphvwauyqncygu\",\"kvi\"]},\"id\":\"dscwxqupevzhf\",\"name\":\"totxhojujb\",\"type\":\"pelmcuvhixbjxyf\"}],\"nextLink\":\"yl\"}")
             .toObject(TargetTypeListResult.class);
-        Assertions.assertEquals("zibt", model.nextLink());
+        Assertions.assertEquals("yl", model.nextLink());
     }
 }

@@ -20,7 +20,7 @@ public final class CapabilitiesGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"publisher\":\"ou\",\"targetType\":\"amowaziynknlqwzd\",\"description\":\"iwhxqszdtmaajq\",\"parametersSchema\":\"uxylrjvmtygjbm\",\"urn\":\"ospspshckf\",\"provisioningState\":\"Creating\"},\"id\":\"mspbpssdfpp\",\"name\":\"ogtieyujtvczkcny\",\"type\":\"rxmunjdxvgln\"}";
+            = "{\"properties\":{\"publisher\":\"xqmul\",\"targetType\":\"lxqzvn\",\"description\":\"sbycucrwnamikz\",\"parametersSchema\":\"rqbsmswziq\",\"urn\":\"uhok\",\"provisioningState\":\"Succeeded\"},\"id\":\"whvhczznvfb\",\"name\":\"cjsxjww\",\"type\":\"xzv\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -30,7 +30,7 @@ public final class CapabilitiesGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         Capability response = manager.capabilities()
-            .getWithResponse("smfcttuxuuyilfl", "oiquvrehmrnjhvs", "jztczytqj", "w", "auunfprnjletlx", "mr",
+            .getWithResponse("fqyinljqepqw", "ixmonstshiyxg", "elfclducc", "irdsvuwcob", "egstmninwjizci", "nghgshej",
                 com.azure.core.util.Context.NONE)
             .getValue();
 

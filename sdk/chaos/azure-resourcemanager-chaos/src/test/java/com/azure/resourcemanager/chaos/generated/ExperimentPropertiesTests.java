@@ -19,34 +19,58 @@ public final class ExperimentPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ExperimentProperties model = BinaryData.fromString(
-            "{\"provisioningState\":\"Updating\",\"steps\":[{\"name\":\"ngkpocipazy\",\"branches\":[{\"name\":\"egukgjnpiucg\",\"actions\":[{\"type\":\"ChaosExperimentAction\",\"name\":\"evqzntypmrbp\"},{\"type\":\"ChaosExperimentAction\",\"name\":\"zcdrqjsdpydnfyhx\"}]}]}],\"selectors\":[{\"type\":\"ChaosTargetSelector\",\"id\":\"oejzi\",\"filter\":{\"type\":\"ChaosTargetFilter\"}},{\"type\":\"ChaosTargetSelector\",\"id\":\"ifsjttgzfbishcb\",\"filter\":{\"type\":\"ChaosTargetFilter\"}}],\"customerDataStorage\":{\"storageAccountResourceId\":\"deyeamdphagalpbu\",\"blobContainerName\":\"gipwhonowkg\"}}")
+            "{\"provisioningState\":\"Updating\",\"steps\":[{\"name\":\"pkc\",\"branches\":[{\"name\":\"tpngjcrcczsqpjh\",\"actions\":[{\"type\":\"ChaosExperimentAction\",\"name\":\"daj\"},{\"type\":\"ChaosExperimentAction\",\"name\":\"nysounqe\"}]}]},{\"name\":\"a\",\"branches\":[{\"name\":\"ae\",\"actions\":[{\"type\":\"ChaosExperimentAction\",\"name\":\"fhyhltrpmopjmcma\"},{\"type\":\"ChaosExperimentAction\",\"name\":\"u\"}]},{\"name\":\"kthfui\",\"actions\":[{\"type\":\"ChaosExperimentAction\",\"name\":\"odsfcpkvxodpuozm\"},{\"type\":\"ChaosExperimentAction\",\"name\":\"zydagfuaxbezyiuo\"},{\"type\":\"ChaosExperimentAction\",\"name\":\"ktwh\"}]},{\"name\":\"dxwzywqsmbsurexi\",\"actions\":[{\"type\":\"ChaosExperimentAction\",\"name\":\"ryocfsfksymdd\"}]},{\"name\":\"stkiiuxhqyud\",\"actions\":[{\"type\":\"ChaosExperimentAction\",\"name\":\"rrqnbpoczvyifqrv\"}]}]},{\"name\":\"dvjsllrmvvdf\",\"branches\":[{\"name\":\"t\",\"actions\":[{\"type\":\"ChaosExperimentAction\",\"name\":\"n\"},{\"type\":\"ChaosExperimentAction\",\"name\":\"ulexxbczwtr\"},{\"type\":\"ChaosExperimentAction\",\"name\":\"wiqzbqjvsovmyo\"},{\"type\":\"ChaosExperimentAction\",\"name\":\"acspkwl\"}]},{\"name\":\"zdobpxjmflbvvnch\",\"actions\":[{\"type\":\"ChaosExperimentAction\",\"name\":\"cciw\"},{\"type\":\"ChaosExperimentAction\",\"name\":\"zjuqkhrsaj\"},{\"type\":\"ChaosExperimentAction\",\"name\":\"wkuofoskghsauu\"},{\"type\":\"ChaosExperimentAction\",\"name\":\"mjmvxieduugidyjr\"}]}]}],\"selectors\":[{\"type\":\"ChaosTargetSelector\",\"id\":\"byao\",\"filter\":{\"type\":\"ChaosTargetFilter\"}}],\"customerDataStorage\":{\"storageAccountResourceId\":\"csonpclhoco\",\"blobContainerName\":\"lkevle\"}}")
             .toObject(ExperimentProperties.class);
-        Assertions.assertEquals("ngkpocipazy", model.steps().get(0).name());
-        Assertions.assertEquals("egukgjnpiucg", model.steps().get(0).branches().get(0).name());
-        Assertions.assertEquals("evqzntypmrbp", model.steps().get(0).branches().get(0).actions().get(0).name());
-        Assertions.assertEquals("oejzi", model.selectors().get(0).id());
-        Assertions.assertEquals("deyeamdphagalpbu", model.customerDataStorage().storageAccountResourceId());
-        Assertions.assertEquals("gipwhonowkg", model.customerDataStorage().blobContainerName());
+        Assertions.assertEquals("pkc", model.steps().get(0).name());
+        Assertions.assertEquals("tpngjcrcczsqpjh", model.steps().get(0).branches().get(0).name());
+        Assertions.assertEquals("daj", model.steps().get(0).branches().get(0).actions().get(0).name());
+        Assertions.assertEquals("byao", model.selectors().get(0).id());
+        Assertions.assertEquals("csonpclhoco", model.customerDataStorage().storageAccountResourceId());
+        Assertions.assertEquals("lkevle", model.customerDataStorage().blobContainerName());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ExperimentProperties model = new ExperimentProperties()
-            .withSteps(Arrays.asList(new ChaosExperimentStep().withName("ngkpocipazy")
-                .withBranches(Arrays.asList(new ChaosExperimentBranch().withName("egukgjnpiucg")
-                    .withActions(Arrays.asList(new ChaosExperimentAction().withName("evqzntypmrbp"),
-                        new ChaosExperimentAction().withName("zcdrqjsdpydnfyhx")))))))
-            .withSelectors(Arrays.asList(new ChaosTargetSelector().withId("oejzi").withFilter(new ChaosTargetFilter()),
-                new ChaosTargetSelector().withId("ifsjttgzfbishcb").withFilter(new ChaosTargetFilter())))
-            .withCustomerDataStorage(
-                new CustomerDataStorageProperties().withStorageAccountResourceId("deyeamdphagalpbu")
-                    .withBlobContainerName("gipwhonowkg"));
+            .withSteps(Arrays.asList(
+                new ChaosExperimentStep().withName("pkc")
+                    .withBranches(Arrays.asList(new ChaosExperimentBranch().withName("tpngjcrcczsqpjh")
+                        .withActions(Arrays.asList(new ChaosExperimentAction().withName("daj"),
+                            new ChaosExperimentAction().withName("nysounqe"))))),
+                new ChaosExperimentStep().withName("a")
+                    .withBranches(Arrays.asList(
+                        new ChaosExperimentBranch().withName("ae")
+                            .withActions(Arrays.asList(new ChaosExperimentAction().withName("fhyhltrpmopjmcma"),
+                                new ChaosExperimentAction().withName("u"))),
+                        new ChaosExperimentBranch().withName("kthfui")
+                            .withActions(Arrays.asList(new ChaosExperimentAction().withName("odsfcpkvxodpuozm"),
+                                new ChaosExperimentAction().withName("zydagfuaxbezyiuo"),
+                                new ChaosExperimentAction().withName("ktwh"))),
+                        new ChaosExperimentBranch().withName("dxwzywqsmbsurexi")
+                            .withActions(Arrays.asList(new ChaosExperimentAction().withName("ryocfsfksymdd"))),
+                        new ChaosExperimentBranch().withName("stkiiuxhqyud")
+                            .withActions(Arrays.asList(new ChaosExperimentAction().withName("rrqnbpoczvyifqrv"))))),
+                new ChaosExperimentStep().withName("dvjsllrmvvdf")
+                    .withBranches(Arrays.asList(
+                        new ChaosExperimentBranch().withName("t")
+                            .withActions(Arrays.asList(new ChaosExperimentAction().withName("n"),
+                                new ChaosExperimentAction().withName("ulexxbczwtr"),
+                                new ChaosExperimentAction().withName("wiqzbqjvsovmyo"),
+                                new ChaosExperimentAction().withName("acspkwl"))),
+                        new ChaosExperimentBranch().withName("zdobpxjmflbvvnch")
+                            .withActions(Arrays.asList(new ChaosExperimentAction().withName("cciw"),
+                                new ChaosExperimentAction().withName("zjuqkhrsaj"),
+                                new ChaosExperimentAction().withName("wkuofoskghsauu"),
+                                new ChaosExperimentAction().withName("mjmvxieduugidyjr")))))))
+            .withSelectors(Arrays.asList(new ChaosTargetSelector().withId("byao").withFilter(new ChaosTargetFilter())))
+            .withCustomerDataStorage(new CustomerDataStorageProperties().withStorageAccountResourceId("csonpclhoco")
+                .withBlobContainerName("lkevle"));
         model = BinaryData.fromObject(model).toObject(ExperimentProperties.class);
-        Assertions.assertEquals("ngkpocipazy", model.steps().get(0).name());
-        Assertions.assertEquals("egukgjnpiucg", model.steps().get(0).branches().get(0).name());
-        Assertions.assertEquals("evqzntypmrbp", model.steps().get(0).branches().get(0).actions().get(0).name());
-        Assertions.assertEquals("oejzi", model.selectors().get(0).id());
-        Assertions.assertEquals("deyeamdphagalpbu", model.customerDataStorage().storageAccountResourceId());
-        Assertions.assertEquals("gipwhonowkg", model.customerDataStorage().blobContainerName());
+        Assertions.assertEquals("pkc", model.steps().get(0).name());
+        Assertions.assertEquals("tpngjcrcczsqpjh", model.steps().get(0).branches().get(0).name());
+        Assertions.assertEquals("daj", model.steps().get(0).branches().get(0).actions().get(0).name());
+        Assertions.assertEquals("byao", model.selectors().get(0).id());
+        Assertions.assertEquals("csonpclhoco", model.customerDataStorage().storageAccountResourceId());
+        Assertions.assertEquals("lkevle", model.customerDataStorage().blobContainerName());
     }
 }

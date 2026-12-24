@@ -12,9 +12,10 @@ import org.junit.jupiter.api.Assertions;
 public final class TemplateEvaluationResultItemTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        TemplateEvaluationResultItem model = BinaryData.fromString(
-            "{\"templateId\":\"qtmldgxo\",\"templateName\":\"firclnpkciayz\",\"evaluationResult\":\"EvaluationCancelled\"}")
+        TemplateEvaluationResultItem model = BinaryData
+            .fromString(
+                "{\"templateId\":\"orwmduvwpklv\",\"templateName\":\"w\",\"evaluationResult\":\"NotEvaluated\"}")
             .toObject(TemplateEvaluationResultItem.class);
-        Assertions.assertEquals(RecommendationStatus.EVALUATION_CANCELLED, model.evaluationResult());
+        Assertions.assertEquals(RecommendationStatus.NOT_EVALUATED, model.evaluationResult());
     }
 }

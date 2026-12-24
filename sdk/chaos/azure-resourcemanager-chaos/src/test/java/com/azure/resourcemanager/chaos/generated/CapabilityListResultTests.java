@@ -12,8 +12,8 @@ public final class CapabilityListResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CapabilityListResult model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"publisher\":\"rifkwm\",\"targetType\":\"ktsizntocipaou\",\"description\":\"psqucmpoyf\",\"parametersSchema\":\"fogknygjofjdde\",\"urn\":\"rd\",\"provisioningState\":\"Failed\"},\"id\":\"wnw\",\"name\":\"eitjz\",\"type\":\"flusarhmof\"},{\"properties\":{\"publisher\":\"smy\",\"targetType\":\"kdtmlxhekuk\",\"description\":\"txukcdmp\",\"parametersSchema\":\"cryuan\",\"urn\":\"uxzdxtay\",\"provisioningState\":\"Succeeded\"},\"id\":\"whfpmrqobmtu\",\"name\":\"knryrtihfxtij\",\"type\":\"pzvgnwzsymglzufc\"}],\"nextLink\":\"kohdbiha\"}")
+            "{\"value\":[{\"properties\":{\"publisher\":\"j\",\"targetType\":\"ifkwmrvktsizntoc\",\"description\":\"a\",\"parametersSchema\":\"ajpsquc\",\"urn\":\"o\",\"provisioningState\":\"Creating\"},\"id\":\"fogknygjofjdde\",\"name\":\"s\",\"type\":\"deupewnwrei\"},{\"properties\":{\"publisher\":\"yflusarhmofc\",\"targetType\":\"smy\",\"description\":\"kdtmlxhekuk\",\"parametersSchema\":\"txukcdmp\",\"urn\":\"cryuan\",\"provisioningState\":\"Failed\"},\"id\":\"zdxtayrlhmwhf\",\"name\":\"mrqobmtukknr\",\"type\":\"rtihfxtijbpz\"},{\"properties\":{\"publisher\":\"wzsymglzufcy\",\"targetType\":\"ohdbihanufh\",\"description\":\"bj\",\"parametersSchema\":\"a\",\"urn\":\"th\",\"provisioningState\":\"Canceled\"},\"id\":\"bifpikxwczb\",\"name\":\"scnpqxuhivy\",\"type\":\"n\"},{\"properties\":{\"publisher\":\"ybrk\",\"targetType\":\"dumjgrtfwvuk\",\"description\":\"audccsnhs\",\"parametersSchema\":\"nyejhkryhtnap\",\"urn\":\"wlokjyem\",\"provisioningState\":\"Failed\"},\"id\":\"ipjoxzjnchgejs\",\"name\":\"odmailzyd\",\"type\":\"h\"}],\"nextLink\":\"wyahuxinpmqnja\"}")
             .toObject(CapabilityListResult.class);
-        Assertions.assertEquals("kohdbiha", model.nextLink());
+        Assertions.assertEquals("wyahuxinpmqnja", model.nextLink());
     }
 }

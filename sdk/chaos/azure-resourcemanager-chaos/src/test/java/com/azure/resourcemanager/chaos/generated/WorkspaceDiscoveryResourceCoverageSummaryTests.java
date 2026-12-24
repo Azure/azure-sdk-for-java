@@ -11,7 +11,7 @@ public final class WorkspaceDiscoveryResourceCoverageSummaryTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         WorkspaceDiscoveryResourceCoverageSummary model = BinaryData.fromString(
-            "{\"expectedCount\":4169856614299930706,\"classifiedCount\":1876161227592944321,\"unclassifiedCount\":4695063498442545816,\"coveredCount\":790800476635117716}")
+            "{\"expectedCount\":8420523285101308744,\"classifiedCount\":1850241677762855955,\"unclassifiedCount\":4591955398797072262,\"coveredCount\":7570040776903453561}")
             .toObject(WorkspaceDiscoveryResourceCoverageSummary.class);
     }
 }

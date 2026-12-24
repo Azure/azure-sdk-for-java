@@ -22,7 +22,7 @@ public final class ExperimentsGetByResourceGroupWithResponseMockTests {
     @Test
     public void testGetByResourceGroupWithResponse() throws Exception {
         String responseStr
-            = "{\"identity\":{\"principalId\":\"azpmkmlmv\",\"tenantId\":\"f\",\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentities\":{\"nzqcy\":{\"principalId\":\"hbzxli\",\"clientId\":\"rdddtfgxqbawpcb\"}}},\"properties\":{\"provisioningState\":\"Canceled\",\"steps\":[{\"name\":\"qofyuicdhzbdy\",\"branches\":[{\"name\":\"wgbdvibidmhmwffp\",\"actions\":[]},{\"name\":\"fmuvapckccr\",\"actions\":[]}]}],\"selectors\":[{\"type\":\"ChaosTargetSelector\",\"id\":\"weyoxoy\",\"filter\":{\"type\":\"ChaosTargetFilter\"}}],\"customerDataStorage\":{\"storageAccountResourceId\":\"haim\",\"blobContainerName\":\"iroqbosh\"}},\"location\":\"a\",\"tags\":{\"vbopfppdbwnu\":\"yyrmfsvbp\",\"fdmmcpug\":\"gahxkumasjcaa\"},\"id\":\"ehqepvufhbzehe\",\"name\":\"hoqhnl\",\"type\":\"qnbldxe\"}";
+            = "{\"identity\":{\"principalId\":\"tdtpdelqacslmo\",\"tenantId\":\"ebnfxofvc\",\"type\":\"None\",\"userAssignedIdentities\":{\"c\":{\"principalId\":\"razftxejwabmdujt\",\"clientId\":\"cope\"},\"kffdjktsys\":{\"principalId\":\"urbuhhlkyqltq\",\"clientId\":\"ogtu\"}}},\"properties\":{\"provisioningState\":\"Creating\",\"steps\":[{\"name\":\"c\",\"branches\":[{\"name\":\"lxnfuijtkbusqogs\",\"actions\":[]}]},{\"name\":\"ikayiansharuj\",\"branches\":[{\"name\":\"iqxf\",\"actions\":[]}]},{\"name\":\"yjqtt\",\"branches\":[{\"name\":\"kpqhjpenuygbq\",\"actions\":[]},{\"name\":\"qqekewvnqvcdlgu\",\"actions\":[]},{\"name\":\"ucmfdj\",\"actions\":[]},{\"name\":\"nlaxpunjqikcz\",\"actions\":[]}]}],\"selectors\":[{\"type\":\"ChaosTargetSelector\",\"id\":\"itacgxmfcsserx\",\"filter\":{\"type\":\"ChaosTargetFilter\"}},{\"type\":\"ChaosTargetSelector\",\"id\":\"vs\",\"filter\":{\"type\":\"ChaosTargetFilter\"}}],\"customerDataStorage\":{\"storageAccountResourceId\":\"wntsjgqrsxy\",\"blobContainerName\":\"uuuybnchrsziz\"}},\"location\":\"uelyetndn\",\"tags\":{\"wahzjmucftbyr\":\"yggagflnlgmt\",\"fusuckzmkwklsno\":\"lrohkpig\"},\"id\":\"axmqeqal\",\"name\":\"hjnhgwydyynfsvk\",\"type\":\"gbv\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,16 +32,16 @@ public final class ExperimentsGetByResourceGroupWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         Experiment response = manager.experiments()
-            .getByResourceGroupWithResponse("o", "izrxklob", com.azure.core.util.Context.NONE)
+            .getByResourceGroupWithResponse("m", "itgueiookjbs", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("a", response.location());
-        Assertions.assertEquals("yyrmfsvbp", response.tags().get("vbopfppdbwnu"));
-        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED, response.identity().type());
-        Assertions.assertEquals("qofyuicdhzbdy", response.steps().get(0).name());
-        Assertions.assertEquals("wgbdvibidmhmwffp", response.steps().get(0).branches().get(0).name());
-        Assertions.assertEquals("weyoxoy", response.selectors().get(0).id());
-        Assertions.assertEquals("haim", response.customerDataStorage().storageAccountResourceId());
-        Assertions.assertEquals("iroqbosh", response.customerDataStorage().blobContainerName());
+        Assertions.assertEquals("uelyetndn", response.location());
+        Assertions.assertEquals("yggagflnlgmt", response.tags().get("wahzjmucftbyr"));
+        Assertions.assertEquals(ManagedServiceIdentityType.NONE, response.identity().type());
+        Assertions.assertEquals("c", response.steps().get(0).name());
+        Assertions.assertEquals("lxnfuijtkbusqogs", response.steps().get(0).branches().get(0).name());
+        Assertions.assertEquals("itacgxmfcsserx", response.selectors().get(0).id());
+        Assertions.assertEquals("wntsjgqrsxy", response.customerDataStorage().storageAccountResourceId());
+        Assertions.assertEquals("uuuybnchrsziz", response.customerDataStorage().blobContainerName());
     }
 }

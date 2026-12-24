@@ -17,34 +17,24 @@ public final class RunAfterTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RunAfter model = BinaryData.fromString(
-            "{\"behavior\":\"All\",\"items\":[{\"type\":\"Action\",\"name\":\"zdzgtilaxhnfhqly\",\"onActionLifecycle\":\"AnyTerminal\"},{\"type\":\"Action\",\"name\":\"uwivkxoy\",\"onActionLifecycle\":\"Running\"},{\"type\":\"Action\",\"name\":\"ixxrtikvcpw\",\"onActionLifecycle\":\"AnyTerminal\"},{\"type\":\"Action\",\"name\":\"rc\",\"onActionLifecycle\":\"Success\"}]}")
+            "{\"behavior\":\"All\",\"items\":[{\"type\":\"Action\",\"name\":\"nbzydvfvfcj\",\"onActionLifecycle\":\"Running\"}]}")
             .toObject(RunAfter.class);
         Assertions.assertEquals(RunAfterBehavior.ALL, model.behavior());
         Assertions.assertEquals(ActionDependencyType.ACTION, model.items().get(0).type());
-        Assertions.assertEquals("zdzgtilaxhnfhqly", model.items().get(0).name());
-        Assertions.assertEquals(ActionLifecycle.ANY_TERMINAL, model.items().get(0).onActionLifecycle());
+        Assertions.assertEquals("nbzydvfvfcj", model.items().get(0).name());
+        Assertions.assertEquals(ActionLifecycle.RUNNING, model.items().get(0).onActionLifecycle());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         RunAfter model = new RunAfter().withBehavior(RunAfterBehavior.ALL)
-            .withItems(Arrays.asList(
-                new ActionDependency().withType(ActionDependencyType.ACTION)
-                    .withName("zdzgtilaxhnfhqly")
-                    .withOnActionLifecycle(ActionLifecycle.ANY_TERMINAL),
-                new ActionDependency().withType(ActionDependencyType.ACTION)
-                    .withName("uwivkxoy")
-                    .withOnActionLifecycle(ActionLifecycle.RUNNING),
-                new ActionDependency().withType(ActionDependencyType.ACTION)
-                    .withName("ixxrtikvcpw")
-                    .withOnActionLifecycle(ActionLifecycle.ANY_TERMINAL),
-                new ActionDependency().withType(ActionDependencyType.ACTION)
-                    .withName("rc")
-                    .withOnActionLifecycle(ActionLifecycle.SUCCESS)));
+            .withItems(Arrays.asList(new ActionDependency().withType(ActionDependencyType.ACTION)
+                .withName("nbzydvfvfcj")
+                .withOnActionLifecycle(ActionLifecycle.RUNNING)));
         model = BinaryData.fromObject(model).toObject(RunAfter.class);
         Assertions.assertEquals(RunAfterBehavior.ALL, model.behavior());
         Assertions.assertEquals(ActionDependencyType.ACTION, model.items().get(0).type());
-        Assertions.assertEquals("zdzgtilaxhnfhqly", model.items().get(0).name());
-        Assertions.assertEquals(ActionLifecycle.ANY_TERMINAL, model.items().get(0).onActionLifecycle());
+        Assertions.assertEquals("nbzydvfvfcj", model.items().get(0).name());
+        Assertions.assertEquals(ActionLifecycle.RUNNING, model.items().get(0).onActionLifecycle());
     }
 }

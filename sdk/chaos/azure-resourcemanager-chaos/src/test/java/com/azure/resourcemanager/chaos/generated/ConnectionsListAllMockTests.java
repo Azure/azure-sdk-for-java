@@ -23,7 +23,7 @@ public final class ConnectionsListAllMockTests {
     @Test
     public void testListAll() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"kind\":\"ChaosAgent\",\"targetResourceId\":\"gjiiytssiki\",\"principalId\":\"cufqbvntnrgmqs\",\"tenantId\":\"hcekxgnlykm\",\"certificateSubjectName\":\"pwzvmdoksqdti\",\"certificateIssuer\":\"wxlboncqbazqicq\",\"dataPlaneEndpoint\":\"ygtvxbyjanepub\",\"status\":\"Revoked\",\"provisioningState\":\"Canceled\"},\"id\":\"vgxiaodetvo\",\"name\":\"kxdxuwsaifmcwn\",\"type\":\"s\"}]}";
+            = "{\"value\":[{\"properties\":{\"kind\":\"ChaosAgent\",\"targetResourceId\":\"eqfrojs\",\"principalId\":\"grhydk\",\"tenantId\":\"ywezskiecafyg\",\"certificateSubjectName\":\"xieqv\",\"certificateIssuer\":\"makli\",\"dataPlaneEndpoint\":\"cahyhx\",\"status\":\"Revoked\",\"provisioningState\":\"Updating\"},\"id\":\"woijpodtbl\",\"name\":\"pkkwj\",\"type\":\"jodqhykincn\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,13 +33,13 @@ public final class ConnectionsListAllMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<Connection> response
-            = manager.connections().listAll("jomevtfycnlb", "gjco", com.azure.core.util.Context.NONE);
+            = manager.connections().listAll("xlzdesygrijwa", "ufanray", com.azure.core.util.Context.NONE);
 
         Assertions.assertEquals(ConnectionKind.CHAOS_AGENT, response.iterator().next().properties().kind());
-        Assertions.assertEquals("gjiiytssiki", response.iterator().next().properties().targetResourceId());
-        Assertions.assertEquals("cufqbvntnrgmqs", response.iterator().next().properties().principalId());
-        Assertions.assertEquals("hcekxgnlykm", response.iterator().next().properties().tenantId());
-        Assertions.assertEquals("pwzvmdoksqdti", response.iterator().next().properties().certificateSubjectName());
-        Assertions.assertEquals("wxlboncqbazqicq", response.iterator().next().properties().certificateIssuer());
+        Assertions.assertEquals("eqfrojs", response.iterator().next().properties().targetResourceId());
+        Assertions.assertEquals("grhydk", response.iterator().next().properties().principalId());
+        Assertions.assertEquals("ywezskiecafyg", response.iterator().next().properties().tenantId());
+        Assertions.assertEquals("xieqv", response.iterator().next().properties().certificateSubjectName());
+        Assertions.assertEquals("makli", response.iterator().next().properties().certificateIssuer());
     }
 }

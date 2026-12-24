@@ -16,17 +16,20 @@ public final class ResourceIdentityTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ResourceIdentity model = BinaryData.fromString(
-            "{\"principalId\":\"leggzfbu\",\"tenantId\":\"mvfaxkffeiith\",\"type\":\"SystemAssigned\",\"userAssignedIdentities\":{\"burvjxxjnspy\":{\"principalId\":\"yvshxmz\",\"clientId\":\"bzoggigrx\"}}}")
+            "{\"principalId\":\"civfsnkymuctq\",\"tenantId\":\"fbebrjcxer\",\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentities\":{\"xepcyvahfn\":{\"principalId\":\"ttxfvjr\",\"clientId\":\"rp\"},\"gsncghkjeszz\":{\"principalId\":\"kyqxjvuujqgidokg\",\"clientId\":\"jyoxgvclt\"},\"mxnehmp\":{\"principalId\":\"ijhtxf\",\"clientId\":\"xbf\"},\"mpukgriw\":{\"principalId\":\"cxgod\",\"clientId\":\"fqkkr\"}}}")
             .toObject(ResourceIdentity.class);
-        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED, model.type());
+        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED, model.type());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ResourceIdentity model = new ResourceIdentity().withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED)
-            .withUserAssignedIdentities(mapOf("burvjxxjnspy", new UserAssignedIdentity()));
+        ResourceIdentity model
+            = new ResourceIdentity().withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED)
+                .withUserAssignedIdentities(
+                    mapOf("xepcyvahfn", new UserAssignedIdentity(), "gsncghkjeszz", new UserAssignedIdentity(),
+                        "mxnehmp", new UserAssignedIdentity(), "mpukgriw", new UserAssignedIdentity()));
         model = BinaryData.fromObject(model).toObject(ResourceIdentity.class);
-        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED, model.type());
+        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED, model.type());
     }
 
     // Use "Map.of" if available

@@ -11,7 +11,7 @@ public final class RecommendationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         Recommendation model = BinaryData
-            .fromString("{\"recommendationStatus\":\"NotApplicable\",\"evaluationRunAt\":\"2021-07-14T06:34:32Z\"}")
+            .fromString("{\"recommendationStatus\":\"Evaluating\",\"evaluationRunAt\":\"2021-09-01T16:32:34Z\"}")
             .toObject(Recommendation.class);
     }
 }

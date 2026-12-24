@@ -11,7 +11,7 @@ public final class ScenarioRunSummaryResourceTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ScenarioRunSummaryResource model = BinaryData.fromString(
-            "{\"id\":\"cdabtqwpwya\",\"affectedResources\":[{\"id\":\"asqbucljgkyex\",\"state\":\"NotApplicable\",\"startedAt\":\"2021-04-01T05:12:34Z\",\"completedAt\":\"2021-06-24T08:14:16Z\"},{\"id\":\"i\",\"state\":\"Succeeded\",\"startedAt\":\"2021-10-06T08:08:11Z\",\"completedAt\":\"2021-03-20T02:05:57Z\"},{\"id\":\"ultxijjumfq\",\"state\":\"Failed\",\"startedAt\":\"2021-04-27T18:53:31Z\",\"completedAt\":\"2021-05-29T00:01:11Z\"},{\"id\":\"nm\",\"state\":\"Succeeded\",\"startedAt\":\"2021-03-17T09:17:25Z\",\"completedAt\":\"2021-03-28T06:10:57Z\"}]}")
+            "{\"id\":\"ndm\",\"affectedResources\":[{\"id\":\"ugcmjkavlgorb\",\"state\":\"Failed\",\"startedAt\":\"2021-06-02T13:00:05Z\",\"completedAt\":\"2021-05-15T15:16:26Z\"}]}")
             .toObject(ScenarioRunSummaryResource.class);
     }
 }

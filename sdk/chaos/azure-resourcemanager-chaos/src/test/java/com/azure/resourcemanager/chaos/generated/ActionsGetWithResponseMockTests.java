@@ -20,7 +20,7 @@ public final class ActionsGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"canonicalId\":\"fsrb\",\"displayName\":\"blml\",\"description\":\"wxihs\",\"actionName\":\"xwqagnepzw\",\"version\":\"lsbs\",\"actionType\":\"Cancelable\",\"supportedTargetTypes\":[{\"targetType\":\"wwrxaomzisgl\",\"requiredPermissions\":[\"zezkhhltnjadh\",\"oawjqoyueay\",\"bpcms\"]},{\"targetType\":\"byrrueqth\",\"requiredPermissions\":[\"nmbscbbx\",\"gdhxi\",\"d\",\"opedbwdpyqyybxub\"]},{\"targetType\":\"nafcbq\",\"requiredPermissions\":[\"mjel\"]}],\"parametersSchema\":{},\"recommendedRoles\":[\"igeleohd\",\"vqvwzkjopwbe\",\"nrlkwzdqy\",\"x\"]},\"id\":\"akxcptsoqfyiaseq\",\"name\":\"hkrttzrazis\",\"type\":\"ykiue\"}";
+            = "{\"properties\":{\"canonicalId\":\"lycsxz\",\"displayName\":\"ksrl\",\"description\":\"desqplpvmjcdo\",\"actionName\":\"bidyv\",\"version\":\"owx\",\"actionType\":\"Discrete\",\"supportedTargetTypes\":[{\"targetType\":\"eu\",\"requiredPermissions\":[\"xzecpaxwkufykhvu\"]},{\"targetType\":\"epmrut\",\"requiredPermissions\":[\"baobn\",\"lujdjltymkmv\",\"uihywart\",\"pphkixkykxds\"]},{\"targetType\":\"pemmucfxhik\",\"requiredPermissions\":[\"rmymyincqlhr\",\"s\",\"sl\",\"iiiovgqcgxuugq\"]}],\"parametersSchema\":{},\"recommendedRoles\":[\"tiowlx\",\"e\",\"dptjgwdtgukranb\"]},\"id\":\"phqlkccuz\",\"name\":\"ygqwahoiu\",\"type\":\"wgniipr\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -29,9 +29,8 @@ public final class ActionsGetWithResponseMockTests {
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        Action response = manager.actions()
-            .getWithResponse("xqltgrd", "gypxrxvbfihwuhvc", com.azure.core.util.Context.NONE)
-            .getValue();
+        Action response
+            = manager.actions().getWithResponse("ywaeeczgf", "ukklelss", com.azure.core.util.Context.NONE).getValue();
 
     }
 }

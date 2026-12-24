@@ -28,7 +28,7 @@ public final class TargetsDeleteWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         manager.targets()
-            .deleteWithResponse("rwd", "qzeqyjleziunjxdf", "antkwcegyamlbns", "qa", "jjvpilguooqja",
+            .deleteWithResponse("hdugneiknpg", "xgjiuqh", "btozipqwje", "mur", "xxgewpk",
                 com.azure.core.util.Context.NONE);
 
     }

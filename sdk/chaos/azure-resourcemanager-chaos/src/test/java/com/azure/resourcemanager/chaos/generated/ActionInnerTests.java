@@ -11,7 +11,7 @@ public final class ActionInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ActionInner model = BinaryData.fromString(
-            "{\"properties\":{\"canonicalId\":\"toego\",\"displayName\":\"wbw\",\"description\":\"szzcmrvexztv\",\"actionName\":\"qgsfraoyzkoow\",\"version\":\"mnguxawqaldsyu\",\"actionType\":\"Cancelable\",\"supportedTargetTypes\":[{\"targetType\":\"qfobwyz\",\"requiredPermissions\":[\"ykutwpf\",\"pagmhrskdsnf\"]}],\"parametersSchema\":{},\"recommendedRoles\":[\"akgtdlmkkzevdlh\",\"wpusdsttwvogv\",\"bejdcn\",\"qqmoaku\"]},\"id\":\"m\",\"name\":\"zr\",\"type\":\"rdgrtw\"}")
+            "{\"properties\":{\"canonicalId\":\"elwuipi\",\"displayName\":\"jzkzi\",\"description\":\"vvcnayr\",\"actionName\":\"rnxxmueed\",\"version\":\"rdvstkwqqtch\",\"actionType\":\"Cancelable\",\"supportedTargetTypes\":[{\"targetType\":\"tdaaygdvwvg\",\"requiredPermissions\":[\"hgwxrtfudx\",\"pxgy\",\"agvrvmnpkuk\",\"himdbl\"]},{\"targetType\":\"wi\",\"requiredPermissions\":[\"jhfjxwm\"]},{\"targetType\":\"kkfoqr\",\"requiredPermissions\":[\"kzikfjawneaivxwc\",\"elpcirelsfeaenwa\"]},{\"targetType\":\"atklddxbjhwuaa\",\"requiredPermissions\":[\"jos\",\"hyoulpjr\"]}],\"parametersSchema\":{},\"recommendedRoles\":[\"l\",\"vimjwos\",\"tx\",\"tcs\"]},\"id\":\"cktqumiekkezzi\",\"name\":\"hlyfjhdgqgg\",\"type\":\"bdunygaeqid\"}")
             .toObject(ActionInner.class);
     }
 }

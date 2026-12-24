@@ -21,7 +21,7 @@ public final class CapabilitiesListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"publisher\":\"gwgcl\",\"targetType\":\"oebqinjipn\",\"description\":\"fujqlafcba\",\"parametersSchema\":\"pzpofoiyjw\",\"urn\":\"ilkmk\",\"provisioningState\":\"Creating\"},\"id\":\"vdndviauo\",\"name\":\"phuartv\",\"type\":\"iukyefchnmna\"}]}";
+            = "{\"value\":[{\"properties\":{\"publisher\":\"iirhgfgrwsd\",\"targetType\":\"ra\",\"description\":\"vzbglbyvi\",\"parametersSchema\":\"ctbrxkjzwrgxffm\",\"urn\":\"kwfbkgo\",\"provisioningState\":\"Failed\"},\"id\":\"pdbydpizqacln\",\"name\":\"pxbiygnugjknfs\",\"type\":\"fcttuxuuyilfl\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,7 +31,7 @@ public final class CapabilitiesListMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<Capability> response = manager.capabilities()
-            .list("neiknpg", "xgjiuqh", "btozipqwje", "mur", "xxgewpk", "vqylkmqpzoyhl",
+            .list("akdkifmjnnawtqab", "xuckpggqoweyir", "hlisngw", "lqqmpiz", "uwnpqxpxiwfcng", "saasiixtmkzj",
                 com.azure.core.util.Context.NONE);
 
     }

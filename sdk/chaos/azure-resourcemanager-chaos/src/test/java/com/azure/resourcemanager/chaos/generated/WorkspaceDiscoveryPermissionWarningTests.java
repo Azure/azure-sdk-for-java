@@ -11,7 +11,7 @@ public final class WorkspaceDiscoveryPermissionWarningTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         WorkspaceDiscoveryPermissionWarning model = BinaryData.fromString(
-            "{\"reason\":\"RbacValidationFailed\",\"permission\":{\"resourceId\":\"jkmnwq\",\"missingPermissions\":[\"obaiyhddviaceg\",\"n\",\"ntfpmvmemfnc\",\"dwvvba\"],\"requiredPermissions\":[\"lllchpodb\",\"evwrdnhfuk\"],\"recommendedRoles\":[\"sjcswsmystuluqyp\",\"cvlerchpqbmfpjba\",\"widf\",\"xsspuunnoxyhk\"],\"identity\":{\"objectId\":\"qddrihpfhoqcaae\",\"tenantId\":\"dao\"},\"errorMessage\":\"jvlpjxxkzbr\"},\"scopeId\":\"sgeivsiy\",\"scopeKind\":\"zkdnc\",\"message\":\"dxonbzoggculap\"}")
+            "{\"reason\":\"RbacValidationFailed\",\"permission\":{\"resourceId\":\"jltduceam\",\"missingPermissions\":[\"czu\",\"m\"],\"requiredPermissions\":[\"wcw\"],\"recommendedRoles\":[\"ioknssxmoj\",\"sv\",\"kjprvk\"],\"identity\":{\"objectId\":\"fz\",\"tenantId\":\"ljyxgtczhe\"},\"errorMessage\":\"bsdshmkxmaehvbbx\"},\"scopeId\":\"ripltf\",\"scopeKind\":\"htba\",\"message\":\"kgxywr\"}")
             .toObject(WorkspaceDiscoveryPermissionWarning.class);
     }
 }

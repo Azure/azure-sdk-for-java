@@ -23,7 +23,7 @@ public final class ConnectionsCreateOrUpdateWithResponseMockTests {
     @Test
     public void testCreateOrUpdateWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"kind\":\"AksExtension\",\"targetResourceId\":\"joedx\",\"principalId\":\"ucaifpaurwwgilf\",\"tenantId\":\"qacdmkxwxdcvjwcy\",\"certificateSubjectName\":\"akeciqchx\",\"certificateIssuer\":\"uicdsiwdfmmpzhzz\",\"dataPlaneEndpoint\":\"ywrgyngydgr\",\"status\":\"Pending\",\"provisioningState\":\"Succeeded\"},\"id\":\"iqao\",\"name\":\"djrkclamggl\",\"type\":\"lmf\"}";
+            = "{\"properties\":{\"kind\":\"AksExtension\",\"targetResourceId\":\"fqz\",\"principalId\":\"fnjyix\",\"tenantId\":\"fratqxmbjroumzz\",\"certificateSubjectName\":\"al\",\"certificateIssuer\":\"rhuzgfxonjtpu\",\"dataPlaneEndpoint\":\"l\",\"status\":\"Pending\",\"provisioningState\":\"Running\"},\"id\":\"otz\",\"name\":\"pdbollg\",\"type\":\"yfqiuasig\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,21 +33,21 @@ public final class ConnectionsCreateOrUpdateWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         Connection response = manager.connections()
-            .define("xpvelszerqzevxo")
-            .withExistingWorkspace("zlehgcvkbcknjolg", "y")
-            .withProperties(new ConnectionProperties().withKind(ConnectionKind.AKS_EXTENSION)
-                .withTargetResourceId("ntxwaljglzob")
-                .withPrincipalId("waafrqulh")
-                .withTenantId("yqbhd")
-                .withCertificateSubjectName("fjrqpjiyr")
-                .withCertificateIssuer("crgaxwmzwdf"))
+            .define("adppyibn")
+            .withExistingWorkspace("emehllizh", "eumoqod")
+            .withProperties(new ConnectionProperties().withKind(ConnectionKind.CHAOS_AGENT)
+                .withTargetResourceId("adywrxwhydt")
+                .withPrincipalId("vvadswzs")
+                .withTenantId("yemlowuowhlxln")
+                .withCertificateSubjectName("rmouvb")
+                .withCertificateIssuer("mo"))
             .create();
 
         Assertions.assertEquals(ConnectionKind.AKS_EXTENSION, response.properties().kind());
-        Assertions.assertEquals("joedx", response.properties().targetResourceId());
-        Assertions.assertEquals("ucaifpaurwwgilf", response.properties().principalId());
-        Assertions.assertEquals("qacdmkxwxdcvjwcy", response.properties().tenantId());
-        Assertions.assertEquals("akeciqchx", response.properties().certificateSubjectName());
-        Assertions.assertEquals("uicdsiwdfmmpzhzz", response.properties().certificateIssuer());
+        Assertions.assertEquals("fqz", response.properties().targetResourceId());
+        Assertions.assertEquals("fnjyix", response.properties().principalId());
+        Assertions.assertEquals("fratqxmbjroumzz", response.properties().tenantId());
+        Assertions.assertEquals("al", response.properties().certificateSubjectName());
+        Assertions.assertEquals("rhuzgfxonjtpu", response.properties().certificateIssuer());
     }
 }

@@ -11,7 +11,7 @@ public final class WorkspaceDiscoveryAccessWarningTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         WorkspaceDiscoveryAccessWarning model = BinaryData.fromString(
-            "{\"reason\":\"AccessIndeterminate\",\"resourceId\":\"vqeevtoep\",\"scopeId\":\"yutnwytpzdmov\",\"scopeKind\":\"vf\",\"message\":\"aawzqadfl\"}")
+            "{\"reason\":\"AccessIndeterminate\",\"resourceId\":\"ostgkts\",\"scopeId\":\"vdxec\",\"scopeKind\":\"zedqbcvhzlhplo\",\"message\":\"qkdlw\"}")
             .toObject(WorkspaceDiscoveryAccessWarning.class);
     }
 }

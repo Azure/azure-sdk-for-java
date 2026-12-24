@@ -21,7 +21,7 @@ public final class CapabilitiesCreateOrUpdateWithResponseMockTests {
     @Test
     public void testCreateOrUpdateWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"publisher\":\"crmnzhrgmqgjs\",\"targetType\":\"pqcbfrmbodthsq\",\"description\":\"vriibakclacjfr\",\"parametersSchema\":\"ousxauzlwvsgmw\",\"urn\":\"qf\",\"provisioningState\":\"Canceled\"},\"id\":\"uxmmkjsvthnwp\",\"name\":\"tekovmri\",\"type\":\"iattgplu\"}";
+            = "{\"properties\":{\"publisher\":\"gbzahgxqdlyr\",\"targetType\":\"tlaprltzkatb\",\"description\":\"mznnbsoqeqalarvl\",\"parametersSchema\":\"un\",\"urn\":\"gfebwlnb\",\"provisioningState\":\"Creating\"},\"id\":\"e\",\"name\":\"udzqavbp\",\"type\":\"qmjxlyyzglgouwtl\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,7 +31,7 @@ public final class CapabilitiesCreateOrUpdateWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         Capability response = manager.capabilities()
-            .createOrUpdateWithResponse("vxlx", "aglqivbgkcvkh", "zvuqdflvon", "yp", "pubcpzgpxtivhjk", "idibgqjxgpn",
+            .createOrUpdateWithResponse("mwmxqhndvnoamld", "ehaohdjhh", "lzok", "coxpelnjeta", "ltsxoatf", "g",
                 new CapabilityInner(), com.azure.core.util.Context.NONE)
             .getValue();
 

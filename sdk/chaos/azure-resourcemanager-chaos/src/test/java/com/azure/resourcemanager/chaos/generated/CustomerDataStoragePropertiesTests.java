@@ -12,19 +12,19 @@ public final class CustomerDataStoragePropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CustomerDataStorageProperties model = BinaryData
-            .fromString("{\"storageAccountResourceId\":\"cvpnazzmhjrunmpx\",\"blobContainerName\":\"dbhrbnlankxm\"}")
+            .fromString("{\"storageAccountResourceId\":\"apskrdqm\",\"blobContainerName\":\"jdhtldwkyzxu\"}")
             .toObject(CustomerDataStorageProperties.class);
-        Assertions.assertEquals("cvpnazzmhjrunmpx", model.storageAccountResourceId());
-        Assertions.assertEquals("dbhrbnlankxm", model.blobContainerName());
+        Assertions.assertEquals("apskrdqm", model.storageAccountResourceId());
+        Assertions.assertEquals("jdhtldwkyzxu", model.blobContainerName());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         CustomerDataStorageProperties model
-            = new CustomerDataStorageProperties().withStorageAccountResourceId("cvpnazzmhjrunmpx")
-                .withBlobContainerName("dbhrbnlankxm");
+            = new CustomerDataStorageProperties().withStorageAccountResourceId("apskrdqm")
+                .withBlobContainerName("jdhtldwkyzxu");
         model = BinaryData.fromObject(model).toObject(CustomerDataStorageProperties.class);
-        Assertions.assertEquals("cvpnazzmhjrunmpx", model.storageAccountResourceId());
-        Assertions.assertEquals("dbhrbnlankxm", model.blobContainerName());
+        Assertions.assertEquals("apskrdqm", model.storageAccountResourceId());
+        Assertions.assertEquals("jdhtldwkyzxu", model.blobContainerName());
     }
 }

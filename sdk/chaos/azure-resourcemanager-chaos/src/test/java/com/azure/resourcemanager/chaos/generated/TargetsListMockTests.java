@@ -22,7 +22,7 @@ public final class TargetsListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"cope\":\"\\\"dataazftxejwabmdujtm\\\"\",\"jurbuhhlkyqltqsr\":\"\\\"datac\\\"\",\"jk\":\"\\\"datagtuwkff\\\"\",\"ijtk\":\"\\\"datasysidfvclglxnf\\\"\"},\"location\":\"sqo\",\"id\":\"fikayiansharujtj\",\"name\":\"qxfzyjqttvwk\",\"type\":\"qhjpenuygbqe\"}]}";
+            = "{\"value\":[{\"properties\":{\"jwpfilkm\":\"\\\"dataqlafcbahhpzpofoi\\\"\",\"dviauogp\":\"\\\"datakholvd\\\"\",\"kyefchnmnahmnxhk\":\"\\\"datauartvti\\\"\",\"ooxf\":\"\\\"datajqirwrw\\\"\"},\"location\":\"fhxwrsne\",\"id\":\"ozqvbubqmam\",\"name\":\"sycxhxzgaz\",\"type\":\"taboidvmf\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,8 +32,8 @@ public final class TargetsListMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<Target> response = manager.targets()
-            .list("m", "itgueiookjbs", "hrtdtpdelq", "cslmotoebnfxo", "vcjkgd", com.azure.core.util.Context.NONE);
+            .list("vqylkmqpzoyhl", "bcg", "gcl", "xoe", "qinjipnwjf", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("sqo", response.iterator().next().location());
+        Assertions.assertEquals("fhxwrsne", response.iterator().next().location());
     }
 }

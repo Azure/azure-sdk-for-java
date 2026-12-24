@@ -11,7 +11,7 @@ public final class WorkspaceDiscoveryResourceWarningTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         WorkspaceDiscoveryResourceWarning model = BinaryData.fromString(
-            "{\"reason\":\"TargetNotFound\",\"resourceId\":\"vu\",\"scopeId\":\"uztcktyhjtqed\",\"scopeKind\":\"gzulwmmrqzzr\",\"message\":\"jvpglydzgk\"}")
+            "{\"reason\":\"TargetNotFound\",\"resourceId\":\"kpyklyhp\",\"scopeId\":\"uodpv\",\"scopeKind\":\"uudl\",\"message\":\"zibt\"}")
             .toObject(WorkspaceDiscoveryResourceWarning.class);
     }
 }

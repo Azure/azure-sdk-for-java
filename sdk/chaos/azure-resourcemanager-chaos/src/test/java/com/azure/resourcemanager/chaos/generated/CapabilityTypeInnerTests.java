@@ -11,7 +11,7 @@ public final class CapabilityTypeInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CapabilityTypeInner model = BinaryData.fromString(
-            "{\"properties\":{\"publisher\":\"wtnhxbnjbiksqr\",\"targetType\":\"ssainqpjwnzll\",\"displayName\":\"mppeebvmgxs\",\"description\":\"kyqduujit\",\"parametersSchema\":\"czdzev\",\"urn\":\"hkr\",\"kind\":\"d\",\"azureRbacActions\":[\"dsbdkvwrwjf\"],\"azureRbacDataActions\":[\"nhutjeltmrldhugj\"],\"requiredAzureRoleDefinitionIds\":[\"atqxho\",\"dgeablgphu\",\"icndvkaozwyifty\",\"xhurok\"],\"runtimeProperties\":{\"kind\":\"xolniwpwcukjfk\"}},\"id\":\"awxklr\",\"name\":\"plwckbas\",\"type\":\"ypnddhsgcb\"}")
+            "{\"properties\":{\"publisher\":\"algbquxigjyjg\",\"targetType\":\"aoyfhrtxilnerkuj\",\"displayName\":\"vlejuvfqa\",\"description\":\"lyxwjkcprbnwbx\",\"parametersSchema\":\"vtb\",\"urn\":\"ysszdnrujqguh\",\"kind\":\"ouqfprwz\",\"azureRbacActions\":[\"g\",\"itnwuizgazxufi\",\"uckyf\",\"hr\"],\"azureRbacDataActions\":[\"fvzwdzuhty\",\"wisdkft\",\"wxmnteiwao\"],\"requiredAzureRoleDefinitionIds\":[\"mijcmmxdcufufs\"],\"runtimeProperties\":{\"kind\":\"mzidnsezcxtb\"}},\"id\":\"gfycc\",\"name\":\"newmdwzjeiachbo\",\"type\":\"sflnrosfqp\"}")
             .toObject(CapabilityTypeInner.class);
     }
 }

@@ -12,9 +12,9 @@ public final class ActionSupportedTargetTypeTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ActionSupportedTargetType model = BinaryData.fromString(
-            "{\"targetType\":\"dl\",\"requiredPermissions\":[\"hfwpracstwit\",\"khevxccedc\",\"nmdyodnwzxl\",\"jc\"]}")
+            "{\"targetType\":\"fatpxllrxcyjmoa\",\"requiredPermissions\":[\"varmywdmj\",\"jqbjhhy\",\"xrwlyc\",\"duhpk\"]}")
             .toObject(ActionSupportedTargetType.class);
-        Assertions.assertEquals("dl", model.targetType());
-        Assertions.assertEquals("hfwpracstwit", model.requiredPermissions().get(0));
+        Assertions.assertEquals("fatpxllrxcyjmoa", model.targetType());
+        Assertions.assertEquals("varmywdmj", model.requiredPermissions().get(0));
     }
 }

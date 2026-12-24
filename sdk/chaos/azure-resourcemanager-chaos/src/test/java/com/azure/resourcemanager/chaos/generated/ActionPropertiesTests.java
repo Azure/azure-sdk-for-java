@@ -11,7 +11,7 @@ public final class ActionPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ActionProperties model = BinaryData.fromString(
-            "{\"canonicalId\":\"nuuzkopbm\",\"displayName\":\"rfdwoyu\",\"description\":\"ziuiefozbhdm\",\"actionName\":\"l\",\"version\":\"qhoftrmaequiah\",\"actionType\":\"Continuous\",\"supportedTargetTypes\":[{\"targetType\":\"aoqzpiyylhaln\",\"requiredPermissions\":[\"ccsphkaivwi\"]},{\"targetType\":\"scywuggwoluhc\",\"requiredPermissions\":[\"emh\"]},{\"targetType\":\"rsbrgzdwm\",\"requiredPermissions\":[\"ypqwdxggiccc\",\"xqhuexm\",\"ttlstvlzywemhz\",\"ncsdtclusiyp\"]},{\"targetType\":\"fgytguslfeadcyg\",\"requiredPermissions\":[\"yhejhzisxgfp\",\"lolp\",\"vk\"]}],\"parametersSchema\":{},\"recommendedRoles\":[\"vu\",\"zraehtwd\",\"r\",\"tswiby\"]}")
+            "{\"canonicalId\":\"torzih\",\"displayName\":\"osjswsr\",\"description\":\"lyzrpzbchckqqzqi\",\"actionName\":\"iysui\",\"version\":\"ynkedyatrwyhqmib\",\"actionType\":\"Discrete\",\"supportedTargetTypes\":[{\"targetType\":\"smypyynpc\",\"requiredPermissions\":[\"mnzgmwznmabi\",\"nsorgjhxbldt\",\"wwrlkdmtncv\",\"kotl\"]},{\"targetType\":\"d\",\"requiredPermissions\":[\"syocogjltdtbnnha\",\"oocrkvcikhnv\"]},{\"targetType\":\"mqg\",\"requiredPermissions\":[\"u\",\"zikywgg\"]}],\"parametersSchema\":{},\"recommendedRoles\":[\"la\"]}")
             .toObject(ActionProperties.class);
     }
 }

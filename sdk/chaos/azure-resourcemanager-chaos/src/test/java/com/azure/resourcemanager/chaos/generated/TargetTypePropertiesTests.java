@@ -11,7 +11,7 @@ public final class TargetTypePropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         TargetTypeProperties model = BinaryData.fromString(
-            "{\"displayName\":\"cvdsrhnj\",\"description\":\"olvtnovqfzge\",\"propertiesSchema\":\"dftuljltduce\",\"resourceTypes\":[\"mczuo\",\"ejwcwwqiok\",\"ssxmojms\",\"p\"]}")
+            "{\"displayName\":\"kw\",\"description\":\"ijejvegrhbpn\",\"propertiesSchema\":\"xexccbdreaxhcexd\",\"resourceTypes\":[\"qahqkghtpwijn\",\"yjsvfyc\",\"z\"]}")
             .toObject(TargetTypeProperties.class);
     }
 }

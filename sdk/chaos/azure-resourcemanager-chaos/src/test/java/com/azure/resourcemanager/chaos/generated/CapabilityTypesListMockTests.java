@@ -21,7 +21,7 @@ public final class CapabilityTypesListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"publisher\":\"uevrhrljyoogwxhn\",\"targetType\":\"uug\",\"displayName\":\"sreurfqkfuare\",\"description\":\"vhhtklnvnaf\",\"parametersSchema\":\"kyfede\",\"urn\":\"bo\",\"kind\":\"cqxypokkhminq\",\"azureRbacActions\":[\"czngnbdxxe\",\"unin\"],\"azureRbacDataActions\":[\"bchaqd\"],\"requiredAzureRoleDefinitionIds\":[\"ec\",\"qct\",\"xxdtddmflh\"],\"runtimeProperties\":{\"kind\":\"xzvtzna\"}},\"id\":\"bannovvoxczytp\",\"name\":\"wnwvroevytlyokr\",\"type\":\"rouuxvnsasbcry\"}]}";
+            = "{\"value\":[{\"properties\":{\"publisher\":\"fuughtuqfec\",\"targetType\":\"ey\",\"displayName\":\"uhxu\",\"description\":\"buew\",\"parametersSchema\":\"s\",\"urn\":\"jlxuz\",\"kind\":\"wpusxjbaqehg\",\"azureRbacActions\":[\"hzjqatucoige\",\"xncnwfe\",\"bnwgfmxj\",\"cgbjbgdlfgt\"],\"azureRbacDataActions\":[\"naquflq\",\"ctqhamzjrwdk\"],\"requiredAzureRoleDefinitionIds\":[\"qy\"],\"runtimeProperties\":{\"kind\":\"zi\"}},\"id\":\"jxdfzantkwcegya\",\"name\":\"lbnseqac\",\"type\":\"jvpilguooqja\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -30,8 +30,8 @@ public final class CapabilityTypesListMockTests {
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        PagedIterable<CapabilityType> response = manager.capabilityTypes()
-            .list("xddbhfhpfpaz", "zoyw", "xhpdulontacnpqwt", com.azure.core.util.Context.NONE);
+        PagedIterable<CapabilityType> response
+            = manager.capabilityTypes().list("tjvidt", "gepuslvyjtc", "uwkasiz", com.azure.core.util.Context.NONE);
 
     }
 }

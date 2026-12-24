@@ -15,19 +15,19 @@ public final class TargetInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         TargetInner model = BinaryData.fromString(
-            "{\"properties\":{\"i\":\"\\\"datafpdvhpfxxypi\\\"\",\"inuvamiheogn\":\"\\\"datamayhuybbkpodepoo\\\"\"},\"location\":\"xzxtheo\",\"id\":\"si\",\"name\":\"yevc\",\"type\":\"iqihn\"}")
+            "{\"properties\":{\"aeqjhqjbasvms\":\"\\\"datafxqeof\\\"\"},\"location\":\"qulngsntnbybkzgc\",\"id\":\"wclxxwrl\",\"name\":\"douskcqvkocrcjdk\",\"type\":\"tnhxbn\"}")
             .toObject(TargetInner.class);
-        Assertions.assertEquals("xzxtheo", model.location());
+        Assertions.assertEquals("qulngsntnbybkzgc", model.location());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         TargetInner model = new TargetInner()
-            .withProperties(mapOf("i", BinaryData.fromBytes("\"datafpdvhpfxxypi\"".getBytes(StandardCharsets.UTF_8)),
-                "inuvamiheogn", BinaryData.fromBytes("\"datamayhuybbkpodepoo\"".getBytes(StandardCharsets.UTF_8))))
-            .withLocation("xzxtheo");
+            .withProperties(
+                mapOf("aeqjhqjbasvms", BinaryData.fromBytes("\"datafxqeof\"".getBytes(StandardCharsets.UTF_8))))
+            .withLocation("qulngsntnbybkzgc");
         model = BinaryData.fromObject(model).toObject(TargetInner.class);
-        Assertions.assertEquals("xzxtheo", model.location());
+        Assertions.assertEquals("qulngsntnbybkzgc", model.location());
     }
 
     // Use "Map.of" if available

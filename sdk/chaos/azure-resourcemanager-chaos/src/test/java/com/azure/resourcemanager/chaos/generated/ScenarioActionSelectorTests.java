@@ -12,18 +12,18 @@ import org.junit.jupiter.api.Assertions;
 public final class ScenarioActionSelectorTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        ScenarioActionSelector model = BinaryData.fromString("{\"name\":\"logicalZone\",\"value\":\"jnygq\"}")
+        ScenarioActionSelector model = BinaryData.fromString("{\"name\":\"logicalZone\",\"value\":\"cxgkmoyxcdyui\"}")
             .toObject(ScenarioActionSelector.class);
         Assertions.assertEquals(ScenarioActionSelectorName.LOGICAL_ZONE, model.name());
-        Assertions.assertEquals("jnygq", model.value());
+        Assertions.assertEquals("cxgkmoyxcdyui", model.value());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ScenarioActionSelector model
-            = new ScenarioActionSelector().withName(ScenarioActionSelectorName.LOGICAL_ZONE).withValue("jnygq");
+            = new ScenarioActionSelector().withName(ScenarioActionSelectorName.LOGICAL_ZONE).withValue("cxgkmoyxcdyui");
         model = BinaryData.fromObject(model).toObject(ScenarioActionSelector.class);
         Assertions.assertEquals(ScenarioActionSelectorName.LOGICAL_ZONE, model.name());
-        Assertions.assertEquals("jnygq", model.value());
+        Assertions.assertEquals("cxgkmoyxcdyui", model.value());
     }
 }

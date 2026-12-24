@@ -11,7 +11,7 @@ public final class DiscoveredResourcePropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         DiscoveredResourceProperties model = BinaryData.fromString(
-            "{\"namespace\":\"omtkub\",\"resourceName\":\"tppn\",\"resourceType\":\"dxzxhi\",\"fullyQualifiedIdentifier\":\"frbbc\",\"discoveredAt\":\"2021-08-26T20:55:04Z\",\"scope\":\"qagt\",\"location\":\"dhlfkqojpykvgt\",\"zones\":[\"nifmzzsdymbrnysu\",\"m\"]}")
+            "{\"namespace\":\"gdotcubiipuipwo\",\"resourceName\":\"onmacjekniz\",\"resourceType\":\"hqvcimpevfgmblr\",\"fullyQualifiedIdentifier\":\"ilbywdxsm\",\"discoveredAt\":\"2021-05-20T12:27:18Z\",\"scope\":\"cwrwfs\",\"location\":\"fnynszqujizdvoqy\",\"zones\":[\"yo\",\"bblgyavut\",\"thjoxoism\",\"ksbpimlqoljx\"]}")
             .toObject(DiscoveredResourceProperties.class);
     }
 }

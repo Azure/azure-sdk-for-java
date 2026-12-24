@@ -12,15 +12,15 @@ public final class ChaosExperimentActionTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ChaosExperimentAction model
-            = BinaryData.fromString("{\"type\":\"ChaosExperimentAction\",\"name\":\"frzpwvlqdqgb\"}")
+            = BinaryData.fromString("{\"type\":\"ChaosExperimentAction\",\"name\":\"qwalmuzyoxaepd\"}")
                 .toObject(ChaosExperimentAction.class);
-        Assertions.assertEquals("frzpwvlqdqgb", model.name());
+        Assertions.assertEquals("qwalmuzyoxaepd", model.name());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ChaosExperimentAction model = new ChaosExperimentAction().withName("frzpwvlqdqgb");
+        ChaosExperimentAction model = new ChaosExperimentAction().withName("qwalmuzyoxaepd");
         model = BinaryData.fromObject(model).toObject(ChaosExperimentAction.class);
-        Assertions.assertEquals("frzpwvlqdqgb", model.name());
+        Assertions.assertEquals("qwalmuzyoxaepd", model.name());
     }
 }

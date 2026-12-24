@@ -11,7 +11,7 @@ public final class ZoneResolutionMappingTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ZoneResolutionMapping model = BinaryData.fromString(
-            "{\"subscriptionId\":\"kqscazuawxtzx\",\"zoneMappings\":[{\"physicalZone\":\"amwabzxrvxcushsp\",\"logicalZone\":\"aivmxyasflvgs\"},{\"physicalZone\":\"zwywako\",\"logicalZone\":\"hknsmjbl\"},{\"physicalZone\":\"ljhlnymzotq\",\"logicalZone\":\"ryuzcbmqqv\"}]}")
+            "{\"subscriptionId\":\"ex\",\"zoneMappings\":[{\"physicalZone\":\"mfxapjwogqqno\",\"logicalZone\":\"pud\"}]}")
             .toObject(ZoneResolutionMapping.class);
     }
 }

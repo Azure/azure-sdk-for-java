@@ -11,7 +11,7 @@ public final class WorkspaceDiscoveryScopeCoverageSummaryTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         WorkspaceDiscoveryScopeCoverageSummary model = BinaryData.fromString(
-            "{\"totalCount\":9033865557502512110,\"knownExpectedSetCount\":2300139802408939144,\"unknownExpectedSetCount\":8529210988663924924,\"establishedCount\":614766874259196772,\"baselineUnknownCount\":5804806593621108917,\"verificationIncompleteCount\":6711208445225485532,\"knownPartialCount\":6013611534399993244}")
+            "{\"totalCount\":1348781316507340154,\"knownExpectedSetCount\":5779652882547157255,\"unknownExpectedSetCount\":5278593456227100842,\"establishedCount\":8662411870733275111,\"baselineUnknownCount\":7983763858754092425,\"verificationIncompleteCount\":4451851087565796629,\"knownPartialCount\":5118420857924072403}")
             .toObject(WorkspaceDiscoveryScopeCoverageSummary.class);
     }
 }

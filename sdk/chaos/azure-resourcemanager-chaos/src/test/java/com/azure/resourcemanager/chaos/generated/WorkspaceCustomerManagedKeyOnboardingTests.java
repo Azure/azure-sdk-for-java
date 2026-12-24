@@ -10,7 +10,7 @@ import com.azure.resourcemanager.chaos.models.WorkspaceCustomerManagedKeyOnboard
 public final class WorkspaceCustomerManagedKeyOnboardingTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        WorkspaceCustomerManagedKeyOnboarding model = BinaryData.fromString("{\"applicationId\":\"nnrwrbiork\"}")
-            .toObject(WorkspaceCustomerManagedKeyOnboarding.class);
+        WorkspaceCustomerManagedKeyOnboarding model
+            = BinaryData.fromString("{\"applicationId\":\"fo\"}").toObject(WorkspaceCustomerManagedKeyOnboarding.class);
     }
 }

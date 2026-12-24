@@ -20,7 +20,7 @@ public final class CapabilityTypesGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"publisher\":\"czvvit\",\"targetType\":\"gx\",\"displayName\":\"csserxht\",\"description\":\"oxhlw\",\"parametersSchema\":\"sjgqrsxyp\",\"urn\":\"uuybnchrsz\",\"kind\":\"oyuelyetn\",\"azureRbacActions\":[\"fqyggagflnlgmtr\"],\"azureRbacDataActions\":[\"zjmucftbyrplroh\",\"pigqfusuckzmkw\",\"lsnoxaxmqeqalh\"],\"requiredAzureRoleDefinitionIds\":[\"hgwydyynfsv\"],\"runtimeProperties\":{\"kind\":\"bvqt\"}},\"id\":\"arfdlpukhpyrnei\",\"name\":\"jcpeogkhnmg\",\"type\":\"ro\"}";
+            = "{\"properties\":{\"publisher\":\"hokq\",\"targetType\":\"bkau\",\"displayName\":\"fshfph\",\"description\":\"nulaiywzejywhsl\",\"parametersSchema\":\"ojpllndnpdwrpqaf\",\"urn\":\"ug\",\"kind\":\"n\",\"azureRbacActions\":[\"et\",\"fypococtfjgti\"],\"azureRbacDataActions\":[\"vzuyturmlmu\",\"wolba\"],\"requiredAzureRoleDefinitionIds\":[\"opionszon\",\"pngajin\"],\"runtimeProperties\":{\"kind\":\"jawrtmjfjmyc\"}},\"id\":\"lzhcoxovnekh\",\"name\":\"nlusfnrd\",\"type\":\"jxtxrdc\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -30,7 +30,7 @@ public final class CapabilityTypesGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         CapabilityType response = manager.capabilityTypes()
-            .getWithResponse("qekewvnqvcd", "guaucmfdjwnla", "punj", com.azure.core.util.Context.NONE)
+            .getWithResponse("hppubowsepdfgkmt", "herngb", "c", com.azure.core.util.Context.NONE)
             .getValue();
 
     }

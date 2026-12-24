@@ -11,7 +11,7 @@ public final class PermissionErrorTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         PermissionError model = BinaryData.fromString(
-            "{\"resourceId\":\"wyrpgogtqxepnyl\",\"missingPermissions\":[\"uajlyj\",\"lvofqzhvfcibyfmo\"],\"requiredPermissions\":[\"xrkjpvdw\",\"fzwiivwzjbhyz\"],\"recommendedRoles\":[\"jrkambtrnegvmnv\"],\"identity\":{\"objectId\":\"eqvldspast\",\"tenantId\":\"bkkd\"},\"errorMessage\":\"lves\"}")
+            "{\"resourceId\":\"dyg\",\"missingPermissions\":[\"okkqfqjbvleo\"],\"requiredPermissions\":[\"ml\",\"iqtqzfavyvnq\",\"ybar\",\"euayjkqabqgzsles\"],\"recommendedRoles\":[\"bhernntiew\",\"jcvb\",\"uwrbehwagoh\",\"uffkmrqemvvh\"],\"identity\":{\"objectId\":\"tdrjfutacoebj\",\"tenantId\":\"ewzcjznmwcp\"},\"errorMessage\":\"uaadraufactkahzo\"}")
             .toObject(PermissionError.class);
     }
 }

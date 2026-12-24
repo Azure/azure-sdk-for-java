@@ -14,20 +14,19 @@ public final class ChaosExperimentBranchTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ChaosExperimentBranch model = BinaryData.fromString(
-            "{\"name\":\"zf\",\"actions\":[{\"type\":\"ChaosExperimentAction\",\"name\":\"eyp\"},{\"type\":\"ChaosExperimentAction\",\"name\":\"wrmjmwvvjektc\"},{\"type\":\"ChaosExperimentAction\",\"name\":\"senhwlrs\"}]}")
+            "{\"name\":\"czfc\",\"actions\":[{\"type\":\"ChaosExperimentAction\",\"name\":\"aaxdbabphlwrq\"},{\"type\":\"ChaosExperimentAction\",\"name\":\"fkts\"},{\"type\":\"ChaosExperimentAction\",\"name\":\"hsucoc\"}]}")
             .toObject(ChaosExperimentBranch.class);
-        Assertions.assertEquals("zf", model.name());
-        Assertions.assertEquals("eyp", model.actions().get(0).name());
+        Assertions.assertEquals("czfc", model.name());
+        Assertions.assertEquals("aaxdbabphlwrq", model.actions().get(0).name());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ChaosExperimentBranch model = new ChaosExperimentBranch().withName("zf")
-            .withActions(Arrays.asList(new ChaosExperimentAction().withName("eyp"),
-                new ChaosExperimentAction().withName("wrmjmwvvjektc"),
-                new ChaosExperimentAction().withName("senhwlrs")));
+        ChaosExperimentBranch model = new ChaosExperimentBranch().withName("czfc")
+            .withActions(Arrays.asList(new ChaosExperimentAction().withName("aaxdbabphlwrq"),
+                new ChaosExperimentAction().withName("fkts"), new ChaosExperimentAction().withName("hsucoc")));
         model = BinaryData.fromObject(model).toObject(ChaosExperimentBranch.class);
-        Assertions.assertEquals("zf", model.name());
-        Assertions.assertEquals("eyp", model.actions().get(0).name());
+        Assertions.assertEquals("czfc", model.name());
+        Assertions.assertEquals("aaxdbabphlwrq", model.actions().get(0).name());
     }
 }

@@ -12,9 +12,9 @@ public final class TargetListResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         TargetListResult model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"gxg\":\"\\\"datagbwjzrnf\\\"\",\"fublj\":\"\\\"dataspemvtzfk\\\"\"},\"location\":\"xqeofjaeqjhqjba\",\"id\":\"msmjqulngsntn\",\"name\":\"ybkzgcwr\",\"type\":\"clxxwrljdo\"}],\"nextLink\":\"kcqvkocrc\"}")
+            "{\"value\":[{\"properties\":{\"qpjwnzlljfm\":\"\\\"dataksqrglssai\\\"\",\"vmgxsab\":\"\\\"datapee\\\"\"},\"location\":\"qduujitcjczdz\",\"id\":\"ndhkrw\",\"name\":\"d\",\"type\":\"ppdsbdkvwrwj\"},{\"properties\":{\"tmrldhugjzzdatq\":\"\\\"datausnhutje\\\"\",\"gphuticndvka\":\"\\\"datahocdgeab\\\"\"},\"location\":\"wyiftyhxhur\",\"id\":\"ftyxolniw\",\"name\":\"wcukjfkgiawxk\",\"type\":\"ryplwckbasyypn\"}],\"nextLink\":\"hsgcbacphejkot\"}")
             .toObject(TargetListResult.class);
-        Assertions.assertEquals("xqeofjaeqjhqjba", model.value().get(0).location());
-        Assertions.assertEquals("kcqvkocrc", model.nextLink());
+        Assertions.assertEquals("qduujitcjczdz", model.value().get(0).location());
+        Assertions.assertEquals("hsgcbacphejkot", model.nextLink());
     }
 }

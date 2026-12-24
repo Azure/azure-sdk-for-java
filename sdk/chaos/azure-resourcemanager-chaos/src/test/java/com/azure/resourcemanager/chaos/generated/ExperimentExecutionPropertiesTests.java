@@ -11,7 +11,7 @@ public final class ExperimentExecutionPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ExperimentExecutionProperties model = BinaryData.fromString(
-            "{\"status\":\"twss\",\"startedAt\":\"2021-06-01T18:34:35Z\",\"stoppedAt\":\"2021-03-22T01:55:17Z\",\"provisioningState\":\"Succeeded\"}")
+            "{\"status\":\"yjsflhhcaalnji\",\"startedAt\":\"2021-11-13T16:49:46Z\",\"stoppedAt\":\"2021-07-14T10:35:31Z\",\"provisioningState\":\"Failed\"}")
             .toObject(ExperimentExecutionProperties.class);
     }
 }

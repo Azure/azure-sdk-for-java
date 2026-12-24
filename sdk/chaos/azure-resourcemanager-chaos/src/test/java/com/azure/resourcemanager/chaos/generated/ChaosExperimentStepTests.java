@@ -15,28 +15,28 @@ public final class ChaosExperimentStepTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ChaosExperimentStep model = BinaryData.fromString(
-            "{\"name\":\"hwankixzbinjepu\",\"branches\":[{\"name\":\"mryw\",\"actions\":[{\"type\":\"ChaosExperimentAction\",\"name\":\"zoqftiyqzrnkcqvy\"},{\"type\":\"ChaosExperimentAction\",\"name\":\"lwh\"}]},{\"name\":\"lsicohoqqnwv\",\"actions\":[{\"type\":\"ChaosExperimentAction\",\"name\":\"yav\"},{\"type\":\"ChaosExperimentAction\",\"name\":\"hheunmmqhgyx\"},{\"type\":\"ChaosExperimentAction\",\"name\":\"konocu\"},{\"type\":\"ChaosExperimentAction\",\"name\":\"oklyaxuconuq\"}]}]}")
+            "{\"name\":\"hibnuqqkpika\",\"branches\":[{\"name\":\"gvtqagnbuynh\",\"actions\":[{\"type\":\"ChaosExperimentAction\",\"name\":\"gg\"},{\"type\":\"ChaosExperimentAction\",\"name\":\"ebf\"},{\"type\":\"ChaosExperimentAction\",\"name\":\"iarbutrcvpna\"},{\"type\":\"ChaosExperimentAction\",\"name\":\"zmhjrunmp\"}]},{\"name\":\"ttdbhrbnl\",\"actions\":[{\"type\":\"ChaosExperimentAction\",\"name\":\"kx\"},{\"type\":\"ChaosExperimentAction\",\"name\":\"yskpbhen\"},{\"type\":\"ChaosExperimentAction\",\"name\":\"tkcxywnytnrsy\"},{\"type\":\"ChaosExperimentAction\",\"name\":\"lqidyby\"}]}]}")
             .toObject(ChaosExperimentStep.class);
-        Assertions.assertEquals("hwankixzbinjepu", model.name());
-        Assertions.assertEquals("mryw", model.branches().get(0).name());
-        Assertions.assertEquals("zoqftiyqzrnkcqvy", model.branches().get(0).actions().get(0).name());
+        Assertions.assertEquals("hibnuqqkpika", model.name());
+        Assertions.assertEquals("gvtqagnbuynh", model.branches().get(0).name());
+        Assertions.assertEquals("gg", model.branches().get(0).actions().get(0).name());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ChaosExperimentStep model = new ChaosExperimentStep().withName("hwankixzbinjepu")
-            .withBranches(Arrays.asList(
-                new ChaosExperimentBranch().withName("mryw")
-                    .withActions(Arrays.asList(new ChaosExperimentAction().withName("zoqftiyqzrnkcqvy"),
-                        new ChaosExperimentAction().withName("lwh"))),
-                new ChaosExperimentBranch().withName("lsicohoqqnwv")
-                    .withActions(Arrays.asList(new ChaosExperimentAction().withName("yav"),
-                        new ChaosExperimentAction().withName("hheunmmqhgyx"),
-                        new ChaosExperimentAction().withName("konocu"),
-                        new ChaosExperimentAction().withName("oklyaxuconuq")))));
+        ChaosExperimentStep model = new ChaosExperimentStep().withName("hibnuqqkpika")
+            .withBranches(Arrays.asList(new ChaosExperimentBranch().withName("gvtqagnbuynh")
+                .withActions(Arrays.asList(new ChaosExperimentAction().withName("gg"),
+                    new ChaosExperimentAction().withName("ebf"), new ChaosExperimentAction().withName("iarbutrcvpna"),
+                    new ChaosExperimentAction().withName("zmhjrunmp"))),
+                new ChaosExperimentBranch().withName("ttdbhrbnl")
+                    .withActions(Arrays.asList(new ChaosExperimentAction().withName("kx"),
+                        new ChaosExperimentAction().withName("yskpbhen"),
+                        new ChaosExperimentAction().withName("tkcxywnytnrsy"),
+                        new ChaosExperimentAction().withName("lqidyby")))));
         model = BinaryData.fromObject(model).toObject(ChaosExperimentStep.class);
-        Assertions.assertEquals("hwankixzbinjepu", model.name());
-        Assertions.assertEquals("mryw", model.branches().get(0).name());
-        Assertions.assertEquals("zoqftiyqzrnkcqvy", model.branches().get(0).actions().get(0).name());
+        Assertions.assertEquals("hibnuqqkpika", model.name());
+        Assertions.assertEquals("gvtqagnbuynh", model.branches().get(0).name());
+        Assertions.assertEquals("gg", model.branches().get(0).actions().get(0).name());
     }
 }

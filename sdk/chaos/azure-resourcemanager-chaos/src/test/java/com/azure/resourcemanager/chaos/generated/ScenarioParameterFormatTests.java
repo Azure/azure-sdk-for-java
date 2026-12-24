@@ -14,18 +14,20 @@ public final class ScenarioParameterFormatTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ScenarioParameterFormat model = BinaryData
-            .fromString("{\"formatType\":\"Json\",\"examples\":[\"jhfjmhvvmuvgpm\",\"neqsxvmh\",\"buzjyih\"]}")
+            .fromString(
+                "{\"formatType\":\"AzureResourceId\",\"examples\":[\"dxzxhi\",\"frbbc\",\"vqagtltdhlf\",\"qojpy\"]}")
             .toObject(ScenarioParameterFormat.class);
-        Assertions.assertEquals(ParameterFormatType.JSON, model.formatType());
-        Assertions.assertEquals("jhfjmhvvmuvgpm", model.examples().get(0));
+        Assertions.assertEquals(ParameterFormatType.AZURE_RESOURCE_ID, model.formatType());
+        Assertions.assertEquals("dxzxhi", model.examples().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ScenarioParameterFormat model = new ScenarioParameterFormat().withFormatType(ParameterFormatType.JSON)
-            .withExamples(Arrays.asList("jhfjmhvvmuvgpm", "neqsxvmh", "buzjyih"));
+        ScenarioParameterFormat model
+            = new ScenarioParameterFormat().withFormatType(ParameterFormatType.AZURE_RESOURCE_ID)
+                .withExamples(Arrays.asList("dxzxhi", "frbbc", "vqagtltdhlf", "qojpy"));
         model = BinaryData.fromObject(model).toObject(ScenarioParameterFormat.class);
-        Assertions.assertEquals(ParameterFormatType.JSON, model.formatType());
-        Assertions.assertEquals("jhfjmhvvmuvgpm", model.examples().get(0));
+        Assertions.assertEquals(ParameterFormatType.AZURE_RESOURCE_ID, model.formatType());
+        Assertions.assertEquals("dxzxhi", model.examples().get(0));
     }
 }

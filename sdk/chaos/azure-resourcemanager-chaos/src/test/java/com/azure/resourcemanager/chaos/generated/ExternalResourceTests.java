@@ -11,14 +11,15 @@ import org.junit.jupiter.api.Assertions;
 public final class ExternalResourceTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        ExternalResource model = BinaryData.fromString("{\"resourceId\":\"nqqs\"}").toObject(ExternalResource.class);
-        Assertions.assertEquals("nqqs", model.resourceId());
+        ExternalResource model
+            = BinaryData.fromString("{\"resourceId\":\"fukiscvwmzhw\"}").toObject(ExternalResource.class);
+        Assertions.assertEquals("fukiscvwmzhw", model.resourceId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ExternalResource model = new ExternalResource().withResourceId("nqqs");
+        ExternalResource model = new ExternalResource().withResourceId("fukiscvwmzhw");
         model = BinaryData.fromObject(model).toObject(ExternalResource.class);
-        Assertions.assertEquals("nqqs", model.resourceId());
+        Assertions.assertEquals("fukiscvwmzhw", model.resourceId());
     }
 }

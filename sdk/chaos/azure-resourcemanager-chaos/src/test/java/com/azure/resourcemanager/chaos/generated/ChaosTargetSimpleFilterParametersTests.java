@@ -13,15 +13,16 @@ public final class ChaosTargetSimpleFilterParametersTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ChaosTargetSimpleFilterParameters model
-            = BinaryData.fromString("{\"zones\":[\"rbu\"]}").toObject(ChaosTargetSimpleFilterParameters.class);
-        Assertions.assertEquals("rbu", model.zones().get(0));
+            = BinaryData.fromString("{\"zones\":[\"aiuebbaumnyqu\",\"edeojnabc\",\"hsmtxpsiebtfhvp\"]}")
+                .toObject(ChaosTargetSimpleFilterParameters.class);
+        Assertions.assertEquals("aiuebbaumnyqu", model.zones().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ChaosTargetSimpleFilterParameters model
-            = new ChaosTargetSimpleFilterParameters().withZones(Arrays.asList("rbu"));
+        ChaosTargetSimpleFilterParameters model = new ChaosTargetSimpleFilterParameters()
+            .withZones(Arrays.asList("aiuebbaumnyqu", "edeojnabc", "hsmtxpsiebtfhvp"));
         model = BinaryData.fromObject(model).toObject(ChaosTargetSimpleFilterParameters.class);
-        Assertions.assertEquals("rbu", model.zones().get(0));
+        Assertions.assertEquals("aiuebbaumnyqu", model.zones().get(0));
     }
 }

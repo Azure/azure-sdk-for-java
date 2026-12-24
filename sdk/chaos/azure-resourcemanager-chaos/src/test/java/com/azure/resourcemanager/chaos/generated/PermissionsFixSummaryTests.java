@@ -12,7 +12,7 @@ public final class PermissionsFixSummaryTests {
     public void testDeserialize() throws Exception {
         PermissionsFixSummary model = BinaryData
             .fromString(
-                "{\"totalRequired\":759600437,\"succeeded\":1448697041,\"failed\":871001346,\"skipped\":43018208}")
+                "{\"totalRequired\":1664438715,\"succeeded\":489682268,\"failed\":760547433,\"skipped\":1417564823}")
             .toObject(PermissionsFixSummary.class);
     }
 }

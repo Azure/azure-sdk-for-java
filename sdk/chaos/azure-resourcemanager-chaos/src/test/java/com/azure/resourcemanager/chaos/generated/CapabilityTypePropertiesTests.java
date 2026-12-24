@@ -11,7 +11,7 @@ public final class CapabilityTypePropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CapabilityTypeProperties model = BinaryData.fromString(
-            "{\"publisher\":\"phejkotynqgoulz\",\"targetType\":\"likwyqkgfgib\",\"displayName\":\"dgak\",\"description\":\"s\",\"parametersSchema\":\"yb\",\"urn\":\"qedqytbciqfoufl\",\"kind\":\"nkzsmodmglou\",\"azureRbacActions\":[\"kwtmutduqktapspw\"],\"azureRbacDataActions\":[\"ertumkdo\",\"vqwhbmdgbbjfd\"],\"requiredAzureRoleDefinitionIds\":[\"bmbexppbhtqqro\",\"fpfpsalgbquxigj\",\"jgzjaoyfhrtx\"],\"runtimeProperties\":{\"kind\":\"erkujys\"}}")
+            "{\"publisher\":\"qgoulznd\",\"targetType\":\"kwy\",\"displayName\":\"gfgibm\",\"description\":\"gakeqsr\",\"parametersSchema\":\"bzqqedqytbciq\",\"urn\":\"uflmm\",\"kind\":\"zsm\",\"azureRbacActions\":[\"glougpbk\",\"tmut\",\"uqktap\"],\"azureRbacDataActions\":[\"gcue\"],\"requiredAzureRoleDefinitionIds\":[\"mkdo\",\"vqwhbmdgbbjfd\",\"gmbmbexppbh\",\"q\"],\"runtimeProperties\":{\"kind\":\"lfp\"}}")
             .toObject(CapabilityTypeProperties.class);
     }
 }

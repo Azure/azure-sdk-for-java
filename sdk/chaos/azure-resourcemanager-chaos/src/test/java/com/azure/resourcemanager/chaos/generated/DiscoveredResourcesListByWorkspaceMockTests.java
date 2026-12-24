@@ -21,7 +21,7 @@ public final class DiscoveredResourcesListByWorkspaceMockTests {
     @Test
     public void testListByWorkspace() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"namespace\":\"ps\",\"resourceName\":\"hbrnnhjx\",\"resourceType\":\"qwjhqkbiwetpozyc\",\"fullyQualifiedIdentifier\":\"qiqyhgfsetzlexbs\",\"discoveredAt\":\"2021-03-29T02:20:49Z\",\"scope\":\"e\",\"location\":\"no\",\"zones\":[\"iuwfbzkkdtnhqsy\"]},\"id\":\"jselpkpbafvafh\",\"name\":\"by\",\"type\":\"ccbevxrhyzdf\"}]}";
+            = "{\"value\":[{\"properties\":{\"namespace\":\"kbajbu\",\"resourceName\":\"cgduusio\",\"resourceType\":\"cblevpmc\",\"fullyQualifiedIdentifier\":\"ujyxkyxlzgsj\",\"discoveredAt\":\"2021-10-10T00:03:26Z\",\"scope\":\"zzlt\",\"location\":\"hbzffovwmbjlzqs\",\"zones\":[\"gvdwnapf\",\"qwowftptnuw\",\"tkschgcgqyhl\"]},\"id\":\"eyqrhv\",\"name\":\"eldotjv\",\"type\":\"kwiswskukjtas\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,7 +31,7 @@ public final class DiscoveredResourcesListByWorkspaceMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<DiscoveredResource> response = manager.discoveredResources()
-            .listByWorkspace("xrzxmdewsrsxkrp", "bjazejwwviy", com.azure.core.util.Context.NONE);
+            .listByWorkspace("vjuqdbrxmrgchb", "pxkiyf", com.azure.core.util.Context.NONE);
 
     }
 }

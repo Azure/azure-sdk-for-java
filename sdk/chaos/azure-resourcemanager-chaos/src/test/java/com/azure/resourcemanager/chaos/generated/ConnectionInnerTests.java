@@ -14,31 +14,31 @@ public final class ConnectionInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ConnectionInner model = BinaryData.fromString(
-            "{\"properties\":{\"kind\":\"AksExtension\",\"targetResourceId\":\"ejjtbxqmul\",\"principalId\":\"lxqzvn\",\"tenantId\":\"sbycucrwnamikz\",\"certificateSubjectName\":\"rqbsmswziq\",\"certificateIssuer\":\"uhok\",\"dataPlaneEndpoint\":\"uswhvhczznvfbycj\",\"status\":\"Pending\",\"provisioningState\":\"Canceled\"},\"id\":\"xzv\",\"name\":\"mwmxqhndvnoamld\",\"type\":\"ehaohdjhh\"}")
+            "{\"properties\":{\"kind\":\"AksExtension\",\"targetResourceId\":\"gegizvcjfel\",\"principalId\":\"djub\",\"tenantId\":\"bqigkx\",\"certificateSubjectName\":\"sazgakgacyrcmj\",\"certificateIssuer\":\"spofapvuhry\",\"dataPlaneEndpoint\":\"iofrzgbzjedmstk\",\"status\":\"Pending\",\"provisioningState\":\"Canceled\"},\"id\":\"c\",\"name\":\"iiznktwfan\",\"type\":\"nv\"}")
             .toObject(ConnectionInner.class);
         Assertions.assertEquals(ConnectionKind.AKS_EXTENSION, model.properties().kind());
-        Assertions.assertEquals("ejjtbxqmul", model.properties().targetResourceId());
-        Assertions.assertEquals("lxqzvn", model.properties().principalId());
-        Assertions.assertEquals("sbycucrwnamikz", model.properties().tenantId());
-        Assertions.assertEquals("rqbsmswziq", model.properties().certificateSubjectName());
-        Assertions.assertEquals("uhok", model.properties().certificateIssuer());
+        Assertions.assertEquals("gegizvcjfel", model.properties().targetResourceId());
+        Assertions.assertEquals("djub", model.properties().principalId());
+        Assertions.assertEquals("bqigkx", model.properties().tenantId());
+        Assertions.assertEquals("sazgakgacyrcmj", model.properties().certificateSubjectName());
+        Assertions.assertEquals("spofapvuhry", model.properties().certificateIssuer());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ConnectionInner model
             = new ConnectionInner().withProperties(new ConnectionProperties().withKind(ConnectionKind.AKS_EXTENSION)
-                .withTargetResourceId("ejjtbxqmul")
-                .withPrincipalId("lxqzvn")
-                .withTenantId("sbycucrwnamikz")
-                .withCertificateSubjectName("rqbsmswziq")
-                .withCertificateIssuer("uhok"));
+                .withTargetResourceId("gegizvcjfel")
+                .withPrincipalId("djub")
+                .withTenantId("bqigkx")
+                .withCertificateSubjectName("sazgakgacyrcmj")
+                .withCertificateIssuer("spofapvuhry"));
         model = BinaryData.fromObject(model).toObject(ConnectionInner.class);
         Assertions.assertEquals(ConnectionKind.AKS_EXTENSION, model.properties().kind());
-        Assertions.assertEquals("ejjtbxqmul", model.properties().targetResourceId());
-        Assertions.assertEquals("lxqzvn", model.properties().principalId());
-        Assertions.assertEquals("sbycucrwnamikz", model.properties().tenantId());
-        Assertions.assertEquals("rqbsmswziq", model.properties().certificateSubjectName());
-        Assertions.assertEquals("uhok", model.properties().certificateIssuer());
+        Assertions.assertEquals("gegizvcjfel", model.properties().targetResourceId());
+        Assertions.assertEquals("djub", model.properties().principalId());
+        Assertions.assertEquals("bqigkx", model.properties().tenantId());
+        Assertions.assertEquals("sazgakgacyrcmj", model.properties().certificateSubjectName());
+        Assertions.assertEquals("spofapvuhry", model.properties().certificateIssuer());
     }
 }

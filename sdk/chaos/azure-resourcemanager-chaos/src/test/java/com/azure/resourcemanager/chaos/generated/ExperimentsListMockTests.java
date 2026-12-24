@@ -23,7 +23,7 @@ public final class ExperimentsListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"identity\":{\"principalId\":\"kwpzdqtvh\",\"tenantId\":\"podaq\",\"type\":\"None\",\"userAssignedIdentities\":{\"atzviqsowsaael\":{\"principalId\":\"ietgbebjfu\",\"clientId\":\"moichdlpnfpubntn\"},\"zbj\":{\"principalId\":\"ttcjuhplrvkmjc\",\"clientId\":\"jvlgfggcvkyyliz\"}}},\"properties\":{\"provisioningState\":\"Creating\",\"steps\":[{\"name\":\"sfuztlvtmv\",\"branches\":[{\"name\":\"bwidql\",\"actions\":[]},{\"name\":\"hukoveofizrv\",\"actions\":[]},{\"name\":\"f\",\"actions\":[]}]},{\"name\":\"mjm\",\"branches\":[{\"name\":\"wyzgiblkuj\",\"actions\":[]},{\"name\":\"llfojuidjp\",\"actions\":[]}]},{\"name\":\"uyjucejikzo\",\"branches\":[{\"name\":\"vvtzejetjkl\",\"actions\":[]},{\"name\":\"tikyj\",\"actions\":[]},{\"name\":\"zkdbqzolx\",\"actions\":[]},{\"name\":\"zvhqjwtrhtgvg\",\"actions\":[]}]}],\"selectors\":[{\"type\":\"ChaosTargetSelector\",\"id\":\"c\",\"filter\":{\"type\":\"ChaosTargetFilter\"}},{\"type\":\"ChaosTargetSelector\",\"id\":\"kolawjmjsmwrokc\",\"filter\":{\"type\":\"ChaosTargetFilter\"}}],\"customerDataStorage\":{\"storageAccountResourceId\":\"zz\",\"blobContainerName\":\"jafi\"}},\"location\":\"hguynuchlgmltxdw\",\"tags\":{\"vlnsnnjz\":\"zusg\",\"mwamxqzragpgdph\":\"pafolp\"},\"id\":\"vdulajv\",\"name\":\"ejchcsrlz\",\"type\":\"nmzlanru\"}]}";
+            = "{\"value\":[{\"identity\":{\"principalId\":\"ibidmhmwffp\",\"tenantId\":\"muvapc\",\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentities\":{\"ukphaimmoiroq\":{\"principalId\":\"vwe\",\"clientId\":\"xoy\"},\"opfppdbwnupgah\":{\"principalId\":\"shbraga\",\"clientId\":\"yrmfsvbpav\"}}},\"properties\":{\"provisioningState\":\"Canceled\",\"steps\":[{\"name\":\"asjcaacfdmmcpu\",\"branches\":[{\"name\":\"ehqepvufhbzehe\",\"actions\":[]},{\"name\":\"hoqhnl\",\"actions\":[]},{\"name\":\"qnbldxe\",\"actions\":[]}]}],\"selectors\":[{\"type\":\"ChaosTargetSelector\",\"id\":\"lgsc\",\"filter\":{\"type\":\"ChaosTargetFilter\"}},{\"type\":\"ChaosTargetSelector\",\"id\":\"ri\",\"filter\":{\"type\":\"ChaosTargetFilter\"}}],\"customerDataStorage\":{\"storageAccountResourceId\":\"r\",\"blobContainerName\":\"oucs\"}},\"location\":\"ldpuviy\",\"tags\":{\"uqibsxtkcu\":\"abeolhbhlvbm\",\"kjxnqpvwgfstmhq\":\"fbsfarfsiow\",\"v\":\"kizmdksaoafclu\",\"pbmz\":\"xmycjimryvwgcw\"},\"id\":\"w\",\"name\":\"sydsxwefohe\",\"type\":\"bvopwndyqle\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,15 +32,17 @@ public final class ExperimentsListMockTests {
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        PagedIterable<Experiment> response = manager.experiments().list(false, "diw", com.azure.core.util.Context.NONE);
+        PagedIterable<Experiment> response
+            = manager.experiments().list(true, "uicdhzbdybwwg", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("hguynuchlgmltxdw", response.iterator().next().location());
-        Assertions.assertEquals("zusg", response.iterator().next().tags().get("vlnsnnjz"));
-        Assertions.assertEquals(ManagedServiceIdentityType.NONE, response.iterator().next().identity().type());
-        Assertions.assertEquals("sfuztlvtmv", response.iterator().next().steps().get(0).name());
-        Assertions.assertEquals("bwidql", response.iterator().next().steps().get(0).branches().get(0).name());
-        Assertions.assertEquals("c", response.iterator().next().selectors().get(0).id());
-        Assertions.assertEquals("zz", response.iterator().next().customerDataStorage().storageAccountResourceId());
-        Assertions.assertEquals("jafi", response.iterator().next().customerDataStorage().blobContainerName());
+        Assertions.assertEquals("ldpuviy", response.iterator().next().location());
+        Assertions.assertEquals("abeolhbhlvbm", response.iterator().next().tags().get("uqibsxtkcu"));
+        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED,
+            response.iterator().next().identity().type());
+        Assertions.assertEquals("asjcaacfdmmcpu", response.iterator().next().steps().get(0).name());
+        Assertions.assertEquals("ehqepvufhbzehe", response.iterator().next().steps().get(0).branches().get(0).name());
+        Assertions.assertEquals("lgsc", response.iterator().next().selectors().get(0).id());
+        Assertions.assertEquals("r", response.iterator().next().customerDataStorage().storageAccountResourceId());
+        Assertions.assertEquals("oucs", response.iterator().next().customerDataStorage().blobContainerName());
     }
 }

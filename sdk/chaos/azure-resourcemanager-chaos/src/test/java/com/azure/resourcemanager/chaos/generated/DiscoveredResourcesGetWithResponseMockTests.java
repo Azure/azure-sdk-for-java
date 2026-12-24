@@ -20,7 +20,7 @@ public final class DiscoveredResourcesGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"namespace\":\"kpeeksnbksdqhj\",\"resourceName\":\"yklxe\",\"resourceType\":\"lkhhu\",\"fullyQualifiedIdentifier\":\"tcpoqma\",\"discoveredAt\":\"2021-09-19T05:37:39Z\",\"scope\":\"wqjwgok\",\"location\":\"ejjjkxybwfdb\",\"zones\":[\"ztensvkzykjtj\",\"nsxfwu\",\"hcdpkupnqrmgj\",\"bpkuwxeoio\"]},\"id\":\"izfavkjzwf\",\"name\":\"cyayk\",\"type\":\"mfzsbf\"}";
+            = "{\"properties\":{\"namespace\":\"rdnqodxahhxhqf\",\"resourceName\":\"qnvzoqgyipemch\",\"resourceType\":\"avsczuejdtxp\",\"fullyQualifiedIdentifier\":\"lghwzhome\",\"discoveredAt\":\"2021-08-20T19:29:02Z\",\"scope\":\"j\",\"location\":\"liuhqawmoaiancz\",\"zones\":[\"drrslblxydk\",\"rxvvbxi\",\"kgfbqljnqkhy\"]},\"id\":\"ocokule\",\"name\":\"urqlrqffawey\",\"type\":\"rkphyjdxr\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -30,7 +30,7 @@ public final class DiscoveredResourcesGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         DiscoveredResource response = manager.discoveredResources()
-            .getWithResponse("wllcolsr", "xaptefhexcgjok", "ljnhvlqj", com.azure.core.util.Context.NONE)
+            .getWithResponse("wxudgn", "gookrtalvnb", "gpbemeluclvdjju", com.azure.core.util.Context.NONE)
             .getValue();
 
     }

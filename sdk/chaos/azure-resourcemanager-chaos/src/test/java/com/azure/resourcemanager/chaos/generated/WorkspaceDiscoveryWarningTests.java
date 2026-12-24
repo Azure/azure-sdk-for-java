@@ -11,7 +11,7 @@ public final class WorkspaceDiscoveryWarningTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         WorkspaceDiscoveryWarning model = BinaryData.fromString(
-            "{\"reason\":\"WorkspaceDiscoveryWarning\",\"scopeId\":\"dzpxgwjpl\",\"scopeKind\":\"agst\",\"message\":\"yohpfkyrkdbdgiog\"}")
+            "{\"reason\":\"WorkspaceDiscoveryWarning\",\"scopeId\":\"qfbumlkxtrqjf\",\"scopeKind\":\"mlmbtxhwgfwsrta\",\"message\":\"coezbrhubskh\"}")
             .toObject(WorkspaceDiscoveryWarning.class);
     }
 }

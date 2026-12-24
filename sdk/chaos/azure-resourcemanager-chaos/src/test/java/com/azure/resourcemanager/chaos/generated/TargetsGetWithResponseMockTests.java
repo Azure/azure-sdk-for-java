@@ -21,7 +21,7 @@ public final class TargetsGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"wkojpllndnpd\":\"\\\"datahs\\\"\",\"fugsnnfhyetefy\":\"\\\"datarpqaf\\\"\"},\"location\":\"coc\",\"id\":\"jgtixr\",\"name\":\"vzuyturmlmu\",\"type\":\"wolba\"}";
+            = "{\"properties\":{\"kcnyx\":\"\\\"dataieyujtvc\\\"\",\"unjdx\":\"\\\"datax\\\"\",\"ivbgkcv\":\"\\\"dataglnkvxlxpagl\\\"\",\"pubcpzgpxtivhjk\":\"\\\"datahpzvuqdflvoniyp\\\"\"},\"location\":\"dibgqjxgpnrhgov\",\"id\":\"pikqmh\",\"name\":\"ao\",\"type\":\"jrmzvupor\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,10 +31,10 @@ public final class TargetsGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         Target response = manager.targets()
-            .getWithResponse("mfqhppubowse", "dfgkmtdh", "rngbtcjuahokqtob", "auxofshfph", "pnulaiywzej",
+            .getWithResponse("nknlqwzdvpi", "hxqszdtmaajquh", "xylrjvmtygjbmz", "ospspshckf", "yjpmspbpssdfppyo",
                 com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("coc", response.location());
+        Assertions.assertEquals("dibgqjxgpnrhgov", response.location());
     }
 }

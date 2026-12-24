@@ -13,30 +13,30 @@ public final class ConnectionPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ConnectionProperties model = BinaryData.fromString(
-            "{\"kind\":\"AksExtension\",\"targetResourceId\":\"z\",\"principalId\":\"xcoxpelnjet\",\"tenantId\":\"ltsxoatf\",\"certificateSubjectName\":\"zpnpbswv\",\"certificateIssuer\":\"loccsrmozihm\",\"dataPlaneEndpoint\":\"g\",\"status\":\"Pending\",\"provisioningState\":\"Running\"}")
+            "{\"kind\":\"ChaosAgent\",\"targetResourceId\":\"ibmikostbzb\",\"principalId\":\"wbuqn\",\"tenantId\":\"phzfylsgcrp\",\"certificateSubjectName\":\"cunezzcezelfw\",\"certificateIssuer\":\"wl\",\"dataPlaneEndpoint\":\"jwetnpsihcla\",\"status\":\"Pending\",\"provisioningState\":\"Failed\"}")
             .toObject(ConnectionProperties.class);
-        Assertions.assertEquals(ConnectionKind.AKS_EXTENSION, model.kind());
-        Assertions.assertEquals("z", model.targetResourceId());
-        Assertions.assertEquals("xcoxpelnjet", model.principalId());
-        Assertions.assertEquals("ltsxoatf", model.tenantId());
-        Assertions.assertEquals("zpnpbswv", model.certificateSubjectName());
-        Assertions.assertEquals("loccsrmozihm", model.certificateIssuer());
+        Assertions.assertEquals(ConnectionKind.CHAOS_AGENT, model.kind());
+        Assertions.assertEquals("ibmikostbzb", model.targetResourceId());
+        Assertions.assertEquals("wbuqn", model.principalId());
+        Assertions.assertEquals("phzfylsgcrp", model.tenantId());
+        Assertions.assertEquals("cunezzcezelfw", model.certificateSubjectName());
+        Assertions.assertEquals("wl", model.certificateIssuer());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ConnectionProperties model = new ConnectionProperties().withKind(ConnectionKind.AKS_EXTENSION)
-            .withTargetResourceId("z")
-            .withPrincipalId("xcoxpelnjet")
-            .withTenantId("ltsxoatf")
-            .withCertificateSubjectName("zpnpbswv")
-            .withCertificateIssuer("loccsrmozihm");
+        ConnectionProperties model = new ConnectionProperties().withKind(ConnectionKind.CHAOS_AGENT)
+            .withTargetResourceId("ibmikostbzb")
+            .withPrincipalId("wbuqn")
+            .withTenantId("phzfylsgcrp")
+            .withCertificateSubjectName("cunezzcezelfw")
+            .withCertificateIssuer("wl");
         model = BinaryData.fromObject(model).toObject(ConnectionProperties.class);
-        Assertions.assertEquals(ConnectionKind.AKS_EXTENSION, model.kind());
-        Assertions.assertEquals("z", model.targetResourceId());
-        Assertions.assertEquals("xcoxpelnjet", model.principalId());
-        Assertions.assertEquals("ltsxoatf", model.tenantId());
-        Assertions.assertEquals("zpnpbswv", model.certificateSubjectName());
-        Assertions.assertEquals("loccsrmozihm", model.certificateIssuer());
+        Assertions.assertEquals(ConnectionKind.CHAOS_AGENT, model.kind());
+        Assertions.assertEquals("ibmikostbzb", model.targetResourceId());
+        Assertions.assertEquals("wbuqn", model.principalId());
+        Assertions.assertEquals("phzfylsgcrp", model.tenantId());
+        Assertions.assertEquals("cunezzcezelfw", model.certificateSubjectName());
+        Assertions.assertEquals("wl", model.certificateIssuer());
     }
 }

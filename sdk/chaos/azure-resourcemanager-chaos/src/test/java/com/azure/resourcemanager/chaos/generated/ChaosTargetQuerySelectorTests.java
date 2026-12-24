@@ -14,22 +14,22 @@ public final class ChaosTargetQuerySelectorTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ChaosTargetQuerySelector model = BinaryData.fromString(
-            "{\"type\":\"Query\",\"queryString\":\"mpvecxgodebfqk\",\"subscriptionIds\":[\"bmpukgriwflz\",\"fbxzpuzycisp\",\"qzahmgkbrp\"],\"id\":\"y\",\"filter\":{\"type\":\"ChaosTargetFilter\"}}")
+            "{\"type\":\"Query\",\"queryString\":\"bzpfzab\",\"subscriptionIds\":[\"cuh\",\"wtctyqi\",\"lbbovplw\",\"bhvgy\"],\"id\":\"gu\",\"filter\":{\"type\":\"ChaosTargetFilter\"}}")
             .toObject(ChaosTargetQuerySelector.class);
-        Assertions.assertEquals("y", model.id());
-        Assertions.assertEquals("mpvecxgodebfqk", model.queryString());
-        Assertions.assertEquals("bmpukgriwflz", model.subscriptionIds().get(0));
+        Assertions.assertEquals("gu", model.id());
+        Assertions.assertEquals("bzpfzab", model.queryString());
+        Assertions.assertEquals("cuh", model.subscriptionIds().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ChaosTargetQuerySelector model = new ChaosTargetQuerySelector().withId("y")
+        ChaosTargetQuerySelector model = new ChaosTargetQuerySelector().withId("gu")
             .withFilter(new ChaosTargetFilter())
-            .withQueryString("mpvecxgodebfqk")
-            .withSubscriptionIds(Arrays.asList("bmpukgriwflz", "fbxzpuzycisp", "qzahmgkbrp"));
+            .withQueryString("bzpfzab")
+            .withSubscriptionIds(Arrays.asList("cuh", "wtctyqi", "lbbovplw", "bhvgy"));
         model = BinaryData.fromObject(model).toObject(ChaosTargetQuerySelector.class);
-        Assertions.assertEquals("y", model.id());
-        Assertions.assertEquals("mpvecxgodebfqk", model.queryString());
-        Assertions.assertEquals("bmpukgriwflz", model.subscriptionIds().get(0));
+        Assertions.assertEquals("gu", model.id());
+        Assertions.assertEquals("bzpfzab", model.queryString());
+        Assertions.assertEquals("cuh", model.subscriptionIds().get(0));
     }
 }

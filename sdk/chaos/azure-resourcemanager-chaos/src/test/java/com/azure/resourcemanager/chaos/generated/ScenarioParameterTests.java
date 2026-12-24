@@ -16,33 +16,33 @@ public final class ScenarioParameterTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ScenarioParameter model = BinaryData.fromString(
-            "{\"name\":\"oxgsgbpfgzdjtx\",\"type\":\"boolean\",\"default\":\"lbqvgaqvlgafcqu\",\"required\":false,\"description\":\"etnwsdtutnw\",\"format\":{\"formatType\":\"Duration\",\"examples\":[\"uzhyrmewipmvekdx\",\"kuqgsjjxundxgket\"]}}")
+            "{\"name\":\"y\",\"type\":\"array\",\"default\":\"yavluwmncstt\",\"required\":false,\"description\":\"bvpoekrsgsgbdhu\",\"format\":{\"formatType\":\"Duration\",\"examples\":[\"gkynscliqh\",\"vhxnk\",\"mtk\",\"bo\"]}}")
             .toObject(ScenarioParameter.class);
-        Assertions.assertEquals("oxgsgbpfgzdjtx", model.name());
-        Assertions.assertEquals(ParameterType.BOOLEAN, model.type());
-        Assertions.assertEquals("lbqvgaqvlgafcqu", model.defaultProperty());
+        Assertions.assertEquals("y", model.name());
+        Assertions.assertEquals(ParameterType.ARRAY, model.type());
+        Assertions.assertEquals("yavluwmncstt", model.defaultProperty());
         Assertions.assertFalse(model.required());
-        Assertions.assertEquals("etnwsdtutnw", model.description());
+        Assertions.assertEquals("bvpoekrsgsgbdhu", model.description());
         Assertions.assertEquals(ParameterFormatType.DURATION, model.format().formatType());
-        Assertions.assertEquals("uzhyrmewipmvekdx", model.format().examples().get(0));
+        Assertions.assertEquals("gkynscliqh", model.format().examples().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ScenarioParameter model = new ScenarioParameter().withName("oxgsgbpfgzdjtx")
-            .withType(ParameterType.BOOLEAN)
-            .withDefaultProperty("lbqvgaqvlgafcqu")
+        ScenarioParameter model = new ScenarioParameter().withName("y")
+            .withType(ParameterType.ARRAY)
+            .withDefaultProperty("yavluwmncstt")
             .withRequired(false)
-            .withDescription("etnwsdtutnw")
+            .withDescription("bvpoekrsgsgbdhu")
             .withFormat(new ScenarioParameterFormat().withFormatType(ParameterFormatType.DURATION)
-                .withExamples(Arrays.asList("uzhyrmewipmvekdx", "kuqgsjjxundxgket")));
+                .withExamples(Arrays.asList("gkynscliqh", "vhxnk", "mtk", "bo")));
         model = BinaryData.fromObject(model).toObject(ScenarioParameter.class);
-        Assertions.assertEquals("oxgsgbpfgzdjtx", model.name());
-        Assertions.assertEquals(ParameterType.BOOLEAN, model.type());
-        Assertions.assertEquals("lbqvgaqvlgafcqu", model.defaultProperty());
+        Assertions.assertEquals("y", model.name());
+        Assertions.assertEquals(ParameterType.ARRAY, model.type());
+        Assertions.assertEquals("yavluwmncstt", model.defaultProperty());
         Assertions.assertFalse(model.required());
-        Assertions.assertEquals("etnwsdtutnw", model.description());
+        Assertions.assertEquals("bvpoekrsgsgbdhu", model.description());
         Assertions.assertEquals(ParameterFormatType.DURATION, model.format().formatType());
-        Assertions.assertEquals("uzhyrmewipmvekdx", model.format().examples().get(0));
+        Assertions.assertEquals("gkynscliqh", model.format().examples().get(0));
     }
 }

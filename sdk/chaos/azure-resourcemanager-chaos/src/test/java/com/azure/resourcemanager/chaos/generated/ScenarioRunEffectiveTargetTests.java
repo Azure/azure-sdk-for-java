@@ -11,7 +11,7 @@ public final class ScenarioRunEffectiveTargetTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ScenarioRunEffectiveTarget model = BinaryData.fromString(
-            "{\"id\":\"dqxtbjwgnyf\",\"state\":\"Succeeded\",\"startedAt\":\"2020-12-24T06:53:55Z\",\"completedAt\":\"2021-11-10T18:05:18Z\"}")
+            "{\"id\":\"tzfjltf\",\"state\":\"Skipped\",\"startedAt\":\"2021-12-09T12:57:49Z\",\"completedAt\":\"2021-12-04T01:40:12Z\"}")
             .toObject(ScenarioRunEffectiveTarget.class);
     }
 }

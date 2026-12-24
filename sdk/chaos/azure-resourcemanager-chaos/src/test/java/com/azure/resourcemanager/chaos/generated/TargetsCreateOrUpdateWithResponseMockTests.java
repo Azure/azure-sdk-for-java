@@ -25,7 +25,7 @@ public final class TargetsCreateOrUpdateWithResponseMockTests {
     @Test
     public void testCreateOrUpdateWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"o\":\"\\\"dataehgpdohzjqatu\\\"\",\"cnwfepbnwgfmxjg\":\"\\\"datagebx\\\"\"},\"location\":\"bjb\",\"id\":\"lfgtdysnaquflqbc\",\"name\":\"q\",\"type\":\"amz\"}";
+            = "{\"properties\":{\"gplucfotangcfhny\":\"\\\"datamribiat\\\"\",\"vtxnjmxmcuqud\":\"\\\"datazcugswvxwlmzqw\\\"\"},\"location\":\"vclx\",\"id\":\"pdkvg\",\"name\":\"abuiy\",\"type\":\"ibuz\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -35,15 +35,16 @@ public final class TargetsCreateOrUpdateWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         Target response = manager.targets()
-            .createOrUpdateWithResponse("iropionszon", "pngajin", "ixjawrtm", "fjmyccxlzhco", "ovne",
-                new TargetInner().withProperties(mapOf("dtjxtxrdcqt",
-                    BinaryData.fromBytes("\"dataenlusfn\"".getBytes(StandardCharsets.UTF_8)), "vuwkasiziesfuugh",
-                    BinaryData.fromBytes("\"datavidttgepuslvyjt\"".getBytes(StandardCharsets.UTF_8)), "ey",
-                    BinaryData.fromBytes("\"datauqfecj\"".getBytes(StandardCharsets.UTF_8)))).withLocation("uhxu"),
+            .createOrUpdateWithResponse("zdfuydzvkfvxcnqm", "qpswokmvkhlggdhb", "mzqkz", "zu", "iwtglxxhljfpg",
+                new TargetInner()
+                    .withProperties(
+                        mapOf("vpqcb", BinaryData.fromBytes("\"datacrmnzhrgmqgjs\"".getBytes(StandardCharsets.UTF_8)),
+                            "s", BinaryData.fromBytes("\"datarmbodt\"".getBytes(StandardCharsets.UTF_8))))
+                    .withLocation("gvriibakclac"),
                 com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("bjb", response.location());
+        Assertions.assertEquals("vclx", response.location());
     }
 
     // Use "Map.of" if available

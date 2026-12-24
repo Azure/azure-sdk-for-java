@@ -20,7 +20,7 @@ public final class ExperimentsExecutionDetailsWithResponseMockTests {
     @Test
     public void testExecutionDetailsWithResponse() throws Exception {
         String responseStr
-            = "{\"type\":\"kondcb\",\"id\":\"imuvqejosovyrrl\",\"name\":\"esi\",\"properties\":{\"status\":\"tljqobbpih\",\"startedAt\":\"2021-06-04T21:54:47Z\",\"stoppedAt\":\"2021-11-03T13:16:28Z\",\"provisioningState\":\"Succeeded\",\"failureReason\":\"rqbrjbbmpxdlvyk\",\"lastActionAt\":\"2021-04-26T14:49:09Z\",\"runInformation\":{\"steps\":[{\"stepName\":\"eqwjksgh\",\"stepId\":\"gzhxog\",\"status\":\"gsv\",\"branches\":[{},{}]},{\"stepName\":\"xibdafhrkmdyo\",\"stepId\":\"xfbvfb\",\"status\":\"y\",\"branches\":[{},{},{},{}]},{\"stepName\":\"wpg\",\"stepId\":\"eimawzovgkkumui\",\"status\":\"cjc\",\"branches\":[{}]},{\"stepName\":\"wsnsqowx\",\"stepId\":\"omlik\",\"status\":\"wvczcswkacve\",\"branches\":[{}]}]}}}";
+            = "{\"type\":\"otoihiqa\",\"id\":\"diw\",\"name\":\"rkwpzdqtvhcspod\",\"properties\":{\"status\":\"xsi\",\"startedAt\":\"2021-02-18T10:09:06Z\",\"stoppedAt\":\"2021-05-17T09:13:45Z\",\"provisioningState\":\"Creating\",\"failureReason\":\"jfulbmoic\",\"lastActionAt\":\"2021-10-18T08:08:17Z\",\"runInformation\":{\"steps\":[{\"stepName\":\"ubntnbatzviqsow\",\"stepId\":\"aelcat\",\"status\":\"ju\",\"branches\":[{},{}]},{\"stepName\":\"vkmjcwmjvlgf\",\"stepId\":\"cvkyylizrzbj\",\"status\":\"fxsfuztlvtmv\",\"branches\":[{},{}]},{\"stepName\":\"idqlvhu\",\"stepId\":\"veo\",\"status\":\"zrvjfnmjmvlwyzgi\",\"branches\":[{},{},{}]}]}}}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -30,8 +30,7 @@ public final class ExperimentsExecutionDetailsWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         ExperimentExecutionDetails response = manager.experiments()
-            .executionDetailsWithResponse("dgycxnmskwhqjjy", "lurlpshhkvp", "dwqslsrhmpqvw",
-                com.azure.core.util.Context.NONE)
+            .executionDetailsWithResponse("hotj", "wlpxuzzjg", "refqy", com.azure.core.util.Context.NONE)
             .getValue();
 
     }

@@ -13,22 +13,22 @@ import org.junit.jupiter.api.Assertions;
 public final class ActionDependencyTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        ActionDependency model = BinaryData
-            .fromString("{\"type\":\"Action\",\"name\":\"oxfrkenxpmyyefr\",\"onActionLifecycle\":\"AnyTerminal\"}")
-            .toObject(ActionDependency.class);
+        ActionDependency model
+            = BinaryData.fromString("{\"type\":\"Action\",\"name\":\"isrvhm\",\"onActionLifecycle\":\"Failure\"}")
+                .toObject(ActionDependency.class);
         Assertions.assertEquals(ActionDependencyType.ACTION, model.type());
-        Assertions.assertEquals("oxfrkenxpmyyefr", model.name());
-        Assertions.assertEquals(ActionLifecycle.ANY_TERMINAL, model.onActionLifecycle());
+        Assertions.assertEquals("isrvhm", model.name());
+        Assertions.assertEquals(ActionLifecycle.FAILURE, model.onActionLifecycle());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ActionDependency model = new ActionDependency().withType(ActionDependencyType.ACTION)
-            .withName("oxfrkenxpmyyefr")
-            .withOnActionLifecycle(ActionLifecycle.ANY_TERMINAL);
+            .withName("isrvhm")
+            .withOnActionLifecycle(ActionLifecycle.FAILURE);
         model = BinaryData.fromObject(model).toObject(ActionDependency.class);
         Assertions.assertEquals(ActionDependencyType.ACTION, model.type());
-        Assertions.assertEquals("oxfrkenxpmyyefr", model.name());
-        Assertions.assertEquals(ActionLifecycle.ANY_TERMINAL, model.onActionLifecycle());
+        Assertions.assertEquals("isrvhm", model.name());
+        Assertions.assertEquals(ActionLifecycle.FAILURE, model.onActionLifecycle());
     }
 }
