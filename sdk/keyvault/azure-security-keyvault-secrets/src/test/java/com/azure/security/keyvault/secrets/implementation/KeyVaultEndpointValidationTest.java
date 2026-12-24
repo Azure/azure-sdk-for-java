@@ -29,12 +29,12 @@ public class KeyVaultEndpointValidationTest {
             ".service.example",
             "unit..service.example",
             "unit-.service.example",
-            "unit.-service.example",
-            "unit!service.example",
-            "unit+service.example",
-            "unit service.example",
-            "unit@service.example",
-            "unit:service.example" }) {
+            "unit.-label.service.example",
+            "unit!dev.service.example",
+            "unit+dev.service.example",
+            "unit dev.service.example",
+            "unit@dev.service.example",
+            "unit:dev.service.example" }) {
             assertFalse(KeyVaultEndpointValidation.matchesChallengeResource(invalid, "service.example"));
             assertFalse(KeyVaultEndpointValidation.matchesChallengeResource("unit.service.example", invalid));
         }
