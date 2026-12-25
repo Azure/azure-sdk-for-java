@@ -90,6 +90,25 @@ resource queues 'Microsoft.ServiceBus/namespaces/queues@2026-01-01' = [
   }
 ]
 
+// Only the async processor forwarding test uses this queue so it can assert that both messages were settled.
+resource tracingForwardingQueue 'Microsoft.ServiceBus/namespaces/queues@2026-01-01' = {
+  parent: namespace
+  name: 'queue-tracing-forwarding'
+  properties: {
+    maxDeliveryCount: 5
+    lockDuration: 'PT15S'
+  }
+}
+
+resource parallelTracingQueue 'Microsoft.ServiceBus/namespaces/queues@2026-01-01' = {
+  parent: namespace
+  name: 'queue-tracing-parallel'
+  properties: {
+    maxDeliveryCount: 5
+    lockDuration: 'PT15S'
+  }
+}
+
 resource sessionQueues 'Microsoft.ServiceBus/namespaces/queues@2026-01-01' = [
   for i in range(0, numberOfInstances): {
     parent: namespace

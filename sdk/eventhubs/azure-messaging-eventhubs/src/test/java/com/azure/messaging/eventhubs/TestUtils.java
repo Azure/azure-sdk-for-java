@@ -40,6 +40,7 @@ import javax.crypto.spec.SecretKeySpec;
 import java.net.InetSocketAddress;
 import java.net.Proxy;
 import java.net.URI;
+import java.net.URISyntaxException;
 import java.net.URLEncoder;
 import java.time.Duration;
 import java.time.Instant;
@@ -53,6 +54,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.concurrent.locks.ReentrantLock;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -124,27 +126,19 @@ public final class TestUtils {
      * Gets the configured ProxyConfiguration from environment variables.
      */
     public static ProxyOptions getProxyConfiguration() {
-        final String address = GLOBAL_CONFIGURATION.get(Configuration.PROPERTY_HTTP_PROXY);
+        final InetSocketAddress address
+            = parseProxyAddress(GLOBAL_CONFIGURATION.get(Configuration.PROPERTY_HTTP_PROXY));
 
         if (address == null) {
             return null;
         }
 
-        final String[] host = address.split(":");
-        if (host.length < 2) {
-            LOGGER.warning("Environment variable '{}' cannot be parsed into a proxy. Value: {}",
-                Configuration.PROPERTY_HTTP_PROXY, address);
-            return null;
-        }
-
-        final String hostname = host[0];
-        final int port = Integer.parseInt(host[1]);
-        final Proxy proxy = new Proxy(Proxy.Type.HTTP, new InetSocketAddress(hostname, port));
+        final Proxy proxy = new Proxy(Proxy.Type.HTTP, address);
 
         final String username = GLOBAL_CONFIGURATION.get(PROXY_USERNAME);
 
         if (username == null) {
-            LOGGER.info("Environment variable '{}' is not set. No authentication used.");
+            LOGGER.info("Environment variable '{}' is not set. No authentication used.", PROXY_USERNAME);
             return new ProxyOptions(ProxyAuthenticationType.NONE, proxy, null, null);
         }
 
@@ -156,6 +150,47 @@ public final class TestUtils {
             : ProxyAuthenticationType.valueOf(authentication);
 
         return new ProxyOptions(authenticationType, proxy, username, password);
+    }
+
+    static InetSocketAddress parseProxyAddress(String address) {
+        if (address == null || address.trim().isEmpty()) {
+            return null;
+        }
+        address = address.trim();
+        try {
+            URI uri = new URI(address.contains("://") ? address : "http://" + address);
+            int port = uri.getPort();
+            String host = uri.getHost();
+            if (host == null && uri.getRawAuthority() != null) {
+                String authority = uri.getRawAuthority();
+                int portSeparator = authority.lastIndexOf(':');
+                if (portSeparator > 0 && authority.indexOf(':') == portSeparator && authority.indexOf('@') < 0) {
+                    String rawHost = authority.substring(0, portSeparator);
+                    String rawPort = authority.substring(portSeparator + 1);
+                    if (rawHost.indexOf('_') >= 0
+                        && rawHost.matches(
+                            "(?i)[a-z0-9_](?:[a-z0-9_-]*[a-z0-9_])?(?:\\.[a-z0-9_](?:[a-z0-9_-]*[a-z0-9_])?)*\\.?")
+                        && rawPort.matches("[0-9]+")) {
+                        host = rawHost;
+                        port = Integer.parseInt(rawPort);
+                    }
+                }
+            }
+            if ("http".equalsIgnoreCase(uri.getScheme())
+                && host != null
+                && port > 0
+                && port <= 65535
+                && uri.getUserInfo() == null
+                && (uri.getPath().isEmpty() || "/".equals(uri.getPath()))
+                && uri.getQuery() == null
+                && uri.getFragment() == null) {
+                return InetSocketAddress.createUnresolved(host, port);
+            }
+        } catch (URISyntaxException | NumberFormatException ignored) {
+            // Avoid logging the invalid proxy address, which may contain credentials.
+        }
+        throw LOGGER.logExceptionAsError(new IllegalArgumentException(Configuration.PROPERTY_HTTP_PROXY
+            + " must be an HTTP proxy address in host:port or http://host:port form."));
     }
 
     public static String getFullyQualifiedDomainName() {
@@ -325,8 +360,20 @@ public final class TestUtils {
             assumeTrue(tokenCredential != null,
                 "Test required to run on Azure Pipelines that is configured with service connections federated identity.");
 
-            return request -> Mono.defer(() -> tokenCredential.getToken(request))
-                .subscribeOn(Schedulers.boundedElastic());
+            // Use the sync token path so each request blocks only its own worker. The async path can run a sibling's
+            // blocking OIDC request on this worker, which subscribeOn interrupts when this token completes.
+            // Serialize requests so concurrent cold-start callers reuse the first token instead of each replacing
+            // the credential's MSAL client. Cancellation, such as an AMQP try timeout, is not propagated, so an
+            // in-flight request still caches its token for the retry instead of being interrupted.
+            final ReentrantLock tokenLock = new ReentrantLock();
+            return request -> Mono.fromFuture(() -> Mono.fromCallable(() -> {
+                tokenLock.lock();
+                try {
+                    return tokenCredential.getTokenSync(request);
+                } finally {
+                    tokenLock.unlock();
+                }
+            }).subscribeOn(Schedulers.boundedElastic()).toFuture(), true);
         });
     }
 

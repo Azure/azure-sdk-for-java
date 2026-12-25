@@ -42,6 +42,16 @@ resource eventHub 'Microsoft.EventHub/namespaces/eventhubs@2026-01-01' = {
   }
 }
 
+resource tracingBatchHub 'Microsoft.EventHub/namespaces/eventhubs@2026-01-01' = {
+  parent: eventHubsNamespace
+  name: 'tracing-batch'
+  properties: {
+    messageRetentionInDays: 1
+    partitionCount: 1
+    status: 'Active'
+  }
+}
+
 output AZURE_EVENTHUBS_EVENT_HUB_NAME string = eventHubName
 output AZURE_EVENTHUBS_FULLY_QUALIFIED_DOMAIN_NAME string = concat(eventHubsNamespaceName, serviceBusEndpointSuffix)
 output AZURE_EVENTHUBS_ENDPOINT_SUFFIX string = serviceBusEndpointSuffix
