@@ -22,7 +22,7 @@ public final class PrefixListLocalRulestacksListByLocalRulestacksMockTests {
     @Test
     public void testListByLocalRulestacks() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"description\":\"vfqepd\",\"prefixList\":[\"ltuubw\"],\"etag\":\"pjbowcpj\",\"auditComment\":\"uqgixex\",\"provisioningState\":\"Succeeded\"},\"id\":\"bwljavhuerk\",\"name\":\"ddvr\",\"type\":\"liegftcvbi\"}]}";
+            = "{\"value\":[{\"properties\":{\"description\":\"ergdtpeqnac\",\"prefixList\":[\"eqwbpqqncjubkhj\",\"zfymcwmbupyvqyvl\",\"qiipsejb\",\"vsi\"],\"etag\":\"eswhd\",\"auditComment\":\"ydisnuepywyjl\",\"provisioningState\":\"Deleting\"},\"id\":\"xottdiia\",\"name\":\"cqibzj\",\"type\":\"hweebiph\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,11 +32,11 @@ public final class PrefixListLocalRulestacksListByLocalRulestacksMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<PrefixListResource> response = manager.prefixListLocalRulestacks()
-            .listByLocalRulestacks("aqklxy", "x", com.azure.core.util.Context.NONE);
+            .listByLocalRulestacks("ehaqidoyzltgio", "qoqpepiaeap", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("vfqepd", response.iterator().next().description());
-        Assertions.assertEquals("ltuubw", response.iterator().next().prefixList().get(0));
-        Assertions.assertEquals("pjbowcpj", response.iterator().next().etag());
-        Assertions.assertEquals("uqgixex", response.iterator().next().auditComment());
+        Assertions.assertEquals("ergdtpeqnac", response.iterator().next().description());
+        Assertions.assertEquals("eqwbpqqncjubkhj", response.iterator().next().prefixList().get(0));
+        Assertions.assertEquals("eswhd", response.iterator().next().etag());
+        Assertions.assertEquals("ydisnuepywyjl", response.iterator().next().auditComment());
     }
 }

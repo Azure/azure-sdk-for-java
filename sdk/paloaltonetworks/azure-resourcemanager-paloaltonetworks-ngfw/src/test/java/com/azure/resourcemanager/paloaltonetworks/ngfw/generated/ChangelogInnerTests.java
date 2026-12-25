@@ -13,10 +13,10 @@ public final class ChangelogInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ChangelogInner model = BinaryData.fromString(
-            "{\"changes\":[\"tcty\",\"iklbbovpl\"],\"lastCommitted\":\"2021-08-16T02:09:31Z\",\"lastModified\":\"2021-02-25T04:11:47Z\"}")
+            "{\"changes\":[\"crpab\",\"ye\",\"sbj\",\"azqugxywpmueefj\"],\"lastCommitted\":\"2021-01-08T12:17Z\",\"lastModified\":\"2021-10-04T23:57:44Z\"}")
             .toObject(ChangelogInner.class);
-        Assertions.assertEquals("tcty", model.changes().get(0));
-        Assertions.assertEquals(OffsetDateTime.parse("2021-08-16T02:09:31Z"), model.lastCommitted());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-02-25T04:11:47Z"), model.lastModified());
+        Assertions.assertEquals("crpab", model.changes().get(0));
+        Assertions.assertEquals(OffsetDateTime.parse("2021-01-08T12:17Z"), model.lastCommitted());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-10-04T23:57:44Z"), model.lastModified());
     }
 }

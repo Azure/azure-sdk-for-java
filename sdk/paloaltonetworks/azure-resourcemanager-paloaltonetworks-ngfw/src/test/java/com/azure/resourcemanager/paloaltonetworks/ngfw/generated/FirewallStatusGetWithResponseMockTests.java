@@ -21,7 +21,7 @@ public final class FirewallStatusGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"isPanoramaManaged\":\"FALSE\",\"healthStatus\":\"INITIALIZING\",\"healthReason\":\"jrktpgaeukya\",\"panoramaStatus\":{\"panoramaServerStatus\":\"UP\",\"panoramaServer2Status\":\"UP\"},\"provisioningState\":\"Failed\",\"isStrataCloudManaged\":\"TRUE\",\"strataCloudManagerInfo\":{\"folderName\":\"klhsidsjtdlpb\",\"hubUrl\":\"njg\"}},\"id\":\"lsvbzfcpuoeedw\",\"name\":\"cciklhs\",\"type\":\"ekrdr\"}";
+            = "{\"properties\":{\"isPanoramaManaged\":\"FALSE\",\"healthStatus\":\"YELLOW\",\"healthReason\":\"rsubklrxhjnl\",\"panoramaStatus\":{\"panoramaServerStatus\":\"DOWN\",\"panoramaServer2Status\":\"UP\"},\"provisioningState\":\"Failed\",\"isStrataCloudManaged\":\"TRUE\",\"strataCloudManagerInfo\":{\"folderName\":\"q\",\"hubUrl\":\"wa\"}},\"id\":\"wdxvqzxoebwg\",\"name\":\"xbibanbaupw\",\"type\":\"zvpaklozkxbzrpej\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,10 +31,10 @@ public final class FirewallStatusGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         FirewallStatusResource response = manager.firewallStatus()
-            .getWithResponse("glxpnovyoanfbcsw", "agyw", com.azure.core.util.Context.NONE)
+            .getWithResponse("hoadhrsxqvzv", "pabdsrg", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("klhsidsjtdlpb", response.strataCloudManagerInfo().folderName());
-        Assertions.assertEquals("njg", response.strataCloudManagerInfo().hubUrl());
+        Assertions.assertEquals("q", response.strataCloudManagerInfo().folderName());
+        Assertions.assertEquals("wa", response.strataCloudManagerInfo().hubUrl());
     }
 }

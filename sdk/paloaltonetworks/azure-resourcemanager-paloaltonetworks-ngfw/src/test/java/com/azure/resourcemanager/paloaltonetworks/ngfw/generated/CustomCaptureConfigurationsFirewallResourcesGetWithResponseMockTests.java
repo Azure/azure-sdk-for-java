@@ -23,7 +23,7 @@ public final class CustomCaptureConfigurationsFirewallResourcesGetWithResponseMo
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"pcapFilter\":[{\"protocol\":\"UDP\",\"sourceIpAddress\":\"nlb\",\"sourcePort\":776166474,\"destinationIpAddress\":\"wrus\",\"destinationPort\":1026556519}],\"pcapStages\":[\"Transmit\"],\"durationInSec\":90955577,\"storageAccountResourceId\":\"qunjqh\",\"pcapStatus\":\"Success\",\"pcapDetailReason\":\"aulk\",\"nextCheckInSeconds\":577057261,\"message\":\"kifmjn\"},\"id\":\"wtqabpxuckp\",\"name\":\"gqoweyirdhlisn\",\"type\":\"wfl\"}";
+            = "{\"properties\":{\"pcapFilter\":[{\"protocol\":\"TCP\",\"sourceIpAddress\":\"ggdhbemzqkzszuw\",\"sourcePort\":1115368168,\"destinationIpAddress\":\"glxxhljfpgpic\",\"destinationPort\":68912646}],\"pcapStages\":[\"Receive\",\"Transmit\",\"Transmit\",\"Firewall\"],\"durationInSec\":1113568853,\"storageAccountResourceId\":\"sxvpqcbfrmbodths\",\"pcapStatus\":\"InProgress\",\"pcapDetailReason\":\"riibakclacj\",\"nextCheckInSeconds\":731867794,\"message\":\"ousxauzlwvsgmw\"},\"id\":\"qf\",\"name\":\"izvu\",\"type\":\"mmkjsvthnwpztek\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,17 +33,17 @@ public final class CustomCaptureConfigurationsFirewallResourcesGetWithResponseMo
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         CustomCaptureConfigurationsFirewallResource response = manager.customCaptureConfigurationsFirewallResources()
-            .getWithResponse("jjyuojqtobax", "j", com.azure.core.util.Context.NONE)
+            .getWithResponse("qmxq", "swokm", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals(CustomCaptureConfigurationsProtocol.UDP,
+        Assertions.assertEquals(CustomCaptureConfigurationsProtocol.TCP,
             response.properties().pcapFilter().get(0).protocol());
-        Assertions.assertEquals("nlb", response.properties().pcapFilter().get(0).sourceIpAddress());
-        Assertions.assertEquals(776166474, response.properties().pcapFilter().get(0).sourcePort());
-        Assertions.assertEquals("wrus", response.properties().pcapFilter().get(0).destinationIpAddress());
-        Assertions.assertEquals(1026556519, response.properties().pcapFilter().get(0).destinationPort());
-        Assertions.assertEquals(CustomCaptureConfigurationsStage.TRANSMIT, response.properties().pcapStages().get(0));
-        Assertions.assertEquals(90955577, response.properties().durationInSec());
-        Assertions.assertEquals("qunjqh", response.properties().storageAccountResourceId());
+        Assertions.assertEquals("ggdhbemzqkzszuw", response.properties().pcapFilter().get(0).sourceIpAddress());
+        Assertions.assertEquals(1115368168, response.properties().pcapFilter().get(0).sourcePort());
+        Assertions.assertEquals("glxxhljfpgpic", response.properties().pcapFilter().get(0).destinationIpAddress());
+        Assertions.assertEquals(68912646, response.properties().pcapFilter().get(0).destinationPort());
+        Assertions.assertEquals(CustomCaptureConfigurationsStage.RECEIVE, response.properties().pcapStages().get(0));
+        Assertions.assertEquals(1113568853, response.properties().durationInSec());
+        Assertions.assertEquals("sxvpqcbfrmbodths", response.properties().storageAccountResourceId());
     }
 }

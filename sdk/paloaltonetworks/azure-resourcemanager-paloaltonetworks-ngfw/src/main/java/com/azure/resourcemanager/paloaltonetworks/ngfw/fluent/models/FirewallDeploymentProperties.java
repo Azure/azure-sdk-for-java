@@ -9,8 +9,10 @@ import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
 import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
+import com.azure.resourcemanager.paloaltonetworks.ngfw.models.AiGatewayConfig;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.BooleanEnum;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.DnsSettings;
+import com.azure.resourcemanager.paloaltonetworks.ngfw.models.FirewallMode;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.FrontendSetting;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.MarketplaceDetails;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.NetworkProfile;
@@ -38,6 +40,12 @@ public final class FirewallDeploymentProperties implements JsonSerializable<Fire
     private String firewallSku;
 
     /*
+     * Time in minutes to keep serving existing traffic during scale-in or upgrade events before removing a firewall
+     * instance. Can only be set on PUT, not updatable via PATCH, Default will be 15.
+     */
+    private Integer sessionDrainTimeoutInMinutes;
+
+    /*
      * Network settings
      */
     private NetworkProfile networkProfile;
@@ -61,6 +69,19 @@ public final class FirewallDeploymentProperties implements JsonSerializable<Fire
      * Strata Cloud Manager Configuration, only applicable if Strata Cloud Manager is selected.
      */
     private StrataCloudManagerConfig strataCloudManagerConfig;
+
+    /*
+     * The firewall mode this resource provisions, derived by the service from the Marketplace plan.
+     * This property is read-only: any caller-supplied value is discarded and replaced with the mode
+     * derived from the plan. It is absent on firewalls stored before this property was introduced,
+     * and a reader must treat an absent value as CNGFW.
+     */
+    private FirewallMode firewallMode;
+
+    /*
+     * AI Gateway configuration. Required when firewallMode is AIRSM; must be absent for CNGFW firewalls.
+     */
+    private AiGatewayConfig aigwConfig;
 
     /*
      * Associated Rulestack
@@ -135,6 +156,30 @@ public final class FirewallDeploymentProperties implements JsonSerializable<Fire
      */
     public FirewallDeploymentProperties withFirewallSku(String firewallSku) {
         this.firewallSku = firewallSku;
+        return this;
+    }
+
+    /**
+     * Get the sessionDrainTimeoutInMinutes property: Time in minutes to keep serving existing traffic during scale-in
+     * or upgrade events before removing a firewall instance. Can only be set on PUT, not updatable via PATCH, Default
+     * will be 15.
+     * 
+     * @return the sessionDrainTimeoutInMinutes value.
+     */
+    public Integer sessionDrainTimeoutInMinutes() {
+        return this.sessionDrainTimeoutInMinutes;
+    }
+
+    /**
+     * Set the sessionDrainTimeoutInMinutes property: Time in minutes to keep serving existing traffic during scale-in
+     * or upgrade events before removing a firewall instance. Can only be set on PUT, not updatable via PATCH, Default
+     * will be 15.
+     * 
+     * @param sessionDrainTimeoutInMinutes the sessionDrainTimeoutInMinutes value to set.
+     * @return the FirewallDeploymentProperties object itself.
+     */
+    public FirewallDeploymentProperties withSessionDrainTimeoutInMinutes(Integer sessionDrainTimeoutInMinutes) {
+        this.sessionDrainTimeoutInMinutes = sessionDrainTimeoutInMinutes;
         return this;
     }
 
@@ -238,6 +283,41 @@ public final class FirewallDeploymentProperties implements JsonSerializable<Fire
     public FirewallDeploymentProperties
         withStrataCloudManagerConfig(StrataCloudManagerConfig strataCloudManagerConfig) {
         this.strataCloudManagerConfig = strataCloudManagerConfig;
+        return this;
+    }
+
+    /**
+     * Get the firewallMode property: The firewall mode this resource provisions, derived by the service from the
+     * Marketplace plan.
+     * This property is read-only: any caller-supplied value is discarded and replaced with the mode
+     * derived from the plan. It is absent on firewalls stored before this property was introduced,
+     * and a reader must treat an absent value as CNGFW.
+     * 
+     * @return the firewallMode value.
+     */
+    public FirewallMode firewallMode() {
+        return this.firewallMode;
+    }
+
+    /**
+     * Get the aigwConfig property: AI Gateway configuration. Required when firewallMode is AIRSM; must be absent for
+     * CNGFW firewalls.
+     * 
+     * @return the aigwConfig value.
+     */
+    public AiGatewayConfig aigwConfig() {
+        return this.aigwConfig;
+    }
+
+    /**
+     * Set the aigwConfig property: AI Gateway configuration. Required when firewallMode is AIRSM; must be absent for
+     * CNGFW firewalls.
+     * 
+     * @param aigwConfig the aigwConfig value to set.
+     * @return the FirewallDeploymentProperties object itself.
+     */
+    public FirewallDeploymentProperties withAigwConfig(AiGatewayConfig aigwConfig) {
+        this.aigwConfig = aigwConfig;
         return this;
     }
 
@@ -362,12 +442,14 @@ public final class FirewallDeploymentProperties implements JsonSerializable<Fire
         jsonWriter.writeJsonField("marketplaceDetails", this.marketplaceDetails);
         jsonWriter.writeStringField("panEtag", this.panEtag);
         jsonWriter.writeStringField("firewallSku", this.firewallSku);
+        jsonWriter.writeNumberField("sessionDrainTimeoutInMinutes", this.sessionDrainTimeoutInMinutes);
         jsonWriter.writeStringField("isPanoramaManaged",
             this.isPanoramaManaged == null ? null : this.isPanoramaManaged.toString());
         jsonWriter.writeStringField("isStrataCloudManaged",
             this.isStrataCloudManaged == null ? null : this.isStrataCloudManaged.toString());
         jsonWriter.writeJsonField("panoramaConfig", this.panoramaConfig);
         jsonWriter.writeJsonField("strataCloudManagerConfig", this.strataCloudManagerConfig);
+        jsonWriter.writeJsonField("aigwConfig", this.aigwConfig);
         jsonWriter.writeJsonField("associatedRulestack", this.associatedRulestack);
         jsonWriter.writeArrayField("frontEndSettings", this.frontEndSettings,
             (writer, element) -> writer.writeJson(element));
@@ -402,6 +484,9 @@ public final class FirewallDeploymentProperties implements JsonSerializable<Fire
                     deserializedFirewallDeploymentProperties.panEtag = reader.getString();
                 } else if ("firewallSku".equals(fieldName)) {
                     deserializedFirewallDeploymentProperties.firewallSku = reader.getString();
+                } else if ("sessionDrainTimeoutInMinutes".equals(fieldName)) {
+                    deserializedFirewallDeploymentProperties.sessionDrainTimeoutInMinutes
+                        = reader.getNullable(JsonReader::getInt);
                 } else if ("isPanoramaManaged".equals(fieldName)) {
                     deserializedFirewallDeploymentProperties.isPanoramaManaged
                         = BooleanEnum.fromString(reader.getString());
@@ -413,6 +498,10 @@ public final class FirewallDeploymentProperties implements JsonSerializable<Fire
                 } else if ("strataCloudManagerConfig".equals(fieldName)) {
                     deserializedFirewallDeploymentProperties.strataCloudManagerConfig
                         = StrataCloudManagerConfig.fromJson(reader);
+                } else if ("firewallMode".equals(fieldName)) {
+                    deserializedFirewallDeploymentProperties.firewallMode = FirewallMode.fromString(reader.getString());
+                } else if ("aigwConfig".equals(fieldName)) {
+                    deserializedFirewallDeploymentProperties.aigwConfig = AiGatewayConfig.fromJson(reader);
                 } else if ("associatedRulestack".equals(fieldName)) {
                     deserializedFirewallDeploymentProperties.associatedRulestack = RulestackDetails.fromJson(reader);
                 } else if ("frontEndSettings".equals(fieldName)) {

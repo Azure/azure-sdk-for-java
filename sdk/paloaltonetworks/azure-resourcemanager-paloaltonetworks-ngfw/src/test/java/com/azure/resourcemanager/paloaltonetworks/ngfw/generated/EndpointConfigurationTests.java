@@ -12,21 +12,21 @@ import org.junit.jupiter.api.Assertions;
 public final class EndpointConfigurationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        EndpointConfiguration model = BinaryData
-            .fromString("{\"port\":\"wcoezbrhub\",\"address\":{\"resourceId\":\"hud\",\"address\":\"oookkqfq\"}}")
-            .toObject(EndpointConfiguration.class);
-        Assertions.assertEquals("wcoezbrhub", model.port());
-        Assertions.assertEquals("hud", model.address().resourceId());
-        Assertions.assertEquals("oookkqfq", model.address().address());
+        EndpointConfiguration model
+            = BinaryData.fromString("{\"port\":\"kqqfk\",\"address\":{\"resourceId\":\"s\",\"address\":\"kdmligovi\"}}")
+                .toObject(EndpointConfiguration.class);
+        Assertions.assertEquals("kqqfk", model.port());
+        Assertions.assertEquals("s", model.address().resourceId());
+        Assertions.assertEquals("kdmligovi", model.address().address());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        EndpointConfiguration model = new EndpointConfiguration().withPort("wcoezbrhub")
-            .withAddress(new IpAddress().withResourceId("hud").withAddress("oookkqfq"));
+        EndpointConfiguration model = new EndpointConfiguration().withPort("kqqfk")
+            .withAddress(new IpAddress().withResourceId("s").withAddress("kdmligovi"));
         model = BinaryData.fromObject(model).toObject(EndpointConfiguration.class);
-        Assertions.assertEquals("wcoezbrhub", model.port());
-        Assertions.assertEquals("hud", model.address().resourceId());
-        Assertions.assertEquals("oookkqfq", model.address().address());
+        Assertions.assertEquals("kqqfk", model.port());
+        Assertions.assertEquals("s", model.address().resourceId());
+        Assertions.assertEquals("kdmligovi", model.address().address());
     }
 }

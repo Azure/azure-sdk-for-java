@@ -20,7 +20,8 @@ import reactor.core.publisher.Mono;
 public final class GlobalRulestacksListFirewallsWithResponseMockTests {
     @Test
     public void testListFirewallsWithResponse() throws Exception {
-        String responseStr = "{\"value\":[\"yjucejikzoeo\",\"vtzejetjklnti\",\"yjuzkdb\"],\"nextLink\":\"o\"}";
+        String responseStr
+            = "{\"value\":[\"cptsoqfyiase\",\"chkrttzr\",\"zisgykiuemvanb\",\"zohmnrxxbs\"],\"nextLink\":\"klinhmdptysprq\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -30,10 +31,10 @@ public final class GlobalRulestacksListFirewallsWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         ListFirewallsResponse response = manager.globalRulestacks()
-            .listFirewallsWithResponse("lfojuidjp", com.azure.core.util.Context.NONE)
+            .listFirewallsWithResponse("bxcea", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("yjucejikzoeo", response.value().get(0));
-        Assertions.assertEquals("o", response.nextLink());
+        Assertions.assertEquals("cptsoqfyiase", response.value().get(0));
+        Assertions.assertEquals("klinhmdptysprq", response.nextLink());
     }
 }

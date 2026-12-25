@@ -12,9 +12,9 @@ public final class ListFirewallsResponseInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ListFirewallsResponseInner model
-            = BinaryData.fromString("{\"value\":[\"pabgyeps\",\"jta\"],\"nextLink\":\"ugxywpmueef\"}")
+            = BinaryData.fromString("{\"value\":[\"owzxcu\",\"i\",\"jooxdjebw\"],\"nextLink\":\"cwwfvovbvme\"}")
                 .toObject(ListFirewallsResponseInner.class);
-        Assertions.assertEquals("pabgyeps", model.value().get(0));
-        Assertions.assertEquals("ugxywpmueef", model.nextLink());
+        Assertions.assertEquals("owzxcu", model.value().get(0));
+        Assertions.assertEquals("cwwfvovbvme", model.nextLink());
     }
 }

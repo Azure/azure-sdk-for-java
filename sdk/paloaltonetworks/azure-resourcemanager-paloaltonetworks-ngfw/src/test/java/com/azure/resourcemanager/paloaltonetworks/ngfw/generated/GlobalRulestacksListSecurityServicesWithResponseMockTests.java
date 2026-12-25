@@ -22,7 +22,7 @@ public final class GlobalRulestacksListSecurityServicesWithResponseMockTests {
     @Test
     public void testListSecurityServicesWithResponse() throws Exception {
         String responseStr
-            = "{\"value\":{\"type\":\"c\",\"entry\":[{\"name\":\"mlzzhzdtxetlgyd\",\"description\":\"qvlnnpxybafiqgea\"},{\"name\":\"rbgjekglkl\",\"description\":\"ulidwc\"},{\"name\":\"vmzegj\",\"description\":\"fhjirwgdnqzbrfk\"},{\"name\":\"pzhz\",\"description\":\"ksjcitdigs\"}]},\"nextLink\":\"dglj\"}";
+            = "{\"value\":{\"type\":\"joqza\",\"entry\":[{\"name\":\"nwqrjzfrgqh\",\"description\":\"hcmbuocnjrohmbp\"},{\"name\":\"ryxameblydyvkfkm\",\"description\":\"cxneh\"}]},\"nextLink\":\"mtodl\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,13 +32,13 @@ public final class GlobalRulestacksListSecurityServicesWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         SecurityServicesResponse response = manager.globalRulestacks()
-            .listSecurityServicesWithResponse("rupdwvnphcnzq", SecurityServicesTypeEnum.URL_FILTERING, "jhmqrhvthla",
-                574931701, com.azure.core.util.Context.NONE)
+            .listSecurityServicesWithResponse("rebwggahtt", SecurityServicesTypeEnum.DNS_SUBSCRIPTION, "swvajqfu",
+                417538251, com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("c", response.value().type());
-        Assertions.assertEquals("mlzzhzdtxetlgyd", response.value().entry().get(0).name());
-        Assertions.assertEquals("qvlnnpxybafiqgea", response.value().entry().get(0).description());
-        Assertions.assertEquals("dglj", response.nextLink());
+        Assertions.assertEquals("joqza", response.value().type());
+        Assertions.assertEquals("nwqrjzfrgqh", response.value().entry().get(0).name());
+        Assertions.assertEquals("hcmbuocnjrohmbp", response.value().entry().get(0).description());
+        Assertions.assertEquals("mtodl", response.nextLink());
     }
 }

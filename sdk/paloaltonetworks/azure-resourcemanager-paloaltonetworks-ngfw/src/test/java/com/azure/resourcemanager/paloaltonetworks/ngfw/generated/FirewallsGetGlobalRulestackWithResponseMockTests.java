@@ -20,7 +20,7 @@ import reactor.core.publisher.Mono;
 public final class FirewallsGetGlobalRulestackWithResponseMockTests {
     @Test
     public void testGetGlobalRulestackWithResponse() throws Exception {
-        String responseStr = "{\"azureId\":\"f\"}";
+        String responseStr = "{\"azureId\":\"rsqftib\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -30,9 +30,9 @@ public final class FirewallsGetGlobalRulestackWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         GlobalRulestackInfo response = manager.firewalls()
-            .getGlobalRulestackWithResponse("jevhdlmydidw", "epfwwt", com.azure.core.util.Context.NONE)
+            .getGlobalRulestackWithResponse("bmrzoepnx", "dvwnjkgvfnmxa", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("f", response.azureId());
+        Assertions.assertEquals("rsqftib", response.azureId());
     }
 }

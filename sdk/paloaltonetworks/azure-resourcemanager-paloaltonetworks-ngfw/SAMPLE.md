@@ -1,6 +1,13 @@
 # Code snippets and samples
 
 
+## AiGatewayLogSettingsResources
+
+- [CreateOrUpdate](#aigatewaylogsettingsresources_createorupdate)
+- [Delete](#aigatewaylogsettingsresources_delete)
+- [Get](#aigatewaylogsettingsresources_get)
+- [ListByFirewall](#aigatewaylogsettingsresources_listbyfirewall)
+
 ## CertificateObjectGlobalRulestack
 
 - [CreateOrUpdate](#certificateobjectglobalrulestack_createorupdate)
@@ -107,6 +114,11 @@
 - [Get](#logingestionsettingsresources_get)
 - [ListByFirewall](#logingestionsettingsresources_listbyfirewall)
 
+## MarketplaceOffers
+
+- [Get](#marketplaceoffers_get)
+- [List](#marketplaceoffers_list)
+
 ## MetricsObjectFirewall
 
 - [CreateOrUpdate](#metricsobjectfirewall_createorupdate)
@@ -124,6 +136,10 @@
 - [ListCloudManagerTenants](#paloaltonetworkscloudngfwoperations_listcloudmanagertenants)
 - [ListProductSerialNumberStatus](#paloaltonetworkscloudngfwoperations_listproductserialnumberstatus)
 - [ListSupportInfo](#paloaltonetworkscloudngfwoperations_listsupportinfo)
+
+## PaloAltoNetworksCloudngfwOperationsOperationGroup
+
+- [ResolveStrataCloudManager](#paloaltonetworkscloudngfwoperationsoperationgroup_resolvestratacloudmanager)
 
 ## PostRules
 
@@ -158,6 +174,149 @@
 - [Delete](#prefixlistlocalrulestack_delete)
 - [Get](#prefixlistlocalrulestack_get)
 - [ListByLocalRulestacks](#prefixlistlocalrulestack_listbylocalrulestacks)
+### AiGatewayLogSettingsResources_CreateOrUpdate
+
+```java
+import com.azure.resourcemanager.paloaltonetworks.ngfw.fluent.models.AiGatewayLogSettingsResourceInner;
+import com.azure.resourcemanager.paloaltonetworks.ngfw.models.AiGatewayLogSettingsProperties;
+import com.azure.resourcemanager.paloaltonetworks.ngfw.models.AiGatewayLogStorageAccount;
+import com.azure.resourcemanager.paloaltonetworks.ngfw.models.AiGatewayLogTargetType;
+
+/**
+ * Samples for AiGatewayLogSettingsResources CreateOrUpdate.
+ */
+public final class AiGatewayLogSettingsResourcesCreateOrUpdateSamples {
+    /*
+     * x-ms-original-file: 2026-11-27-preview/AiGatewayLogSettingsResources_CreateOrUpdate_Failed.json
+     */
+    /**
+     * Sample code: AiGatewayLogSettingsResources_CreateOrUpdate_Failed.
+     * 
+     * @param manager Entry point to PaloAltoNetworksNgfwManager.
+     */
+    public static void aiGatewayLogSettingsResourcesCreateOrUpdateFailed(
+        com.azure.resourcemanager.paloaltonetworks.ngfw.PaloAltoNetworksNgfwManager manager) {
+        manager.aiGatewayLogSettingsResources()
+            .createOrUpdateWithResponse("example-rg", "firewall1",
+                new AiGatewayLogSettingsResourceInner().withProperties(new AiGatewayLogSettingsProperties()
+                    .withTargetType(AiGatewayLogTargetType.STORAGE_ACCOUNT)
+                    .withStorageAccount(new AiGatewayLogStorageAccount().withArmId(
+                        "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/example-rg/providers/Microsoft.Storage/storageAccounts/aigwlogs")
+                        .withContainerName("gateway-logs"))),
+                com.azure.core.util.Context.NONE);
+    }
+
+    /*
+     * x-ms-original-file: 2026-11-27-preview/AiGatewayLogSettingsResources_CreateOrUpdate_Create.json
+     */
+    /**
+     * Sample code: AiGatewayLogSettingsResources_CreateOrUpdate_Create.
+     * 
+     * @param manager Entry point to PaloAltoNetworksNgfwManager.
+     */
+    public static void aiGatewayLogSettingsResourcesCreateOrUpdateCreate(
+        com.azure.resourcemanager.paloaltonetworks.ngfw.PaloAltoNetworksNgfwManager manager) {
+        manager.aiGatewayLogSettingsResources()
+            .createOrUpdateWithResponse("example-rg", "firewall1",
+                new AiGatewayLogSettingsResourceInner().withProperties(new AiGatewayLogSettingsProperties()
+                    .withTargetType(AiGatewayLogTargetType.STORAGE_ACCOUNT)
+                    .withStorageAccount(new AiGatewayLogStorageAccount().withArmId(
+                        "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/example-rg/providers/Microsoft.Storage/storageAccounts/aigwlogs")
+                        .withContainerName("gateway-logs"))),
+                com.azure.core.util.Context.NONE);
+    }
+
+    /*
+     * x-ms-original-file: 2026-11-27-preview/AiGatewayLogSettingsResources_CreateOrUpdate_Update.json
+     */
+    /**
+     * Sample code: AiGatewayLogSettingsResources_CreateOrUpdate_Update.
+     * 
+     * @param manager Entry point to PaloAltoNetworksNgfwManager.
+     */
+    public static void aiGatewayLogSettingsResourcesCreateOrUpdateUpdate(
+        com.azure.resourcemanager.paloaltonetworks.ngfw.PaloAltoNetworksNgfwManager manager) {
+        manager.aiGatewayLogSettingsResources()
+            .createOrUpdateWithResponse("example-rg", "firewall1",
+                new AiGatewayLogSettingsResourceInner().withProperties(new AiGatewayLogSettingsProperties()
+                    .withTargetType(AiGatewayLogTargetType.STORAGE_ACCOUNT)
+                    .withStorageAccount(new AiGatewayLogStorageAccount().withArmId(
+                        "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/example-rg/providers/Microsoft.Storage/storageAccounts/aigwlogs")
+                        .withContainerName("updated-logs"))),
+                com.azure.core.util.Context.NONE);
+    }
+}
+```
+
+### AiGatewayLogSettingsResources_Delete
+
+```java
+/**
+ * Samples for AiGatewayLogSettingsResources Delete.
+ */
+public final class AiGatewayLogSettingsResourcesDeleteSamples {
+    /*
+     * x-ms-original-file: 2026-11-27-preview/AiGatewayLogSettingsResources_Delete.json
+     */
+    /**
+     * Sample code: AiGatewayLogSettingsResources_Delete.
+     * 
+     * @param manager Entry point to PaloAltoNetworksNgfwManager.
+     */
+    public static void aiGatewayLogSettingsResourcesDelete(
+        com.azure.resourcemanager.paloaltonetworks.ngfw.PaloAltoNetworksNgfwManager manager) {
+        manager.aiGatewayLogSettingsResources()
+            .deleteByResourceGroupWithResponse("example-rg", "firewall1", com.azure.core.util.Context.NONE);
+    }
+}
+```
+
+### AiGatewayLogSettingsResources_Get
+
+```java
+/**
+ * Samples for AiGatewayLogSettingsResources Get.
+ */
+public final class AiGatewayLogSettingsResourcesGetSamples {
+    /*
+     * x-ms-original-file: 2026-11-27-preview/AiGatewayLogSettingsResources_Get.json
+     */
+    /**
+     * Sample code: AiGatewayLogSettingsResources_Get.
+     * 
+     * @param manager Entry point to PaloAltoNetworksNgfwManager.
+     */
+    public static void aiGatewayLogSettingsResourcesGet(
+        com.azure.resourcemanager.paloaltonetworks.ngfw.PaloAltoNetworksNgfwManager manager) {
+        manager.aiGatewayLogSettingsResources()
+            .getWithResponse("example-rg", "firewall1", com.azure.core.util.Context.NONE);
+    }
+}
+```
+
+### AiGatewayLogSettingsResources_ListByFirewall
+
+```java
+/**
+ * Samples for AiGatewayLogSettingsResources ListByFirewall.
+ */
+public final class AiGatewayLogSettingsResourcesListByFirewallSamples {
+    /*
+     * x-ms-original-file: 2026-11-27-preview/AiGatewayLogSettingsResources_ListByFirewall.json
+     */
+    /**
+     * Sample code: AiGatewayLogSettingsResources_ListByFirewall.
+     * 
+     * @param manager Entry point to PaloAltoNetworksNgfwManager.
+     */
+    public static void aiGatewayLogSettingsResourcesListByFirewall(
+        com.azure.resourcemanager.paloaltonetworks.ngfw.PaloAltoNetworksNgfwManager manager) {
+        manager.aiGatewayLogSettingsResources()
+            .listByFirewall("example-rg", "firewall1", com.azure.core.util.Context.NONE);
+    }
+}
+```
+
 ### CertificateObjectGlobalRulestack_CreateOrUpdate
 
 ```java
@@ -169,7 +328,7 @@ import com.azure.resourcemanager.paloaltonetworks.ngfw.models.BooleanEnum;
  */
 public final class CertificateObjectGlobalRulestackCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/CertificateObjectGlobalRulestack_CreateOrUpdate_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/CertificateObjectGlobalRulestack_CreateOrUpdate_MinimumSet_Gen.json
      */
     /**
      * Sample code: CertificateObjectGlobalRulestack_CreateOrUpdate_MinimumSet_Gen.
@@ -185,7 +344,7 @@ public final class CertificateObjectGlobalRulestackCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/CertificateObjectGlobalRulestack_CreateOrUpdate_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/CertificateObjectGlobalRulestack_CreateOrUpdate_MaximumSet_Gen.json
      */
     /**
      * Sample code: CertificateObjectGlobalRulestack_CreateOrUpdate_MaximumSet_Gen.
@@ -214,7 +373,7 @@ public final class CertificateObjectGlobalRulestackCreateOrUpdateSamples {
  */
 public final class CertificateObjectGlobalRulestackDeleteSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/CertificateObjectGlobalRulestack_Delete_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/CertificateObjectGlobalRulestack_Delete_MaximumSet_Gen.json
      */
     /**
      * Sample code: CertificateObjectGlobalRulestack_Delete_MaximumSet_Gen.
@@ -227,7 +386,7 @@ public final class CertificateObjectGlobalRulestackDeleteSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/CertificateObjectGlobalRulestack_Delete_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/CertificateObjectGlobalRulestack_Delete_MinimumSet_Gen.json
      */
     /**
      * Sample code: CertificateObjectGlobalRulestack_Delete_MinimumSet_Gen.
@@ -249,7 +408,7 @@ public final class CertificateObjectGlobalRulestackDeleteSamples {
  */
 public final class CertificateObjectGlobalRulestackGetSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/CertificateObjectGlobalRulestack_Get_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/CertificateObjectGlobalRulestack_Get_MinimumSet_Gen.json
      */
     /**
      * Sample code: CertificateObjectGlobalRulestack_Get_MinimumSet_Gen.
@@ -263,7 +422,7 @@ public final class CertificateObjectGlobalRulestackGetSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/CertificateObjectGlobalRulestack_Get_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/CertificateObjectGlobalRulestack_Get_MaximumSet_Gen.json
      */
     /**
      * Sample code: CertificateObjectGlobalRulestack_Get_MaximumSet_Gen.
@@ -286,7 +445,7 @@ public final class CertificateObjectGlobalRulestackGetSamples {
  */
 public final class CertificateObjectGlobalRulestackListSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/CertificateObjectGlobalRulestack_List_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/CertificateObjectGlobalRulestack_List_MaximumSet_Gen.json
      */
     /**
      * Sample code: CertificateObjectGlobalRulestack_List_MaximumSet_Gen.
@@ -299,7 +458,7 @@ public final class CertificateObjectGlobalRulestackListSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/CertificateObjectGlobalRulestack_List_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/CertificateObjectGlobalRulestack_List_MinimumSet_Gen.json
      */
     /**
      * Sample code: CertificateObjectGlobalRulestack_List_MinimumSet_Gen.
@@ -323,7 +482,7 @@ import com.azure.resourcemanager.paloaltonetworks.ngfw.models.BooleanEnum;
  */
 public final class CertificateObjectLocalRulestackCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/CertificateObjectLocalRulestack_CreateOrUpdate_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/CertificateObjectLocalRulestack_CreateOrUpdate_MinimumSet_Gen.json
      */
     /**
      * Sample code: CertificateObjectLocalRulestack_CreateOrUpdate_MinimumSet_Gen.
@@ -340,7 +499,7 @@ public final class CertificateObjectLocalRulestackCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/CertificateObjectLocalRulestack_CreateOrUpdate_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/CertificateObjectLocalRulestack_CreateOrUpdate_MaximumSet_Gen.json
      */
     /**
      * Sample code: CertificateObjectLocalRulestack_CreateOrUpdate_MaximumSet_Gen.
@@ -370,7 +529,7 @@ public final class CertificateObjectLocalRulestackCreateOrUpdateSamples {
  */
 public final class CertificateObjectLocalRulestackDeleteSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/CertificateObjectLocalRulestack_Delete_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/CertificateObjectLocalRulestack_Delete_MaximumSet_Gen.json
      */
     /**
      * Sample code: CertificateObjectLocalRulestack_Delete_MaximumSet_Gen.
@@ -384,7 +543,7 @@ public final class CertificateObjectLocalRulestackDeleteSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/CertificateObjectLocalRulestack_Delete_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/CertificateObjectLocalRulestack_Delete_MinimumSet_Gen.json
      */
     /**
      * Sample code: CertificateObjectLocalRulestack_Delete_MinimumSet_Gen.
@@ -407,7 +566,7 @@ public final class CertificateObjectLocalRulestackDeleteSamples {
  */
 public final class CertificateObjectLocalRulestackGetSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/CertificateObjectLocalRulestack_Get_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/CertificateObjectLocalRulestack_Get_MaximumSet_Gen.json
      */
     /**
      * Sample code: CertificateObjectLocalRulestack_Get_MaximumSet_Gen.
@@ -421,7 +580,7 @@ public final class CertificateObjectLocalRulestackGetSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/CertificateObjectLocalRulestack_Get_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/CertificateObjectLocalRulestack_Get_MinimumSet_Gen.json
      */
     /**
      * Sample code: CertificateObjectLocalRulestack_Get_MinimumSet_Gen.
@@ -444,7 +603,7 @@ public final class CertificateObjectLocalRulestackGetSamples {
  */
 public final class CertificateObjectLocalRulestackListByLocalRulestacksSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/CertificateObjectLocalRulestack_ListByLocalRulestacks_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/CertificateObjectLocalRulestack_ListByLocalRulestacks_MaximumSet_Gen.json
      */
     /**
      * Sample code: CertificateObjectLocalRulestack_ListByLocalRulestacks_MaximumSet_Gen.
@@ -458,7 +617,7 @@ public final class CertificateObjectLocalRulestackListByLocalRulestacksSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/CertificateObjectLocalRulestack_ListByLocalRulestacks_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/CertificateObjectLocalRulestack_ListByLocalRulestacks_MinimumSet_Gen.json
      */
     /**
      * Sample code: CertificateObjectLocalRulestack_ListByLocalRulestacks_MinimumSet_Gen.
@@ -489,7 +648,7 @@ import java.util.Arrays;
 public final class CustomCaptureConfigurationsFirewallResourcesCreateOrUpdateSamples {
     /*
      * x-ms-original-file:
-     * 2026-07-29-preview/CustomCaptureConfigurationsFirewallResources_CreateOrUpdate_MaximumSet_Gen.json
+     * 2026-11-27-preview/CustomCaptureConfigurationsFirewallResources_CreateOrUpdate_MaximumSet_Gen.json
      */
     /**
      * Sample code: CustomCaptureConfigurationsFirewallResources_CreateOrUpdate_MaximumSet_Gen.
@@ -518,7 +677,7 @@ public final class CustomCaptureConfigurationsFirewallResourcesCreateOrUpdateSam
 
     /*
      * x-ms-original-file:
-     * 2026-07-29-preview/CustomCaptureConfigurationsFirewallResources_CreateOrUpdate_MinimumSet_Gen.json
+     * 2026-11-27-preview/CustomCaptureConfigurationsFirewallResources_CreateOrUpdate_MinimumSet_Gen.json
      */
     /**
      * Sample code: CustomCaptureConfigurationsFirewallResources_CreateOrUpdate_MinimumSet_Gen.
@@ -553,7 +712,7 @@ public final class CustomCaptureConfigurationsFirewallResourcesCreateOrUpdateSam
  */
 public final class CustomCaptureConfigurationsFirewallResourcesDeleteSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/CustomCaptureConfigurationsFirewallResources_Delete_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/CustomCaptureConfigurationsFirewallResources_Delete_MinimumSet_Gen.json
      */
     /**
      * Sample code: CustomCaptureConfigurationsFirewallResources_Delete_MinimumSet_Gen.
@@ -567,7 +726,7 @@ public final class CustomCaptureConfigurationsFirewallResourcesDeleteSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/CustomCaptureConfigurationsFirewallResources_Delete_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/CustomCaptureConfigurationsFirewallResources_Delete_MaximumSet_Gen.json
      */
     /**
      * Sample code: CustomCaptureConfigurationsFirewallResources_Delete_MaximumSet_Gen.
@@ -590,7 +749,7 @@ public final class CustomCaptureConfigurationsFirewallResourcesDeleteSamples {
  */
 public final class CustomCaptureConfigurationsFirewallResourcesGetSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/CustomCaptureConfigurationsFirewallResources_Get_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/CustomCaptureConfigurationsFirewallResources_Get_MinimumSet_Gen.json
      */
     /**
      * Sample code: CustomCaptureConfigurationsFirewallResources_Get_MinimumSet_Gen.
@@ -604,7 +763,7 @@ public final class CustomCaptureConfigurationsFirewallResourcesGetSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/CustomCaptureConfigurationsFirewallResources_Get_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/CustomCaptureConfigurationsFirewallResources_Get_MaximumSet_Gen.json
      */
     /**
      * Sample code: CustomCaptureConfigurationsFirewallResources_Get_MaximumSet_Gen.
@@ -628,7 +787,7 @@ public final class CustomCaptureConfigurationsFirewallResourcesGetSamples {
 public final class CustomCaptureConfigurationsFirewallResourcesListByFirewallSamples {
     /*
      * x-ms-original-file:
-     * 2026-07-29-preview/CustomCaptureConfigurationsFirewallResources_ListByFirewall_MaximumSet_Gen.json
+     * 2026-11-27-preview/CustomCaptureConfigurationsFirewallResources_ListByFirewall_MaximumSet_Gen.json
      */
     /**
      * Sample code: CustomCaptureConfigurationsFirewallResources_ListByFirewall_MaximumSet_Gen.
@@ -643,7 +802,7 @@ public final class CustomCaptureConfigurationsFirewallResourcesListByFirewallSam
 
     /*
      * x-ms-original-file:
-     * 2026-07-29-preview/CustomCaptureConfigurationsFirewallResources_ListByFirewall_MinimumSet_Gen.json
+     * 2026-11-27-preview/CustomCaptureConfigurationsFirewallResources_ListByFirewall_MinimumSet_Gen.json
      */
     /**
      * Sample code: CustomCaptureConfigurationsFirewallResources_ListByFirewall_MinimumSet_Gen.
@@ -666,7 +825,7 @@ public final class CustomCaptureConfigurationsFirewallResourcesListByFirewallSam
  */
 public final class FirewallStatusGetSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/FirewallStatus_Get_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/FirewallStatus_Get_MinimumSet_Gen.json
      */
     /**
      * Sample code: FirewallStatus_Get_MinimumSet_Gen.
@@ -679,7 +838,7 @@ public final class FirewallStatusGetSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/FirewallStatus_Get_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/FirewallStatus_Get_MaximumSet_Gen.json
      */
     /**
      * Sample code: FirewallStatus_Get_MaximumSet_Gen.
@@ -701,7 +860,7 @@ public final class FirewallStatusGetSamples {
  */
 public final class FirewallStatusListByFirewallsSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/FirewallStatus_ListByFirewalls_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/FirewallStatus_ListByFirewalls_MaximumSet_Gen.json
      */
     /**
      * Sample code: FirewallStatus_ListByFirewalls_MaximumSet_Gen.
@@ -714,7 +873,7 @@ public final class FirewallStatusListByFirewallsSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/FirewallStatus_ListByFirewalls_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/FirewallStatus_ListByFirewalls_MinimumSet_Gen.json
      */
     /**
      * Sample code: FirewallStatus_ListByFirewalls_MinimumSet_Gen.
@@ -731,6 +890,7 @@ public final class FirewallStatusListByFirewallsSamples {
 ### Firewalls_CreateOrUpdate
 
 ```java
+import com.azure.resourcemanager.paloaltonetworks.ngfw.models.AiGatewayConfig;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.AzureResourceManagerManagedIdentityProperties;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.AzureResourceManagerUserAssignedIdentity;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.BillingCycle;
@@ -743,6 +903,7 @@ import com.azure.resourcemanager.paloaltonetworks.ngfw.models.EndpointConfigurat
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.FrontendSetting;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.IpAddress;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.IpAddressSpace;
+import com.azure.resourcemanager.paloaltonetworks.ngfw.models.LoadDistribution;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.ManagedIdentityType;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.MarketplaceDetails;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.MarketplaceSubscriptionStatus;
@@ -752,6 +913,7 @@ import com.azure.resourcemanager.paloaltonetworks.ngfw.models.PanoramaConfig;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.PlanData;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.ProtocolType;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.RulestackDetails;
+import com.azure.resourcemanager.paloaltonetworks.ngfw.models.TcpReset;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.UsageType;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.VnetConfiguration;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.VwanConfiguration;
@@ -764,7 +926,41 @@ import java.util.Map;
  */
 public final class FirewallsCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/Firewalls_CreateOrUpdate_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/Firewalls_CreateOrUpdate_AiGateway.json
+     */
+    /**
+     * Sample code: Firewalls_CreateOrUpdate_AiGateway.
+     * 
+     * @param manager Entry point to PaloAltoNetworksNgfwManager.
+     */
+    public static void firewallsCreateOrUpdateAiGateway(
+        com.azure.resourcemanager.paloaltonetworks.ngfw.PaloAltoNetworksNgfwManager manager) {
+        manager.firewalls()
+            .define("firewall1")
+            .withRegion("eastus")
+            .withExistingResourceGroup("example-rg")
+            .withNetworkProfile(new NetworkProfile().withNetworkType(NetworkType.VNET)
+                .withPublicIps(Arrays.asList(new IpAddress().withResourceId(
+                    "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/example-rg/providers/Microsoft.Network/publicIPAddresses/firewall-ip")))
+                .withEnableEgressNat(EgressNat.ENABLED))
+            .withDnsSettings(new DnsSettings())
+            .withPlanData(new PlanData().withBillingCycle(BillingCycle.MONTHLY).withPlanId("example-airsm-plan"))
+            .withMarketplaceDetails(
+                new MarketplaceDetails().withOfferId("example-offer").withPublisherId("example-publisher"))
+            .withIdentity(new AzureResourceManagerManagedIdentityProperties()
+                .withType(ManagedIdentityType.USER_ASSIGNED)
+                .withUserAssignedIdentities(mapOf(
+                    "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/example-rg/providers/Microsoft.ManagedIdentity/userAssignedIdentities/firewall-identity",
+                    new AzureResourceManagerUserAssignedIdentity())))
+            .withAigwConfig(new AiGatewayConfig().withName("gateway1")
+                .withFqdnPrefix("gateway1")
+                .withPublicIp(new IpAddress().withResourceId(
+                    "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/example-rg/providers/Microsoft.Network/publicIPAddresses/gateway-ip")))
+            .create();
+    }
+
+    /*
+     * x-ms-original-file: 2026-11-27-preview/Firewalls_CreateOrUpdate_MaximumSet_Gen.json
      */
     /**
      * Sample code: Firewalls_CreateOrUpdate_MaximumSet_Gen.
@@ -813,7 +1009,9 @@ public final class FirewallsCreateOrUpdateSamples {
                     "/subscriptions/01c7d41f-afaf-464e-8a8b-5c6f9f98cee8/resourceGroups/mj-liftr-integration/providers/Microsoft.Network/publicIPAddresses/mj-liftr-integration-egressNatIp1")
                     .withAddress("20.22.92.111")))
                 .withTrustedRanges(Arrays.asList("20.22.92.11"))
-                .withPrivateSourceNatRulesDestination(Arrays.asList("20.22.92.11")))
+                .withPrivateSourceNatRulesDestination(Arrays.asList("20.22.92.11"))
+                .withOutboundIdleTimeoutInMinutes(20)
+                .withOutboundTcpReset(TcpReset.ENABLED))
             .withDnsSettings(new DnsSettings().withEnableDnsProxy(DnsProxy.DISABLED)
                 .withEnabledDnsType(EnabledDnsType.CUSTOM)
                 .withDnsServers(Arrays.asList(new IpAddress().withResourceId(
@@ -832,6 +1030,7 @@ public final class FirewallsCreateOrUpdateSamples {
                         .withPrincipalId("aaaaaaaaaaaaaaa"))))
             .withPanEtag("2bf4a339-294d-4c25-b0b2-ef649e9f5c12")
             .withFirewallSku("PREMIUM")
+            .withSessionDrainTimeoutInMinutes(30)
             .withIsPanoramaManaged(BooleanEnum.TRUE)
             .withPanoramaConfig(new PanoramaConfig().withConfigString("bas64EncodedString"))
             .withAssociatedRulestack(
@@ -845,12 +1044,51 @@ public final class FirewallsCreateOrUpdateSamples {
                 .withBackendConfiguration(new EndpointConfiguration().withPort("80")
                     .withAddress(new IpAddress().withResourceId(
                         "/subscriptions/01c7d41f-afaf-464e-8a8b-5c6f9f98cee8/resourceGroups/mj-liftr-integration/providers/Microsoft.Network/publicIPAddresses/mj-liftr-integration-frontendSettingIp2")
-                        .withAddress("20.22.32.136")))))
+                        .withAddress("20.22.32.136")))
+                .withIdleTimeoutInMinutes(15)
+                .withTcpReset(TcpReset.DISABLED)
+                .withLoadDistribution(LoadDistribution.SOURCE_IP)))
             .create();
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/Firewalls_CreateOrUpdate_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/Firewalls_CreateOrUpdate_AiGateway_Update.json
+     */
+    /**
+     * Sample code: Firewalls_CreateOrUpdate_AiGateway_Update.
+     * 
+     * @param manager Entry point to PaloAltoNetworksNgfwManager.
+     */
+    public static void firewallsCreateOrUpdateAiGatewayUpdate(
+        com.azure.resourcemanager.paloaltonetworks.ngfw.PaloAltoNetworksNgfwManager manager) {
+        manager.firewalls()
+            .define("firewall1")
+            .withRegion("eastus")
+            .withExistingResourceGroup("example-rg")
+            .withNetworkProfile(new NetworkProfile().withNetworkType(NetworkType.VNET)
+                .withPublicIps(Arrays.asList(new IpAddress().withResourceId(
+                    "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/example-rg/providers/Microsoft.Network/publicIPAddresses/firewall-ip")))
+                .withEnableEgressNat(EgressNat.ENABLED))
+            .withDnsSettings(new DnsSettings())
+            .withPlanData(new PlanData().withBillingCycle(BillingCycle.MONTHLY).withPlanId("example-airsm-plan"))
+            .withMarketplaceDetails(
+                new MarketplaceDetails().withOfferId("example-offer").withPublisherId("example-publisher"))
+            .withTags(mapOf("environment", "production"))
+            .withIdentity(new AzureResourceManagerManagedIdentityProperties()
+                .withType(ManagedIdentityType.USER_ASSIGNED)
+                .withUserAssignedIdentities(mapOf(
+                    "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/example-rg/providers/Microsoft.ManagedIdentity/userAssignedIdentities/firewall-identity",
+                    new AzureResourceManagerUserAssignedIdentity())))
+            .withAigwConfig(new AiGatewayConfig().withName("gateway1")
+                .withFqdnPrefix("gateway1")
+                .withPublicIp(new IpAddress().withResourceId(
+                    "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/example-rg/providers/Microsoft.Network/publicIPAddresses/gateway-ip"))
+                .withPort(8788))
+            .create();
+    }
+
+    /*
+     * x-ms-original-file: 2026-11-27-preview/Firewalls_CreateOrUpdate_MinimumSet_Gen.json
      */
     /**
      * Sample code: Firewalls_CreateOrUpdate_MinimumSet_Gen.
@@ -897,7 +1135,7 @@ public final class FirewallsCreateOrUpdateSamples {
  */
 public final class FirewallsDeleteSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/Firewalls_Delete_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/Firewalls_Delete_MinimumSet_Gen.json
      */
     /**
      * Sample code: Firewalls_Delete_MinimumSet_Gen.
@@ -910,7 +1148,7 @@ public final class FirewallsDeleteSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/Firewalls_Delete_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/Firewalls_Delete_MaximumSet_Gen.json
      */
     /**
      * Sample code: Firewalls_Delete_MaximumSet_Gen.
@@ -932,7 +1170,7 @@ public final class FirewallsDeleteSamples {
  */
 public final class FirewallsGetByResourceGroupSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/Firewalls_Get_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/Firewalls_Get_MaximumSet_Gen.json
      */
     /**
      * Sample code: Firewalls_Get_MaximumSet_Gen.
@@ -946,7 +1184,7 @@ public final class FirewallsGetByResourceGroupSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/Firewalls_Get_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/Firewalls_Get_MinimumSet_Gen.json
      */
     /**
      * Sample code: Firewalls_Get_MinimumSet_Gen.
@@ -957,6 +1195,19 @@ public final class FirewallsGetByResourceGroupSamples {
         firewallsGetMinimumSetGen(com.azure.resourcemanager.paloaltonetworks.ngfw.PaloAltoNetworksNgfwManager manager) {
         manager.firewalls()
             .getByResourceGroupWithResponse("firewall-rg", "firewall1", com.azure.core.util.Context.NONE);
+    }
+
+    /*
+     * x-ms-original-file: 2026-11-27-preview/Firewalls_Get_AiGateway.json
+     */
+    /**
+     * Sample code: Firewalls_Get_AiGateway.
+     * 
+     * @param manager Entry point to PaloAltoNetworksNgfwManager.
+     */
+    public static void
+        firewallsGetAiGateway(com.azure.resourcemanager.paloaltonetworks.ngfw.PaloAltoNetworksNgfwManager manager) {
+        manager.firewalls().getByResourceGroupWithResponse("example-rg", "firewall1", com.azure.core.util.Context.NONE);
     }
 }
 ```
@@ -969,7 +1220,7 @@ public final class FirewallsGetByResourceGroupSamples {
  */
 public final class FirewallsGetGlobalRulestackSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/Firewalls_getGlobalRulestack_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/Firewalls_getGlobalRulestack_MaximumSet_Gen.json
      */
     /**
      * Sample code: Firewalls_getGlobalRulestack_MaximumSet_Gen.
@@ -983,7 +1234,7 @@ public final class FirewallsGetGlobalRulestackSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/Firewalls_getGlobalRulestack_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/Firewalls_getGlobalRulestack_MinimumSet_Gen.json
      */
     /**
      * Sample code: Firewalls_getGlobalRulestack_MinimumSet_Gen.
@@ -1006,7 +1257,7 @@ public final class FirewallsGetGlobalRulestackSamples {
  */
 public final class FirewallsGetLogProfileSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/Firewalls_getLogProfile_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/Firewalls_getLogProfile_MinimumSet_Gen.json
      */
     /**
      * Sample code: Firewalls_getLogProfile_MinimumSet_Gen.
@@ -1019,7 +1270,7 @@ public final class FirewallsGetLogProfileSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/Firewalls_getLogProfile_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/Firewalls_getLogProfile_MaximumSet_Gen.json
      */
     /**
      * Sample code: Firewalls_getLogProfile_MaximumSet_Gen.
@@ -1041,7 +1292,7 @@ public final class FirewallsGetLogProfileSamples {
  */
 public final class FirewallsGetSupportInfoSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/Firewalls_getSupportInfo_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/Firewalls_getSupportInfo_MinimumSet_Gen.json
      */
     /**
      * Sample code: Firewalls_getSupportInfo_MinimumSet_Gen.
@@ -1055,7 +1306,7 @@ public final class FirewallsGetSupportInfoSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/Firewalls_getSupportInfo_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/Firewalls_getSupportInfo_MaximumSet_Gen.json
      */
     /**
      * Sample code: Firewalls_getSupportInfo_MaximumSet_Gen.
@@ -1078,7 +1329,7 @@ public final class FirewallsGetSupportInfoSamples {
  */
 public final class FirewallsListSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/Firewalls_ListBySubscription_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/Firewalls_ListBySubscription_MinimumSet_Gen.json
      */
     /**
      * Sample code: Firewalls_ListBySubscription_MinimumSet_Gen.
@@ -1091,7 +1342,7 @@ public final class FirewallsListSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/Firewalls_ListBySubscription_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/Firewalls_ListBySubscription_MaximumSet_Gen.json
      */
     /**
      * Sample code: Firewalls_ListBySubscription_MaximumSet_Gen.
@@ -1113,7 +1364,7 @@ public final class FirewallsListSamples {
  */
 public final class FirewallsListByResourceGroupSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/Firewalls_ListByResourceGroup_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/Firewalls_ListByResourceGroup_MaximumSet_Gen.json
      */
     /**
      * Sample code: Firewalls_ListByResourceGroup_MaximumSet_Gen.
@@ -1126,7 +1377,7 @@ public final class FirewallsListByResourceGroupSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/Firewalls_ListByResourceGroup_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/Firewalls_ListByResourceGroup_MinimumSet_Gen.json
      */
     /**
      * Sample code: Firewalls_ListByResourceGroup_MinimumSet_Gen.
@@ -1157,7 +1408,7 @@ import com.azure.resourcemanager.paloaltonetworks.ngfw.models.StorageAccount;
  */
 public final class FirewallsSaveLogProfileSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/Firewalls_saveLogProfile_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/Firewalls_saveLogProfile_MaximumSet_Gen.json
      */
     /**
      * Sample code: Firewalls_saveLogProfile_MaximumSet_Gen.
@@ -1232,7 +1483,7 @@ public final class FirewallsSaveLogProfileSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/Firewalls_saveLogProfile_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/Firewalls_saveLogProfile_MinimumSet_Gen.json
      */
     /**
      * Sample code: Firewalls_saveLogProfile_MinimumSet_Gen.
@@ -1264,6 +1515,7 @@ import com.azure.resourcemanager.paloaltonetworks.ngfw.models.FirewallResourceUp
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.FrontendSetting;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.IpAddress;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.IpAddressSpace;
+import com.azure.resourcemanager.paloaltonetworks.ngfw.models.LoadDistribution;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.ManagedIdentityType;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.MarketplaceDetails;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.MarketplaceSubscriptionStatus;
@@ -1273,6 +1525,7 @@ import com.azure.resourcemanager.paloaltonetworks.ngfw.models.PanoramaConfig;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.PlanData;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.ProtocolType;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.RulestackDetails;
+import com.azure.resourcemanager.paloaltonetworks.ngfw.models.TcpReset;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.UsageType;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.VnetConfiguration;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.VwanConfiguration;
@@ -1285,7 +1538,7 @@ import java.util.Map;
  */
 public final class FirewallsUpdateSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/Firewalls_Update_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/Firewalls_Update_MinimumSet_Gen.json
      */
     /**
      * Sample code: Firewalls_Update_MinimumSet_Gen.
@@ -1301,7 +1554,7 @@ public final class FirewallsUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/Firewalls_Update_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/Firewalls_Update_MaximumSet_Gen.json
      */
     /**
      * Sample code: Firewalls_Update_MaximumSet_Gen.
@@ -1356,7 +1609,9 @@ public final class FirewallsUpdateSamples {
                         "/subscriptions/01c7d41f-afaf-464e-8a8b-5c6f9f98cee8/resourceGroups/mj-liftr-integration/providers/Microsoft.Network/publicIPAddresses/mj-liftr-integration-egressNatIp1")
                         .withAddress("20.22.92.111")))
                     .withTrustedRanges(Arrays.asList("20.22.92.11"))
-                    .withPrivateSourceNatRulesDestination(Arrays.asList("20.22.92.11")))
+                    .withPrivateSourceNatRulesDestination(Arrays.asList("20.22.92.11"))
+                    .withOutboundIdleTimeoutInMinutes(20)
+                    .withOutboundTcpReset(TcpReset.ENABLED))
                 .withIsPanoramaManaged(BooleanEnum.TRUE)
                 .withPanoramaConfig(new PanoramaConfig().withConfigString("bas64EncodedString"))
                 .withAssociatedRulestack(new RulestackDetails().withResourceId("aaaaaaaaaa")
@@ -1376,7 +1631,10 @@ public final class FirewallsUpdateSamples {
                     .withBackendConfiguration(new EndpointConfiguration().withPort("80")
                         .withAddress(new IpAddress().withResourceId(
                             "/subscriptions/01c7d41f-afaf-464e-8a8b-5c6f9f98cee8/resourceGroups/mj-liftr-integration/providers/Microsoft.Network/publicIPAddresses/mj-liftr-integration-frontendSettingIp2")
-                            .withAddress("20.22.32.136")))))
+                            .withAddress("20.22.32.136")))
+                    .withIdleTimeoutInMinutes(15)
+                    .withTcpReset(TcpReset.DISABLED)
+                    .withLoadDistribution(LoadDistribution.SOURCE_IP)))
                 .withPlanData(new PlanData().withUsageType(UsageType.PAYG)
                     .withBillingCycle(BillingCycle.WEEKLY)
                     .withPlanId("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"))
@@ -1411,7 +1669,7 @@ import java.util.Arrays;
  */
 public final class FqdnListGlobalRulestackCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/FqdnListGlobalRulestack_CreateOrUpdate_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/FqdnListGlobalRulestack_CreateOrUpdate_MaximumSet_Gen.json
      */
     /**
      * Sample code: FqdnListGlobalRulestack_CreateOrUpdate_MaximumSet_Gen.
@@ -1430,7 +1688,7 @@ public final class FqdnListGlobalRulestackCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/FqdnListGlobalRulestack_CreateOrUpdate_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/FqdnListGlobalRulestack_CreateOrUpdate_MinimumSet_Gen.json
      */
     /**
      * Sample code: FqdnListGlobalRulestack_CreateOrUpdate_MinimumSet_Gen.
@@ -1455,7 +1713,7 @@ public final class FqdnListGlobalRulestackCreateOrUpdateSamples {
  */
 public final class FqdnListGlobalRulestackDeleteSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/FqdnListGlobalRulestack_Delete_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/FqdnListGlobalRulestack_Delete_MaximumSet_Gen.json
      */
     /**
      * Sample code: FqdnListGlobalRulestack_Delete_MaximumSet_Gen.
@@ -1468,7 +1726,7 @@ public final class FqdnListGlobalRulestackDeleteSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/FqdnListGlobalRulestack_Delete_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/FqdnListGlobalRulestack_Delete_MinimumSet_Gen.json
      */
     /**
      * Sample code: FqdnListGlobalRulestack_Delete_MinimumSet_Gen.
@@ -1490,7 +1748,7 @@ public final class FqdnListGlobalRulestackDeleteSamples {
  */
 public final class FqdnListGlobalRulestackGetSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/FqdnListGlobalRulestack_Get_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/FqdnListGlobalRulestack_Get_MaximumSet_Gen.json
      */
     /**
      * Sample code: FqdnListGlobalRulestack_Get_MaximumSet_Gen.
@@ -1503,7 +1761,7 @@ public final class FqdnListGlobalRulestackGetSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/FqdnListGlobalRulestack_Get_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/FqdnListGlobalRulestack_Get_MinimumSet_Gen.json
      */
     /**
      * Sample code: FqdnListGlobalRulestack_Get_MinimumSet_Gen.
@@ -1525,7 +1783,7 @@ public final class FqdnListGlobalRulestackGetSamples {
  */
 public final class FqdnListGlobalRulestackListSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/FqdnListGlobalRulestack_List_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/FqdnListGlobalRulestack_List_MinimumSet_Gen.json
      */
     /**
      * Sample code: FqdnListGlobalRulestack_List_MinimumSet_Gen.
@@ -1538,7 +1796,7 @@ public final class FqdnListGlobalRulestackListSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/FqdnListGlobalRulestack_List_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/FqdnListGlobalRulestack_List_MaximumSet_Gen.json
      */
     /**
      * Sample code: FqdnListGlobalRulestack_List_MaximumSet_Gen.
@@ -1562,7 +1820,7 @@ import java.util.Arrays;
  */
 public final class FqdnListLocalRulestackCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/FqdnListLocalRulestack_CreateOrUpdate_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/FqdnListLocalRulestack_CreateOrUpdate_MaximumSet_Gen.json
      */
     /**
      * Sample code: FqdnListLocalRulestack_CreateOrUpdate_MaximumSet_Gen.
@@ -1582,7 +1840,7 @@ public final class FqdnListLocalRulestackCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/FqdnListLocalRulestack_CreateOrUpdate_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/FqdnListLocalRulestack_CreateOrUpdate_MinimumSet_Gen.json
      */
     /**
      * Sample code: FqdnListLocalRulestack_CreateOrUpdate_MinimumSet_Gen.
@@ -1608,7 +1866,7 @@ public final class FqdnListLocalRulestackCreateOrUpdateSamples {
  */
 public final class FqdnListLocalRulestackDeleteSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/FqdnListLocalRulestack_Delete_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/FqdnListLocalRulestack_Delete_MinimumSet_Gen.json
      */
     /**
      * Sample code: FqdnListLocalRulestack_Delete_MinimumSet_Gen.
@@ -1621,7 +1879,7 @@ public final class FqdnListLocalRulestackDeleteSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/FqdnListLocalRulestack_Delete_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/FqdnListLocalRulestack_Delete_MaximumSet_Gen.json
      */
     /**
      * Sample code: FqdnListLocalRulestack_Delete_MaximumSet_Gen.
@@ -1643,7 +1901,7 @@ public final class FqdnListLocalRulestackDeleteSamples {
  */
 public final class FqdnListLocalRulestackGetSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/FqdnListLocalRulestack_Get_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/FqdnListLocalRulestack_Get_MinimumSet_Gen.json
      */
     /**
      * Sample code: FqdnListLocalRulestack_Get_MinimumSet_Gen.
@@ -1657,7 +1915,7 @@ public final class FqdnListLocalRulestackGetSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/FqdnListLocalRulestack_Get_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/FqdnListLocalRulestack_Get_MaximumSet_Gen.json
      */
     /**
      * Sample code: FqdnListLocalRulestack_Get_MaximumSet_Gen.
@@ -1680,7 +1938,7 @@ public final class FqdnListLocalRulestackGetSamples {
  */
 public final class FqdnListLocalRulestackListByLocalRulestacksSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/FqdnListLocalRulestack_ListByLocalRulestacks_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/FqdnListLocalRulestack_ListByLocalRulestacks_MinimumSet_Gen.json
      */
     /**
      * Sample code: FqdnListLocalRulestack_ListByLocalRulestacks_MinimumSet_Gen.
@@ -1693,7 +1951,7 @@ public final class FqdnListLocalRulestackListByLocalRulestacksSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/FqdnListLocalRulestack_ListByLocalRulestacks_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/FqdnListLocalRulestack_ListByLocalRulestacks_MaximumSet_Gen.json
      */
     /**
      * Sample code: FqdnListLocalRulestack_ListByLocalRulestacks_MaximumSet_Gen.
@@ -1715,7 +1973,7 @@ public final class FqdnListLocalRulestackListByLocalRulestacksSamples {
  */
 public final class GlobalRulestackCommitSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/GlobalRulestack_commit_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/GlobalRulestack_commit_MaximumSet_Gen.json
      */
     /**
      * Sample code: GlobalRulestack_commit_MaximumSet_Gen.
@@ -1728,7 +1986,7 @@ public final class GlobalRulestackCommitSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/GlobalRulestack_commit_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/GlobalRulestack_commit_MinimumSet_Gen.json
      */
     /**
      * Sample code: GlobalRulestack_commit_MinimumSet_Gen.
@@ -1761,7 +2019,7 @@ import java.util.Map;
  */
 public final class GlobalRulestackCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/GlobalRulestack_CreateOrUpdate_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/GlobalRulestack_CreateOrUpdate_MinimumSet_Gen.json
      */
     /**
      * Sample code: GlobalRulestack_CreateOrUpdate_MinimumSet_Gen.
@@ -1776,7 +2034,7 @@ public final class GlobalRulestackCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/GlobalRulestack_CreateOrUpdate_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/GlobalRulestack_CreateOrUpdate_MaximumSet_Gen.json
      */
     /**
      * Sample code: GlobalRulestack_CreateOrUpdate_MaximumSet_Gen.
@@ -1832,7 +2090,7 @@ public final class GlobalRulestackCreateOrUpdateSamples {
  */
 public final class GlobalRulestackDeleteSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/GlobalRulestack_Delete_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/GlobalRulestack_Delete_MaximumSet_Gen.json
      */
     /**
      * Sample code: GlobalRulestack_Delete_MaximumSet_Gen.
@@ -1845,7 +2103,7 @@ public final class GlobalRulestackDeleteSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/GlobalRulestack_Delete_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/GlobalRulestack_Delete_MinimumSet_Gen.json
      */
     /**
      * Sample code: GlobalRulestack_Delete_MinimumSet_Gen.
@@ -1867,7 +2125,7 @@ public final class GlobalRulestackDeleteSamples {
  */
 public final class GlobalRulestackGetSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/GlobalRulestack_Get_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/GlobalRulestack_Get_MinimumSet_Gen.json
      */
     /**
      * Sample code: GlobalRulestack_Get_MinimumSet_Gen.
@@ -1880,7 +2138,7 @@ public final class GlobalRulestackGetSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/GlobalRulestack_Get_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/GlobalRulestack_Get_MaximumSet_Gen.json
      */
     /**
      * Sample code: GlobalRulestack_Get_MaximumSet_Gen.
@@ -1902,7 +2160,7 @@ public final class GlobalRulestackGetSamples {
  */
 public final class GlobalRulestackGetChangeLogSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/GlobalRulestack_getChangeLog_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/GlobalRulestack_getChangeLog_MinimumSet_Gen.json
      */
     /**
      * Sample code: GlobalRulestack_getChangeLog_MinimumSet_Gen.
@@ -1915,7 +2173,7 @@ public final class GlobalRulestackGetChangeLogSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/GlobalRulestack_getChangeLog_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/GlobalRulestack_getChangeLog_MaximumSet_Gen.json
      */
     /**
      * Sample code: GlobalRulestack_getChangeLog_MaximumSet_Gen.
@@ -1937,7 +2195,7 @@ public final class GlobalRulestackGetChangeLogSamples {
  */
 public final class GlobalRulestackListSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/GlobalRulestack_List_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/GlobalRulestack_List_MinimumSet_Gen.json
      */
     /**
      * Sample code: GlobalRulestack_List_MinimumSet_Gen.
@@ -1950,7 +2208,7 @@ public final class GlobalRulestackListSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/GlobalRulestack_List_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/GlobalRulestack_List_MaximumSet_Gen.json
      */
     /**
      * Sample code: GlobalRulestack_List_MaximumSet_Gen.
@@ -1974,7 +2232,7 @@ import com.azure.resourcemanager.paloaltonetworks.ngfw.models.AdvSecurityObjectT
  */
 public final class GlobalRulestackListAdvancedSecurityObjectsSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/GlobalRulestack_listAdvancedSecurityObjects_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/GlobalRulestack_listAdvancedSecurityObjects_MaximumSet_Gen.json
      */
     /**
      * Sample code: GlobalRulestack_listAdvancedSecurityObjects_MaximumSet_Gen.
@@ -1989,7 +2247,7 @@ public final class GlobalRulestackListAdvancedSecurityObjectsSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/GlobalRulestack_listAdvancedSecurityObjects_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/GlobalRulestack_listAdvancedSecurityObjects_MinimumSet_Gen.json
      */
     /**
      * Sample code: GlobalRulestack_listAdvancedSecurityObjects_MinimumSet_Gen.
@@ -2013,7 +2271,7 @@ public final class GlobalRulestackListAdvancedSecurityObjectsSamples {
  */
 public final class GlobalRulestackListAppIdsSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/GlobalRulestack_listAppIds_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/GlobalRulestack_listAppIds_MaximumSet_Gen.json
      */
     /**
      * Sample code: GlobalRulestack_listAppIds_MaximumSet_Gen.
@@ -2027,7 +2285,7 @@ public final class GlobalRulestackListAppIdsSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/GlobalRulestack_listAppIds_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/GlobalRulestack_listAppIds_MinimumSet_Gen.json
      */
     /**
      * Sample code: GlobalRulestack_listAppIds_MinimumSet_Gen.
@@ -2050,7 +2308,7 @@ public final class GlobalRulestackListAppIdsSamples {
  */
 public final class GlobalRulestackListCountriesSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/GlobalRulestack_listCountries_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/GlobalRulestack_listCountries_MinimumSet_Gen.json
      */
     /**
      * Sample code: GlobalRulestack_listCountries_MinimumSet_Gen.
@@ -2063,7 +2321,7 @@ public final class GlobalRulestackListCountriesSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/GlobalRulestack_listCountries_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/GlobalRulestack_listCountries_MaximumSet_Gen.json
      */
     /**
      * Sample code: GlobalRulestack_listCountries_MaximumSet_Gen.
@@ -2085,7 +2343,7 @@ public final class GlobalRulestackListCountriesSamples {
  */
 public final class GlobalRulestackListFirewallsSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/GlobalRulestack_listFirewalls_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/GlobalRulestack_listFirewalls_MaximumSet_Gen.json
      */
     /**
      * Sample code: GlobalRulestack_listFirewalls_MaximumSet_Gen.
@@ -2098,7 +2356,7 @@ public final class GlobalRulestackListFirewallsSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/GlobalRulestack_listFirewalls_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/GlobalRulestack_listFirewalls_MinimumSet_Gen.json
      */
     /**
      * Sample code: GlobalRulestack_listFirewalls_MinimumSet_Gen.
@@ -2120,7 +2378,7 @@ public final class GlobalRulestackListFirewallsSamples {
  */
 public final class GlobalRulestackListPredefinedUrlCategoriesSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/GlobalRulestack_listPredefinedUrlCategories_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/GlobalRulestack_listPredefinedUrlCategories_MaximumSet_Gen.json
      */
     /**
      * Sample code: GlobalRulestack_listPredefinedUrlCategories_MaximumSet_Gen.
@@ -2134,7 +2392,7 @@ public final class GlobalRulestackListPredefinedUrlCategoriesSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/GlobalRulestack_listPredefinedUrlCategories_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/GlobalRulestack_listPredefinedUrlCategories_MinimumSet_Gen.json
      */
     /**
      * Sample code: GlobalRulestack_listPredefinedUrlCategories_MinimumSet_Gen.
@@ -2159,7 +2417,7 @@ import com.azure.resourcemanager.paloaltonetworks.ngfw.models.SecurityServicesTy
  */
 public final class GlobalRulestackListSecurityServicesSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/GlobalRulestack_listSecurityServices_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/GlobalRulestack_listSecurityServices_MinimumSet_Gen.json
      */
     /**
      * Sample code: GlobalRulestack_listSecurityServices_MinimumSet_Gen.
@@ -2174,7 +2432,7 @@ public final class GlobalRulestackListSecurityServicesSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/GlobalRulestack_listSecurityServices_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/GlobalRulestack_listSecurityServices_MaximumSet_Gen.json
      */
     /**
      * Sample code: GlobalRulestack_listSecurityServices_MaximumSet_Gen.
@@ -2198,7 +2456,7 @@ public final class GlobalRulestackListSecurityServicesSamples {
  */
 public final class GlobalRulestackRevertSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/GlobalRulestack_revert_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/GlobalRulestack_revert_MinimumSet_Gen.json
      */
     /**
      * Sample code: GlobalRulestack_revert_MinimumSet_Gen.
@@ -2211,7 +2469,7 @@ public final class GlobalRulestackRevertSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/GlobalRulestack_revert_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/GlobalRulestack_revert_MaximumSet_Gen.json
      */
     /**
      * Sample code: GlobalRulestack_revert_MaximumSet_Gen.
@@ -2245,7 +2503,7 @@ import java.util.Map;
  */
 public final class GlobalRulestackUpdateSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/GlobalRulestack_Update_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/GlobalRulestack_Update_MaximumSet_Gen.json
      */
     /**
      * Sample code: GlobalRulestack_Update_MaximumSet_Gen.
@@ -2280,7 +2538,7 @@ public final class GlobalRulestackUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/GlobalRulestack_Update_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/GlobalRulestack_Update_MinimumSet_Gen.json
      */
     /**
      * Sample code: GlobalRulestack_Update_MinimumSet_Gen.
@@ -2325,7 +2583,7 @@ import java.util.Arrays;
  */
 public final class LocalRulesCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/LocalRules_CreateOrUpdate_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/LocalRules_CreateOrUpdate_MinimumSet_Gen.json
      */
     /**
      * Sample code: LocalRules_CreateOrUpdate_MinimumSet_Gen.
@@ -2342,7 +2600,7 @@ public final class LocalRulesCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/LocalRules_CreateOrUpdate_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/LocalRules_CreateOrUpdate_MaximumSet_Gen.json
      */
     /**
      * Sample code: LocalRules_CreateOrUpdate_MaximumSet_Gen.
@@ -2393,7 +2651,7 @@ public final class LocalRulesCreateOrUpdateSamples {
  */
 public final class LocalRulesDeleteSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/LocalRules_Delete_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/LocalRules_Delete_MaximumSet_Gen.json
      */
     /**
      * Sample code: LocalRules_Delete_MaximumSet_Gen.
@@ -2406,7 +2664,7 @@ public final class LocalRulesDeleteSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/LocalRules_Delete_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/LocalRules_Delete_MinimumSet_Gen.json
      */
     /**
      * Sample code: LocalRules_Delete_MinimumSet_Gen.
@@ -2428,7 +2686,7 @@ public final class LocalRulesDeleteSamples {
  */
 public final class LocalRulesGetSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/LocalRules_Get_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/LocalRules_Get_MaximumSet_Gen.json
      */
     /**
      * Sample code: LocalRules_Get_MaximumSet_Gen.
@@ -2441,7 +2699,7 @@ public final class LocalRulesGetSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/LocalRules_Get_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/LocalRules_Get_MinimumSet_Gen.json
      */
     /**
      * Sample code: LocalRules_Get_MinimumSet_Gen.
@@ -2463,7 +2721,7 @@ public final class LocalRulesGetSamples {
  */
 public final class LocalRulesGetCountersSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/LocalRules_getCounters_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/LocalRules_getCounters_MaximumSet_Gen.json
      */
     /**
      * Sample code: LocalRules_getCounters_MaximumSet_Gen.
@@ -2477,7 +2735,7 @@ public final class LocalRulesGetCountersSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/LocalRules_getCounters_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/LocalRules_getCounters_MinimumSet_Gen.json
      */
     /**
      * Sample code: LocalRules_getCounters_MinimumSet_Gen.
@@ -2500,7 +2758,7 @@ public final class LocalRulesGetCountersSamples {
  */
 public final class LocalRulesListByLocalRulestacksSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/LocalRules_ListByLocalRulestacks_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/LocalRules_ListByLocalRulestacks_MinimumSet_Gen.json
      */
     /**
      * Sample code: LocalRules_ListByLocalRulestacks_MinimumSet_Gen.
@@ -2513,7 +2771,7 @@ public final class LocalRulesListByLocalRulestacksSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/LocalRules_ListByLocalRulestacks_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/LocalRules_ListByLocalRulestacks_MaximumSet_Gen.json
      */
     /**
      * Sample code: LocalRules_ListByLocalRulestacks_MaximumSet_Gen.
@@ -2535,7 +2793,7 @@ public final class LocalRulesListByLocalRulestacksSamples {
  */
 public final class LocalRulesRefreshCountersSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/LocalRules_refreshCounters_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/LocalRules_refreshCounters_MinimumSet_Gen.json
      */
     /**
      * Sample code: LocalRules_refreshCounters_MinimumSet_Gen.
@@ -2549,7 +2807,7 @@ public final class LocalRulesRefreshCountersSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/LocalRules_refreshCounters_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/LocalRules_refreshCounters_MaximumSet_Gen.json
      */
     /**
      * Sample code: LocalRules_refreshCounters_MaximumSet_Gen.
@@ -2572,7 +2830,7 @@ public final class LocalRulesRefreshCountersSamples {
  */
 public final class LocalRulesResetCountersSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/LocalRules_resetCounters_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/LocalRules_resetCounters_MaximumSet_Gen.json
      */
     /**
      * Sample code: LocalRules_resetCounters_MaximumSet_Gen.
@@ -2586,7 +2844,7 @@ public final class LocalRulesResetCountersSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/LocalRules_resetCounters_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/LocalRules_resetCounters_MinimumSet_Gen.json
      */
     /**
      * Sample code: LocalRules_resetCounters_MinimumSet_Gen.
@@ -2609,7 +2867,7 @@ public final class LocalRulesResetCountersSamples {
  */
 public final class LocalRulestacksCommitSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/LocalRulestacks_commit_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/LocalRulestacks_commit_MinimumSet_Gen.json
      */
     /**
      * Sample code: LocalRulestacks_commit_MinimumSet_Gen.
@@ -2622,7 +2880,7 @@ public final class LocalRulestacksCommitSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/LocalRulestacks_commit_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/LocalRulestacks_commit_MaximumSet_Gen.json
      */
     /**
      * Sample code: LocalRulestacks_commit_MaximumSet_Gen.
@@ -2654,7 +2912,7 @@ import java.util.Map;
  */
 public final class LocalRulestacksCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/LocalRulestacks_CreateOrUpdate_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/LocalRulestacks_CreateOrUpdate_MinimumSet_Gen.json
      */
     /**
      * Sample code: LocalRulestacks_CreateOrUpdate_MinimumSet_Gen.
@@ -2667,7 +2925,7 @@ public final class LocalRulestacksCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/LocalRulestacks_CreateOrUpdate_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/LocalRulestacks_CreateOrUpdate_MaximumSet_Gen.json
      */
     /**
      * Sample code: LocalRulestacks_CreateOrUpdate_MaximumSet_Gen.
@@ -2725,7 +2983,7 @@ public final class LocalRulestacksCreateOrUpdateSamples {
  */
 public final class LocalRulestacksDeleteSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/LocalRulestacks_Delete_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/LocalRulestacks_Delete_MaximumSet_Gen.json
      */
     /**
      * Sample code: LocalRulestacks_Delete_MaximumSet_Gen.
@@ -2738,7 +2996,7 @@ public final class LocalRulestacksDeleteSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/LocalRulestacks_Delete_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/LocalRulestacks_Delete_MinimumSet_Gen.json
      */
     /**
      * Sample code: LocalRulestacks_Delete_MinimumSet_Gen.
@@ -2760,7 +3018,7 @@ public final class LocalRulestacksDeleteSamples {
  */
 public final class LocalRulestacksGetByResourceGroupSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/LocalRulestacks_Get_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/LocalRulestacks_Get_MaximumSet_Gen.json
      */
     /**
      * Sample code: LocalRulestacks_Get_MaximumSet_Gen.
@@ -2773,7 +3031,7 @@ public final class LocalRulestacksGetByResourceGroupSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/LocalRulestacks_Get_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/LocalRulestacks_Get_MinimumSet_Gen.json
      */
     /**
      * Sample code: LocalRulestacks_Get_MinimumSet_Gen.
@@ -2795,7 +3053,7 @@ public final class LocalRulestacksGetByResourceGroupSamples {
  */
 public final class LocalRulestacksGetChangeLogSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/LocalRulestacks_getChangeLog_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/LocalRulestacks_getChangeLog_MinimumSet_Gen.json
      */
     /**
      * Sample code: LocalRulestacks_getChangeLog_MinimumSet_Gen.
@@ -2808,7 +3066,7 @@ public final class LocalRulestacksGetChangeLogSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/LocalRulestacks_getChangeLog_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/LocalRulestacks_getChangeLog_MaximumSet_Gen.json
      */
     /**
      * Sample code: LocalRulestacks_getChangeLog_MaximumSet_Gen.
@@ -2830,7 +3088,7 @@ public final class LocalRulestacksGetChangeLogSamples {
  */
 public final class LocalRulestacksGetSupportInfoSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/LocalRulestacks_getSupportInfo_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/LocalRulestacks_getSupportInfo_MinimumSet_Gen.json
      */
     /**
      * Sample code: LocalRulestacks_getSupportInfo_MinimumSet_Gen.
@@ -2844,7 +3102,7 @@ public final class LocalRulestacksGetSupportInfoSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/LocalRulestacks_getSupportInfo_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/LocalRulestacks_getSupportInfo_MaximumSet_Gen.json
      */
     /**
      * Sample code: LocalRulestacks_getSupportInfo_MaximumSet_Gen.
@@ -2867,7 +3125,7 @@ public final class LocalRulestacksGetSupportInfoSamples {
  */
 public final class LocalRulestacksListSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/LocalRulestacks_ListBySubscription_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/LocalRulestacks_ListBySubscription_MaximumSet_Gen.json
      */
     /**
      * Sample code: LocalRulestacks_ListBySubscription_MaximumSet_Gen.
@@ -2880,7 +3138,7 @@ public final class LocalRulestacksListSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/LocalRulestacks_ListBySubscription_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/LocalRulestacks_ListBySubscription_MinimumSet_Gen.json
      */
     /**
      * Sample code: LocalRulestacks_ListBySubscription_MinimumSet_Gen.
@@ -2904,7 +3162,7 @@ import com.azure.resourcemanager.paloaltonetworks.ngfw.models.AdvSecurityObjectT
  */
 public final class LocalRulestacksListAdvancedSecurityObjectsSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/LocalRulestacks_listAdvancedSecurityObjects_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/LocalRulestacks_listAdvancedSecurityObjects_MaximumSet_Gen.json
      */
     /**
      * Sample code: LocalRulestacks_listAdvancedSecurityObjects_MaximumSet_Gen.
@@ -2920,7 +3178,7 @@ public final class LocalRulestacksListAdvancedSecurityObjectsSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/LocalRulestacks_listAdvancedSecurityObjects_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/LocalRulestacks_listAdvancedSecurityObjects_MinimumSet_Gen.json
      */
     /**
      * Sample code: LocalRulestacks_listAdvancedSecurityObjects_MinimumSet_Gen.
@@ -2944,7 +3202,7 @@ public final class LocalRulestacksListAdvancedSecurityObjectsSamples {
  */
 public final class LocalRulestacksListAppIdsSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/LocalRulestacks_listAppIds_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/LocalRulestacks_listAppIds_MaximumSet_Gen.json
      */
     /**
      * Sample code: LocalRulestacks_listAppIds_MaximumSet_Gen.
@@ -2958,7 +3216,7 @@ public final class LocalRulestacksListAppIdsSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/LocalRulestacks_listAppIds_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/LocalRulestacks_listAppIds_MinimumSet_Gen.json
      */
     /**
      * Sample code: LocalRulestacks_listAppIds_MinimumSet_Gen.
@@ -2981,7 +3239,7 @@ public final class LocalRulestacksListAppIdsSamples {
  */
 public final class LocalRulestacksListByResourceGroupSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/LocalRulestacks_ListByResourceGroup_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/LocalRulestacks_ListByResourceGroup_MaximumSet_Gen.json
      */
     /**
      * Sample code: LocalRulestacks_ListByResourceGroup_MaximumSet_Gen.
@@ -2994,7 +3252,7 @@ public final class LocalRulestacksListByResourceGroupSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/LocalRulestacks_ListByResourceGroup_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/LocalRulestacks_ListByResourceGroup_MinimumSet_Gen.json
      */
     /**
      * Sample code: LocalRulestacks_ListByResourceGroup_MinimumSet_Gen.
@@ -3016,7 +3274,7 @@ public final class LocalRulestacksListByResourceGroupSamples {
  */
 public final class LocalRulestacksListCountriesSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/LocalRulestacks_listCountries_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/LocalRulestacks_listCountries_MaximumSet_Gen.json
      */
     /**
      * Sample code: LocalRulestacks_listCountries_MaximumSet_Gen.
@@ -3029,7 +3287,7 @@ public final class LocalRulestacksListCountriesSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/LocalRulestacks_listCountries_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/LocalRulestacks_listCountries_MinimumSet_Gen.json
      */
     /**
      * Sample code: LocalRulestacks_listCountries_MinimumSet_Gen.
@@ -3051,7 +3309,7 @@ public final class LocalRulestacksListCountriesSamples {
  */
 public final class LocalRulestacksListFirewallsSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/LocalRulestacks_listFirewalls_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/LocalRulestacks_listFirewalls_MinimumSet_Gen.json
      */
     /**
      * Sample code: LocalRulestacks_listFirewalls_MinimumSet_Gen.
@@ -3064,7 +3322,7 @@ public final class LocalRulestacksListFirewallsSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/LocalRulestacks_listFirewalls_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/LocalRulestacks_listFirewalls_MaximumSet_Gen.json
      */
     /**
      * Sample code: LocalRulestacks_listFirewalls_MaximumSet_Gen.
@@ -3086,7 +3344,7 @@ public final class LocalRulestacksListFirewallsSamples {
  */
 public final class LocalRulestacksListPredefinedUrlCategoriesSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/LocalRulestacks_listPredefinedUrlCategories_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/LocalRulestacks_listPredefinedUrlCategories_MinimumSet_Gen.json
      */
     /**
      * Sample code: LocalRulestacks_listPredefinedUrlCategories_MinimumSet_Gen.
@@ -3100,7 +3358,7 @@ public final class LocalRulestacksListPredefinedUrlCategoriesSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/LocalRulestacks_listPredefinedUrlCategories_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/LocalRulestacks_listPredefinedUrlCategories_MaximumSet_Gen.json
      */
     /**
      * Sample code: LocalRulestacks_listPredefinedUrlCategories_MaximumSet_Gen.
@@ -3125,7 +3383,7 @@ import com.azure.resourcemanager.paloaltonetworks.ngfw.models.SecurityServicesTy
  */
 public final class LocalRulestacksListSecurityServicesSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/LocalRulestacks_listSecurityServices_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/LocalRulestacks_listSecurityServices_MinimumSet_Gen.json
      */
     /**
      * Sample code: LocalRulestacks_listSecurityServices_MinimumSet_Gen.
@@ -3140,7 +3398,7 @@ public final class LocalRulestacksListSecurityServicesSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/LocalRulestacks_listSecurityServices_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/LocalRulestacks_listSecurityServices_MaximumSet_Gen.json
      */
     /**
      * Sample code: LocalRulestacks_listSecurityServices_MaximumSet_Gen.
@@ -3164,7 +3422,7 @@ public final class LocalRulestacksListSecurityServicesSamples {
  */
 public final class LocalRulestacksRevertSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/LocalRulestacks_revert_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/LocalRulestacks_revert_MaximumSet_Gen.json
      */
     /**
      * Sample code: LocalRulestacks_revert_MaximumSet_Gen.
@@ -3177,7 +3435,7 @@ public final class LocalRulestacksRevertSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/LocalRulestacks_revert_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/LocalRulestacks_revert_MinimumSet_Gen.json
      */
     /**
      * Sample code: LocalRulestacks_revert_MinimumSet_Gen.
@@ -3211,7 +3469,7 @@ import java.util.Map;
  */
 public final class LocalRulestacksUpdateSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/LocalRulestacks_Update_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/LocalRulestacks_Update_MaximumSet_Gen.json
      */
     /**
      * Sample code: LocalRulestacks_Update_MaximumSet_Gen.
@@ -3249,7 +3507,7 @@ public final class LocalRulestacksUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/LocalRulestacks_Update_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/LocalRulestacks_Update_MinimumSet_Gen.json
      */
     /**
      * Sample code: LocalRulestacks_Update_MinimumSet_Gen.
@@ -3291,7 +3549,7 @@ import com.azure.resourcemanager.paloaltonetworks.ngfw.models.MonitorLogV2;
  */
 public final class LogIngestionSettingsResourcesCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/LogIngestionSettingsResources_CreateOrUpdate_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/LogIngestionSettingsResources_CreateOrUpdate_MaximumSet_Gen.json
      */
     /**
      * Sample code: LogIngestionSettingsResources_CreateOrUpdate_MaximumSet_Gen.
@@ -3330,7 +3588,7 @@ public final class LogIngestionSettingsResourcesCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/LogIngestionSettingsResources_CreateOrUpdate_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/LogIngestionSettingsResources_CreateOrUpdate_MinimumSet_Gen.json
      */
     /**
      * Sample code: LogIngestionSettingsResources_CreateOrUpdate_MinimumSet_Gen.
@@ -3360,7 +3618,7 @@ public final class LogIngestionSettingsResourcesCreateOrUpdateSamples {
  */
 public final class LogIngestionSettingsResourcesDeleteSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/LogIngestionSettingsResources_Delete_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/LogIngestionSettingsResources_Delete_MaximumSet_Gen.json
      */
     /**
      * Sample code: LogIngestionSettingsResources_Delete_MaximumSet_Gen.
@@ -3374,7 +3632,7 @@ public final class LogIngestionSettingsResourcesDeleteSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/LogIngestionSettingsResources_Delete_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/LogIngestionSettingsResources_Delete_MinimumSet_Gen.json
      */
     /**
      * Sample code: LogIngestionSettingsResources_Delete_MinimumSet_Gen.
@@ -3397,7 +3655,7 @@ public final class LogIngestionSettingsResourcesDeleteSamples {
  */
 public final class LogIngestionSettingsResourcesGetSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/LogIngestionSettingsResources_Get_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/LogIngestionSettingsResources_Get_MaximumSet_Gen.json
      */
     /**
      * Sample code: LogIngestionSettingsResources_Get_MaximumSet_Gen.
@@ -3411,7 +3669,7 @@ public final class LogIngestionSettingsResourcesGetSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/LogIngestionSettingsResources_Get_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/LogIngestionSettingsResources_Get_MinimumSet_Gen.json
      */
     /**
      * Sample code: LogIngestionSettingsResources_Get_MinimumSet_Gen.
@@ -3434,7 +3692,7 @@ public final class LogIngestionSettingsResourcesGetSamples {
  */
 public final class LogIngestionSettingsResourcesListByFirewallSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/LogIngestionSettingsResources_ListByFirewall_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/LogIngestionSettingsResources_ListByFirewall_MaximumSet_Gen.json
      */
     /**
      * Sample code: LogIngestionSettingsResources_ListByFirewall_MaximumSet_Gen.
@@ -3448,7 +3706,7 @@ public final class LogIngestionSettingsResourcesListByFirewallSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/LogIngestionSettingsResources_ListByFirewall_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/LogIngestionSettingsResources_ListByFirewall_MinimumSet_Gen.json
      */
     /**
      * Sample code: LogIngestionSettingsResources_ListByFirewall_MinimumSet_Gen.
@@ -3463,6 +3721,76 @@ public final class LogIngestionSettingsResourcesListByFirewallSamples {
 }
 ```
 
+### MarketplaceOffers_Get
+
+```java
+/**
+ * Samples for MarketplaceOffers Get.
+ */
+public final class MarketplaceOffersGetSamples {
+    /*
+     * x-ms-original-file: 2026-11-27-preview/MarketplaceOffers_Get_MinimumSet_Gen.json
+     */
+    /**
+     * Sample code: MarketplaceOffers_Get_MinimumSet_Gen.
+     * 
+     * @param manager Entry point to PaloAltoNetworksNgfwManager.
+     */
+    public static void marketplaceOffersGetMinimumSetGen(
+        com.azure.resourcemanager.paloaltonetworks.ngfw.PaloAltoNetworksNgfwManager manager) {
+        manager.marketplaceOffers().getWithResponse("pan_swfw_cloud_ngfw", com.azure.core.util.Context.NONE);
+    }
+
+    /*
+     * x-ms-original-file: 2026-11-27-preview/MarketplaceOffers_Get_MaximumSet_Gen.json
+     */
+    /**
+     * Sample code: MarketplaceOffers_Get_MaximumSet_Gen.
+     * 
+     * @param manager Entry point to PaloAltoNetworksNgfwManager.
+     */
+    public static void marketplaceOffersGetMaximumSetGen(
+        com.azure.resourcemanager.paloaltonetworks.ngfw.PaloAltoNetworksNgfwManager manager) {
+        manager.marketplaceOffers().getWithResponse("pan_swfw_cloud_ngfw", com.azure.core.util.Context.NONE);
+    }
+}
+```
+
+### MarketplaceOffers_List
+
+```java
+/**
+ * Samples for MarketplaceOffers List.
+ */
+public final class MarketplaceOffersListSamples {
+    /*
+     * x-ms-original-file: 2026-11-27-preview/MarketplaceOffers_ListBySubscription_MaximumSet_Gen.json
+     */
+    /**
+     * Sample code: MarketplaceOffers_ListBySubscription_MaximumSet_Gen.
+     * 
+     * @param manager Entry point to PaloAltoNetworksNgfwManager.
+     */
+    public static void marketplaceOffersListBySubscriptionMaximumSetGen(
+        com.azure.resourcemanager.paloaltonetworks.ngfw.PaloAltoNetworksNgfwManager manager) {
+        manager.marketplaceOffers().list(com.azure.core.util.Context.NONE);
+    }
+
+    /*
+     * x-ms-original-file: 2026-11-27-preview/MarketplaceOffers_ListBySubscription_MinimumSet_Gen.json
+     */
+    /**
+     * Sample code: MarketplaceOffers_ListBySubscription_MinimumSet_Gen.
+     * 
+     * @param manager Entry point to PaloAltoNetworksNgfwManager.
+     */
+    public static void marketplaceOffersListBySubscriptionMinimumSetGen(
+        com.azure.resourcemanager.paloaltonetworks.ngfw.PaloAltoNetworksNgfwManager manager) {
+        manager.marketplaceOffers().list(com.azure.core.util.Context.NONE);
+    }
+}
+```
+
 ### MetricsObjectFirewall_CreateOrUpdate
 
 ```java
@@ -3473,7 +3801,7 @@ import com.azure.resourcemanager.paloaltonetworks.ngfw.fluent.models.MetricsObje
  */
 public final class MetricsObjectFirewallCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/MetricsObjectFirewall_CreateOrUpdate_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/MetricsObjectFirewall_CreateOrUpdate_MinimumSet_Gen.json
      */
     /**
      * Sample code: MetricsObjectFirewall_CreateOrUpdate_MinimumSet_Gen.
@@ -3490,7 +3818,7 @@ public final class MetricsObjectFirewallCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/MetricsObjectFirewall_CreateOrUpdate_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/MetricsObjectFirewall_CreateOrUpdate_MaximumSet_Gen.json
      */
     /**
      * Sample code: MetricsObjectFirewall_CreateOrUpdate_MaximumSet_Gen.
@@ -3517,7 +3845,7 @@ public final class MetricsObjectFirewallCreateOrUpdateSamples {
  */
 public final class MetricsObjectFirewallDeleteSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/MetricsObjectFirewall_Delete_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/MetricsObjectFirewall_Delete_MaximumSet_Gen.json
      */
     /**
      * Sample code: MetricsObjectFirewall_Delete_MaximumSet_Gen.
@@ -3531,7 +3859,7 @@ public final class MetricsObjectFirewallDeleteSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/MetricsObjectFirewall_Delete_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/MetricsObjectFirewall_Delete_MinimumSet_Gen.json
      */
     /**
      * Sample code: MetricsObjectFirewall_Delete_MinimumSet_Gen.
@@ -3554,7 +3882,7 @@ public final class MetricsObjectFirewallDeleteSamples {
  */
 public final class MetricsObjectFirewallGetSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/MetricsObjectFirewall_Get_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/MetricsObjectFirewall_Get_MinimumSet_Gen.json
      */
     /**
      * Sample code: MetricsObjectFirewall_Get_MinimumSet_Gen.
@@ -3568,7 +3896,7 @@ public final class MetricsObjectFirewallGetSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/MetricsObjectFirewall_Get_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/MetricsObjectFirewall_Get_MaximumSet_Gen.json
      */
     /**
      * Sample code: MetricsObjectFirewall_Get_MaximumSet_Gen.
@@ -3591,7 +3919,7 @@ public final class MetricsObjectFirewallGetSamples {
  */
 public final class MetricsObjectFirewallListByFirewallsSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/MetricsObjectFirewall_ListByFirewalls_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/MetricsObjectFirewall_ListByFirewalls_MinimumSet_Gen.json
      */
     /**
      * Sample code: MetricsObjectFirewall_ListByFirewalls_MinimumSet_Gen.
@@ -3604,7 +3932,7 @@ public final class MetricsObjectFirewallListByFirewallsSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/MetricsObjectFirewall_ListByFirewalls_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/MetricsObjectFirewall_ListByFirewalls_MaximumSet_Gen.json
      */
     /**
      * Sample code: MetricsObjectFirewall_ListByFirewalls_MaximumSet_Gen.
@@ -3626,7 +3954,7 @@ public final class MetricsObjectFirewallListByFirewallsSamples {
  */
 public final class OperationsListSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/Operations_List_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/Operations_List_MinimumSet_Gen.json
      */
     /**
      * Sample code: Operations_List_MinimumSet_Gen.
@@ -3639,7 +3967,7 @@ public final class OperationsListSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/Operations_List_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/Operations_List_MaximumSet_Gen.json
      */
     /**
      * Sample code: Operations_List_MaximumSet_Gen.
@@ -3662,7 +3990,7 @@ public final class OperationsListSamples {
 public final class PaloAltoNetworksCloudngfwOperationsCreateProductSerialNumberSamples {
     /*
      * x-ms-original-file:
-     * 2026-07-29-preview/PaloAltoNetworksCloudngfwOperations_createProductSerialNumber_MinimumSet_Gen.json
+     * 2026-11-27-preview/PaloAltoNetworksCloudngfwOperations_createProductSerialNumber_MinimumSet_Gen.json
      */
     /**
      * Sample code: PaloAltoNetworksCloudngfwOperations_createProductSerialNumber_MinimumSet_Gen.
@@ -3677,7 +4005,7 @@ public final class PaloAltoNetworksCloudngfwOperationsCreateProductSerialNumberS
 
     /*
      * x-ms-original-file:
-     * 2026-07-29-preview/PaloAltoNetworksCloudngfwOperations_createProductSerialNumber_MaximumSet_Gen.json
+     * 2026-11-27-preview/PaloAltoNetworksCloudngfwOperations_createProductSerialNumber_MaximumSet_Gen.json
      */
     /**
      * Sample code: PaloAltoNetworksCloudngfwOperations_createProductSerialNumber_MaximumSet_Gen.
@@ -3701,7 +4029,7 @@ public final class PaloAltoNetworksCloudngfwOperationsCreateProductSerialNumberS
 public final class PaloAltoNetworksCloudngfwOperationsListCloudManagerTenantsSamples {
     /*
      * x-ms-original-file:
-     * 2026-07-29-preview/PaloAltoNetworksCloudngfwOperations_listCloudManagerTenants_MinimumSet_Gen.json
+     * 2026-11-27-preview/PaloAltoNetworksCloudngfwOperations_listCloudManagerTenants_MinimumSet_Gen.json
      */
     /**
      * Sample code: PaloAltoNetworksCloudngfwOperations_listCloudManagerTenants_MinimumSet_Gen.
@@ -3716,7 +4044,7 @@ public final class PaloAltoNetworksCloudngfwOperationsListCloudManagerTenantsSam
 
     /*
      * x-ms-original-file:
-     * 2026-07-29-preview/PaloAltoNetworksCloudngfwOperations_listCloudManagerTenants_MaximumSet_Gen.json
+     * 2026-11-27-preview/PaloAltoNetworksCloudngfwOperations_listCloudManagerTenants_MaximumSet_Gen.json
      */
     /**
      * Sample code: PaloAltoNetworksCloudngfwOperations_listCloudManagerTenants_MaximumSet_Gen.
@@ -3740,7 +4068,7 @@ public final class PaloAltoNetworksCloudngfwOperationsListCloudManagerTenantsSam
 public final class PaloAltoNetworksCloudngfwOperationsListProductSerialNumberStatusSamples {
     /*
      * x-ms-original-file:
-     * 2026-07-29-preview/PaloAltoNetworksCloudngfwOperations_listProductSerialNumberStatus_MinimumSet_Gen.json
+     * 2026-11-27-preview/PaloAltoNetworksCloudngfwOperations_listProductSerialNumberStatus_MinimumSet_Gen.json
      */
     /**
      * Sample code: PaloAltoNetworksCloudngfwOperations_listProductSerialNumberStatus_MinimumSet_Gen.
@@ -3755,7 +4083,7 @@ public final class PaloAltoNetworksCloudngfwOperationsListProductSerialNumberSta
 
     /*
      * x-ms-original-file:
-     * 2026-07-29-preview/PaloAltoNetworksCloudngfwOperations_listProductSerialNumberStatus_MaximumSet_Gen.json
+     * 2026-11-27-preview/PaloAltoNetworksCloudngfwOperations_listProductSerialNumberStatus_MaximumSet_Gen.json
      */
     /**
      * Sample code: PaloAltoNetworksCloudngfwOperations_listProductSerialNumberStatus_MaximumSet_Gen.
@@ -3778,7 +4106,7 @@ public final class PaloAltoNetworksCloudngfwOperationsListProductSerialNumberSta
  */
 public final class PaloAltoNetworksCloudngfwOperationsListSupportInfoSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/PaloAltoNetworksCloudngfwOperations_listSupportInfo_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/PaloAltoNetworksCloudngfwOperations_listSupportInfo_MinimumSet_Gen.json
      */
     /**
      * Sample code: PaloAltoNetworksCloudngfwOperations_listSupportInfo_MinimumSet_Gen.
@@ -3791,7 +4119,7 @@ public final class PaloAltoNetworksCloudngfwOperationsListSupportInfoSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/PaloAltoNetworksCloudngfwOperations_listSupportInfo_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/PaloAltoNetworksCloudngfwOperations_listSupportInfo_MaximumSet_Gen.json
      */
     /**
      * Sample code: PaloAltoNetworksCloudngfwOperations_listSupportInfo_MaximumSet_Gen.
@@ -3801,6 +4129,51 @@ public final class PaloAltoNetworksCloudngfwOperationsListSupportInfoSamples {
     public static void paloAltoNetworksCloudngfwOperationsListSupportInfoMaximumSetGen(
         com.azure.resourcemanager.paloaltonetworks.ngfw.PaloAltoNetworksNgfwManager manager) {
         manager.paloAltoNetworksCloudngfwOperations().listSupportInfoWithResponse(com.azure.core.util.Context.NONE);
+    }
+}
+```
+
+### PaloAltoNetworksCloudngfwOperationsOperationGroup_ResolveStrataCloudManager
+
+```java
+import com.azure.resourcemanager.paloaltonetworks.ngfw.models.ScmLinkCodeRequest;
+
+/**
+ * Samples for PaloAltoNetworksCloudngfwOperationsOperationGroup ResolveStrataCloudManager.
+ */
+public final class PaloAltoNetworksCloudngfwOperationsOperationGroupResolveStrataCloudManagerSamples {
+    /*
+     * x-ms-original-file:
+     * 2026-11-27-preview/PaloAltoNetworksCloudngfwOperationsOperationGroup_ResolveStrataCloudManager_MaximumSet_Gen.
+     * json
+     */
+    /**
+     * Sample code: PaloAltoNetworksCloudngfwOperationsOperationGroup_ResolveStrataCloudManager_MaximumSet_Gen.
+     * 
+     * @param manager Entry point to PaloAltoNetworksNgfwManager.
+     */
+    public static void paloAltoNetworksCloudngfwOperationsOperationGroupResolveStrataCloudManagerMaximumSetGen(
+        com.azure.resourcemanager.paloaltonetworks.ngfw.PaloAltoNetworksNgfwManager manager) {
+        manager.paloAltoNetworksCloudngfwOperationsOperationGroups()
+            .resolveStrataCloudManagerWithResponse(new ScmLinkCodeRequest().withScmLinkCode("fakeTokenPlaceholder"),
+                com.azure.core.util.Context.NONE);
+    }
+
+    /*
+     * x-ms-original-file:
+     * 2026-11-27-preview/PaloAltoNetworksCloudngfwOperationsOperationGroup_ResolveStrataCloudManager_MinimumSet_Gen.
+     * json
+     */
+    /**
+     * Sample code: PaloAltoNetworksCloudngfwOperationsOperationGroup_ResolveStrataCloudManager_MinimumSet_Gen.
+     * 
+     * @param manager Entry point to PaloAltoNetworksNgfwManager.
+     */
+    public static void paloAltoNetworksCloudngfwOperationsOperationGroupResolveStrataCloudManagerMinimumSetGen(
+        com.azure.resourcemanager.paloaltonetworks.ngfw.PaloAltoNetworksNgfwManager manager) {
+        manager.paloAltoNetworksCloudngfwOperationsOperationGroups()
+            .resolveStrataCloudManagerWithResponse(new ScmLinkCodeRequest().withScmLinkCode("fakeTokenPlaceholder"),
+                com.azure.core.util.Context.NONE);
     }
 }
 ```
@@ -3824,7 +4197,7 @@ import java.util.Arrays;
  */
 public final class PostRulesCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/PostRules_CreateOrUpdate_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/PostRules_CreateOrUpdate_MaximumSet_Gen.json
      */
     /**
      * Sample code: PostRules_CreateOrUpdate_MaximumSet_Gen.
@@ -3865,7 +4238,7 @@ public final class PostRulesCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/PostRules_CreateOrUpdate_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/PostRules_CreateOrUpdate_MinimumSet_Gen.json
      */
     /**
      * Sample code: PostRules_CreateOrUpdate_MinimumSet_Gen.
@@ -3889,7 +4262,7 @@ public final class PostRulesCreateOrUpdateSamples {
  */
 public final class PostRulesDeleteSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/PostRules_Delete_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/PostRules_Delete_MinimumSet_Gen.json
      */
     /**
      * Sample code: PostRules_Delete_MinimumSet_Gen.
@@ -3902,7 +4275,7 @@ public final class PostRulesDeleteSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/PostRules_Delete_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/PostRules_Delete_MaximumSet_Gen.json
      */
     /**
      * Sample code: PostRules_Delete_MaximumSet_Gen.
@@ -3924,7 +4297,7 @@ public final class PostRulesDeleteSamples {
  */
 public final class PostRulesGetSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/PostRules_Get_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/PostRules_Get_MinimumSet_Gen.json
      */
     /**
      * Sample code: PostRules_Get_MinimumSet_Gen.
@@ -3937,7 +4310,7 @@ public final class PostRulesGetSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/PostRules_Get_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/PostRules_Get_MaximumSet_Gen.json
      */
     /**
      * Sample code: PostRules_Get_MaximumSet_Gen.
@@ -3959,7 +4332,7 @@ public final class PostRulesGetSamples {
  */
 public final class PostRulesGetCountersSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/PostRules_getCounters_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/PostRules_getCounters_MinimumSet_Gen.json
      */
     /**
      * Sample code: PostRules_getCounters_MinimumSet_Gen.
@@ -3972,7 +4345,7 @@ public final class PostRulesGetCountersSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/PostRules_getCounters_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/PostRules_getCounters_MaximumSet_Gen.json
      */
     /**
      * Sample code: PostRules_getCounters_MaximumSet_Gen.
@@ -3994,7 +4367,7 @@ public final class PostRulesGetCountersSamples {
  */
 public final class PostRulesListSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/PostRules_List_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/PostRules_List_MinimumSet_Gen.json
      */
     /**
      * Sample code: PostRules_List_MinimumSet_Gen.
@@ -4007,7 +4380,7 @@ public final class PostRulesListSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/PostRules_List_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/PostRules_List_MaximumSet_Gen.json
      */
     /**
      * Sample code: PostRules_List_MaximumSet_Gen.
@@ -4029,7 +4402,7 @@ public final class PostRulesListSamples {
  */
 public final class PostRulesRefreshCountersSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/PostRules_refreshCounters_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/PostRules_refreshCounters_MaximumSet_Gen.json
      */
     /**
      * Sample code: PostRules_refreshCounters_MaximumSet_Gen.
@@ -4042,7 +4415,7 @@ public final class PostRulesRefreshCountersSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/PostRules_refreshCounters_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/PostRules_refreshCounters_MinimumSet_Gen.json
      */
     /**
      * Sample code: PostRules_refreshCounters_MinimumSet_Gen.
@@ -4064,7 +4437,7 @@ public final class PostRulesRefreshCountersSamples {
  */
 public final class PostRulesResetCountersSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/PostRules_resetCounters_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/PostRules_resetCounters_MaximumSet_Gen.json
      */
     /**
      * Sample code: PostRules_resetCounters_MaximumSet_Gen.
@@ -4077,7 +4450,7 @@ public final class PostRulesResetCountersSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/PostRules_resetCounters_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/PostRules_resetCounters_MinimumSet_Gen.json
      */
     /**
      * Sample code: PostRules_resetCounters_MinimumSet_Gen.
@@ -4110,7 +4483,7 @@ import java.util.Arrays;
  */
 public final class PreRulesCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/PreRules_CreateOrUpdate_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/PreRules_CreateOrUpdate_MaximumSet_Gen.json
      */
     /**
      * Sample code: PreRules_CreateOrUpdate_MaximumSet_Gen.
@@ -4151,7 +4524,7 @@ public final class PreRulesCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/PreRules_CreateOrUpdate_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/PreRules_CreateOrUpdate_MinimumSet_Gen.json
      */
     /**
      * Sample code: PreRules_CreateOrUpdate_MinimumSet_Gen.
@@ -4175,7 +4548,7 @@ public final class PreRulesCreateOrUpdateSamples {
  */
 public final class PreRulesDeleteSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/PreRules_Delete_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/PreRules_Delete_MinimumSet_Gen.json
      */
     /**
      * Sample code: PreRules_Delete_MinimumSet_Gen.
@@ -4188,7 +4561,7 @@ public final class PreRulesDeleteSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/PreRules_Delete_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/PreRules_Delete_MaximumSet_Gen.json
      */
     /**
      * Sample code: PreRules_Delete_MaximumSet_Gen.
@@ -4210,7 +4583,7 @@ public final class PreRulesDeleteSamples {
  */
 public final class PreRulesGetSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/PreRules_Get_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/PreRules_Get_MaximumSet_Gen.json
      */
     /**
      * Sample code: PreRules_Get_MaximumSet_Gen.
@@ -4223,7 +4596,7 @@ public final class PreRulesGetSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/PreRules_Get_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/PreRules_Get_MinimumSet_Gen.json
      */
     /**
      * Sample code: PreRules_Get_MinimumSet_Gen.
@@ -4245,7 +4618,7 @@ public final class PreRulesGetSamples {
  */
 public final class PreRulesGetCountersSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/PreRules_getCounters_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/PreRules_getCounters_MinimumSet_Gen.json
      */
     /**
      * Sample code: PreRules_getCounters_MinimumSet_Gen.
@@ -4258,7 +4631,7 @@ public final class PreRulesGetCountersSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/PreRules_getCounters_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/PreRules_getCounters_MaximumSet_Gen.json
      */
     /**
      * Sample code: PreRules_getCounters_MaximumSet_Gen.
@@ -4280,7 +4653,7 @@ public final class PreRulesGetCountersSamples {
  */
 public final class PreRulesListSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/PreRules_List_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/PreRules_List_MinimumSet_Gen.json
      */
     /**
      * Sample code: PreRules_List_MinimumSet_Gen.
@@ -4293,7 +4666,7 @@ public final class PreRulesListSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/PreRules_List_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/PreRules_List_MaximumSet_Gen.json
      */
     /**
      * Sample code: PreRules_List_MaximumSet_Gen.
@@ -4315,7 +4688,7 @@ public final class PreRulesListSamples {
  */
 public final class PreRulesRefreshCountersSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/PreRules_refreshCounters_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/PreRules_refreshCounters_MaximumSet_Gen.json
      */
     /**
      * Sample code: PreRules_refreshCounters_MaximumSet_Gen.
@@ -4328,7 +4701,7 @@ public final class PreRulesRefreshCountersSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/PreRules_refreshCounters_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/PreRules_refreshCounters_MinimumSet_Gen.json
      */
     /**
      * Sample code: PreRules_refreshCounters_MinimumSet_Gen.
@@ -4350,7 +4723,7 @@ public final class PreRulesRefreshCountersSamples {
  */
 public final class PreRulesResetCountersSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/PreRules_resetCounters_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/PreRules_resetCounters_MinimumSet_Gen.json
      */
     /**
      * Sample code: PreRules_resetCounters_MinimumSet_Gen.
@@ -4363,7 +4736,7 @@ public final class PreRulesResetCountersSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/PreRules_resetCounters_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/PreRules_resetCounters_MaximumSet_Gen.json
      */
     /**
      * Sample code: PreRules_resetCounters_MaximumSet_Gen.
@@ -4388,7 +4761,7 @@ import java.util.Arrays;
  */
 public final class PrefixListGlobalRulestackCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/PrefixListGlobalRulestack_CreateOrUpdate_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/PrefixListGlobalRulestack_CreateOrUpdate_MaximumSet_Gen.json
      */
     /**
      * Sample code: PrefixListGlobalRulestack_CreateOrUpdate_MaximumSet_Gen.
@@ -4407,7 +4780,7 @@ public final class PrefixListGlobalRulestackCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/PrefixListGlobalRulestack_CreateOrUpdate_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/PrefixListGlobalRulestack_CreateOrUpdate_MinimumSet_Gen.json
      */
     /**
      * Sample code: PrefixListGlobalRulestack_CreateOrUpdate_MinimumSet_Gen.
@@ -4432,7 +4805,7 @@ public final class PrefixListGlobalRulestackCreateOrUpdateSamples {
  */
 public final class PrefixListGlobalRulestackDeleteSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/PrefixListGlobalRulestack_Delete_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/PrefixListGlobalRulestack_Delete_MaximumSet_Gen.json
      */
     /**
      * Sample code: PrefixListGlobalRulestack_Delete_MaximumSet_Gen.
@@ -4445,7 +4818,7 @@ public final class PrefixListGlobalRulestackDeleteSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/PrefixListGlobalRulestack_Delete_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/PrefixListGlobalRulestack_Delete_MinimumSet_Gen.json
      */
     /**
      * Sample code: PrefixListGlobalRulestack_Delete_MinimumSet_Gen.
@@ -4467,7 +4840,7 @@ public final class PrefixListGlobalRulestackDeleteSamples {
  */
 public final class PrefixListGlobalRulestackGetSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/PrefixListGlobalRulestack_Get_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/PrefixListGlobalRulestack_Get_MinimumSet_Gen.json
      */
     /**
      * Sample code: PrefixListGlobalRulestack_Get_MinimumSet_Gen.
@@ -4480,7 +4853,7 @@ public final class PrefixListGlobalRulestackGetSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/PrefixListGlobalRulestack_Get_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/PrefixListGlobalRulestack_Get_MaximumSet_Gen.json
      */
     /**
      * Sample code: PrefixListGlobalRulestack_Get_MaximumSet_Gen.
@@ -4502,7 +4875,7 @@ public final class PrefixListGlobalRulestackGetSamples {
  */
 public final class PrefixListGlobalRulestackListSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/PrefixListGlobalRulestack_List_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/PrefixListGlobalRulestack_List_MaximumSet_Gen.json
      */
     /**
      * Sample code: PrefixListGlobalRulestack_List_MaximumSet_Gen.
@@ -4515,7 +4888,7 @@ public final class PrefixListGlobalRulestackListSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/PrefixListGlobalRulestack_List_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/PrefixListGlobalRulestack_List_MinimumSet_Gen.json
      */
     /**
      * Sample code: PrefixListGlobalRulestack_List_MinimumSet_Gen.
@@ -4539,7 +4912,7 @@ import java.util.Arrays;
  */
 public final class PrefixListLocalRulestackCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/PrefixListLocalRulestack_CreateOrUpdate_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/PrefixListLocalRulestack_CreateOrUpdate_MinimumSet_Gen.json
      */
     /**
      * Sample code: PrefixListLocalRulestack_CreateOrUpdate_MinimumSet_Gen.
@@ -4556,7 +4929,7 @@ public final class PrefixListLocalRulestackCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/PrefixListLocalRulestack_CreateOrUpdate_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/PrefixListLocalRulestack_CreateOrUpdate_MaximumSet_Gen.json
      */
     /**
      * Sample code: PrefixListLocalRulestack_CreateOrUpdate_MaximumSet_Gen.
@@ -4585,7 +4958,7 @@ public final class PrefixListLocalRulestackCreateOrUpdateSamples {
  */
 public final class PrefixListLocalRulestackDeleteSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/PrefixListLocalRulestack_Delete_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/PrefixListLocalRulestack_Delete_MinimumSet_Gen.json
      */
     /**
      * Sample code: PrefixListLocalRulestack_Delete_MinimumSet_Gen.
@@ -4598,7 +4971,7 @@ public final class PrefixListLocalRulestackDeleteSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/PrefixListLocalRulestack_Delete_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/PrefixListLocalRulestack_Delete_MaximumSet_Gen.json
      */
     /**
      * Sample code: PrefixListLocalRulestack_Delete_MaximumSet_Gen.
@@ -4620,7 +4993,7 @@ public final class PrefixListLocalRulestackDeleteSamples {
  */
 public final class PrefixListLocalRulestackGetSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/PrefixListLocalRulestack_Get_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/PrefixListLocalRulestack_Get_MinimumSet_Gen.json
      */
     /**
      * Sample code: PrefixListLocalRulestack_Get_MinimumSet_Gen.
@@ -4634,7 +5007,7 @@ public final class PrefixListLocalRulestackGetSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/PrefixListLocalRulestack_Get_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/PrefixListLocalRulestack_Get_MaximumSet_Gen.json
      */
     /**
      * Sample code: PrefixListLocalRulestack_Get_MaximumSet_Gen.
@@ -4657,7 +5030,7 @@ public final class PrefixListLocalRulestackGetSamples {
  */
 public final class PrefixListLocalRulestackListByLocalRulestacksSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/PrefixListLocalRulestack_ListByLocalRulestacks_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/PrefixListLocalRulestack_ListByLocalRulestacks_MaximumSet_Gen.json
      */
     /**
      * Sample code: PrefixListLocalRulestack_ListByLocalRulestacks_MaximumSet_Gen.
@@ -4671,7 +5044,7 @@ public final class PrefixListLocalRulestackListByLocalRulestacksSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/PrefixListLocalRulestack_ListByLocalRulestacks_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/PrefixListLocalRulestack_ListByLocalRulestacks_MinimumSet_Gen.json
      */
     /**
      * Sample code: PrefixListLocalRulestack_ListByLocalRulestacks_MinimumSet_Gen.

@@ -71,6 +71,11 @@ public final class FirewallResourceUpdateProperties implements JsonSerializable<
      */
     private MarketplaceDetails marketplaceDetails;
 
+    /*
+     * AI Gateway configuration updates for an AIRSM firewall.
+     */
+    private AiGatewayConfigUpdate aigwConfig;
+
     /**
      * Creates an instance of FirewallResourceUpdateProperties class.
      */
@@ -301,6 +306,26 @@ public final class FirewallResourceUpdateProperties implements JsonSerializable<
     }
 
     /**
+     * Get the aigwConfig property: AI Gateway configuration updates for an AIRSM firewall.
+     * 
+     * @return the aigwConfig value.
+     */
+    public AiGatewayConfigUpdate aigwConfig() {
+        return this.aigwConfig;
+    }
+
+    /**
+     * Set the aigwConfig property: AI Gateway configuration updates for an AIRSM firewall.
+     * 
+     * @param aigwConfig the aigwConfig value to set.
+     * @return the FirewallResourceUpdateProperties object itself.
+     */
+    public FirewallResourceUpdateProperties withAigwConfig(AiGatewayConfigUpdate aigwConfig) {
+        this.aigwConfig = aigwConfig;
+        return this;
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override
@@ -320,6 +345,7 @@ public final class FirewallResourceUpdateProperties implements JsonSerializable<
             (writer, element) -> writer.writeJson(element));
         jsonWriter.writeJsonField("planData", this.planData);
         jsonWriter.writeJsonField("marketplaceDetails", this.marketplaceDetails);
+        jsonWriter.writeJsonField("aigwConfig", this.aigwConfig);
         return jsonWriter.writeEndObject();
     }
 
@@ -364,6 +390,8 @@ public final class FirewallResourceUpdateProperties implements JsonSerializable<
                 } else if ("marketplaceDetails".equals(fieldName)) {
                     deserializedFirewallResourceUpdateProperties.marketplaceDetails
                         = MarketplaceDetails.fromJson(reader);
+                } else if ("aigwConfig".equals(fieldName)) {
+                    deserializedFirewallResourceUpdateProperties.aigwConfig = AiGatewayConfigUpdate.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }

@@ -20,7 +20,7 @@ import reactor.core.publisher.Mono;
 public final class LocalRulestacksListAppIdsMockTests {
     @Test
     public void testListAppIds() throws Exception {
-        String responseStr = "{\"value\":[\"ricctkwmuqqoa\"]}";
+        String responseStr = "{\"value\":[\"gvjrktpgaeuky\"]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -30,9 +30,9 @@ public final class LocalRulestacksListAppIdsMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<String> response = manager.localRulestacks()
-            .listAppIds("qid", "qtoqxjhqxcsq", "tkbtnqlrngl", "mbiipsnawwlqk", "nxhhl", 869854594,
+            .listAppIds("llhsvidmyt", "l", "glxpnovyoanfbcsw", "agyw", "t", 2131856058,
                 com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("ricctkwmuqqoa", response.iterator().next());
+        Assertions.assertEquals("gvjrktpgaeuky", response.iterator().next());
     }
 }
