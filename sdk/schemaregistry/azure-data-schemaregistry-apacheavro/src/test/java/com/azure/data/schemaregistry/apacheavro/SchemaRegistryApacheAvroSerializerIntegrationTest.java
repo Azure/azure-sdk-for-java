@@ -7,6 +7,8 @@ import com.azure.core.credential.TokenCredential;
 import com.azure.core.models.MessageContent;
 import com.azure.core.test.TestProxyTestBase;
 import com.azure.core.test.utils.MockTokenCredential;
+import com.azure.core.util.Configuration;
+import com.azure.core.util.CoreUtils;
 import com.azure.core.util.serializer.TypeReference;
 import com.azure.data.schemaregistry.SchemaRegistryClient;
 import com.azure.data.schemaregistry.SchemaRegistryClientBuilder;
@@ -16,6 +18,8 @@ import com.azure.data.schemaregistry.apacheavro.generatedtestsources.PlayingCard
 import com.azure.data.schemaregistry.apacheavro.generatedtestsources.PlayingCardSuit;
 import com.azure.data.schemaregistry.models.SchemaFormat;
 import com.azure.data.schemaregistry.models.SchemaProperties;
+import com.azure.identity.AzurePipelinesCredentialBuilder;
+import com.azure.identity.ClientSecretCredentialBuilder;
 import com.azure.identity.DefaultAzureCredentialBuilder;
 import com.azure.messaging.eventhubs.EventData;
 import com.azure.messaging.eventhubs.EventHubClientBuilder;
@@ -71,7 +75,7 @@ public class SchemaRegistryApacheAvroSerializerIntegrationTest extends TestProxy
             eventHubName = "javaeventhub";
             connectionString = "foo-bar";
         } else {
-            tokenCredential = new DefaultAzureCredentialBuilder().build();
+            tokenCredential = getTestCredential();
             endpoint = System.getenv(SCHEMA_REGISTRY_AVRO_FULLY_QUALIFIED_NAMESPACE);
             eventHubName = System.getenv(SCHEMA_REGISTRY_AVRO_EVENT_HUB_NAME);
             schemaGroup = System.getenv(SCHEMA_REGISTRY_GROUP);
@@ -90,6 +94,34 @@ public class SchemaRegistryApacheAvroSerializerIntegrationTest extends TestProxy
         } else if (interceptorManager.isRecordMode()) {
             builder.addPolicy(interceptorManager.getRecordPolicy());
         }
+    }
+
+    private static TokenCredential getTestCredential() {
+        Configuration config = Configuration.getGlobalConfiguration();
+        String serviceConnectionId = config.get("AZURESUBSCRIPTION_SERVICE_CONNECTION_ID");
+        if (!CoreUtils.isNullOrEmpty(serviceConnectionId)) {
+            return new AzurePipelinesCredentialBuilder().configuration(config)
+                .serviceConnectionId(serviceConnectionId)
+                .clientId(config.get("AZURESUBSCRIPTION_CLIENT_ID"))
+                .tenantId(config.get("AZURESUBSCRIPTION_TENANT_ID"))
+                .systemAccessToken(config.get("SYSTEM_ACCESSTOKEN"))
+                .build();
+        }
+
+        String clientId = config.get("SCHEMAREGISTRY_CLIENT_ID");
+        String clientSecret = config.get("SCHEMAREGISTRY_CLIENT_SECRET");
+        String tenantId = config.get("SCHEMAREGISTRY_TENANT_ID");
+        if (!CoreUtils.isNullOrEmpty(clientId)
+            && !CoreUtils.isNullOrEmpty(clientSecret)
+            && !CoreUtils.isNullOrEmpty(tenantId)) {
+            return new ClientSecretCredentialBuilder().configuration(config)
+                .clientId(clientId)
+                .clientSecret(clientSecret)
+                .tenantId(tenantId)
+                .build();
+        }
+
+        return new DefaultAzureCredentialBuilder().configuration(config).build();
     }
 
     /**

@@ -2,17 +2,8 @@
 param baseName string = resourceGroup().name
 param eventHubName string = 'javaeventhub'
 
-@description('The tenant ID to which the application and resources belong.')
-param tenantId string = '72f988bf-86f1-41af-91ab-2d7cd011db47'
-
-@description('The application client ID used to run tests.')
-param testApplicationId string
-
-@description('The application client secret used to run tests.')
-param testApplicationSecret string
-
 @description('The client OID to grant access to test resources.')
-param testApplicationOid string = 'b3653439-8136-4cd5-aac3-2a9460871ca6'
+param testApplicationOid string
 
 @description('The location of the resource. By default, this is the same as the resource group.')
 param location string = resourceGroup().location
@@ -31,6 +22,15 @@ var schemaRegistryEndpointAvro = 'https://${avroNamespaceName}.servicebus.window
 var schemaRegistryEndpointCustom = 'https://${customNamespaceName}.servicebus.windows.net'
 var schemaRegistryEndpointJson = 'https://${jsonNamespaceName}.servicebus.windows.net'
 var schemaRegistryGroup = 'azsdk_java_group'
+var schemaRegistryContributorRoleId = subscriptionResourceId('Microsoft.Authorization/roleDefinitions', '5dffeca3-4936-4216-b2bc-10343a5abb25')
+
+resource schemaRegistryContributor 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  name: guid(resourceGroup().id, testApplicationOid, schemaRegistryContributorRoleId)
+  properties: {
+    roleDefinitionId: schemaRegistryContributorRoleId
+    principalId: testApplicationOid
+  }
+}
 
 resource avroNamespace 'Microsoft.EventHub/namespaces@2026-01-01' = {
   name: avroNamespaceName
@@ -126,9 +126,6 @@ resource avroAuthorizationRule 'Microsoft.EventHub/namespaces/AuthorizationRules
   }
 }
 
-output AZURE_TENANT_ID string = tenantId
-output AZURE_CLIENT_ID string = testApplicationId
-output AZURE_CLIENT_SECRET string = testApplicationSecret
 output SCHEMA_REGISTRY_AVRO_EVENT_HUB_NAME string = eventHubName
 output SCHEMA_REGISTRY_AVRO_EVENT_HUB_CONNECTION_STRING string = listKeys(
   resourceId('Microsoft.EventHub/namespaces/authorizationRules', avroNamespaceName, 'RootManageSharedAccessKey'),
