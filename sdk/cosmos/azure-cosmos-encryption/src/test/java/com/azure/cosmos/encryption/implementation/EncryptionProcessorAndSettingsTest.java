@@ -31,6 +31,7 @@ import org.assertj.core.api.Assertions;
 import org.mockito.Mockito;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
+import reactor.core.Exceptions;
 import reactor.core.publisher.Mono;
 
 import java.io.IOException;
@@ -43,6 +44,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.assertj.core.api.Assertions.fail;
 
 public class EncryptionProcessorAndSettingsTest {
@@ -398,6 +400,44 @@ public class EncryptionProcessorAndSettingsTest {
             .isInstanceOf(IllegalStateException.class)
             .hasCause(authenticationFailure)
             .hasMessageContaining("Check the cause for key or ciphertext errors");
+    }
+
+    @DataProvider
+    public Object[][] propertyShapes() {
+        return new Object[][] {{false}, {true}};
+    }
+
+    @Test(groups = {"unit"}, dataProvider = "propertyShapes", timeOut = TIMEOUT)
+    public void decryptDocumentWithChangedAuthenticationTagFails(boolean array) throws Exception {
+        EncryptionProcessor encryptionProcessor = createEncryptionProcessor();
+        ObjectNode document = OBJECT_MAPPER.createObjectNode().put("id", "item");
+        if (array) {
+            document.putArray("sensitiveString").add("hello");
+        } else {
+            document.put("sensitiveString", "hello");
+        }
+        ObjectNode encrypted = (ObjectNode) OBJECT_MAPPER.readTree(encryptionProcessor.encrypt(document).block());
+        byte[] value = (array ? encrypted.get("sensitiveString").get(0) : encrypted.get("sensitiveString"))
+            .binaryValue();
+        // Stored value: type marker (1), version (1), tag (32), ... This is byte 20 of the tag.
+        value[22] ^= 1;
+        if (array) {
+            encrypted.putArray("sensitiveString").add(value);
+        } else {
+            encrypted.put("sensitiveString", value);
+        }
+        byte[] storedDocument = OBJECT_MAPPER.writeValueAsBytes(encrypted);
+
+        Throwable failure = catchThrowable(
+            () -> encryptionProcessor.decrypt(storedDocument, CosmosItemSerializer.DEFAULT_SERIALIZER).block());
+        assertThat(failure).as("changed tag byte must be rejected, array element: %s", array)
+            .hasCauseInstanceOf(MicrosoftDataEncryptionException.class)
+            .hasRootCauseMessage("The specified ciphertext has an invalid authentication tag.");
+        if (array) {
+            assertThat(failure).isInstanceOf(IllegalStateException.class);
+        } else {
+            assertThat(Exceptions.unwrap(failure)).isInstanceOf(MicrosoftDataEncryptionException.class);
+        }
     }
 
     @DataProvider(name = "legacyArrayWrites")

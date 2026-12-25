@@ -44,33 +44,4 @@ class SecurityUtility {
         System.arraycopy(computedHash, 0, hash, 0, hash.length);
         return hash;
     }
-
-    /**
-     * Compare two arrays
-     *
-     * @param buffer1
-     *        first array
-     * @param buffer2
-     *        second array
-     * @param buffer2Index
-     * @param lengthToCompare
-     * @return true if array contains same bytes otherwise false
-     */
-    static boolean compareBytes(byte[] buffer1, byte[] buffer2, int buffer2Index, int lengthToCompare) {
-        if (null == buffer1 || null == buffer2) {
-            return false;
-        }
-
-        if ((buffer2.length - buffer2Index) < lengthToCompare) {
-            return false;
-        }
-
-        for (int index = 0; index < buffer1.length && index < lengthToCompare; ++index) {
-            if (buffer1[index] != buffer2[buffer2Index + index]) {
-                return false;
-            }
-        }
-        return true;
-
-    }
 }
