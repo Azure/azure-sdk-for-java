@@ -7,6 +7,9 @@
 ### Breaking Changes
 
 ### Bugs Fixed
+- Batch sub-requests whose request path or query contains whitespace or control characters, including carriage
+  return or line feed, are now rejected with an `IllegalArgumentException` when the operation is added to the batch
+  and again when the batch is submitted.
 
 ### Other Changes
 

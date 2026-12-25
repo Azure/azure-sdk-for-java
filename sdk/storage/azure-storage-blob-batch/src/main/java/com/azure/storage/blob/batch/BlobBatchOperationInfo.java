@@ -94,7 +94,8 @@ final class BlobBatchOperationInfo {
         if (!CoreUtils.isNullOrEmpty(urlQuery)) {
             urlPath = urlPath + "?" + urlQuery;
         }
-        appendWithNewline(batchRequestBuilder, method + " " + urlPath + " " + HTTP_VERSION);
+        appendWithNewline(batchRequestBuilder,
+            method + " " + rejectWhitespaceAndControlChars(urlPath) + " " + HTTP_VERSION);
 
         /*
          * The 'x-ms-version' header is removed from batch operations as all batch operations will use the
@@ -142,6 +143,28 @@ final class BlobBatchOperationInfo {
 
     private static void appendWithNewline(StringBuilder stringBuilder, String value) {
         stringBuilder.append(value).append(BlobBatchHelper.HTTP_NEWLINE);
+    }
+
+    /*
+     * Rejects whitespace and control characters (including carriage-return and line-feed) in the path and query of an
+     * inner request. The request target is written verbatim into a CRLF-delimited request line inside the multipart
+     * batch body, so any such character could end or split that line. Valid request targets are percent-encoded and
+     * never contain these characters. Rejecting (rather than stripping) preserves the semantics of the authorized
+     * request.
+     */
+    static String rejectWhitespaceAndControlChars(String requestTarget) {
+        if (requestTarget != null) {
+            for (int i = 0; i < requestTarget.length(); i++) {
+                char c = requestTarget.charAt(i);
+                if (c <= ' ' || c == '\u007f') {
+                    throw LOGGER.logExceptionAsError(new IllegalArgumentException(
+                        "Batch operation request paths and queries must not contain whitespace or control characters, "
+                            + "including carriage-return ('\\r') or line-feed ('\\n'). Prohibited character 0x"
+                            + Integer.toHexString(c) + " found at index " + i + "."));
+                }
+            }
+        }
+        return requestTarget;
     }
 
     /*
