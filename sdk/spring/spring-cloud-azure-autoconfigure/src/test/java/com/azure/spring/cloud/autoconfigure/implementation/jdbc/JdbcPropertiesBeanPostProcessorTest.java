@@ -43,6 +43,8 @@ class JdbcPropertiesBeanPostProcessorTest {
     public static final String PUBLIC_TOKEN_CREDENTIAL_BEAN_NAME_STRING = AuthProperty.TOKEN_CREDENTIAL_BEAN_NAME.getPropertyKey() + "=";
     private static final String POSTGRESQL_ASSUME_MIN_SERVER_VERSION = POSTGRESQL_PROPERTY_NAME_ASSUME_MIN_SERVER_VERSION + "="
         + POSTGRESQL_PROPERTY_VALUE_ASSUME_MIN_SERVER_VERSION;
+    private static final String POSTGRESQL_SSL_FACTORY = JdbcPropertyConstants.POSTGRESQL_PROPERTY_NAME_SSL_FACTORY + "="
+        + JdbcPropertyConstants.POSTGRESQL_PROPERTY_VALUE_SSL_FACTORY;
     protected static final String MANAGED_IDENTITY_ENABLED_DEFAULT = "azure.managedIdentityEnabled=false";
     protected static final String SCOPES_DEFAULT = AuthProperty.SCOPES.getPropertyKey() + "="
         + "https://ossrdbms-aad.database.windows.net/.default";
@@ -186,6 +188,7 @@ class JdbcPropertiesBeanPostProcessorTest {
             SCOPES_CHINA,
             APPLICATION_NAME.getName() + "=" + AzureSpringIdentifier.AZURE_SPRING_POSTGRESQL_OAUTH,
             POSTGRESQL_ASSUME_MIN_SERVER_VERSION,
+            POSTGRESQL_SSL_FACTORY,
             CHINA_AUTHORITY_HOST_STRING
         );
 
@@ -267,7 +270,8 @@ class JdbcPropertiesBeanPostProcessorTest {
             MANAGED_IDENTITY_ENABLED_DEFAULT,
             SCOPES_DEFAULT,
             APPLICATION_NAME.getName() + "=" + AzureSpringIdentifier.AZURE_SPRING_POSTGRESQL_OAUTH,
-            POSTGRESQL_ASSUME_MIN_SERVER_VERSION
+            POSTGRESQL_ASSUME_MIN_SERVER_VERSION,
+            POSTGRESQL_SSL_FACTORY
         );
 
         assertEquals(expectedJdbcUrl, dataSourceProperties.getUrl());
@@ -289,6 +293,30 @@ class JdbcPropertiesBeanPostProcessorTest {
             baseUrl,
             MANAGED_IDENTITY_ENABLED_DEFAULT,
             SCOPES_DEFAULT,
+            POSTGRESQL_ASSUME_MIN_SERVER_VERSION,
+            POSTGRESQL_SSL_FACTORY
+        );
+
+        assertEquals(expectedJdbcUrl, dataSourceProperties.getUrl());
+    }
+
+    @Test
+    void postgreSqlShouldNotOverrideUserProvidedSslTrustMaterial() {
+        DataSourceProperties dataSourceProperties = new DataSourceProperties();
+        String baseUrl = POSTGRESQL_CONNECTION_STRING
+            + DatabaseType.POSTGRESQL.getQueryDelimiter()
+            + JdbcPropertyConstants.POSTGRESQL_PROPERTY_NAME_SSL_ROOT_CERT + "=/path/to/root.crt";
+        dataSourceProperties.setUrl(baseUrl);
+
+        this.mockEnvironment.setProperty("spring.datasource.azure.passwordless-enabled", "true");
+        this.jdbcPropertiesBeanPostProcessor.postProcessBeforeInitialization(dataSourceProperties, "dataSourceProperties");
+
+        String expectedJdbcUrl = enhanceJdbcUrl(
+            DatabaseType.POSTGRESQL,
+            baseUrl,
+            MANAGED_IDENTITY_ENABLED_DEFAULT,
+            SCOPES_DEFAULT,
+            APPLICATION_NAME.getName() + "=" + AzureSpringIdentifier.AZURE_SPRING_POSTGRESQL_OAUTH,
             POSTGRESQL_ASSUME_MIN_SERVER_VERSION
         );
 
