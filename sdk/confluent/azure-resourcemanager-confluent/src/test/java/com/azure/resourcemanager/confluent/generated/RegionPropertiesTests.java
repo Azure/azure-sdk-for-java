@@ -12,16 +12,16 @@ public final class RegionPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RegionProperties model = BinaryData.fromString(
-            "{\"metadata\":{\"self\":\"hijggme\",\"resourceName\":\"siarbutrcvpn\",\"createdTimestamp\":\"zmhjrunmp\",\"updatedTimestamp\":\"tdbhrbnla\",\"deletedTimestamp\":\"xmyskp\"},\"spec\":{\"name\":\"nbtkcxywnytnr\",\"cloud\":\"nlqidybyxczf\",\"regionName\":\"haaxdbabphl\",\"packages\":[\"lfktsths\",\"cocmnyyaztt\",\"twwrqp\"]}}")
+            "{\"metadata\":{\"self\":\"rhdwbavxbniw\",\"resourceName\":\"swzts\",\"createdTimestamp\":\"pgn\",\"updatedTimestamp\":\"txhp\",\"deletedTimestamp\":\"bzpfzab\"},\"spec\":{\"name\":\"uhxwtctyqiklbbov\",\"cloud\":\"wzbhvgyugu\",\"regionName\":\"vmkfssxqu\",\"packages\":[\"plgmgsxnk\"]}}")
             .toObject(RegionProperties.class);
-        Assertions.assertEquals("hijggme", model.metadata().self());
-        Assertions.assertEquals("siarbutrcvpn", model.metadata().resourceName());
-        Assertions.assertEquals("zmhjrunmp", model.metadata().createdTimestamp());
-        Assertions.assertEquals("tdbhrbnla", model.metadata().updatedTimestamp());
-        Assertions.assertEquals("xmyskp", model.metadata().deletedTimestamp());
-        Assertions.assertEquals("nbtkcxywnytnr", model.spec().name());
-        Assertions.assertEquals("nlqidybyxczf", model.spec().cloud());
-        Assertions.assertEquals("haaxdbabphl", model.spec().regionName());
-        Assertions.assertEquals("lfktsths", model.spec().packages().get(0));
+        Assertions.assertEquals("rhdwbavxbniw", model.metadata().self());
+        Assertions.assertEquals("swzts", model.metadata().resourceName());
+        Assertions.assertEquals("pgn", model.metadata().createdTimestamp());
+        Assertions.assertEquals("txhp", model.metadata().updatedTimestamp());
+        Assertions.assertEquals("bzpfzab", model.metadata().deletedTimestamp());
+        Assertions.assertEquals("uhxwtctyqiklbbov", model.spec().name());
+        Assertions.assertEquals("wzbhvgyugu", model.spec().cloud());
+        Assertions.assertEquals("vmkfssxqu", model.spec().regionName());
+        Assertions.assertEquals("plgmgsxnk", model.spec().packages().get(0));
     }
 }

@@ -11,15 +11,14 @@ import org.junit.jupiter.api.Assertions;
 public final class TopicsRelatedLinkTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        TopicsRelatedLink model
-            = BinaryData.fromString("{\"related\":\"wasqvdaeyyg\"}").toObject(TopicsRelatedLink.class);
-        Assertions.assertEquals("wasqvdaeyyg", model.related());
+        TopicsRelatedLink model = BinaryData.fromString("{\"related\":\"beitpkx\"}").toObject(TopicsRelatedLink.class);
+        Assertions.assertEquals("beitpkx", model.related());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        TopicsRelatedLink model = new TopicsRelatedLink().withRelated("wasqvdaeyyg");
+        TopicsRelatedLink model = new TopicsRelatedLink().withRelated("beitpkx");
         model = BinaryData.fromObject(model).toObject(TopicsRelatedLink.class);
-        Assertions.assertEquals("wasqvdaeyyg", model.related());
+        Assertions.assertEquals("beitpkx", model.related());
     }
 }

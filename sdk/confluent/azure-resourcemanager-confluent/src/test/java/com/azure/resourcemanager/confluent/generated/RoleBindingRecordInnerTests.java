@@ -12,17 +12,17 @@ public final class RoleBindingRecordInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RoleBindingRecordInner model = BinaryData.fromString(
-            "{\"kind\":\"ihfrbbcevqa\",\"id\":\"ltd\",\"metadata\":{\"self\":\"kqo\",\"resource_name\":\"ykvgtrdcnifmz\",\"created_at\":\"dymbrny\",\"updated_at\":\"xmprafwg\",\"deleted_at\":\"hocxvdfffwafqrou\"},\"principal\":\"spave\",\"role_name\":\"r\",\"crn_pattern\":\"bunzozudh\"}")
+            "{\"kind\":\"jlyjtlvofq\",\"id\":\"vfcibyfmowux\",\"metadata\":{\"self\":\"pvdwxf\",\"resource_name\":\"iivwzjbhyzsxjrka\",\"created_at\":\"trnegvmnvuqeqvld\",\"updated_at\":\"astjbkkdmflvestm\",\"deleted_at\":\"xrrilozapee\"},\"principal\":\"hpxlktwkuziycs\",\"role_name\":\"vu\",\"crn_pattern\":\"ztcktyh\"}")
             .toObject(RoleBindingRecordInner.class);
-        Assertions.assertEquals("ihfrbbcevqa", model.kind());
-        Assertions.assertEquals("ltd", model.id());
-        Assertions.assertEquals("kqo", model.metadata().self());
-        Assertions.assertEquals("ykvgtrdcnifmz", model.metadata().resourceName());
-        Assertions.assertEquals("dymbrny", model.metadata().createdAt());
-        Assertions.assertEquals("xmprafwg", model.metadata().updatedAt());
-        Assertions.assertEquals("hocxvdfffwafqrou", model.metadata().deletedAt());
-        Assertions.assertEquals("spave", model.principal());
-        Assertions.assertEquals("r", model.roleName());
-        Assertions.assertEquals("bunzozudh", model.crnPattern());
+        Assertions.assertEquals("jlyjtlvofq", model.kind());
+        Assertions.assertEquals("vfcibyfmowux", model.id());
+        Assertions.assertEquals("pvdwxf", model.metadata().self());
+        Assertions.assertEquals("iivwzjbhyzsxjrka", model.metadata().resourceName());
+        Assertions.assertEquals("trnegvmnvuqeqvld", model.metadata().createdAt());
+        Assertions.assertEquals("astjbkkdmflvestm", model.metadata().updatedAt());
+        Assertions.assertEquals("xrrilozapee", model.metadata().deletedAt());
+        Assertions.assertEquals("hpxlktwkuziycs", model.principal());
+        Assertions.assertEquals("vu", model.roleName());
+        Assertions.assertEquals("ztcktyh", model.crnPattern());
     }
 }

@@ -62,6 +62,11 @@ public final class OfferDetail implements JsonSerializable<OfferDetail> {
      */
     private SaaSOfferStatus status;
 
+    /*
+     * ARM SaaS resource id
+     */
+    private String saasResourceId;
+
     /**
      * Creates an instance of OfferDetail class.
      */
@@ -249,6 +254,26 @@ public final class OfferDetail implements JsonSerializable<OfferDetail> {
     }
 
     /**
+     * Get the saasResourceId property: ARM SaaS resource id.
+     * 
+     * @return the saasResourceId value.
+     */
+    public String saasResourceId() {
+        return this.saasResourceId;
+    }
+
+    /**
+     * Set the saasResourceId property: ARM SaaS resource id.
+     * 
+     * @param saasResourceId the saasResourceId value to set.
+     * @return the OfferDetail object itself.
+     */
+    public OfferDetail withSaasResourceId(String saasResourceId) {
+        this.saasResourceId = saasResourceId;
+        return this;
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override
@@ -264,6 +289,7 @@ public final class OfferDetail implements JsonSerializable<OfferDetail> {
         jsonWriter.writeArrayField("privateOfferIds", this.privateOfferIds,
             (writer, element) -> writer.writeString(element));
         jsonWriter.writeStringField("status", this.status == null ? null : this.status.toString());
+        jsonWriter.writeStringField("saasResourceId", this.saasResourceId);
         return jsonWriter.writeEndObject();
     }
 
@@ -302,6 +328,8 @@ public final class OfferDetail implements JsonSerializable<OfferDetail> {
                     deserializedOfferDetail.privateOfferIds = privateOfferIds;
                 } else if ("status".equals(fieldName)) {
                     deserializedOfferDetail.status = SaaSOfferStatus.fromString(reader.getString());
+                } else if ("saasResourceId".equals(fieldName)) {
+                    deserializedOfferDetail.saasResourceId = reader.getString();
                 } else {
                     reader.skipChildren();
                 }

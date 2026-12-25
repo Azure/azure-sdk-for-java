@@ -12,18 +12,18 @@ public final class RegionRecordTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RegionRecord model = BinaryData.fromString(
-            "{\"kind\":\"dckzywbiexz\",\"id\":\"yueaxibxujwb\",\"properties\":{\"metadata\":{\"self\":\"lmuzy\",\"resourceName\":\"aepdkzjanc\",\"createdTimestamp\":\"rhdwbavxbniw\",\"updatedTimestamp\":\"swzts\",\"deletedTimestamp\":\"pgn\"},\"spec\":{\"name\":\"x\",\"cloud\":\"zxbzpfzabglc\",\"regionName\":\"xwtctyqiklbbovpl\",\"packages\":[\"hvgyuguosvmk\",\"ss\"]}}}")
+            "{\"kind\":\"kde\",\"id\":\"pvlopwiyighxpkd\",\"properties\":{\"metadata\":{\"self\":\"iuebbaumny\",\"resourceName\":\"ped\",\"createdTimestamp\":\"jn\",\"updatedTimestamp\":\"ckhsmtxpsieb\",\"deletedTimestamp\":\"hvpesapskrdqm\"},\"spec\":{\"name\":\"dhtldwkyz\",\"cloud\":\"utknc\",\"regionName\":\"cwsvlxotog\",\"packages\":[\"upqsx\",\"nmic\",\"kvceoveilovnotyf\"]}}}")
             .toObject(RegionRecord.class);
-        Assertions.assertEquals("dckzywbiexz", model.kind());
-        Assertions.assertEquals("yueaxibxujwb", model.id());
-        Assertions.assertEquals("lmuzy", model.metadata().self());
-        Assertions.assertEquals("aepdkzjanc", model.metadata().resourceName());
-        Assertions.assertEquals("rhdwbavxbniw", model.metadata().createdTimestamp());
-        Assertions.assertEquals("swzts", model.metadata().updatedTimestamp());
-        Assertions.assertEquals("pgn", model.metadata().deletedTimestamp());
-        Assertions.assertEquals("x", model.spec().name());
-        Assertions.assertEquals("zxbzpfzabglc", model.spec().cloud());
-        Assertions.assertEquals("xwtctyqiklbbovpl", model.spec().regionName());
-        Assertions.assertEquals("hvgyuguosvmk", model.spec().packages().get(0));
+        Assertions.assertEquals("kde", model.kind());
+        Assertions.assertEquals("pvlopwiyighxpkd", model.id());
+        Assertions.assertEquals("iuebbaumny", model.metadata().self());
+        Assertions.assertEquals("ped", model.metadata().resourceName());
+        Assertions.assertEquals("jn", model.metadata().createdTimestamp());
+        Assertions.assertEquals("ckhsmtxpsieb", model.metadata().updatedTimestamp());
+        Assertions.assertEquals("hvpesapskrdqm", model.metadata().deletedTimestamp());
+        Assertions.assertEquals("dhtldwkyz", model.spec().name());
+        Assertions.assertEquals("utknc", model.spec().cloud());
+        Assertions.assertEquals("cwsvlxotog", model.spec().regionName());
+        Assertions.assertEquals("upqsx", model.spec().packages().get(0));
     }
 }

@@ -12,14 +12,14 @@ public final class AccessRoleBindingNameListSuccessResponseInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AccessRoleBindingNameListSuccessResponseInner model = BinaryData.fromString(
-            "{\"kind\":\"rvhmgor\",\"metadata\":{\"first\":\"kiscvwmzhwpl\",\"last\":\"a\",\"prev\":\"xilcbtgnhnzey\",\"next\":\"tjj\",\"total_size\":715633855},\"data\":[\"hycav\",\"dggxdbeesmi\",\"knlrariaawiuagy\",\"wqfbylyrfgiagt\"]}")
+            "{\"kind\":\"qeevt\",\"metadata\":{\"first\":\"r\",\"last\":\"t\",\"prev\":\"ytp\",\"next\":\"mov\",\"total_size\":1887734722},\"data\":[\"awzqadfl\",\"z\",\"riglaec\"]}")
             .toObject(AccessRoleBindingNameListSuccessResponseInner.class);
-        Assertions.assertEquals("rvhmgor", model.kind());
-        Assertions.assertEquals("kiscvwmzhwpl", model.metadata().first());
-        Assertions.assertEquals("a", model.metadata().last());
-        Assertions.assertEquals("xilcbtgnhnzey", model.metadata().prev());
-        Assertions.assertEquals("tjj", model.metadata().next());
-        Assertions.assertEquals(715633855, model.metadata().totalSize());
-        Assertions.assertEquals("hycav", model.data().get(0));
+        Assertions.assertEquals("qeevt", model.kind());
+        Assertions.assertEquals("r", model.metadata().first());
+        Assertions.assertEquals("t", model.metadata().last());
+        Assertions.assertEquals("ytp", model.metadata().prev());
+        Assertions.assertEquals("mov", model.metadata().next());
+        Assertions.assertEquals(1887734722, model.metadata().totalSize());
+        Assertions.assertEquals("awzqadfl", model.data().get(0));
     }
 }
