@@ -17,27 +17,52 @@ import java.io.IOException;
 public final class PlaywrightWorkspaceUpdateProperties
     implements JsonSerializable<PlaywrightWorkspaceUpdateProperties> {
     /*
-     * Controls the connection region for client workers to cloud-hosted browsers. When enabled, workers connect to
-     * browsers in the closest Azure region for lower latency. When disabled, workers connect to browsers in the Azure
-     * region where the workspace was created.
+     * Specifies where client workers connect to cloud-hosted browsers. When Enabled, workers connect to browsers in the
+     * nearest Azure region to reduce latency. When Disabled, workers connect to browsers in the workspace's Azure
+     * region.
      */
     private EnablementStatus regionalAffinity;
 
     /*
-     * Enables the workspace to use local authentication through service access tokens for operations.
+     * Specifies whether service access tokens can be used to authenticate workspace operations.
      */
     private EnablementStatus localAuth;
 
     /*
-     * Indicates whether reporting is enabled for the workspace. When set to true, reports will be generated and
-     * available for the workspace.
+     * Specifies whether test reporting is enabled for the workspace.
      */
     private EnablementStatus reporting;
 
     /*
-     * The URI of the Azure storage account used to store workspace artifacts, test results, and reports.
+     * The URI of the Azure Storage account used to store workspace artifacts, test results, reports and browser
+     * profiles.
      */
     private String storageUri;
+
+    /*
+     * Specifies whether session artifact recording is enabled for the workspace.
+     */
+    private EnablementStatus sessionArtifacts;
+
+    /*
+     * The managed identity used to manage session artifacts in the storage account.
+     */
+    private ManagedIdentity storageIdentity;
+
+    /*
+     * Specifies whether the browser proxy is enabled for the workspace.
+     */
+    private EnablementStatus browserProxy;
+
+    /*
+     * Specifies whether the browser profile is enabled for the workspace.
+     */
+    private EnablementStatus browserProfile;
+
+    /*
+     * The Web Bot Authentication settings for the workspace.
+     */
+    private WebBotAuthSettingsUpdate webBotAuth;
 
     /**
      * Creates an instance of PlaywrightWorkspaceUpdateProperties class.
@@ -46,9 +71,9 @@ public final class PlaywrightWorkspaceUpdateProperties
     }
 
     /**
-     * Get the regionalAffinity property: Controls the connection region for client workers to cloud-hosted browsers.
-     * When enabled, workers connect to browsers in the closest Azure region for lower latency. When disabled, workers
-     * connect to browsers in the Azure region where the workspace was created.
+     * Get the regionalAffinity property: Specifies where client workers connect to cloud-hosted browsers. When Enabled,
+     * workers connect to browsers in the nearest Azure region to reduce latency. When Disabled, workers connect to
+     * browsers in the workspace's Azure region.
      * 
      * @return the regionalAffinity value.
      */
@@ -57,9 +82,9 @@ public final class PlaywrightWorkspaceUpdateProperties
     }
 
     /**
-     * Set the regionalAffinity property: Controls the connection region for client workers to cloud-hosted browsers.
-     * When enabled, workers connect to browsers in the closest Azure region for lower latency. When disabled, workers
-     * connect to browsers in the Azure region where the workspace was created.
+     * Set the regionalAffinity property: Specifies where client workers connect to cloud-hosted browsers. When Enabled,
+     * workers connect to browsers in the nearest Azure region to reduce latency. When Disabled, workers connect to
+     * browsers in the workspace's Azure region.
      * 
      * @param regionalAffinity the regionalAffinity value to set.
      * @return the PlaywrightWorkspaceUpdateProperties object itself.
@@ -70,7 +95,7 @@ public final class PlaywrightWorkspaceUpdateProperties
     }
 
     /**
-     * Get the localAuth property: Enables the workspace to use local authentication through service access tokens for
+     * Get the localAuth property: Specifies whether service access tokens can be used to authenticate workspace
      * operations.
      * 
      * @return the localAuth value.
@@ -80,7 +105,7 @@ public final class PlaywrightWorkspaceUpdateProperties
     }
 
     /**
-     * Set the localAuth property: Enables the workspace to use local authentication through service access tokens for
+     * Set the localAuth property: Specifies whether service access tokens can be used to authenticate workspace
      * operations.
      * 
      * @param localAuth the localAuth value to set.
@@ -92,8 +117,7 @@ public final class PlaywrightWorkspaceUpdateProperties
     }
 
     /**
-     * Get the reporting property: Indicates whether reporting is enabled for the workspace. When set to true, reports
-     * will be generated and available for the workspace.
+     * Get the reporting property: Specifies whether test reporting is enabled for the workspace.
      * 
      * @return the reporting value.
      */
@@ -102,8 +126,7 @@ public final class PlaywrightWorkspaceUpdateProperties
     }
 
     /**
-     * Set the reporting property: Indicates whether reporting is enabled for the workspace. When set to true, reports
-     * will be generated and available for the workspace.
+     * Set the reporting property: Specifies whether test reporting is enabled for the workspace.
      * 
      * @param reporting the reporting value to set.
      * @return the PlaywrightWorkspaceUpdateProperties object itself.
@@ -114,8 +137,8 @@ public final class PlaywrightWorkspaceUpdateProperties
     }
 
     /**
-     * Get the storageUri property: The URI of the Azure storage account used to store workspace artifacts, test
-     * results, and reports.
+     * Get the storageUri property: The URI of the Azure Storage account used to store workspace artifacts, test
+     * results, reports and browser profiles.
      * 
      * @return the storageUri value.
      */
@@ -124,14 +147,114 @@ public final class PlaywrightWorkspaceUpdateProperties
     }
 
     /**
-     * Set the storageUri property: The URI of the Azure storage account used to store workspace artifacts, test
-     * results, and reports.
+     * Set the storageUri property: The URI of the Azure Storage account used to store workspace artifacts, test
+     * results, reports and browser profiles.
      * 
      * @param storageUri the storageUri value to set.
      * @return the PlaywrightWorkspaceUpdateProperties object itself.
      */
     public PlaywrightWorkspaceUpdateProperties withStorageUri(String storageUri) {
         this.storageUri = storageUri;
+        return this;
+    }
+
+    /**
+     * Get the sessionArtifacts property: Specifies whether session artifact recording is enabled for the workspace.
+     * 
+     * @return the sessionArtifacts value.
+     */
+    public EnablementStatus sessionArtifacts() {
+        return this.sessionArtifacts;
+    }
+
+    /**
+     * Set the sessionArtifacts property: Specifies whether session artifact recording is enabled for the workspace.
+     * 
+     * @param sessionArtifacts the sessionArtifacts value to set.
+     * @return the PlaywrightWorkspaceUpdateProperties object itself.
+     */
+    public PlaywrightWorkspaceUpdateProperties withSessionArtifacts(EnablementStatus sessionArtifacts) {
+        this.sessionArtifacts = sessionArtifacts;
+        return this;
+    }
+
+    /**
+     * Get the storageIdentity property: The managed identity used to manage session artifacts in the storage account.
+     * 
+     * @return the storageIdentity value.
+     */
+    public ManagedIdentity storageIdentity() {
+        return this.storageIdentity;
+    }
+
+    /**
+     * Set the storageIdentity property: The managed identity used to manage session artifacts in the storage account.
+     * 
+     * @param storageIdentity the storageIdentity value to set.
+     * @return the PlaywrightWorkspaceUpdateProperties object itself.
+     */
+    public PlaywrightWorkspaceUpdateProperties withStorageIdentity(ManagedIdentity storageIdentity) {
+        this.storageIdentity = storageIdentity;
+        return this;
+    }
+
+    /**
+     * Get the browserProxy property: Specifies whether the browser proxy is enabled for the workspace.
+     * 
+     * @return the browserProxy value.
+     */
+    public EnablementStatus browserProxy() {
+        return this.browserProxy;
+    }
+
+    /**
+     * Set the browserProxy property: Specifies whether the browser proxy is enabled for the workspace.
+     * 
+     * @param browserProxy the browserProxy value to set.
+     * @return the PlaywrightWorkspaceUpdateProperties object itself.
+     */
+    public PlaywrightWorkspaceUpdateProperties withBrowserProxy(EnablementStatus browserProxy) {
+        this.browserProxy = browserProxy;
+        return this;
+    }
+
+    /**
+     * Get the browserProfile property: Specifies whether the browser profile is enabled for the workspace.
+     * 
+     * @return the browserProfile value.
+     */
+    public EnablementStatus browserProfile() {
+        return this.browserProfile;
+    }
+
+    /**
+     * Set the browserProfile property: Specifies whether the browser profile is enabled for the workspace.
+     * 
+     * @param browserProfile the browserProfile value to set.
+     * @return the PlaywrightWorkspaceUpdateProperties object itself.
+     */
+    public PlaywrightWorkspaceUpdateProperties withBrowserProfile(EnablementStatus browserProfile) {
+        this.browserProfile = browserProfile;
+        return this;
+    }
+
+    /**
+     * Get the webBotAuth property: The Web Bot Authentication settings for the workspace.
+     * 
+     * @return the webBotAuth value.
+     */
+    public WebBotAuthSettingsUpdate webBotAuth() {
+        return this.webBotAuth;
+    }
+
+    /**
+     * Set the webBotAuth property: The Web Bot Authentication settings for the workspace.
+     * 
+     * @param webBotAuth the webBotAuth value to set.
+     * @return the PlaywrightWorkspaceUpdateProperties object itself.
+     */
+    public PlaywrightWorkspaceUpdateProperties withWebBotAuth(WebBotAuthSettingsUpdate webBotAuth) {
+        this.webBotAuth = webBotAuth;
         return this;
     }
 
@@ -146,6 +269,13 @@ public final class PlaywrightWorkspaceUpdateProperties
         jsonWriter.writeStringField("localAuth", this.localAuth == null ? null : this.localAuth.toString());
         jsonWriter.writeStringField("reporting", this.reporting == null ? null : this.reporting.toString());
         jsonWriter.writeStringField("storageUri", this.storageUri);
+        jsonWriter.writeStringField("sessionArtifacts",
+            this.sessionArtifacts == null ? null : this.sessionArtifacts.toString());
+        jsonWriter.writeJsonField("storageIdentity", this.storageIdentity);
+        jsonWriter.writeStringField("browserProxy", this.browserProxy == null ? null : this.browserProxy.toString());
+        jsonWriter.writeStringField("browserProfile",
+            this.browserProfile == null ? null : this.browserProfile.toString());
+        jsonWriter.writeJsonField("webBotAuth", this.webBotAuth);
         return jsonWriter.writeEndObject();
     }
 
@@ -172,6 +302,20 @@ public final class PlaywrightWorkspaceUpdateProperties
                         = EnablementStatus.fromString(reader.getString());
                 } else if ("storageUri".equals(fieldName)) {
                     deserializedPlaywrightWorkspaceUpdateProperties.storageUri = reader.getString();
+                } else if ("sessionArtifacts".equals(fieldName)) {
+                    deserializedPlaywrightWorkspaceUpdateProperties.sessionArtifacts
+                        = EnablementStatus.fromString(reader.getString());
+                } else if ("storageIdentity".equals(fieldName)) {
+                    deserializedPlaywrightWorkspaceUpdateProperties.storageIdentity = ManagedIdentity.fromJson(reader);
+                } else if ("browserProxy".equals(fieldName)) {
+                    deserializedPlaywrightWorkspaceUpdateProperties.browserProxy
+                        = EnablementStatus.fromString(reader.getString());
+                } else if ("browserProfile".equals(fieldName)) {
+                    deserializedPlaywrightWorkspaceUpdateProperties.browserProfile
+                        = EnablementStatus.fromString(reader.getString());
+                } else if ("webBotAuth".equals(fieldName)) {
+                    deserializedPlaywrightWorkspaceUpdateProperties.webBotAuth
+                        = WebBotAuthSettingsUpdate.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }

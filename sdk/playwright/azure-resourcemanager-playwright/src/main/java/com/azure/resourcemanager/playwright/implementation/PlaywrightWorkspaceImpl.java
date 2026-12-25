@@ -119,8 +119,7 @@ public final class PlaywrightWorkspaceImpl
     public PlaywrightWorkspace apply(Context context) {
         this.innerObject = serviceManager.serviceClient()
             .getPlaywrightWorkspaces()
-            .updateWithResponse(resourceGroupName, playwrightWorkspaceName, updateProperties, context)
-            .getValue();
+            .update(resourceGroupName, playwrightWorkspaceName, updateProperties, context);
         return this;
     }
 
