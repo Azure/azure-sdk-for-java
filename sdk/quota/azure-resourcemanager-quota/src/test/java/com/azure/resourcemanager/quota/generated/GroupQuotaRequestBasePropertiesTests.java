@@ -12,10 +12,10 @@ public final class GroupQuotaRequestBasePropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         GroupQuotaRequestBaseProperties model = BinaryData.fromString(
-            "{\"limit\":8204125120754005233,\"name\":{\"value\":\"yjr\",\"localizedValue\":\"byao\"},\"region\":\"e\",\"comments\":\"sonpclhocohs\"}")
+            "{\"limit\":6549860277400431394,\"name\":{\"value\":\"ied\",\"localizedValue\":\"gidyjrrf\"},\"region\":\"aos\",\"comments\":\"xc\"}")
             .toObject(GroupQuotaRequestBaseProperties.class);
-        Assertions.assertEquals(8204125120754005233L, model.limit());
-        Assertions.assertEquals("e", model.region());
-        Assertions.assertEquals("sonpclhocohs", model.comments());
+        Assertions.assertEquals(6549860277400431394L, model.limit());
+        Assertions.assertEquals("aos", model.region());
+        Assertions.assertEquals("xc", model.comments());
     }
 }

@@ -23,7 +23,7 @@ public final class GroupQuotasCreateOrUpdateMockTests {
     @Test
     public void testCreateOrUpdate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"displayName\":\"eokerqwkyhkobopg\",\"groupType\":\"AllocationGroup\",\"provisioningState\":\"Succeeded\"},\"id\":\"epbqpcrfkbw\",\"name\":\"csnjvcdwxlpqekft\",\"type\":\"khtj\"}";
+            = "{\"properties\":{\"displayName\":\"zejjoqk\",\"groupType\":\"EnforcedGroup\",\"provisioningState\":\"Succeeded\"},\"id\":\"ttaugzxnfaazp\",\"name\":\"dtnkdmkq\",\"type\":\"jlwuenvrkp\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,11 +33,11 @@ public final class GroupQuotasCreateOrUpdateMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         GroupQuotasEntity response = manager.groupQuotas()
-            .createOrUpdate("hwyg", "lvdnkfx",
+            .createOrUpdate("gumhjglikkxws", "olbq",
                 new GroupQuotasEntityInner()
-                    .withProperties(new GroupQuotasEntityProperties().withDisplayName("mdwzrmuhapfcqdps")),
+                    .withProperties(new GroupQuotasEntityProperties().withDisplayName("zlmvfelfktgp")),
                 com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("eokerqwkyhkobopg", response.properties().displayName());
+        Assertions.assertEquals("zejjoqk", response.properties().displayName());
     }
 }

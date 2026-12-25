@@ -13,9 +13,9 @@ public final class GroupQuotaSubscriptionRequestStatusPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         GroupQuotaSubscriptionRequestStatusProperties model = BinaryData.fromString(
-            "{\"subscriptionId\":\"spkdee\",\"requestSubmitTime\":\"2021-08-19T13:55:08Z\",\"provisioningState\":\"Accepted\"}")
+            "{\"subscriptionId\":\"hjkbegibtnmxieb\",\"requestSubmitTime\":\"2021-07-30T14:06:14Z\",\"provisioningState\":\"Invalid\"}")
             .toObject(GroupQuotaSubscriptionRequestStatusProperties.class);
-        Assertions.assertEquals("spkdee", model.subscriptionId());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-08-19T13:55:08Z"), model.requestSubmitTime());
+        Assertions.assertEquals("hjkbegibtnmxieb", model.subscriptionId());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-07-30T14:06:14Z"), model.requestSubmitTime());
     }
 }

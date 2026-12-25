@@ -1,14 +1,21 @@
 # Release History
 
-## 2.1.0-beta.2 (Unreleased)
+## 2.1.0-beta.2 (2026-12-24)
+
+- Azure Resource Manager Quota client library for Java. This package contains Microsoft Azure SDK for Quota Management SDK. Microsoft Azure Quota Resource Provider. Package api-version 2026-12-01-preview. For documentation on how to use this package, please see [Azure Management Libraries for Java](https://aka.ms/azsdk/java/mgmt).
 
 ### Features Added
 
-### Breaking Changes
+- Package API version: Microsoft.Quota to `2026-12-01-preview`.
 
-### Bugs Fixed
+#### `models.QuotaProperties` was modified
 
-### Other Changes
+* `comment()` was added
+* `withComment(java.lang.String)` was added
+
+#### `models.SubRequest` was modified
+
+* `comment()` was added
 
 ## 2.1.0-beta.1 (2026-11-19)
 

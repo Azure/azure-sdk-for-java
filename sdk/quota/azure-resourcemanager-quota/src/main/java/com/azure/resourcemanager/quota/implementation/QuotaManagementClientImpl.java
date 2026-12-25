@@ -368,7 +368,7 @@ public final class QuotaManagementClientImpl implements QuotaManagementClient {
         this.defaultPollInterval = defaultPollInterval;
         this.endpoint = endpoint;
         this.subscriptionId = subscriptionId;
-        this.apiVersion = "2026-09-01-preview";
+        this.apiVersion = "2026-12-01-preview";
         this.quotaOperations = new QuotaOperationsClientImpl(this);
         this.quotaRequestStatus = new QuotaRequestStatusClientImpl(this);
         this.quotaTransfers = new QuotaTransfersClientImpl(this);

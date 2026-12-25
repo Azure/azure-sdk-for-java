@@ -13,11 +13,11 @@ public final class GroupQuotaSubscriptionRequestStatusListTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         GroupQuotaSubscriptionRequestStatusList model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"subscriptionId\":\"kv\",\"requestSubmitTime\":\"2021-03-08T06:06:30Z\",\"provisioningState\":\"Canceled\"},\"id\":\"krh\",\"name\":\"hvljuahaquh\",\"type\":\"dhmdua\"},{\"properties\":{\"subscriptionId\":\"xqpvfadmw\",\"requestSubmitTime\":\"2021-02-27T12:21:31Z\",\"provisioningState\":\"Created\"},\"id\":\"xpvgo\",\"name\":\"zlfmisgwbnbbeld\",\"type\":\"wkz\"},{\"properties\":{\"subscriptionId\":\"io\",\"requestSubmitTime\":\"2021-05-06T22:54:03Z\",\"provisioningState\":\"Invalid\"},\"id\":\"auhashsfwx\",\"name\":\"sowzxcugi\",\"type\":\"jooxdjebw\"},{\"properties\":{\"subscriptionId\":\"wwfvov\",\"requestSubmitTime\":\"2021-03-04T13:21:43Z\",\"provisioningState\":\"Succeeded\"},\"id\":\"civyhzceuo\",\"name\":\"gjrwjueiotwmcdyt\",\"type\":\"x\"}],\"nextLink\":\"txnrjaw\"}")
+            "{\"value\":[{\"properties\":{\"subscriptionId\":\"cgwrtzjuz\",\"requestSubmitTime\":\"2021-05-25T01:21:12Z\",\"provisioningState\":\"Canceled\"},\"id\":\"txon\",\"name\":\"mtsavjcbpwxqp\",\"type\":\"rknftguvriuhprwm\"},{\"properties\":{\"subscriptionId\":\"xqtayriwwro\",\"requestSubmitTime\":\"2021-02-13T03:31:18Z\",\"provisioningState\":\"InProgress\"},\"id\":\"mcqibycnojv\",\"name\":\"nmefqsgzvahapj\",\"type\":\"zhpvgqzcjrvxd\"}],\"nextLink\":\"lmwlxkvugfhzo\"}")
             .toObject(GroupQuotaSubscriptionRequestStatusList.class);
-        Assertions.assertEquals("kv", model.value().get(0).properties().subscriptionId());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-03-08T06:06:30Z"),
+        Assertions.assertEquals("cgwrtzjuz", model.value().get(0).properties().subscriptionId());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-05-25T01:21:12Z"),
             model.value().get(0).properties().requestSubmitTime());
-        Assertions.assertEquals("txnrjaw", model.nextLink());
+        Assertions.assertEquals("lmwlxkvugfhzo", model.nextLink());
     }
 }

@@ -55,6 +55,13 @@ public final class QuotaProperties implements JsonSerializable<QuotaProperties> 
      */
     private Object properties;
 
+    /*
+     * Optional reason for the quota request. Echoed in a synchronous (200) quota update response and returned in the
+     * quota request details. Not returned when reading current quota limits, so it's absent from the final result of a
+     * quota update that completes asynchronously. Don't include personal or confidential information.
+     */
+    private String comment;
+
     /**
      * Creates an instance of QuotaProperties class.
      */
@@ -176,6 +183,32 @@ public final class QuotaProperties implements JsonSerializable<QuotaProperties> 
     }
 
     /**
+     * Get the comment property: Optional reason for the quota request. Echoed in a synchronous (200) quota update
+     * response and returned in the quota request details. Not returned when reading current quota limits, so it's
+     * absent from the final result of a quota update that completes asynchronously. Don't include personal or
+     * confidential information.
+     * 
+     * @return the comment value.
+     */
+    public String comment() {
+        return this.comment;
+    }
+
+    /**
+     * Set the comment property: Optional reason for the quota request. Echoed in a synchronous (200) quota update
+     * response and returned in the quota request details. Not returned when reading current quota limits, so it's
+     * absent from the final result of a quota update that completes asynchronously. Don't include personal or
+     * confidential information.
+     * 
+     * @param comment the comment value to set.
+     * @return the QuotaProperties object itself.
+     */
+    public QuotaProperties withComment(String comment) {
+        this.comment = comment;
+        return this;
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override
@@ -187,6 +220,7 @@ public final class QuotaProperties implements JsonSerializable<QuotaProperties> 
         if (this.properties != null) {
             jsonWriter.writeUntypedField("properties", this.properties);
         }
+        jsonWriter.writeStringField("comment", this.comment);
         return jsonWriter.writeEndObject();
     }
 
@@ -215,6 +249,8 @@ public final class QuotaProperties implements JsonSerializable<QuotaProperties> 
                     deserializedQuotaProperties.isQuotaApplicable = reader.getNullable(JsonReader::getBoolean);
                 } else if ("properties".equals(fieldName)) {
                     deserializedQuotaProperties.properties = reader.readUntyped();
+                } else if ("comment".equals(fieldName)) {
+                    deserializedQuotaProperties.comment = reader.getString();
                 } else {
                     reader.skipChildren();
                 }

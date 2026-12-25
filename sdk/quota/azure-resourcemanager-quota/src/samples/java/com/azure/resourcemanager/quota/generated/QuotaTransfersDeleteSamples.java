@@ -9,7 +9,7 @@ package com.azure.resourcemanager.quota.generated;
  */
 public final class QuotaTransfersDeleteSamples {
     /*
-     * x-ms-original-file: 2026-09-01-preview/QuotaTransfers/QuotaTransfers_Delete.json
+     * x-ms-original-file: 2026-12-01-preview/QuotaTransfers/QuotaTransfers_Delete.json
      */
     /**
      * Sample code: QuotaTransfers_Delete.

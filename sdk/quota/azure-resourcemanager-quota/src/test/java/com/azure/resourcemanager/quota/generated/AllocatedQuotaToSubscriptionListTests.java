@@ -11,10 +11,10 @@ import org.junit.jupiter.api.Assertions;
 public final class AllocatedQuotaToSubscriptionListTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        AllocatedQuotaToSubscriptionList model
-            = BinaryData.fromString("{\"value\":[{\"subscriptionId\":\"tyq\",\"quotaAllocated\":9201853601959691706}]}")
-                .toObject(AllocatedQuotaToSubscriptionList.class);
-        Assertions.assertEquals("tyq", model.value().get(0).subscriptionId());
-        Assertions.assertEquals(9201853601959691706L, model.value().get(0).quotaAllocated());
+        AllocatedQuotaToSubscriptionList model = BinaryData.fromString(
+            "{\"value\":[{\"subscriptionId\":\"zxbzpfzabglc\",\"quotaAllocated\":8884342571785633710},{\"subscriptionId\":\"ctyqik\",\"quotaAllocated\":4686720275139209939},{\"subscriptionId\":\"plwzbhvgyugu\",\"quotaAllocated\":988487328349657078}]}")
+            .toObject(AllocatedQuotaToSubscriptionList.class);
+        Assertions.assertEquals("zxbzpfzabglc", model.value().get(0).subscriptionId());
+        Assertions.assertEquals(8884342571785633710L, model.value().get(0).quotaAllocated());
     }
 }

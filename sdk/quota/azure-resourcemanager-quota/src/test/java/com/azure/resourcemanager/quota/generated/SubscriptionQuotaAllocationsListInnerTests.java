@@ -16,10 +16,10 @@ public final class SubscriptionQuotaAllocationsListInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SubscriptionQuotaAllocationsListInner model = BinaryData.fromString(
-            "{\"properties\":{\"provisioningState\":\"Succeeded\",\"value\":[{\"properties\":{\"resourceName\":\"skxfbk\",\"limit\":2149160095093178460,\"shareableQuota\":3207887590068682243,\"name\":{\"value\":\"nhjdauw\",\"localizedValue\":\"ylwz\"}}},{\"properties\":{\"resourceName\":\"h\",\"limit\":4211220470844188894,\"shareableQuota\":1513829541348448586,\"name\":{\"value\":\"wuwprzqlv\",\"localizedValue\":\"alupjm\"}}},{\"properties\":{\"resourceName\":\"xobbcswsrt\",\"limit\":7888839879044625152,\"shareableQuota\":7224326417185039390,\"name\":{\"value\":\"ewtghfgblcgw\",\"localizedValue\":\"vlvqhjkbegi\"}}}],\"nextLink\":\"nmxiebwwaloayqc\"},\"id\":\"rtzju\",\"name\":\"gwyzm\",\"type\":\"txon\"}")
+            "{\"properties\":{\"provisioningState\":\"Failed\",\"value\":[{\"properties\":{\"resourceName\":\"luthn\",\"limit\":7925387266360756939,\"shareableQuota\":482428790711372069,\"name\":{\"value\":\"lpjzuaejxdu\",\"localizedValue\":\"skzbb\"}}},{\"properties\":{\"resourceName\":\"umveekgpwozuhkf\",\"limit\":7379382176055534977,\"shareableQuota\":2825814840016940868,\"name\":{\"value\":\"luu\",\"localizedValue\":\"ttouwaboekqvkel\"}}}],\"nextLink\":\"mvb\"},\"id\":\"yjsflhhcaalnji\",\"name\":\"isxyawjoyaqcslyj\",\"type\":\"kiidzyex\"}")
             .toObject(SubscriptionQuotaAllocationsListInner.class);
-        Assertions.assertEquals("skxfbk", model.properties().value().get(0).properties().resourceName());
-        Assertions.assertEquals(2149160095093178460L, model.properties().value().get(0).properties().limit());
+        Assertions.assertEquals("luthn", model.properties().value().get(0).properties().resourceName());
+        Assertions.assertEquals(7925387266360756939L, model.properties().value().get(0).properties().limit());
     }
 
     @org.junit.jupiter.api.Test
@@ -27,15 +27,13 @@ public final class SubscriptionQuotaAllocationsListInnerTests {
         SubscriptionQuotaAllocationsListInner model = new SubscriptionQuotaAllocationsListInner()
             .withProperties(new SubscriptionQuotaAllocationsListProperties().withValue(Arrays.asList(
                 new SubscriptionQuotaAllocations()
-                    .withProperties(new SubscriptionQuotaAllocationsProperties().withResourceName("skxfbk")
-                        .withLimit(2149160095093178460L)),
-                new SubscriptionQuotaAllocations().withProperties(
-                    new SubscriptionQuotaAllocationsProperties().withResourceName("h").withLimit(4211220470844188894L)),
+                    .withProperties(new SubscriptionQuotaAllocationsProperties().withResourceName("luthn")
+                        .withLimit(7925387266360756939L)),
                 new SubscriptionQuotaAllocations()
-                    .withProperties(new SubscriptionQuotaAllocationsProperties().withResourceName("xobbcswsrt")
-                        .withLimit(7888839879044625152L)))));
+                    .withProperties(new SubscriptionQuotaAllocationsProperties().withResourceName("umveekgpwozuhkf")
+                        .withLimit(7379382176055534977L)))));
         model = BinaryData.fromObject(model).toObject(SubscriptionQuotaAllocationsListInner.class);
-        Assertions.assertEquals("skxfbk", model.properties().value().get(0).properties().resourceName());
-        Assertions.assertEquals(2149160095093178460L, model.properties().value().get(0).properties().limit());
+        Assertions.assertEquals("luthn", model.properties().value().get(0).properties().resourceName());
+        Assertions.assertEquals(7925387266360756939L, model.properties().value().get(0).properties().limit());
     }
 }
