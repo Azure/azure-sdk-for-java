@@ -9,7 +9,7 @@ package com.azure.resourcemanager.sql.generated;
  */
 public final class LongTermRetentionBackupsListByLocationSamples {
     /*
-     * x-ms-original-file: 2026-08-01-preview/LongTermRetentionBackupListByLocationWithPagination.json
+     * x-ms-original-file: 2026-11-01-preview/LongTermRetentionBackupListByLocationWithPagination.json
      */
     /**
      * Sample code: Get long term retention backups under the location with pagination.
@@ -24,7 +24,7 @@ public final class LongTermRetentionBackupsListByLocationSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-08-01-preview/LongTermRetentionBackupListByLocation.json
+     * x-ms-original-file: 2026-11-01-preview/LongTermRetentionBackupListByLocation.json
      */
     /**
      * Sample code: Get all long term retention backups under the location.

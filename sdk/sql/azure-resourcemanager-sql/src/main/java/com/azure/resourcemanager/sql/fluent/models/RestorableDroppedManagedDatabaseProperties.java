@@ -38,6 +38,11 @@ public final class RestorableDroppedManagedDatabaseProperties
      */
     private OffsetDateTime earliestRestoreDate;
 
+    /*
+     * The name of the resource group that contained the source managed instance.
+     */
+    private String resourceGroupName;
+
     /**
      * Creates an instance of RestorableDroppedManagedDatabaseProperties class.
      */
@@ -81,6 +86,15 @@ public final class RestorableDroppedManagedDatabaseProperties
     }
 
     /**
+     * Get the resourceGroupName property: The name of the resource group that contained the source managed instance.
+     * 
+     * @return the resourceGroupName value.
+     */
+    public String resourceGroupName() {
+        return this.resourceGroupName;
+    }
+
+    /**
      * Validates the instance.
      * 
      * @throws IllegalArgumentException thrown if the instance is not valid.
@@ -120,6 +134,8 @@ public final class RestorableDroppedManagedDatabaseProperties
                 } else if ("earliestRestoreDate".equals(fieldName)) {
                     deserializedRestorableDroppedManagedDatabaseProperties.earliestRestoreDate = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
+                } else if ("resourceGroupName".equals(fieldName)) {
+                    deserializedRestorableDroppedManagedDatabaseProperties.resourceGroupName = reader.getString();
                 } else {
                     reader.skipChildren();
                 }

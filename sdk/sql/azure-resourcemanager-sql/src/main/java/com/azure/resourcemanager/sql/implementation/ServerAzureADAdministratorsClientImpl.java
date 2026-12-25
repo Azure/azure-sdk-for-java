@@ -17,6 +17,7 @@ import com.azure.core.annotation.Headers;
 import com.azure.core.annotation.Host;
 import com.azure.core.annotation.HostParam;
 import com.azure.core.annotation.PathParam;
+import com.azure.core.annotation.Post;
 import com.azure.core.annotation.Put;
 import com.azure.core.annotation.QueryParam;
 import com.azure.core.annotation.ReturnType;
@@ -110,6 +111,26 @@ public final class ServerAzureADAdministratorsClientImpl implements ServerAzureA
             @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
             @PathParam("resourceGroupName") String resourceGroupName, @PathParam("serverName") String serverName,
             @HeaderParam("Accept") String accept, Context context);
+
+        @Headers({ "Content-Type: application/json" })
+        @Post("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Sql/servers/{serverName}/administrators/{administratorName}/enable")
+        @ExpectedResponses({ 200, 202 })
+        @UnexpectedResponseExceptionType(ManagementException.class)
+        Mono<Response<Flux<ByteBuffer>>> enable(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
+            @PathParam("resourceGroupName") String resourceGroupName, @PathParam("serverName") String serverName,
+            @PathParam("administratorName") AdministratorName administratorName, @HeaderParam("Accept") String accept,
+            Context context);
+
+        @Headers({ "Content-Type: application/json" })
+        @Post("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Sql/servers/{serverName}/administrators/{administratorName}/disable")
+        @ExpectedResponses({ 200, 202 })
+        @UnexpectedResponseExceptionType(ManagementException.class)
+        Mono<Response<Flux<ByteBuffer>>> disable(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
+            @PathParam("resourceGroupName") String resourceGroupName, @PathParam("serverName") String serverName,
+            @PathParam("administratorName") AdministratorName administratorName, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Headers({ "Content-Type: application/json" })
         @Get("{nextLink}")
@@ -619,6 +640,296 @@ public final class ServerAzureADAdministratorsClientImpl implements ServerAzureA
     public PagedIterable<ServerAzureADAdministratorInner> listByServer(String resourceGroupName, String serverName,
         Context context) {
         return new PagedIterable<>(listByServerAsync(resourceGroupName, serverName, context));
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<Response<Flux<ByteBuffer>>> enableWithResponseAsync(String resourceGroupName, String serverName,
+        AdministratorName administratorName) {
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(serverName, "serverName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(administratorName, "administratorName")) != null) {
+            return Mono.error(validationError);
+        }
+        return withContext(context -> service.enable(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, serverName, administratorName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
+    }
+
+    /**
+     * Enables the Azure Active Directory administrator on the server.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param administratorName The name of server active directory administrator.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return azure Active Directory administrator along with {@link Response} on successful completion of
+     * {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<Response<Flux<ByteBuffer>>> enableWithResponseAsync(String resourceGroupName, String serverName,
+        AdministratorName administratorName, Context context) {
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(serverName, "serverName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(administratorName, "administratorName")) != null) {
+            return Mono.error(validationError);
+        }
+        context = this.client.mergeContext(context);
+        return service.enable(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+            resourceGroupName, serverName, administratorName, APPLICATION_JSON, context);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public PollerFlux<PollResult<ServerAzureADAdministratorInner>, ServerAzureADAdministratorInner>
+        beginEnableAsync(String resourceGroupName, String serverName, AdministratorName administratorName) {
+        Mono<Response<Flux<ByteBuffer>>> mono
+            = enableWithResponseAsync(resourceGroupName, serverName, administratorName);
+        return this.client.<ServerAzureADAdministratorInner, ServerAzureADAdministratorInner>getLroResult(mono,
+            this.client.getHttpPipeline(), ServerAzureADAdministratorInner.class, ServerAzureADAdministratorInner.class,
+            this.client.getContext());
+    }
+
+    /**
+     * Enables the Azure Active Directory administrator on the server.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param administratorName The name of server active directory administrator.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of azure Active Directory administrator.
+     */
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    private PollerFlux<PollResult<ServerAzureADAdministratorInner>, ServerAzureADAdministratorInner> beginEnableAsync(
+        String resourceGroupName, String serverName, AdministratorName administratorName, Context context) {
+        context = this.client.mergeContext(context);
+        Mono<Response<Flux<ByteBuffer>>> mono
+            = enableWithResponseAsync(resourceGroupName, serverName, administratorName, context);
+        return this.client.<ServerAzureADAdministratorInner, ServerAzureADAdministratorInner>getLroResult(mono,
+            this.client.getHttpPipeline(), ServerAzureADAdministratorInner.class, ServerAzureADAdministratorInner.class,
+            context);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public SyncPoller<PollResult<ServerAzureADAdministratorInner>, ServerAzureADAdministratorInner>
+        beginEnable(String resourceGroupName, String serverName, AdministratorName administratorName) {
+        return this.beginEnableAsync(resourceGroupName, serverName, administratorName).getSyncPoller();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public SyncPoller<PollResult<ServerAzureADAdministratorInner>, ServerAzureADAdministratorInner>
+        beginEnable(String resourceGroupName, String serverName, AdministratorName administratorName, Context context) {
+        return this.beginEnableAsync(resourceGroupName, serverName, administratorName, context).getSyncPoller();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<ServerAzureADAdministratorInner> enableAsync(String resourceGroupName, String serverName,
+        AdministratorName administratorName) {
+        return beginEnableAsync(resourceGroupName, serverName, administratorName).last()
+            .flatMap(this.client::getLroFinalResultOrError);
+    }
+
+    /**
+     * Enables the Azure Active Directory administrator on the server.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param administratorName The name of server active directory administrator.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return azure Active Directory administrator on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<ServerAzureADAdministratorInner> enableAsync(String resourceGroupName, String serverName,
+        AdministratorName administratorName, Context context) {
+        return beginEnableAsync(resourceGroupName, serverName, administratorName, context).last()
+            .flatMap(this.client::getLroFinalResultOrError);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public ServerAzureADAdministratorInner enable(String resourceGroupName, String serverName,
+        AdministratorName administratorName) {
+        return enableAsync(resourceGroupName, serverName, administratorName).block();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public ServerAzureADAdministratorInner enable(String resourceGroupName, String serverName,
+        AdministratorName administratorName, Context context) {
+        return enableAsync(resourceGroupName, serverName, administratorName, context).block();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<Response<Flux<ByteBuffer>>> disableWithResponseAsync(String resourceGroupName, String serverName,
+        AdministratorName administratorName) {
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(serverName, "serverName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(administratorName, "administratorName")) != null) {
+            return Mono.error(validationError);
+        }
+        return withContext(context -> service.disable(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, serverName, administratorName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
+    }
+
+    /**
+     * Disables the Azure Active Directory administrator on the server.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param administratorName The name of server active directory administrator.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return azure Active Directory administrator along with {@link Response} on successful completion of
+     * {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<Response<Flux<ByteBuffer>>> disableWithResponseAsync(String resourceGroupName, String serverName,
+        AdministratorName administratorName, Context context) {
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(serverName, "serverName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(administratorName, "administratorName")) != null) {
+            return Mono.error(validationError);
+        }
+        context = this.client.mergeContext(context);
+        return service.disable(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+            resourceGroupName, serverName, administratorName, APPLICATION_JSON, context);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public PollerFlux<PollResult<ServerAzureADAdministratorInner>, ServerAzureADAdministratorInner>
+        beginDisableAsync(String resourceGroupName, String serverName, AdministratorName administratorName) {
+        Mono<Response<Flux<ByteBuffer>>> mono
+            = disableWithResponseAsync(resourceGroupName, serverName, administratorName);
+        return this.client.<ServerAzureADAdministratorInner, ServerAzureADAdministratorInner>getLroResult(mono,
+            this.client.getHttpPipeline(), ServerAzureADAdministratorInner.class, ServerAzureADAdministratorInner.class,
+            this.client.getContext());
+    }
+
+    /**
+     * Disables the Azure Active Directory administrator on the server.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param administratorName The name of server active directory administrator.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of azure Active Directory administrator.
+     */
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    private PollerFlux<PollResult<ServerAzureADAdministratorInner>, ServerAzureADAdministratorInner> beginDisableAsync(
+        String resourceGroupName, String serverName, AdministratorName administratorName, Context context) {
+        context = this.client.mergeContext(context);
+        Mono<Response<Flux<ByteBuffer>>> mono
+            = disableWithResponseAsync(resourceGroupName, serverName, administratorName, context);
+        return this.client.<ServerAzureADAdministratorInner, ServerAzureADAdministratorInner>getLroResult(mono,
+            this.client.getHttpPipeline(), ServerAzureADAdministratorInner.class, ServerAzureADAdministratorInner.class,
+            context);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public SyncPoller<PollResult<ServerAzureADAdministratorInner>, ServerAzureADAdministratorInner>
+        beginDisable(String resourceGroupName, String serverName, AdministratorName administratorName) {
+        return this.beginDisableAsync(resourceGroupName, serverName, administratorName).getSyncPoller();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public SyncPoller<PollResult<ServerAzureADAdministratorInner>, ServerAzureADAdministratorInner> beginDisable(
+        String resourceGroupName, String serverName, AdministratorName administratorName, Context context) {
+        return this.beginDisableAsync(resourceGroupName, serverName, administratorName, context).getSyncPoller();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<ServerAzureADAdministratorInner> disableAsync(String resourceGroupName, String serverName,
+        AdministratorName administratorName) {
+        return beginDisableAsync(resourceGroupName, serverName, administratorName).last()
+            .flatMap(this.client::getLroFinalResultOrError);
+    }
+
+    /**
+     * Disables the Azure Active Directory administrator on the server.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param administratorName The name of server active directory administrator.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return azure Active Directory administrator on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<ServerAzureADAdministratorInner> disableAsync(String resourceGroupName, String serverName,
+        AdministratorName administratorName, Context context) {
+        return beginDisableAsync(resourceGroupName, serverName, administratorName, context).last()
+            .flatMap(this.client::getLroFinalResultOrError);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public ServerAzureADAdministratorInner disable(String resourceGroupName, String serverName,
+        AdministratorName administratorName) {
+        return disableAsync(resourceGroupName, serverName, administratorName).block();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public ServerAzureADAdministratorInner disable(String resourceGroupName, String serverName,
+        AdministratorName administratorName, Context context) {
+        return disableAsync(resourceGroupName, serverName, administratorName, context).block();
     }
 
     /**
