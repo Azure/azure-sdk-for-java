@@ -69,6 +69,13 @@ jobs:
             condition: and(not(succeeded()), eq(variables['HAS_TROUBLESHOOTING'], 'true'))
             sbomEnabled: false
 
+        - output: pipelineArtifact
+          artifactName: 'troubleshooting-test-proxy-$(System.StageName)-$(System.JobName)-$(System.JobAttempt)'
+          targetPath: $(System.DefaultWorkingDirectory)/troubleshooting-test-proxy
+          displayName: 'Capture test-proxy logs'
+          condition: and(failed(), eq(variables['HAS_TEST_PROXY_LOGS'], 'true'))
+          sbomEnabled: false
+
     steps:
       - pwsh: |
           Write-Host "##vso[task.setvariable variable=VERSION_OVERRIDE_TESTS]true"
@@ -80,9 +87,10 @@ jobs:
           CheckoutRecordings: true
           OS: $(LINUXVMIMAGE)
 
-      - template: /eng/common/testproxy/test-proxy-tool.yml
-        parameters:
-          runProxy: true
+      - ${{ if gt(length(parameters.VersionOverrides), 0) }}:
+        - template: /eng/common/testproxy/test-proxy-tool.yml
+          parameters:
+            runProxy: true
 
       - ${{ parameters.PreBuildSteps }}
 
@@ -101,21 +109,34 @@ jobs:
             BuildParallelization: ${{ parameters.BuildParallelization }}
             VersionOverride: ${{ versionOverride }}
             TestVersionSupport: 'true'
+            CollectTroubleshootingArtifacts: false
+
+        # Collect before the next override's clean build replaces the test logs. The proxy keeps
+        # running across overrides, so its logs are collected once after shutdown below.
+        - template: /eng/pipelines/templates/steps/retain-troubleshooting-artifacts.yml
+          parameters:
+            TestLogsArtifactName: 'test-logs-vo-${{ versionOverride }}'
+            OomArtifactName: 'oom-vo-${{ versionOverride }}'
+            CaptureTestProxyLogs: false
 
         - pwsh: |
             git checkout -- .
             Write-Host "##vso[task.setvariable variable=FirstTestOverrideRan]true"
           displayName: "Reset version override changes"
 
-      - template: /eng/common/testproxy/test-proxy-tool-shutdown.yml
+      - ${{ if gt(length(parameters.VersionOverrides), 0) }}:
+        - template: /eng/pipelines/templates/steps/shutdown-test-proxy.yml
 
-      - task: PowerShell@2
-        inputs:
-          pwsh: true
-          filePath: eng/pipelines/scripts/Write-TestProxyLogs.ps1
-          arguments: >
-            -LogFileDirectory $(Build.SourcesDirectory)
-        displayName: Dump Test-Proxy Logs
-        condition: succeededOrFailed()
+        - task: PowerShell@2
+          displayName: 'Check for and copy failed test-proxy logs'
+          inputs:
+            pwsh: true
+            filePath: eng/pipelines/scripts/Write-TestProxyLogs.ps1
+            # One proxy serves every override, so its logs are kept out of the per-override artifacts.
+            arguments: >
+              -LogFileDirectory "$(Build.SourcesDirectory)"
+              -OutputDirectory "$(System.DefaultWorkingDirectory)/troubleshooting-test-proxy"
+              -ArtifactVariable HAS_TEST_PROXY_LOGS
+          condition: failed()
 
       - template: /eng/pipelines/templates/steps/post-job-cleanup.yml
