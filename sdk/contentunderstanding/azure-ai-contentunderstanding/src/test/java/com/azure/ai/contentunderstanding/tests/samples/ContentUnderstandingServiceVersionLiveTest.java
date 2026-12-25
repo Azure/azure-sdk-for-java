@@ -14,7 +14,6 @@ import com.azure.core.util.BinaryData;
 import com.azure.core.util.Configuration;
 import com.azure.core.util.polling.PollResponse;
 import com.azure.core.util.polling.SyncPoller;
-import com.azure.identity.DefaultAzureCredentialBuilder;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -85,8 +84,9 @@ public class ContentUnderstandingServiceVersionLiveTest extends ContentUnderstan
             return next.process();
         };
         ContentUnderstandingClientBuilder builder = new ContentUnderstandingClientBuilder().endpoint(endpoint)
-            .credential(new DefaultAzureCredentialBuilder().build())
-            .addPolicy(capturePolicy);
+            .credential(ContentUnderstandingLiveTestSetup.createCredential())
+            .addPolicy(capturePolicy)
+            .addPolicy(new DeploymentPropagationRetryPolicy());
         return builder.buildClient();
     }
 
