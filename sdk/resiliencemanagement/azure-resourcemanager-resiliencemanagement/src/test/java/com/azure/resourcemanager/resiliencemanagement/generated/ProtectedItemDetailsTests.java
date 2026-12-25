@@ -11,7 +11,7 @@ public final class ProtectedItemDetailsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ProtectedItemDetails model = BinaryData.fromString(
-            "{\"vaultResourceId\":\"movsmzlxwabmqoe\",\"containerResourceId\":\"ifrvtpu\",\"protectedItemId\":\"jmqlgkfb\",\"protectionState\":\"NotProtected\",\"location\":\"aongbj\",\"recoveryLocations\":[\"ujitcjedftww\",\"ezkojvdcp\",\"foqouicybx\"]}")
+            "{\"vaultResourceId\":\"ra\",\"containerResourceId\":\"zkoowtlmnguxawqa\",\"protectedItemId\":\"syuuximerq\",\"protectionState\":\"Protected\",\"location\":\"yznkby\",\"recoveryLocations\":[\"wpfhpagmhrskd\"]}")
             .toObject(ProtectedItemDetails.class);
     }
 }

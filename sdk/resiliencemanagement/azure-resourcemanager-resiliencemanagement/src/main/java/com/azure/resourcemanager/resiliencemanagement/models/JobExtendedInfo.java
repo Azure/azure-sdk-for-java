@@ -26,6 +26,12 @@ public final class JobExtendedInfo implements JsonSerializable<JobExtendedInfo> 
      */
     private String dynamicErrorMessage;
 
+    /*
+     * Additional job details as name-value pairs. The service can add new names without an API version change; clients
+     * should ignore unrecognized names.
+     */
+    private List<JobAdditionalDetail> additionalDetails;
+
     /**
      * Creates an instance of JobExtendedInfo class.
      */
@@ -48,6 +54,16 @@ public final class JobExtendedInfo implements JsonSerializable<JobExtendedInfo> 
      */
     public String dynamicErrorMessage() {
         return this.dynamicErrorMessage;
+    }
+
+    /**
+     * Get the additionalDetails property: Additional job details as name-value pairs. The service can add new names
+     * without an API version change; clients should ignore unrecognized names.
+     * 
+     * @return the additionalDetails value.
+     */
+    public List<JobAdditionalDetail> additionalDetails() {
+        return this.additionalDetails;
     }
 
     /**
@@ -75,6 +91,10 @@ public final class JobExtendedInfo implements JsonSerializable<JobExtendedInfo> 
                     deserializedJobExtendedInfo.tasksList = tasksList;
                 } else if ("dynamicErrorMessage".equals(fieldName)) {
                     deserializedJobExtendedInfo.dynamicErrorMessage = reader.getString();
+                } else if ("additionalDetails".equals(fieldName)) {
+                    List<JobAdditionalDetail> additionalDetails
+                        = reader.readArray(reader1 -> JobAdditionalDetail.fromJson(reader1));
+                    deserializedJobExtendedInfo.additionalDetails = additionalDetails;
                 } else {
                     reader.skipChildren();
                 }

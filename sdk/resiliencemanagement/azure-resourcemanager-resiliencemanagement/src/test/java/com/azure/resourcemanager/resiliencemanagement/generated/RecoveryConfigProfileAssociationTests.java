@@ -13,19 +13,19 @@ public final class RecoveryConfigProfileAssociationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RecoveryConfigProfileAssociation model
-            = BinaryData.fromString("{\"workloadType\":\"SapAseInAzureVm\",\"recoveryConfigProfileId\":\"avwhheunm\"}")
+            = BinaryData.fromString("{\"workloadType\":\"AzureVm\",\"recoveryConfigProfileId\":\"fkbey\"}")
                 .toObject(RecoveryConfigProfileAssociation.class);
-        Assertions.assertEquals(WorkloadType.SAP_ASE_IN_AZURE_VM, model.workloadType());
-        Assertions.assertEquals("avwhheunm", model.recoveryConfigProfileId());
+        Assertions.assertEquals(WorkloadType.AZURE_VM, model.workloadType());
+        Assertions.assertEquals("fkbey", model.recoveryConfigProfileId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         RecoveryConfigProfileAssociation model
-            = new RecoveryConfigProfileAssociation().withWorkloadType(WorkloadType.SAP_ASE_IN_AZURE_VM)
-                .withRecoveryConfigProfileId("avwhheunm");
+            = new RecoveryConfigProfileAssociation().withWorkloadType(WorkloadType.AZURE_VM)
+                .withRecoveryConfigProfileId("fkbey");
         model = BinaryData.fromObject(model).toObject(RecoveryConfigProfileAssociation.class);
-        Assertions.assertEquals(WorkloadType.SAP_ASE_IN_AZURE_VM, model.workloadType());
-        Assertions.assertEquals("avwhheunm", model.recoveryConfigProfileId());
+        Assertions.assertEquals(WorkloadType.AZURE_VM, model.workloadType());
+        Assertions.assertEquals("fkbey", model.recoveryConfigProfileId());
     }
 }

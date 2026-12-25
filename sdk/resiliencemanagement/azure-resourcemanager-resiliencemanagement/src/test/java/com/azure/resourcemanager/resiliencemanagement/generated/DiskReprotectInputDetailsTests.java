@@ -11,19 +11,19 @@ import org.junit.jupiter.api.Assertions;
 public final class DiskReprotectInputDetailsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        DiskReprotectInputDetails model
-            = BinaryData.fromString("{\"diskResourceId\":\"bw\",\"stagingStorageAccountResourceId\":\"jhemms\"}")
-                .toObject(DiskReprotectInputDetails.class);
-        Assertions.assertEquals("bw", model.diskResourceId());
-        Assertions.assertEquals("jhemms", model.stagingStorageAccountResourceId());
+        DiskReprotectInputDetails model = BinaryData
+            .fromString("{\"diskResourceId\":\"grauwjuetaebur\",\"stagingStorageAccountResourceId\":\"dmovsm\"}")
+            .toObject(DiskReprotectInputDetails.class);
+        Assertions.assertEquals("grauwjuetaebur", model.diskResourceId());
+        Assertions.assertEquals("dmovsm", model.stagingStorageAccountResourceId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        DiskReprotectInputDetails model
-            = new DiskReprotectInputDetails().withDiskResourceId("bw").withStagingStorageAccountResourceId("jhemms");
+        DiskReprotectInputDetails model = new DiskReprotectInputDetails().withDiskResourceId("grauwjuetaebur")
+            .withStagingStorageAccountResourceId("dmovsm");
         model = BinaryData.fromObject(model).toObject(DiskReprotectInputDetails.class);
-        Assertions.assertEquals("bw", model.diskResourceId());
-        Assertions.assertEquals("jhemms", model.stagingStorageAccountResourceId());
+        Assertions.assertEquals("grauwjuetaebur", model.diskResourceId());
+        Assertions.assertEquals("dmovsm", model.stagingStorageAccountResourceId());
     }
 }

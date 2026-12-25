@@ -10,8 +10,9 @@ import com.azure.resourcemanager.resiliencemanagement.fluent.models.ListReportDo
 public final class ListReportDownloadUrlResponseInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        ListReportDownloadUrlResponseInner model = BinaryData.fromString(
-            "{\"format\":\"Html\",\"downloadUrl\":\"gkhnmgbrouxddbh\",\"expiryTimestamp\":\"2021-05-27T10:43:03Z\"}")
+        ListReportDownloadUrlResponseInner model = BinaryData
+            .fromString(
+                "{\"format\":\"Html\",\"downloadUrl\":\"qxypokkhminq\",\"expiryTimestamp\":\"2021-04-03T03:13:08Z\"}")
             .toObject(ListReportDownloadUrlResponseInner.class);
     }
 }

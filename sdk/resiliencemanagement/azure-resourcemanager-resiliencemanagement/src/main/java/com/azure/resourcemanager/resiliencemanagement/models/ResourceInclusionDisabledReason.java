@@ -24,6 +24,12 @@ public final class ResourceInclusionDisabledReason extends ExpandableStringEnum<
         = fromString("ResourceActiveActiveProtection");
 
     /**
+     * The resource is not recoverable in any of the recovery plan's target locations.
+     */
+    public static final ResourceInclusionDisabledReason NOT_RECOVERABLE_IN_TARGET_LOCATIONS
+        = fromString("NotRecoverableInTargetLocations");
+
+    /**
      * Creates a new instance of ResourceInclusionDisabledReason value.
      * 
      * @deprecated Use the {@link #fromString(String)} factory method.

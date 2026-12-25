@@ -14,20 +14,20 @@ public final class UnifiedResilienceItemResiliencyPostureTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         UnifiedResilienceItemResiliencyPosture model = BinaryData.fromString(
-            "{\"zonalResiliency\":{\"enabledResourceCount\":6925115449016413678,\"notEnabledResourceCount\":5810389304186982523,\"notEvaluatedResourceCount\":1085790183971993416,\"userConfirmationNeededCount\":7319725566688913267,\"evaluationDateTime\":\"2021-05-21T08:47:13Z\"},\"regionalResiliency\":{\"enabledResourceCount\":1098450729716630749,\"notEnabledResourceCount\":1524478115165309750,\"notEvaluatedResourceCount\":4303871605558551835,\"userConfirmationNeededCount\":3418837137514191571,\"evaluationDateTime\":\"2021-06-19T13:37:47Z\",\"estimatedRecoveryPointObjective\":\"PT24H\"}}")
+            "{\"zonalResiliency\":{\"enabledResourceCount\":5383215802743278065,\"notEnabledResourceCount\":3430181592794683675,\"notEvaluatedResourceCount\":6878420394664391568,\"userConfirmationNeededCount\":8349797216144036174,\"evaluationDateTime\":\"2021-02-08T12:14:50Z\"},\"regionalResiliency\":{\"enabledResourceCount\":8622484830254940069,\"notEnabledResourceCount\":8937628790345650281,\"notEvaluatedResourceCount\":7090520103790484172,\"userConfirmationNeededCount\":6734088492050452070,\"evaluationDateTime\":\"2021-07-09T15:32:10Z\",\"estimatedRecoveryPointObjective\":\"PT4H\"}}")
             .toObject(UnifiedResilienceItemResiliencyPosture.class);
-        Assertions.assertEquals(6925115449016413678L, model.zonalResiliency().enabledResourceCount());
-        Assertions.assertEquals(5810389304186982523L, model.zonalResiliency().notEnabledResourceCount());
-        Assertions.assertEquals(1085790183971993416L, model.zonalResiliency().notEvaluatedResourceCount());
-        Assertions.assertEquals(7319725566688913267L, model.zonalResiliency().userConfirmationNeededCount());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-05-21T08:47:13Z"),
+        Assertions.assertEquals(5383215802743278065L, model.zonalResiliency().enabledResourceCount());
+        Assertions.assertEquals(3430181592794683675L, model.zonalResiliency().notEnabledResourceCount());
+        Assertions.assertEquals(6878420394664391568L, model.zonalResiliency().notEvaluatedResourceCount());
+        Assertions.assertEquals(8349797216144036174L, model.zonalResiliency().userConfirmationNeededCount());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-02-08T12:14:50Z"),
             model.zonalResiliency().evaluationDateTime());
-        Assertions.assertEquals(1098450729716630749L, model.regionalResiliency().enabledResourceCount());
-        Assertions.assertEquals(1524478115165309750L, model.regionalResiliency().notEnabledResourceCount());
-        Assertions.assertEquals(4303871605558551835L, model.regionalResiliency().notEvaluatedResourceCount());
-        Assertions.assertEquals(3418837137514191571L, model.regionalResiliency().userConfirmationNeededCount());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-06-19T13:37:47Z"),
+        Assertions.assertEquals(8622484830254940069L, model.regionalResiliency().enabledResourceCount());
+        Assertions.assertEquals(8937628790345650281L, model.regionalResiliency().notEnabledResourceCount());
+        Assertions.assertEquals(7090520103790484172L, model.regionalResiliency().notEvaluatedResourceCount());
+        Assertions.assertEquals(6734088492050452070L, model.regionalResiliency().userConfirmationNeededCount());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-07-09T15:32:10Z"),
             model.regionalResiliency().evaluationDateTime());
-        Assertions.assertEquals(IsoDuration.PT24H, model.regionalResiliency().estimatedRecoveryPointObjective());
+        Assertions.assertEquals(IsoDuration.PT4H, model.regionalResiliency().estimatedRecoveryPointObjective());
     }
 }

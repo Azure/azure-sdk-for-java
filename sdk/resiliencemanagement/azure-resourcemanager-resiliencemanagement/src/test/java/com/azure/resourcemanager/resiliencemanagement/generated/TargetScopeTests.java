@@ -11,17 +11,17 @@ import org.junit.jupiter.api.Assertions;
 public final class TargetScopeTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        TargetScope model = BinaryData.fromString("{\"subscriptionId\":\"hvgyuguosvmk\",\"location\":\"ss\"}")
+        TargetScope model = BinaryData.fromString("{\"subscriptionId\":\"hbttkphyw\",\"location\":\"nv\"}")
             .toObject(TargetScope.class);
-        Assertions.assertEquals("hvgyuguosvmk", model.subscriptionId());
-        Assertions.assertEquals("ss", model.location());
+        Assertions.assertEquals("hbttkphyw", model.subscriptionId());
+        Assertions.assertEquals("nv", model.location());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        TargetScope model = new TargetScope().withSubscriptionId("hvgyuguosvmk").withLocation("ss");
+        TargetScope model = new TargetScope().withSubscriptionId("hbttkphyw").withLocation("nv");
         model = BinaryData.fromObject(model).toObject(TargetScope.class);
-        Assertions.assertEquals("hvgyuguosvmk", model.subscriptionId());
-        Assertions.assertEquals("ss", model.location());
+        Assertions.assertEquals("hbttkphyw", model.subscriptionId());
+        Assertions.assertEquals("nv", model.location());
     }
 }

@@ -16,7 +16,7 @@ import java.util.Arrays;
  */
 public final class GoalAssignmentsUpdateSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/GoalAssignments_Update_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/GoalAssignments_Update_MaximumSet_Gen.json
      */
     /**
      * Sample code: GoalAssignments_Update_MaximumSet.

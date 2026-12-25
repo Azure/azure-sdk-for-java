@@ -38,6 +38,11 @@ public final class RecoveryJobResourceProperties extends JobResourceProperties {
      */
     private RecoveryGroupActionSettings recoveryGroupActionSettings;
 
+    /*
+     * The unique identifier of the recovery orchestration group that contains the resource.
+     */
+    private String recoveryGroupId;
+
     /**
      * Creates an instance of RecoveryJobResourceProperties class.
      */
@@ -79,6 +84,16 @@ public final class RecoveryJobResourceProperties extends JobResourceProperties {
      */
     public RecoveryGroupActionSettings recoveryGroupActionSettings() {
         return this.recoveryGroupActionSettings;
+    }
+
+    /**
+     * Get the recoveryGroupId property: The unique identifier of the recovery orchestration group that contains the
+     * resource.
+     * 
+     * @return the recoveryGroupId value.
+     */
+    public String recoveryGroupId() {
+        return this.recoveryGroupId;
     }
 
     /**
@@ -154,6 +169,8 @@ public final class RecoveryJobResourceProperties extends JobResourceProperties {
                 } else if ("recoveryGroupActionSettings".equals(fieldName)) {
                     deserializedRecoveryJobResourceProperties.recoveryGroupActionSettings
                         = RecoveryGroupActionSettings.fromJson(reader);
+                } else if ("recoveryGroupId".equals(fieldName)) {
+                    deserializedRecoveryJobResourceProperties.recoveryGroupId = reader.getString();
                 } else {
                     reader.skipChildren();
                 }

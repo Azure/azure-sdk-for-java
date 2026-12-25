@@ -16,37 +16,34 @@ public final class RecoveryGroupCustomRunbookActionTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RecoveryGroupCustomRunbookAction model = BinaryData.fromString(
-            "{\"type\":\"CustomRunbook\",\"actionResourceId\":\"ttgzfbis\",\"parameters\":{\"eyeam\":\"khaj\"},\"associatedIdentity\":{\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentity\":\"g\"},\"name\":\"lpbuxwgipwhonowk\",\"description\":\"hwankixzbinjepu\",\"timeoutInMinutes\":1086025239}")
+            "{\"type\":\"CustomRunbook\",\"actionResourceId\":\"zcdrqjsdpydnfyhx\",\"parameters\":{\"zfbishcbkhaj\":\"ejzicwifsjtt\",\"p\":\"eyeam\"},\"associatedIdentity\":{\"type\":\"None\",\"userAssignedIdentity\":\"lpbuxwgipwhonowk\"},\"name\":\"shwankixzbinje\",\"description\":\"ttmrywnuzoqf\",\"timeoutInMinutes\":1790198839}")
             .toObject(RecoveryGroupCustomRunbookAction.class);
-        Assertions.assertEquals("lpbuxwgipwhonowk", model.name());
-        Assertions.assertEquals("hwankixzbinjepu", model.description());
-        Assertions.assertEquals(1086025239, model.timeoutInMinutes());
-        Assertions.assertEquals("ttgzfbis", model.actionResourceId());
-        Assertions.assertEquals("khaj", model.parameters().get("eyeam"));
-        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED,
-            model.associatedIdentity().type());
-        Assertions.assertEquals("g", model.associatedIdentity().userAssignedIdentity());
+        Assertions.assertEquals("shwankixzbinje", model.name());
+        Assertions.assertEquals("ttmrywnuzoqf", model.description());
+        Assertions.assertEquals(1790198839, model.timeoutInMinutes());
+        Assertions.assertEquals("zcdrqjsdpydnfyhx", model.actionResourceId());
+        Assertions.assertEquals("ejzicwifsjtt", model.parameters().get("zfbishcbkhaj"));
+        Assertions.assertEquals(ManagedServiceIdentityType.NONE, model.associatedIdentity().type());
+        Assertions.assertEquals("lpbuxwgipwhonowk", model.associatedIdentity().userAssignedIdentity());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        RecoveryGroupCustomRunbookAction model = new RecoveryGroupCustomRunbookAction().withName("lpbuxwgipwhonowk")
-            .withDescription("hwankixzbinjepu")
-            .withTimeoutInMinutes(1086025239)
-            .withActionResourceId("ttgzfbis")
-            .withParameters(mapOf("eyeam", "khaj"))
-            .withAssociatedIdentity(
-                new AssociatedIdentity().withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED)
-                    .withUserAssignedIdentity("g"));
+        RecoveryGroupCustomRunbookAction model = new RecoveryGroupCustomRunbookAction().withName("shwankixzbinje")
+            .withDescription("ttmrywnuzoqf")
+            .withTimeoutInMinutes(1790198839)
+            .withActionResourceId("zcdrqjsdpydnfyhx")
+            .withParameters(mapOf("zfbishcbkhaj", "ejzicwifsjtt", "p", "eyeam"))
+            .withAssociatedIdentity(new AssociatedIdentity().withType(ManagedServiceIdentityType.NONE)
+                .withUserAssignedIdentity("lpbuxwgipwhonowk"));
         model = BinaryData.fromObject(model).toObject(RecoveryGroupCustomRunbookAction.class);
-        Assertions.assertEquals("lpbuxwgipwhonowk", model.name());
-        Assertions.assertEquals("hwankixzbinjepu", model.description());
-        Assertions.assertEquals(1086025239, model.timeoutInMinutes());
-        Assertions.assertEquals("ttgzfbis", model.actionResourceId());
-        Assertions.assertEquals("khaj", model.parameters().get("eyeam"));
-        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED,
-            model.associatedIdentity().type());
-        Assertions.assertEquals("g", model.associatedIdentity().userAssignedIdentity());
+        Assertions.assertEquals("shwankixzbinje", model.name());
+        Assertions.assertEquals("ttmrywnuzoqf", model.description());
+        Assertions.assertEquals(1790198839, model.timeoutInMinutes());
+        Assertions.assertEquals("zcdrqjsdpydnfyhx", model.actionResourceId());
+        Assertions.assertEquals("ejzicwifsjtt", model.parameters().get("zfbishcbkhaj"));
+        Assertions.assertEquals(ManagedServiceIdentityType.NONE, model.associatedIdentity().type());
+        Assertions.assertEquals("lpbuxwgipwhonowk", model.associatedIdentity().userAssignedIdentity());
     }
 
     // Use "Map.of" if available

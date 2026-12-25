@@ -12,7 +12,7 @@ public final class RecoveryPlanActionBaseResponseInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RecoveryPlanActionBaseResponseInner model
-            = BinaryData.fromString("{\"jobId\":\"lw\"}").toObject(RecoveryPlanActionBaseResponseInner.class);
-        Assertions.assertEquals("lw", model.jobId());
+            = BinaryData.fromString("{\"jobId\":\"nasx\"}").toObject(RecoveryPlanActionBaseResponseInner.class);
+        Assertions.assertEquals("nasx", model.jobId());
     }
 }

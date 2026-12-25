@@ -18,30 +18,30 @@ public final class RecoveryPointPolicyTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RecoveryPointPolicy model = BinaryData.fromString(
-            "{\"type\":\"Latest\",\"startTime\":\"2021-08-09T00:40Z\",\"endTime\":\"2021-06-11T09:32:45Z\",\"lookbackDuration\":\"PT92H10M28S\",\"backupType\":[\"Snapshot\",\"Streaming\"],\"recoveryPointHealthStatus\":\"All\"}")
+            "{\"type\":\"Random\",\"startTime\":\"2021-10-02T03:55:11Z\",\"endTime\":\"2021-06-27T00:58:30Z\",\"lookbackDuration\":\"PT138H15M46S\",\"backupType\":[\"FullDifferential\",\"FullDifferential\"],\"recoveryPointHealthStatus\":\"All\"}")
             .toObject(RecoveryPointPolicy.class);
-        Assertions.assertEquals(RecoveryPointPolicyType.LATEST, model.type());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-08-09T00:40Z"), model.startTime());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-06-11T09:32:45Z"), model.endTime());
-        Assertions.assertEquals(Duration.parse("PT92H10M28S"), model.lookbackDuration());
-        Assertions.assertEquals(BackupType.SNAPSHOT, model.backupType().get(0));
+        Assertions.assertEquals(RecoveryPointPolicyType.RANDOM, model.type());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-10-02T03:55:11Z"), model.startTime());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-06-27T00:58:30Z"), model.endTime());
+        Assertions.assertEquals(Duration.parse("PT138H15M46S"), model.lookbackDuration());
+        Assertions.assertEquals(BackupType.FULL_DIFFERENTIAL, model.backupType().get(0));
         Assertions.assertEquals(RecoveryPointHealthStatus.ALL, model.recoveryPointHealthStatus());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        RecoveryPointPolicy model = new RecoveryPointPolicy().withType(RecoveryPointPolicyType.LATEST)
-            .withStartTime(OffsetDateTime.parse("2021-08-09T00:40Z"))
-            .withEndTime(OffsetDateTime.parse("2021-06-11T09:32:45Z"))
-            .withLookbackDuration(Duration.parse("PT92H10M28S"))
-            .withBackupType(Arrays.asList(BackupType.SNAPSHOT, BackupType.STREAMING))
+        RecoveryPointPolicy model = new RecoveryPointPolicy().withType(RecoveryPointPolicyType.RANDOM)
+            .withStartTime(OffsetDateTime.parse("2021-10-02T03:55:11Z"))
+            .withEndTime(OffsetDateTime.parse("2021-06-27T00:58:30Z"))
+            .withLookbackDuration(Duration.parse("PT138H15M46S"))
+            .withBackupType(Arrays.asList(BackupType.FULL_DIFFERENTIAL, BackupType.FULL_DIFFERENTIAL))
             .withRecoveryPointHealthStatus(RecoveryPointHealthStatus.ALL);
         model = BinaryData.fromObject(model).toObject(RecoveryPointPolicy.class);
-        Assertions.assertEquals(RecoveryPointPolicyType.LATEST, model.type());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-08-09T00:40Z"), model.startTime());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-06-11T09:32:45Z"), model.endTime());
-        Assertions.assertEquals(Duration.parse("PT92H10M28S"), model.lookbackDuration());
-        Assertions.assertEquals(BackupType.SNAPSHOT, model.backupType().get(0));
+        Assertions.assertEquals(RecoveryPointPolicyType.RANDOM, model.type());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-10-02T03:55:11Z"), model.startTime());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-06-27T00:58:30Z"), model.endTime());
+        Assertions.assertEquals(Duration.parse("PT138H15M46S"), model.lookbackDuration());
+        Assertions.assertEquals(BackupType.FULL_DIFFERENTIAL, model.backupType().get(0));
         Assertions.assertEquals(RecoveryPointHealthStatus.ALL, model.recoveryPointHealthStatus());
     }
 }

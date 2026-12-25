@@ -298,6 +298,101 @@ public interface RecoveryPlanActions {
     void checkReadiness(String serviceGroupName, String operationId, String recoveryPlanName, Context context);
 
     /**
+     * Starts a job to validate restore readiness for the selected included recovery resources. Returns a job
+     * acknowledgement, not qualification results. Readiness failures are reported through the job, task, and job
+     * resource error details. Omitted request content selects all included resources using policy defaults; request
+     * overrides do not modify saved profiles.
+     * 
+     * @param serviceGroupName The name of the service group.
+     * @param operationId A GUID that represents the Long Running OperationId.
+     * @param recoveryPlanName The name of the recovery orchestration plan.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws com.azure.core.management.exception.ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     */
+    void validateForRestore(String serviceGroupName, String operationId, String recoveryPlanName);
+
+    /**
+     * Starts a job to validate restore readiness for the selected included recovery resources. Returns a job
+     * acknowledgement, not qualification results. Readiness failures are reported through the job, task, and job
+     * resource error details. Omitted request content selects all included resources using policy defaults; request
+     * overrides do not modify saved profiles.
+     * 
+     * @param serviceGroupName The name of the service group.
+     * @param operationId A GUID that represents the Long Running OperationId.
+     * @param recoveryPlanName The name of the recovery orchestration plan.
+     * @param body The content of the action request.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws com.azure.core.management.exception.ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     */
+    void validateForRestore(String serviceGroupName, String operationId, String recoveryPlanName,
+        RecoveryPlanRestoreContent body, Context context);
+
+    /**
+     * Starts a restore job for the selected included recovery resources. Omitted request content selects all included
+     * resources using policy defaults. Recovery point selections and policy overrides apply only to this request and do
+     * not modify saved profiles.
+     * 
+     * @param serviceGroupName The name of the service group.
+     * @param operationId A GUID that represents the Long Running OperationId.
+     * @param recoveryPlanName The name of the recovery orchestration plan.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws com.azure.core.management.exception.ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     */
+    void restore(String serviceGroupName, String operationId, String recoveryPlanName);
+
+    /**
+     * Starts a restore job for the selected included recovery resources. Omitted request content selects all included
+     * resources using policy defaults. Recovery point selections and policy overrides apply only to this request and do
+     * not modify saved profiles.
+     * 
+     * @param serviceGroupName The name of the service group.
+     * @param operationId A GUID that represents the Long Running OperationId.
+     * @param recoveryPlanName The name of the recovery orchestration plan.
+     * @param body The content of the action request.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws com.azure.core.management.exception.ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     */
+    void restore(String serviceGroupName, String operationId, String recoveryPlanName, RecoveryPlanRestoreContent body,
+        Context context);
+
+    /**
+     * Fetches the recovery point selected for each selected recovery resource using the effective recovery point
+     * policy. Request policy overrides apply only to this request and do not modify saved profiles. The final result of
+     * the long-running operation contains the selected recovery points.
+     * 
+     * @param serviceGroupName The name of the service group.
+     * @param operationId A GUID that represents the Long Running OperationId.
+     * @param recoveryPlanName The name of the recovery orchestration plan.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws com.azure.core.management.exception.ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     */
+    void fetchRecoveryPoints(String serviceGroupName, String operationId, String recoveryPlanName);
+
+    /**
+     * Fetches the recovery point selected for each selected recovery resource using the effective recovery point
+     * policy. Request policy overrides apply only to this request and do not modify saved profiles. The final result of
+     * the long-running operation contains the selected recovery points.
+     * 
+     * @param serviceGroupName The name of the service group.
+     * @param operationId A GUID that represents the Long Running OperationId.
+     * @param recoveryPlanName The name of the recovery orchestration plan.
+     * @param body The content of the action request.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws com.azure.core.management.exception.ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     */
+    void fetchRecoveryPoints(String serviceGroupName, String operationId, String recoveryPlanName,
+        FetchRecoveryPointsRequest body, Context context);
+
+    /**
      * This action triggers the failover operation on the recovery orchestration plan for the qualified resources.
      * 
      * @param serviceGroupName The name of the service group.

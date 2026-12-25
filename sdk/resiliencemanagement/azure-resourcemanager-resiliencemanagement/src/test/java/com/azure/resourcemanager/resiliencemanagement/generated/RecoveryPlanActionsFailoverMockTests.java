@@ -26,7 +26,7 @@ import reactor.core.publisher.Mono;
 public final class RecoveryPlanActionsFailoverMockTests {
     @Test
     public void testFailover() throws Exception {
-        String responseStr = "{\"jobId\":\"spnbonhpcz\"}";
+        String responseStr = "{\"jobId\":\"rhydkygywez\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -36,14 +36,15 @@ public final class RecoveryPlanActionsFailoverMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         RecoveryPlanActionBaseResponse response = manager.recoveryPlanActions()
-            .failover("vcuartrhun", "pirykycndzfqiv", "reuykbbmnwagl", new FailoverRequest()
-                .withFailoverDirection(FailoverDirectionTypes.FROM_SPECIFIC_LOCATIONS)
-                .withFailoverRequestProperties(new FailoverRequestProperties()
-                    .withSourceLocations(Arrays.asList("eeonqlnfwm", "ymvqdbpbhfckdvez", "rcssbzhddubbnq"))
-                    .withSelectedResourceIds(Arrays.asList("h", "alehpav", "wugiqjti", "gqgdminictteajoh"))
-                    .withExecutionConfigurations(new ExecutionConfigurations().withUserConsent(UserConsent.ALLOWED))),
+            .failover("txtd", "ukvlb", "ktg",
+                new FailoverRequest().withFailoverDirection(FailoverDirectionTypes.FROM_SPECIFIC_LOCATIONS)
+                    .withFailoverRequestProperties(new FailoverRequestProperties()
+                        .withSourceLocations(Arrays.asList("ouambewre", "wmowegmmute", "xeyg"))
+                        .withSelectedResourceIds(Arrays.asList("gijiitnspxlzd", "sygrijwa", "ufanray", "fueqfrojs"))
+                        .withExecutionConfigurations(
+                            new ExecutionConfigurations().withUserConsent(UserConsent.UNSPECIFIED))),
                 com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("spnbonhpcz", response.jobId());
+        Assertions.assertEquals("rhydkygywez", response.jobId());
     }
 }

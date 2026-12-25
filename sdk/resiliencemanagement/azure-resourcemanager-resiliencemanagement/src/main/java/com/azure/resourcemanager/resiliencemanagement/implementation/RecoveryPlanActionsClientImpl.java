@@ -33,6 +33,8 @@ import com.azure.resourcemanager.resiliencemanagement.fluent.models.UpdateRecove
 import com.azure.resourcemanager.resiliencemanagement.fluent.models.ValidateForRecoveryOperationBaseResponseInner;
 import com.azure.resourcemanager.resiliencemanagement.models.ArmResponseErrorResponse;
 import com.azure.resourcemanager.resiliencemanagement.models.FailoverRequest;
+import com.azure.resourcemanager.resiliencemanagement.models.FetchRecoveryPointsRequest;
+import com.azure.resourcemanager.resiliencemanagement.models.RecoveryPlanRestoreContent;
 import com.azure.resourcemanager.resiliencemanagement.models.ReprotectRequest;
 import com.azure.resourcemanager.resiliencemanagement.models.TestFailoverCleanupRequest;
 import com.azure.resourcemanager.resiliencemanagement.models.UpdateRecoveryResourcesRequest;
@@ -242,6 +244,66 @@ public final class RecoveryPlanActionsClientImpl implements RecoveryPlanActionsC
             @PathParam("serviceGroupName") String serviceGroupName, @QueryParam("api-version") String apiVersion,
             @HeaderParam("operation-id") String operationId, @PathParam("recoveryPlanName") String recoveryPlanName,
             @HeaderParam("Accept") String accept, Context context);
+
+        @Headers({ "Content-Type: application/json" })
+        @Post("/providers/Microsoft.Management/serviceGroups/{serviceGroupName}/providers/Microsoft.AzureResilienceManagement/recoveryPlans/{recoveryPlanName}/validateForRestore")
+        @ExpectedResponses({ 200, 202 })
+        @UnexpectedResponseExceptionType(ManagementException.class)
+        Mono<Response<Flux<ByteBuffer>>> validateForRestore(@HostParam("endpoint") String endpoint,
+            @PathParam("serviceGroupName") String serviceGroupName, @QueryParam("api-version") String apiVersion,
+            @HeaderParam("operation-id") String operationId, @PathParam("recoveryPlanName") String recoveryPlanName,
+            @HeaderParam("Accept") String accept, @BodyParam("application/json") RecoveryPlanRestoreContent body,
+            Context context);
+
+        @Headers({ "Content-Type: application/json" })
+        @Post("/providers/Microsoft.Management/serviceGroups/{serviceGroupName}/providers/Microsoft.AzureResilienceManagement/recoveryPlans/{recoveryPlanName}/validateForRestore")
+        @ExpectedResponses({ 200, 202 })
+        @UnexpectedResponseExceptionType(ManagementException.class)
+        Response<BinaryData> validateForRestoreSync(@HostParam("endpoint") String endpoint,
+            @PathParam("serviceGroupName") String serviceGroupName, @QueryParam("api-version") String apiVersion,
+            @HeaderParam("operation-id") String operationId, @PathParam("recoveryPlanName") String recoveryPlanName,
+            @HeaderParam("Accept") String accept, @BodyParam("application/json") RecoveryPlanRestoreContent body,
+            Context context);
+
+        @Headers({ "Content-Type: application/json" })
+        @Post("/providers/Microsoft.Management/serviceGroups/{serviceGroupName}/providers/Microsoft.AzureResilienceManagement/recoveryPlans/{recoveryPlanName}/restore")
+        @ExpectedResponses({ 200, 202 })
+        @UnexpectedResponseExceptionType(ManagementException.class)
+        Mono<Response<Flux<ByteBuffer>>> restore(@HostParam("endpoint") String endpoint,
+            @PathParam("serviceGroupName") String serviceGroupName, @QueryParam("api-version") String apiVersion,
+            @HeaderParam("operation-id") String operationId, @PathParam("recoveryPlanName") String recoveryPlanName,
+            @HeaderParam("Accept") String accept, @BodyParam("application/json") RecoveryPlanRestoreContent body,
+            Context context);
+
+        @Headers({ "Content-Type: application/json" })
+        @Post("/providers/Microsoft.Management/serviceGroups/{serviceGroupName}/providers/Microsoft.AzureResilienceManagement/recoveryPlans/{recoveryPlanName}/restore")
+        @ExpectedResponses({ 200, 202 })
+        @UnexpectedResponseExceptionType(ManagementException.class)
+        Response<BinaryData> restoreSync(@HostParam("endpoint") String endpoint,
+            @PathParam("serviceGroupName") String serviceGroupName, @QueryParam("api-version") String apiVersion,
+            @HeaderParam("operation-id") String operationId, @PathParam("recoveryPlanName") String recoveryPlanName,
+            @HeaderParam("Accept") String accept, @BodyParam("application/json") RecoveryPlanRestoreContent body,
+            Context context);
+
+        @Headers({ "Content-Type: application/json" })
+        @Post("/providers/Microsoft.Management/serviceGroups/{serviceGroupName}/providers/Microsoft.AzureResilienceManagement/recoveryPlans/{recoveryPlanName}/fetchRecoveryPoints")
+        @ExpectedResponses({ 200, 202 })
+        @UnexpectedResponseExceptionType(ManagementException.class)
+        Mono<Response<Flux<ByteBuffer>>> fetchRecoveryPoints(@HostParam("endpoint") String endpoint,
+            @PathParam("serviceGroupName") String serviceGroupName, @QueryParam("api-version") String apiVersion,
+            @HeaderParam("operation-id") String operationId, @PathParam("recoveryPlanName") String recoveryPlanName,
+            @HeaderParam("Accept") String accept, @BodyParam("application/json") FetchRecoveryPointsRequest body,
+            Context context);
+
+        @Headers({ "Content-Type: application/json" })
+        @Post("/providers/Microsoft.Management/serviceGroups/{serviceGroupName}/providers/Microsoft.AzureResilienceManagement/recoveryPlans/{recoveryPlanName}/fetchRecoveryPoints")
+        @ExpectedResponses({ 200, 202 })
+        @UnexpectedResponseExceptionType(ManagementException.class)
+        Response<BinaryData> fetchRecoveryPointsSync(@HostParam("endpoint") String endpoint,
+            @PathParam("serviceGroupName") String serviceGroupName, @QueryParam("api-version") String apiVersion,
+            @HeaderParam("operation-id") String operationId, @PathParam("recoveryPlanName") String recoveryPlanName,
+            @HeaderParam("Accept") String accept, @BodyParam("application/json") FetchRecoveryPointsRequest body,
+            Context context);
 
         @Post("/providers/Microsoft.Management/serviceGroups/{serviceGroupName}/providers/Microsoft.AzureResilienceManagement/recoveryPlans/{recoveryPlanName}/failover")
         @ExpectedResponses({ 200, 202 })
@@ -1637,6 +1699,567 @@ public final class RecoveryPlanActionsClientImpl implements RecoveryPlanActionsC
     public void checkReadiness(String serviceGroupName, String operationId, String recoveryPlanName, Context context) {
         this.client
             .getLroFinalResultOrError(beginCheckReadiness(serviceGroupName, operationId, recoveryPlanName, context));
+    }
+
+    /**
+     * Starts a job to validate restore readiness for the selected included recovery resources. Returns a job
+     * acknowledgement, not qualification results. Readiness failures are reported through the job, task, and job
+     * resource error details. Omitted request content selects all included resources using policy defaults; request
+     * overrides do not modify saved profiles.
+     * 
+     * @param serviceGroupName The name of the service group.
+     * @param operationId A GUID that represents the Long Running OperationId.
+     * @param recoveryPlanName The name of the recovery orchestration plan.
+     * @param body The content of the action request.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return recovery Orchestration Plan post action response along with {@link Response} on successful completion of
+     * {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<Response<Flux<ByteBuffer>>> validateForRestoreWithResponseAsync(String serviceGroupName,
+        String operationId, String recoveryPlanName, RecoveryPlanRestoreContent body) {
+        return withContext(
+            context -> service.validateForRestore(this.client.getEndpoint(), serviceGroupName,
+                this.client.getApiVersion(), operationId, recoveryPlanName, APPLICATION_JSON, body, context),
+            () -> this.client.getContext());
+    }
+
+    /**
+     * Starts a job to validate restore readiness for the selected included recovery resources. Returns a job
+     * acknowledgement, not qualification results. Readiness failures are reported through the job, task, and job
+     * resource error details. Omitted request content selects all included resources using policy defaults; request
+     * overrides do not modify saved profiles.
+     * 
+     * @param serviceGroupName The name of the service group.
+     * @param operationId A GUID that represents the Long Running OperationId.
+     * @param recoveryPlanName The name of the recovery orchestration plan.
+     * @param body The content of the action request.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return recovery Orchestration Plan post action response along with {@link Response}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Response<BinaryData> validateForRestoreWithResponse(String serviceGroupName, String operationId,
+        String recoveryPlanName, RecoveryPlanRestoreContent body) {
+        return validateForRestoreWithResponse(serviceGroupName, operationId, recoveryPlanName, body, Context.NONE);
+    }
+
+    /**
+     * Starts a job to validate restore readiness for the selected included recovery resources. Returns a job
+     * acknowledgement, not qualification results. Readiness failures are reported through the job, task, and job
+     * resource error details. Omitted request content selects all included resources using policy defaults; request
+     * overrides do not modify saved profiles.
+     * 
+     * @param serviceGroupName The name of the service group.
+     * @param operationId A GUID that represents the Long Running OperationId.
+     * @param recoveryPlanName The name of the recovery orchestration plan.
+     * @param body The content of the action request.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return recovery Orchestration Plan post action response along with {@link Response}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Response<BinaryData> validateForRestoreWithResponse(String serviceGroupName, String operationId,
+        String recoveryPlanName, RecoveryPlanRestoreContent body, Context context) {
+        return service.validateForRestoreSync(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(),
+            operationId, recoveryPlanName, APPLICATION_JSON, body, context);
+    }
+
+    /**
+     * Starts a job to validate restore readiness for the selected included recovery resources. Returns a job
+     * acknowledgement, not qualification results. Readiness failures are reported through the job, task, and job
+     * resource error details. Omitted request content selects all included resources using policy defaults; request
+     * overrides do not modify saved profiles.
+     * 
+     * @param serviceGroupName The name of the service group.
+     * @param operationId A GUID that represents the Long Running OperationId.
+     * @param recoveryPlanName The name of the recovery orchestration plan.
+     * @param body The content of the action request.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of recovery Orchestration Plan post action response.
+     */
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    private PollerFlux<PollResult<Void>, Void> beginValidateForRestoreAsync(String serviceGroupName, String operationId,
+        String recoveryPlanName, RecoveryPlanRestoreContent body) {
+        Mono<Response<Flux<ByteBuffer>>> mono
+            = validateForRestoreWithResponseAsync(serviceGroupName, operationId, recoveryPlanName, body);
+        return this.client.<Void, Void>getLroResult(mono, this.client.getHttpPipeline(), Void.class, Void.class,
+            this.client.getContext());
+    }
+
+    /**
+     * Starts a job to validate restore readiness for the selected included recovery resources. Returns a job
+     * acknowledgement, not qualification results. Readiness failures are reported through the job, task, and job
+     * resource error details. Omitted request content selects all included resources using policy defaults; request
+     * overrides do not modify saved profiles.
+     * 
+     * @param serviceGroupName The name of the service group.
+     * @param operationId A GUID that represents the Long Running OperationId.
+     * @param recoveryPlanName The name of the recovery orchestration plan.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of recovery Orchestration Plan post action response.
+     */
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    private PollerFlux<PollResult<Void>, Void> beginValidateForRestoreAsync(String serviceGroupName, String operationId,
+        String recoveryPlanName) {
+        final RecoveryPlanRestoreContent body = null;
+        Mono<Response<Flux<ByteBuffer>>> mono
+            = validateForRestoreWithResponseAsync(serviceGroupName, operationId, recoveryPlanName, body);
+        return this.client.<Void, Void>getLroResult(mono, this.client.getHttpPipeline(), Void.class, Void.class,
+            this.client.getContext());
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public SyncPoller<PollResult<Void>, Void> beginValidateForRestore(String serviceGroupName, String operationId,
+        String recoveryPlanName) {
+        final RecoveryPlanRestoreContent body = null;
+        return beginValidateForRestore(serviceGroupName, operationId, recoveryPlanName, body, Context.NONE);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public SyncPoller<PollResult<Void>, Void> beginValidateForRestore(String serviceGroupName, String operationId,
+        String recoveryPlanName, RecoveryPlanRestoreContent body, Context context) {
+        Response<BinaryData> response
+            = validateForRestoreWithResponse(serviceGroupName, operationId, recoveryPlanName, body, context);
+        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, context);
+    }
+
+    /**
+     * Starts a job to validate restore readiness for the selected included recovery resources. Returns a job
+     * acknowledgement, not qualification results. Readiness failures are reported through the job, task, and job
+     * resource error details. Omitted request content selects all included resources using policy defaults; request
+     * overrides do not modify saved profiles.
+     * 
+     * @param serviceGroupName The name of the service group.
+     * @param operationId A GUID that represents the Long Running OperationId.
+     * @param recoveryPlanName The name of the recovery orchestration plan.
+     * @param body The content of the action request.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return recovery Orchestration Plan post action response on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<Void> validateForRestoreAsync(String serviceGroupName, String operationId, String recoveryPlanName,
+        RecoveryPlanRestoreContent body) {
+        return beginValidateForRestoreAsync(serviceGroupName, operationId, recoveryPlanName, body).last()
+            .flatMap(this.client::getLroFinalResultOrError);
+    }
+
+    /**
+     * Starts a job to validate restore readiness for the selected included recovery resources. Returns a job
+     * acknowledgement, not qualification results. Readiness failures are reported through the job, task, and job
+     * resource error details. Omitted request content selects all included resources using policy defaults; request
+     * overrides do not modify saved profiles.
+     * 
+     * @param serviceGroupName The name of the service group.
+     * @param operationId A GUID that represents the Long Running OperationId.
+     * @param recoveryPlanName The name of the recovery orchestration plan.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return recovery Orchestration Plan post action response on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<Void> validateForRestoreAsync(String serviceGroupName, String operationId, String recoveryPlanName) {
+        final RecoveryPlanRestoreContent body = null;
+        return beginValidateForRestoreAsync(serviceGroupName, operationId, recoveryPlanName, body).last()
+            .flatMap(this.client::getLroFinalResultOrError);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public void validateForRestore(String serviceGroupName, String operationId, String recoveryPlanName) {
+        final RecoveryPlanRestoreContent body = null;
+        validateForRestore(serviceGroupName, operationId, recoveryPlanName, body, Context.NONE);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public void validateForRestore(String serviceGroupName, String operationId, String recoveryPlanName,
+        RecoveryPlanRestoreContent body, Context context) {
+        this.client.getLroFinalResultOrError(
+            beginValidateForRestore(serviceGroupName, operationId, recoveryPlanName, body, context));
+    }
+
+    /**
+     * Starts a restore job for the selected included recovery resources. Omitted request content selects all included
+     * resources using policy defaults. Recovery point selections and policy overrides apply only to this request and do
+     * not modify saved profiles.
+     * 
+     * @param serviceGroupName The name of the service group.
+     * @param operationId A GUID that represents the Long Running OperationId.
+     * @param recoveryPlanName The name of the recovery orchestration plan.
+     * @param body The content of the action request.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return recovery Orchestration Plan post action response along with {@link Response} on successful completion of
+     * {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<Response<Flux<ByteBuffer>>> restoreWithResponseAsync(String serviceGroupName, String operationId,
+        String recoveryPlanName, RecoveryPlanRestoreContent body) {
+        return withContext(context -> service.restore(this.client.getEndpoint(), serviceGroupName,
+            this.client.getApiVersion(), operationId, recoveryPlanName, APPLICATION_JSON, body, context),
+            () -> this.client.getContext());
+    }
+
+    /**
+     * Starts a restore job for the selected included recovery resources. Omitted request content selects all included
+     * resources using policy defaults. Recovery point selections and policy overrides apply only to this request and do
+     * not modify saved profiles.
+     * 
+     * @param serviceGroupName The name of the service group.
+     * @param operationId A GUID that represents the Long Running OperationId.
+     * @param recoveryPlanName The name of the recovery orchestration plan.
+     * @param body The content of the action request.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return recovery Orchestration Plan post action response along with {@link Response}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Response<BinaryData> restoreWithResponse(String serviceGroupName, String operationId,
+        String recoveryPlanName, RecoveryPlanRestoreContent body) {
+        return restoreWithResponse(serviceGroupName, operationId, recoveryPlanName, body, Context.NONE);
+    }
+
+    /**
+     * Starts a restore job for the selected included recovery resources. Omitted request content selects all included
+     * resources using policy defaults. Recovery point selections and policy overrides apply only to this request and do
+     * not modify saved profiles.
+     * 
+     * @param serviceGroupName The name of the service group.
+     * @param operationId A GUID that represents the Long Running OperationId.
+     * @param recoveryPlanName The name of the recovery orchestration plan.
+     * @param body The content of the action request.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return recovery Orchestration Plan post action response along with {@link Response}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Response<BinaryData> restoreWithResponse(String serviceGroupName, String operationId,
+        String recoveryPlanName, RecoveryPlanRestoreContent body, Context context) {
+        return service.restoreSync(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(),
+            operationId, recoveryPlanName, APPLICATION_JSON, body, context);
+    }
+
+    /**
+     * Starts a restore job for the selected included recovery resources. Omitted request content selects all included
+     * resources using policy defaults. Recovery point selections and policy overrides apply only to this request and do
+     * not modify saved profiles.
+     * 
+     * @param serviceGroupName The name of the service group.
+     * @param operationId A GUID that represents the Long Running OperationId.
+     * @param recoveryPlanName The name of the recovery orchestration plan.
+     * @param body The content of the action request.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of recovery Orchestration Plan post action response.
+     */
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    private PollerFlux<PollResult<Void>, Void> beginRestoreAsync(String serviceGroupName, String operationId,
+        String recoveryPlanName, RecoveryPlanRestoreContent body) {
+        Mono<Response<Flux<ByteBuffer>>> mono
+            = restoreWithResponseAsync(serviceGroupName, operationId, recoveryPlanName, body);
+        return this.client.<Void, Void>getLroResult(mono, this.client.getHttpPipeline(), Void.class, Void.class,
+            this.client.getContext());
+    }
+
+    /**
+     * Starts a restore job for the selected included recovery resources. Omitted request content selects all included
+     * resources using policy defaults. Recovery point selections and policy overrides apply only to this request and do
+     * not modify saved profiles.
+     * 
+     * @param serviceGroupName The name of the service group.
+     * @param operationId A GUID that represents the Long Running OperationId.
+     * @param recoveryPlanName The name of the recovery orchestration plan.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of recovery Orchestration Plan post action response.
+     */
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    private PollerFlux<PollResult<Void>, Void> beginRestoreAsync(String serviceGroupName, String operationId,
+        String recoveryPlanName) {
+        final RecoveryPlanRestoreContent body = null;
+        Mono<Response<Flux<ByteBuffer>>> mono
+            = restoreWithResponseAsync(serviceGroupName, operationId, recoveryPlanName, body);
+        return this.client.<Void, Void>getLroResult(mono, this.client.getHttpPipeline(), Void.class, Void.class,
+            this.client.getContext());
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public SyncPoller<PollResult<Void>, Void> beginRestore(String serviceGroupName, String operationId,
+        String recoveryPlanName) {
+        final RecoveryPlanRestoreContent body = null;
+        return beginRestore(serviceGroupName, operationId, recoveryPlanName, body, Context.NONE);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public SyncPoller<PollResult<Void>, Void> beginRestore(String serviceGroupName, String operationId,
+        String recoveryPlanName, RecoveryPlanRestoreContent body, Context context) {
+        Response<BinaryData> response
+            = restoreWithResponse(serviceGroupName, operationId, recoveryPlanName, body, context);
+        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, context);
+    }
+
+    /**
+     * Starts a restore job for the selected included recovery resources. Omitted request content selects all included
+     * resources using policy defaults. Recovery point selections and policy overrides apply only to this request and do
+     * not modify saved profiles.
+     * 
+     * @param serviceGroupName The name of the service group.
+     * @param operationId A GUID that represents the Long Running OperationId.
+     * @param recoveryPlanName The name of the recovery orchestration plan.
+     * @param body The content of the action request.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return recovery Orchestration Plan post action response on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<Void> restoreAsync(String serviceGroupName, String operationId, String recoveryPlanName,
+        RecoveryPlanRestoreContent body) {
+        return beginRestoreAsync(serviceGroupName, operationId, recoveryPlanName, body).last()
+            .flatMap(this.client::getLroFinalResultOrError);
+    }
+
+    /**
+     * Starts a restore job for the selected included recovery resources. Omitted request content selects all included
+     * resources using policy defaults. Recovery point selections and policy overrides apply only to this request and do
+     * not modify saved profiles.
+     * 
+     * @param serviceGroupName The name of the service group.
+     * @param operationId A GUID that represents the Long Running OperationId.
+     * @param recoveryPlanName The name of the recovery orchestration plan.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return recovery Orchestration Plan post action response on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<Void> restoreAsync(String serviceGroupName, String operationId, String recoveryPlanName) {
+        final RecoveryPlanRestoreContent body = null;
+        return beginRestoreAsync(serviceGroupName, operationId, recoveryPlanName, body).last()
+            .flatMap(this.client::getLroFinalResultOrError);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public void restore(String serviceGroupName, String operationId, String recoveryPlanName) {
+        final RecoveryPlanRestoreContent body = null;
+        restore(serviceGroupName, operationId, recoveryPlanName, body, Context.NONE);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public void restore(String serviceGroupName, String operationId, String recoveryPlanName,
+        RecoveryPlanRestoreContent body, Context context) {
+        this.client
+            .getLroFinalResultOrError(beginRestore(serviceGroupName, operationId, recoveryPlanName, body, context));
+    }
+
+    /**
+     * Fetches the recovery point selected for each selected recovery resource using the effective recovery point
+     * policy. Request policy overrides apply only to this request and do not modify saved profiles. The final result of
+     * the long-running operation contains the selected recovery points.
+     * 
+     * @param serviceGroupName The name of the service group.
+     * @param operationId A GUID that represents the Long Running OperationId.
+     * @param recoveryPlanName The name of the recovery orchestration plan.
+     * @param body The content of the action request.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the result of fetching recovery points for a recovery plan along with {@link Response} on successful
+     * completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<Response<Flux<ByteBuffer>>> fetchRecoveryPointsWithResponseAsync(String serviceGroupName,
+        String operationId, String recoveryPlanName, FetchRecoveryPointsRequest body) {
+        return withContext(
+            context -> service.fetchRecoveryPoints(this.client.getEndpoint(), serviceGroupName,
+                this.client.getApiVersion(), operationId, recoveryPlanName, APPLICATION_JSON, body, context),
+            () -> this.client.getContext());
+    }
+
+    /**
+     * Fetches the recovery point selected for each selected recovery resource using the effective recovery point
+     * policy. Request policy overrides apply only to this request and do not modify saved profiles. The final result of
+     * the long-running operation contains the selected recovery points.
+     * 
+     * @param serviceGroupName The name of the service group.
+     * @param operationId A GUID that represents the Long Running OperationId.
+     * @param recoveryPlanName The name of the recovery orchestration plan.
+     * @param body The content of the action request.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the result of fetching recovery points for a recovery plan along with {@link Response}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Response<BinaryData> fetchRecoveryPointsWithResponse(String serviceGroupName, String operationId,
+        String recoveryPlanName, FetchRecoveryPointsRequest body) {
+        return fetchRecoveryPointsWithResponse(serviceGroupName, operationId, recoveryPlanName, body, Context.NONE);
+    }
+
+    /**
+     * Fetches the recovery point selected for each selected recovery resource using the effective recovery point
+     * policy. Request policy overrides apply only to this request and do not modify saved profiles. The final result of
+     * the long-running operation contains the selected recovery points.
+     * 
+     * @param serviceGroupName The name of the service group.
+     * @param operationId A GUID that represents the Long Running OperationId.
+     * @param recoveryPlanName The name of the recovery orchestration plan.
+     * @param body The content of the action request.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the result of fetching recovery points for a recovery plan along with {@link Response}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Response<BinaryData> fetchRecoveryPointsWithResponse(String serviceGroupName, String operationId,
+        String recoveryPlanName, FetchRecoveryPointsRequest body, Context context) {
+        return service.fetchRecoveryPointsSync(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(),
+            operationId, recoveryPlanName, APPLICATION_JSON, body, context);
+    }
+
+    /**
+     * Fetches the recovery point selected for each selected recovery resource using the effective recovery point
+     * policy. Request policy overrides apply only to this request and do not modify saved profiles. The final result of
+     * the long-running operation contains the selected recovery points.
+     * 
+     * @param serviceGroupName The name of the service group.
+     * @param operationId A GUID that represents the Long Running OperationId.
+     * @param recoveryPlanName The name of the recovery orchestration plan.
+     * @param body The content of the action request.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of the result of fetching recovery points for a recovery plan.
+     */
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    private PollerFlux<PollResult<Void>, Void> beginFetchRecoveryPointsAsync(String serviceGroupName,
+        String operationId, String recoveryPlanName, FetchRecoveryPointsRequest body) {
+        Mono<Response<Flux<ByteBuffer>>> mono
+            = fetchRecoveryPointsWithResponseAsync(serviceGroupName, operationId, recoveryPlanName, body);
+        return this.client.<Void, Void>getLroResult(mono, this.client.getHttpPipeline(), Void.class, Void.class,
+            this.client.getContext());
+    }
+
+    /**
+     * Fetches the recovery point selected for each selected recovery resource using the effective recovery point
+     * policy. Request policy overrides apply only to this request and do not modify saved profiles. The final result of
+     * the long-running operation contains the selected recovery points.
+     * 
+     * @param serviceGroupName The name of the service group.
+     * @param operationId A GUID that represents the Long Running OperationId.
+     * @param recoveryPlanName The name of the recovery orchestration plan.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of the result of fetching recovery points for a recovery plan.
+     */
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    private PollerFlux<PollResult<Void>, Void> beginFetchRecoveryPointsAsync(String serviceGroupName,
+        String operationId, String recoveryPlanName) {
+        final FetchRecoveryPointsRequest body = null;
+        Mono<Response<Flux<ByteBuffer>>> mono
+            = fetchRecoveryPointsWithResponseAsync(serviceGroupName, operationId, recoveryPlanName, body);
+        return this.client.<Void, Void>getLroResult(mono, this.client.getHttpPipeline(), Void.class, Void.class,
+            this.client.getContext());
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public SyncPoller<PollResult<Void>, Void> beginFetchRecoveryPoints(String serviceGroupName, String operationId,
+        String recoveryPlanName) {
+        final FetchRecoveryPointsRequest body = null;
+        return beginFetchRecoveryPoints(serviceGroupName, operationId, recoveryPlanName, body, Context.NONE);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public SyncPoller<PollResult<Void>, Void> beginFetchRecoveryPoints(String serviceGroupName, String operationId,
+        String recoveryPlanName, FetchRecoveryPointsRequest body, Context context) {
+        Response<BinaryData> response
+            = fetchRecoveryPointsWithResponse(serviceGroupName, operationId, recoveryPlanName, body, context);
+        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, context);
+    }
+
+    /**
+     * Fetches the recovery point selected for each selected recovery resource using the effective recovery point
+     * policy. Request policy overrides apply only to this request and do not modify saved profiles. The final result of
+     * the long-running operation contains the selected recovery points.
+     * 
+     * @param serviceGroupName The name of the service group.
+     * @param operationId A GUID that represents the Long Running OperationId.
+     * @param recoveryPlanName The name of the recovery orchestration plan.
+     * @param body The content of the action request.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the result of fetching recovery points for a recovery plan on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<Void> fetchRecoveryPointsAsync(String serviceGroupName, String operationId, String recoveryPlanName,
+        FetchRecoveryPointsRequest body) {
+        return beginFetchRecoveryPointsAsync(serviceGroupName, operationId, recoveryPlanName, body).last()
+            .flatMap(this.client::getLroFinalResultOrError);
+    }
+
+    /**
+     * Fetches the recovery point selected for each selected recovery resource using the effective recovery point
+     * policy. Request policy overrides apply only to this request and do not modify saved profiles. The final result of
+     * the long-running operation contains the selected recovery points.
+     * 
+     * @param serviceGroupName The name of the service group.
+     * @param operationId A GUID that represents the Long Running OperationId.
+     * @param recoveryPlanName The name of the recovery orchestration plan.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the result of fetching recovery points for a recovery plan on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<Void> fetchRecoveryPointsAsync(String serviceGroupName, String operationId, String recoveryPlanName) {
+        final FetchRecoveryPointsRequest body = null;
+        return beginFetchRecoveryPointsAsync(serviceGroupName, operationId, recoveryPlanName, body).last()
+            .flatMap(this.client::getLroFinalResultOrError);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public void fetchRecoveryPoints(String serviceGroupName, String operationId, String recoveryPlanName) {
+        final FetchRecoveryPointsRequest body = null;
+        fetchRecoveryPoints(serviceGroupName, operationId, recoveryPlanName, body, Context.NONE);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public void fetchRecoveryPoints(String serviceGroupName, String operationId, String recoveryPlanName,
+        FetchRecoveryPointsRequest body, Context context) {
+        this.client.getLroFinalResultOrError(
+            beginFetchRecoveryPoints(serviceGroupName, operationId, recoveryPlanName, body, context));
     }
 
     /**

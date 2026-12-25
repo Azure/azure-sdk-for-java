@@ -12,21 +12,21 @@ public final class RecoveryGroupBaseActionTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RecoveryGroupBaseAction model = BinaryData.fromString(
-            "{\"type\":\"RecoveryGroupBaseAction\",\"name\":\"iucgygevqzn\",\"description\":\"pmr\",\"timeoutInMinutes\":51531430}")
+            "{\"type\":\"RecoveryGroupBaseAction\",\"name\":\"yqzrnkcqvyxlw\",\"description\":\"lsicohoqqnwv\",\"timeoutInMinutes\":1444459691}")
             .toObject(RecoveryGroupBaseAction.class);
-        Assertions.assertEquals("iucgygevqzn", model.name());
-        Assertions.assertEquals("pmr", model.description());
-        Assertions.assertEquals(51531430, model.timeoutInMinutes());
+        Assertions.assertEquals("yqzrnkcqvyxlw", model.name());
+        Assertions.assertEquals("lsicohoqqnwv", model.description());
+        Assertions.assertEquals(1444459691, model.timeoutInMinutes());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        RecoveryGroupBaseAction model = new RecoveryGroupBaseAction().withName("iucgygevqzn")
-            .withDescription("pmr")
-            .withTimeoutInMinutes(51531430);
+        RecoveryGroupBaseAction model = new RecoveryGroupBaseAction().withName("yqzrnkcqvyxlw")
+            .withDescription("lsicohoqqnwv")
+            .withTimeoutInMinutes(1444459691);
         model = BinaryData.fromObject(model).toObject(RecoveryGroupBaseAction.class);
-        Assertions.assertEquals("iucgygevqzn", model.name());
-        Assertions.assertEquals("pmr", model.description());
-        Assertions.assertEquals(51531430, model.timeoutInMinutes());
+        Assertions.assertEquals("yqzrnkcqvyxlw", model.name());
+        Assertions.assertEquals("lsicohoqqnwv", model.description());
+        Assertions.assertEquals(1444459691, model.timeoutInMinutes());
     }
 }
