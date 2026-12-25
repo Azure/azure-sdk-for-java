@@ -1,0 +1,10 @@
+{
+  "number": 12033,
+  "title": "[AutoPR azure-resourcemanager-contoso]-generated-from-SDK Generation",
+  "user": {"login": "app/azure-sdk-automation"},
+  "base": {"ref": "main", "repo": {"full_name": "Azure/azure-sdk-for-java"}},
+  "head": {"sha": "1203312033120331203312033120331203312033", "repo": {"full_name": "Azure/azure-sdk-for-java"}},
+  "draft": false,
+  "body": "<!-- azsdk-autopr-description:v1:start -->\n<!-- azsdk-api-version-warning:v1:start -->\n> [!WARNING]\n> **Generated API versions do not match the release plan.**\n>\n> The release plan API version is `2026-08-01-preview`. If the generated API versions are unintended, create a spec PR that sets the intended API version in `tspconfig.yaml`; merging that PR will trigger SDK regeneration. If the release plan is outdated, update its API version.\n\n| Namespace | Generated API Versions |\n| :--- | :--- |\n| `Contoso.Management` | `2026-11-10-preview` |\n<!-- azsdk-api-version-warning:v1:end -->\n\n## SDK Generation Details\n\n| Detail | Value |\n| :--- | :--- |\n| **API versions** | `2026-11-10-preview` (Namespace: `Contoso.Management`) |\n| **SDK release type** | `beta` |\n| **Release plan** | [Release plan #123](https://example.com/release-plan/123) |\n<!-- azsdk-autopr-description:v1:end -->",
+  "changed_files": 1
+}
