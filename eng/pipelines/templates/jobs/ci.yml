@@ -79,12 +79,17 @@ jobs:
     timeoutInMinutes: 120
 
     variables:
+      - template: /eng/common/pipelines/templates/variables/api-review-break-glass.yml
       # The ServiceDirectory is an identifier. The pullrequest's ServiceDirectory of
       # 'auto' shouldn't cause any problems
-      Codeql.Enabled: true
-      Codeql.BuildIdentifier: ${{ parameters.ServiceDirectory }}
-      Codeql.SkipTaskAutoInjection: false
-      SDKType: ${{ parameters.SDKType }}
+      - name: Codeql.Enabled
+        value: true
+      - name: Codeql.BuildIdentifier
+        value: ${{ parameters.ServiceDirectory }}
+      - name: Codeql.SkipTaskAutoInjection
+        value: false
+      - name: SDKType
+        value: ${{ parameters.SDKType }}
 
     # Only run CG and codeql on internal build job
     ${{ if eq(variables['System.TeamProject'], 'internal') }}:
@@ -298,11 +303,22 @@ jobs:
           SbomEnabled: false
           CustomCondition: or(eq(variables['CaptureRepositoryOnFailure'], 'true'), and(failed(), eq(variables['Build.Reason'],'Schedule')))
 
-      - template: /eng/common/pipelines/templates/steps/create-apireview.yml
-        parameters:
-          PackageInfoFiles:
-            - ${{ each artifact in parameters.ReleaseArtifacts }}:
-              - $(Build.ArtifactStagingDirectory)/PackageInfo/${{artifact.name}}.json
+      - ${{ if gt(length(parameters.ReleaseArtifacts), 0) }}:
+        - template: /eng/common/pipelines/templates/steps/create-apiview-revision.yml
+          parameters:
+            PackageInfoFiles:
+              - ${{ each artifact in parameters.ReleaseArtifacts }}:
+                - $(Build.ArtifactStagingDirectory)/PackageInfo/${{artifact.name}}.json
+
+      # Use API Review Hub for approval; azsdk still supports APIView approval for backward compatibility.
+      - ${{ if and(gt(length(parameters.ReleaseArtifacts), 0), eq(variables['System.TeamProject'], 'internal'), or(in(variables['Build.Reason'], 'Manual', ''), and(eq(variables['Build.Reason'], 'IndividualCI'), eq(variables['Build.SourceBranch'], 'refs/heads/main')))) }}:
+        # Spark connectors and azure-cosmos-test keep the legacy APIView approval exemption (see Find-java-Artifacts-For-Apireview).
+        - template: /eng/pipelines/templates/steps/check-package-approval.yml
+          parameters:
+            PackageInfoFiles:
+              - ${{ each artifact in parameters.ReleaseArtifacts }}:
+                - ${{ if not(or(contains(artifact.name, '-spark'), contains(artifact.name, 'azure-cosmos-test'))) }}:
+                  - $(Build.ArtifactStagingDirectory)/PackageInfo/${{ artifact.name }}.json
 
       - template: /eng/common/pipelines/templates/steps/detect-api-changes.yml
 
