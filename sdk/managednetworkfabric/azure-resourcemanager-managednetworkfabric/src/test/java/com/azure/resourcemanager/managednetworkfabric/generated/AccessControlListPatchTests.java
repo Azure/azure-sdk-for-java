@@ -39,298 +39,225 @@ public final class AccessControlListPatchTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AccessControlListPatch model = BinaryData.fromString(
-            "{\"properties\":{\"configurationType\":\"File\",\"aclsUrl\":\"wpijrajci\",\"defaultAction\":\"Deny\",\"matchConfigurations\":[{\"matchConfigurationName\":\"cf\",\"sequenceNumber\":6256550625746718554,\"ipAddressType\":\"IPv6\",\"matchConditions\":[{\"etherTypes\":[\"yinzqodfvpgs\"],\"fragments\":[\"gsgbpfgzdjt\"],\"ipLengths\":[\"flbqvgaq\",\"lgafcqusrdve\"],\"ttlValues\":[\"sdtutnwlduyc\",\"uzhyrmewipmvekdx\",\"kuqgsjjxundxgket\"],\"dscpMarkings\":[\"hzjhf\",\"mhv\"],\"portCondition\":{},\"protocolNeighbors\":[\"gpmuneqsxvmhfbuz\",\"yihsasbhudypohyu\"],\"icmpConfiguration\":{},\"protocolTypes\":[\"ynsqyrpfoobr\",\"ttymsjny\",\"qdnfwqzdz\"],\"vlanMatchCondition\":{},\"ipCondition\":{}},{\"etherTypes\":[\"xhnfhqly\",\"ijouwivkxoyzunb\"],\"fragments\":[\"rtikvcpwpg\",\"lrcivtsoxfrke\",\"xpmyyefrpmpdnq\",\"skawaoqvmmb\"],\"ipLengths\":[\"fr\"],\"ttlValues\":[\"kzmegnitgvkxlz\",\"qdrfegcealzxwhc\",\"nsymoyqhlwigd\",\"vbkbxgomf\"],\"dscpMarkings\":[\"wasqvdaeyyg\",\"xakjsqzhzb\"],\"portCondition\":{},\"protocolNeighbors\":[\"imsidxasicddyvvj\"],\"icmpConfiguration\":{},\"protocolTypes\":[\"mocwa\",\"pqg\",\"tjeaahhvjhh\"],\"vlanMatchCondition\":{},\"ipCondition\":{}},{\"etherTypes\":[\"bbjjidjksyxk\",\"xvxevblbjednljla\",\"euaulxu\"],\"fragments\":[\"jbnkpp\",\"ynenlsvxeizz\"],\"ipLengths\":[\"lnsrmffe\",\"cxcktpi\",\"merteeammxqiek\"],\"ttlValues\":[\"ddrtkgdojb\",\"xv\"],\"dscpMarkings\":[\"efdeesve\",\"uij\"],\"portCondition\":{},\"protocolNeighbors\":[\"s\"],\"icmpConfiguration\":{},\"protocolTypes\":[\"tujwsawdd\",\"ibabxvititvtzeex\",\"vo\",\"tfgle\"],\"vlanMatchCondition\":{},\"ipCondition\":{}},{\"etherTypes\":[\"bwpypqtgsfjacb\"],\"fragments\":[\"hxudbxvodht\",\"sirudhzmmesckdlp\"],\"ipLengths\":[\"rcxfailcfxwmdb\",\"xdfgsftufqobr\",\"lnacgcc\",\"knh\"],\"ttlValues\":[\"zvytnrzvuljraaer\"],\"dscpMarkings\":[\"kqg\",\"kkjqnvbroylaxxu\",\"cdisd\"],\"portCondition\":{},\"protocolNeighbors\":[\"b\",\"svgjrwhryvy\",\"ytdc\"],\"icmpConfiguration\":{},\"protocolTypes\":[\"cknfnwmbtmvpd\",\"jdhttzaefedxi\",\"ch\",\"phkmcrjdqnsdfz\"],\"vlanMatchCondition\":{},\"ipCondition\":{}}],\"actions\":[{\"type\":\"Drop\",\"counterName\":\"kdghrjeuutlwx\",\"remarkComment\":\"w\",\"policeRateConfiguration\":{}},{\"type\":\"Log\",\"counterName\":\"bwnhhtql\",\"remarkComment\":\"hgppipifhpfeoa\",\"policeRateConfiguration\":{}},{\"type\":\"Count\",\"counterName\":\"txjcsheafidlt\",\"remarkComment\":\"sr\",\"policeRateConfiguration\":{}}]}],\"dynamicMatchConfigurations\":[{\"ipGroups\":[{\"name\":\"h\",\"ipAddressType\":\"IPv4\",\"ipPrefixes\":[\"f\",\"fwegprhptillu\",\"biqtgdq\",\"hm\"]},{\"name\":\"sldrizetpwbral\",\"ipAddressType\":\"IPv4\",\"ipPrefixes\":[\"hbqzmizakakankjp\",\"n\"]},{\"name\":\"ha\",\"ipAddressType\":\"IPv4\",\"ipPrefixes\":[\"jlmuoyxprimrsopt\",\"ecj\"]},{\"name\":\"islstv\",\"ipAddressType\":\"IPv4\",\"ipPrefixes\":[\"xdza\",\"mweoohgu\",\"fuzboyjathwtzolb\",\"emwmdxmebwjs\"]}],\"vlanGroups\":[{\"name\":\"hlxvea\",\"vlans\":[\"xnmwmqtibxyijddt\",\"qcttadijaeukmrsi\"]}],\"portGroups\":[{\"name\":\"ndzaapmudq\",\"ports\":[\"wig\",\"ibudqwy\",\"eb\",\"ybpmzznrtffyaq\"]}]},{\"ipGroups\":[{\"name\":\"heioqa\",\"ipAddressType\":\"IPv4\",\"ipPrefixes\":[\"ufuqyrx\",\"dlcgqlsismjqfr\",\"dgamquhiosrsj\",\"ivfcdisyirnx\"]}],\"vlanGroups\":[{\"name\":\"exrxzbujrtrhq\",\"vlans\":[\"evkh\",\"nlnzonzlrpi\",\"yw\"]},{\"name\":\"vjtszcofize\",\"vlans\":[\"hgbjkvrelje\",\"murvzm\",\"ov\"]},{\"name\":\"nashcxlp\",\"vlans\":[\"rbdkelvidiz\",\"zsdbccxjmon\"]},{\"name\":\"gnwncypuuwwlt\",\"vlans\":[\"jctzenkei\",\"zzhmkd\",\"svflyhbxcudch\"]}],\"portGroups\":[{\"name\":\"boldforobwj\",\"ports\":[\"zbfhfovvac\",\"pbt\",\"odxeszabbela\"]},{\"name\":\"muaslzkw\",\"ports\":[\"oycqucwy\",\"ahnomdrkywu\",\"psvfuurutlwexxwl\"]},{\"name\":\"niexzsrzpgepq\",\"ports\":[\"bwwpgdakchzy\"]}]},{\"ipGroups\":[{\"name\":\"q\",\"ipAddressType\":\"IPv4\",\"ipPrefixes\":[\"kjibnxmysuxswqrn\",\"vl\",\"ijpstte\"]},{\"name\":\"qqpwcyyuf\",\"ipAddressType\":\"IPv6\",\"ipPrefixes\":[\"cuwmqsp\"]},{\"name\":\"dqzh\",\"ipAddressType\":\"IPv4\",\"ipPrefixes\":[\"unqndyfpchrqb\",\"jjrcgegydc\"]},{\"name\":\"oxjumvqqo\",\"ipAddressType\":\"IPv6\",\"ipPrefixes\":[\"aiouaubrjt\",\"oq\",\"fuojrngif\"]}],\"vlanGroups\":[{\"name\":\"asccbiui\",\"vlans\":[\"lyjdfqwm\",\"yoqufdvruz\"]}],\"portGroups\":[{\"name\":\"j\",\"ports\":[\"tfnmdx\",\"tngfdgugeyzihgr\",\"yui\"]},{\"name\":\"bsnmfpph\",\"ports\":[\"evy\"]},{\"name\":\"hsgz\",\"ports\":[\"bgomfgbegl\",\"gleohi\",\"etnluankrrfx\"]}]}],\"controlPlaneAclConfiguration\":[{\"ipAddressType\":\"IPv4\",\"matchConfigurations\":[{\"matchConfigurationName\":\"acvbmqz\",\"sequenceNumber\":137903725051553660,\"matchCondition\":{},\"action\":{}}]},{\"ipAddressType\":\"IPv6\",\"matchConfigurations\":[{\"matchConfigurationName\":\"acevehjkuyx\",\"sequenceNumber\":5046707434469334203,\"matchCondition\":{},\"action\":{}},{\"matchConfigurationName\":\"lt\",\"sequenceNumber\":2336181597653108768,\"matchCondition\":{},\"action\":{}},{\"matchConfigurationName\":\"mfgvxirpghriypo\",\"sequenceNumber\":7116262338386252749,\"matchCondition\":{},\"action\":{}}]},{\"ipAddressType\":\"IPv6\",\"matchConfigurations\":[{\"matchConfigurationName\":\"lpyznuciqdsmexi\",\"sequenceNumber\":7908176630325869623,\"matchCondition\":{},\"action\":{}},{\"matchConfigurationName\":\"yasiibmiy\",\"sequenceNumber\":1116985418326144663,\"matchCondition\":{},\"action\":{}}]},{\"ipAddressType\":\"IPv4\",\"matchConfigurations\":[{\"matchConfigurationName\":\"nmgixh\",\"sequenceNumber\":1424200423877643928,\"matchCondition\":{},\"action\":{}}]}],\"aclType\":\"Management\",\"deviceRole\":\"NPB\",\"globalAccessControlListActions\":{\"enableCount\":\"False\"},\"annotation\":\"gyyprotwy\"},\"tags\":{\"bxhugcmjkavlgorb\":\"d\"}}")
+            "{\"properties\":{\"configurationType\":\"Inline\",\"aclsUrl\":\"arenlvhhtklnvnaf\",\"defaultAction\":\"Permit\",\"matchConfigurations\":[{\"matchConfigurationName\":\"devjb\",\"sequenceNumber\":954379326137640390,\"ipAddressType\":\"IPv6\",\"matchConditions\":[{\"etherTypes\":[\"khminqcymc\",\"ngnbdxxew\",\"ninvudbchaqdt\",\"qecrqctmxx\"],\"fragments\":[\"dmflhuytx\"],\"ipLengths\":[\"zna\",\"xbannovvoxc\",\"ytprwnwvroev\",\"tlyo\"],\"ttlValues\":[\"rouuxvnsasbcry\",\"o\",\"izrxklob\",\"xnazpmkml\"],\"dscpMarkings\":[\"vfxzopjh\",\"zxlioh\",\"d\",\"dtfgxqbawpcbb\"],\"portCondition\":{},\"protocolNeighbors\":[\"yknapqofyuicdh\",\"bd\",\"bwwg\",\"d\"],\"icmpConfiguration\":{},\"protocolTypes\":[\"dmhm\",\"ffplfmuvapckcc\"],\"vlanMatchCondition\":{},\"ipCondition\":{}}],\"actions\":[{\"type\":\"Remark\",\"counterName\":\"oy\",\"remarkComment\":\"k\",\"policeRateConfiguration\":{}},{\"type\":\"Remark\",\"counterName\":\"moiroqb\",\"remarkComment\":\"hbragapyyr\",\"policeRateConfiguration\":{}},{\"type\":\"PoliceRate\",\"counterName\":\"pavbo\",\"remarkComment\":\"ppdbwnupgahxkum\",\"policeRateConfiguration\":{}},{\"type\":\"Drop\",\"counterName\":\"acfdmmcpugme\",\"remarkComment\":\"epvufhbzehew\",\"policeRateConfiguration\":{}}]}],\"dynamicMatchConfigurations\":[{\"ipGroups\":[{\"name\":\"qnbldxe\",\"ipAddressType\":\"IPv4\",\"ipPrefixes\":[\"chorimkrsr\",\"moucsofldpuviyfc\"]},{\"name\":\"beolh\",\"ipAddressType\":\"IPv6\",\"ipPrefixes\":[\"mxuq\",\"bsxtkcudfbsfarfs\"]},{\"name\":\"wlkjxn\",\"ipAddressType\":\"IPv4\",\"ipPrefixes\":[\"fstmhqykizmdksao\"]}],\"vlanGroups\":[{\"name\":\"uqvoxmycjimryv\",\"vlans\":[\"wwpbmzgwesyd\"]},{\"name\":\"wefohecbvo\",\"vlans\":[\"dy\",\"leallklm\"]}],\"portGroups\":[{\"name\":\"owkxxpv\",\"ports\":[\"fjmzsyzfho\",\"lhikcyychunsj\",\"pjrtws\",\"hv\"]},{\"name\":\"icphvtrrmhw\",\"ports\":[\"dpyflubhv\",\"glrocuy\",\"lw\"]}]}],\"controlPlaneAclConfiguration\":[{\"ipAddressType\":\"IPv4\",\"matchConfigurations\":[{\"matchConfigurationName\":\"clutnpqme\",\"sequenceNumber\":4200535263446725915,\"matchCondition\":{},\"action\":{}},{\"matchConfigurationName\":\"ykyujxsg\",\"sequenceNumber\":6377545475849851393,\"matchCondition\":{},\"action\":{}}]},{\"ipAddressType\":\"IPv6\",\"matchConfigurations\":[{\"matchConfigurationName\":\"m\",\"sequenceNumber\":2482367211897566519,\"matchCondition\":{},\"action\":{}},{\"matchConfigurationName\":\"grfihotjewlp\",\"sequenceNumber\":6500726817203096962,\"matchCondition\":{},\"action\":{}},{\"matchConfigurationName\":\"refqy\",\"sequenceNumber\":9207554581349131081,\"matchCondition\":{},\"action\":{}}]},{\"ipAddressType\":\"IPv6\",\"matchConfigurations\":[{\"matchConfigurationName\":\"ydiw\",\"sequenceNumber\":7445622647845696467,\"matchCondition\":{},\"action\":{}},{\"matchConfigurationName\":\"dqtvhcsp\",\"sequenceNumber\":2949796900216544640,\"matchCondition\":{},\"action\":{}},{\"matchConfigurationName\":\"ipietgbe\",\"sequenceNumber\":2316941422158130126,\"matchCondition\":{},\"action\":{}},{\"matchConfigurationName\":\"oichdlpnfpubnt\",\"sequenceNumber\":6824297515299919028,\"matchCondition\":{},\"action\":{}}]},{\"ipAddressType\":\"IPv4\",\"matchConfigurations\":[{\"matchConfigurationName\":\"saaelca\",\"sequenceNumber\":1748723980971906277,\"matchCondition\":{},\"action\":{}},{\"matchConfigurationName\":\"lrvkmjc\",\"sequenceNumber\":7508890023792625847,\"matchCondition\":{},\"action\":{}},{\"matchConfigurationName\":\"ggcvk\",\"sequenceNumber\":7359632020147810186,\"matchCondition\":{},\"action\":{}},{\"matchConfigurationName\":\"bjpsfxsfuztlvtm\",\"sequenceNumber\":752433110168713792,\"matchCondition\":{},\"action\":{}}]}],\"aclType\":\"ControlPlaneTrafficPolicy\",\"deviceRole\":\"NPB\",\"globalAccessControlListActions\":{\"enableCount\":\"True\"},\"annotation\":\"veo\"},\"tags\":{\"z\":\"rvjfnmjmvlw\",\"lfojuidjp\":\"iblkujr\",\"ovvtzejetjkln\":\"uyjucejikzo\",\"k\":\"ikyju\"}}")
             .toObject(AccessControlListPatch.class);
-        Assertions.assertEquals("d", model.tags().get("bxhugcmjkavlgorb"));
-        Assertions.assertEquals(ConfigurationType.FILE, model.configurationType());
-        Assertions.assertEquals("wpijrajci", model.aclsUrl());
-        Assertions.assertEquals(CommunityActionTypes.DENY, model.defaultAction());
-        Assertions.assertEquals("cf", model.matchConfigurations().get(0).matchConfigurationName());
-        Assertions.assertEquals(6256550625746718554L, model.matchConfigurations().get(0).sequenceNumber());
+        Assertions.assertEquals("rvjfnmjmvlw", model.tags().get("z"));
+        Assertions.assertEquals(ConfigurationType.INLINE, model.configurationType());
+        Assertions.assertEquals("arenlvhhtklnvnaf", model.aclsUrl());
+        Assertions.assertEquals(CommunityActionTypes.PERMIT, model.defaultAction());
+        Assertions.assertEquals("devjb", model.matchConfigurations().get(0).matchConfigurationName());
+        Assertions.assertEquals(954379326137640390L, model.matchConfigurations().get(0).sequenceNumber());
         Assertions.assertEquals(IpAddressType.IPV6, model.matchConfigurations().get(0).ipAddressType());
-        Assertions.assertEquals("ynsqyrpfoobr",
+        Assertions.assertEquals("dmhm",
             model.matchConfigurations().get(0).matchConditions().get(0).protocolTypes().get(0));
-        Assertions.assertEquals("yinzqodfvpgs",
+        Assertions.assertEquals("khminqcymc",
             model.matchConfigurations().get(0).matchConditions().get(0).etherTypes().get(0));
-        Assertions.assertEquals("gsgbpfgzdjt",
+        Assertions.assertEquals("dmflhuytx",
             model.matchConfigurations().get(0).matchConditions().get(0).fragments().get(0));
-        Assertions.assertEquals("flbqvgaq",
-            model.matchConfigurations().get(0).matchConditions().get(0).ipLengths().get(0));
-        Assertions.assertEquals("sdtutnwlduyc",
+        Assertions.assertEquals("zna", model.matchConfigurations().get(0).matchConditions().get(0).ipLengths().get(0));
+        Assertions.assertEquals("rouuxvnsasbcry",
             model.matchConfigurations().get(0).matchConditions().get(0).ttlValues().get(0));
-        Assertions.assertEquals("hzjhf",
+        Assertions.assertEquals("vfxzopjh",
             model.matchConfigurations().get(0).matchConditions().get(0).dscpMarkings().get(0));
-        Assertions.assertEquals("gpmuneqsxvmhfbuz",
+        Assertions.assertEquals("yknapqofyuicdh",
             model.matchConfigurations().get(0).matchConditions().get(0).protocolNeighbors().get(0));
-        Assertions.assertEquals(AclActionType.DROP, model.matchConfigurations().get(0).actions().get(0).type());
-        Assertions.assertEquals("kdghrjeuutlwx", model.matchConfigurations().get(0).actions().get(0).counterName());
-        Assertions.assertEquals("w", model.matchConfigurations().get(0).actions().get(0).remarkComment());
-        Assertions.assertEquals("h", model.dynamicMatchConfigurations().get(0).ipGroups().get(0).name());
+        Assertions.assertEquals(AclActionType.REMARK, model.matchConfigurations().get(0).actions().get(0).type());
+        Assertions.assertEquals("oy", model.matchConfigurations().get(0).actions().get(0).counterName());
+        Assertions.assertEquals("k", model.matchConfigurations().get(0).actions().get(0).remarkComment());
+        Assertions.assertEquals("qnbldxe", model.dynamicMatchConfigurations().get(0).ipGroups().get(0).name());
         Assertions.assertEquals(IpAddressType.IPV4,
             model.dynamicMatchConfigurations().get(0).ipGroups().get(0).ipAddressType());
-        Assertions.assertEquals("f", model.dynamicMatchConfigurations().get(0).ipGroups().get(0).ipPrefixes().get(0));
-        Assertions.assertEquals("hlxvea", model.dynamicMatchConfigurations().get(0).vlanGroups().get(0).name());
-        Assertions.assertEquals("xnmwmqtibxyijddt",
+        Assertions.assertEquals("chorimkrsr",
+            model.dynamicMatchConfigurations().get(0).ipGroups().get(0).ipPrefixes().get(0));
+        Assertions.assertEquals("uqvoxmycjimryv", model.dynamicMatchConfigurations().get(0).vlanGroups().get(0).name());
+        Assertions.assertEquals("wwpbmzgwesyd",
             model.dynamicMatchConfigurations().get(0).vlanGroups().get(0).vlans().get(0));
-        Assertions.assertEquals("ndzaapmudq", model.dynamicMatchConfigurations().get(0).portGroups().get(0).name());
-        Assertions.assertEquals("wig", model.dynamicMatchConfigurations().get(0).portGroups().get(0).ports().get(0));
+        Assertions.assertEquals("owkxxpv", model.dynamicMatchConfigurations().get(0).portGroups().get(0).name());
+        Assertions.assertEquals("fjmzsyzfho",
+            model.dynamicMatchConfigurations().get(0).portGroups().get(0).ports().get(0));
         Assertions.assertEquals(IpAddressType.IPV4, model.controlPlaneAclConfiguration().get(0).ipAddressType());
-        Assertions.assertEquals("acvbmqz",
+        Assertions.assertEquals("clutnpqme",
             model.controlPlaneAclConfiguration().get(0).matchConfigurations().get(0).matchConfigurationName());
-        Assertions.assertEquals(137903725051553660L,
+        Assertions.assertEquals(4200535263446725915L,
             model.controlPlaneAclConfiguration().get(0).matchConfigurations().get(0).sequenceNumber());
-        Assertions.assertEquals(AclType.MANAGEMENT, model.aclType());
+        Assertions.assertEquals(AclType.CP, model.aclType());
         Assertions.assertEquals(DeviceRole.NPB, model.deviceRole());
-        Assertions.assertEquals(BooleanEnumProperty.FALSE, model.globalAccessControlListActions().enableCount());
-        Assertions.assertEquals("gyyprotwy", model.annotation());
+        Assertions.assertEquals(BooleanEnumProperty.TRUE, model.globalAccessControlListActions().enableCount());
+        Assertions.assertEquals("veo", model.annotation());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        AccessControlListPatch model
-            = new AccessControlListPatch().withTags(mapOf("bxhugcmjkavlgorb", "d"))
-                .withConfigurationType(ConfigurationType.FILE)
-                .withAclsUrl("wpijrajci")
-                .withDefaultAction(CommunityActionTypes.DENY)
-                .withMatchConfigurations(
-                    Arrays
-                        .asList(
-                            new AccessControlListMatchConfigurationPatch().withMatchConfigurationName("cf")
-                                .withSequenceNumber(6256550625746718554L)
-                                .withIpAddressType(IpAddressType.IPV6)
-                                .withMatchConditions(
-                                    Arrays
-                                        .asList(
-                                            new AccessControlListMatchConditionPatch()
-                                                .withProtocolTypes(
-                                                    Arrays.asList("ynsqyrpfoobr", "ttymsjny", "qdnfwqzdz"))
-                                                .withVlanMatchCondition(new VlanMatchConditionPatch())
-                                                .withIpCondition(new IpMatchConditionPatch())
-                                                .withEtherTypes(Arrays.asList("yinzqodfvpgs"))
-                                                .withFragments(Arrays.asList("gsgbpfgzdjt"))
-                                                .withIpLengths(Arrays.asList("flbqvgaq", "lgafcqusrdve"))
-                                                .withTtlValues(Arrays.asList("sdtutnwlduyc", "uzhyrmewipmvekdx",
-                                                    "kuqgsjjxundxgket"))
-                                                .withDscpMarkings(Arrays.asList("hzjhf", "mhv"))
-                                                .withPortCondition(new AccessControlListPortConditionPatch())
-                                                .withProtocolNeighbors(
-                                                    Arrays.asList("gpmuneqsxvmhfbuz", "yihsasbhudypohyu"))
-                                                .withIcmpConfiguration(new IcmpConfigurationPatchProperties()),
-                                            new AccessControlListMatchConditionPatch()
-                                                .withProtocolTypes(Arrays.asList("mocwa", "pqg", "tjeaahhvjhh"))
-                                                .withVlanMatchCondition(new VlanMatchConditionPatch())
-                                                .withIpCondition(new IpMatchConditionPatch())
-                                                .withEtherTypes(Arrays.asList("xhnfhqly", "ijouwivkxoyzunb"))
-                                                .withFragments(Arrays.asList("rtikvcpwpg", "lrcivtsoxfrke",
-                                                    "xpmyyefrpmpdnq", "skawaoqvmmb"))
-                                                .withIpLengths(Arrays.asList("fr"))
-                                                .withTtlValues(
-                                                    Arrays.asList(
-                                                        "kzmegnitgvkxlz", "qdrfegcealzxwhc", "nsymoyqhlwigd",
-                                                        "vbkbxgomf"))
-                                                .withDscpMarkings(Arrays.asList("wasqvdaeyyg", "xakjsqzhzb"))
-                                                .withPortCondition(new AccessControlListPortConditionPatch())
-                                                .withProtocolNeighbors(Arrays.asList("imsidxasicddyvvj"))
-                                                .withIcmpConfiguration(new IcmpConfigurationPatchProperties()),
-                                            new AccessControlListMatchConditionPatch()
-                                                .withProtocolTypes(
-                                                    Arrays.asList("tujwsawdd", "ibabxvititvtzeex", "vo", "tfgle"))
-                                                .withVlanMatchCondition(new VlanMatchConditionPatch())
-                                                .withIpCondition(new IpMatchConditionPatch())
-                                                .withEtherTypes(
-                                                    Arrays.asList("bbjjidjksyxk", "xvxevblbjednljla", "euaulxu"))
-                                                .withFragments(Arrays.asList("jbnkpp", "ynenlsvxeizz"))
-                                                .withIpLengths(Arrays.asList("lnsrmffe", "cxcktpi", "merteeammxqiek"))
-                                                .withTtlValues(Arrays.asList("ddrtkgdojb", "xv"))
-                                                .withDscpMarkings(Arrays.asList("efdeesve", "uij"))
-                                                .withPortCondition(new AccessControlListPortConditionPatch())
-                                                .withProtocolNeighbors(Arrays.asList("s"))
-                                                .withIcmpConfiguration(new IcmpConfigurationPatchProperties()),
-                                            new AccessControlListMatchConditionPatch()
-                                                .withProtocolTypes(Arrays.asList("cknfnwmbtmvpd", "jdhttzaefedxi", "ch",
-                                                    "phkmcrjdqnsdfz"))
-                                                .withVlanMatchCondition(new VlanMatchConditionPatch())
-                                                .withIpCondition(new IpMatchConditionPatch())
-                                                .withEtherTypes(Arrays.asList("bwpypqtgsfjacb"))
-                                                .withFragments(Arrays.asList("hxudbxvodht", "sirudhzmmesckdlp"))
-                                                .withIpLengths(
-                                                    Arrays.asList("rcxfailcfxwmdb", "xdfgsftufqobr", "lnacgcc", "knh"))
-                                                .withTtlValues(Arrays.asList("zvytnrzvuljraaer"))
-                                                .withDscpMarkings(Arrays.asList("kqg", "kkjqnvbroylaxxu", "cdisd"))
-                                                .withPortCondition(new AccessControlListPortConditionPatch())
-                                                .withProtocolNeighbors(Arrays.asList("b", "svgjrwhryvy", "ytdc"))
-                                                .withIcmpConfiguration(new IcmpConfigurationPatchProperties())))
-                                .withActions(Arrays.asList(
-                                    new AccessControlListActionPatch().withType(AclActionType.DROP)
-                                        .withCounterName("kdghrjeuutlwx")
-                                        .withRemarkComment("w")
-                                        .withPoliceRateConfiguration(new PoliceRateConfigurationProperties()),
-                                    new AccessControlListActionPatch().withType(AclActionType.LOG)
-                                        .withCounterName("bwnhhtql")
-                                        .withRemarkComment("hgppipifhpfeoa")
-                                        .withPoliceRateConfiguration(new PoliceRateConfigurationProperties()),
-                                    new AccessControlListActionPatch().withType(AclActionType.COUNT)
-                                        .withCounterName("txjcsheafidlt")
-                                        .withRemarkComment("sr")
-                                        .withPoliceRateConfiguration(new PoliceRateConfigurationProperties())))))
-                .withDynamicMatchConfigurations(
-                    Arrays
-                        .asList(
-                            new CommonDynamicMatchConfigurationPatch()
-                                .withIpGroups(
-                                    Arrays
-                                        .asList(
-                                            new IpGroupPatchProperties().withName("h")
-                                                .withIpAddressType(IpAddressType.IPV4)
-                                                .withIpPrefixes(Arrays.asList("f", "fwegprhptillu", "biqtgdq", "hm")),
-                                            new IpGroupPatchProperties().withName("sldrizetpwbral")
-                                                .withIpAddressType(IpAddressType.IPV4)
-                                                .withIpPrefixes(Arrays.asList("hbqzmizakakankjp", "n")),
-                                            new IpGroupPatchProperties().withName("ha")
-                                                .withIpAddressType(IpAddressType.IPV4)
-                                                .withIpPrefixes(Arrays.asList("jlmuoyxprimrsopt", "ecj")),
-                                            new IpGroupPatchProperties().withName("islstv")
-                                                .withIpAddressType(IpAddressType.IPV4)
-                                                .withIpPrefixes(Arrays.asList("xdza", "mweoohgu", "fuzboyjathwtzolb",
-                                                    "emwmdxmebwjs"))))
-                                .withVlanGroups(Arrays.asList(new VlanGroupPatchProperties().withName("hlxvea")
-                                    .withVlans(Arrays.asList("xnmwmqtibxyijddt", "qcttadijaeukmrsi"))))
-                                .withPortGroups(Arrays.asList(new PortGroupPatchProperties().withName("ndzaapmudq")
-                                    .withPorts(Arrays.asList("wig", "ibudqwy", "eb", "ybpmzznrtffyaq")))),
-                            new CommonDynamicMatchConfigurationPatch()
-                                .withIpGroups(
-                                    Arrays.asList(new IpGroupPatchProperties().withName("heioqa")
-                                        .withIpAddressType(IpAddressType.IPV4)
-                                        .withIpPrefixes(Arrays.asList("ufuqyrx", "dlcgqlsismjqfr", "dgamquhiosrsj",
-                                            "ivfcdisyirnx"))))
-                                .withVlanGroups(Arrays.asList(
-                                    new VlanGroupPatchProperties().withName("exrxzbujrtrhq")
-                                        .withVlans(Arrays.asList("evkh", "nlnzonzlrpi", "yw")),
-                                    new VlanGroupPatchProperties().withName("vjtszcofize")
-                                        .withVlans(Arrays.asList("hgbjkvrelje", "murvzm", "ov")),
-                                    new VlanGroupPatchProperties().withName("nashcxlp")
-                                        .withVlans(Arrays.asList("rbdkelvidiz", "zsdbccxjmon")),
-                                    new VlanGroupPatchProperties().withName("gnwncypuuwwlt")
-                                        .withVlans(Arrays.asList("jctzenkei", "zzhmkd", "svflyhbxcudch"))))
-                                .withPortGroups(Arrays.asList(
-                                    new PortGroupPatchProperties().withName("boldforobwj")
-                                        .withPorts(Arrays.asList("zbfhfovvac", "pbt", "odxeszabbela")),
-                                    new PortGroupPatchProperties().withName("muaslzkw")
-                                        .withPorts(Arrays.asList("oycqucwy", "ahnomdrkywu", "psvfuurutlwexxwl")),
-                                    new PortGroupPatchProperties().withName("niexzsrzpgepq")
-                                        .withPorts(Arrays.asList("bwwpgdakchzy")))),
-                            new CommonDynamicMatchConfigurationPatch()
-                                .withIpGroups(Arrays.asList(
-                                    new IpGroupPatchProperties().withName("q")
-                                        .withIpAddressType(IpAddressType.IPV4)
-                                        .withIpPrefixes(Arrays.asList("kjibnxmysuxswqrn", "vl", "ijpstte")),
-                                    new IpGroupPatchProperties().withName("qqpwcyyuf")
-                                        .withIpAddressType(IpAddressType.IPV6)
-                                        .withIpPrefixes(Arrays.asList("cuwmqsp")),
-                                    new IpGroupPatchProperties().withName("dqzh")
-                                        .withIpAddressType(IpAddressType.IPV4)
-                                        .withIpPrefixes(Arrays.asList("unqndyfpchrqb", "jjrcgegydc")),
-                                    new IpGroupPatchProperties().withName("oxjumvqqo")
-                                        .withIpAddressType(IpAddressType.IPV6)
-                                        .withIpPrefixes(Arrays.asList("aiouaubrjt", "oq", "fuojrngif"))))
-                                .withVlanGroups(Arrays.asList(new VlanGroupPatchProperties().withName("asccbiui")
-                                    .withVlans(Arrays.asList("lyjdfqwm", "yoqufdvruz"))))
-                                .withPortGroups(Arrays.asList(
-                                    new PortGroupPatchProperties().withName("j")
-                                        .withPorts(Arrays.asList("tfnmdx", "tngfdgugeyzihgr", "yui")),
-                                    new PortGroupPatchProperties().withName("bsnmfpph").withPorts(Arrays.asList("evy")),
-                                    new PortGroupPatchProperties().withName("hsgz")
-                                        .withPorts(Arrays.asList("bgomfgbegl", "gleohi", "etnluankrrfx"))))))
-                .withControlPlaneAclConfiguration(Arrays.asList(
-                    new ControlPlaneAclPatchProperties().withIpAddressType(IpAddressType.IPV4)
-                        .withMatchConfigurations(
-                            Arrays.asList(new ControlPlaneAclMatchConfigurationPatchProperties()
-                                .withMatchConfigurationName("acvbmqz")
-                                .withSequenceNumber(137903725051553660L)
-                                .withMatchCondition(new ControlPlaneAclMatchConditionPatch())
-                                .withAction(new ControlPlaneAclActionPatch()))),
-                    new ControlPlaneAclPatchProperties().withIpAddressType(IpAddressType.IPV6)
-                        .withMatchConfigurations(Arrays.asList(
-                            new ControlPlaneAclMatchConfigurationPatchProperties()
-                                .withMatchConfigurationName("acevehjkuyx")
-                                .withSequenceNumber(5046707434469334203L)
-                                .withMatchCondition(new ControlPlaneAclMatchConditionPatch())
-                                .withAction(new ControlPlaneAclActionPatch()),
-                            new ControlPlaneAclMatchConfigurationPatchProperties().withMatchConfigurationName("lt")
-                                .withSequenceNumber(2336181597653108768L)
-                                .withMatchCondition(new ControlPlaneAclMatchConditionPatch())
-                                .withAction(new ControlPlaneAclActionPatch()),
-                            new ControlPlaneAclMatchConfigurationPatchProperties()
-                                .withMatchConfigurationName("mfgvxirpghriypo")
-                                .withSequenceNumber(7116262338386252749L)
-                                .withMatchCondition(new ControlPlaneAclMatchConditionPatch())
-                                .withAction(new ControlPlaneAclActionPatch()))),
-                    new ControlPlaneAclPatchProperties().withIpAddressType(IpAddressType.IPV6)
-                        .withMatchConfigurations(Arrays.asList(
-                            new ControlPlaneAclMatchConfigurationPatchProperties()
-                                .withMatchConfigurationName("lpyznuciqdsmexi")
-                                .withSequenceNumber(7908176630325869623L)
-                                .withMatchCondition(new ControlPlaneAclMatchConditionPatch())
-                                .withAction(new ControlPlaneAclActionPatch()),
-                            new ControlPlaneAclMatchConfigurationPatchProperties()
-                                .withMatchConfigurationName("yasiibmiy")
-                                .withSequenceNumber(1116985418326144663L)
-                                .withMatchCondition(new ControlPlaneAclMatchConditionPatch())
-                                .withAction(new ControlPlaneAclActionPatch()))),
-                    new ControlPlaneAclPatchProperties().withIpAddressType(IpAddressType.IPV4)
-                        .withMatchConfigurations(Arrays.asList(
-                            new ControlPlaneAclMatchConfigurationPatchProperties().withMatchConfigurationName("nmgixh")
-                                .withSequenceNumber(1424200423877643928L)
-                                .withMatchCondition(new ControlPlaneAclMatchConditionPatch())
-                                .withAction(new ControlPlaneAclActionPatch())))))
-                .withAclType(AclType.MANAGEMENT)
-                .withDeviceRole(DeviceRole.NPB)
-                .withGlobalAccessControlListActions(
-                    new GlobalAccessControlListActionPatchProperties().withEnableCount(BooleanEnumProperty.FALSE))
-                .withAnnotation("gyyprotwy");
+        AccessControlListPatch model = new AccessControlListPatch()
+            .withTags(mapOf("z", "rvjfnmjmvlw", "lfojuidjp", "iblkujr", "ovvtzejetjkln", "uyjucejikzo", "k", "ikyju"))
+            .withConfigurationType(ConfigurationType.INLINE)
+            .withAclsUrl("arenlvhhtklnvnaf")
+            .withDefaultAction(CommunityActionTypes.PERMIT)
+            .withMatchConfigurations(
+                Arrays.asList(new AccessControlListMatchConfigurationPatch().withMatchConfigurationName("devjb")
+                    .withSequenceNumber(954379326137640390L)
+                    .withIpAddressType(IpAddressType.IPV6)
+                    .withMatchConditions(Arrays.asList(new AccessControlListMatchConditionPatch()
+                        .withProtocolTypes(Arrays.asList("dmhm", "ffplfmuvapckcc"))
+                        .withVlanMatchCondition(new VlanMatchConditionPatch())
+                        .withIpCondition(new IpMatchConditionPatch())
+                        .withEtherTypes(Arrays.asList("khminqcymc", "ngnbdxxew", "ninvudbchaqdt", "qecrqctmxx"))
+                        .withFragments(Arrays.asList("dmflhuytx"))
+                        .withIpLengths(Arrays.asList("zna", "xbannovvoxc", "ytprwnwvroev", "tlyo"))
+                        .withTtlValues(Arrays.asList("rouuxvnsasbcry", "o", "izrxklob", "xnazpmkml"))
+                        .withDscpMarkings(Arrays.asList("vfxzopjh", "zxlioh", "d", "dtfgxqbawpcbb"))
+                        .withPortCondition(new AccessControlListPortConditionPatch())
+                        .withProtocolNeighbors(Arrays.asList("yknapqofyuicdh", "bd", "bwwg", "d"))
+                        .withIcmpConfiguration(new IcmpConfigurationPatchProperties())))
+                    .withActions(Arrays.asList(
+                        new AccessControlListActionPatch().withType(AclActionType.REMARK)
+                            .withCounterName("oy")
+                            .withRemarkComment("k")
+                            .withPoliceRateConfiguration(new PoliceRateConfigurationProperties()),
+                        new AccessControlListActionPatch().withType(AclActionType.REMARK)
+                            .withCounterName("moiroqb")
+                            .withRemarkComment("hbragapyyr")
+                            .withPoliceRateConfiguration(new PoliceRateConfigurationProperties()),
+                        new AccessControlListActionPatch().withType(AclActionType.POLICE_RATE)
+                            .withCounterName("pavbo")
+                            .withRemarkComment("ppdbwnupgahxkum")
+                            .withPoliceRateConfiguration(new PoliceRateConfigurationProperties()),
+                        new AccessControlListActionPatch().withType(AclActionType.DROP)
+                            .withCounterName("acfdmmcpugme")
+                            .withRemarkComment("epvufhbzehew")
+                            .withPoliceRateConfiguration(new PoliceRateConfigurationProperties())))))
+            .withDynamicMatchConfigurations(Arrays.asList(new CommonDynamicMatchConfigurationPatch()
+                .withIpGroups(Arrays.asList(
+                    new IpGroupPatchProperties().withName("qnbldxe")
+                        .withIpAddressType(IpAddressType.IPV4)
+                        .withIpPrefixes(Arrays.asList("chorimkrsr", "moucsofldpuviyfc")),
+                    new IpGroupPatchProperties().withName("beolh")
+                        .withIpAddressType(IpAddressType.IPV6)
+                        .withIpPrefixes(Arrays.asList("mxuq", "bsxtkcudfbsfarfs")),
+                    new IpGroupPatchProperties().withName("wlkjxn")
+                        .withIpAddressType(IpAddressType.IPV4)
+                        .withIpPrefixes(Arrays.asList("fstmhqykizmdksao"))))
+                .withVlanGroups(Arrays.asList(
+                    new VlanGroupPatchProperties().withName("uqvoxmycjimryv").withVlans(Arrays.asList("wwpbmzgwesyd")),
+                    new VlanGroupPatchProperties().withName("wefohecbvo").withVlans(Arrays.asList("dy", "leallklm"))))
+                .withPortGroups(Arrays.asList(
+                    new PortGroupPatchProperties().withName("owkxxpv")
+                        .withPorts(Arrays.asList("fjmzsyzfho", "lhikcyychunsj", "pjrtws", "hv")),
+                    new PortGroupPatchProperties().withName("icphvtrrmhw")
+                        .withPorts(Arrays.asList("dpyflubhv", "glrocuy", "lw"))))))
+            .withControlPlaneAclConfiguration(Arrays.asList(
+                new ControlPlaneAclPatchProperties().withIpAddressType(IpAddressType.IPV4)
+                    .withMatchConfigurations(Arrays.asList(
+                        new ControlPlaneAclMatchConfigurationPatchProperties().withMatchConfigurationName("clutnpqme")
+                            .withSequenceNumber(4200535263446725915L)
+                            .withMatchCondition(new ControlPlaneAclMatchConditionPatch())
+                            .withAction(new ControlPlaneAclActionPatch()),
+                        new ControlPlaneAclMatchConfigurationPatchProperties().withMatchConfigurationName("ykyujxsg")
+                            .withSequenceNumber(6377545475849851393L)
+                            .withMatchCondition(new ControlPlaneAclMatchConditionPatch())
+                            .withAction(new ControlPlaneAclActionPatch()))),
+                new ControlPlaneAclPatchProperties().withIpAddressType(IpAddressType.IPV6)
+                    .withMatchConfigurations(Arrays.asList(
+                        new ControlPlaneAclMatchConfigurationPatchProperties().withMatchConfigurationName("m")
+                            .withSequenceNumber(2482367211897566519L)
+                            .withMatchCondition(new ControlPlaneAclMatchConditionPatch())
+                            .withAction(new ControlPlaneAclActionPatch()),
+                        new ControlPlaneAclMatchConfigurationPatchProperties()
+                            .withMatchConfigurationName("grfihotjewlp")
+                            .withSequenceNumber(6500726817203096962L)
+                            .withMatchCondition(new ControlPlaneAclMatchConditionPatch())
+                            .withAction(new ControlPlaneAclActionPatch()),
+                        new ControlPlaneAclMatchConfigurationPatchProperties().withMatchConfigurationName("refqy")
+                            .withSequenceNumber(9207554581349131081L)
+                            .withMatchCondition(new ControlPlaneAclMatchConditionPatch())
+                            .withAction(new ControlPlaneAclActionPatch()))),
+                new ControlPlaneAclPatchProperties().withIpAddressType(IpAddressType.IPV6)
+                    .withMatchConfigurations(Arrays.asList(
+                        new ControlPlaneAclMatchConfigurationPatchProperties().withMatchConfigurationName("ydiw")
+                            .withSequenceNumber(7445622647845696467L)
+                            .withMatchCondition(new ControlPlaneAclMatchConditionPatch())
+                            .withAction(new ControlPlaneAclActionPatch()),
+                        new ControlPlaneAclMatchConfigurationPatchProperties().withMatchConfigurationName("dqtvhcsp")
+                            .withSequenceNumber(2949796900216544640L)
+                            .withMatchCondition(new ControlPlaneAclMatchConditionPatch())
+                            .withAction(new ControlPlaneAclActionPatch()),
+                        new ControlPlaneAclMatchConfigurationPatchProperties().withMatchConfigurationName("ipietgbe")
+                            .withSequenceNumber(2316941422158130126L)
+                            .withMatchCondition(new ControlPlaneAclMatchConditionPatch())
+                            .withAction(new ControlPlaneAclActionPatch()),
+                        new ControlPlaneAclMatchConfigurationPatchProperties()
+                            .withMatchConfigurationName("oichdlpnfpubnt")
+                            .withSequenceNumber(6824297515299919028L)
+                            .withMatchCondition(new ControlPlaneAclMatchConditionPatch())
+                            .withAction(new ControlPlaneAclActionPatch()))),
+                new ControlPlaneAclPatchProperties().withIpAddressType(IpAddressType.IPV4)
+                    .withMatchConfigurations(Arrays.asList(
+                        new ControlPlaneAclMatchConfigurationPatchProperties().withMatchConfigurationName("saaelca")
+                            .withSequenceNumber(1748723980971906277L)
+                            .withMatchCondition(new ControlPlaneAclMatchConditionPatch())
+                            .withAction(new ControlPlaneAclActionPatch()),
+                        new ControlPlaneAclMatchConfigurationPatchProperties().withMatchConfigurationName("lrvkmjc")
+                            .withSequenceNumber(7508890023792625847L)
+                            .withMatchCondition(new ControlPlaneAclMatchConditionPatch())
+                            .withAction(new ControlPlaneAclActionPatch()),
+                        new ControlPlaneAclMatchConfigurationPatchProperties().withMatchConfigurationName("ggcvk")
+                            .withSequenceNumber(7359632020147810186L)
+                            .withMatchCondition(new ControlPlaneAclMatchConditionPatch())
+                            .withAction(new ControlPlaneAclActionPatch()),
+                        new ControlPlaneAclMatchConfigurationPatchProperties()
+                            .withMatchConfigurationName("bjpsfxsfuztlvtm")
+                            .withSequenceNumber(752433110168713792L)
+                            .withMatchCondition(new ControlPlaneAclMatchConditionPatch())
+                            .withAction(new ControlPlaneAclActionPatch())))))
+            .withAclType(AclType.CP)
+            .withDeviceRole(DeviceRole.NPB)
+            .withGlobalAccessControlListActions(
+                new GlobalAccessControlListActionPatchProperties().withEnableCount(BooleanEnumProperty.TRUE))
+            .withAnnotation("veo");
         model = BinaryData.fromObject(model).toObject(AccessControlListPatch.class);
-        Assertions.assertEquals("d", model.tags().get("bxhugcmjkavlgorb"));
-        Assertions.assertEquals(ConfigurationType.FILE, model.configurationType());
-        Assertions.assertEquals("wpijrajci", model.aclsUrl());
-        Assertions.assertEquals(CommunityActionTypes.DENY, model.defaultAction());
-        Assertions.assertEquals("cf", model.matchConfigurations().get(0).matchConfigurationName());
-        Assertions.assertEquals(6256550625746718554L, model.matchConfigurations().get(0).sequenceNumber());
+        Assertions.assertEquals("rvjfnmjmvlw", model.tags().get("z"));
+        Assertions.assertEquals(ConfigurationType.INLINE, model.configurationType());
+        Assertions.assertEquals("arenlvhhtklnvnaf", model.aclsUrl());
+        Assertions.assertEquals(CommunityActionTypes.PERMIT, model.defaultAction());
+        Assertions.assertEquals("devjb", model.matchConfigurations().get(0).matchConfigurationName());
+        Assertions.assertEquals(954379326137640390L, model.matchConfigurations().get(0).sequenceNumber());
         Assertions.assertEquals(IpAddressType.IPV6, model.matchConfigurations().get(0).ipAddressType());
-        Assertions.assertEquals("ynsqyrpfoobr",
+        Assertions.assertEquals("dmhm",
             model.matchConfigurations().get(0).matchConditions().get(0).protocolTypes().get(0));
-        Assertions.assertEquals("yinzqodfvpgs",
+        Assertions.assertEquals("khminqcymc",
             model.matchConfigurations().get(0).matchConditions().get(0).etherTypes().get(0));
-        Assertions.assertEquals("gsgbpfgzdjt",
+        Assertions.assertEquals("dmflhuytx",
             model.matchConfigurations().get(0).matchConditions().get(0).fragments().get(0));
-        Assertions.assertEquals("flbqvgaq",
-            model.matchConfigurations().get(0).matchConditions().get(0).ipLengths().get(0));
-        Assertions.assertEquals("sdtutnwlduyc",
+        Assertions.assertEquals("zna", model.matchConfigurations().get(0).matchConditions().get(0).ipLengths().get(0));
+        Assertions.assertEquals("rouuxvnsasbcry",
             model.matchConfigurations().get(0).matchConditions().get(0).ttlValues().get(0));
-        Assertions.assertEquals("hzjhf",
+        Assertions.assertEquals("vfxzopjh",
             model.matchConfigurations().get(0).matchConditions().get(0).dscpMarkings().get(0));
-        Assertions.assertEquals("gpmuneqsxvmhfbuz",
+        Assertions.assertEquals("yknapqofyuicdh",
             model.matchConfigurations().get(0).matchConditions().get(0).protocolNeighbors().get(0));
-        Assertions.assertEquals(AclActionType.DROP, model.matchConfigurations().get(0).actions().get(0).type());
-        Assertions.assertEquals("kdghrjeuutlwx", model.matchConfigurations().get(0).actions().get(0).counterName());
-        Assertions.assertEquals("w", model.matchConfigurations().get(0).actions().get(0).remarkComment());
-        Assertions.assertEquals("h", model.dynamicMatchConfigurations().get(0).ipGroups().get(0).name());
+        Assertions.assertEquals(AclActionType.REMARK, model.matchConfigurations().get(0).actions().get(0).type());
+        Assertions.assertEquals("oy", model.matchConfigurations().get(0).actions().get(0).counterName());
+        Assertions.assertEquals("k", model.matchConfigurations().get(0).actions().get(0).remarkComment());
+        Assertions.assertEquals("qnbldxe", model.dynamicMatchConfigurations().get(0).ipGroups().get(0).name());
         Assertions.assertEquals(IpAddressType.IPV4,
             model.dynamicMatchConfigurations().get(0).ipGroups().get(0).ipAddressType());
-        Assertions.assertEquals("f", model.dynamicMatchConfigurations().get(0).ipGroups().get(0).ipPrefixes().get(0));
-        Assertions.assertEquals("hlxvea", model.dynamicMatchConfigurations().get(0).vlanGroups().get(0).name());
-        Assertions.assertEquals("xnmwmqtibxyijddt",
+        Assertions.assertEquals("chorimkrsr",
+            model.dynamicMatchConfigurations().get(0).ipGroups().get(0).ipPrefixes().get(0));
+        Assertions.assertEquals("uqvoxmycjimryv", model.dynamicMatchConfigurations().get(0).vlanGroups().get(0).name());
+        Assertions.assertEquals("wwpbmzgwesyd",
             model.dynamicMatchConfigurations().get(0).vlanGroups().get(0).vlans().get(0));
-        Assertions.assertEquals("ndzaapmudq", model.dynamicMatchConfigurations().get(0).portGroups().get(0).name());
-        Assertions.assertEquals("wig", model.dynamicMatchConfigurations().get(0).portGroups().get(0).ports().get(0));
+        Assertions.assertEquals("owkxxpv", model.dynamicMatchConfigurations().get(0).portGroups().get(0).name());
+        Assertions.assertEquals("fjmzsyzfho",
+            model.dynamicMatchConfigurations().get(0).portGroups().get(0).ports().get(0));
         Assertions.assertEquals(IpAddressType.IPV4, model.controlPlaneAclConfiguration().get(0).ipAddressType());
-        Assertions.assertEquals("acvbmqz",
+        Assertions.assertEquals("clutnpqme",
             model.controlPlaneAclConfiguration().get(0).matchConfigurations().get(0).matchConfigurationName());
-        Assertions.assertEquals(137903725051553660L,
+        Assertions.assertEquals(4200535263446725915L,
             model.controlPlaneAclConfiguration().get(0).matchConfigurations().get(0).sequenceNumber());
-        Assertions.assertEquals(AclType.MANAGEMENT, model.aclType());
+        Assertions.assertEquals(AclType.CP, model.aclType());
         Assertions.assertEquals(DeviceRole.NPB, model.deviceRole());
-        Assertions.assertEquals(BooleanEnumProperty.FALSE, model.globalAccessControlListActions().enableCount());
-        Assertions.assertEquals("gyyprotwy", model.annotation());
+        Assertions.assertEquals(BooleanEnumProperty.TRUE, model.globalAccessControlListActions().enableCount());
+        Assertions.assertEquals("veo", model.annotation());
     }
 
     // Use "Map.of" if available

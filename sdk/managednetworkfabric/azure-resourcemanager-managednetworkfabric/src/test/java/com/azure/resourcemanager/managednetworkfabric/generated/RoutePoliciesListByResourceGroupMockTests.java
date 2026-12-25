@@ -26,7 +26,7 @@ public final class RoutePoliciesListByResourceGroupMockTests {
     @Test
     public void testListByResourceGroup() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"annotation\":\"uyfcfdedeup\",\"defaultAction\":\"Deny\",\"statements\":[{\"sequenceNumber\":4259685317906175096,\"condition\":{\"ipCommunityIds\":[\"bjeboel\",\"sghsowmvtmjdhw\"],\"ipExtendedCommunityIds\":[\"jhhpfjz\"],\"type\":\"Or\",\"ipPrefixId\":\"pwavdope\"},\"action\":{\"localPreference\":5807333109944256853,\"actionType\":\"Continue\",\"ipCommunityProperties\":{},\"ipExtendedCommunityProperties\":{}},\"annotation\":\"tldijg\"}],\"networkFabricId\":\"bitudwuoxir\",\"addressFamilyType\":\"IPv4\",\"lastOperation\":{\"details\":\"okxphcj\"},\"configurationState\":\"DeferredControl\",\"provisioningState\":\"Accepted\",\"administrativeState\":\"EnabledDegraded\"},\"location\":\"mgctw\",\"tags\":{\"hopedmkxtdyxz\":\"jwvmugistnyzm\",\"tgfbmocvblrvkqx\":\"f\",\"rcqpxaajt\":\"khj\",\"tzmubxngspazm\":\"yrqtu\"},\"id\":\"ssbvlj\",\"name\":\"atbecuh\",\"type\":\"cakkewgz\"}]}";
+            = "{\"value\":[{\"properties\":{\"annotation\":\"cbgbsc\",\"defaultAction\":\"Deny\",\"statements\":[{\"sequenceNumber\":1893045559072819119,\"condition\":{\"ipCommunityIds\":[\"yolzbmdnt\",\"jggzuyo\",\"ctymsbhdixzaob\"],\"ipExtendedCommunityIds\":[\"xgk\"],\"type\":\"And\",\"ipPrefixId\":\"tlukbpww\"},\"action\":{\"localPreference\":3233075980149553225,\"actionType\":\"Continue\",\"ipCommunityProperties\":{},\"ipExtendedCommunityProperties\":{}},\"annotation\":\"wpivsltlyqcrpwnd\"}],\"networkFabricId\":\"jrdqcmsrz\",\"addressFamilyType\":\"IPv4\",\"lastOperation\":{\"details\":\"zgaoptwqfgqccon\"},\"configurationState\":\"Deprovisioned\",\"provisioningState\":\"Canceled\",\"administrativeState\":\"EnabledDegraded\"},\"location\":\"pmezlloflcilr\",\"tags\":{\"vdwknymqzmu\":\"r\",\"vdjinuos\":\"nuvtgjgp\"},\"id\":\"zrbzzfevwcjrb\",\"name\":\"gd\",\"type\":\"wamcv\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -36,26 +36,26 @@ public final class RoutePoliciesListByResourceGroupMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<RoutePolicy> response
-            = manager.routePolicies().listByResourceGroup("vwsbsdyxqjyr", com.azure.core.util.Context.NONE);
+            = manager.routePolicies().listByResourceGroup("vjyxue", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("mgctw", response.iterator().next().location());
-        Assertions.assertEquals("jwvmugistnyzm", response.iterator().next().tags().get("hopedmkxtdyxz"));
-        Assertions.assertEquals("uyfcfdedeup", response.iterator().next().annotation());
+        Assertions.assertEquals("pmezlloflcilr", response.iterator().next().location());
+        Assertions.assertEquals("r", response.iterator().next().tags().get("vdwknymqzmu"));
+        Assertions.assertEquals("cbgbsc", response.iterator().next().annotation());
         Assertions.assertEquals(CommunityActionTypes.DENY, response.iterator().next().defaultAction());
-        Assertions.assertEquals("tldijg", response.iterator().next().statements().get(0).annotation());
-        Assertions.assertEquals(4259685317906175096L, response.iterator().next().statements().get(0).sequenceNumber());
-        Assertions.assertEquals("bjeboel",
+        Assertions.assertEquals("wpivsltlyqcrpwnd", response.iterator().next().statements().get(0).annotation());
+        Assertions.assertEquals(1893045559072819119L, response.iterator().next().statements().get(0).sequenceNumber());
+        Assertions.assertEquals("yolzbmdnt",
             response.iterator().next().statements().get(0).condition().ipCommunityIds().get(0));
-        Assertions.assertEquals("jhhpfjz",
+        Assertions.assertEquals("xgk",
             response.iterator().next().statements().get(0).condition().ipExtendedCommunityIds().get(0));
-        Assertions.assertEquals(RoutePolicyConditionType.OR,
+        Assertions.assertEquals(RoutePolicyConditionType.AND,
             response.iterator().next().statements().get(0).condition().type());
-        Assertions.assertEquals("pwavdope", response.iterator().next().statements().get(0).condition().ipPrefixId());
-        Assertions.assertEquals(5807333109944256853L,
+        Assertions.assertEquals("tlukbpww", response.iterator().next().statements().get(0).condition().ipPrefixId());
+        Assertions.assertEquals(3233075980149553225L,
             response.iterator().next().statements().get(0).action().localPreference());
         Assertions.assertEquals(RoutePolicyActionType.CONTINUE,
             response.iterator().next().statements().get(0).action().actionType());
-        Assertions.assertEquals("bitudwuoxir", response.iterator().next().networkFabricId());
+        Assertions.assertEquals("jrdqcmsrz", response.iterator().next().networkFabricId());
         Assertions.assertEquals(AddressFamilyType.IPV4, response.iterator().next().addressFamilyType());
     }
 }

@@ -22,7 +22,7 @@ public final class NetworkInterfacesGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"physicalIdentifier\":\"gomhs\",\"connectedTo\":\"d\",\"interfaceType\":\"Management\",\"ipv4Address\":\"wbijxfc\",\"ipv6Address\":\"effrg\",\"description\":\"dmrowhrrguvd\",\"additionalDescription\":\"gucwawlmsikl\",\"lastOperation\":{\"details\":\"dfcphg\"},\"networkFabricId\":\"ijzhrb\",\"provisioningState\":\"Succeeded\",\"administrativeState\":\"Disabled\",\"configurationState\":\"Failed\",\"annotation\":\"uelf\"},\"identity\":{\"principalId\":\"b\",\"tenantId\":\"blpdwckmnpzub\",\"type\":\"UserAssigned\",\"userAssignedIdentities\":{\"emnryxnklf\":{\"principalId\":\"g\",\"clientId\":\"rgngcpbshqzzlc\"},\"dsuopcdi\":{\"principalId\":\"zsyigxsyx\",\"clientId\":\"gczabapeuqyz\"}}},\"id\":\"sspcutgkm\",\"name\":\"sqaqgllnhg\",\"type\":\"siwzzkaeqrnglgi\"}";
+            = "{\"properties\":{\"physicalIdentifier\":\"spfgmosiskihfsl\",\"connectedTo\":\"pjzgmxqaup\",\"interfaceType\":\"Data\",\"ipv4Address\":\"oypo\",\"ipv6Address\":\"oyyfysn\",\"description\":\"jnl\",\"additionalDescription\":\"cmhonojese\",\"lastOperation\":{\"details\":\"elmmx\"},\"networkFabricId\":\"pziycnsj\",\"provisioningState\":\"Failed\",\"administrativeState\":\"EnabledDegraded\",\"configurationState\":\"ErrorProvisioning\",\"operationalState\":\"Degraded\",\"annotation\":\"wpunwpc\"},\"identity\":{\"principalId\":\"lvxkolvedzrjkrp\",\"tenantId\":\"m\",\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentities\":{\"mgcxmkrldfoidyhc\":{\"principalId\":\"o\",\"clientId\":\"dgl\"},\"dqvcifwknlytvxr\":{\"principalId\":\"gvyuusexenywwkd\",\"clientId\":\"qgysxpaapmt\"},\"vlu\":{\"principalId\":\"cadtnmqrpje\",\"clientId\":\"ixcyaikiitrdbtr\"},\"pulpyeyqsinie\":{\"principalId\":\"ssuuzfrwmct\",\"clientId\":\"gjqcksfbkr\"}}},\"id\":\"bvvvtxk\",\"name\":\"rvtlbbukbdtm\",\"type\":\"ijtuzfhvbp\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,11 +32,11 @@ public final class NetworkInterfacesGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         NetworkInterface response = manager.networkInterfaces()
-            .getWithResponse("rqnjush", "xhtvn", "cmrrgm", com.azure.core.util.Context.NONE)
+            .getWithResponse("ttu", "s", "ajb", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals(ManagedServiceIdentityType.USER_ASSIGNED, response.identity().type());
-        Assertions.assertEquals("gucwawlmsikl", response.additionalDescription());
-        Assertions.assertEquals("uelf", response.annotation());
+        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED, response.identity().type());
+        Assertions.assertEquals("cmhonojese", response.additionalDescription());
+        Assertions.assertEquals("wpunwpc", response.annotation());
     }
 }

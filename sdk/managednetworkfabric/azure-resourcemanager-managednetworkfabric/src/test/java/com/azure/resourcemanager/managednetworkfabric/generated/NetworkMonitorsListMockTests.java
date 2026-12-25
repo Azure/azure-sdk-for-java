@@ -26,7 +26,7 @@ public final class NetworkMonitorsListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"bmpConfiguration\":{\"stationConfigurationState\":\"Enabled\",\"scopeResourceId\":\"lkgzczjwizrulrk\",\"stationName\":\"ldttggc\",\"stationIp\":\"mkpobenaahdjnmy\",\"stationPort\":1522172955,\"stationConnectionMode\":\"Passive\",\"stationConnectionProperties\":{\"keepaliveIdleTime\":76390565,\"probeInterval\":1049683223,\"probeCount\":795609687},\"stationNetwork\":\"bv\",\"monitoredNetworks\":[\"hpphjimoecqpqk\",\"nvsu\",\"izxdlrjspx\"],\"exportPolicy\":\"Post-Policy\",\"exportPolicyConfiguration\":{\"exportPolicies\":[\"All\",\"Post-Policy\"]},\"monitoredAddressFamilies\":[\"All\",\"ipv4Unicast\",\"All\"]},\"lastOperation\":{\"details\":\"dsftmllc\"},\"configurationState\":\"Accepted\",\"provisioningState\":\"Accepted\",\"administrativeState\":\"Disabled\",\"annotation\":\"g\"},\"location\":\"cforuwqbendz\",\"tags\":{\"qqsvofocppph\":\"scbsttjdioevif\",\"xsofsirit\":\"vduuzpiooac\",\"nouxevizzcjnf\":\"qqpynr\",\"numpna\":\"ubctwnfnq\"},\"id\":\"fpkleieafpvbslly\",\"name\":\"riad\",\"type\":\"nbofeucctppbgzf\"}]}";
+            = "{\"value\":[{\"properties\":{\"bmpConfiguration\":{\"stationConfigurationState\":\"Enabled\",\"scopeResourceId\":\"xbbyqv\",\"stationName\":\"lfzkujgeppxiyovg\",\"stationIp\":\"lmscoggameacjoai\",\"stationPort\":815212674,\"stationConnectionMode\":\"Active\",\"stationConnectionProperties\":{\"keepaliveIdleTime\":52049604,\"probeInterval\":1073615523,\"probeCount\":1718478650},\"stationNetwork\":\"qnfdwrwscyblwj\",\"monitoredNetworks\":[\"bg\",\"lefjsgnxrgmvzcib\"],\"exportPolicy\":\"LocalRib\",\"exportPolicyConfiguration\":{\"exportPolicies\":[\"Pre-Policy\",\"Pre-Policy\",\"Pre-Policy\",\"All\"]},\"monitoredAddressFamilies\":[\"ipv4Unicast\",\"vpnIpv4\",\"vpnIpv4\"]},\"lastOperation\":{\"details\":\"skprgztzcib\"},\"configurationState\":\"Provisioning\",\"provisioningState\":\"Failed\",\"administrativeState\":\"EnabledDegraded\",\"annotation\":\"nbsxoe\"},\"location\":\"ph\",\"tags\":{\"g\":\"o\",\"bmngkqej\":\"ifchvr\",\"wcfxbywpwjvpg\":\"hwyyzzdlfayic\"},\"id\":\"stxznkbjkjezunrd\",\"name\":\"ygpdnn\",\"type\":\"epbocwbcx\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -37,31 +37,30 @@ public final class NetworkMonitorsListMockTests {
 
         PagedIterable<NetworkMonitor> response = manager.networkMonitors().list(com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("cforuwqbendz", response.iterator().next().location());
-        Assertions.assertEquals("scbsttjdioevif", response.iterator().next().tags().get("qqsvofocppph"));
+        Assertions.assertEquals("ph", response.iterator().next().location());
+        Assertions.assertEquals("o", response.iterator().next().tags().get("g"));
         Assertions.assertEquals(StationConfigurationState.ENABLED,
             response.iterator().next().bmpConfiguration().stationConfigurationState());
-        Assertions.assertEquals("lkgzczjwizrulrk", response.iterator().next().bmpConfiguration().scopeResourceId());
-        Assertions.assertEquals("ldttggc", response.iterator().next().bmpConfiguration().stationName());
-        Assertions.assertEquals("mkpobenaahdjnmy", response.iterator().next().bmpConfiguration().stationIp());
-        Assertions.assertEquals(1522172955, response.iterator().next().bmpConfiguration().stationPort());
-        Assertions.assertEquals(StationConnectionMode.PASSIVE,
+        Assertions.assertEquals("xbbyqv", response.iterator().next().bmpConfiguration().scopeResourceId());
+        Assertions.assertEquals("lfzkujgeppxiyovg", response.iterator().next().bmpConfiguration().stationName());
+        Assertions.assertEquals("lmscoggameacjoai", response.iterator().next().bmpConfiguration().stationIp());
+        Assertions.assertEquals(815212674, response.iterator().next().bmpConfiguration().stationPort());
+        Assertions.assertEquals(StationConnectionMode.ACTIVE,
             response.iterator().next().bmpConfiguration().stationConnectionMode());
-        Assertions.assertEquals(76390565,
+        Assertions.assertEquals(52049604,
             response.iterator().next().bmpConfiguration().stationConnectionProperties().keepaliveIdleTime());
-        Assertions.assertEquals(1049683223,
+        Assertions.assertEquals(1073615523,
             response.iterator().next().bmpConfiguration().stationConnectionProperties().probeInterval());
-        Assertions.assertEquals(795609687,
+        Assertions.assertEquals(1718478650,
             response.iterator().next().bmpConfiguration().stationConnectionProperties().probeCount());
-        Assertions.assertEquals("bv", response.iterator().next().bmpConfiguration().stationNetwork());
-        Assertions.assertEquals("hpphjimoecqpqk",
-            response.iterator().next().bmpConfiguration().monitoredNetworks().get(0));
-        Assertions.assertEquals(BmpExportPolicy.POST_POLICY,
+        Assertions.assertEquals("qnfdwrwscyblwj", response.iterator().next().bmpConfiguration().stationNetwork());
+        Assertions.assertEquals("bg", response.iterator().next().bmpConfiguration().monitoredNetworks().get(0));
+        Assertions.assertEquals(BmpExportPolicy.LOCAL_RIB,
             response.iterator().next().bmpConfiguration().exportPolicy());
-        Assertions.assertEquals(BmpExportPolicy.ALL,
+        Assertions.assertEquals(BmpExportPolicy.PRE_POLICY,
             response.iterator().next().bmpConfiguration().exportPolicyConfiguration().exportPolicies().get(0));
-        Assertions.assertEquals(BmpMonitoredAddressFamily.ALL,
+        Assertions.assertEquals(BmpMonitoredAddressFamily.IPV4UNICAST,
             response.iterator().next().bmpConfiguration().monitoredAddressFamilies().get(0));
-        Assertions.assertEquals("g", response.iterator().next().annotation());
+        Assertions.assertEquals("nbsxoe", response.iterator().next().annotation());
     }
 }

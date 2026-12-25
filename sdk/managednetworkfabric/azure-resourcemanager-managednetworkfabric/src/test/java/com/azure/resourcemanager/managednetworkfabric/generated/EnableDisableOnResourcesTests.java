@@ -12,17 +12,17 @@ import org.junit.jupiter.api.Assertions;
 public final class EnableDisableOnResourcesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        EnableDisableOnResources model
-            = BinaryData.fromString("{\"resourceIds\":[\"vnynkb\",\"etnjuhpsprkz\",\"aupia\",\"cxnafbwqrooh\"]}")
-                .toObject(EnableDisableOnResources.class);
-        Assertions.assertEquals("vnynkb", model.resourceIds().get(0));
+        EnableDisableOnResources model = BinaryData
+            .fromString("{\"resourceIds\":[\"ammgmqfmefgv\",\"cpdwjgquxwey\",\"landkdcdjhunhgh\",\"gawnrrnquo\"]}")
+            .toObject(EnableDisableOnResources.class);
+        Assertions.assertEquals("ammgmqfmefgv", model.resourceIds().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         EnableDisableOnResources model = new EnableDisableOnResources()
-            .withResourceIds(Arrays.asList("vnynkb", "etnjuhpsprkz", "aupia", "cxnafbwqrooh"));
+            .withResourceIds(Arrays.asList("ammgmqfmefgv", "cpdwjgquxwey", "landkdcdjhunhgh", "gawnrrnquo"));
         model = BinaryData.fromObject(model).toObject(EnableDisableOnResources.class);
-        Assertions.assertEquals("vnynkb", model.resourceIds().get(0));
+        Assertions.assertEquals("ammgmqfmefgv", model.resourceIds().get(0));
     }
 }

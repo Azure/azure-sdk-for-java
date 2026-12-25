@@ -18,37 +18,54 @@ public final class IpCommunityInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         IpCommunityInner model = BinaryData.fromString(
-            "{\"properties\":{\"annotation\":\"dndsbdweade\",\"networkFabricId\":\"mwntopagttmvmma\",\"ipCommunityRules\":[{\"action\":\"Deny\",\"sequenceNumber\":2211985521883674757,\"wellKnownCommunities\":[\"NoAdvertise\",\"NoExport\",\"Internet\",\"Internet\"],\"communityMembers\":[\"uazjcgmxitpfinz\"]}],\"lastOperation\":{\"details\":\"ltkrl\"},\"configurationState\":\"DeferredControl\",\"provisioningState\":\"Succeeded\",\"administrativeState\":\"EnabledDegraded\"},\"location\":\"cqguef\",\"tags\":{\"lyujlfyoump\":\"mpheqdur\",\"brzmqxucycijoclx\":\"kyeclcdigpta\",\"zjd\":\"utgjcyz\"},\"id\":\"r\",\"name\":\"jb\",\"type\":\"xjeaoqaqbzgyh\"}")
+            "{\"properties\":{\"annotation\":\"urbti\",\"networkFabricId\":\"pdyarikeejdpd\",\"ipCommunityRules\":[{\"action\":\"Deny\",\"sequenceNumber\":6659320229405611761,\"wellKnownCommunities\":[\"NoExport\",\"NoExport\",\"NoExport\"],\"communityMembers\":[\"iqulwwtrjmeq\"]},{\"action\":\"Deny\",\"sequenceNumber\":4633076148446756909,\"wellKnownCommunities\":[\"NoExport\",\"NoAdvertise\"],\"communityMembers\":[\"yuoh\",\"ensnaa\"]},{\"action\":\"Deny\",\"sequenceNumber\":5648073179663515019,\"wellKnownCommunities\":[\"Internet\",\"LocalAS\"],\"communityMembers\":[\"glpwsa\",\"axj\",\"umxpezcoi\"]},{\"action\":\"Deny\",\"sequenceNumber\":339912960540293006,\"wellKnownCommunities\":[\"NoAdvertise\",\"LocalAS\",\"Internet\"],\"communityMembers\":[\"dnxkeedcnwmyw\",\"fqzkvemyzdpc\",\"aqpqifdbm\"]}],\"lastOperation\":{\"details\":\"wtxzuisam\"},\"configurationState\":\"Failed\",\"provisioningState\":\"Canceled\",\"administrativeState\":\"UnderMaintenance\"},\"location\":\"xroqsqjghrmthspl\",\"tags\":{\"vxgzwhsxyrujmt\":\"txsrgxfqpanice\",\"hzixyqhfnkvy\":\"kesliky\",\"hrptyodlhkfktltd\":\"qqqdseipnquwz\"},\"id\":\"sobjop\",\"name\":\"ouhbq\",\"type\":\"zkqxsalu\"}")
             .toObject(IpCommunityInner.class);
-        Assertions.assertEquals("cqguef", model.location());
-        Assertions.assertEquals("mpheqdur", model.tags().get("lyujlfyoump"));
-        Assertions.assertEquals("dndsbdweade", model.annotation());
+        Assertions.assertEquals("xroqsqjghrmthspl", model.location());
+        Assertions.assertEquals("txsrgxfqpanice", model.tags().get("vxgzwhsxyrujmt"));
+        Assertions.assertEquals("urbti", model.annotation());
         Assertions.assertEquals(CommunityActionTypes.DENY, model.ipCommunityRules().get(0).action());
-        Assertions.assertEquals(2211985521883674757L, model.ipCommunityRules().get(0).sequenceNumber());
-        Assertions.assertEquals(WellKnownCommunities.NO_ADVERTISE,
+        Assertions.assertEquals(6659320229405611761L, model.ipCommunityRules().get(0).sequenceNumber());
+        Assertions.assertEquals(WellKnownCommunities.NO_EXPORT,
             model.ipCommunityRules().get(0).wellKnownCommunities().get(0));
-        Assertions.assertEquals("uazjcgmxitpfinz", model.ipCommunityRules().get(0).communityMembers().get(0));
+        Assertions.assertEquals("iqulwwtrjmeq", model.ipCommunityRules().get(0).communityMembers().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        IpCommunityInner model = new IpCommunityInner().withLocation("cqguef")
-            .withTags(mapOf("lyujlfyoump", "mpheqdur", "brzmqxucycijoclx", "kyeclcdigpta", "zjd", "utgjcyz"))
-            .withAnnotation("dndsbdweade")
-            .withIpCommunityRules(Arrays.asList(new IpCommunityRule().withAction(CommunityActionTypes.DENY)
-                .withSequenceNumber(2211985521883674757L)
-                .withWellKnownCommunities(Arrays.asList(WellKnownCommunities.NO_ADVERTISE,
-                    WellKnownCommunities.NO_EXPORT, WellKnownCommunities.INTERNET, WellKnownCommunities.INTERNET))
-                .withCommunityMembers(Arrays.asList("uazjcgmxitpfinz"))));
+        IpCommunityInner model = new IpCommunityInner().withLocation("xroqsqjghrmthspl")
+            .withTags(mapOf("vxgzwhsxyrujmt", "txsrgxfqpanice", "hzixyqhfnkvy", "kesliky", "hrptyodlhkfktltd",
+                "qqqdseipnquwz"))
+            .withAnnotation("urbti")
+            .withIpCommunityRules(Arrays.asList(
+                new IpCommunityRule().withAction(CommunityActionTypes.DENY)
+                    .withSequenceNumber(6659320229405611761L)
+                    .withWellKnownCommunities(Arrays.asList(WellKnownCommunities.NO_EXPORT,
+                        WellKnownCommunities.NO_EXPORT, WellKnownCommunities.NO_EXPORT))
+                    .withCommunityMembers(Arrays.asList("iqulwwtrjmeq")),
+                new IpCommunityRule().withAction(CommunityActionTypes.DENY)
+                    .withSequenceNumber(4633076148446756909L)
+                    .withWellKnownCommunities(
+                        Arrays.asList(WellKnownCommunities.NO_EXPORT, WellKnownCommunities.NO_ADVERTISE))
+                    .withCommunityMembers(Arrays.asList("yuoh", "ensnaa")),
+                new IpCommunityRule().withAction(CommunityActionTypes.DENY)
+                    .withSequenceNumber(5648073179663515019L)
+                    .withWellKnownCommunities(
+                        Arrays.asList(WellKnownCommunities.INTERNET, WellKnownCommunities.LOCAL_AS))
+                    .withCommunityMembers(Arrays.asList("glpwsa", "axj", "umxpezcoi")),
+                new IpCommunityRule().withAction(CommunityActionTypes.DENY)
+                    .withSequenceNumber(339912960540293006L)
+                    .withWellKnownCommunities(Arrays.asList(WellKnownCommunities.NO_ADVERTISE,
+                        WellKnownCommunities.LOCAL_AS, WellKnownCommunities.INTERNET))
+                    .withCommunityMembers(Arrays.asList("dnxkeedcnwmyw", "fqzkvemyzdpc", "aqpqifdbm"))));
         model = BinaryData.fromObject(model).toObject(IpCommunityInner.class);
-        Assertions.assertEquals("cqguef", model.location());
-        Assertions.assertEquals("mpheqdur", model.tags().get("lyujlfyoump"));
-        Assertions.assertEquals("dndsbdweade", model.annotation());
+        Assertions.assertEquals("xroqsqjghrmthspl", model.location());
+        Assertions.assertEquals("txsrgxfqpanice", model.tags().get("vxgzwhsxyrujmt"));
+        Assertions.assertEquals("urbti", model.annotation());
         Assertions.assertEquals(CommunityActionTypes.DENY, model.ipCommunityRules().get(0).action());
-        Assertions.assertEquals(2211985521883674757L, model.ipCommunityRules().get(0).sequenceNumber());
-        Assertions.assertEquals(WellKnownCommunities.NO_ADVERTISE,
+        Assertions.assertEquals(6659320229405611761L, model.ipCommunityRules().get(0).sequenceNumber());
+        Assertions.assertEquals(WellKnownCommunities.NO_EXPORT,
             model.ipCommunityRules().get(0).wellKnownCommunities().get(0));
-        Assertions.assertEquals("uazjcgmxitpfinz", model.ipCommunityRules().get(0).communityMembers().get(0));
+        Assertions.assertEquals("iqulwwtrjmeq", model.ipCommunityRules().get(0).communityMembers().get(0));
     }
 
     // Use "Map.of" if available

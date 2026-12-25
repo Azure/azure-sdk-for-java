@@ -12,8 +12,8 @@ public final class ViewDeviceConfigurationResponsePropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ViewDeviceConfigurationResponseProperties model
-            = BinaryData.fromString("{\"deviceConfigurationUrl\":\"fgdkwbk\"}")
+            = BinaryData.fromString("{\"deviceConfigurationUrl\":\"lxcltjhbcycg\"}")
                 .toObject(ViewDeviceConfigurationResponseProperties.class);
-        Assertions.assertEquals("fgdkwbk", model.deviceConfigurationUrl());
+        Assertions.assertEquals("lxcltjhbcycg", model.deviceConfigurationUrl());
     }
 }

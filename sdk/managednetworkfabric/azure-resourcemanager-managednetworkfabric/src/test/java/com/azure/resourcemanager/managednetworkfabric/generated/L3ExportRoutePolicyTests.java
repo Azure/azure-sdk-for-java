@@ -11,20 +11,19 @@ import org.junit.jupiter.api.Assertions;
 public final class L3ExportRoutePolicyTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        L3ExportRoutePolicy model = BinaryData
-            .fromString(
-                "{\"exportIpv4RoutePolicyId\":\"lwkzpgajsqjcem\",\"exportIpv6RoutePolicyId\":\"mfuvqarwzxuqr\"}")
-            .toObject(L3ExportRoutePolicy.class);
-        Assertions.assertEquals("lwkzpgajsqjcem", model.exportIpv4RoutePolicyId());
-        Assertions.assertEquals("mfuvqarwzxuqr", model.exportIpv6RoutePolicyId());
+        L3ExportRoutePolicy model
+            = BinaryData.fromString("{\"exportIpv4RoutePolicyId\":\"xgdebxl\",\"exportIpv6RoutePolicyId\":\"unomir\"}")
+                .toObject(L3ExportRoutePolicy.class);
+        Assertions.assertEquals("xgdebxl", model.exportIpv4RoutePolicyId());
+        Assertions.assertEquals("unomir", model.exportIpv6RoutePolicyId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        L3ExportRoutePolicy model = new L3ExportRoutePolicy().withExportIpv4RoutePolicyId("lwkzpgajsqjcem")
-            .withExportIpv6RoutePolicyId("mfuvqarwzxuqr");
+        L3ExportRoutePolicy model
+            = new L3ExportRoutePolicy().withExportIpv4RoutePolicyId("xgdebxl").withExportIpv6RoutePolicyId("unomir");
         model = BinaryData.fromObject(model).toObject(L3ExportRoutePolicy.class);
-        Assertions.assertEquals("lwkzpgajsqjcem", model.exportIpv4RoutePolicyId());
-        Assertions.assertEquals("mfuvqarwzxuqr", model.exportIpv6RoutePolicyId());
+        Assertions.assertEquals("xgdebxl", model.exportIpv4RoutePolicyId());
+        Assertions.assertEquals("unomir", model.exportIpv6RoutePolicyId());
     }
 }

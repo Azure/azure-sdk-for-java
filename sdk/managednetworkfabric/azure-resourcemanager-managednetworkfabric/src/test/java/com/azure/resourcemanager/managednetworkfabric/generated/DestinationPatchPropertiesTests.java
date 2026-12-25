@@ -16,30 +16,30 @@ public final class DestinationPatchPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         DestinationPatchProperties model = BinaryData.fromString(
-            "{\"name\":\"fzlhibf\",\"destinationType\":\"IsolationDomain\",\"destinationId\":\"bktuajkufpvvd\",\"isolationDomainProperties\":{\"encapsulation\":\"None\",\"neighborGroupIds\":[\"mnobbai\",\"cfbfy\",\"zaisfofg\"]},\"destinationTapRuleId\":\"rkmgifmyzbuhdnhh\"}")
+            "{\"name\":\"umwafa\",\"destinationType\":\"IsolationDomain\",\"destinationId\":\"ljopizqqihvbku\",\"isolationDomainProperties\":{\"encapsulation\":\"None\",\"neighborGroupIds\":[\"jynpgomzmk\",\"pajlf\",\"svrljlhejccc\",\"xbnwitaf\"]},\"destinationTapRuleId\":\"evpt\"}")
             .toObject(DestinationPatchProperties.class);
-        Assertions.assertEquals("fzlhibf", model.name());
+        Assertions.assertEquals("umwafa", model.name());
         Assertions.assertEquals(DestinationType.ISOLATION_DOMAIN, model.destinationType());
-        Assertions.assertEquals("bktuajkufpvvd", model.destinationId());
+        Assertions.assertEquals("ljopizqqihvbku", model.destinationId());
         Assertions.assertEquals(Encapsulation.NONE, model.isolationDomainProperties().encapsulation());
-        Assertions.assertEquals("mnobbai", model.isolationDomainProperties().neighborGroupIds().get(0));
-        Assertions.assertEquals("rkmgifmyzbuhdnhh", model.destinationTapRuleId());
+        Assertions.assertEquals("jynpgomzmk", model.isolationDomainProperties().neighborGroupIds().get(0));
+        Assertions.assertEquals("evpt", model.destinationTapRuleId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        DestinationPatchProperties model = new DestinationPatchProperties().withName("fzlhibf")
+        DestinationPatchProperties model = new DestinationPatchProperties().withName("umwafa")
             .withDestinationType(DestinationType.ISOLATION_DOMAIN)
-            .withDestinationId("bktuajkufpvvd")
+            .withDestinationId("ljopizqqihvbku")
             .withIsolationDomainProperties(new IsolationDomainPatchProperties().withEncapsulation(Encapsulation.NONE)
-                .withNeighborGroupIds(Arrays.asList("mnobbai", "cfbfy", "zaisfofg")))
-            .withDestinationTapRuleId("rkmgifmyzbuhdnhh");
+                .withNeighborGroupIds(Arrays.asList("jynpgomzmk", "pajlf", "svrljlhejccc", "xbnwitaf")))
+            .withDestinationTapRuleId("evpt");
         model = BinaryData.fromObject(model).toObject(DestinationPatchProperties.class);
-        Assertions.assertEquals("fzlhibf", model.name());
+        Assertions.assertEquals("umwafa", model.name());
         Assertions.assertEquals(DestinationType.ISOLATION_DOMAIN, model.destinationType());
-        Assertions.assertEquals("bktuajkufpvvd", model.destinationId());
+        Assertions.assertEquals("ljopizqqihvbku", model.destinationId());
         Assertions.assertEquals(Encapsulation.NONE, model.isolationDomainProperties().encapsulation());
-        Assertions.assertEquals("mnobbai", model.isolationDomainProperties().neighborGroupIds().get(0));
-        Assertions.assertEquals("rkmgifmyzbuhdnhh", model.destinationTapRuleId());
+        Assertions.assertEquals("jynpgomzmk", model.isolationDomainProperties().neighborGroupIds().get(0));
+        Assertions.assertEquals("evpt", model.destinationTapRuleId());
     }
 }

@@ -23,61 +23,67 @@ public final class NetworkTapPatchTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NetworkTapPatch model = BinaryData.fromString(
-            "{\"properties\":{\"pollingType\":\"Push\",\"destinations\":[{\"name\":\"xrdeexw\",\"destinationType\":\"IsolationDomain\",\"destinationId\":\"uvnxbohpzur\",\"isolationDomainProperties\":{\"encapsulation\":\"None\",\"neighborGroupIds\":[\"beadyfen\",\"ozoijoxcbpkiw\",\"eacbtaxdrp\"]},\"destinationTapRuleId\":\"hsxw\"},{\"name\":\"rztdacrqcwk\",\"destinationType\":\"IsolationDomain\",\"destinationId\":\"syajmmczupd\",\"isolationDomainProperties\":{\"encapsulation\":\"None\",\"neighborGroupIds\":[\"sdbk\"]},\"destinationTapRuleId\":\"kdium\"}],\"annotation\":\"ivxwkscwbshfih\"},\"identity\":{\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentities\":{\"yi\":{\"principalId\":\"lau\",\"clientId\":\"ue\"},\"fyhsb\":{\"principalId\":\"ztyecxd\",\"clientId\":\"spgnnd\"},\"vzr\":{\"principalId\":\"wlvsvsyl\",\"clientId\":\"prqtfk\"}}},\"tags\":{\"kkmvz\":\"onxdwfcuhbgftfvq\",\"dqrjylwqqsemjhh\":\"neg\",\"hztb\":\"lsub\",\"zwufi\":\"jrdzwyktdp\"}}")
+            "{\"properties\":{\"pollingType\":\"Pull\",\"destinations\":[{\"name\":\"ktyjmf\",\"destinationType\":\"IsolationDomain\",\"destinationId\":\"syqkfrbzgowox\",\"isolationDomainProperties\":{\"encapsulation\":\"None\",\"neighborGroupIds\":[\"cxn\"]},\"destinationTapRuleId\":\"gxhlusr\"},{\"name\":\"i\",\"destinationType\":\"Direct\",\"destinationId\":\"ceagbjqvlsumywz\",\"isolationDomainProperties\":{\"encapsulation\":\"None\",\"neighborGroupIds\":[\"noy\",\"fq\"]},\"destinationTapRuleId\":\"ubyzn\"},{\"name\":\"k\",\"destinationType\":\"Direct\",\"destinationId\":\"bgvopemt\",\"isolationDomainProperties\":{\"encapsulation\":\"None\",\"neighborGroupIds\":[\"yegq\"]},\"destinationTapRuleId\":\"nigflqqbtnyj\"}],\"annotation\":\"lxdbfvabmvms\"},\"identity\":{\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentities\":{\"wjiqullqxb\":{\"principalId\":\"cnkottlwuhva\",\"clientId\":\"ailfemjjzak\"},\"nyeofltfnnxrk\":{\"principalId\":\"vr\",\"clientId\":\"mqerndb\"},\"brwjiutgnjizb\":{\"principalId\":\"jfynnfmuiiirip\",\"clientId\":\"hykfkxbb\"}}},\"tags\":{\"c\":\"oiymrvzbjuyrsrzi\",\"apezkiswqjmdghs\":\"ixgbdsuifrevk\"}}")
             .toObject(NetworkTapPatch.class);
-        Assertions.assertEquals("onxdwfcuhbgftfvq", model.tags().get("kkmvz"));
+        Assertions.assertEquals("oiymrvzbjuyrsrzi", model.tags().get("c"));
         Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED, model.identity().type());
-        Assertions.assertEquals(PollingType.PUSH, model.pollingType());
-        Assertions.assertEquals("xrdeexw", model.destinations().get(0).name());
+        Assertions.assertEquals(PollingType.PULL, model.pollingType());
+        Assertions.assertEquals("ktyjmf", model.destinations().get(0).name());
         Assertions.assertEquals(DestinationType.ISOLATION_DOMAIN, model.destinations().get(0).destinationType());
-        Assertions.assertEquals("uvnxbohpzur", model.destinations().get(0).destinationId());
+        Assertions.assertEquals("syqkfrbzgowox", model.destinations().get(0).destinationId());
         Assertions.assertEquals(Encapsulation.NONE,
             model.destinations().get(0).isolationDomainProperties().encapsulation());
-        Assertions.assertEquals("beadyfen",
+        Assertions.assertEquals("cxn",
             model.destinations().get(0).isolationDomainProperties().neighborGroupIds().get(0));
-        Assertions.assertEquals("hsxw", model.destinations().get(0).destinationTapRuleId());
-        Assertions.assertEquals("ivxwkscwbshfih", model.annotation());
+        Assertions.assertEquals("gxhlusr", model.destinations().get(0).destinationTapRuleId());
+        Assertions.assertEquals("lxdbfvabmvms", model.annotation());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        NetworkTapPatch model = new NetworkTapPatch()
-            .withTags(
-                mapOf("kkmvz", "onxdwfcuhbgftfvq", "dqrjylwqqsemjhh", "neg", "hztb", "lsub", "zwufi", "jrdzwyktdp"))
-            .withIdentity(
-                new ManagedServiceIdentityPatch().withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED)
-                    .withUserAssignedIdentities(mapOf("yi", new UserAssignedIdentity(), "fyhsb",
-                        new UserAssignedIdentity(), "vzr", new UserAssignedIdentity())))
-            .withPollingType(PollingType.PUSH)
-            .withDestinations(Arrays.asList(
-                new DestinationPatchProperties().withName("xrdeexw")
-                    .withDestinationType(DestinationType.ISOLATION_DOMAIN)
-                    .withDestinationId("uvnxbohpzur")
-                    .withIsolationDomainProperties(
-                        new IsolationDomainPatchProperties().withEncapsulation(Encapsulation.NONE)
-                            .withNeighborGroupIds(Arrays.asList("beadyfen", "ozoijoxcbpkiw", "eacbtaxdrp")))
-                    .withDestinationTapRuleId("hsxw"),
-                new DestinationPatchProperties().withName("rztdacrqcwk")
-                    .withDestinationType(DestinationType.ISOLATION_DOMAIN)
-                    .withDestinationId("syajmmczupd")
-                    .withIsolationDomainProperties(
-                        new IsolationDomainPatchProperties().withEncapsulation(Encapsulation.NONE)
-                            .withNeighborGroupIds(Arrays.asList("sdbk")))
-                    .withDestinationTapRuleId("kdium")))
-            .withAnnotation("ivxwkscwbshfih");
+        NetworkTapPatch model
+            = new NetworkTapPatch().withTags(mapOf("c", "oiymrvzbjuyrsrzi", "apezkiswqjmdghs", "ixgbdsuifrevk"))
+                .withIdentity(
+                    new ManagedServiceIdentityPatch().withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED)
+                        .withUserAssignedIdentities(mapOf("wjiqullqxb", new UserAssignedIdentity(), "nyeofltfnnxrk",
+                            new UserAssignedIdentity(), "brwjiutgnjizb", new UserAssignedIdentity())))
+                .withPollingType(PollingType.PULL)
+                .withDestinations(Arrays.asList(
+                    new DestinationPatchProperties().withName("ktyjmf")
+                        .withDestinationType(DestinationType.ISOLATION_DOMAIN)
+                        .withDestinationId("syqkfrbzgowox")
+                        .withIsolationDomainProperties(
+                            new IsolationDomainPatchProperties().withEncapsulation(Encapsulation.NONE)
+                                .withNeighborGroupIds(Arrays.asList("cxn")))
+                        .withDestinationTapRuleId("gxhlusr"),
+                    new DestinationPatchProperties().withName("i")
+                        .withDestinationType(DestinationType.DIRECT)
+                        .withDestinationId("ceagbjqvlsumywz")
+                        .withIsolationDomainProperties(
+                            new IsolationDomainPatchProperties().withEncapsulation(Encapsulation.NONE)
+                                .withNeighborGroupIds(Arrays.asList("noy", "fq")))
+                        .withDestinationTapRuleId("ubyzn"),
+                    new DestinationPatchProperties().withName("k")
+                        .withDestinationType(DestinationType.DIRECT)
+                        .withDestinationId("bgvopemt")
+                        .withIsolationDomainProperties(
+                            new IsolationDomainPatchProperties().withEncapsulation(Encapsulation.NONE)
+                                .withNeighborGroupIds(Arrays.asList("yegq")))
+                        .withDestinationTapRuleId("nigflqqbtnyj")))
+                .withAnnotation("lxdbfvabmvms");
         model = BinaryData.fromObject(model).toObject(NetworkTapPatch.class);
-        Assertions.assertEquals("onxdwfcuhbgftfvq", model.tags().get("kkmvz"));
+        Assertions.assertEquals("oiymrvzbjuyrsrzi", model.tags().get("c"));
         Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED, model.identity().type());
-        Assertions.assertEquals(PollingType.PUSH, model.pollingType());
-        Assertions.assertEquals("xrdeexw", model.destinations().get(0).name());
+        Assertions.assertEquals(PollingType.PULL, model.pollingType());
+        Assertions.assertEquals("ktyjmf", model.destinations().get(0).name());
         Assertions.assertEquals(DestinationType.ISOLATION_DOMAIN, model.destinations().get(0).destinationType());
-        Assertions.assertEquals("uvnxbohpzur", model.destinations().get(0).destinationId());
+        Assertions.assertEquals("syqkfrbzgowox", model.destinations().get(0).destinationId());
         Assertions.assertEquals(Encapsulation.NONE,
             model.destinations().get(0).isolationDomainProperties().encapsulation());
-        Assertions.assertEquals("beadyfen",
+        Assertions.assertEquals("cxn",
             model.destinations().get(0).isolationDomainProperties().neighborGroupIds().get(0));
-        Assertions.assertEquals("hsxw", model.destinations().get(0).destinationTapRuleId());
-        Assertions.assertEquals("ivxwkscwbshfih", model.annotation());
+        Assertions.assertEquals("gxhlusr", model.destinations().get(0).destinationTapRuleId());
+        Assertions.assertEquals("lxdbfvabmvms", model.annotation());
     }
 
     // Use "Map.of" if available

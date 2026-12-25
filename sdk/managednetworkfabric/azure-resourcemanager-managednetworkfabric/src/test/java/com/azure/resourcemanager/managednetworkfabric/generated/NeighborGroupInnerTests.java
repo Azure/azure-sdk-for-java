@@ -19,34 +19,34 @@ public final class NeighborGroupInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NeighborGroupInner model = BinaryData.fromString(
-            "{\"properties\":{\"annotation\":\"snxfbxu\",\"destination\":{\"ipv4Addresses\":[\"pdr\",\"zyvbsuadulpodk\",\"x\",\"f\"],\"ipv6Addresses\":[\"zh\",\"hjdqltdeluqr\"]},\"networkTapIds\":[\"dhfztlra\",\"srkgz\",\"yh\"],\"networkTapRuleIds\":[\"kuwpzqxlcw\",\"akfe\",\"jvxfaqufqizjvppw\"],\"networkFabricIds\":[\"jeyyjmjjxizxp\"],\"lastOperation\":{\"details\":\"zls\"},\"provisioningState\":\"Accepted\",\"configurationState\":\"Rejected\"},\"identity\":{\"principalId\":\"zkjtyqpdwadeg\",\"tenantId\":\"tldsvczdjiahuq\",\"type\":\"UserAssigned\",\"userAssignedIdentities\":{\"ookyfoz\":{\"principalId\":\"cwwmejjqh\",\"clientId\":\"wvmqxi\"},\"swqi\":{\"principalId\":\"nzxbyp\",\"clientId\":\"pgaixwrgrkkderf\"},\"cqbsudzpgchzpg\":{\"principalId\":\"epwoggg\",\"clientId\":\"wnxhtf\"}}},\"location\":\"umjdjxhzghg\",\"tags\":{\"mxjdnaju\":\"ynrceqavfdbdf\",\"loqd\":\"pjyyqmkwlhvc\",\"uxxrwzobuzms\":\"jk\"},\"id\":\"g\",\"name\":\"mtdtkwppthuzd\",\"type\":\"rmimrljdpoqfxyem\"}")
+            "{\"properties\":{\"annotation\":\"vbzpggpwme\",\"destination\":{\"ipv4Addresses\":[\"qajejirvavrvkgp\",\"gplbjuvlnhxnrnjh\"],\"ipv6Addresses\":[\"egesbxne\"]},\"networkTapIds\":[\"jmoplukfy\",\"kfhsovadkr\"],\"networkTapRuleIds\":[\"mwqpdkesjqbzkqm\",\"vporiwbwggi\",\"tspzjnrr\",\"ikwsbzrhdugq\"],\"networkFabricIds\":[\"rgzfrunjfhrjhi\",\"cbaus\"],\"lastOperation\":{\"details\":\"czkvihvtuw\"},\"provisioningState\":\"Deleting\",\"configurationState\":\"PendingAdministrativeUpdate\",\"administrativeState\":\"EnabledDegraded\"},\"identity\":{\"principalId\":\"s\",\"tenantId\":\"gzunkfnyskwwunqh\",\"type\":\"None\",\"userAssignedIdentities\":{\"vchyluqalpcufj\":{\"principalId\":\"jmslhi\",\"clientId\":\"ukvbljpxpr\"}}},\"location\":\"xtiztqdstahh\",\"tags\":{\"wbaaes\":\"axxsritr\",\"bgpasrvrmti\":\"yefmxwoqotii\",\"pypkennycntrq\":\"tyikjhorlx\"},\"id\":\"xwtdmbqjtsuhqh\",\"name\":\"oxtdyqavfx\",\"type\":\"qmzxsyaks\"}")
             .toObject(NeighborGroupInner.class);
-        Assertions.assertEquals("umjdjxhzghg", model.location());
-        Assertions.assertEquals("ynrceqavfdbdf", model.tags().get("mxjdnaju"));
-        Assertions.assertEquals(ManagedServiceIdentityType.USER_ASSIGNED, model.identity().type());
-        Assertions.assertEquals("snxfbxu", model.annotation());
-        Assertions.assertEquals("pdr", model.destination().ipv4Addresses().get(0));
-        Assertions.assertEquals("zh", model.destination().ipv6Addresses().get(0));
+        Assertions.assertEquals("xtiztqdstahh", model.location());
+        Assertions.assertEquals("axxsritr", model.tags().get("wbaaes"));
+        Assertions.assertEquals(ManagedServiceIdentityType.NONE, model.identity().type());
+        Assertions.assertEquals("vbzpggpwme", model.annotation());
+        Assertions.assertEquals("qajejirvavrvkgp", model.destination().ipv4Addresses().get(0));
+        Assertions.assertEquals("egesbxne", model.destination().ipv6Addresses().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        NeighborGroupInner model = new NeighborGroupInner().withLocation("umjdjxhzghg")
-            .withTags(mapOf("mxjdnaju", "ynrceqavfdbdf", "loqd", "pjyyqmkwlhvc", "uxxrwzobuzms", "jk"))
-            .withIdentity(new ManagedServiceIdentity().withType(ManagedServiceIdentityType.USER_ASSIGNED)
-                .withUserAssignedIdentities(mapOf("ookyfoz", new UserAssignedIdentity(), "swqi",
-                    new UserAssignedIdentity(), "cqbsudzpgchzpg", new UserAssignedIdentity())))
-            .withAnnotation("snxfbxu")
-            .withDestination(
-                new NeighborGroupDestination().withIpv4Addresses(Arrays.asList("pdr", "zyvbsuadulpodk", "x", "f"))
-                    .withIpv6Addresses(Arrays.asList("zh", "hjdqltdeluqr")));
+        NeighborGroupInner model
+            = new NeighborGroupInner().withLocation("xtiztqdstahh")
+                .withTags(mapOf("wbaaes", "axxsritr", "bgpasrvrmti", "yefmxwoqotii", "pypkennycntrq", "tyikjhorlx"))
+                .withIdentity(new ManagedServiceIdentity().withType(ManagedServiceIdentityType.NONE)
+                    .withUserAssignedIdentities(mapOf("vchyluqalpcufj", new UserAssignedIdentity())))
+                .withAnnotation("vbzpggpwme")
+                .withDestination(new NeighborGroupDestination()
+                    .withIpv4Addresses(Arrays.asList("qajejirvavrvkgp", "gplbjuvlnhxnrnjh"))
+                    .withIpv6Addresses(Arrays.asList("egesbxne")));
         model = BinaryData.fromObject(model).toObject(NeighborGroupInner.class);
-        Assertions.assertEquals("umjdjxhzghg", model.location());
-        Assertions.assertEquals("ynrceqavfdbdf", model.tags().get("mxjdnaju"));
-        Assertions.assertEquals(ManagedServiceIdentityType.USER_ASSIGNED, model.identity().type());
-        Assertions.assertEquals("snxfbxu", model.annotation());
-        Assertions.assertEquals("pdr", model.destination().ipv4Addresses().get(0));
-        Assertions.assertEquals("zh", model.destination().ipv6Addresses().get(0));
+        Assertions.assertEquals("xtiztqdstahh", model.location());
+        Assertions.assertEquals("axxsritr", model.tags().get("wbaaes"));
+        Assertions.assertEquals(ManagedServiceIdentityType.NONE, model.identity().type());
+        Assertions.assertEquals("vbzpggpwme", model.annotation());
+        Assertions.assertEquals("qajejirvavrvkgp", model.destination().ipv4Addresses().get(0));
+        Assertions.assertEquals("egesbxne", model.destination().ipv6Addresses().get(0));
     }
 
     // Use "Map.of" if available

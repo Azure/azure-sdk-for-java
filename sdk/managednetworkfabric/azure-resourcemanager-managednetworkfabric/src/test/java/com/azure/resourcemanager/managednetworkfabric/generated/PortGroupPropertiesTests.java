@@ -13,18 +13,18 @@ public final class PortGroupPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         PortGroupProperties model
-            = BinaryData.fromString("{\"name\":\"jbkkdmflvestmjl\",\"ports\":[\"ilozapeewchpxlk\"]}")
+            = BinaryData.fromString("{\"name\":\"uu\",\"ports\":[\"lwg\",\"ytsbwtovv\",\"gseinq\",\"iufxqknpir\"]}")
                 .toObject(PortGroupProperties.class);
-        Assertions.assertEquals("jbkkdmflvestmjl", model.name());
-        Assertions.assertEquals("ilozapeewchpxlk", model.ports().get(0));
+        Assertions.assertEquals("uu", model.name());
+        Assertions.assertEquals("lwg", model.ports().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        PortGroupProperties model
-            = new PortGroupProperties().withName("jbkkdmflvestmjl").withPorts(Arrays.asList("ilozapeewchpxlk"));
+        PortGroupProperties model = new PortGroupProperties().withName("uu")
+            .withPorts(Arrays.asList("lwg", "ytsbwtovv", "gseinq", "iufxqknpir"));
         model = BinaryData.fromObject(model).toObject(PortGroupProperties.class);
-        Assertions.assertEquals("jbkkdmflvestmjl", model.name());
-        Assertions.assertEquals("ilozapeewchpxlk", model.ports().get(0));
+        Assertions.assertEquals("uu", model.name());
+        Assertions.assertEquals("lwg", model.ports().get(0));
     }
 }

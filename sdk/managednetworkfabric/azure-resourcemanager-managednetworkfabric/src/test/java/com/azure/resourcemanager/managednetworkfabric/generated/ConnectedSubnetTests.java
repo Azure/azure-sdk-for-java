@@ -11,17 +11,17 @@ import org.junit.jupiter.api.Assertions;
 public final class ConnectedSubnetTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        ConnectedSubnet model = BinaryData.fromString("{\"prefix\":\"du\",\"annotation\":\"ixexkydfbwljavhu\"}")
+        ConnectedSubnet model = BinaryData.fromString("{\"prefix\":\"zjhfvhuwzbxpc\",\"annotation\":\"gihotjeco\"}")
             .toObject(ConnectedSubnet.class);
-        Assertions.assertEquals("ixexkydfbwljavhu", model.annotation());
-        Assertions.assertEquals("du", model.prefix());
+        Assertions.assertEquals("gihotjeco", model.annotation());
+        Assertions.assertEquals("zjhfvhuwzbxpc", model.prefix());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ConnectedSubnet model = new ConnectedSubnet().withAnnotation("ixexkydfbwljavhu").withPrefix("du");
+        ConnectedSubnet model = new ConnectedSubnet().withAnnotation("gihotjeco").withPrefix("zjhfvhuwzbxpc");
         model = BinaryData.fromObject(model).toObject(ConnectedSubnet.class);
-        Assertions.assertEquals("ixexkydfbwljavhu", model.annotation());
-        Assertions.assertEquals("du", model.prefix());
+        Assertions.assertEquals("gihotjeco", model.annotation());
+        Assertions.assertEquals("zjhfvhuwzbxpc", model.prefix());
     }
 }

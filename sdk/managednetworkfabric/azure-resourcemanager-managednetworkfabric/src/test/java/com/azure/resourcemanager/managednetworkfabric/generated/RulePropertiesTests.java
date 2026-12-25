@@ -16,37 +16,33 @@ public final class RulePropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RuleProperties model = BinaryData.fromString(
-            "{\"action\":\"Allow\",\"addressList\":[\"ftptnuwj\"],\"condition\":\"And\",\"destinationAddressList\":[\"gcgqyhleseyqrhvy\"],\"sourceAddressList\":[\"otjvdkwiswskukjt\",\"sbvw\"],\"headerAddressList\":[{\"headerName\":\"xkdtxfkndlqvtwkn\",\"addressList\":[\"mb\",\"gtywatmqaqkue\",\"tgroesh\",\"ygzc\"]},{\"headerName\":\"fqxkfaoyteh\",\"addressList\":[\"vjmvqmtdwckygr\",\"ejnndljdju\"]},{\"headerName\":\"br\",\"addressList\":[\"ynkceysfaqegpl\"]}]}")
+            "{\"action\":\"Allow\",\"addressList\":[\"nosjtgirnbgmgmd\",\"orgmynltwmpftm\"],\"condition\":\"And\",\"destinationAddressList\":[\"og\",\"yxwe\"],\"sourceAddressList\":[\"fddrvlkpzwbhnrec\"],\"headerAddressList\":[{\"headerName\":\"drmuhka\",\"addressList\":[\"edbiucvkhhwmjpjb\"]}]}")
             .toObject(RuleProperties.class);
         Assertions.assertEquals(Action.ALLOW, model.action());
-        Assertions.assertEquals("ftptnuwj", model.addressList().get(0));
+        Assertions.assertEquals("nosjtgirnbgmgmd", model.addressList().get(0));
         Assertions.assertEquals(RuleCondition.AND, model.condition());
-        Assertions.assertEquals("gcgqyhleseyqrhvy", model.destinationAddressList().get(0));
-        Assertions.assertEquals("otjvdkwiswskukjt", model.sourceAddressList().get(0));
-        Assertions.assertEquals("xkdtxfkndlqvtwkn", model.headerAddressList().get(0).headerName());
-        Assertions.assertEquals("mb", model.headerAddressList().get(0).addressList().get(0));
+        Assertions.assertEquals("og", model.destinationAddressList().get(0));
+        Assertions.assertEquals("fddrvlkpzwbhnrec", model.sourceAddressList().get(0));
+        Assertions.assertEquals("drmuhka", model.headerAddressList().get(0).headerName());
+        Assertions.assertEquals("edbiucvkhhwmjpjb", model.headerAddressList().get(0).addressList().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         RuleProperties model = new RuleProperties().withAction(Action.ALLOW)
-            .withAddressList(Arrays.asList("ftptnuwj"))
+            .withAddressList(Arrays.asList("nosjtgirnbgmgmd", "orgmynltwmpftm"))
             .withCondition(RuleCondition.AND)
-            .withDestinationAddressList(Arrays.asList("gcgqyhleseyqrhvy"))
-            .withSourceAddressList(Arrays.asList("otjvdkwiswskukjt", "sbvw"))
-            .withHeaderAddressList(Arrays.asList(
-                new HeaderAddressProperties().withHeaderName("xkdtxfkndlqvtwkn")
-                    .withAddressList(Arrays.asList("mb", "gtywatmqaqkue", "tgroesh", "ygzc")),
-                new HeaderAddressProperties().withHeaderName("fqxkfaoyteh")
-                    .withAddressList(Arrays.asList("vjmvqmtdwckygr", "ejnndljdju")),
-                new HeaderAddressProperties().withHeaderName("br").withAddressList(Arrays.asList("ynkceysfaqegpl"))));
+            .withDestinationAddressList(Arrays.asList("og", "yxwe"))
+            .withSourceAddressList(Arrays.asList("fddrvlkpzwbhnrec"))
+            .withHeaderAddressList(Arrays.asList(new HeaderAddressProperties().withHeaderName("drmuhka")
+                .withAddressList(Arrays.asList("edbiucvkhhwmjpjb"))));
         model = BinaryData.fromObject(model).toObject(RuleProperties.class);
         Assertions.assertEquals(Action.ALLOW, model.action());
-        Assertions.assertEquals("ftptnuwj", model.addressList().get(0));
+        Assertions.assertEquals("nosjtgirnbgmgmd", model.addressList().get(0));
         Assertions.assertEquals(RuleCondition.AND, model.condition());
-        Assertions.assertEquals("gcgqyhleseyqrhvy", model.destinationAddressList().get(0));
-        Assertions.assertEquals("otjvdkwiswskukjt", model.sourceAddressList().get(0));
-        Assertions.assertEquals("xkdtxfkndlqvtwkn", model.headerAddressList().get(0).headerName());
-        Assertions.assertEquals("mb", model.headerAddressList().get(0).addressList().get(0));
+        Assertions.assertEquals("og", model.destinationAddressList().get(0));
+        Assertions.assertEquals("fddrvlkpzwbhnrec", model.sourceAddressList().get(0));
+        Assertions.assertEquals("drmuhka", model.headerAddressList().get(0).headerName());
+        Assertions.assertEquals("edbiucvkhhwmjpjb", model.headerAddressList().get(0).addressList().get(0));
     }
 }

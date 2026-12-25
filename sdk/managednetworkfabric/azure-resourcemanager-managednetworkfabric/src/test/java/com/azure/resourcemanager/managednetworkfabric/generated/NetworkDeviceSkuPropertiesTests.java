@@ -14,18 +14,19 @@ public final class NetworkDeviceSkuPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NetworkDeviceSkuProperties model = BinaryData.fromString(
-            "{\"model\":\"canzb\",\"manufacturer\":\"kwuyck\",\"supportedVersions\":[{\"version\":\"nsm\",\"vendorOsVersion\":\"fiwjbctvbp\",\"vendorFirmwareVersion\":\"jqjtotd\",\"isDefault\":\"True\"},{\"version\":\"cslhwuusi\",\"vendorOsVersion\":\"ktybh\",\"vendorFirmwareVersion\":\"xidhhxomil\",\"isDefault\":\"True\"},{\"version\":\"x\",\"vendorOsVersion\":\"gxwjwil\",\"vendorFirmwareVersion\":\"rslaatep\",\"isDefault\":\"True\"}],\"supportedRoleTypes\":[\"NPB\"],\"interfaces\":[{\"identifier\":\"gqwlxrhg\",\"interfaceType\":\"hvtqqykbkk\",\"supportedConnectorTypes\":[{\"connectorType\":\"ejogmkor\",\"maxSpeedInMbps\":193703110},{\"connectorType\":\"mcofn\",\"maxSpeedInMbps\":548887082}]},{\"identifier\":\"snosnqliwkmzojf\",\"interfaceType\":\"yalhtgm\",\"supportedConnectorTypes\":[{\"connectorType\":\"gbjbhrp\",\"maxSpeedInMbps\":431420929}]},{\"identifier\":\"ttcucrcm\",\"interfaceType\":\"ixpqj\",\"supportedConnectorTypes\":[{\"connectorType\":\"hbksldttohqclnai\",\"maxSpeedInMbps\":336436219}]},{\"identifier\":\"iqikvllr\",\"interfaceType\":\"p\",\"supportedConnectorTypes\":[{\"connectorType\":\"k\",\"maxSpeedInMbps\":370422484},{\"connectorType\":\"trawrqkza\",\"maxSpeedInMbps\":505721663}]}],\"provisioningState\":\"Canceled\"}")
+            "{\"model\":\"xgnywxuyml\",\"manufacturer\":\"ymg\",\"supportedVersions\":[{\"version\":\"zcfyzq\",\"vendorOsVersion\":\"qregfurdpagknx\",\"vendorFirmwareVersion\":\"ovrgih\",\"isDefault\":\"False\"},{\"version\":\"fewvqk\",\"vendorOsVersion\":\"jcgeipqxxsdyaf\",\"vendorFirmwareVersion\":\"ydsmmabh\",\"isDefault\":\"False\"}],\"supportedRoleTypes\":[\"TS\",\"ToR\",\"ToR\"],\"interfaces\":[{\"identifier\":\"xpbadj\",\"interfaceType\":\"ullgfyogtqsc\",\"supportedConnectorTypes\":[{\"connectorType\":\"e\",\"maxSpeedInMbps\":1422843404},{\"connectorType\":\"omwdzpzl\",\"maxSpeedInMbps\":1922365541},{\"connectorType\":\"x\",\"maxSpeedInMbps\":567452972},{\"connectorType\":\"wvmbjecfwlb\",\"maxSpeedInMbps\":1646272434}]},{\"identifier\":\"frwxohlydsn\",\"interfaceType\":\"pchiypbfhmih\",\"supportedConnectorTypes\":[{\"connectorType\":\"ozewbr\",\"maxSpeedInMbps\":803107614},{\"connectorType\":\"gkbrauxboufqn\",\"maxSpeedInMbps\":1331318177},{\"connectorType\":\"xg\",\"maxSpeedInMbps\":1150770577},{\"connectorType\":\"erukbuu\",\"maxSpeedInMbps\":2087042186}]},{\"identifier\":\"wkwkjxlaacedikqe\",\"interfaceType\":\"s\",\"supportedConnectorTypes\":[{\"connectorType\":\"evgb\",\"maxSpeedInMbps\":1296825694},{\"connectorType\":\"mkiqhypwtmz\",\"maxSpeedInMbps\":531209190},{\"connectorType\":\"u\",\"maxSpeedInMbps\":1925301225},{\"connectorType\":\"qlnaa\",\"maxSpeedInMbps\":97782560}]}],\"provisioningState\":\"Accepted\"}")
             .toObject(NetworkDeviceSkuProperties.class);
-        Assertions.assertEquals("canzb", model.model());
-        Assertions.assertEquals("kwuyck", model.manufacturer());
-        Assertions.assertEquals("nsm", model.supportedVersions().get(0).version());
-        Assertions.assertEquals("fiwjbctvbp", model.supportedVersions().get(0).vendorOsVersion());
-        Assertions.assertEquals("jqjtotd", model.supportedVersions().get(0).vendorFirmwareVersion());
-        Assertions.assertEquals(BooleanEnumProperty.TRUE, model.supportedVersions().get(0).isDefault());
-        Assertions.assertEquals(NetworkDeviceRoleName.NPB, model.supportedRoleTypes().get(0));
-        Assertions.assertEquals("gqwlxrhg", model.interfaces().get(0).identifier());
-        Assertions.assertEquals("hvtqqykbkk", model.interfaces().get(0).interfaceType());
-        Assertions.assertEquals("ejogmkor", model.interfaces().get(0).supportedConnectorTypes().get(0).connectorType());
-        Assertions.assertEquals(193703110, model.interfaces().get(0).supportedConnectorTypes().get(0).maxSpeedInMbps());
+        Assertions.assertEquals("xgnywxuyml", model.model());
+        Assertions.assertEquals("ymg", model.manufacturer());
+        Assertions.assertEquals("zcfyzq", model.supportedVersions().get(0).version());
+        Assertions.assertEquals("qregfurdpagknx", model.supportedVersions().get(0).vendorOsVersion());
+        Assertions.assertEquals("ovrgih", model.supportedVersions().get(0).vendorFirmwareVersion());
+        Assertions.assertEquals(BooleanEnumProperty.FALSE, model.supportedVersions().get(0).isDefault());
+        Assertions.assertEquals(NetworkDeviceRoleName.TS, model.supportedRoleTypes().get(0));
+        Assertions.assertEquals("xpbadj", model.interfaces().get(0).identifier());
+        Assertions.assertEquals("ullgfyogtqsc", model.interfaces().get(0).interfaceType());
+        Assertions.assertEquals("e", model.interfaces().get(0).supportedConnectorTypes().get(0).connectorType());
+        Assertions.assertEquals(1422843404,
+            model.interfaces().get(0).supportedConnectorTypes().get(0).maxSpeedInMbps());
     }
 }

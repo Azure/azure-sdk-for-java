@@ -18,50 +18,37 @@ public final class IpCommunityPatchTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         IpCommunityPatch model = BinaryData.fromString(
-            "{\"properties\":{\"ipCommunityRules\":[{\"action\":\"Permit\",\"sequenceNumber\":5137821243095219898,\"wellKnownCommunities\":[\"LocalAS\",\"NoAdvertise\"],\"communityMembers\":[\"ljpnwynudqll\"]},{\"action\":\"Permit\",\"sequenceNumber\":8052220666513208080,\"wellKnownCommunities\":[\"GShut\",\"NoAdvertise\",\"NoAdvertise\",\"Internet\"],\"communityMembers\":[\"huxiqhzlraymez\",\"lskihmxrfdsajred\",\"wyyshtuwgm\",\"vuafpwzyifr\"]},{\"action\":\"Deny\",\"sequenceNumber\":9085455575056076824,\"wellKnownCommunities\":[\"NoExport\",\"LocalAS\"],\"communityMembers\":[\"pxgzdyimsfayor\",\"r\"]},{\"action\":\"Permit\",\"sequenceNumber\":1531468196728241369,\"wellKnownCommunities\":[\"LocalAS\",\"LocalAS\",\"LocalAS\"],\"communityMembers\":[\"bnsmjkwynqxaek\",\"sykvwjtqpke\"]}]},\"tags\":{\"urcclfgxannn\":\"ltjcrspxk\",\"ewxigpxvk\":\"ytzpo\",\"dfaifyzyzeyuube\":\"maupxvpi\"}}")
+            "{\"properties\":{\"ipCommunityRules\":[{\"action\":\"Permit\",\"sequenceNumber\":5700414636533482402,\"wellKnownCommunities\":[\"NoExport\",\"NoAdvertise\",\"NoAdvertise\"],\"communityMembers\":[\"dtxetlgydlh\",\"vlnnpx\",\"b\"]},{\"action\":\"Permit\",\"sequenceNumber\":3526761706003981512,\"wellKnownCommunities\":[\"Internet\",\"GShut\",\"NoExport\",\"NoAdvertise\"],\"communityMembers\":[\"jekglklbyuli\",\"wcwvmzeg\",\"o\"]}]},\"tags\":{\"pzhz\":\"jirwgdnqzbrfk\"}}")
             .toObject(IpCommunityPatch.class);
-        Assertions.assertEquals("ltjcrspxk", model.tags().get("urcclfgxannn"));
+        Assertions.assertEquals("jirwgdnqzbrfk", model.tags().get("pzhz"));
         Assertions.assertEquals(CommunityActionTypes.PERMIT, model.ipCommunityRules().get(0).action());
-        Assertions.assertEquals(5137821243095219898L, model.ipCommunityRules().get(0).sequenceNumber());
-        Assertions.assertEquals(WellKnownCommunities.LOCAL_AS,
+        Assertions.assertEquals(5700414636533482402L, model.ipCommunityRules().get(0).sequenceNumber());
+        Assertions.assertEquals(WellKnownCommunities.NO_EXPORT,
             model.ipCommunityRules().get(0).wellKnownCommunities().get(0));
-        Assertions.assertEquals("ljpnwynudqll", model.ipCommunityRules().get(0).communityMembers().get(0));
+        Assertions.assertEquals("dtxetlgydlh", model.ipCommunityRules().get(0).communityMembers().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        IpCommunityPatch model = new IpCommunityPatch()
-            .withTags(mapOf("urcclfgxannn", "ltjcrspxk", "ewxigpxvk", "ytzpo", "dfaifyzyzeyuube", "maupxvpi"))
+        IpCommunityPatch model = new IpCommunityPatch().withTags(mapOf("pzhz", "jirwgdnqzbrfk"))
             .withIpCommunityRules(Arrays.asList(
                 new IpCommunityRule().withAction(CommunityActionTypes.PERMIT)
-                    .withSequenceNumber(5137821243095219898L)
-                    .withWellKnownCommunities(
-                        Arrays.asList(WellKnownCommunities.LOCAL_AS, WellKnownCommunities.NO_ADVERTISE))
-                    .withCommunityMembers(Arrays.asList("ljpnwynudqll")),
+                    .withSequenceNumber(5700414636533482402L)
+                    .withWellKnownCommunities(Arrays.asList(WellKnownCommunities.NO_EXPORT,
+                        WellKnownCommunities.NO_ADVERTISE, WellKnownCommunities.NO_ADVERTISE))
+                    .withCommunityMembers(Arrays.asList("dtxetlgydlh", "vlnnpx", "b")),
                 new IpCommunityRule().withAction(CommunityActionTypes.PERMIT)
-                    .withSequenceNumber(8052220666513208080L)
-                    .withWellKnownCommunities(
-                        Arrays.asList(WellKnownCommunities.GSHUT, WellKnownCommunities.NO_ADVERTISE,
-                            WellKnownCommunities.NO_ADVERTISE, WellKnownCommunities.INTERNET))
-                    .withCommunityMembers(
-                        Arrays.asList("huxiqhzlraymez", "lskihmxrfdsajred", "wyyshtuwgm", "vuafpwzyifr")),
-                new IpCommunityRule().withAction(CommunityActionTypes.DENY)
-                    .withSequenceNumber(9085455575056076824L)
-                    .withWellKnownCommunities(
-                        Arrays.asList(WellKnownCommunities.NO_EXPORT, WellKnownCommunities.LOCAL_AS))
-                    .withCommunityMembers(Arrays.asList("pxgzdyimsfayor", "r")),
-                new IpCommunityRule().withAction(CommunityActionTypes.PERMIT)
-                    .withSequenceNumber(1531468196728241369L)
-                    .withWellKnownCommunities(Arrays.asList(WellKnownCommunities.LOCAL_AS,
-                        WellKnownCommunities.LOCAL_AS, WellKnownCommunities.LOCAL_AS))
-                    .withCommunityMembers(Arrays.asList("bnsmjkwynqxaek", "sykvwjtqpke"))));
+                    .withSequenceNumber(3526761706003981512L)
+                    .withWellKnownCommunities(Arrays.asList(WellKnownCommunities.INTERNET, WellKnownCommunities.GSHUT,
+                        WellKnownCommunities.NO_EXPORT, WellKnownCommunities.NO_ADVERTISE))
+                    .withCommunityMembers(Arrays.asList("jekglklbyuli", "wcwvmzeg", "o"))));
         model = BinaryData.fromObject(model).toObject(IpCommunityPatch.class);
-        Assertions.assertEquals("ltjcrspxk", model.tags().get("urcclfgxannn"));
+        Assertions.assertEquals("jirwgdnqzbrfk", model.tags().get("pzhz"));
         Assertions.assertEquals(CommunityActionTypes.PERMIT, model.ipCommunityRules().get(0).action());
-        Assertions.assertEquals(5137821243095219898L, model.ipCommunityRules().get(0).sequenceNumber());
-        Assertions.assertEquals(WellKnownCommunities.LOCAL_AS,
+        Assertions.assertEquals(5700414636533482402L, model.ipCommunityRules().get(0).sequenceNumber());
+        Assertions.assertEquals(WellKnownCommunities.NO_EXPORT,
             model.ipCommunityRules().get(0).wellKnownCommunities().get(0));
-        Assertions.assertEquals("ljpnwynudqll", model.ipCommunityRules().get(0).communityMembers().get(0));
+        Assertions.assertEquals("dtxetlgydlh", model.ipCommunityRules().get(0).communityMembers().get(0));
     }
 
     // Use "Map.of" if available

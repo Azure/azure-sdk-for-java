@@ -15,24 +15,24 @@ public final class PortConditionPatchTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         PortConditionPatch model = BinaryData.fromString(
-            "{\"portType\":\"DestinationPort\",\"layer4Protocol\":\"UDP\",\"ports\":[\"hmoz\",\"sgzv\",\"ns\",\"nj\"],\"portGroupNames\":[\"afolpymwamxqzrag\",\"gdphtvdula\"]}")
+            "{\"portType\":\"SourcePort\",\"layer4Protocol\":\"UDP\",\"ports\":[\"ewjzl\",\"ykcfazz\",\"jcayerzrransyby\"],\"portGroupNames\":[\"lwzrg\"]}")
             .toObject(PortConditionPatch.class);
-        Assertions.assertEquals(PortType.DESTINATION_PORT, model.portType());
+        Assertions.assertEquals(PortType.SOURCE_PORT, model.portType());
         Assertions.assertEquals(Layer4Protocol.UDP, model.layer4Protocol());
-        Assertions.assertEquals("hmoz", model.ports().get(0));
-        Assertions.assertEquals("afolpymwamxqzrag", model.portGroupNames().get(0));
+        Assertions.assertEquals("ewjzl", model.ports().get(0));
+        Assertions.assertEquals("lwzrg", model.portGroupNames().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        PortConditionPatch model = new PortConditionPatch().withPortType(PortType.DESTINATION_PORT)
+        PortConditionPatch model = new PortConditionPatch().withPortType(PortType.SOURCE_PORT)
             .withLayer4Protocol(Layer4Protocol.UDP)
-            .withPorts(Arrays.asList("hmoz", "sgzv", "ns", "nj"))
-            .withPortGroupNames(Arrays.asList("afolpymwamxqzrag", "gdphtvdula"));
+            .withPorts(Arrays.asList("ewjzl", "ykcfazz", "jcayerzrransyby"))
+            .withPortGroupNames(Arrays.asList("lwzrg"));
         model = BinaryData.fromObject(model).toObject(PortConditionPatch.class);
-        Assertions.assertEquals(PortType.DESTINATION_PORT, model.portType());
+        Assertions.assertEquals(PortType.SOURCE_PORT, model.portType());
         Assertions.assertEquals(Layer4Protocol.UDP, model.layer4Protocol());
-        Assertions.assertEquals("hmoz", model.ports().get(0));
-        Assertions.assertEquals("afolpymwamxqzrag", model.portGroupNames().get(0));
+        Assertions.assertEquals("ewjzl", model.ports().get(0));
+        Assertions.assertEquals("lwzrg", model.portGroupNames().get(0));
     }
 }

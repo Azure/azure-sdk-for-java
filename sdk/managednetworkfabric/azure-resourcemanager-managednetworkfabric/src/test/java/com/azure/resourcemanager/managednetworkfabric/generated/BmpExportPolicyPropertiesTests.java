@@ -13,15 +13,16 @@ import org.junit.jupiter.api.Assertions;
 public final class BmpExportPolicyPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        BmpExportPolicyProperties model = BinaryData.fromString("{\"exportPolicies\":[\"All\",\"LocalRib\"]}")
-            .toObject(BmpExportPolicyProperties.class);
+        BmpExportPolicyProperties model
+            = BinaryData.fromString("{\"exportPolicies\":[\"All\",\"All\",\"Pre-Policy\",\"Pre-Policy\"]}")
+                .toObject(BmpExportPolicyProperties.class);
         Assertions.assertEquals(BmpExportPolicy.ALL, model.exportPolicies().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        BmpExportPolicyProperties model = new BmpExportPolicyProperties()
-            .withExportPolicies(Arrays.asList(BmpExportPolicy.ALL, BmpExportPolicy.LOCAL_RIB));
+        BmpExportPolicyProperties model = new BmpExportPolicyProperties().withExportPolicies(Arrays
+            .asList(BmpExportPolicy.ALL, BmpExportPolicy.ALL, BmpExportPolicy.PRE_POLICY, BmpExportPolicy.PRE_POLICY));
         model = BinaryData.fromObject(model).toObject(BmpExportPolicyProperties.class);
         Assertions.assertEquals(BmpExportPolicy.ALL, model.exportPolicies().get(0));
     }

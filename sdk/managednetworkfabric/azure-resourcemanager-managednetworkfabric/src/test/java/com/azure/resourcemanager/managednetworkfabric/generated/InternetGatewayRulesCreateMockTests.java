@@ -28,7 +28,7 @@ public final class InternetGatewayRulesCreateMockTests {
     @Test
     public void testCreate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"ruleProperties\":{\"action\":\"Allow\",\"addressList\":[\"lah\",\"eqjchhrrx\",\"cztrqnuahh\",\"edvbrbdujpsh\"],\"condition\":\"Or\",\"destinationAddressList\":[\"ry\",\"y\",\"lwzjorvsgm\"],\"sourceAddressList\":[\"les\",\"jckyocyb\",\"lwdmpsdfsla\"],\"headerAddressList\":[{\"headerName\":\"hyylipvq\",\"addressList\":[\"mexnpoaeruywf\",\"ltwlzlmp\",\"prlcgqewm\",\"wyhqly\"]},{\"headerName\":\"kmxusmkpa\",\"addressList\":[\"wpbnjcko\",\"tun\"]}]},\"lastOperation\":{\"details\":\"ysvnddllbwnmvh\"},\"provisioningState\":\"Succeeded\",\"internetGatewayIds\":[\"myrg\",\"sdouzohihqlwy\",\"sxeqtl\"],\"annotation\":\"mczcxouaneuep\"},\"location\":\"ztakov\",\"tags\":{\"mt\":\"wpv\"},\"id\":\"c\",\"name\":\"tucmiqsdsn\",\"type\":\"qqgs\"}";
+            = "{\"properties\":{\"ruleProperties\":{\"action\":\"Allow\",\"addressList\":[\"d\",\"fhhwtgcgefaycbv\"],\"condition\":\"And\",\"destinationAddressList\":[\"nxoziotxnpov\",\"lxluvmsgdis\"],\"sourceAddressList\":[\"xt\",\"uozdvokxuyhhrd\"],\"headerAddressList\":[{\"headerName\":\"qeahgsibldxyaqd\",\"addressList\":[\"nzaxzfhhhgyxkgnr\",\"alkfdxauihnb\",\"dhkdwyehqn\"]},{\"headerName\":\"ffg\",\"addressList\":[\"minhvdkqigppdqsq\"]},{\"headerName\":\"p\",\"addressList\":[\"xthuhur\",\"ouqyotap\",\"tkdbnqj\"]},{\"headerName\":\"uzexoymfk\",\"addressList\":[\"ysgsqzpgrvf\"]}]},\"lastOperation\":{\"details\":\"phlfrxrpahptv\"},\"provisioningState\":\"Succeeded\",\"internetGatewayIds\":[\"mifl\"],\"annotation\":\"fq\"},\"location\":\"olnxhsupilh\",\"tags\":{\"ar\":\"blilyoomgsejisyd\"},\"id\":\"xnkluq\",\"name\":\"f\",\"type\":\"glftlqakie\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -38,31 +38,36 @@ public final class InternetGatewayRulesCreateMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         InternetGatewayRule response = manager.internetGatewayRules()
-            .define("oanudvqannenxgo")
-            .withRegion("syc")
-            .withExistingResourceGroup("cem")
-            .withRuleProperties(new RuleProperties().withAction(Action.ALLOW)
-                .withAddressList(Arrays.asList("blqyfgzbfp", "ifsgzfg"))
+            .define("ihkhjldw")
+            .withRegion("jn")
+            .withExistingResourceGroup("mqjhg")
+            .withRuleProperties(new RuleProperties().withAction(Action.DENY)
+                .withAddressList(Arrays.asList("jhtgncfbjvmdkgvu"))
                 .withCondition(RuleCondition.OR)
-                .withDestinationAddressList(Arrays.asList("iq", "dsohwnnayo", "ghjxhpppnksqi"))
-                .withSourceAddressList(Arrays.asList("egjto", "eohoygowdzizzu", "d", "rcppqvovsirtas"))
-                .withHeaderAddressList(Arrays.asList(new HeaderAddressProperties().withHeaderName("lpexhh")
-                    .withAddressList(Arrays.asList("tl", "p", "biroxamnvrcq", "pbainsihdzxeufjy")))))
-            .withTags(mapOf("caoc", "rqdty", "c", "uuxqnk"))
-            .withAnnotation("olghgtejty")
+                .withDestinationAddressList(Arrays.asList("uuhwuoxeu"))
+                .withSourceAddressList(Arrays.asList("zzjo", "mygzj", "kslqbafdbjxxc"))
+                .withHeaderAddressList(Arrays.asList(
+                    new HeaderAddressProperties().withHeaderName("imswxoignqum")
+                        .withAddressList(Arrays.asList("gzetuvfpsijpmept", "qsnpafks", "rrvjwbeeolmob")),
+                    new HeaderAddressProperties().withHeaderName("olwfkbdwzvhtg")
+                        .withAddressList(Arrays.asList("gaphlwmi", "azfn", "zcjmsrorjby")),
+                    new HeaderAddressProperties().withHeaderName("kcvahvby").withAddressList(Arrays.asList("jivw")),
+                    new HeaderAddressProperties().withHeaderName("ng").withAddressList(Arrays.asList("cta")))))
+            .withTags(mapOf("wy", "k", "rizflwlkov", "cvqfzvyoxg", "dp", "pqpf"))
+            .withAnnotation("mog")
             .create();
 
-        Assertions.assertEquals("ztakov", response.location());
-        Assertions.assertEquals("wpv", response.tags().get("mt"));
+        Assertions.assertEquals("olnxhsupilh", response.location());
+        Assertions.assertEquals("blilyoomgsejisyd", response.tags().get("ar"));
         Assertions.assertEquals(Action.ALLOW, response.ruleProperties().action());
-        Assertions.assertEquals("lah", response.ruleProperties().addressList().get(0));
-        Assertions.assertEquals(RuleCondition.OR, response.ruleProperties().condition());
-        Assertions.assertEquals("ry", response.ruleProperties().destinationAddressList().get(0));
-        Assertions.assertEquals("les", response.ruleProperties().sourceAddressList().get(0));
-        Assertions.assertEquals("hyylipvq", response.ruleProperties().headerAddressList().get(0).headerName());
-        Assertions.assertEquals("mexnpoaeruywf",
+        Assertions.assertEquals("d", response.ruleProperties().addressList().get(0));
+        Assertions.assertEquals(RuleCondition.AND, response.ruleProperties().condition());
+        Assertions.assertEquals("nxoziotxnpov", response.ruleProperties().destinationAddressList().get(0));
+        Assertions.assertEquals("xt", response.ruleProperties().sourceAddressList().get(0));
+        Assertions.assertEquals("qeahgsibldxyaqd", response.ruleProperties().headerAddressList().get(0).headerName());
+        Assertions.assertEquals("nzaxzfhhhgyxkgnr",
             response.ruleProperties().headerAddressList().get(0).addressList().get(0));
-        Assertions.assertEquals("mczcxouaneuep", response.annotation());
+        Assertions.assertEquals("fq", response.annotation());
     }
 
     // Use "Map.of" if available

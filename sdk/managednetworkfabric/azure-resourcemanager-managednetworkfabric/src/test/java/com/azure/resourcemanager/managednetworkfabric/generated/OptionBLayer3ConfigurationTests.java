@@ -16,39 +16,41 @@ public final class OptionBLayer3ConfigurationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         OptionBLayer3Configuration model = BinaryData.fromString(
-            "{\"peerASN\":4546698248555011124,\"vlanId\":1259597547,\"fabricASN\":713758433803605007,\"peLoopbackIpAddress\":[\"uz\",\"ilmciwu\"],\"bmpConfiguration\":{\"configurationState\":\"Disabled\"},\"prefixLimits\":[{\"maximumRoutes\":569782692}],\"primaryIpv4Prefix\":\"ovljlbzdlbybpaxh\",\"primaryIpv6Prefix\":\"ysovsn\",\"secondaryIpv4Prefix\":\"hanzgesfhsha\",\"secondaryIpv6Prefix\":\"ahn\"}")
+            "{\"peerASN\":1142899317670827707,\"vlanId\":969077946,\"fabricASN\":1141161782410488574,\"peLoopbackIpAddress\":[\"zhrplcxfmbzqu\",\"utqmhbt\"],\"bmpConfiguration\":{\"configurationState\":\"Disabled\"},\"prefixLimits\":[{\"maximumRoutes\":823035085},{\"maximumRoutes\":330678944},{\"maximumRoutes\":249030985}],\"primaryIpv4Prefix\":\"vxjdqosxzmdz\",\"primaryIpv6Prefix\":\"bqfufke\",\"secondaryIpv4Prefix\":\"fkicxhsevmnkggh\",\"secondaryIpv6Prefix\":\"ryjok\"}")
             .toObject(OptionBLayer3Configuration.class);
-        Assertions.assertEquals("ovljlbzdlbybpaxh", model.primaryIpv4Prefix());
-        Assertions.assertEquals("ysovsn", model.primaryIpv6Prefix());
-        Assertions.assertEquals("hanzgesfhsha", model.secondaryIpv4Prefix());
-        Assertions.assertEquals("ahn", model.secondaryIpv6Prefix());
-        Assertions.assertEquals(4546698248555011124L, model.peerAsn());
-        Assertions.assertEquals(1259597547, model.vlanId());
-        Assertions.assertEquals("uz", model.peLoopbackIpAddress().get(0));
+        Assertions.assertEquals("vxjdqosxzmdz", model.primaryIpv4Prefix());
+        Assertions.assertEquals("bqfufke", model.primaryIpv6Prefix());
+        Assertions.assertEquals("fkicxhsevmnkggh", model.secondaryIpv4Prefix());
+        Assertions.assertEquals("ryjok", model.secondaryIpv6Prefix());
+        Assertions.assertEquals(1142899317670827707L, model.peerAsn());
+        Assertions.assertEquals(969077946, model.vlanId());
+        Assertions.assertEquals("zhrplcxfmbzqu", model.peLoopbackIpAddress().get(0));
         Assertions.assertEquals(BmpConfigurationState.DISABLED, model.bmpConfiguration().configurationState());
-        Assertions.assertEquals(569782692, model.prefixLimits().get(0).maximumRoutes());
+        Assertions.assertEquals(823035085, model.prefixLimits().get(0).maximumRoutes());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        OptionBLayer3Configuration model = new OptionBLayer3Configuration().withPrimaryIpv4Prefix("ovljlbzdlbybpaxh")
-            .withPrimaryIpv6Prefix("ysovsn")
-            .withSecondaryIpv4Prefix("hanzgesfhsha")
-            .withSecondaryIpv6Prefix("ahn")
-            .withPeerAsn(4546698248555011124L)
-            .withVlanId(1259597547)
-            .withPeLoopbackIpAddress(Arrays.asList("uz", "ilmciwu"))
+        OptionBLayer3Configuration model = new OptionBLayer3Configuration().withPrimaryIpv4Prefix("vxjdqosxzmdz")
+            .withPrimaryIpv6Prefix("bqfufke")
+            .withSecondaryIpv4Prefix("fkicxhsevmnkggh")
+            .withSecondaryIpv6Prefix("ryjok")
+            .withPeerAsn(1142899317670827707L)
+            .withVlanId(969077946)
+            .withPeLoopbackIpAddress(Arrays.asList("zhrplcxfmbzqu", "utqmhbt"))
             .withBmpConfiguration(new NniBmpProperties().withConfigurationState(BmpConfigurationState.DISABLED))
-            .withPrefixLimits(Arrays.asList(new OptionBLayer3PrefixLimitProperties().withMaximumRoutes(569782692)));
+            .withPrefixLimits(Arrays.asList(new OptionBLayer3PrefixLimitProperties().withMaximumRoutes(823035085),
+                new OptionBLayer3PrefixLimitProperties().withMaximumRoutes(330678944),
+                new OptionBLayer3PrefixLimitProperties().withMaximumRoutes(249030985)));
         model = BinaryData.fromObject(model).toObject(OptionBLayer3Configuration.class);
-        Assertions.assertEquals("ovljlbzdlbybpaxh", model.primaryIpv4Prefix());
-        Assertions.assertEquals("ysovsn", model.primaryIpv6Prefix());
-        Assertions.assertEquals("hanzgesfhsha", model.secondaryIpv4Prefix());
-        Assertions.assertEquals("ahn", model.secondaryIpv6Prefix());
-        Assertions.assertEquals(4546698248555011124L, model.peerAsn());
-        Assertions.assertEquals(1259597547, model.vlanId());
-        Assertions.assertEquals("uz", model.peLoopbackIpAddress().get(0));
+        Assertions.assertEquals("vxjdqosxzmdz", model.primaryIpv4Prefix());
+        Assertions.assertEquals("bqfufke", model.primaryIpv6Prefix());
+        Assertions.assertEquals("fkicxhsevmnkggh", model.secondaryIpv4Prefix());
+        Assertions.assertEquals("ryjok", model.secondaryIpv6Prefix());
+        Assertions.assertEquals(1142899317670827707L, model.peerAsn());
+        Assertions.assertEquals(969077946, model.vlanId());
+        Assertions.assertEquals("zhrplcxfmbzqu", model.peLoopbackIpAddress().get(0));
         Assertions.assertEquals(BmpConfigurationState.DISABLED, model.bmpConfiguration().configurationState());
-        Assertions.assertEquals(569782692, model.prefixLimits().get(0).maximumRoutes());
+        Assertions.assertEquals(823035085, model.prefixLimits().get(0).maximumRoutes());
     }
 }

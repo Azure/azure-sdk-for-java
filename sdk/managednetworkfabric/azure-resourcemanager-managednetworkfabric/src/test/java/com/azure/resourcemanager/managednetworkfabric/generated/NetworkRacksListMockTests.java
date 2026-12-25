@@ -23,7 +23,7 @@ public final class NetworkRacksListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"networkRackType\":\"Combined\",\"networkFabricId\":\"pgqxekbv\",\"networkDevices\":[\"umqoqwv\",\"b\"],\"lastOperation\":{\"details\":\"eigngrzvegxm\"},\"provisioningState\":\"Canceled\",\"configurationState\":\"Deprovisioned\",\"annotation\":\"zewlww\"},\"location\":\"pvpc\",\"tags\":{\"vfctsfujdapc\":\"ovzkwhdtf\",\"tddydbat\":\"gamgbnktg\",\"rwsdy\":\"xkwcolna\"},\"id\":\"ahnidpcpmv\",\"name\":\"zhdsaqmekgtkoj\",\"type\":\"ruhzvveerwlehs\"}]}";
+            = "{\"value\":[{\"properties\":{\"networkRackType\":\"Combined\",\"networkFabricId\":\"kgpipwtrt\",\"networkDevices\":[\"ipbddhfkjsqq\",\"unoa\",\"zkefz\"],\"lastOperation\":{\"details\":\"hvaovoqonqjl\"},\"provisioningState\":\"Accepted\",\"configurationState\":\"Provisioned\",\"annotation\":\"ytrhhm\"},\"location\":\"wtyzbnmst\",\"tags\":{\"mcprg\":\"fgzovbbcsbcfe\",\"gvxhw\":\"chfssbqwvr\",\"mfbl\":\"qipfrrvngill\",\"mdffoibx\":\"gekouxurlifc\"},\"id\":\"gcuppwsgawq\",\"name\":\"renjzlqbteftctpz\",\"type\":\"ox\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -34,10 +34,10 @@ public final class NetworkRacksListMockTests {
 
         PagedIterable<NetworkRack> response = manager.networkRacks().list(com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("pvpc", response.iterator().next().location());
-        Assertions.assertEquals("ovzkwhdtf", response.iterator().next().tags().get("vfctsfujdapc"));
+        Assertions.assertEquals("wtyzbnmst", response.iterator().next().location());
+        Assertions.assertEquals("fgzovbbcsbcfe", response.iterator().next().tags().get("mcprg"));
         Assertions.assertEquals(NetworkRackType.COMBINED, response.iterator().next().networkRackType());
-        Assertions.assertEquals("pgqxekbv", response.iterator().next().networkFabricId());
-        Assertions.assertEquals("zewlww", response.iterator().next().annotation());
+        Assertions.assertEquals("kgpipwtrt", response.iterator().next().networkFabricId());
+        Assertions.assertEquals("ytrhhm", response.iterator().next().annotation());
     }
 }

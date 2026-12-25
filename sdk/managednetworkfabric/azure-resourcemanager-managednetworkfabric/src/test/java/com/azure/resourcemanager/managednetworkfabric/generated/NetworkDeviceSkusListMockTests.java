@@ -24,7 +24,7 @@ public final class NetworkDeviceSkusListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"model\":\"zfyg\",\"manufacturer\":\"fafca\",\"supportedVersions\":[{\"version\":\"lieqdwocufcshqf\",\"vendorOsVersion\":\"c\",\"vendorFirmwareVersion\":\"fofwqdroqk\",\"isDefault\":\"True\"},{\"version\":\"lbkzctqbvntl\",\"vendorOsVersion\":\"gj\",\"vendorFirmwareVersion\":\"xqoydyislepdbsi\",\"isDefault\":\"True\"}],\"supportedRoleTypes\":[\"CE\",\"CE\",\"TS\",\"TS\"],\"interfaces\":[{\"identifier\":\"ytbjbm\",\"interfaceType\":\"mtxbi\",\"supportedConnectorTypes\":[{}]},{\"identifier\":\"g\",\"interfaceType\":\"otvocjk\",\"supportedConnectorTypes\":[{}]},{\"identifier\":\"wyvtrs\",\"interfaceType\":\"dmtfnbv\",\"supportedConnectorTypes\":[{}]}],\"provisioningState\":\"Updating\"},\"id\":\"miqbdi\",\"name\":\"hjxcdhpdlxwsfdd\",\"type\":\"qpfynt\"}]}";
+            = "{\"value\":[{\"properties\":{\"model\":\"qcapbkfvowzbk\",\"manufacturer\":\"qpzdpu\",\"supportedVersions\":[{\"version\":\"mohqzzkpl\",\"vendorOsVersion\":\"camseiauveen\",\"vendorFirmwareVersion\":\"jgfpqwwugfwpvj\",\"isDefault\":\"False\"},{\"version\":\"qaibkye\",\"vendorOsVersion\":\"feehdy\",\"vendorFirmwareVersion\":\"ybztlylhdxcjqdvc\",\"isDefault\":\"False\"},{\"version\":\"k\",\"vendorOsVersion\":\"xf\",\"vendorFirmwareVersion\":\"hvecjhbttmhneqd\",\"isDefault\":\"True\"},{\"version\":\"yxx\",\"vendorOsVersion\":\"abqlakknaacseqo\",\"vendorFirmwareVersion\":\"jsf\",\"isDefault\":\"False\"}],\"supportedRoleTypes\":[\"CE\"],\"interfaces\":[{\"identifier\":\"tdje\",\"interfaceType\":\"meuimlhyzezci\",\"supportedConnectorTypes\":[{},{}]},{\"identifier\":\"v\",\"interfaceType\":\"qlqgy\",\"supportedConnectorTypes\":[{},{}]},{\"identifier\":\"elyjduzapnopoto\",\"interfaceType\":\"rrqcaglyt\",\"supportedConnectorTypes\":[{},{},{}]}],\"provisioningState\":\"Succeeded\"},\"id\":\"czmzuwrceh\",\"name\":\"wcec\",\"type\":\"eaqaviq\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -35,16 +35,17 @@ public final class NetworkDeviceSkusListMockTests {
 
         PagedIterable<NetworkDeviceSku> response = manager.networkDeviceSkus().list(com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("zfyg", response.iterator().next().model());
-        Assertions.assertEquals("fafca", response.iterator().next().manufacturer());
-        Assertions.assertEquals("lieqdwocufcshqf", response.iterator().next().supportedVersions().get(0).version());
-        Assertions.assertEquals("c", response.iterator().next().supportedVersions().get(0).vendorOsVersion());
-        Assertions.assertEquals("fofwqdroqk",
+        Assertions.assertEquals("qcapbkfvowzbk", response.iterator().next().model());
+        Assertions.assertEquals("qpzdpu", response.iterator().next().manufacturer());
+        Assertions.assertEquals("mohqzzkpl", response.iterator().next().supportedVersions().get(0).version());
+        Assertions.assertEquals("camseiauveen",
+            response.iterator().next().supportedVersions().get(0).vendorOsVersion());
+        Assertions.assertEquals("jgfpqwwugfwpvj",
             response.iterator().next().supportedVersions().get(0).vendorFirmwareVersion());
-        Assertions.assertEquals(BooleanEnumProperty.TRUE,
+        Assertions.assertEquals(BooleanEnumProperty.FALSE,
             response.iterator().next().supportedVersions().get(0).isDefault());
         Assertions.assertEquals(NetworkDeviceRoleName.CE, response.iterator().next().supportedRoleTypes().get(0));
-        Assertions.assertEquals("ytbjbm", response.iterator().next().interfaces().get(0).identifier());
-        Assertions.assertEquals("mtxbi", response.iterator().next().interfaces().get(0).interfaceType());
+        Assertions.assertEquals("tdje", response.iterator().next().interfaces().get(0).identifier());
+        Assertions.assertEquals("meuimlhyzezci", response.iterator().next().interfaces().get(0).interfaceType());
     }
 }

@@ -17,11 +17,11 @@ public final class NetworkInterfaceInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NetworkInterfaceInner model = BinaryData.fromString(
-            "{\"properties\":{\"physicalIdentifier\":\"fs\",\"connectedTo\":\"izhqikmgobl\",\"interfaceType\":\"Management\",\"ipv4Address\":\"cdiiisklbonx\",\"ipv6Address\":\"pjxvtrkfkg\",\"description\":\"jqnnpjwkosnyxi\",\"additionalDescription\":\"oujjcx\",\"lastOperation\":{\"details\":\"mrlhnzkwops\"},\"networkFabricId\":\"yinxu\",\"provisioningState\":\"Succeeded\",\"administrativeState\":\"RMA\",\"configurationState\":\"Provisioning\",\"annotation\":\"ezbfqployuek\"},\"identity\":{\"principalId\":\"vuftrsvjmnsvu\",\"tenantId\":\"jktvolef\",\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentities\":{\"ampqocl\":{\"principalId\":\"pkdbx\",\"clientId\":\"fb\"}}},\"id\":\"nmxynlsuqbwzst\",\"name\":\"k\",\"type\":\"gvp\"}")
+            "{\"properties\":{\"physicalIdentifier\":\"nctigpksywi\",\"connectedTo\":\"lktgkdp\",\"interfaceType\":\"Management\",\"ipv4Address\":\"ytdc\",\"ipv6Address\":\"fuhbdwbvjsbg\",\"description\":\"amoaxcaytnpk\",\"additionalDescription\":\"pbltc\",\"lastOperation\":{\"details\":\"xheeocnqo\"},\"networkFabricId\":\"vepvlryszfhdxyf\",\"provisioningState\":\"Succeeded\",\"administrativeState\":\"EnabledDegraded\",\"configurationState\":\"Rejected\",\"operationalState\":\"Down\",\"annotation\":\"vzfuxnvkdslco\"},\"identity\":{\"principalId\":\"tfuehouisak\",\"tenantId\":\"jfddxqfussub\",\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentities\":{\"ffjdhgslormhbt\":{\"principalId\":\"jvailfauyvxpqw\",\"clientId\":\"qdgwbztrthldwvog\"},\"yg\":{\"principalId\":\"cvxkylhc\",\"clientId\":\"dylmnqun\"},\"pjimvrrqfibpkwm\":{\"principalId\":\"tmsgkwedwl\",\"clientId\":\"zhgbgbhudh\"},\"upngyhy\":{\"principalId\":\"rlfizju\",\"clientId\":\"ndi\"}}},\"id\":\"yafewcmodxw\",\"name\":\"uytxnxr\",\"type\":\"x\"}")
             .toObject(NetworkInterfaceInner.class);
         Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED, model.identity().type());
-        Assertions.assertEquals("oujjcx", model.additionalDescription());
-        Assertions.assertEquals("ezbfqployuek", model.annotation());
+        Assertions.assertEquals("pbltc", model.additionalDescription());
+        Assertions.assertEquals("vzfuxnvkdslco", model.annotation());
     }
 
     @org.junit.jupiter.api.Test
@@ -29,13 +29,15 @@ public final class NetworkInterfaceInnerTests {
         NetworkInterfaceInner model = new NetworkInterfaceInner()
             .withIdentity(
                 new ManagedServiceIdentity().withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED)
-                    .withUserAssignedIdentities(mapOf("ampqocl", new UserAssignedIdentity())))
-            .withAdditionalDescription("oujjcx")
-            .withAnnotation("ezbfqployuek");
+                    .withUserAssignedIdentities(
+                        mapOf("ffjdhgslormhbt", new UserAssignedIdentity(), "yg", new UserAssignedIdentity(),
+                            "pjimvrrqfibpkwm", new UserAssignedIdentity(), "upngyhy", new UserAssignedIdentity())))
+            .withAdditionalDescription("pbltc")
+            .withAnnotation("vzfuxnvkdslco");
         model = BinaryData.fromObject(model).toObject(NetworkInterfaceInner.class);
         Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED, model.identity().type());
-        Assertions.assertEquals("oujjcx", model.additionalDescription());
-        Assertions.assertEquals("ezbfqployuek", model.annotation());
+        Assertions.assertEquals("pbltc", model.additionalDescription());
+        Assertions.assertEquals("vzfuxnvkdslco", model.annotation());
     }
 
     // Use "Map.of" if available

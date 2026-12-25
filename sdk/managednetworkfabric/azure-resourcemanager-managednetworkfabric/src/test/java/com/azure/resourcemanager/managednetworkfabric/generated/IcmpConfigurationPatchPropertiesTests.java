@@ -12,16 +12,16 @@ import org.junit.jupiter.api.Assertions;
 public final class IcmpConfigurationPatchPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        IcmpConfigurationPatchProperties model = BinaryData.fromString("{\"icmpTypes\":[\"ejchcsrlz\",\"nmzlanru\"]}")
+        IcmpConfigurationPatchProperties model = BinaryData.fromString("{\"icmpTypes\":[\"l\",\"inkfscj\"]}")
             .toObject(IcmpConfigurationPatchProperties.class);
-        Assertions.assertEquals("ejchcsrlz", model.icmpTypes().get(0));
+        Assertions.assertEquals("l", model.icmpTypes().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         IcmpConfigurationPatchProperties model
-            = new IcmpConfigurationPatchProperties().withIcmpTypes(Arrays.asList("ejchcsrlz", "nmzlanru"));
+            = new IcmpConfigurationPatchProperties().withIcmpTypes(Arrays.asList("l", "inkfscj"));
         model = BinaryData.fromObject(model).toObject(IcmpConfigurationPatchProperties.class);
-        Assertions.assertEquals("ejchcsrlz", model.icmpTypes().get(0));
+        Assertions.assertEquals("l", model.icmpTypes().get(0));
     }
 }

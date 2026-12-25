@@ -18,45 +18,49 @@ public final class StatementActionPatchPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         StatementActionPatchProperties model = BinaryData.fromString(
-            "{\"localPreference\":7956415939657825690,\"actionType\":\"Permit\",\"ipCommunityProperties\":{\"add\":{\"ipCommunityIds\":[\"lghkvoxdpor\",\"k\",\"vbkutogecyqoy\"]},\"delete\":{\"ipCommunityIds\":[\"bvqnpwdwdmuvya\"]},\"set\":{\"ipCommunityIds\":[\"pwxnblzrmi\",\"k\"]}},\"ipExtendedCommunityProperties\":{\"add\":{\"ipExtendedCommunityIds\":[\"jbpn\",\"dhfrvsi\"]},\"delete\":{\"ipExtendedCommunityIds\":[\"npcjn\",\"affwcgjjioqw\"]},\"set\":{\"ipExtendedCommunityIds\":[\"dkpnmwrfuqjdeby\",\"q\",\"cnbgibklscwdko\"]}}}")
+            "{\"localPreference\":6883662784096822602,\"actionType\":\"Continue\",\"ipCommunityProperties\":{\"add\":{\"ipCommunityIds\":[\"rijbiterqfu\"]},\"delete\":{\"ipCommunityIds\":[\"canl\",\"fqddwwpgc\",\"awupqkv\"]},\"set\":{\"ipCommunityIds\":[\"eefrxzwvcv\",\"jdqd\",\"gwxja\",\"bdvpcdzdbjzxrpx\"]}},\"ipExtendedCommunityProperties\":{\"add\":{\"ipExtendedCommunityIds\":[\"pirvdonkaqng\",\"gjgcwwuusjj\",\"tcyznrhighnxh\"]},\"delete\":{\"ipExtendedCommunityIds\":[\"nktsvwqdarjteq\",\"ujmmkni\",\"uksttxime\"]},\"set\":{\"ipExtendedCommunityIds\":[\"flgmecweohl\",\"rptjwvzapybde\"]}}}")
             .toObject(StatementActionPatchProperties.class);
-        Assertions.assertEquals(7956415939657825690L, model.localPreference());
-        Assertions.assertEquals(RoutePolicyActionType.PERMIT, model.actionType());
-        Assertions.assertEquals("lghkvoxdpor", model.ipCommunityProperties().add().ipCommunityIds().get(0));
-        Assertions.assertEquals("bvqnpwdwdmuvya", model.ipCommunityProperties().delete().ipCommunityIds().get(0));
-        Assertions.assertEquals("pwxnblzrmi", model.ipCommunityProperties().set().ipCommunityIds().get(0));
-        Assertions.assertEquals("jbpn", model.ipExtendedCommunityProperties().add().ipExtendedCommunityIds().get(0));
-        Assertions.assertEquals("npcjn",
+        Assertions.assertEquals(6883662784096822602L, model.localPreference());
+        Assertions.assertEquals(RoutePolicyActionType.CONTINUE, model.actionType());
+        Assertions.assertEquals("rijbiterqfu", model.ipCommunityProperties().add().ipCommunityIds().get(0));
+        Assertions.assertEquals("canl", model.ipCommunityProperties().delete().ipCommunityIds().get(0));
+        Assertions.assertEquals("eefrxzwvcv", model.ipCommunityProperties().set().ipCommunityIds().get(0));
+        Assertions.assertEquals("pirvdonkaqng",
+            model.ipExtendedCommunityProperties().add().ipExtendedCommunityIds().get(0));
+        Assertions.assertEquals("nktsvwqdarjteq",
             model.ipExtendedCommunityProperties().delete().ipExtendedCommunityIds().get(0));
-        Assertions.assertEquals("dkpnmwrfuqjdeby",
+        Assertions.assertEquals("flgmecweohl",
             model.ipExtendedCommunityProperties().set().ipExtendedCommunityIds().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         StatementActionPatchProperties model = new StatementActionPatchProperties()
-            .withLocalPreference(7956415939657825690L)
-            .withActionType(RoutePolicyActionType.PERMIT)
+            .withLocalPreference(6883662784096822602L)
+            .withActionType(RoutePolicyActionType.CONTINUE)
             .withIpCommunityProperties(new ActionIpCommunityPatchProperties()
-                .withAdd(new IpCommunityIdList().withIpCommunityIds(Arrays.asList("lghkvoxdpor", "k", "vbkutogecyqoy")))
-                .withDelete(new IpCommunityIdList().withIpCommunityIds(Arrays.asList("bvqnpwdwdmuvya")))
-                .withSet(new IpCommunityIdList().withIpCommunityIds(Arrays.asList("pwxnblzrmi", "k"))))
+                .withAdd(new IpCommunityIdList().withIpCommunityIds(Arrays.asList("rijbiterqfu")))
+                .withDelete(new IpCommunityIdList().withIpCommunityIds(Arrays.asList("canl", "fqddwwpgc", "awupqkv")))
+                .withSet(new IpCommunityIdList()
+                    .withIpCommunityIds(Arrays.asList("eefrxzwvcv", "jdqd", "gwxja", "bdvpcdzdbjzxrpx"))))
             .withIpExtendedCommunityProperties(new ActionIpExtendedCommunityPatchProperties()
-                .withAdd(new IpExtendedCommunityIdList().withIpExtendedCommunityIds(Arrays.asList("jbpn", "dhfrvsi")))
-                .withDelete(
-                    new IpExtendedCommunityIdList().withIpExtendedCommunityIds(Arrays.asList("npcjn", "affwcgjjioqw")))
+                .withAdd(new IpExtendedCommunityIdList()
+                    .withIpExtendedCommunityIds(Arrays.asList("pirvdonkaqng", "gjgcwwuusjj", "tcyznrhighnxh")))
+                .withDelete(new IpExtendedCommunityIdList()
+                    .withIpExtendedCommunityIds(Arrays.asList("nktsvwqdarjteq", "ujmmkni", "uksttxime")))
                 .withSet(new IpExtendedCommunityIdList()
-                    .withIpExtendedCommunityIds(Arrays.asList("dkpnmwrfuqjdeby", "q", "cnbgibklscwdko"))));
+                    .withIpExtendedCommunityIds(Arrays.asList("flgmecweohl", "rptjwvzapybde"))));
         model = BinaryData.fromObject(model).toObject(StatementActionPatchProperties.class);
-        Assertions.assertEquals(7956415939657825690L, model.localPreference());
-        Assertions.assertEquals(RoutePolicyActionType.PERMIT, model.actionType());
-        Assertions.assertEquals("lghkvoxdpor", model.ipCommunityProperties().add().ipCommunityIds().get(0));
-        Assertions.assertEquals("bvqnpwdwdmuvya", model.ipCommunityProperties().delete().ipCommunityIds().get(0));
-        Assertions.assertEquals("pwxnblzrmi", model.ipCommunityProperties().set().ipCommunityIds().get(0));
-        Assertions.assertEquals("jbpn", model.ipExtendedCommunityProperties().add().ipExtendedCommunityIds().get(0));
-        Assertions.assertEquals("npcjn",
+        Assertions.assertEquals(6883662784096822602L, model.localPreference());
+        Assertions.assertEquals(RoutePolicyActionType.CONTINUE, model.actionType());
+        Assertions.assertEquals("rijbiterqfu", model.ipCommunityProperties().add().ipCommunityIds().get(0));
+        Assertions.assertEquals("canl", model.ipCommunityProperties().delete().ipCommunityIds().get(0));
+        Assertions.assertEquals("eefrxzwvcv", model.ipCommunityProperties().set().ipCommunityIds().get(0));
+        Assertions.assertEquals("pirvdonkaqng",
+            model.ipExtendedCommunityProperties().add().ipExtendedCommunityIds().get(0));
+        Assertions.assertEquals("nktsvwqdarjteq",
             model.ipExtendedCommunityProperties().delete().ipExtendedCommunityIds().get(0));
-        Assertions.assertEquals("dkpnmwrfuqjdeby",
+        Assertions.assertEquals("flgmecweohl",
             model.ipExtendedCommunityProperties().set().ipExtendedCommunityIds().get(0));
     }
 }
