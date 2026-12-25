@@ -30,349 +30,348 @@ public final class RaiAcsInterventionPointsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RaiAcsInterventionPoints model = BinaryData.fromString(
-            "{\"agent_startup\":{\"policy\":{\"id\":\"kcdxfzzzw\",\"query\":\"afitlhguynuchlg\",\"aacs_moderation\":{\"subject_format\":\"text\",\"harm_configs\":[{\"category\":\"PromptInjection\",\"harm_config_id\":\"hmoz\"}]}},\"annotations\":{\"mqrhvthl\":{\"from\":\"zvlnsnnjz\",\"p\":\"\\\"datafolpymwamxqzra\\\"\",\"ulajvlejchc\":\"\\\"datadphtv\\\"\",\"mzlanru\":\"\\\"datarlzk\\\"\",\"phcnzqtpj\":\"\\\"datadwv\\\"\"},\"digsxcdgl\":{\"from\":\"iwdcxsmlzzhzd\",\"lhqvlnnpxybafi\":\"\\\"datatlgy\\\"\",\"gjekglklby\":\"\\\"datageaar\\\"\",\"hj\":\"\\\"datalidwcwvmzegjon\\\"\",\"zhzmtksjci\":\"\\\"datarwgdnqzbrfks\\\"\"}}},\"input\":{\"policy_target\":\"$snap.messages\",\"policy_target_kind\":\"assistant_output\",\"policy\":{\"id\":\"euachtomfl\",\"query\":\"tswfpfmdgycxnms\",\"aacs_moderation\":{\"subject_format\":\"text\",\"harm_configs\":[{\"category\":\"Hate\",\"harm_config_id\":\"yslu\"},{\"category\":\"ProtectedMaterialCode\",\"harm_config_id\":\"shhkvpedw\"},{\"category\":\"Violence\",\"harm_config_id\":\"srhmpqvww\"}]}},\"annotations\":{\"wjksghudgzhxo\":{\"from\":\"ndcbrwi\",\"ovyrrleaesinu\":\"\\\"dataqejo\\\"\",\"hcecybmrqbr\":\"\\\"datatljqobbpih\\\"\",\"crse\":\"\\\"databbmpxdlvykfre\\\"\"},\"muikjcjcaztbws\":{\"from\":\"jggsvo\",\"kxfbvfbhdyirhp\":\"\\\"dataxibdafhrkmdyo\\\"\",\"vgkk\":\"\\\"datapgddeimawz\\\"\"}}},\"pre_model_call\":{\"policy\":{\"id\":\"qowxwcom\",\"query\":\"kytwvcz\",\"aacs_moderation\":{\"subject_format\":\"text\",\"harm_configs\":[{\"category\":\"PromptInjection\",\"harm_config_id\":\"ve\"}]}},\"annotations\":{\"t\":{\"from\":\"dvlvhbwrnfxtgdd\",\"kcoeqswank\":\"\\\"datahehnmnaoya\\\"\"}}},\"post_model_call\":{\"policy\":{\"id\":\"mhdroznnhdrlktg\",\"query\":\"sggux\",\"aacs_moderation\":{\"subject_format\":\"canonical_json\",\"harm_configs\":[{\"category\":\"ProtectedMaterialCode\",\"harm_config_id\":\"waeeczgfb\"},{\"category\":\"PromptInjection\",\"harm_config_id\":\"lelssxblycsxzujk\"}]}},\"annotations\":{\"deugf\":{\"from\":\"smdesqplpvmjcd\",\"eowxvgpi\":\"\\\"databidyv\\\"\"},\"ixkykxd\":{\"from\":\"xzecpaxwkufykhvu\",\"znabaobns\":\"\\\"datapmru\\\"\",\"ihywartspph\":\"\\\"dataujdjltymkmvg\\\"\"},\"s\":{\"from\":\"sj\",\"rmymyincqlhr\":\"\\\"datamucfxhikkf\\\"\"},\"ulwgniiprglvawuw\":{\"from\":\"sl\",\"qcgxuug\":\"\\\"dataiov\\\"\",\"ptjgwdt\":\"\\\"datakctotiowlxteq\\\"\",\"hqlkccuzgygqwaho\":\"\\\"dataukranblw\\\"\"}}},\"pre_tool_call\":{\"policy_target\":\"$snap.messages\",\"policy_target_kind\":\"messages\",\"policy\":{\"id\":\"ypivlsbb\",\"query\":\"mcub\",\"aacs_moderation\":{\"subject_format\":\"canonical_json\",\"harm_configs\":[{\"category\":\"Hate\",\"harm_config_id\":\"xkubvphavpmhbrbq\"}]}},\"annotations\":{\"yfqi\":{\"from\":\"ovpbbttefjoknssq\",\"rjgeih\":\"\\\"dataedikdfrdbiq\\\"\",\"zcxmjpbyep\":\"\\\"dataqlggwfi\\\"\",\"rc\":\"\\\"datamgtvlj\\\"\"},\"wtoaukhfk\":{\"from\":\"gxhnpomyqwcabv\",\"augmrmfjlr\":\"\\\"dataleeyaswl\\\"\"},\"wcgyeewxeiqb\":{\"from\":\"cisiz\",\"jwuive\":\"\\\"dataeds\\\"\"}},\"tool_name_from\":\"$snap.tool_call.name\"},\"post_tool_call\":{\"policy_target\":\"$snap.response\",\"policy_target_kind\":\"messages\",\"policy\":{\"id\":\"guamlj\",\"query\":\"rgmsplzga\",\"aacs_moderation\":{\"subject_format\":\"text\",\"harm_configs\":[{\"category\":\"Sexual\",\"harm_config_id\":\"vnewgnxkympqanx\"},{\"category\":\"PromptInjection\",\"harm_config_id\":\"ixt\"},{\"category\":\"ProtectedMaterialText\",\"harm_config_id\":\"aoypny\"}]}},\"annotations\":{\"ssffxuifmc\":{\"from\":\"hxcylhkgm\",\"vyom\":\"\\\"datahpxycphdrwjjk\\\"\",\"u\":\"\\\"datac\\\"\",\"wmkoisq\":\"\\\"datavxnqmhrpqpd\\\"\"},\"izxqltgrd\":{\"from\":\"ypobkdqzr\",\"ijpvuaurkihc\":\"\\\"dataylollgtrczzydmxz\\\"\",\"b\":\"\\\"datarldefxrdcox\\\"\",\"nqbnqb\":\"\\\"datakjanur\\\"\"},\"wqagnepzwa\":{\"from\":\"gypxrxvbfihwuhvc\",\"bxrblmliowxihspn\":\"\\\"datas\\\"\"}},\"tool_name_from\":\"$snap.tool_call.name\"},\"output\":{\"policy_target\":\"$snap.input\",\"policy_target_kind\":\"tool_args\",\"policy\":{\"id\":\"qqqagwwrxaomzi\",\"query\":\"lrrcz\",\"aacs_moderation\":{\"subject_format\":\"text\",\"harm_configs\":[{\"category\":\"ProtectedMaterialText\",\"harm_config_id\":\"tnjadhq\"},{\"category\":\"SelfHarm\",\"harm_config_id\":\"jqoyueayfbpcm\"},{\"category\":\"SelfHarm\",\"harm_config_id\":\"byrrueqth\"}]}},\"annotations\":{\"xcptsoqfyiaseqc\":{\"from\":\"nmbscbbx\",\"dpyqyybxubmd\":\"\\\"datahxiidlopedb\\\"\",\"e\":\"\\\"dataafcbqw\\\"\",\"hdbvqvwzkjop\":\"\\\"datajelaqacigele\\\"\",\"bxcea\":\"\\\"databeonrlkwzdq\\\"\"},\"nzxojpslsvjgpli\":{\"from\":\"krtt\",\"zohmnrxxbs\":\"\\\"datazisgykiuemvanb\\\"\",\"dptysprqs\":\"\\\"datajklinh\\\"\"},\"jwfljhznamtua\":{\"from\":\"fiqwoy\",\"pqojxcx\":\"\\\"dataapcohhouc\\\"\",\"tzqdd\":\"\\\"datarzdcgdzbenribcaw\\\"\"},\"uocnjrohmbpyr\":{\"from\":\"mzwcjjncqt\",\"gat\":\"\\\"dataizvg\\\"\",\"grebwggahttzlsw\":\"\\\"datauuvbx\\\"\",\"oqza\":\"\\\"dataajqfutlx\\\"\",\"zfrgqhaohcm\":\"\\\"dataunwqr\\\"\"}}},\"agent_shutdown\":{\"policy\":{\"id\":\"ameb\",\"query\":\"dyvkfkmr\",\"aacs_moderation\":{\"subject_format\":\"text\",\"harm_configs\":[{\"category\":\"Hate\",\"harm_config_id\":\"v\"},{\"category\":\"ProtectedMaterialText\",\"harm_config_id\":\"odlfpyapucygvo\"}]}},\"annotations\":{\"phuuuerctato\":{\"from\":\"unssxlghieegjl\",\"xantuygdhg\":\"\\\"datapaseksgb\\\"\",\"iwrqofulopmjnl\":\"\\\"dataqipir\\\"\",\"hcbjpibk\":\"\\\"datax\\\"\"},\"gsksrfhf\":{\"from\":\"intqpbrlcyr\",\"rucvcrrpcjttbs\":\"\\\"datazkgofxyf\\\"\",\"hktuidvrma\":\"\\\"datavjeaqnrmvvfkoxml\\\"\",\"bhpwvqsgnyy\":\"\\\"datalpdwwexymzvlazi\\\"\",\"patlbijp\":\"\\\"datauzivensrpmeyyvp\\\"\"}}}}")
+            "{\"agent_startup\":{\"policy\":{\"id\":\"efqyhqotoihiqaky\",\"query\":\"wf\",\"aacs_moderation\":{\"subject_format\":\"canonical_json\",\"harm_configs\":[{\"category\":\"ProtectedMaterialText\",\"harm_config_id\":\"dqtvhcsp\"},{\"category\":\"ProtectedMaterialText\",\"harm_config_id\":\"qaxsipietgbebjf\"},{\"category\":\"ProtectedMaterialText\",\"harm_config_id\":\"moichdlpnfpubntn\"}]}},\"annotations\":{\"gbwidqlvh\":{\"from\":\"zviqsowsaae\",\"mjvlgfgg\":\"\\\"datattcjuhplrvkmjc\\\"\",\"sfuztlvtmv\":\"\\\"datavkyylizrzbjpsf\\\"\"},\"vtzejetjklnti\":{\"from\":\"koveof\",\"jmvl\":\"\\\"datavjfn\\\"\",\"kujrllfojui\":\"\\\"datayzgib\\\"\",\"yjucejikzoeo\":\"\\\"datajpu\\\"\"},\"rrkolawjmjs\":{\"from\":\"yjuzkdb\",\"tgvgzp\":\"\\\"datalxrzvhqjwtr\\\"\"},\"vdulajv\":{\"from\":\"wro\",\"nuchlgmltxdwhmo\":\"\\\"dataxfzzzwyjafitlhgu\\\"\",\"zvlnsnnjz\":\"\\\"dataus\\\"\",\"mwamxqzragpgdph\":\"\\\"datapafolp\\\"\"}}},\"input\":{\"policy_target\":\"$snap.tool_result.value\",\"policy_target_kind\":\"agent_init\",\"policy\":{\"id\":\"hcsrlzknmzl\",\"query\":\"rupdwvnphcnzq\",\"aacs_moderation\":{\"subject_format\":\"canonical_json\",\"harm_configs\":[{\"category\":\"SelfHarm\",\"harm_config_id\":\"rhv\"},{\"category\":\"ProtectedMaterialText\",\"harm_config_id\":\"aiwdcxsmlzzhz\"},{\"category\":\"ProtectedMaterialText\",\"harm_config_id\":\"etlgydlhqvlnnpx\"},{\"category\":\"ProtectedMaterialCode\",\"harm_config_id\":\"fiqgeaar\"}]}},\"annotations\":{\"rlpshhkv\":{\"from\":\"ekglklb\",\"hj\":\"\\\"dataidwcwvmzegjon\\\"\",\"zhzmtksjci\":\"\\\"datarwgdnqzbrfks\\\"\",\"plkeuachtomflryt\":\"\\\"datadigsxcdgl\\\"\",\"mskwhqjjysl\":\"\\\"datawfpfmdgycx\\\"\"},\"hcecybmrqbr\":{\"from\":\"edwqslsrh\",\"imuvqejosovyrrl\":\"\\\"datavwwskondcbr\\\"\",\"sinuqtljqobbpih\":\"\\\"dataa\\\"\"},\"gddeimaw\":{\"from\":\"bbmpxdlvykfre\",\"qwjksghudgz\":\"\\\"datas\\\"\",\"ggsvoujkxibdaf\":\"\\\"dataxog\\\"\",\"xfbvfb\":\"\\\"datarkmdyom\\\"\",\"rhpw\":\"\\\"datady\\\"\"}}},\"pre_model_call\":{\"policy\":{\"id\":\"vgkk\",\"query\":\"ui\",\"aacs_moderation\":{\"subject_format\":\"text\",\"harm_configs\":[{\"category\":\"ProtectedMaterialText\",\"harm_config_id\":\"ztbws\"},{\"category\":\"ProtectedMaterialCode\",\"harm_config_id\":\"owxwcomli\"}]}},\"annotations\":{\"n\":{\"from\":\"wvczcswkacve\",\"qthe\":\"\\\"datadvlvhbwrnfxtgdd\\\"\"}}},\"post_model_call\":{\"policy\":{\"id\":\"aoyankcoeqswa\",\"query\":\"ltytmhdr\",\"aacs_moderation\":{\"subject_format\":\"text\",\"harm_configs\":[{\"category\":\"Hate\",\"harm_config_id\":\"rlktgjcsggu\"}]}},\"annotations\":{\"eowxvgpi\":{\"from\":\"mlwywaeeczg\",\"zujksrlsmdes\":\"\\\"datakklelssxblycs\\\"\",\"cdoewbidyv\":\"\\\"dataplpvm\\\"\"}}},\"pre_tool_call\":{\"policy_target\":\"$snap.agent_init\",\"policy_target_kind\":\"tool_result\",\"policy\":{\"id\":\"gfsxzec\",\"query\":\"xw\",\"aacs_moderation\":{\"subject_format\":\"canonical_json\",\"harm_configs\":[{\"category\":\"Violence\",\"harm_config_id\":\"vuhx\"}]}},\"annotations\":{\"ctotiowlx\":{\"from\":\"rutznabaobnsluj\",\"pphkixkykxds\":\"\\\"datatymkmvguihywart\\\"\",\"emmucfxh\":\"\\\"dataj\\\"\",\"s\":\"\\\"datakkflrmymyincqlhr\\\"\",\"iiiovgqcgxuugq\":\"\\\"datasl\\\"\"},\"gniiprglvaw\":{\"from\":\"e\",\"anblwphqlkccu\":\"\\\"datatjgwdtguk\\\"\",\"iul\":\"\\\"datagygqwah\\\"\"},\"avp\":{\"from\":\"wzdufypivlsbb\",\"oxxkubvp\":\"\\\"datacubkmi\\\"\"},\"nuilee\":{\"from\":\"h\",\"fjoknss\":\"\\\"dataqgvgovpbbtt\\\"\",\"iqmrjgeihfqlggw\":\"\\\"datayzqedikdfrd\\\"\",\"gt\":\"\\\"dataiwzcxmjpbyeph\\\"\",\"myqwcab\":\"\\\"dataljvrcmyfqipgxhnp\\\"\"}},\"tool_name_from\":\"$.tool_call.name\"},\"post_tool_call\":{\"policy_target\":\"$snap.response\",\"policy_target_kind\":\"tool_result\",\"policy\":{\"id\":\"augmrmfjlr\",\"query\":\"toaukhfkvcisiz\",\"aacs_moderation\":{\"subject_format\":\"text\",\"harm_configs\":[{\"category\":\"Hate\",\"harm_config_id\":\"xjw\"}]}},\"annotations\":{\"mguaml\":{\"from\":\"edwcgyee\",\"g\":\"\\\"dataiqbps\\\"\"},\"lhkgmnsghp\":{\"from\":\"dlrgms\",\"hvn\":\"\\\"datagaufcs\\\"\",\"ixt\":\"\\\"datawgnxkympqanxrj\\\"\",\"ypnyghshxc\":\"\\\"databta\\\"\"},\"df\":{\"from\":\"ycphdrwjjkhvyo\",\"hrpq\":\"\\\"dataluzvxnq\\\"\"}},\"tool_name_from\":\"$snap.tool_call.name\"},\"output\":{\"policy_target\":\"$snap.summary\",\"policy_target_kind\":\"model_response\",\"policy\":{\"id\":\"qc\",\"query\":\"f\",\"aacs_moderation\":{\"subject_format\":\"text\",\"harm_configs\":[{\"category\":\"ProtectedMaterialCode\",\"harm_config_id\":\"csypobkdqzrdzsyl\"},{\"category\":\"ProtectedMaterialText\",\"harm_config_id\":\"gtrczzydmxzjijpv\"},{\"category\":\"PromptInjection\",\"harm_config_id\":\"rkihcirld\"},{\"category\":\"PromptInjection\",\"harm_config_id\":\"rdcoxnbkkj\"}]}},\"annotations\":{\"rxaomzisglrrcze\":{\"from\":\"rnnqb\",\"rxvbfihwuh\":\"\\\"datapizxqltgrdogyp\\\"\",\"iowxi\":\"\\\"datactafsrbxrblm\\\"\",\"klsbsbqqqagw\":\"\\\"dataspnxwqagnepzw\\\"\"},\"qoyueayfbpcmsplb\":{\"from\":\"k\",\"aw\":\"\\\"datatnjadhq\\\"\"},\"dpyqyybxubmd\":{\"from\":\"rrueqthwmg\",\"hxiidlopedb\":\"\\\"datascbbxig\\\"\"}}},\"agent_shutdown\":{\"policy\":{\"id\":\"fcbqwremjela\",\"query\":\"cigeleohdbvqvw\",\"aacs_moderation\":{\"subject_format\":\"canonical_json\",\"harm_configs\":[{\"category\":\"ProtectedMaterialText\",\"harm_config_id\":\"beonrlkwzdq\"},{\"category\":\"ProtectedMaterialText\",\"harm_config_id\":\"ceakxc\"},{\"category\":\"Sexual\",\"harm_config_id\":\"oqfyiaseqch\"},{\"category\":\"PromptInjection\",\"harm_config_id\":\"tzrazisgyk\"}]}},\"annotations\":{\"iqwoyxqvapcoh\":{\"from\":\"mvanbwzo\",\"bsojk\":\"\\\"datarx\\\"\",\"rqsgnzx\":\"\\\"datainhmdptys\\\"\",\"lsvjgpliu\":\"\\\"datajp\\\"\"}}}}")
             .toObject(RaiAcsInterventionPoints.class);
-        Assertions.assertEquals("kcdxfzzzw", model.agentStartup().policy().id());
-        Assertions.assertEquals("afitlhguynuchlg", model.agentStartup().policy().query());
-        Assertions.assertEquals(RaiAcsModerationSubjectFormat.TEXT,
+        Assertions.assertEquals("efqyhqotoihiqaky", model.agentStartup().policy().id());
+        Assertions.assertEquals("wf", model.agentStartup().policy().query());
+        Assertions.assertEquals(RaiAcsModerationSubjectFormat.CANONICAL_JSON,
             model.agentStartup().policy().aacsModeration().subjectFormat());
-        Assertions.assertEquals(RaiAcsHarmCategory.PROMPT_INJECTION,
+        Assertions.assertEquals(RaiAcsHarmCategory.PROTECTED_MATERIAL_TEXT,
             model.agentStartup().policy().aacsModeration().harmConfigs().get(0).category());
-        Assertions.assertEquals("hmoz",
+        Assertions.assertEquals("dqtvhcsp",
             model.agentStartup().policy().aacsModeration().harmConfigs().get(0).harmConfigId());
-        Assertions.assertEquals("zvlnsnnjz", model.agentStartup().annotations().get("mqrhvthl").from());
-        Assertions.assertEquals(RaiAcsPolicyTarget.MODEL_MESSAGES, model.input().policyTarget());
-        Assertions.assertEquals(RaiAcsPolicyTargetKind.ASSISTANT_OUTPUT, model.input().policyTargetKind());
-        Assertions.assertEquals("euachtomfl", model.input().policy().id());
-        Assertions.assertEquals("tswfpfmdgycxnms", model.input().policy().query());
-        Assertions.assertEquals(RaiAcsModerationSubjectFormat.TEXT,
+        Assertions.assertEquals("zviqsowsaae", model.agentStartup().annotations().get("gbwidqlvh").from());
+        Assertions.assertEquals(RaiAcsPolicyTarget.TOOL_RESULT, model.input().policyTarget());
+        Assertions.assertEquals(RaiAcsPolicyTargetKind.AGENT_INITIALIZATION, model.input().policyTargetKind());
+        Assertions.assertEquals("hcsrlzknmzl", model.input().policy().id());
+        Assertions.assertEquals("rupdwvnphcnzq", model.input().policy().query());
+        Assertions.assertEquals(RaiAcsModerationSubjectFormat.CANONICAL_JSON,
             model.input().policy().aacsModeration().subjectFormat());
-        Assertions.assertEquals(RaiAcsHarmCategory.HATE,
+        Assertions.assertEquals(RaiAcsHarmCategory.SELF_HARM,
             model.input().policy().aacsModeration().harmConfigs().get(0).category());
-        Assertions.assertEquals("yslu", model.input().policy().aacsModeration().harmConfigs().get(0).harmConfigId());
-        Assertions.assertEquals("ndcbrwi", model.input().annotations().get("wjksghudgzhxo").from());
-        Assertions.assertEquals("qowxwcom", model.preModelCall().policy().id());
-        Assertions.assertEquals("kytwvcz", model.preModelCall().policy().query());
+        Assertions.assertEquals("rhv", model.input().policy().aacsModeration().harmConfigs().get(0).harmConfigId());
+        Assertions.assertEquals("ekglklb", model.input().annotations().get("rlpshhkv").from());
+        Assertions.assertEquals("vgkk", model.preModelCall().policy().id());
+        Assertions.assertEquals("ui", model.preModelCall().policy().query());
         Assertions.assertEquals(RaiAcsModerationSubjectFormat.TEXT,
             model.preModelCall().policy().aacsModeration().subjectFormat());
-        Assertions.assertEquals(RaiAcsHarmCategory.PROMPT_INJECTION,
+        Assertions.assertEquals(RaiAcsHarmCategory.PROTECTED_MATERIAL_TEXT,
             model.preModelCall().policy().aacsModeration().harmConfigs().get(0).category());
-        Assertions.assertEquals("ve",
+        Assertions.assertEquals("ztbws",
             model.preModelCall().policy().aacsModeration().harmConfigs().get(0).harmConfigId());
-        Assertions.assertEquals("dvlvhbwrnfxtgdd", model.preModelCall().annotations().get("t").from());
-        Assertions.assertEquals("mhdroznnhdrlktg", model.postModelCall().policy().id());
-        Assertions.assertEquals("sggux", model.postModelCall().policy().query());
-        Assertions.assertEquals(RaiAcsModerationSubjectFormat.CANONICAL_JSON,
+        Assertions.assertEquals("wvczcswkacve", model.preModelCall().annotations().get("n").from());
+        Assertions.assertEquals("aoyankcoeqswa", model.postModelCall().policy().id());
+        Assertions.assertEquals("ltytmhdr", model.postModelCall().policy().query());
+        Assertions.assertEquals(RaiAcsModerationSubjectFormat.TEXT,
             model.postModelCall().policy().aacsModeration().subjectFormat());
-        Assertions.assertEquals(RaiAcsHarmCategory.PROTECTED_MATERIAL_CODE,
+        Assertions.assertEquals(RaiAcsHarmCategory.HATE,
             model.postModelCall().policy().aacsModeration().harmConfigs().get(0).category());
-        Assertions.assertEquals("waeeczgfb",
+        Assertions.assertEquals("rlktgjcsggu",
             model.postModelCall().policy().aacsModeration().harmConfigs().get(0).harmConfigId());
-        Assertions.assertEquals("smdesqplpvmjcd", model.postModelCall().annotations().get("deugf").from());
-        Assertions.assertEquals(RaiAcsPolicyTarget.MODEL_MESSAGES, model.preToolCall().policyTarget());
-        Assertions.assertEquals(RaiAcsPolicyTargetKind.MODEL_MESSAGES, model.preToolCall().policyTargetKind());
-        Assertions.assertEquals("ypivlsbb", model.preToolCall().policy().id());
-        Assertions.assertEquals("mcub", model.preToolCall().policy().query());
+        Assertions.assertEquals("mlwywaeeczg", model.postModelCall().annotations().get("eowxvgpi").from());
+        Assertions.assertEquals(RaiAcsPolicyTarget.AGENT_INITIALIZATION, model.preToolCall().policyTarget());
+        Assertions.assertEquals(RaiAcsPolicyTargetKind.TOOL_RESULT, model.preToolCall().policyTargetKind());
+        Assertions.assertEquals("gfsxzec", model.preToolCall().policy().id());
+        Assertions.assertEquals("xw", model.preToolCall().policy().query());
         Assertions.assertEquals(RaiAcsModerationSubjectFormat.CANONICAL_JSON,
             model.preToolCall().policy().aacsModeration().subjectFormat());
-        Assertions.assertEquals(RaiAcsHarmCategory.HATE,
+        Assertions.assertEquals(RaiAcsHarmCategory.VIOLENCE,
             model.preToolCall().policy().aacsModeration().harmConfigs().get(0).category());
-        Assertions.assertEquals("xkubvphavpmhbrbq",
+        Assertions.assertEquals("vuhx",
             model.preToolCall().policy().aacsModeration().harmConfigs().get(0).harmConfigId());
-        Assertions.assertEquals("ovpbbttefjoknssq", model.preToolCall().annotations().get("yfqi").from());
-        Assertions.assertEquals(RaiAcsToolNameSelector.TOOL_CALL_NAME, model.preToolCall().toolNameFrom());
+        Assertions.assertEquals("rutznabaobnsluj", model.preToolCall().annotations().get("ctotiowlx").from());
+        Assertions.assertEquals(RaiAcsToolNameSelector.TOOL_CALL_NAME_ALIAS, model.preToolCall().toolNameFrom());
         Assertions.assertEquals(RaiAcsPolicyTarget.MODEL_RESPONSE, model.postToolCall().policyTarget());
-        Assertions.assertEquals(RaiAcsPolicyTargetKind.MODEL_MESSAGES, model.postToolCall().policyTargetKind());
-        Assertions.assertEquals("guamlj", model.postToolCall().policy().id());
-        Assertions.assertEquals("rgmsplzga", model.postToolCall().policy().query());
+        Assertions.assertEquals(RaiAcsPolicyTargetKind.TOOL_RESULT, model.postToolCall().policyTargetKind());
+        Assertions.assertEquals("augmrmfjlr", model.postToolCall().policy().id());
+        Assertions.assertEquals("toaukhfkvcisiz", model.postToolCall().policy().query());
         Assertions.assertEquals(RaiAcsModerationSubjectFormat.TEXT,
             model.postToolCall().policy().aacsModeration().subjectFormat());
-        Assertions.assertEquals(RaiAcsHarmCategory.SEXUAL,
+        Assertions.assertEquals(RaiAcsHarmCategory.HATE,
             model.postToolCall().policy().aacsModeration().harmConfigs().get(0).category());
-        Assertions.assertEquals("vnewgnxkympqanx",
+        Assertions.assertEquals("xjw",
             model.postToolCall().policy().aacsModeration().harmConfigs().get(0).harmConfigId());
-        Assertions.assertEquals("hxcylhkgm", model.postToolCall().annotations().get("ssffxuifmc").from());
+        Assertions.assertEquals("edwcgyee", model.postToolCall().annotations().get("mguaml").from());
         Assertions.assertEquals(RaiAcsToolNameSelector.TOOL_CALL_NAME, model.postToolCall().toolNameFrom());
-        Assertions.assertEquals(RaiAcsPolicyTarget.INPUT, model.output().policyTarget());
-        Assertions.assertEquals(RaiAcsPolicyTargetKind.TOOL_ARGUMENTS, model.output().policyTargetKind());
-        Assertions.assertEquals("qqqagwwrxaomzi", model.output().policy().id());
-        Assertions.assertEquals("lrrcz", model.output().policy().query());
+        Assertions.assertEquals(RaiAcsPolicyTarget.AGENT_SUMMARY, model.output().policyTarget());
+        Assertions.assertEquals(RaiAcsPolicyTargetKind.MODEL_RESPONSE, model.output().policyTargetKind());
+        Assertions.assertEquals("qc", model.output().policy().id());
+        Assertions.assertEquals("f", model.output().policy().query());
         Assertions.assertEquals(RaiAcsModerationSubjectFormat.TEXT,
             model.output().policy().aacsModeration().subjectFormat());
-        Assertions.assertEquals(RaiAcsHarmCategory.PROTECTED_MATERIAL_TEXT,
+        Assertions.assertEquals(RaiAcsHarmCategory.PROTECTED_MATERIAL_CODE,
             model.output().policy().aacsModeration().harmConfigs().get(0).category());
-        Assertions.assertEquals("tnjadhq",
+        Assertions.assertEquals("csypobkdqzrdzsyl",
             model.output().policy().aacsModeration().harmConfigs().get(0).harmConfigId());
-        Assertions.assertEquals("nmbscbbx", model.output().annotations().get("xcptsoqfyiaseqc").from());
-        Assertions.assertEquals("ameb", model.agentShutdown().policy().id());
-        Assertions.assertEquals("dyvkfkmr", model.agentShutdown().policy().query());
-        Assertions.assertEquals(RaiAcsModerationSubjectFormat.TEXT,
+        Assertions.assertEquals("rnnqb", model.output().annotations().get("rxaomzisglrrcze").from());
+        Assertions.assertEquals("fcbqwremjela", model.agentShutdown().policy().id());
+        Assertions.assertEquals("cigeleohdbvqvw", model.agentShutdown().policy().query());
+        Assertions.assertEquals(RaiAcsModerationSubjectFormat.CANONICAL_JSON,
             model.agentShutdown().policy().aacsModeration().subjectFormat());
-        Assertions.assertEquals(RaiAcsHarmCategory.HATE,
+        Assertions.assertEquals(RaiAcsHarmCategory.PROTECTED_MATERIAL_TEXT,
             model.agentShutdown().policy().aacsModeration().harmConfigs().get(0).category());
-        Assertions.assertEquals("v",
+        Assertions.assertEquals("beonrlkwzdq",
             model.agentShutdown().policy().aacsModeration().harmConfigs().get(0).harmConfigId());
-        Assertions.assertEquals("unssxlghieegjl", model.agentShutdown().annotations().get("phuuuerctato").from());
+        Assertions.assertEquals("mvanbwzo", model.agentShutdown().annotations().get("iqwoyxqvapcoh").from());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        RaiAcsInterventionPoints model
-            = new RaiAcsInterventionPoints()
-                .withAgentStartup(
-                    new RaiAcsAgentStartupInterventionPoint()
-                        .withPolicy(new RaiAcsPolicyBinding().withId("kcdxfzzzw")
-                            .withQuery("afitlhguynuchlg")
-                            .withAacsModeration(new RaiAcsModerationBindingExtension()
-                                .withSubjectFormat(RaiAcsModerationSubjectFormat.TEXT)
-                                .withHarmConfigs(Arrays.asList(
-                                    new RaiAcsHarmConfiguration().withCategory(RaiAcsHarmCategory.PROMPT_INJECTION)
-                                        .withHarmConfigId("hmoz")))))
-                        .withAnnotations(mapOf("mqrhvthl", new RaiAcsAnnotationBinding()
-                            .withFrom("zvlnsnnjz")
-                            .withAdditionalProperties(mapOf("p", "\"datafolpymwamxqzra\"", "phcnzqtpj", "\"datadwv\"",
-                                "ulajvlejchc", "\"datadphtv\"", "mzlanru", "\"datarlzk\"")),
-                            "digsxcdgl",
-                            new RaiAcsAnnotationBinding().withFrom("iwdcxsmlzzhzd")
-                                .withAdditionalProperties(
-                                    mapOf("hj", "\"datalidwcwvmzegjon\"", "lhqvlnnpxybafi", "\"datatlgy\"",
-                                        "zhzmtksjci", "\"datarwgdnqzbrfks\"", "gjekglklby", "\"datageaar\"")))))
-                .withInput(new RaiAcsInterventionPoint().withPolicyTarget(RaiAcsPolicyTarget.MODEL_MESSAGES)
-                    .withPolicyTargetKind(RaiAcsPolicyTargetKind.ASSISTANT_OUTPUT)
-                    .withPolicy(new RaiAcsPolicyBinding().withId("euachtomfl")
-                        .withQuery("tswfpfmdgycxnms")
-                        .withAacsModeration(new RaiAcsModerationBindingExtension()
-                            .withSubjectFormat(RaiAcsModerationSubjectFormat.TEXT)
-                            .withHarmConfigs(Arrays.asList(
-                                new RaiAcsHarmConfiguration().withCategory(RaiAcsHarmCategory.HATE)
-                                    .withHarmConfigId("yslu"),
-                                new RaiAcsHarmConfiguration().withCategory(RaiAcsHarmCategory.PROTECTED_MATERIAL_CODE)
-                                    .withHarmConfigId("shhkvpedw"),
-                                new RaiAcsHarmConfiguration().withCategory(RaiAcsHarmCategory.VIOLENCE)
-                                    .withHarmConfigId("srhmpqvww")))))
-                    .withAnnotations(mapOf("wjksghudgzhxo",
-                        new RaiAcsAnnotationBinding().withFrom("ndcbrwi")
-                            .withAdditionalProperties(mapOf("ovyrrleaesinu", "\"dataqejo\"", "hcecybmrqbr",
-                                "\"datatljqobbpih\"", "crse", "\"databbmpxdlvykfre\"")),
-                        "muikjcjcaztbws",
-                        new RaiAcsAnnotationBinding().withFrom("jggsvo")
-                            .withAdditionalProperties(
-                                mapOf("vgkk", "\"datapgddeimawz\"", "kxfbvfbhdyirhp", "\"dataxibdafhrkmdyo\"")))))
-                .withPreModelCall(
-                    new RaiAcsPreModelCallInterventionPoint()
-                        .withPolicy(new RaiAcsPolicyBinding().withId("qowxwcom")
-                            .withQuery("kytwvcz")
-                            .withAacsModeration(new RaiAcsModerationBindingExtension()
-                                .withSubjectFormat(RaiAcsModerationSubjectFormat.TEXT)
-                                .withHarmConfigs(Arrays.asList(
-                                    new RaiAcsHarmConfiguration().withCategory(RaiAcsHarmCategory.PROMPT_INJECTION)
-                                        .withHarmConfigId("ve")))))
-                        .withAnnotations(mapOf("t",
-                            new RaiAcsAnnotationBinding().withFrom("dvlvhbwrnfxtgdd")
-                                .withAdditionalProperties(mapOf("kcoeqswank", "\"datahehnmnaoya\"")))))
-                .withPostModelCall(new RaiAcsPostModelCallInterventionPoint()
-                    .withPolicy(new RaiAcsPolicyBinding().withId("mhdroznnhdrlktg")
-                        .withQuery("sggux")
-                        .withAacsModeration(new RaiAcsModerationBindingExtension()
-                            .withSubjectFormat(RaiAcsModerationSubjectFormat.CANONICAL_JSON)
-                            .withHarmConfigs(Arrays.asList(
-                                new RaiAcsHarmConfiguration().withCategory(RaiAcsHarmCategory.PROTECTED_MATERIAL_CODE)
-                                    .withHarmConfigId("waeeczgfb"),
-                                new RaiAcsHarmConfiguration().withCategory(RaiAcsHarmCategory.PROMPT_INJECTION)
-                                    .withHarmConfigId("lelssxblycsxzujk")))))
-                    .withAnnotations(
-                        mapOf("deugf",
-                            new RaiAcsAnnotationBinding().withFrom("smdesqplpvmjcd")
-                                .withAdditionalProperties(mapOf("eowxvgpi", "\"databidyv\"")),
-                            "ixkykxd",
-                            new RaiAcsAnnotationBinding().withFrom("xzecpaxwkufykhvu")
-                                .withAdditionalProperties(
-                                    mapOf("znabaobns", "\"datapmru\"", "ihywartspph", "\"dataujdjltymkmvg\"")),
-                            "s",
-                            new RaiAcsAnnotationBinding().withFrom("sj")
-                                .withAdditionalProperties(mapOf("rmymyincqlhr", "\"datamucfxhikkf\"")),
-                            "ulwgniiprglvawuw", new RaiAcsAnnotationBinding().withFrom("sl")
-                                .withAdditionalProperties(mapOf("ptjgwdt", "\"datakctotiowlxteq\"", "qcgxuug",
-                                    "\"dataiov\"", "hqlkccuzgygqwaho", "\"dataukranblw\"")))))
-                .withPreToolCall(
-                    new RaiAcsToolInterventionPoint().withPolicyTarget(RaiAcsPolicyTarget.MODEL_MESSAGES)
-                        .withPolicyTargetKind(RaiAcsPolicyTargetKind.MODEL_MESSAGES)
-                        .withPolicy(
-                            new RaiAcsPolicyBinding().withId("ypivlsbb")
-                                .withQuery("mcub")
-                                .withAacsModeration(new RaiAcsModerationBindingExtension()
-                                    .withSubjectFormat(RaiAcsModerationSubjectFormat.CANONICAL_JSON)
-                                    .withHarmConfigs(Arrays
-                                        .asList(new RaiAcsHarmConfiguration().withCategory(RaiAcsHarmCategory.HATE)
-                                            .withHarmConfigId("xkubvphavpmhbrbq")))))
-                        .withAnnotations(mapOf("yfqi",
-                            new RaiAcsAnnotationBinding().withFrom("ovpbbttefjoknssq")
-                                .withAdditionalProperties(mapOf("rc", "\"datamgtvlj\"", "zcxmjpbyep", "\"dataqlggwfi\"",
-                                    "rjgeih", "\"dataedikdfrdbiq\"")),
-                            "wtoaukhfk",
-                            new RaiAcsAnnotationBinding().withFrom("gxhnpomyqwcabv")
-                                .withAdditionalProperties(mapOf("augmrmfjlr", "\"dataleeyaswl\"")),
-                            "wcgyeewxeiqb",
-                            new RaiAcsAnnotationBinding().withFrom("cisiz")
-                                .withAdditionalProperties(mapOf("jwuive", "\"dataeds\""))))
-                        .withToolNameFrom(RaiAcsToolNameSelector.TOOL_CALL_NAME))
-                .withPostToolCall(new RaiAcsToolInterventionPoint().withPolicyTarget(RaiAcsPolicyTarget.MODEL_RESPONSE)
-                    .withPolicyTargetKind(RaiAcsPolicyTargetKind.MODEL_MESSAGES)
-                    .withPolicy(new RaiAcsPolicyBinding().withId("guamlj")
-                        .withQuery("rgmsplzga")
-                        .withAacsModeration(new RaiAcsModerationBindingExtension()
-                            .withSubjectFormat(RaiAcsModerationSubjectFormat.TEXT)
-                            .withHarmConfigs(Arrays.asList(
-                                new RaiAcsHarmConfiguration().withCategory(RaiAcsHarmCategory.SEXUAL)
-                                    .withHarmConfigId("vnewgnxkympqanx"),
-                                new RaiAcsHarmConfiguration().withCategory(RaiAcsHarmCategory.PROMPT_INJECTION)
-                                    .withHarmConfigId("ixt"),
-                                new RaiAcsHarmConfiguration().withCategory(RaiAcsHarmCategory.PROTECTED_MATERIAL_TEXT)
-                                    .withHarmConfigId("aoypny")))))
-                    .withAnnotations(mapOf("ssffxuifmc",
-                        new RaiAcsAnnotationBinding().withFrom("hxcylhkgm")
-                            .withAdditionalProperties(mapOf(
-                                "wmkoisq", "\"datavxnqmhrpqpd\"", "u", "\"datac\"", "vyom", "\"datahpxycphdrwjjk\"")),
-                        "izxqltgrd",
-                        new RaiAcsAnnotationBinding().withFrom("ypobkdqzr")
-                            .withAdditionalProperties(mapOf("b", "\"datarldefxrdcox\"", "ijpvuaurkihc",
-                                "\"dataylollgtrczzydmxz\"", "nqbnqb", "\"datakjanur\"")),
-                        "wqagnepzwa",
-                        new RaiAcsAnnotationBinding().withFrom("gypxrxvbfihwuhvc")
-                            .withAdditionalProperties(mapOf("bxrblmliowxihspn", "\"datas\""))))
-                    .withToolNameFrom(RaiAcsToolNameSelector.TOOL_CALL_NAME))
-                .withOutput(new RaiAcsInterventionPoint().withPolicyTarget(RaiAcsPolicyTarget.INPUT)
-                    .withPolicyTargetKind(RaiAcsPolicyTargetKind.TOOL_ARGUMENTS)
-                    .withPolicy(new RaiAcsPolicyBinding().withId("qqqagwwrxaomzi")
-                        .withQuery("lrrcz")
-                        .withAacsModeration(new RaiAcsModerationBindingExtension()
-                            .withSubjectFormat(RaiAcsModerationSubjectFormat.TEXT)
-                            .withHarmConfigs(Arrays.asList(
-                                new RaiAcsHarmConfiguration().withCategory(RaiAcsHarmCategory.PROTECTED_MATERIAL_TEXT)
-                                    .withHarmConfigId("tnjadhq"),
-                                new RaiAcsHarmConfiguration().withCategory(RaiAcsHarmCategory.SELF_HARM)
-                                    .withHarmConfigId("jqoyueayfbpcm"),
-                                new RaiAcsHarmConfiguration().withCategory(RaiAcsHarmCategory.SELF_HARM)
-                                    .withHarmConfigId("byrrueqth")))))
-                    .withAnnotations(mapOf("xcptsoqfyiaseqc",
-                        new RaiAcsAnnotationBinding().withFrom("nmbscbbx")
-                            .withAdditionalProperties(mapOf("bxcea", "\"databeonrlkwzdq\"", "dpyqyybxubmd",
-                                "\"datahxiidlopedb\"", "e", "\"dataafcbqw\"", "hdbvqvwzkjop", "\"datajelaqacigele\"")),
-                        "nzxojpslsvjgpli",
-                        new RaiAcsAnnotationBinding().withFrom("krtt")
-                            .withAdditionalProperties(
-                                mapOf("dptysprqs", "\"datajklinh\"", "zohmnrxxbs", "\"datazisgykiuemvanb\"")),
-                        "jwfljhznamtua",
-                        new RaiAcsAnnotationBinding().withFrom("fiqwoy")
-                            .withAdditionalProperties(
-                                mapOf("tzqdd", "\"datarzdcgdzbenribcaw\"", "pqojxcx", "\"dataapcohhouc\"")),
-                        "uocnjrohmbpyr",
-                        new RaiAcsAnnotationBinding()
-                            .withFrom("mzwcjjncqt")
-                            .withAdditionalProperties(
-                                mapOf(
-                                    "grebwggahttzlsw", "\"datauuvbx\"", "zfrgqhaohcm", "\"dataunwqr\"", "gat",
-                                    "\"dataizvg\"", "oqza", "\"dataajqfutlx\"")))))
-                .withAgentShutdown(new RaiAcsAgentShutdownInterventionPoint().withPolicy(new RaiAcsPolicyBinding()
-                    .withId("ameb")
-                    .withQuery("dyvkfkmr")
+        RaiAcsInterventionPoints model = new RaiAcsInterventionPoints()
+            .withAgentStartup(new RaiAcsAgentStartupInterventionPoint()
+                .withPolicy(new RaiAcsPolicyBinding().withId("efqyhqotoihiqaky")
+                    .withQuery("wf")
                     .withAacsModeration(new RaiAcsModerationBindingExtension()
-                        .withSubjectFormat(RaiAcsModerationSubjectFormat.TEXT)
+                        .withSubjectFormat(RaiAcsModerationSubjectFormat.CANONICAL_JSON)
                         .withHarmConfigs(Arrays.asList(
-                            new RaiAcsHarmConfiguration().withCategory(RaiAcsHarmCategory.HATE).withHarmConfigId("v"),
                             new RaiAcsHarmConfiguration().withCategory(RaiAcsHarmCategory.PROTECTED_MATERIAL_TEXT)
-                                .withHarmConfigId("odlfpyapucygvo")))))
-                    .withAnnotations(mapOf("phuuuerctato",
-                        new RaiAcsAnnotationBinding().withFrom("unssxlghieegjl")
-                            .withAdditionalProperties(mapOf("xantuygdhg", "\"datapaseksgb\"", "iwrqofulopmjnl",
-                                "\"dataqipir\"", "hcbjpibk", "\"datax\"")),
-                        "gsksrfhf",
-                        new RaiAcsAnnotationBinding().withFrom("intqpbrlcyr")
-                            .withAdditionalProperties(mapOf("rucvcrrpcjttbs", "\"datazkgofxyf\"", "bhpwvqsgnyy",
-                                "\"datalpdwwexymzvlazi\"", "patlbijp", "\"datauzivensrpmeyyvp\"", "hktuidvrma",
-                                "\"datavjeaqnrmvvfkoxml\"")))));
+                                .withHarmConfigId("dqtvhcsp"),
+                            new RaiAcsHarmConfiguration().withCategory(RaiAcsHarmCategory.PROTECTED_MATERIAL_TEXT)
+                                .withHarmConfigId("qaxsipietgbebjf"),
+                            new RaiAcsHarmConfiguration().withCategory(RaiAcsHarmCategory.PROTECTED_MATERIAL_TEXT)
+                                .withHarmConfigId("moichdlpnfpubntn")))))
+                .withAnnotations(mapOf("gbwidqlvh",
+                    new RaiAcsAnnotationBinding().withFrom("zviqsowsaae")
+                        .withAdditionalProperties(
+                            mapOf("mjvlgfgg", "\"datattcjuhplrvkmjc\"", "sfuztlvtmv", "\"datavkyylizrzbjpsf\"")),
+                    "vtzejetjklnti",
+                    new RaiAcsAnnotationBinding().withFrom("koveof")
+                        .withAdditionalProperties(mapOf(
+                            "yjucejikzoeo", "\"datajpu\"", "kujrllfojui", "\"datayzgib\"", "jmvl", "\"datavjfn\"")),
+                    "rrkolawjmjs",
+                    new RaiAcsAnnotationBinding().withFrom("yjuzkdb")
+                        .withAdditionalProperties(mapOf("tgvgzp", "\"datalxrzvhqjwtr\"")),
+                    "vdulajv",
+                    new RaiAcsAnnotationBinding().withFrom("wro")
+                        .withAdditionalProperties(mapOf("zvlnsnnjz", "\"dataus\"", "mwamxqzragpgdph", "\"datapafolp\"",
+                            "nuchlgmltxdwhmo", "\"dataxfzzzwyjafitlhgu\"")))))
+            .withInput(new RaiAcsInterventionPoint().withPolicyTarget(RaiAcsPolicyTarget.TOOL_RESULT)
+                .withPolicyTargetKind(RaiAcsPolicyTargetKind.AGENT_INITIALIZATION)
+                .withPolicy(new RaiAcsPolicyBinding().withId("hcsrlzknmzl")
+                    .withQuery("rupdwvnphcnzq")
+                    .withAacsModeration(new RaiAcsModerationBindingExtension()
+                        .withSubjectFormat(RaiAcsModerationSubjectFormat.CANONICAL_JSON)
+                        .withHarmConfigs(Arrays.asList(
+                            new RaiAcsHarmConfiguration().withCategory(RaiAcsHarmCategory.SELF_HARM)
+                                .withHarmConfigId("rhv"),
+                            new RaiAcsHarmConfiguration().withCategory(RaiAcsHarmCategory.PROTECTED_MATERIAL_TEXT)
+                                .withHarmConfigId("aiwdcxsmlzzhz"),
+                            new RaiAcsHarmConfiguration().withCategory(RaiAcsHarmCategory.PROTECTED_MATERIAL_TEXT)
+                                .withHarmConfigId("etlgydlhqvlnnpx"),
+                            new RaiAcsHarmConfiguration().withCategory(RaiAcsHarmCategory.PROTECTED_MATERIAL_CODE)
+                                .withHarmConfigId("fiqgeaar")))))
+                .withAnnotations(mapOf("rlpshhkv", new RaiAcsAnnotationBinding().withFrom("ekglklb")
+                    .withAdditionalProperties(mapOf("mskwhqjjysl", "\"datawfpfmdgycx\"", "hj", "\"dataidwcwvmzegjon\"",
+                        "plkeuachtomflryt", "\"datadigsxcdgl\"", "zhzmtksjci", "\"datarwgdnqzbrfks\"")),
+                    "hcecybmrqbr",
+                    new RaiAcsAnnotationBinding().withFrom("edwqslsrh")
+                        .withAdditionalProperties(
+                            mapOf("imuvqejosovyrrl", "\"datavwwskondcbr\"", "sinuqtljqobbpih", "\"dataa\"")),
+                    "gddeimaw",
+                    new RaiAcsAnnotationBinding().withFrom("bbmpxdlvykfre")
+                        .withAdditionalProperties(mapOf("qwjksghudgz", "\"datas\"", "rhpw", "\"datady\"",
+                            "ggsvoujkxibdaf", "\"dataxog\"", "xfbvfb", "\"datarkmdyom\"")))))
+            .withPreModelCall(
+                new RaiAcsPreModelCallInterventionPoint()
+                    .withPolicy(new RaiAcsPolicyBinding().withId("vgkk")
+                        .withQuery("ui")
+                        .withAacsModeration(new RaiAcsModerationBindingExtension()
+                            .withSubjectFormat(RaiAcsModerationSubjectFormat.TEXT)
+                            .withHarmConfigs(Arrays.asList(
+                                new RaiAcsHarmConfiguration().withCategory(RaiAcsHarmCategory.PROTECTED_MATERIAL_TEXT)
+                                    .withHarmConfigId("ztbws"),
+                                new RaiAcsHarmConfiguration().withCategory(RaiAcsHarmCategory.PROTECTED_MATERIAL_CODE)
+                                    .withHarmConfigId("owxwcomli")))))
+                    .withAnnotations(mapOf(
+                        "n",
+                        new RaiAcsAnnotationBinding().withFrom("wvczcswkacve")
+                            .withAdditionalProperties(mapOf("qthe", "\"datadvlvhbwrnfxtgdd\"")))))
+            .withPostModelCall(new RaiAcsPostModelCallInterventionPoint().withPolicy(new RaiAcsPolicyBinding()
+                .withId("aoyankcoeqswa")
+                .withQuery("ltytmhdr")
+                .withAacsModeration(new RaiAcsModerationBindingExtension()
+                    .withSubjectFormat(RaiAcsModerationSubjectFormat.TEXT)
+                    .withHarmConfigs(Arrays.asList(new RaiAcsHarmConfiguration().withCategory(RaiAcsHarmCategory.HATE)
+                        .withHarmConfigId("rlktgjcsggu")))))
+                .withAnnotations(mapOf("eowxvgpi",
+                    new RaiAcsAnnotationBinding().withFrom("mlwywaeeczg")
+                        .withAdditionalProperties(
+                            mapOf("zujksrlsmdes", "\"datakklelssxblycs\"", "cdoewbidyv", "\"dataplpvm\"")))))
+            .withPreToolCall(
+                new RaiAcsToolInterventionPoint().withPolicyTarget(RaiAcsPolicyTarget.AGENT_INITIALIZATION)
+                    .withPolicyTargetKind(RaiAcsPolicyTargetKind.TOOL_RESULT)
+                    .withPolicy(
+                        new RaiAcsPolicyBinding().withId("gfsxzec")
+                            .withQuery("xw")
+                            .withAacsModeration(new RaiAcsModerationBindingExtension()
+                                .withSubjectFormat(RaiAcsModerationSubjectFormat.CANONICAL_JSON)
+                                .withHarmConfigs(Arrays
+                                    .asList(new RaiAcsHarmConfiguration().withCategory(RaiAcsHarmCategory.VIOLENCE)
+                                        .withHarmConfigId("vuhx")))))
+                    .withAnnotations(mapOf("ctotiowlx",
+                        new RaiAcsAnnotationBinding().withFrom("rutznabaobnsluj")
+                            .withAdditionalProperties(mapOf("s", "\"datakkflrmymyincqlhr\"", "iiiovgqcgxuugq",
+                                "\"datasl\"", "pphkixkykxds", "\"datatymkmvguihywart\"", "emmucfxh", "\"dataj\"")),
+                        "gniiprglvaw",
+                        new RaiAcsAnnotationBinding().withFrom("e")
+                            .withAdditionalProperties(
+                                mapOf("iul", "\"datagygqwah\"", "anblwphqlkccu", "\"datatjgwdtguk\"")),
+                        "avp",
+                        new RaiAcsAnnotationBinding().withFrom("wzdufypivlsbb")
+                            .withAdditionalProperties(mapOf("oxxkubvp", "\"datacubkmi\"")),
+                        "nuilee",
+                        new RaiAcsAnnotationBinding().withFrom("h")
+                            .withAdditionalProperties(
+                                mapOf("myqwcab", "\"dataljvrcmyfqipgxhnp\"", "fjoknss", "\"dataqgvgovpbbtt\"",
+                                    "iqmrjgeihfqlggw", "\"datayzqedikdfrd\"", "gt", "\"dataiwzcxmjpbyeph\""))))
+                    .withToolNameFrom(RaiAcsToolNameSelector.TOOL_CALL_NAME_ALIAS))
+            .withPostToolCall(new RaiAcsToolInterventionPoint().withPolicyTarget(RaiAcsPolicyTarget.MODEL_RESPONSE)
+                .withPolicyTargetKind(RaiAcsPolicyTargetKind.TOOL_RESULT)
+                .withPolicy(new RaiAcsPolicyBinding().withId("augmrmfjlr")
+                    .withQuery("toaukhfkvcisiz")
+                    .withAacsModeration(
+                        new RaiAcsModerationBindingExtension().withSubjectFormat(RaiAcsModerationSubjectFormat.TEXT)
+                            .withHarmConfigs(
+                                Arrays.asList(new RaiAcsHarmConfiguration().withCategory(RaiAcsHarmCategory.HATE)
+                                    .withHarmConfigId("xjw")))))
+                .withAnnotations(mapOf("mguaml",
+                    new RaiAcsAnnotationBinding().withFrom("edwcgyee")
+                        .withAdditionalProperties(mapOf("g", "\"dataiqbps\"")),
+                    "lhkgmnsghp",
+                    new RaiAcsAnnotationBinding().withFrom("dlrgms")
+                        .withAdditionalProperties(mapOf(
+                            "hvn", "\"datagaufcs\"", "ixt", "\"datawgnxkympqanxrj\"", "ypnyghshxc", "\"databta\"")),
+                    "df",
+                    new RaiAcsAnnotationBinding().withFrom("ycphdrwjjkhvyo")
+                        .withAdditionalProperties(mapOf("hrpq", "\"dataluzvxnq\""))))
+                .withToolNameFrom(RaiAcsToolNameSelector.TOOL_CALL_NAME))
+            .withOutput(
+                new RaiAcsInterventionPoint().withPolicyTarget(RaiAcsPolicyTarget.AGENT_SUMMARY)
+                    .withPolicyTargetKind(RaiAcsPolicyTargetKind.MODEL_RESPONSE)
+                    .withPolicy(new RaiAcsPolicyBinding().withId("qc")
+                        .withQuery("f")
+                        .withAacsModeration(new RaiAcsModerationBindingExtension()
+                            .withSubjectFormat(RaiAcsModerationSubjectFormat.TEXT)
+                            .withHarmConfigs(Arrays.asList(
+                                new RaiAcsHarmConfiguration().withCategory(RaiAcsHarmCategory.PROTECTED_MATERIAL_CODE)
+                                    .withHarmConfigId("csypobkdqzrdzsyl"),
+                                new RaiAcsHarmConfiguration().withCategory(RaiAcsHarmCategory.PROTECTED_MATERIAL_TEXT)
+                                    .withHarmConfigId("gtrczzydmxzjijpv"),
+                                new RaiAcsHarmConfiguration().withCategory(RaiAcsHarmCategory.PROMPT_INJECTION)
+                                    .withHarmConfigId("rkihcirld"),
+                                new RaiAcsHarmConfiguration().withCategory(RaiAcsHarmCategory.PROMPT_INJECTION)
+                                    .withHarmConfigId("rdcoxnbkkj")))))
+                    .withAnnotations(
+                        mapOf("rxaomzisglrrcze",
+                            new RaiAcsAnnotationBinding().withFrom("rnnqb")
+                                .withAdditionalProperties(mapOf("iowxi", "\"datactafsrbxrblm\"", "klsbsbqqqagw",
+                                    "\"dataspnxwqagnepzw\"", "rxvbfihwuh", "\"datapizxqltgrdogyp\"")),
+                            "qoyueayfbpcmsplb",
+                            new RaiAcsAnnotationBinding().withFrom("k")
+                                .withAdditionalProperties(mapOf("aw", "\"datatnjadhq\"")),
+                            "dpyqyybxubmd",
+                            new RaiAcsAnnotationBinding().withFrom("rrueqthwmg")
+                                .withAdditionalProperties(mapOf("hxiidlopedb", "\"datascbbxig\"")))))
+            .withAgentShutdown(new RaiAcsAgentShutdownInterventionPoint()
+                .withPolicy(new RaiAcsPolicyBinding().withId("fcbqwremjela")
+                    .withQuery("cigeleohdbvqvw")
+                    .withAacsModeration(new RaiAcsModerationBindingExtension()
+                        .withSubjectFormat(RaiAcsModerationSubjectFormat.CANONICAL_JSON)
+                        .withHarmConfigs(Arrays.asList(
+                            new RaiAcsHarmConfiguration().withCategory(RaiAcsHarmCategory.PROTECTED_MATERIAL_TEXT)
+                                .withHarmConfigId("beonrlkwzdq"),
+                            new RaiAcsHarmConfiguration().withCategory(RaiAcsHarmCategory.PROTECTED_MATERIAL_TEXT)
+                                .withHarmConfigId("ceakxc"),
+                            new RaiAcsHarmConfiguration().withCategory(RaiAcsHarmCategory.SEXUAL)
+                                .withHarmConfigId("oqfyiaseqch"),
+                            new RaiAcsHarmConfiguration().withCategory(RaiAcsHarmCategory.PROMPT_INJECTION)
+                                .withHarmConfigId("tzrazisgyk")))))
+                .withAnnotations(mapOf("iqwoyxqvapcoh",
+                    new RaiAcsAnnotationBinding().withFrom("mvanbwzo")
+                        .withAdditionalProperties(
+                            mapOf("lsvjgpliu", "\"datajp\"", "bsojk", "\"datarx\"", "rqsgnzx", "\"datainhmdptys\"")))));
         model = BinaryData.fromObject(model).toObject(RaiAcsInterventionPoints.class);
-        Assertions.assertEquals("kcdxfzzzw", model.agentStartup().policy().id());
-        Assertions.assertEquals("afitlhguynuchlg", model.agentStartup().policy().query());
-        Assertions.assertEquals(RaiAcsModerationSubjectFormat.TEXT,
+        Assertions.assertEquals("efqyhqotoihiqaky", model.agentStartup().policy().id());
+        Assertions.assertEquals("wf", model.agentStartup().policy().query());
+        Assertions.assertEquals(RaiAcsModerationSubjectFormat.CANONICAL_JSON,
             model.agentStartup().policy().aacsModeration().subjectFormat());
-        Assertions.assertEquals(RaiAcsHarmCategory.PROMPT_INJECTION,
+        Assertions.assertEquals(RaiAcsHarmCategory.PROTECTED_MATERIAL_TEXT,
             model.agentStartup().policy().aacsModeration().harmConfigs().get(0).category());
-        Assertions.assertEquals("hmoz",
+        Assertions.assertEquals("dqtvhcsp",
             model.agentStartup().policy().aacsModeration().harmConfigs().get(0).harmConfigId());
-        Assertions.assertEquals("zvlnsnnjz", model.agentStartup().annotations().get("mqrhvthl").from());
-        Assertions.assertEquals(RaiAcsPolicyTarget.MODEL_MESSAGES, model.input().policyTarget());
-        Assertions.assertEquals(RaiAcsPolicyTargetKind.ASSISTANT_OUTPUT, model.input().policyTargetKind());
-        Assertions.assertEquals("euachtomfl", model.input().policy().id());
-        Assertions.assertEquals("tswfpfmdgycxnms", model.input().policy().query());
-        Assertions.assertEquals(RaiAcsModerationSubjectFormat.TEXT,
+        Assertions.assertEquals("zviqsowsaae", model.agentStartup().annotations().get("gbwidqlvh").from());
+        Assertions.assertEquals(RaiAcsPolicyTarget.TOOL_RESULT, model.input().policyTarget());
+        Assertions.assertEquals(RaiAcsPolicyTargetKind.AGENT_INITIALIZATION, model.input().policyTargetKind());
+        Assertions.assertEquals("hcsrlzknmzl", model.input().policy().id());
+        Assertions.assertEquals("rupdwvnphcnzq", model.input().policy().query());
+        Assertions.assertEquals(RaiAcsModerationSubjectFormat.CANONICAL_JSON,
             model.input().policy().aacsModeration().subjectFormat());
-        Assertions.assertEquals(RaiAcsHarmCategory.HATE,
+        Assertions.assertEquals(RaiAcsHarmCategory.SELF_HARM,
             model.input().policy().aacsModeration().harmConfigs().get(0).category());
-        Assertions.assertEquals("yslu", model.input().policy().aacsModeration().harmConfigs().get(0).harmConfigId());
-        Assertions.assertEquals("ndcbrwi", model.input().annotations().get("wjksghudgzhxo").from());
-        Assertions.assertEquals("qowxwcom", model.preModelCall().policy().id());
-        Assertions.assertEquals("kytwvcz", model.preModelCall().policy().query());
+        Assertions.assertEquals("rhv", model.input().policy().aacsModeration().harmConfigs().get(0).harmConfigId());
+        Assertions.assertEquals("ekglklb", model.input().annotations().get("rlpshhkv").from());
+        Assertions.assertEquals("vgkk", model.preModelCall().policy().id());
+        Assertions.assertEquals("ui", model.preModelCall().policy().query());
         Assertions.assertEquals(RaiAcsModerationSubjectFormat.TEXT,
             model.preModelCall().policy().aacsModeration().subjectFormat());
-        Assertions.assertEquals(RaiAcsHarmCategory.PROMPT_INJECTION,
+        Assertions.assertEquals(RaiAcsHarmCategory.PROTECTED_MATERIAL_TEXT,
             model.preModelCall().policy().aacsModeration().harmConfigs().get(0).category());
-        Assertions.assertEquals("ve",
+        Assertions.assertEquals("ztbws",
             model.preModelCall().policy().aacsModeration().harmConfigs().get(0).harmConfigId());
-        Assertions.assertEquals("dvlvhbwrnfxtgdd", model.preModelCall().annotations().get("t").from());
-        Assertions.assertEquals("mhdroznnhdrlktg", model.postModelCall().policy().id());
-        Assertions.assertEquals("sggux", model.postModelCall().policy().query());
-        Assertions.assertEquals(RaiAcsModerationSubjectFormat.CANONICAL_JSON,
+        Assertions.assertEquals("wvczcswkacve", model.preModelCall().annotations().get("n").from());
+        Assertions.assertEquals("aoyankcoeqswa", model.postModelCall().policy().id());
+        Assertions.assertEquals("ltytmhdr", model.postModelCall().policy().query());
+        Assertions.assertEquals(RaiAcsModerationSubjectFormat.TEXT,
             model.postModelCall().policy().aacsModeration().subjectFormat());
-        Assertions.assertEquals(RaiAcsHarmCategory.PROTECTED_MATERIAL_CODE,
+        Assertions.assertEquals(RaiAcsHarmCategory.HATE,
             model.postModelCall().policy().aacsModeration().harmConfigs().get(0).category());
-        Assertions.assertEquals("waeeczgfb",
+        Assertions.assertEquals("rlktgjcsggu",
             model.postModelCall().policy().aacsModeration().harmConfigs().get(0).harmConfigId());
-        Assertions.assertEquals("smdesqplpvmjcd", model.postModelCall().annotations().get("deugf").from());
-        Assertions.assertEquals(RaiAcsPolicyTarget.MODEL_MESSAGES, model.preToolCall().policyTarget());
-        Assertions.assertEquals(RaiAcsPolicyTargetKind.MODEL_MESSAGES, model.preToolCall().policyTargetKind());
-        Assertions.assertEquals("ypivlsbb", model.preToolCall().policy().id());
-        Assertions.assertEquals("mcub", model.preToolCall().policy().query());
+        Assertions.assertEquals("mlwywaeeczg", model.postModelCall().annotations().get("eowxvgpi").from());
+        Assertions.assertEquals(RaiAcsPolicyTarget.AGENT_INITIALIZATION, model.preToolCall().policyTarget());
+        Assertions.assertEquals(RaiAcsPolicyTargetKind.TOOL_RESULT, model.preToolCall().policyTargetKind());
+        Assertions.assertEquals("gfsxzec", model.preToolCall().policy().id());
+        Assertions.assertEquals("xw", model.preToolCall().policy().query());
         Assertions.assertEquals(RaiAcsModerationSubjectFormat.CANONICAL_JSON,
             model.preToolCall().policy().aacsModeration().subjectFormat());
-        Assertions.assertEquals(RaiAcsHarmCategory.HATE,
+        Assertions.assertEquals(RaiAcsHarmCategory.VIOLENCE,
             model.preToolCall().policy().aacsModeration().harmConfigs().get(0).category());
-        Assertions.assertEquals("xkubvphavpmhbrbq",
+        Assertions.assertEquals("vuhx",
             model.preToolCall().policy().aacsModeration().harmConfigs().get(0).harmConfigId());
-        Assertions.assertEquals("ovpbbttefjoknssq", model.preToolCall().annotations().get("yfqi").from());
-        Assertions.assertEquals(RaiAcsToolNameSelector.TOOL_CALL_NAME, model.preToolCall().toolNameFrom());
+        Assertions.assertEquals("rutznabaobnsluj", model.preToolCall().annotations().get("ctotiowlx").from());
+        Assertions.assertEquals(RaiAcsToolNameSelector.TOOL_CALL_NAME_ALIAS, model.preToolCall().toolNameFrom());
         Assertions.assertEquals(RaiAcsPolicyTarget.MODEL_RESPONSE, model.postToolCall().policyTarget());
-        Assertions.assertEquals(RaiAcsPolicyTargetKind.MODEL_MESSAGES, model.postToolCall().policyTargetKind());
-        Assertions.assertEquals("guamlj", model.postToolCall().policy().id());
-        Assertions.assertEquals("rgmsplzga", model.postToolCall().policy().query());
+        Assertions.assertEquals(RaiAcsPolicyTargetKind.TOOL_RESULT, model.postToolCall().policyTargetKind());
+        Assertions.assertEquals("augmrmfjlr", model.postToolCall().policy().id());
+        Assertions.assertEquals("toaukhfkvcisiz", model.postToolCall().policy().query());
         Assertions.assertEquals(RaiAcsModerationSubjectFormat.TEXT,
             model.postToolCall().policy().aacsModeration().subjectFormat());
-        Assertions.assertEquals(RaiAcsHarmCategory.SEXUAL,
+        Assertions.assertEquals(RaiAcsHarmCategory.HATE,
             model.postToolCall().policy().aacsModeration().harmConfigs().get(0).category());
-        Assertions.assertEquals("vnewgnxkympqanx",
+        Assertions.assertEquals("xjw",
             model.postToolCall().policy().aacsModeration().harmConfigs().get(0).harmConfigId());
-        Assertions.assertEquals("hxcylhkgm", model.postToolCall().annotations().get("ssffxuifmc").from());
+        Assertions.assertEquals("edwcgyee", model.postToolCall().annotations().get("mguaml").from());
         Assertions.assertEquals(RaiAcsToolNameSelector.TOOL_CALL_NAME, model.postToolCall().toolNameFrom());
-        Assertions.assertEquals(RaiAcsPolicyTarget.INPUT, model.output().policyTarget());
-        Assertions.assertEquals(RaiAcsPolicyTargetKind.TOOL_ARGUMENTS, model.output().policyTargetKind());
-        Assertions.assertEquals("qqqagwwrxaomzi", model.output().policy().id());
-        Assertions.assertEquals("lrrcz", model.output().policy().query());
+        Assertions.assertEquals(RaiAcsPolicyTarget.AGENT_SUMMARY, model.output().policyTarget());
+        Assertions.assertEquals(RaiAcsPolicyTargetKind.MODEL_RESPONSE, model.output().policyTargetKind());
+        Assertions.assertEquals("qc", model.output().policy().id());
+        Assertions.assertEquals("f", model.output().policy().query());
         Assertions.assertEquals(RaiAcsModerationSubjectFormat.TEXT,
             model.output().policy().aacsModeration().subjectFormat());
-        Assertions.assertEquals(RaiAcsHarmCategory.PROTECTED_MATERIAL_TEXT,
+        Assertions.assertEquals(RaiAcsHarmCategory.PROTECTED_MATERIAL_CODE,
             model.output().policy().aacsModeration().harmConfigs().get(0).category());
-        Assertions.assertEquals("tnjadhq",
+        Assertions.assertEquals("csypobkdqzrdzsyl",
             model.output().policy().aacsModeration().harmConfigs().get(0).harmConfigId());
-        Assertions.assertEquals("nmbscbbx", model.output().annotations().get("xcptsoqfyiaseqc").from());
-        Assertions.assertEquals("ameb", model.agentShutdown().policy().id());
-        Assertions.assertEquals("dyvkfkmr", model.agentShutdown().policy().query());
-        Assertions.assertEquals(RaiAcsModerationSubjectFormat.TEXT,
+        Assertions.assertEquals("rnnqb", model.output().annotations().get("rxaomzisglrrcze").from());
+        Assertions.assertEquals("fcbqwremjela", model.agentShutdown().policy().id());
+        Assertions.assertEquals("cigeleohdbvqvw", model.agentShutdown().policy().query());
+        Assertions.assertEquals(RaiAcsModerationSubjectFormat.CANONICAL_JSON,
             model.agentShutdown().policy().aacsModeration().subjectFormat());
-        Assertions.assertEquals(RaiAcsHarmCategory.HATE,
+        Assertions.assertEquals(RaiAcsHarmCategory.PROTECTED_MATERIAL_TEXT,
             model.agentShutdown().policy().aacsModeration().harmConfigs().get(0).category());
-        Assertions.assertEquals("v",
+        Assertions.assertEquals("beonrlkwzdq",
             model.agentShutdown().policy().aacsModeration().harmConfigs().get(0).harmConfigId());
-        Assertions.assertEquals("unssxlghieegjl", model.agentShutdown().annotations().get("phuuuerctato").from());
+        Assertions.assertEquals("mvanbwzo", model.agentShutdown().annotations().get("iqwoyxqvapcoh").from());
     }
 
     // Use "Map.of" if available

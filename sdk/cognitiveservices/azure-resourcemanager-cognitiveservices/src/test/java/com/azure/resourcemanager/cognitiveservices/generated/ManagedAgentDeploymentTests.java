@@ -19,51 +19,44 @@ public final class ManagedAgentDeploymentTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ManagedAgentDeployment model = BinaryData.fromString(
-            "{\"deploymentType\":\"Managed\",\"displayName\":\"qmvyumgmmuebsnzn\",\"deploymentId\":\"squfmjxcyoseq\",\"state\":\"Updating\",\"protocols\":[{\"protocol\":\"Responses\",\"version\":\"qgcyjpgawepk\"},{\"protocol\":\"Agent\",\"version\":\"zpghlrdtbgblxbu\"},{\"protocol\":\"Agent\",\"version\":\"jztaf\"},{\"protocol\":\"Responses\",\"version\":\"fjihvfjcqrttjfuq\"}],\"agents\":[{\"agentVersion\":\"ewfeq\",\"agentId\":\"vdostwyg\",\"agentName\":\"mw\"},{\"agentVersion\":\"vxgwz\",\"agentId\":\"wdtlcjgpvc\",\"agentName\":\"vzrbvgwxhlx\"},{\"agentVersion\":\"xvmdr\",\"agentId\":\"n\",\"agentName\":\"ovazoymdvhhpl\"}],\"provisioningState\":\"Creating\",\"description\":\"dkatveqmgk\",\"tags\":{\"buklvsmfasg\":\"zeyxryearmhp\"}}")
+            "{\"deploymentType\":\"Managed\",\"displayName\":\"hbcakznhokhoit\",\"deploymentId\":\"rjsdmmazdnck\",\"state\":\"Starting\",\"protocols\":[{\"protocol\":\"Responses\",\"version\":\"zqpxzbawkikcd\"},{\"protocol\":\"Agent\",\"version\":\"ssdpjeyoqxded\"}],\"agents\":[{\"agentVersion\":\"wh\",\"agentId\":\"xsure\",\"agentName\":\"rshzzbgullcxiqqz\"}],\"provisioningState\":\"Succeeded\",\"description\":\"dupnamglr\",\"tags\":{\"fivjqterdqqigdy\":\"gd\"}}")
             .toObject(ManagedAgentDeployment.class);
-        Assertions.assertEquals("dkatveqmgk", model.description());
-        Assertions.assertEquals("zeyxryearmhp", model.tags().get("buklvsmfasg"));
-        Assertions.assertEquals("qmvyumgmmuebsnzn", model.displayName());
-        Assertions.assertEquals("squfmjxcyoseq", model.deploymentId());
-        Assertions.assertEquals(AgentDeploymentState.UPDATING, model.state());
+        Assertions.assertEquals("dupnamglr", model.description());
+        Assertions.assertEquals("gd", model.tags().get("fivjqterdqqigdy"));
+        Assertions.assertEquals("hbcakznhokhoit", model.displayName());
+        Assertions.assertEquals("rjsdmmazdnck", model.deploymentId());
+        Assertions.assertEquals(AgentDeploymentState.STARTING, model.state());
         Assertions.assertEquals(AgentProtocol.RESPONSES, model.protocols().get(0).protocol());
-        Assertions.assertEquals("qgcyjpgawepk", model.protocols().get(0).version());
-        Assertions.assertEquals("vdostwyg", model.agents().get(0).agentId());
-        Assertions.assertEquals("mw", model.agents().get(0).agentName());
-        Assertions.assertEquals("ewfeq", model.agents().get(0).agentVersion());
+        Assertions.assertEquals("zqpxzbawkikcd", model.protocols().get(0).version());
+        Assertions.assertEquals("xsure", model.agents().get(0).agentId());
+        Assertions.assertEquals("rshzzbgullcxiqqz", model.agents().get(0).agentName());
+        Assertions.assertEquals("wh", model.agents().get(0).agentVersion());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ManagedAgentDeployment model = new ManagedAgentDeployment().withDescription("dkatveqmgk")
-            .withTags(mapOf("buklvsmfasg", "zeyxryearmhp"))
-            .withDisplayName("qmvyumgmmuebsnzn")
-            .withDeploymentId("squfmjxcyoseq")
-            .withState(AgentDeploymentState.UPDATING)
+        ManagedAgentDeployment model = new ManagedAgentDeployment().withDescription("dupnamglr")
+            .withTags(mapOf("fivjqterdqqigdy", "gd"))
+            .withDisplayName("hbcakznhokhoit")
+            .withDeploymentId("rjsdmmazdnck")
+            .withState(AgentDeploymentState.STARTING)
             .withProtocols(Arrays.asList(
-                new AgentProtocolVersion().withProtocol(AgentProtocol.RESPONSES).withVersion("qgcyjpgawepk"),
-                new AgentProtocolVersion().withProtocol(AgentProtocol.AGENT).withVersion("zpghlrdtbgblxbu"),
-                new AgentProtocolVersion().withProtocol(AgentProtocol.AGENT).withVersion("jztaf"),
-                new AgentProtocolVersion().withProtocol(AgentProtocol.RESPONSES).withVersion("fjihvfjcqrttjfuq")))
-            .withAgents(Arrays.asList(
-                new VersionedAgentReference().withAgentId("vdostwyg").withAgentName("mw").withAgentVersion("ewfeq"),
-                new VersionedAgentReference().withAgentId("wdtlcjgpvc")
-                    .withAgentName("vzrbvgwxhlx")
-                    .withAgentVersion("vxgwz"),
-                new VersionedAgentReference().withAgentId("n")
-                    .withAgentName("ovazoymdvhhpl")
-                    .withAgentVersion("xvmdr")));
+                new AgentProtocolVersion().withProtocol(AgentProtocol.RESPONSES).withVersion("zqpxzbawkikcd"),
+                new AgentProtocolVersion().withProtocol(AgentProtocol.AGENT).withVersion("ssdpjeyoqxded")))
+            .withAgents(Arrays.asList(new VersionedAgentReference().withAgentId("xsure")
+                .withAgentName("rshzzbgullcxiqqz")
+                .withAgentVersion("wh")));
         model = BinaryData.fromObject(model).toObject(ManagedAgentDeployment.class);
-        Assertions.assertEquals("dkatveqmgk", model.description());
-        Assertions.assertEquals("zeyxryearmhp", model.tags().get("buklvsmfasg"));
-        Assertions.assertEquals("qmvyumgmmuebsnzn", model.displayName());
-        Assertions.assertEquals("squfmjxcyoseq", model.deploymentId());
-        Assertions.assertEquals(AgentDeploymentState.UPDATING, model.state());
+        Assertions.assertEquals("dupnamglr", model.description());
+        Assertions.assertEquals("gd", model.tags().get("fivjqterdqqigdy"));
+        Assertions.assertEquals("hbcakznhokhoit", model.displayName());
+        Assertions.assertEquals("rjsdmmazdnck", model.deploymentId());
+        Assertions.assertEquals(AgentDeploymentState.STARTING, model.state());
         Assertions.assertEquals(AgentProtocol.RESPONSES, model.protocols().get(0).protocol());
-        Assertions.assertEquals("qgcyjpgawepk", model.protocols().get(0).version());
-        Assertions.assertEquals("vdostwyg", model.agents().get(0).agentId());
-        Assertions.assertEquals("mw", model.agents().get(0).agentName());
-        Assertions.assertEquals("ewfeq", model.agents().get(0).agentVersion());
+        Assertions.assertEquals("zqpxzbawkikcd", model.protocols().get(0).version());
+        Assertions.assertEquals("xsure", model.agents().get(0).agentId());
+        Assertions.assertEquals("rshzzbgullcxiqqz", model.agents().get(0).agentName());
+        Assertions.assertEquals("wh", model.agents().get(0).agentVersion());
     }
 
     // Use "Map.of" if available

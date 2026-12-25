@@ -12,25 +12,25 @@ public final class AttachedAksClusterAiManagerStatusTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AttachedAksClusterAiManagerStatus model = BinaryData.fromString(
-            "{\"provisioningState\":\"udfnbyxba\",\"message\":\"bjyvay\",\"attachmentIncarnation\":\"imrzrtuzqog\",\"resourceId\":\"xnevfdnwn\",\"clusterResourceId\":\"ewzsyyceuzsoib\",\"ownerAccountId\":\"dpfrxtrthzvaytdw\",\"deletePolicy\":\"brqubp\",\"effectiveAccountIdentity\":{\"resourceId\":\"exiili\",\"principalId\":\"dtiirqt\",\"tenantId\":\"oaxoruzfgsqu\",\"revision\":7190129804176836927},\"roleAssignments\":{\"contributorId\":\"l\",\"inferenceOperatorId\":\"tramxjez\",\"status\":\"wnwxuqlcvyd\"},\"dependencyEpoch\":4933615646059243029,\"consumerState\":\"ooaojkniodkooebw\",\"referenceAdmission\":\"jhemms\",\"dependentDeploymentCount\":1756222146}")
+            "{\"provisioningState\":\"dvstkw\",\"message\":\"tchealmf\",\"attachmentIncarnation\":\"d\",\"resourceId\":\"ygdvwv\",\"clusterResourceId\":\"iohgwxrtfud\",\"ownerAccountId\":\"pxgy\",\"deletePolicy\":\"gvr\",\"effectiveAccountIdentity\":{\"resourceId\":\"pkukghi\",\"principalId\":\"blxgwimf\",\"tenantId\":\"hfjx\",\"revision\":880938938475424228},\"roleAssignments\":{\"contributorId\":\"foqreyfkzik\",\"inferenceOperatorId\":\"aw\",\"status\":\"a\"},\"dependencyEpoch\":2753110503115800438,\"consumerState\":\"zel\",\"referenceAdmission\":\"irels\",\"dependentDeploymentCount\":1789990861}")
             .toObject(AttachedAksClusterAiManagerStatus.class);
-        Assertions.assertEquals("udfnbyxba", model.provisioningState());
-        Assertions.assertEquals("bjyvay", model.message());
-        Assertions.assertEquals("imrzrtuzqog", model.attachmentIncarnation());
-        Assertions.assertEquals("xnevfdnwn", model.resourceId());
-        Assertions.assertEquals("ewzsyyceuzsoib", model.clusterResourceId());
-        Assertions.assertEquals("dpfrxtrthzvaytdw", model.ownerAccountId());
-        Assertions.assertEquals("brqubp", model.deletePolicy());
-        Assertions.assertEquals("exiili", model.effectiveAccountIdentity().resourceId());
-        Assertions.assertEquals("dtiirqt", model.effectiveAccountIdentity().principalId());
-        Assertions.assertEquals("oaxoruzfgsqu", model.effectiveAccountIdentity().tenantId());
-        Assertions.assertEquals(7190129804176836927L, model.effectiveAccountIdentity().revision());
-        Assertions.assertEquals("l", model.roleAssignments().contributorId());
-        Assertions.assertEquals("tramxjez", model.roleAssignments().inferenceOperatorId());
-        Assertions.assertEquals("wnwxuqlcvyd", model.roleAssignments().status());
-        Assertions.assertEquals(4933615646059243029L, model.dependencyEpoch());
-        Assertions.assertEquals("ooaojkniodkooebw", model.consumerState());
-        Assertions.assertEquals("jhemms", model.referenceAdmission());
-        Assertions.assertEquals(1756222146, model.dependentDeploymentCount());
+        Assertions.assertEquals("dvstkw", model.provisioningState());
+        Assertions.assertEquals("tchealmf", model.message());
+        Assertions.assertEquals("d", model.attachmentIncarnation());
+        Assertions.assertEquals("ygdvwv", model.resourceId());
+        Assertions.assertEquals("iohgwxrtfud", model.clusterResourceId());
+        Assertions.assertEquals("pxgy", model.ownerAccountId());
+        Assertions.assertEquals("gvr", model.deletePolicy());
+        Assertions.assertEquals("pkukghi", model.effectiveAccountIdentity().resourceId());
+        Assertions.assertEquals("blxgwimf", model.effectiveAccountIdentity().principalId());
+        Assertions.assertEquals("hfjx", model.effectiveAccountIdentity().tenantId());
+        Assertions.assertEquals(880938938475424228L, model.effectiveAccountIdentity().revision());
+        Assertions.assertEquals("foqreyfkzik", model.roleAssignments().contributorId());
+        Assertions.assertEquals("aw", model.roleAssignments().inferenceOperatorId());
+        Assertions.assertEquals("a", model.roleAssignments().status());
+        Assertions.assertEquals(2753110503115800438L, model.dependencyEpoch());
+        Assertions.assertEquals("zel", model.consumerState());
+        Assertions.assertEquals("irels", model.referenceAdmission());
+        Assertions.assertEquals(1789990861, model.dependentDeploymentCount());
     }
 }

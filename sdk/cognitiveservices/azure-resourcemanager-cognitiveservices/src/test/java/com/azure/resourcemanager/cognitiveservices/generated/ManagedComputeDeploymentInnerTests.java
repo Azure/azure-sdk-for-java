@@ -17,51 +17,51 @@ public final class ManagedComputeDeploymentInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ManagedComputeDeploymentInner model = BinaryData.fromString(
-            "{\"properties\":{\"model\":\"akd\",\"deploymentTemplate\":\"dahzllrqm\",\"acceleratorType\":\"pbyxroiduyqy\",\"versionUpgradeOption\":\"NoAutoUpgrade\",\"gatedModelAccess\":{\"connectionId\":\"noiicsu\"},\"capabilities\":{\"oluqwgusxxhdo\":\"brjjtalxrdsjr\"},\"computeId\":\"jwyblvtbdmvsb\",\"priority\":\"daelqpv\",\"acceleratorsPerInstance\":71103289,\"totalAccelerators\":1375271452,\"provisioningState\":\"ExtensionUnreachable\",\"provisioningDetails\":{\"message\":\"tlo\",\"lastOperationTimestamp\":\"2021-11-22T01:55:50Z\"},\"routes\":{\"chatCompletionsScoringPath\":\"x\",\"swagger\":\"sui\",\"messagesApiScoringPath\":\"xcjkcoqwczsy\"}},\"sku\":{\"name\":\"rizfwihvaang\",\"tier\":\"Premium\",\"size\":\"jr\",\"family\":\"mfdvbbaexxjfwtg\",\"capacity\":1215585734},\"etag\":\"auigvmuaf\",\"id\":\"zfedyuepsvplti\",\"name\":\"ajjvywe\",\"type\":\"cfkumcfjxo\"}")
+            "{\"properties\":{\"model\":\"jq\",\"deploymentTemplate\":\"vale\",\"acceleratorType\":\"bibiwks\",\"versionUpgradeOption\":\"NoAutoUpgrade\",\"gatedModelAccess\":{\"connectionId\":\"x\"},\"capabilities\":{\"twczf\":\"pzvoikv\",\"lhh\":\"wushlcxpbl\",\"aidqzsaaoqdsgpto\":\"zpfkis\",\"zzcaoijolbuauk\":\"xjqfiafcnlrtbfi\"},\"computeId\":\"ieopexelxqdwr\",\"priority\":\"yil\",\"acceleratorsPerInstance\":414167319,\"totalAccelerators\":741584146,\"provisioningState\":\"ExtensionUnreachable\",\"provisioningDetails\":{\"message\":\"yauxr\",\"lastOperationTimestamp\":\"2021-06-11T01:53:29Z\"},\"routes\":{\"chatCompletionsScoringPath\":\"mcnltmwytkujsqyc\",\"swagger\":\"oxfab\",\"messagesApiScoringPath\":\"gpwb\"}},\"sku\":{\"name\":\"hr\",\"tier\":\"Free\",\"size\":\"wrycgnwpl\",\"family\":\"bphct\",\"capacity\":849665367},\"etag\":\"bticuhqv\",\"id\":\"spbfsfeqbbewfc\",\"name\":\"qfpyyxmzrmt\",\"type\":\"vwituw\"}")
             .toObject(ManagedComputeDeploymentInner.class);
-        Assertions.assertEquals("akd", model.properties().model());
-        Assertions.assertEquals("dahzllrqm", model.properties().deploymentTemplate());
-        Assertions.assertEquals("pbyxroiduyqy", model.properties().acceleratorType());
+        Assertions.assertEquals("jq", model.properties().model());
+        Assertions.assertEquals("vale", model.properties().deploymentTemplate());
+        Assertions.assertEquals("bibiwks", model.properties().acceleratorType());
         Assertions.assertEquals(DeploymentModelVersionUpgradeOption.NO_AUTO_UPGRADE,
             model.properties().versionUpgradeOption());
-        Assertions.assertEquals("noiicsu", model.properties().gatedModelAccess().connectionId());
-        Assertions.assertEquals("jwyblvtbdmvsb", model.properties().computeId());
-        Assertions.assertEquals("daelqpv", model.properties().priority());
-        Assertions.assertEquals("rizfwihvaang", model.sku().name());
-        Assertions.assertEquals(SkuTier.PREMIUM, model.sku().tier());
-        Assertions.assertEquals("jr", model.sku().size());
-        Assertions.assertEquals("mfdvbbaexxjfwtg", model.sku().family());
-        Assertions.assertEquals(1215585734, model.sku().capacity());
+        Assertions.assertEquals("x", model.properties().gatedModelAccess().connectionId());
+        Assertions.assertEquals("ieopexelxqdwr", model.properties().computeId());
+        Assertions.assertEquals("yil", model.properties().priority());
+        Assertions.assertEquals("hr", model.sku().name());
+        Assertions.assertEquals(SkuTier.FREE, model.sku().tier());
+        Assertions.assertEquals("wrycgnwpl", model.sku().size());
+        Assertions.assertEquals("bphct", model.sku().family());
+        Assertions.assertEquals(849665367, model.sku().capacity());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ManagedComputeDeploymentInner model = new ManagedComputeDeploymentInner()
-            .withProperties(new ManagedComputeDeploymentProperties().withModel("akd")
-                .withDeploymentTemplate("dahzllrqm")
-                .withAcceleratorType("pbyxroiduyqy")
+            .withProperties(new ManagedComputeDeploymentProperties().withModel("jq")
+                .withDeploymentTemplate("vale")
+                .withAcceleratorType("bibiwks")
                 .withVersionUpgradeOption(DeploymentModelVersionUpgradeOption.NO_AUTO_UPGRADE)
-                .withGatedModelAccess(new GatedModelAccessProperties().withConnectionId("noiicsu"))
-                .withComputeId("jwyblvtbdmvsb")
-                .withPriority("daelqpv"))
-            .withSku(new Sku().withName("rizfwihvaang")
-                .withTier(SkuTier.PREMIUM)
-                .withSize("jr")
-                .withFamily("mfdvbbaexxjfwtg")
-                .withCapacity(1215585734));
+                .withGatedModelAccess(new GatedModelAccessProperties().withConnectionId("x"))
+                .withComputeId("ieopexelxqdwr")
+                .withPriority("yil"))
+            .withSku(new Sku().withName("hr")
+                .withTier(SkuTier.FREE)
+                .withSize("wrycgnwpl")
+                .withFamily("bphct")
+                .withCapacity(849665367));
         model = BinaryData.fromObject(model).toObject(ManagedComputeDeploymentInner.class);
-        Assertions.assertEquals("akd", model.properties().model());
-        Assertions.assertEquals("dahzllrqm", model.properties().deploymentTemplate());
-        Assertions.assertEquals("pbyxroiduyqy", model.properties().acceleratorType());
+        Assertions.assertEquals("jq", model.properties().model());
+        Assertions.assertEquals("vale", model.properties().deploymentTemplate());
+        Assertions.assertEquals("bibiwks", model.properties().acceleratorType());
         Assertions.assertEquals(DeploymentModelVersionUpgradeOption.NO_AUTO_UPGRADE,
             model.properties().versionUpgradeOption());
-        Assertions.assertEquals("noiicsu", model.properties().gatedModelAccess().connectionId());
-        Assertions.assertEquals("jwyblvtbdmvsb", model.properties().computeId());
-        Assertions.assertEquals("daelqpv", model.properties().priority());
-        Assertions.assertEquals("rizfwihvaang", model.sku().name());
-        Assertions.assertEquals(SkuTier.PREMIUM, model.sku().tier());
-        Assertions.assertEquals("jr", model.sku().size());
-        Assertions.assertEquals("mfdvbbaexxjfwtg", model.sku().family());
-        Assertions.assertEquals(1215585734, model.sku().capacity());
+        Assertions.assertEquals("x", model.properties().gatedModelAccess().connectionId());
+        Assertions.assertEquals("ieopexelxqdwr", model.properties().computeId());
+        Assertions.assertEquals("yil", model.properties().priority());
+        Assertions.assertEquals("hr", model.sku().name());
+        Assertions.assertEquals(SkuTier.FREE, model.sku().tier());
+        Assertions.assertEquals("wrycgnwpl", model.sku().size());
+        Assertions.assertEquals("bphct", model.sku().family());
+        Assertions.assertEquals(849665367, model.sku().capacity());
     }
 }

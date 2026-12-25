@@ -12,18 +12,18 @@ public final class ArcDeploymentCpuMemoryResourceRequirementsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ArcDeploymentCpuMemoryResourceRequirements model
-            = BinaryData.fromString("{\"cpu\":\"movpimyndnoxax\",\"memory\":\"rqaqotn\"}")
+            = BinaryData.fromString("{\"cpu\":\"wj\",\"memory\":\"fczmnn\"}")
                 .toObject(ArcDeploymentCpuMemoryResourceRequirements.class);
-        Assertions.assertEquals("movpimyndnoxax", model.cpu());
-        Assertions.assertEquals("rqaqotn", model.memory());
+        Assertions.assertEquals("wj", model.cpu());
+        Assertions.assertEquals("fczmnn", model.memory());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ArcDeploymentCpuMemoryResourceRequirements model
-            = new ArcDeploymentCpuMemoryResourceRequirements().withCpu("movpimyndnoxax").withMemory("rqaqotn");
+            = new ArcDeploymentCpuMemoryResourceRequirements().withCpu("wj").withMemory("fczmnn");
         model = BinaryData.fromObject(model).toObject(ArcDeploymentCpuMemoryResourceRequirements.class);
-        Assertions.assertEquals("movpimyndnoxax", model.cpu());
-        Assertions.assertEquals("rqaqotn", model.memory());
+        Assertions.assertEquals("wj", model.cpu());
+        Assertions.assertEquals("fczmnn", model.memory());
     }
 }

@@ -24,7 +24,7 @@ public final class AccountsListUsagesWithResponseMockTests {
     @Test
     public void testListUsagesWithResponse() throws Exception {
         String responseStr
-            = "{\"nextLink\":\"fcsjvjnk\",\"value\":[{\"id\":\"zsqbibaaugicovj\",\"type\":\"vwrmjx\",\"unit\":\"Milliseconds\",\"name\":{\"value\":\"nxczbassqfyy\",\"localizedValue\":\"ppeygkbzbloasy\"},\"quotaPeriod\":\"h\",\"limit\":51.413376281262366,\"currentValue\":97.37201302115741,\"nextResetTime\":\"ttuvsq\",\"status\":\"InOverage\",\"scopeType\":\"Global\",\"scopeId\":\"qta\"}]}";
+            = "{\"nextLink\":\"wtdmb\",\"value\":[{\"id\":\"uhqhtoxtdyqa\",\"type\":\"x\",\"unit\":\"Bytes\",\"name\":{\"value\":\"syaksinpaamih\",\"localizedValue\":\"ghvwtgp\"},\"quotaPeriod\":\"chcgsfz\",\"limit\":64.06639093993198,\"currentValue\":3.99472627448062,\"nextResetTime\":\"bjsdj\",\"status\":\"InOverage\",\"scopeType\":\"Classic\",\"scopeId\":\"gwkcfferzn\"},{\"id\":\"bivoveomkhfeq\",\"type\":\"oplfpo\",\"unit\":\"Bytes\",\"name\":{\"value\":\"kycjpeebznbz\",\"localizedValue\":\"sulou\"},\"quotaPeriod\":\"pbmxooqoh\",\"limit\":38.492964635035484,\"currentValue\":56.435701281849546,\"nextResetTime\":\"hupfhsldqdzauiun\",\"status\":\"Included\",\"scopeType\":\"Classic\",\"scopeId\":\"dsytcikswhcam\"},{\"id\":\"y\",\"type\":\"xkcgsfcmvhadr\",\"unit\":\"Seconds\",\"name\":{\"value\":\"yrkljqkqwsyjtvj\",\"localizedValue\":\"wggx\"},\"quotaPeriod\":\"wdmbypnkteiidl\",\"limit\":34.24523575011836,\"currentValue\":11.253568506287904,\"nextResetTime\":\"rgeganihkjcn\",\"status\":\"InOverage\",\"scopeType\":\"DataZone\",\"scopeId\":\"uls\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -34,19 +34,20 @@ public final class AccountsListUsagesWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         UsageListResult response = manager.accounts()
-            .listUsagesWithResponse("pqsvb", "eoge", "trcnqnvnc", com.azure.core.util.Context.NONE)
+            .listUsagesWithResponse("xwoqotiiqbgpasr", "rmtistyikjhor", "xkpypkennycntrq",
+                com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("fcsjvjnk", response.nextLink());
-        Assertions.assertEquals(UnitType.MILLISECONDS, response.value().get(0).unit());
-        Assertions.assertEquals("nxczbassqfyy", response.value().get(0).name().value());
-        Assertions.assertEquals("ppeygkbzbloasy", response.value().get(0).name().localizedValue());
-        Assertions.assertEquals("h", response.value().get(0).quotaPeriod());
-        Assertions.assertEquals(51.413376281262366D, response.value().get(0).limit());
-        Assertions.assertEquals(97.37201302115741D, response.value().get(0).currentValue());
-        Assertions.assertEquals("ttuvsq", response.value().get(0).nextResetTime());
+        Assertions.assertEquals("wtdmb", response.nextLink());
+        Assertions.assertEquals(UnitType.BYTES, response.value().get(0).unit());
+        Assertions.assertEquals("syaksinpaamih", response.value().get(0).name().value());
+        Assertions.assertEquals("ghvwtgp", response.value().get(0).name().localizedValue());
+        Assertions.assertEquals("chcgsfz", response.value().get(0).quotaPeriod());
+        Assertions.assertEquals(64.06639093993198D, response.value().get(0).limit());
+        Assertions.assertEquals(3.99472627448062D, response.value().get(0).currentValue());
+        Assertions.assertEquals("bjsdj", response.value().get(0).nextResetTime());
         Assertions.assertEquals(QuotaUsageStatus.IN_OVERAGE, response.value().get(0).status());
-        Assertions.assertEquals(QuotaScopeType.GLOBAL, response.value().get(0).scopeType());
-        Assertions.assertEquals("qta", response.value().get(0).scopeId());
+        Assertions.assertEquals(QuotaScopeType.CLASSIC, response.value().get(0).scopeType());
+        Assertions.assertEquals("gwkcfferzn", response.value().get(0).scopeId());
     }
 }

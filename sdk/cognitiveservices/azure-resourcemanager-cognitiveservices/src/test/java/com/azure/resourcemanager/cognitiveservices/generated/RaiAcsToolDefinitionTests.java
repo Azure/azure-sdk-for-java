@@ -15,30 +15,30 @@ public final class RaiAcsToolDefinitionTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RaiAcsToolDefinition model = BinaryData.fromString(
-            "{\"id\":\"emxhzzy\",\"type\":\"vusxiv\",\"description\":\"rryveimipskdy\",\"security_labels\":[\"vfuzka\"],\"clearance\":\"jvvruxwigsyei\",\"kileplkcsmknhwtb\":\"\\\"datasmjtgrqgdg\\\"\",\"oygbdgwumgxd\":\"\\\"dataaedorvvmqf\\\"\"}")
+            "{\"id\":\"ispkxkdtx\",\"type\":\"ndlqvtwknvgmmbu\",\"description\":\"yw\",\"security_labels\":[\"qaqkuea\",\"groeshoyg\",\"cbyfqxkf\",\"oytehqpuvjm\"],\"clearance\":\"mtdwcky\",\"kb\":\"\\\"dataejnndljdju\\\"\",\"n\":\"\\\"datareq\\\"\",\"lwryshwddkvbxgkq\":\"\\\"dataceysfaqeg\\\"\"}")
             .toObject(RaiAcsToolDefinition.class);
-        Assertions.assertEquals("emxhzzy", model.id());
-        Assertions.assertEquals("vusxiv", model.type());
-        Assertions.assertEquals("rryveimipskdy", model.description());
-        Assertions.assertEquals("vfuzka", model.securityLabels().get(0));
-        Assertions.assertEquals("jvvruxwigsyei", model.clearance());
+        Assertions.assertEquals("ispkxkdtx", model.id());
+        Assertions.assertEquals("ndlqvtwknvgmmbu", model.type());
+        Assertions.assertEquals("yw", model.description());
+        Assertions.assertEquals("qaqkuea", model.securityLabels().get(0));
+        Assertions.assertEquals("mtdwcky", model.clearance());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        RaiAcsToolDefinition model = new RaiAcsToolDefinition().withId("emxhzzy")
-            .withType("vusxiv")
-            .withDescription("rryveimipskdy")
-            .withSecurityLabels(Arrays.asList("vfuzka"))
-            .withClearance("jvvruxwigsyei")
+        RaiAcsToolDefinition model = new RaiAcsToolDefinition().withId("ispkxkdtx")
+            .withType("ndlqvtwknvgmmbu")
+            .withDescription("yw")
+            .withSecurityLabels(Arrays.asList("qaqkuea", "groeshoyg", "cbyfqxkf", "oytehqpuvjm"))
+            .withClearance("mtdwcky")
             .withAdditionalProperties(
-                mapOf("oygbdgwumgxd", "\"dataaedorvvmqf\"", "kileplkcsmknhwtb", "\"datasmjtgrqgdg\""));
+                mapOf("kb", "\"dataejnndljdju\"", "lwryshwddkvbxgkq", "\"dataceysfaqeg\"", "n", "\"datareq\""));
         model = BinaryData.fromObject(model).toObject(RaiAcsToolDefinition.class);
-        Assertions.assertEquals("emxhzzy", model.id());
-        Assertions.assertEquals("vusxiv", model.type());
-        Assertions.assertEquals("rryveimipskdy", model.description());
-        Assertions.assertEquals("vfuzka", model.securityLabels().get(0));
-        Assertions.assertEquals("jvvruxwigsyei", model.clearance());
+        Assertions.assertEquals("ispkxkdtx", model.id());
+        Assertions.assertEquals("ndlqvtwknvgmmbu", model.type());
+        Assertions.assertEquals("yw", model.description());
+        Assertions.assertEquals("qaqkuea", model.securityLabels().get(0));
+        Assertions.assertEquals("mtdwcky", model.clearance());
     }
 
     // Use "Map.of" if available

@@ -18,45 +18,38 @@ public final class ProjectPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ProjectProperties model = BinaryData.fromString(
-            "{\"provisioningState\":\"ResolvingDNS\",\"displayName\":\"qtdiswxspvckoj\",\"description\":\"bbg\",\"endpoints\":{\"dylytcovq\":\"tesubzpvp\"},\"isDefault\":false,\"capabilitySettings\":{\"documentStore\":\"fjb\",\"vectorStore\":\"zfxnxmlbmuos\",\"blobStore\":\"jmdihdcyyyzlw\"},\"toolControls\":{\"defaultAction\":\"Deny\",\"allowedTools\":[{\"type\":\"browser_automation_preview\",\"serverUrl\":\"zrfgmdqgnnbzrt\",\"connectorId\":\"edzuub\"},{\"type\":\"a2a_preview\",\"serverUrl\":\"gjsxmty\",\"connectorId\":\"vavdp\"}]}}")
+            "{\"provisioningState\":\"ResolvingDNS\",\"displayName\":\"iubmom\",\"description\":\"vvjhvvlrlohewjj\",\"endpoints\":{\"aeqkzfzqxjoshoh\":\"nkdflqions\",\"h\":\"otryegp\",\"okxkhupzer\":\"rmexznlwkb\"},\"isDefault\":false,\"capabilitySettings\":{\"documentStore\":\"l\",\"vectorStore\":\"rmyfcem\",\"blobStore\":\"zgyykyalug\"},\"toolControls\":{\"defaultAction\":\"Deny\",\"allowedTools\":[{\"type\":\"custom\",\"serverUrl\":\"twd\",\"connectorId\":\"rczfjjnnuxxr\"}]}}")
             .toObject(ProjectProperties.class);
-        Assertions.assertEquals("qtdiswxspvckoj", model.displayName());
-        Assertions.assertEquals("bbg", model.description());
-        Assertions.assertEquals("fjb", model.capabilitySettings().documentStore());
-        Assertions.assertEquals("zfxnxmlbmuos", model.capabilitySettings().vectorStore());
-        Assertions.assertEquals("jmdihdcyyyzlw", model.capabilitySettings().blobStore());
+        Assertions.assertEquals("iubmom", model.displayName());
+        Assertions.assertEquals("vvjhvvlrlohewjj", model.description());
+        Assertions.assertEquals("l", model.capabilitySettings().documentStore());
+        Assertions.assertEquals("rmyfcem", model.capabilitySettings().vectorStore());
+        Assertions.assertEquals("zgyykyalug", model.capabilitySettings().blobStore());
         Assertions.assertEquals(ToolControlsDefaultAction.DENY, model.toolControls().defaultAction());
-        Assertions.assertEquals(ToolControlType.BROWSER_AUTOMATION_PREVIEW,
-            model.toolControls().allowedTools().get(0).type());
-        Assertions.assertEquals("zrfgmdqgnnbzrt", model.toolControls().allowedTools().get(0).serverUrl());
-        Assertions.assertEquals("edzuub", model.toolControls().allowedTools().get(0).connectorId());
+        Assertions.assertEquals(ToolControlType.CUSTOM, model.toolControls().allowedTools().get(0).type());
+        Assertions.assertEquals("twd", model.toolControls().allowedTools().get(0).serverUrl());
+        Assertions.assertEquals("rczfjjnnuxxr", model.toolControls().allowedTools().get(0).connectorId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ProjectProperties model = new ProjectProperties().withDisplayName("qtdiswxspvckoj")
-            .withDescription("bbg")
-            .withCapabilitySettings(new CapabilitySettings().withDocumentStore("fjb")
-                .withVectorStore("zfxnxmlbmuos")
-                .withBlobStore("jmdihdcyyyzlw"))
+        ProjectProperties model = new ProjectProperties().withDisplayName("iubmom")
+            .withDescription("vvjhvvlrlohewjj")
+            .withCapabilitySettings(
+                new CapabilitySettings().withDocumentStore("l").withVectorStore("rmyfcem").withBlobStore("zgyykyalug"))
             .withToolControls(new ToolControls().withDefaultAction(ToolControlsDefaultAction.DENY)
-                .withAllowedTools(Arrays.asList(
-                    new ToolControlEntry().withType(ToolControlType.BROWSER_AUTOMATION_PREVIEW)
-                        .withServerUrl("zrfgmdqgnnbzrt")
-                        .withConnectorId("edzuub"),
-                    new ToolControlEntry().withType(ToolControlType.A2A_PREVIEW)
-                        .withServerUrl("gjsxmty")
-                        .withConnectorId("vavdp"))));
+                .withAllowedTools(Arrays.asList(new ToolControlEntry().withType(ToolControlType.CUSTOM)
+                    .withServerUrl("twd")
+                    .withConnectorId("rczfjjnnuxxr"))));
         model = BinaryData.fromObject(model).toObject(ProjectProperties.class);
-        Assertions.assertEquals("qtdiswxspvckoj", model.displayName());
-        Assertions.assertEquals("bbg", model.description());
-        Assertions.assertEquals("fjb", model.capabilitySettings().documentStore());
-        Assertions.assertEquals("zfxnxmlbmuos", model.capabilitySettings().vectorStore());
-        Assertions.assertEquals("jmdihdcyyyzlw", model.capabilitySettings().blobStore());
+        Assertions.assertEquals("iubmom", model.displayName());
+        Assertions.assertEquals("vvjhvvlrlohewjj", model.description());
+        Assertions.assertEquals("l", model.capabilitySettings().documentStore());
+        Assertions.assertEquals("rmyfcem", model.capabilitySettings().vectorStore());
+        Assertions.assertEquals("zgyykyalug", model.capabilitySettings().blobStore());
         Assertions.assertEquals(ToolControlsDefaultAction.DENY, model.toolControls().defaultAction());
-        Assertions.assertEquals(ToolControlType.BROWSER_AUTOMATION_PREVIEW,
-            model.toolControls().allowedTools().get(0).type());
-        Assertions.assertEquals("zrfgmdqgnnbzrt", model.toolControls().allowedTools().get(0).serverUrl());
-        Assertions.assertEquals("edzuub", model.toolControls().allowedTools().get(0).connectorId());
+        Assertions.assertEquals(ToolControlType.CUSTOM, model.toolControls().allowedTools().get(0).type());
+        Assertions.assertEquals("twd", model.toolControls().allowedTools().get(0).serverUrl());
+        Assertions.assertEquals("rczfjjnnuxxr", model.toolControls().allowedTools().get(0).connectorId());
     }
 }

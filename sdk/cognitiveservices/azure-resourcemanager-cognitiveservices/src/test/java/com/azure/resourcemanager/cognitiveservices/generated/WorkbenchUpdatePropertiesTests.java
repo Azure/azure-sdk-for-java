@@ -12,24 +12,24 @@ public final class WorkbenchUpdatePropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         WorkbenchUpdateProperties model = BinaryData.fromString(
-            "{\"targetClusterId\":\"ofgeoagf\",\"idleTimeBeforeShutdown\":\"ftnxodwxmdajwiy\",\"instanceType\":\"gsevmdm\",\"gpuCount\":1654770372}")
+            "{\"targetClusterId\":\"jiahuqy\",\"idleTimeBeforeShutdown\":\"zucwwmejjqhd\",\"instanceType\":\"vmqxi\",\"gpuCount\":1347757609}")
             .toObject(WorkbenchUpdateProperties.class);
-        Assertions.assertEquals("ofgeoagf", model.targetClusterId());
-        Assertions.assertEquals("ftnxodwxmdajwiy", model.idleTimeBeforeShutdown());
-        Assertions.assertEquals("gsevmdm", model.instanceType());
-        Assertions.assertEquals(1654770372, model.gpuCount());
+        Assertions.assertEquals("jiahuqy", model.targetClusterId());
+        Assertions.assertEquals("zucwwmejjqhd", model.idleTimeBeforeShutdown());
+        Assertions.assertEquals("vmqxi", model.instanceType());
+        Assertions.assertEquals(1347757609, model.gpuCount());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        WorkbenchUpdateProperties model = new WorkbenchUpdateProperties().withTargetClusterId("ofgeoagf")
-            .withIdleTimeBeforeShutdown("ftnxodwxmdajwiy")
-            .withInstanceType("gsevmdm")
-            .withGpuCount(1654770372);
+        WorkbenchUpdateProperties model = new WorkbenchUpdateProperties().withTargetClusterId("jiahuqy")
+            .withIdleTimeBeforeShutdown("zucwwmejjqhd")
+            .withInstanceType("vmqxi")
+            .withGpuCount(1347757609);
         model = BinaryData.fromObject(model).toObject(WorkbenchUpdateProperties.class);
-        Assertions.assertEquals("ofgeoagf", model.targetClusterId());
-        Assertions.assertEquals("ftnxodwxmdajwiy", model.idleTimeBeforeShutdown());
-        Assertions.assertEquals("gsevmdm", model.instanceType());
-        Assertions.assertEquals(1654770372, model.gpuCount());
+        Assertions.assertEquals("jiahuqy", model.targetClusterId());
+        Assertions.assertEquals("zucwwmejjqhd", model.idleTimeBeforeShutdown());
+        Assertions.assertEquals("vmqxi", model.instanceType());
+        Assertions.assertEquals(1347757609, model.gpuCount());
     }
 }

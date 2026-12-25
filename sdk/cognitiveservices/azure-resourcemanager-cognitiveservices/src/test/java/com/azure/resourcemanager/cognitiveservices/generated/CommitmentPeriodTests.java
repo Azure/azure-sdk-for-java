@@ -12,17 +12,17 @@ public final class CommitmentPeriodTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CommitmentPeriod model = BinaryData.fromString(
-            "{\"tier\":\"blwpcesutrgj\",\"count\":955392211,\"quota\":{\"quantity\":2824231234040620742,\"unit\":\"oqh\"},\"startDate\":\"ejqgw\",\"endDate\":\"nfqn\"}")
+            "{\"tier\":\"gnepttwqmsni\",\"count\":573321643,\"quota\":{\"quantity\":8728192731821949448,\"unit\":\"ojlpijnkrxf\"},\"startDate\":\"dhcrati\",\"endDate\":\"ronasxift\"}")
             .toObject(CommitmentPeriod.class);
-        Assertions.assertEquals("blwpcesutrgj", model.tier());
-        Assertions.assertEquals(955392211, model.count());
+        Assertions.assertEquals("gnepttwqmsni", model.tier());
+        Assertions.assertEquals(573321643, model.count());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        CommitmentPeriod model = new CommitmentPeriod().withTier("blwpcesutrgj").withCount(955392211);
+        CommitmentPeriod model = new CommitmentPeriod().withTier("gnepttwqmsni").withCount(573321643);
         model = BinaryData.fromObject(model).toObject(CommitmentPeriod.class);
-        Assertions.assertEquals("blwpcesutrgj", model.tier());
-        Assertions.assertEquals(955392211, model.count());
+        Assertions.assertEquals("gnepttwqmsni", model.tier());
+        Assertions.assertEquals(573321643, model.count());
     }
 }

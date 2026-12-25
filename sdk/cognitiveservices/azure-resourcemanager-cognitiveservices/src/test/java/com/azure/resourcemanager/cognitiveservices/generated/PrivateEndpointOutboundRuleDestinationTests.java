@@ -12,18 +12,18 @@ public final class PrivateEndpointOutboundRuleDestinationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         PrivateEndpointOutboundRuleDestination model
-            = BinaryData.fromString("{\"serviceResourceId\":\"ic\",\"subresourceTarget\":\"xxf\"}")
+            = BinaryData.fromString("{\"serviceResourceId\":\"wwv\",\"subresourceTarget\":\"m\"}")
                 .toObject(PrivateEndpointOutboundRuleDestination.class);
-        Assertions.assertEquals("ic", model.serviceResourceId());
-        Assertions.assertEquals("xxf", model.subresourceTarget());
+        Assertions.assertEquals("wwv", model.serviceResourceId());
+        Assertions.assertEquals("m", model.subresourceTarget());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         PrivateEndpointOutboundRuleDestination model
-            = new PrivateEndpointOutboundRuleDestination().withServiceResourceId("ic").withSubresourceTarget("xxf");
+            = new PrivateEndpointOutboundRuleDestination().withServiceResourceId("wwv").withSubresourceTarget("m");
         model = BinaryData.fromObject(model).toObject(PrivateEndpointOutboundRuleDestination.class);
-        Assertions.assertEquals("ic", model.serviceResourceId());
-        Assertions.assertEquals("xxf", model.subresourceTarget());
+        Assertions.assertEquals("wwv", model.serviceResourceId());
+        Assertions.assertEquals("m", model.subresourceTarget());
     }
 }

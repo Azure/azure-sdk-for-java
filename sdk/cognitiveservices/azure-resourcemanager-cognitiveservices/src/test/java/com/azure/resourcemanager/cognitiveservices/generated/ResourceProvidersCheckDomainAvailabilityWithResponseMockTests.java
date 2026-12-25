@@ -22,7 +22,7 @@ public final class ResourceProvidersCheckDomainAvailabilityWithResponseMockTests
     @Test
     public void testCheckDomainAvailabilityWithResponse() throws Exception {
         String responseStr
-            = "{\"isSubdomainAvailable\":true,\"reason\":\"cikswhcamwu\",\"subdomainName\":\"fxkcgsfcmvhad\",\"type\":\"batvyrk\",\"kind\":\"qkqwsyjtvjko\"}";
+            = "{\"isSubdomainAvailable\":true,\"reason\":\"locfmvsw\",\"subdomainName\":\"jeleifqhdxt\",\"type\":\"ulkrybpaev\",\"kind\":\"byjecrq\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,15 +32,17 @@ public final class ResourceProvidersCheckDomainAvailabilityWithResponseMockTests
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         DomainAvailability response = manager.resourceProviders()
-            .checkDomainAvailabilityWithResponse(new CheckDomainAvailabilityParameter().withSubdomainName("cdmwk")
-                .withType("upf")
-                .withKind("ldqdzauiunyevdyz"), com.azure.core.util.Context.NONE)
+            .checkDomainAvailabilityWithResponse(
+                new CheckDomainAvailabilityParameter().withSubdomainName("vyvuoikdlpsx")
+                    .withType("tug")
+                    .withKind("imq"),
+                com.azure.core.util.Context.NONE)
             .getValue();
 
         Assertions.assertTrue(response.isSubdomainAvailable());
-        Assertions.assertEquals("cikswhcamwu", response.reason());
-        Assertions.assertEquals("fxkcgsfcmvhad", response.subdomainName());
-        Assertions.assertEquals("batvyrk", response.type());
-        Assertions.assertEquals("qkqwsyjtvjko", response.kind());
+        Assertions.assertEquals("locfmvsw", response.reason());
+        Assertions.assertEquals("jeleifqhdxt", response.subdomainName());
+        Assertions.assertEquals("ulkrybpaev", response.type());
+        Assertions.assertEquals("byjecrq", response.kind());
     }
 }

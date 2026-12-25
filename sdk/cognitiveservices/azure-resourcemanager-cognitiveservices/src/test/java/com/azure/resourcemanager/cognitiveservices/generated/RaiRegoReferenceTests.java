@@ -11,14 +11,14 @@ import org.junit.jupiter.api.Assertions;
 public final class RaiRegoReferenceTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        RaiRegoReference model = BinaryData.fromString("{\"regoName\":\"lkhhu\"}").toObject(RaiRegoReference.class);
-        Assertions.assertEquals("lkhhu", model.regoName());
+        RaiRegoReference model = BinaryData.fromString("{\"regoName\":\"vessm\"}").toObject(RaiRegoReference.class);
+        Assertions.assertEquals("vessm", model.regoName());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        RaiRegoReference model = new RaiRegoReference().withRegoName("lkhhu");
+        RaiRegoReference model = new RaiRegoReference().withRegoName("vessm");
         model = BinaryData.fromObject(model).toObject(RaiRegoReference.class);
-        Assertions.assertEquals("lkhhu", model.regoName());
+        Assertions.assertEquals("vessm", model.regoName());
     }
 }

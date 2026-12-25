@@ -12,10 +12,10 @@ public final class AgentReferenceResourceArmPaginatedResultInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AgentReferenceResourceArmPaginatedResultInner model = BinaryData.fromString(
-            "{\"nextLink\":\"gnwxl\",\"value\":[{\"properties\":{\"agentId\":\"yohxpth\",\"agentName\":\"opvkvtwfves\"},\"id\":\"pbokhmmlcdyar\",\"name\":\"ggcjfwblqhx\",\"type\":\"asmcolmugpyvaos\"},{\"properties\":{\"agentId\":\"l\",\"agentName\":\"zxeygzvtye\"},\"id\":\"hubnobgu\",\"name\":\"isqsqkpdmioy\",\"type\":\"pnml\"},{\"properties\":{\"agentId\":\"qcpszp\",\"agentName\":\"vqdvrdmvxyrxdhg\"},\"id\":\"oj\",\"name\":\"xao\",\"type\":\"cgbzxm\"},{\"properties\":{\"agentId\":\"plefoi\",\"agentName\":\"idoxznvgvdtmuuv\"},\"id\":\"wsxmrszb\",\"name\":\"nimx\",\"type\":\"pnerxrzut\"}]}")
+            "{\"nextLink\":\"tdrcwgzwl\",\"value\":[{\"properties\":{\"agentId\":\"hhfi\",\"agentName\":\"cfculzj\"},\"id\":\"hp\",\"name\":\"ywvyldqpzfzxsox\",\"type\":\"nunjlzkdr\"},{\"properties\":{\"agentId\":\"qsxytqqtcmiw\",\"agentName\":\"is\"},\"id\":\"mey\",\"name\":\"ajamc\",\"type\":\"jyh\"}]}")
             .toObject(AgentReferenceResourceArmPaginatedResultInner.class);
-        Assertions.assertEquals("gnwxl", model.nextLink());
-        Assertions.assertEquals("yohxpth", model.value().get(0).properties().agentId());
-        Assertions.assertEquals("opvkvtwfves", model.value().get(0).properties().agentName());
+        Assertions.assertEquals("tdrcwgzwl", model.nextLink());
+        Assertions.assertEquals("hhfi", model.value().get(0).properties().agentId());
+        Assertions.assertEquals("cfculzj", model.value().get(0).properties().agentName());
     }
 }

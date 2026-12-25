@@ -11,7 +11,7 @@ public final class ManagedComputeCapacityInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ManagedComputeCapacityInner model = BinaryData.fromString(
-            "{\"properties\":{\"acceleratorType\":\"ztivfwjl\",\"offerScope\":\"zekfsrmauklajv\",\"scopeId\":\"oczhapejovtk\",\"availableAccelerators\":1326939142,\"totalAvailableAccelerators\":368750243,\"deploymentSizeCapacities\":[{\"modelInstanceAcceleratorCount\":2128018750,\"totalAvailableCapacity\":1806105440,\"largestDeploymentCapacity\":1959817963},{\"modelInstanceAcceleratorCount\":2120427272,\"totalAvailableCapacity\":156978025,\"largestDeploymentCapacity\":1135205255},{\"modelInstanceAcceleratorCount\":986004916,\"totalAvailableCapacity\":662078025,\"largestDeploymentCapacity\":1425820075}]},\"id\":\"at\",\"name\":\"axxcrxoxdj\",\"type\":\"l\"}")
+            "{\"properties\":{\"acceleratorType\":\"rrfijhgg\",\"offerScope\":\"qbgamkli\",\"scopeId\":\"rwdvffhsdpzou\",\"availableAccelerators\":1339035720,\"totalAvailableAccelerators\":479799172,\"deploymentSizeCapacities\":[{\"modelInstanceAcceleratorCount\":931237653,\"totalAvailableCapacity\":1453237578,\"largestDeploymentCapacity\":1392070882},{\"modelInstanceAcceleratorCount\":2013570139,\"totalAvailableCapacity\":2050087763,\"largestDeploymentCapacity\":855364342},{\"modelInstanceAcceleratorCount\":2057015999,\"totalAvailableCapacity\":1301818725,\"largestDeploymentCapacity\":849296122}]},\"id\":\"czcxdfw\",\"name\":\"a\",\"type\":\"yf\"}")
             .toObject(ManagedComputeCapacityInner.class);
     }
 }

@@ -11,7 +11,7 @@ public final class ManagedComputeCapacityPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ManagedComputeCapacityProperties model = BinaryData.fromString(
-            "{\"acceleratorType\":\"a\",\"offerScope\":\"yi\",\"scopeId\":\"kd\",\"availableAccelerators\":1445832439,\"totalAvailableAccelerators\":404820470,\"deploymentSizeCapacities\":[{\"modelInstanceAcceleratorCount\":1845044427,\"totalAvailableCapacity\":1574399654,\"largestDeploymentCapacity\":2081993290}]}")
+            "{\"acceleratorType\":\"xrljphraspi\",\"offerScope\":\"eimixlmdbgicehf\",\"scopeId\":\"mdrjuqbpxt\",\"availableAccelerators\":463107809,\"totalAvailableAccelerators\":1633283959,\"deploymentSizeCapacities\":[{\"modelInstanceAcceleratorCount\":1960162178,\"totalAvailableCapacity\":1172496809,\"largestDeploymentCapacity\":57490257},{\"modelInstanceAcceleratorCount\":1469548296,\"totalAvailableCapacity\":2011720876,\"largestDeploymentCapacity\":1513794496},{\"modelInstanceAcceleratorCount\":1789827162,\"totalAvailableCapacity\":381923444,\"largestDeploymentCapacity\":12068018},{\"modelInstanceAcceleratorCount\":1610316502,\"totalAvailableCapacity\":89640306,\"largestDeploymentCapacity\":33942433}]}")
             .toObject(ManagedComputeCapacityProperties.class);
     }
 }

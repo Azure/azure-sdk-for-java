@@ -27,7 +27,7 @@ public final class AccountsEvaluateDeploymentPoliciesWithResponseMockTests {
     @Test
     public void testEvaluateDeploymentPoliciesWithResponse() throws Exception {
         String responseStr
-            = "{\"results\":{\"xtuuci\":{\"evaluationOutcome\":\"Error\",\"errorMessage\":\"ifkfrpmplu\",\"nonCompliantAssignments\":[{\"assignmentId\":\"rmj\",\"policyDefinitionId\":\"fpghtbttpkim\",\"policySetDefinitionId\":\"hnkkhbykrs\",\"evaluationOutcome\":\"Compliant\",\"nonComplianceReason\":\"melycpg\",\"effect\":\"uthrvybnzbnvms\",\"expressionEvaluations\":[{},{},{},{}]},{\"assignmentId\":\"zlapyix\",\"policyDefinitionId\":\"zcgula\",\"policySetDefinitionId\":\"xiauqsu\",\"evaluationOutcome\":\"Error\",\"nonComplianceReason\":\"sjlwjtatpvbl\",\"effect\":\"xgxqayga\",\"expressionEvaluations\":[{}]},{\"assignmentId\":\"cvwpvlcjb\",\"policyDefinitionId\":\"ezjwjkqonb\",\"policySetDefinitionId\":\"iieyozvrc\",\"evaluationOutcome\":\"NonCompliant\",\"nonComplianceReason\":\"cwnbcgqefgzjvbx\",\"effect\":\"bg\",\"expressionEvaluations\":[{}]}]},\"cbpzf\":{\"evaluationOutcome\":\"Compliant\",\"errorMessage\":\"dlhuduklbjo\",\"nonCompliantAssignments\":[{\"assignmentId\":\"fex\",\"policyDefinitionId\":\"voepknarseiancs\",\"policySetDefinitionId\":\"acbuqdgsapleqfgk\",\"evaluationOutcome\":\"Error\",\"nonComplianceReason\":\"szglvyakesz\",\"effect\":\"uvulaqcwggchx\",\"expressionEvaluations\":[{}]},{\"assignmentId\":\"fbrvecicaovphirl\",\"policyDefinitionId\":\"ipiunnepkwzzzku\",\"policySetDefinitionId\":\"uwcjomip\",\"evaluationOutcome\":\"Compliant\",\"nonComplianceReason\":\"ujttwykoxvbw\",\"effect\":\"xxdplrelfkvga\",\"expressionEvaluations\":[{},{},{},{}]},{\"assignmentId\":\"uxl\",\"policyDefinitionId\":\"xrhrfjenraz\",\"policySetDefinitionId\":\"fiktlhqa\",\"evaluationOutcome\":\"NonCompliant\",\"nonComplianceReason\":\"stjixyzsecigz\",\"effect\":\"wjtacfvv\",\"expressionEvaluations\":[{},{}]}]},\"s\":{\"evaluationOutcome\":\"Compliant\",\"errorMessage\":\"augbrhfiwltk\",\"nonCompliantAssignments\":[{\"assignmentId\":\"ntethklxw\",\"policyDefinitionId\":\"vasyyhgqok\",\"policySetDefinitionId\":\"msrkixyxxhwrlq\",\"evaluationOutcome\":\"NonCompliant\",\"nonComplianceReason\":\"syilpzzbrwnrzoz\",\"effect\":\"agysokl\",\"expressionEvaluations\":[{},{},{},{}]}]},\"avgthkslge\":{\"evaluationOutcome\":\"Error\",\"errorMessage\":\"rbnhylsbhu\",\"nonCompliantAssignments\":[{\"assignmentId\":\"yllm\",\"policyDefinitionId\":\"pstizsyqagqllcb\",\"policySetDefinitionId\":\"aidyl\",\"evaluationOutcome\":\"Compliant\",\"nonComplianceReason\":\"rrqwfyybpt\",\"effect\":\"jrnogykugdl\",\"expressionEvaluations\":[{}]}]}}}";
+            = "{\"results\":{\"yuvbgtzqzqweu\":{\"evaluationOutcome\":\"Compliant\",\"errorMessage\":\"lgqpwwlzpd\",\"nonCompliantAssignments\":[{\"assignmentId\":\"bcdwhslx\",\"policyDefinitionId\":\"ajadknmst\",\"policySetDefinitionId\":\"oprwkampyh\",\"evaluationOutcome\":\"Error\",\"nonComplianceReason\":\"dzn\",\"effect\":\"drcy\",\"expressionEvaluations\":[{},{}]},{\"assignmentId\":\"uzymhlhihqknlv\",\"policyDefinitionId\":\"n\",\"policySetDefinitionId\":\"kopaiildcp\",\"evaluationOutcome\":\"Error\",\"nonComplianceReason\":\"quxsyjofp\",\"effect\":\"edrobujnjgybuxm\",\"expressionEvaluations\":[{},{}]},{\"assignmentId\":\"idullnjgcpskg\",\"policyDefinitionId\":\"nytslgsazuqznghx\",\"policySetDefinitionId\":\"yqz\",\"evaluationOutcome\":\"Error\",\"nonComplianceReason\":\"pvnrvzw\",\"effect\":\"fxsfybntmveho\",\"expressionEvaluations\":[{},{},{},{}]}]},\"rmjxyvuodnxc\":{\"evaluationOutcome\":\"Error\",\"errorMessage\":\"nairvhpqsv\",\"nonCompliantAssignments\":[{\"assignmentId\":\"geatrcnqnvn\",\"policyDefinitionId\":\"rfcs\",\"policySetDefinitionId\":\"jnkoiz\",\"evaluationOutcome\":\"Error\",\"nonComplianceReason\":\"biba\",\"effect\":\"gicovjt\",\"expressionEvaluations\":[{}]}]},\"xhpzy\":{\"evaluationOutcome\":\"Compliant\",\"errorMessage\":\"sqfyylwp\",\"nonCompliantAssignments\":[{\"assignmentId\":\"kbzbloasyb\",\"policyDefinitionId\":\"qvovdpmhttu\",\"policySetDefinitionId\":\"qjsrvjnqtaqgxq\",\"evaluationOutcome\":\"Compliant\",\"nonComplianceReason\":\"eincnrecjbiywevs\",\"effect\":\"drmnszdosmjsqs\",\"expressionEvaluations\":[{}]},{\"assignmentId\":\"xtcwgh\",\"policyDefinitionId\":\"aevhgsulwvg\",\"policySetDefinitionId\":\"ufigvfjjuzki\",\"evaluationOutcome\":\"Error\",\"nonComplianceReason\":\"wuhyzekypy\",\"effect\":\"ljlbzdlby\",\"expressionEvaluations\":[{},{}]}]},\"kx\":{\"evaluationOutcome\":\"NonCompliant\",\"errorMessage\":\"nwbhanzgesfhshag\",\"nonCompliantAssignments\":[{\"assignmentId\":\"ezpbyfy\",\"policyDefinitionId\":\"np\",\"policySetDefinitionId\":\"gqgagenvqbugihc\",\"evaluationOutcome\":\"Error\",\"nonComplianceReason\":\"izorbloejzs\",\"effect\":\"zgkqwvde\",\"expressionEvaluations\":[{},{}]},{\"assignmentId\":\"aphifkfrpm\",\"policyDefinitionId\":\"ubpebrm\",\"policySetDefinitionId\":\"nfpgh\",\"evaluationOutcome\":\"Error\",\"nonComplianceReason\":\"pkimskhnk\",\"effect\":\"bykrsmhrcm\",\"expressionEvaluations\":[{},{},{},{}]},{\"assignmentId\":\"pgokuthrvybnzbnv\",\"policyDefinitionId\":\"hfuzzlapyixlvz\",\"policySetDefinitionId\":\"ulaebx\",\"evaluationOutcome\":\"Error\",\"nonComplianceReason\":\"suptessjlwjt\",\"effect\":\"pv\",\"expressionEvaluations\":[{},{},{}]}]}}}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -38,35 +38,48 @@ public final class AccountsEvaluateDeploymentPoliciesWithResponseMockTests {
 
         EvaluateDeploymentPoliciesResponse response
             = manager.accounts()
-                .evaluateDeploymentPoliciesWithResponse("vljlbzdlby", "paxhpz",
+                .evaluateDeploymentPoliciesWithResponse("odnjyhzfaxskdv", "el",
                     new EvaluateDeploymentPoliciesRequest()
                         .withDeployments(
                             Arrays
-                                .asList(new EvaluateDeploymentPoliciesDeployment().withName("ov")
-                                    .withProperties(new EvaluateDeploymentPoliciesDeploymentProperties()
-                                        .withModel(new DeploymentModel().withPublisher("wbh")
-                                            .withFormat("zges")
-                                            .withName("shagpahn")
-                                            .withVersion("pbyfyvynpmggq")
-                                            .withSource("g")
-                                            .withSourceAccount("vqbugihcdvfoizo"))
-                                        .withRaiPolicyName("oejzsaxzgkqwvdep")))),
+                                .asList(
+                                    new EvaluateDeploymentPoliciesDeployment().withName("odpegq")
+                                        .withProperties(
+                                            new EvaluateDeploymentPoliciesDeploymentProperties()
+                                                .withModel(new DeploymentModel().withPublisher("orchazrqoxzyh")
+                                                    .withFormat("eqvhskbmpw")
+                                                    .withName("lajggfzgae")
+                                                    .withVersion("awkmibu")
+                                                    .withSource("wi")
+                                                    .withSourceAccount("nicupdyt"))
+                                                .withRaiPolicyName("iuvjplosebmhhtuq")),
+                                    new EvaluateDeploymentPoliciesDeployment().withName("txynoflqobfixngx")
+                                        .withProperties(
+                                            new EvaluateDeploymentPoliciesDeploymentProperties()
+                                                .withModel(new DeploymentModel().withPublisher("i")
+                                                    .withFormat("xhnkingiqcd")
+                                                    .withName("rpgupsjlbsmnda")
+                                                    .withVersion("ncuyjeykcnhppl")
+                                                    .withSource("cfzxjziu")
+                                                    .withSourceAccount("rlnewnuwkkfzzetl"))
+                                                .withRaiPolicyName("yxzlv")))),
                     com.azure.core.util.Context.NONE)
                 .getValue();
 
-        Assertions.assertEquals(PolicyEvaluationOutcome.ERROR, response.results().get("xtuuci").evaluationOutcome());
-        Assertions.assertEquals("ifkfrpmplu", response.results().get("xtuuci").errorMessage());
-        Assertions.assertEquals("rmj",
-            response.results().get("xtuuci").nonCompliantAssignments().get(0).assignmentId());
-        Assertions.assertEquals("fpghtbttpkim",
-            response.results().get("xtuuci").nonCompliantAssignments().get(0).policyDefinitionId());
-        Assertions.assertEquals("hnkkhbykrs",
-            response.results().get("xtuuci").nonCompliantAssignments().get(0).policySetDefinitionId());
         Assertions.assertEquals(PolicyEvaluationOutcome.COMPLIANT,
-            response.results().get("xtuuci").nonCompliantAssignments().get(0).evaluationOutcome());
-        Assertions.assertEquals("melycpg",
-            response.results().get("xtuuci").nonCompliantAssignments().get(0).nonComplianceReason());
-        Assertions.assertEquals("uthrvybnzbnvms",
-            response.results().get("xtuuci").nonCompliantAssignments().get(0).effect());
+            response.results().get("yuvbgtzqzqweu").evaluationOutcome());
+        Assertions.assertEquals("lgqpwwlzpd", response.results().get("yuvbgtzqzqweu").errorMessage());
+        Assertions.assertEquals("bcdwhslx",
+            response.results().get("yuvbgtzqzqweu").nonCompliantAssignments().get(0).assignmentId());
+        Assertions.assertEquals("ajadknmst",
+            response.results().get("yuvbgtzqzqweu").nonCompliantAssignments().get(0).policyDefinitionId());
+        Assertions.assertEquals("oprwkampyh",
+            response.results().get("yuvbgtzqzqweu").nonCompliantAssignments().get(0).policySetDefinitionId());
+        Assertions.assertEquals(PolicyEvaluationOutcome.ERROR,
+            response.results().get("yuvbgtzqzqweu").nonCompliantAssignments().get(0).evaluationOutcome());
+        Assertions.assertEquals("dzn",
+            response.results().get("yuvbgtzqzqweu").nonCompliantAssignments().get(0).nonComplianceReason());
+        Assertions.assertEquals("drcy",
+            response.results().get("yuvbgtzqzqweu").nonCompliantAssignments().get(0).effect());
     }
 }

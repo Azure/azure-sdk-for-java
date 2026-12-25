@@ -12,14 +12,14 @@ public final class ConnectionSharedAccessSignatureTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ConnectionSharedAccessSignature model
-            = BinaryData.fromString("{\"sas\":\"oqueqihkkyowltj\"}").toObject(ConnectionSharedAccessSignature.class);
-        Assertions.assertEquals("oqueqihkkyowltj", model.sas());
+            = BinaryData.fromString("{\"sas\":\"jdllwktle\"}").toObject(ConnectionSharedAccessSignature.class);
+        Assertions.assertEquals("jdllwktle", model.sas());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ConnectionSharedAccessSignature model = new ConnectionSharedAccessSignature().withSas("oqueqihkkyowltj");
+        ConnectionSharedAccessSignature model = new ConnectionSharedAccessSignature().withSas("jdllwktle");
         model = BinaryData.fromObject(model).toObject(ConnectionSharedAccessSignature.class);
-        Assertions.assertEquals("oqueqihkkyowltj", model.sas());
+        Assertions.assertEquals("jdllwktle", model.sas());
     }
 }

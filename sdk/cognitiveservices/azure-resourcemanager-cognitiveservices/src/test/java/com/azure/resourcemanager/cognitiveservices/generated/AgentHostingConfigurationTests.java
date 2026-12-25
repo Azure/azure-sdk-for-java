@@ -12,15 +12,15 @@ public final class AgentHostingConfigurationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AgentHostingConfiguration model
-            = BinaryData.fromString("{\"hostingType\":\"AgentHostingConfiguration\",\"name\":\"i\"}")
+            = BinaryData.fromString("{\"hostingType\":\"AgentHostingConfiguration\",\"name\":\"tthzrvqd\"}")
                 .toObject(AgentHostingConfiguration.class);
-        Assertions.assertEquals("i", model.name());
+        Assertions.assertEquals("tthzrvqd", model.name());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        AgentHostingConfiguration model = new AgentHostingConfiguration().withName("i");
+        AgentHostingConfiguration model = new AgentHostingConfiguration().withName("tthzrvqd");
         model = BinaryData.fromObject(model).toObject(AgentHostingConfiguration.class);
-        Assertions.assertEquals("i", model.name());
+        Assertions.assertEquals("tthzrvqd", model.name());
     }
 }

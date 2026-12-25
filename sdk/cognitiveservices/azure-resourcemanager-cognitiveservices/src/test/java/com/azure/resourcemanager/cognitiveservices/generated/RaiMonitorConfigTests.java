@@ -12,18 +12,18 @@ public final class RaiMonitorConfigTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RaiMonitorConfig model
-            = BinaryData.fromString("{\"adxStorageResourceId\":\"mexgstxgcp\",\"identityClientId\":\"gmaajrm\"}")
+            = BinaryData.fromString("{\"adxStorageResourceId\":\"rhcffcydd\",\"identityClientId\":\"mjthjqkwp\"}")
                 .toObject(RaiMonitorConfig.class);
-        Assertions.assertEquals("mexgstxgcp", model.adxStorageResourceId());
-        Assertions.assertEquals("gmaajrm", model.identityClientId());
+        Assertions.assertEquals("rhcffcydd", model.adxStorageResourceId());
+        Assertions.assertEquals("mjthjqkwp", model.identityClientId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         RaiMonitorConfig model
-            = new RaiMonitorConfig().withAdxStorageResourceId("mexgstxgcp").withIdentityClientId("gmaajrm");
+            = new RaiMonitorConfig().withAdxStorageResourceId("rhcffcydd").withIdentityClientId("mjthjqkwp");
         model = BinaryData.fromObject(model).toObject(RaiMonitorConfig.class);
-        Assertions.assertEquals("mexgstxgcp", model.adxStorageResourceId());
-        Assertions.assertEquals("gmaajrm", model.identityClientId());
+        Assertions.assertEquals("rhcffcydd", model.adxStorageResourceId());
+        Assertions.assertEquals("mjthjqkwp", model.identityClientId());
     }
 }

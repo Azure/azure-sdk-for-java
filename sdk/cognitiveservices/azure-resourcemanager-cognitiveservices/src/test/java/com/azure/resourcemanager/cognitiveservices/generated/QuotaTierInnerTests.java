@@ -14,7 +14,7 @@ public final class QuotaTierInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         QuotaTierInner model = BinaryData.fromString(
-            "{\"properties\":{\"currentTierName\":\"dr\",\"tierUpgradePolicy\":\"NoAutoUpgrade\",\"assignmentDate\":\"2021-02-06T07:16:36Z\",\"tierUpgradeEligibilityInfo\":{\"nextTierName\":\"gtlzlmtrlxcznn\",\"upgradeAvailabilityStatus\":\"NotAvailable\",\"upgradeApplicableDate\":\"2021-01-19T08:56:15Z\",\"upgradeUnavailabilityReason\":\"mxlxmwtygeq\"}},\"id\":\"sito\",\"name\":\"cahfsgbjmlreesr\",\"type\":\"wsszvlc\"}")
+            "{\"properties\":{\"currentTierName\":\"owl\",\"tierUpgradePolicy\":\"NoAutoUpgrade\",\"assignmentDate\":\"2020-12-22T09:45Z\",\"tierUpgradeEligibilityInfo\":{\"nextTierName\":\"dxwhieproqksmfx\",\"upgradeAvailabilityStatus\":\"Available\",\"upgradeApplicableDate\":\"2021-06-05T07:41:23Z\",\"upgradeUnavailabilityReason\":\"tvkitbfjtdy\"}},\"id\":\"nplfac\",\"name\":\"occqrqxw\",\"type\":\"tjtdrhutfd\"}")
             .toObject(QuotaTierInner.class);
         Assertions.assertEquals(TierUpgradePolicy.NO_AUTO_UPGRADE, model.properties().tierUpgradePolicy());
     }

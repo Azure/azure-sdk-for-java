@@ -13,11 +13,11 @@ public final class RaiRegoListResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RaiRegoListResult model = BinaryData.fromString(
-            "{\"nextLink\":\"ratqxmbjro\",\"value\":[{\"properties\":{\"encoding\":\"None\",\"rego\":\"valqjrhuzgfxo\"},\"etag\":\"tpusllywp\",\"tags\":{\"pdbollg\":\"otz\",\"owsocnequygdjbo\":\"yfqiuasig\",\"evadrmmwiu\":\"grmtqjk\",\"kxiidisczskoswo\":\"wvcmj\"},\"id\":\"qazu\",\"name\":\"am\",\"type\":\"zkrrcoiisba\"},{\"properties\":{\"encoding\":\"Base64\",\"rego\":\"ccek\"},\"etag\":\"tdsbezax\",\"tags\":{\"y\":\"kzxuiz\",\"etiarxqiubxdukec\":\"nepk\"},\"id\":\"dazvdhctm\",\"name\":\"koszu\",\"type\":\"blnsntrpcaqk\"},{\"properties\":{\"encoding\":\"None\",\"rego\":\"btfmhklbnldpvcbh\"},\"etag\":\"zyqu\",\"tags\":{\"vlm\":\"qxutrpbrruyuua\",\"lbnwtpcpahp\":\"jwcolbm\"},\"id\":\"rvxhmtfhocnxzcm\",\"name\":\"hngxnoqrxtd\",\"type\":\"sn\"},{\"properties\":{\"encoding\":\"Base64\",\"rego\":\"d\"},\"etag\":\"ydidwhepfwwtjf\",\"tags\":{\"wcdbckyoik\":\"sxxh\",\"rbhtmeplvukaobr\":\"kxhnegknj\",\"jhgem\":\"bpgsnbagnc\",\"ywalhjymxcg\":\"owa\"},\"id\":\"agdrcls\",\"name\":\"ol\",\"type\":\"omevtfycn\"}]}")
+            "{\"nextLink\":\"hklbnldpvcbh\",\"value\":[{\"properties\":{\"encoding\":\"None\",\"rego\":\"u\"},\"etag\":\"sqxutr\",\"tags\":{\"yuuatvlmbjwcolbm\":\"r\",\"z\":\"lbnwtpcpahp\"},\"id\":\"xhmtfhocnxzc\",\"name\":\"jhngxnoq\",\"type\":\"xtdisnjevhd\"},{\"properties\":{\"encoding\":\"None\",\"rego\":\"idwhepfw\"},\"etag\":\"jfdoesxxhm\",\"tags\":{\"hnegknj\":\"bckyoikxk\",\"bpgsnbagnc\":\"rbhtmeplvukaobr\"},\"id\":\"hg\",\"name\":\"muowakywalhjy\",\"type\":\"xcgqtagdrclsso\"}]}")
             .toObject(RaiRegoListResult.class);
-        Assertions.assertEquals("ratqxmbjro", model.nextLink());
+        Assertions.assertEquals("hklbnldpvcbh", model.nextLink());
         Assertions.assertEquals(RaiRegoEncoding.NONE, model.value().get(0).properties().encoding());
-        Assertions.assertEquals("valqjrhuzgfxo", model.value().get(0).properties().rego());
-        Assertions.assertEquals("otz", model.value().get(0).tags().get("pdbollg"));
+        Assertions.assertEquals("u", model.value().get(0).properties().rego());
+        Assertions.assertEquals("r", model.value().get(0).tags().get("yuuatvlmbjwcolbm"));
     }
 }

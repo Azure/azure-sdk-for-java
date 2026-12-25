@@ -14,11 +14,11 @@ public final class QuotaTierUpgradeEligibilityInfoTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         QuotaTierUpgradeEligibilityInfo model = BinaryData.fromString(
-            "{\"nextTierName\":\"sjznvhx\",\"upgradeAvailabilityStatus\":\"NotAvailable\",\"upgradeApplicableDate\":\"2021-03-22T23:48:10Z\",\"upgradeUnavailabilityReason\":\"aydhf\"}")
+            "{\"nextTierName\":\"myqjog\",\"upgradeAvailabilityStatus\":\"Available\",\"upgradeApplicableDate\":\"2021-04-24T06:29:44Z\",\"upgradeUnavailabilityReason\":\"janormovdxxu\"}")
             .toObject(QuotaTierUpgradeEligibilityInfo.class);
-        Assertions.assertEquals("sjznvhx", model.nextTierName());
-        Assertions.assertEquals(UpgradeAvailabilityStatus.NOT_AVAILABLE, model.upgradeAvailabilityStatus());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-03-22T23:48:10Z"), model.upgradeApplicableDate());
-        Assertions.assertEquals("aydhf", model.upgradeUnavailabilityReason());
+        Assertions.assertEquals("myqjog", model.nextTierName());
+        Assertions.assertEquals(UpgradeAvailabilityStatus.AVAILABLE, model.upgradeAvailabilityStatus());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-04-24T06:29:44Z"), model.upgradeApplicableDate());
+        Assertions.assertEquals("janormovdxxu", model.upgradeUnavailabilityReason());
     }
 }

@@ -11,23 +11,21 @@ import org.junit.jupiter.api.Assertions;
 public final class CapabilitySettingsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        CapabilitySettings model = BinaryData
-            .fromString(
-                "{\"documentStore\":\"kexxppof\",\"vectorStore\":\"axcfjpgddtocjjx\",\"blobStore\":\"pmouexhdz\"}")
-            .toObject(CapabilitySettings.class);
-        Assertions.assertEquals("kexxppof", model.documentStore());
-        Assertions.assertEquals("axcfjpgddtocjjx", model.vectorStore());
-        Assertions.assertEquals("pmouexhdz", model.blobStore());
+        CapabilitySettings model
+            = BinaryData.fromString("{\"documentStore\":\"u\",\"vectorStore\":\"a\",\"blobStore\":\"rzayv\"}")
+                .toObject(CapabilitySettings.class);
+        Assertions.assertEquals("u", model.documentStore());
+        Assertions.assertEquals("a", model.vectorStore());
+        Assertions.assertEquals("rzayv", model.blobStore());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        CapabilitySettings model = new CapabilitySettings().withDocumentStore("kexxppof")
-            .withVectorStore("axcfjpgddtocjjx")
-            .withBlobStore("pmouexhdz");
+        CapabilitySettings model
+            = new CapabilitySettings().withDocumentStore("u").withVectorStore("a").withBlobStore("rzayv");
         model = BinaryData.fromObject(model).toObject(CapabilitySettings.class);
-        Assertions.assertEquals("kexxppof", model.documentStore());
-        Assertions.assertEquals("axcfjpgddtocjjx", model.vectorStore());
-        Assertions.assertEquals("pmouexhdz", model.blobStore());
+        Assertions.assertEquals("u", model.documentStore());
+        Assertions.assertEquals("a", model.vectorStore());
+        Assertions.assertEquals("rzayv", model.blobStore());
     }
 }

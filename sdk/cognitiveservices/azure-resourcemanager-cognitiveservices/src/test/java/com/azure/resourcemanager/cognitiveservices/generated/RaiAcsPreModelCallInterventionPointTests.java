@@ -21,53 +21,50 @@ public final class RaiAcsPreModelCallInterventionPointTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RaiAcsPreModelCallInterventionPoint model = BinaryData.fromString(
-            "{\"policy\":{\"id\":\"pmbltoormkfql\",\"query\":\"ldykalsygaolnjp\",\"aacs_moderation\":{\"subject_format\":\"text\",\"harm_configs\":[{\"category\":\"ProtectedMaterialText\",\"harm_config_id\":\"sibjgs\"}]}},\"annotations\":{\"bzmqkratbn\":{\"from\":\"xahmrnadzyqegxy\",\"bjijkgqxnh\":\"\\\"datainbmh\\\"\",\"aujvaa\":\"\\\"databkezn\\\"\",\"xw\":\"\\\"datanggiycwkdtaa\\\"\",\"rq\":\"\\\"dataekaum\\\"\"},\"o\":{\"from\":\"wbjsidbirkf\",\"ijymrhbguzozky\":\"\\\"dataokdgoge\\\"\",\"zhhh\":\"\\\"datawnf\\\"\"},\"rl\":{\"from\":\"mffjkutycyarn\",\"czhcoeocnh\":\"\\\"datahguabzoghktdp\\\"\",\"ttjzcfyjzpt\":\"\\\"dataqr\\\"\"},\"xfxjelgcmpzqj\":{\"from\":\"h\",\"yglqdhmrjzral\":\"\\\"datainfsz\\\"\",\"ypsjoq\":\"\\\"dataxpjb\\\"\",\"qzvs\":\"\\\"datajenkyh\\\"\"}}}")
+            "{\"policy\":{\"id\":\"mghihp\",\"query\":\"cmslclblyjxltbs\",\"aacs_moderation\":{\"subject_format\":\"canonical_json\",\"harm_configs\":[{\"category\":\"Violence\",\"harm_config_id\":\"f\"}]}},\"annotations\":{\"qzgwldoychil\":{\"from\":\"ctmgxuupbezqccy\",\"qm\":\"\\\"dataceukdqkkyihztg\\\"\"},\"pydjfboc\":{\"from\":\"cecfehuwaoaguh\",\"ac\":\"\\\"datallizs\\\"\",\"wqejpmvsse\":\"\\\"datajvhrweft\\\"\",\"upeuknijduyye\":\"\\\"dataaepwamcxtcz\\\"\"},\"vjhvefgwbm\":{\"from\":\"v\",\"gbhgau\":\"\\\"datalrtywikdmhlakuf\\\"\",\"f\":\"\\\"datacdixmx\\\"\",\"oeoq\":\"\\\"datasryjqgdkfno\\\"\"},\"mbtsuahxsg\":{\"from\":\"jchnta\",\"qkyojwyvf\":\"\\\"dataymxbulpzealb\\\"\"}}}")
             .toObject(RaiAcsPreModelCallInterventionPoint.class);
-        Assertions.assertEquals("pmbltoormkfql", model.policy().id());
-        Assertions.assertEquals("ldykalsygaolnjp", model.policy().query());
-        Assertions.assertEquals(RaiAcsModerationSubjectFormat.TEXT, model.policy().aacsModeration().subjectFormat());
-        Assertions.assertEquals(RaiAcsHarmCategory.PROTECTED_MATERIAL_TEXT,
+        Assertions.assertEquals("mghihp", model.policy().id());
+        Assertions.assertEquals("cmslclblyjxltbs", model.policy().query());
+        Assertions.assertEquals(RaiAcsModerationSubjectFormat.CANONICAL_JSON,
+            model.policy().aacsModeration().subjectFormat());
+        Assertions.assertEquals(RaiAcsHarmCategory.VIOLENCE,
             model.policy().aacsModeration().harmConfigs().get(0).category());
-        Assertions.assertEquals("sibjgs", model.policy().aacsModeration().harmConfigs().get(0).harmConfigId());
-        Assertions.assertEquals("xahmrnadzyqegxy", model.annotations().get("bzmqkratbn").from());
+        Assertions.assertEquals("f", model.policy().aacsModeration().harmConfigs().get(0).harmConfigId());
+        Assertions.assertEquals("ctmgxuupbezqccy", model.annotations().get("qzgwldoychil").from());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        RaiAcsPreModelCallInterventionPoint model
-            = new RaiAcsPreModelCallInterventionPoint()
-                .withPolicy(
-                    new RaiAcsPolicyBinding().withId("pmbltoormkfql")
-                        .withQuery("ldykalsygaolnjp")
-                        .withAacsModeration(
-                            new RaiAcsModerationBindingExtension().withSubjectFormat(RaiAcsModerationSubjectFormat.TEXT)
-                                .withHarmConfigs(Arrays.asList(new RaiAcsHarmConfiguration()
-                                    .withCategory(RaiAcsHarmCategory.PROTECTED_MATERIAL_TEXT)
-                                    .withHarmConfigId("sibjgs")))))
-                .withAnnotations(mapOf("bzmqkratbn",
-                    new RaiAcsAnnotationBinding().withFrom("xahmrnadzyqegxy")
-                        .withAdditionalProperties(mapOf("aujvaa", "\"databkezn\"", "bjijkgqxnh", "\"datainbmh\"", "xw",
-                            "\"datanggiycwkdtaa\"", "rq", "\"dataekaum\"")),
-                    "o",
-                    new RaiAcsAnnotationBinding()
-                        .withFrom("wbjsidbirkf")
-                        .withAdditionalProperties(mapOf("ijymrhbguzozky", "\"dataokdgoge\"", "zhhh", "\"datawnf\"")),
-                    "rl",
-                    new RaiAcsAnnotationBinding().withFrom("mffjkutycyarn")
-                        .withAdditionalProperties(
-                            mapOf("czhcoeocnh", "\"datahguabzoghktdp\"", "ttjzcfyjzpt", "\"dataqr\"")),
-                    "xfxjelgcmpzqj",
-                    new RaiAcsAnnotationBinding().withFrom("h")
-                        .withAdditionalProperties(mapOf("yglqdhmrjzral", "\"datainfsz\"", "qzvs", "\"datajenkyh\"",
-                            "ypsjoq", "\"dataxpjb\""))));
+        RaiAcsPreModelCallInterventionPoint model = new RaiAcsPreModelCallInterventionPoint()
+            .withPolicy(new RaiAcsPolicyBinding().withId("mghihp")
+                .withQuery("cmslclblyjxltbs")
+                .withAacsModeration(new RaiAcsModerationBindingExtension()
+                    .withSubjectFormat(RaiAcsModerationSubjectFormat.CANONICAL_JSON)
+                    .withHarmConfigs(
+                        Arrays.asList(new RaiAcsHarmConfiguration().withCategory(RaiAcsHarmCategory.VIOLENCE)
+                            .withHarmConfigId("f")))))
+            .withAnnotations(mapOf("qzgwldoychil",
+                new RaiAcsAnnotationBinding().withFrom("ctmgxuupbezqccy")
+                    .withAdditionalProperties(mapOf("qm", "\"dataceukdqkkyihztg\"")),
+                "pydjfboc",
+                new RaiAcsAnnotationBinding().withFrom("cecfehuwaoaguh")
+                    .withAdditionalProperties(mapOf("ac", "\"datallizs\"", "wqejpmvsse", "\"datajvhrweft\"",
+                        "upeuknijduyye", "\"dataaepwamcxtcz\"")),
+                "vjhvefgwbm",
+                new RaiAcsAnnotationBinding().withFrom("v")
+                    .withAdditionalProperties(mapOf("gbhgau", "\"datalrtywikdmhlakuf\"", "f", "\"datacdixmx\"", "oeoq",
+                        "\"datasryjqgdkfno\"")),
+                "mbtsuahxsg", new RaiAcsAnnotationBinding().withFrom("jchnta")
+                    .withAdditionalProperties(mapOf("qkyojwyvf", "\"dataymxbulpzealb\""))));
         model = BinaryData.fromObject(model).toObject(RaiAcsPreModelCallInterventionPoint.class);
-        Assertions.assertEquals("pmbltoormkfql", model.policy().id());
-        Assertions.assertEquals("ldykalsygaolnjp", model.policy().query());
-        Assertions.assertEquals(RaiAcsModerationSubjectFormat.TEXT, model.policy().aacsModeration().subjectFormat());
-        Assertions.assertEquals(RaiAcsHarmCategory.PROTECTED_MATERIAL_TEXT,
+        Assertions.assertEquals("mghihp", model.policy().id());
+        Assertions.assertEquals("cmslclblyjxltbs", model.policy().query());
+        Assertions.assertEquals(RaiAcsModerationSubjectFormat.CANONICAL_JSON,
+            model.policy().aacsModeration().subjectFormat());
+        Assertions.assertEquals(RaiAcsHarmCategory.VIOLENCE,
             model.policy().aacsModeration().harmConfigs().get(0).category());
-        Assertions.assertEquals("sibjgs", model.policy().aacsModeration().harmConfigs().get(0).harmConfigId());
-        Assertions.assertEquals("xahmrnadzyqegxy", model.annotations().get("bzmqkratbn").from());
+        Assertions.assertEquals("f", model.policy().aacsModeration().harmConfigs().get(0).harmConfigId());
+        Assertions.assertEquals("ctmgxuupbezqccy", model.annotations().get("qzgwldoychil").from());
     }
 
     // Use "Map.of" if available

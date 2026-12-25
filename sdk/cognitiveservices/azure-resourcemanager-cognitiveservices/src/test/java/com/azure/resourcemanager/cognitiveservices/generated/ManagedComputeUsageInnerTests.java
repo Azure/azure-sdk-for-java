@@ -13,17 +13,17 @@ public final class ManagedComputeUsageInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ManagedComputeUsageInner model = BinaryData.fromString(
-            "{\"id\":\"xplgtpvdvatlz\",\"name\":{\"value\":\"chnzrsbkkzo\",\"localizedValue\":\"zdmnfmfwsxafofu\"},\"type\":\"rimm\",\"unit\":\"Bytes\",\"limit\":6.907370430403792,\"currentValue\":91.33442102365031,\"offerScope\":\"vh\",\"scopeId\":\"ovanyrva\",\"deployments\":[{\"deploymentId\":\"elgwewi\",\"projectId\":\"yaqandmymnqoqju\",\"modelId\":\"vsfbp\",\"acceleratorCount\":1341210325458349615,\"instanceCount\":1494802459},{\"deploymentId\":\"mfmvsmc\",\"projectId\":\"xfaxdtnq\",\"modelId\":\"bsat\",\"acceleratorCount\":6083601965585813289,\"instanceCount\":1395070264},{\"deploymentId\":\"ugmocpc\",\"projectId\":\"cboe\",\"modelId\":\"gttwfldsi\",\"acceleratorCount\":8385260249708638370,\"instanceCount\":1814755827}]}")
+            "{\"id\":\"okbputm\",\"name\":{\"value\":\"uyakm\",\"localizedValue\":\"ktfowzkroyrdur\"},\"type\":\"lzqjimejtgzjxx\",\"unit\":\"BytesPerSecond\",\"limit\":97.6626886712561,\"currentValue\":69.30591653730922,\"offerScope\":\"iwyayyzi\",\"scopeId\":\"mit\",\"deployments\":[{\"deploymentId\":\"hchwhrktjleif\",\"projectId\":\"fiplhx\",\"modelId\":\"smyc\",\"acceleratorCount\":6799188693383402565,\"instanceCount\":2071500989},{\"deploymentId\":\"zmudsqcm\",\"projectId\":\"x\",\"modelId\":\"buwodmachbkv\",\"acceleratorCount\":6320930867686077386,\"instanceCount\":1737752738},{\"deploymentId\":\"vgoqple\",\"projectId\":\"umkz\",\"modelId\":\"lczdprwnh\",\"acceleratorCount\":8467015398180788629,\"instanceCount\":1468422188},{\"deploymentId\":\"sstciv\",\"projectId\":\"kfrrynj\",\"modelId\":\"mhlym\",\"acceleratorCount\":6456598010428717204,\"instanceCount\":1390699774}]}")
             .toObject(ManagedComputeUsageInner.class);
-        Assertions.assertEquals(UnitType.BYTES, model.unit());
-        Assertions.assertEquals(6.907370430403792D, model.limit());
-        Assertions.assertEquals(91.33442102365031D, model.currentValue());
-        Assertions.assertEquals("vh", model.offerScope());
-        Assertions.assertEquals("ovanyrva", model.scopeId());
-        Assertions.assertEquals("elgwewi", model.deployments().get(0).deploymentId());
-        Assertions.assertEquals("yaqandmymnqoqju", model.deployments().get(0).projectId());
-        Assertions.assertEquals("vsfbp", model.deployments().get(0).modelId());
-        Assertions.assertEquals(1341210325458349615L, model.deployments().get(0).acceleratorCount());
-        Assertions.assertEquals(1494802459, model.deployments().get(0).instanceCount());
+        Assertions.assertEquals(UnitType.BYTES_PER_SECOND, model.unit());
+        Assertions.assertEquals(97.6626886712561D, model.limit());
+        Assertions.assertEquals(69.30591653730922D, model.currentValue());
+        Assertions.assertEquals("iwyayyzi", model.offerScope());
+        Assertions.assertEquals("mit", model.scopeId());
+        Assertions.assertEquals("hchwhrktjleif", model.deployments().get(0).deploymentId());
+        Assertions.assertEquals("fiplhx", model.deployments().get(0).projectId());
+        Assertions.assertEquals("smyc", model.deployments().get(0).modelId());
+        Assertions.assertEquals(6799188693383402565L, model.deployments().get(0).acceleratorCount());
+        Assertions.assertEquals(2071500989, model.deployments().get(0).instanceCount());
     }
 }
