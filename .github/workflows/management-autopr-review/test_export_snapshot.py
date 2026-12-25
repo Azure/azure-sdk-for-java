@@ -81,6 +81,25 @@ class SnapshotTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "head moved"):
             self.export(EVENT_HEAD=self.before)
 
+    def test_exports_snapshot_larger_than_five_megabytes(self):
+        content = " " * 5_000_001
+        self.change("Client.java", content)
+        self.head = self.commit()
+
+        index = self.export()
+        entry = index["files"][MODULE + "Client.java"]
+        self.assertEqual((self.root / "snapshot" / entry["head"]).read_bytes(), content.encode())
+
+    def test_rejects_file_exceeding_remaining_budget(self):
+        with patch.object(snapshot, "LIMIT", 8), self.assertRaisesRegex(
+                ValueError, r"8-byte limit: .*Client\.java \(base\) needs 4 bytes; 3 bytes remain"):
+            self.export()
+
+    def test_applies_snapshot_budget_to_comments(self):
+        with patch.object(snapshot, "LIMIT", 64), self.assertRaisesRegex(
+                ValueError, r"64-byte limit: comments\.json needs \d+ bytes; \d+ bytes remain"):
+            self.export()
+
     def test_includes_metadata_and_unchanged_list_return_model(self):
         metadata = "src/main/resources/META-INF/azure-resourcemanager-test_metadata.json"
         model = "src/main/java/example/ExistingResponse.java"
