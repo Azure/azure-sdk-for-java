@@ -1,14 +1,51 @@
 # Release History
 
-## 1.1.0-beta.2 (Unreleased)
+## 1.1.0-beta.2 (2026-12-24)
+
+- Azure Resource Manager Playwright client library for Java. This package contains Microsoft Azure SDK for Playwright Management SDK. Playwright Service Management API provides access to Playwright workspace resources and their operations through Azure Resource Manager. Package api-version 2026-12-01-preview. For documentation on how to use this package, please see [Azure Management Libraries for Java](https://aka.ms/azsdk/java/mgmt).
 
 ### Features Added
 
-### Breaking Changes
+- Package API version: Playwright.Management to `2026-12-01-preview`.
+* `models.IdentityType` was added
 
-### Bugs Fixed
+* `models.ManagedIdentity` was added
 
-### Other Changes
+* `models.WebBotAuthSettingsUpdate` was added
+
+* `models.WebBotAuthSettings` was added
+
+* `models.WebBotAuthSigningKey` was added
+
+#### `models.PlaywrightWorkspaceUpdateProperties` was modified
+
+* `withWebBotAuth(models.WebBotAuthSettingsUpdate)` was added
+* `browserProfile()` was added
+* `withStorageIdentity(models.ManagedIdentity)` was added
+* `webBotAuth()` was added
+* `withBrowserProxy(models.EnablementStatus)` was added
+* `subnetId()` was added
+* `withSessionArtifacts(models.EnablementStatus)` was added
+* `withBrowserProfile(models.EnablementStatus)` was added
+* `browserProxy()` was added
+* `storageIdentity()` was added
+* `withSubnetId(java.lang.String)` was added
+* `sessionArtifacts()` was added
+
+#### `models.PlaywrightWorkspaceProperties` was modified
+
+* `storageIdentity()` was added
+* `withWebBotAuth(models.WebBotAuthSettings)` was added
+* `subnetId()` was added
+* `browserProfile()` was added
+* `withSubnetId(java.lang.String)` was added
+* `withBrowserProfile(models.EnablementStatus)` was added
+* `webBotAuth()` was added
+* `withSessionArtifacts(models.EnablementStatus)` was added
+* `browserProxy()` was added
+* `withStorageIdentity(models.ManagedIdentity)` was added
+* `withBrowserProxy(models.EnablementStatus)` was added
+* `sessionArtifacts()` was added
 
 ## 1.1.0-beta.1 (2026-04-06)
 

@@ -118,9 +118,9 @@ public final class PlaywrightWorkspacesClientImpl implements PlaywrightWorkspace
             @BodyParam("application/json") PlaywrightWorkspaceInner resource, Context context);
 
         @Patch("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.LoadTestService/playwrightWorkspaces/{playwrightWorkspaceName}")
-        @ExpectedResponses({ 200 })
+        @ExpectedResponses({ 200, 202 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Mono<Response<PlaywrightWorkspaceInner>> update(@HostParam("endpoint") String endpoint,
+        Mono<Response<Flux<ByteBuffer>>> update(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
             @PathParam("resourceGroupName") String resourceGroupName,
             @PathParam("playwrightWorkspaceName") String playwrightWorkspaceName,
@@ -128,9 +128,9 @@ public final class PlaywrightWorkspacesClientImpl implements PlaywrightWorkspace
             @BodyParam("application/json") PlaywrightWorkspaceUpdate properties, Context context);
 
         @Patch("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.LoadTestService/playwrightWorkspaces/{playwrightWorkspaceName}")
-        @ExpectedResponses({ 200 })
+        @ExpectedResponses({ 200, 202 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Response<PlaywrightWorkspaceInner> updateSync(@HostParam("endpoint") String endpoint,
+        Response<BinaryData> updateSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
             @PathParam("resourceGroupName") String resourceGroupName,
             @PathParam("playwrightWorkspaceName") String playwrightWorkspaceName,
@@ -418,7 +418,7 @@ public final class PlaywrightWorkspacesClientImpl implements PlaywrightWorkspace
     }
 
     /**
-     * Updates a Playwright workspace resource synchronously.
+     * Updates a Playwright workspace resource asynchronously.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param playwrightWorkspaceName The name of the PlaywrightWorkspace.
@@ -429,7 +429,7 @@ public final class PlaywrightWorkspacesClientImpl implements PlaywrightWorkspace
      * @return playwright workspace resource along with {@link Response} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<Response<PlaywrightWorkspaceInner>> updateWithResponseAsync(String resourceGroupName,
+    private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName,
         String playwrightWorkspaceName, PlaywrightWorkspaceUpdate properties) {
         return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, playwrightWorkspaceName, APPLICATION_JSON,
@@ -437,7 +437,83 @@ public final class PlaywrightWorkspacesClientImpl implements PlaywrightWorkspace
     }
 
     /**
-     * Updates a Playwright workspace resource synchronously.
+     * Updates a Playwright workspace resource asynchronously.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param playwrightWorkspaceName The name of the PlaywrightWorkspace.
+     * @param properties The resource properties to be updated.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return playwright workspace resource along with {@link Response}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Response<BinaryData> updateWithResponse(String resourceGroupName, String playwrightWorkspaceName,
+        PlaywrightWorkspaceUpdate properties) {
+        return updateWithResponse(resourceGroupName, playwrightWorkspaceName, properties, Context.NONE);
+    }
+
+    /**
+     * Updates a Playwright workspace resource asynchronously.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param playwrightWorkspaceName The name of the PlaywrightWorkspace.
+     * @param properties The resource properties to be updated.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return playwright workspace resource along with {@link Response}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Response<BinaryData> updateWithResponse(String resourceGroupName, String playwrightWorkspaceName,
+        PlaywrightWorkspaceUpdate properties, Context context) {
+        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, playwrightWorkspaceName, APPLICATION_JSON,
+            APPLICATION_JSON, properties, context);
+    }
+
+    /**
+     * Updates a Playwright workspace resource asynchronously.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param playwrightWorkspaceName The name of the PlaywrightWorkspace.
+     * @param properties The resource properties to be updated.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of playwright workspace resource.
+     */
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    private PollerFlux<PollResult<PlaywrightWorkspaceInner>, PlaywrightWorkspaceInner> beginUpdateAsync(
+        String resourceGroupName, String playwrightWorkspaceName, PlaywrightWorkspaceUpdate properties) {
+        Mono<Response<Flux<ByteBuffer>>> mono
+            = updateWithResponseAsync(resourceGroupName, playwrightWorkspaceName, properties);
+        return this.client.<PlaywrightWorkspaceInner, PlaywrightWorkspaceInner>getLroResult(mono,
+            this.client.getHttpPipeline(), PlaywrightWorkspaceInner.class, PlaywrightWorkspaceInner.class,
+            this.client.getContext());
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public SyncPoller<PollResult<PlaywrightWorkspaceInner>, PlaywrightWorkspaceInner>
+        beginUpdate(String resourceGroupName, String playwrightWorkspaceName, PlaywrightWorkspaceUpdate properties) {
+        return beginUpdate(resourceGroupName, playwrightWorkspaceName, properties, Context.NONE);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public SyncPoller<PollResult<PlaywrightWorkspaceInner>, PlaywrightWorkspaceInner> beginUpdate(
+        String resourceGroupName, String playwrightWorkspaceName, PlaywrightWorkspaceUpdate properties,
+        Context context) {
+        Response<BinaryData> response
+            = updateWithResponse(resourceGroupName, playwrightWorkspaceName, properties, context);
+        return this.client.<PlaywrightWorkspaceInner, PlaywrightWorkspaceInner>getLroResult(response,
+            PlaywrightWorkspaceInner.class, PlaywrightWorkspaceInner.class, context);
+    }
+
+    /**
+     * Updates a Playwright workspace resource asynchronously.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param playwrightWorkspaceName The name of the PlaywrightWorkspace.
@@ -450,24 +526,23 @@ public final class PlaywrightWorkspacesClientImpl implements PlaywrightWorkspace
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PlaywrightWorkspaceInner> updateAsync(String resourceGroupName, String playwrightWorkspaceName,
         PlaywrightWorkspaceUpdate properties) {
-        return updateWithResponseAsync(resourceGroupName, playwrightWorkspaceName, properties)
-            .flatMap(res -> Mono.justOrEmpty(res.getValue()));
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<PlaywrightWorkspaceInner> updateWithResponse(String resourceGroupName,
-        String playwrightWorkspaceName, PlaywrightWorkspaceUpdate properties, Context context) {
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, playwrightWorkspaceName, APPLICATION_JSON,
-            APPLICATION_JSON, properties, context);
+        return beginUpdateAsync(resourceGroupName, playwrightWorkspaceName, properties).last()
+            .flatMap(this.client::getLroFinalResultOrError);
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public PlaywrightWorkspaceInner update(String resourceGroupName, String playwrightWorkspaceName,
         PlaywrightWorkspaceUpdate properties) {
-        return updateWithResponse(resourceGroupName, playwrightWorkspaceName, properties, Context.NONE).getValue();
+        return update(resourceGroupName, playwrightWorkspaceName, properties, Context.NONE);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public PlaywrightWorkspaceInner update(String resourceGroupName, String playwrightWorkspaceName,
+        PlaywrightWorkspaceUpdate properties, Context context) {
+        return this.client
+            .getLroFinalResultOrError(beginUpdate(resourceGroupName, playwrightWorkspaceName, properties, context));
     }
 
     /**
