@@ -144,6 +144,16 @@
       "ignore": true,
       "differences": [
         {
+          "code": "java.method.visibilityIncreased",
+          "oldVisibility": "private",
+          "newVisibility": "public",
+          "old": {
+            "matcher": "java",
+            "match": "type com.azure.resourcemanager.** { ^*(**); }"
+          },
+          "justification": "Making a private management-plane method or constructor public adds access without removing existing access."
+        },
+        {
           "code": "java.method.addedToInterface",
           "new": {
             "matcher": "regex",

@@ -97,24 +97,101 @@ class TestRevapiCheck(unittest.TestCase):
     def test_check_result(self, run, _):
         error = "java.class.removed: class com.azure.resourcemanager.advisor.models.ConfigurationListResult: Removed."
         for returncode, output, expected in (
-            (0, "[INFO] Comparing [advisor:1.0.0] against [advisor:1.1.0].", False),
+            (0, "[INFO] Comparing [advisor:1.0.0] against [advisor:1.1.0].", (False, [])),
             (
                 1,
                 "[ERROR] Failed to execute goal: The following API problems caused the build to fail:\n"
                 f"[ERROR] {error} https://revapi.org/error\n[ERROR] -> [Help 1]",
-                True,
+                (True, [error]),
             ),
-            (1, "[ERROR] the following api problems caused the build to fail:", True),
+            (1, "[ERROR] the following api problems caused the build to fail:", (True, [])),
             (1, "[ERROR] Could not resolve artifacts", None),
-            (0, "[INFO] Skipping execution", False),
+            (0, "[INFO] Skipping execution", (False, [])),
         ):
             with self.subTest(output=output):
                 run.return_value = CompletedProcess([], returncode, stdout=output)
                 self.assertEqual(check_revapi("advisor", "1.0.0"), expected)
                 self.assertIn("-Drevapi.oldVersion=1.0.0", run.call_args.args[0])
 
+    @patch("generate_utils.shutil.which", return_value="mvn")
+    @patch("generate_utils.subprocess.run")
+    def test_returns_cleaned_structured_breaking_items(self, run, _):
+        output = (
+            "\x1b[31m[INFO] Maven header\x1b[0m\n"
+            "[ERROR] Failed to execute goal: The following API problems caused the build to fail:\n"
+            "[ERROR] java.class.removed: class example.Removed: Removed. https://revapi.org/error\n"
+            "[ERROR] java.method.removed: method void example.Removed::run(): Removed. https://revapi.org/error\n"
+            "[ERROR] -> [Help 1]"
+        )
+        run.return_value = CompletedProcess([], 1, stdout=output)
+
+        with self.assertNoLogs(level="WARNING"):
+            result = check_revapi("advisor", "1.0.0")
+        self.assertEqual(
+            result,
+            (
+                True,
+                [
+                    "java.class.removed: class example.Removed: Removed.",
+                    "java.method.removed: method void example.Removed::run(): Removed.",
+                ],
+            ),
+        )
+
+        run.return_value = CompletedProcess([], 0, stdout="[INFO] Maven success output")
+        with self.assertNoLogs(level="WARNING"):
+            self.assertEqual(check_revapi("advisor", "1.0.0"), (False, []))
+
+        run.return_value = CompletedProcess(
+            [], 1, stdout="[INFO] Maven diagnostic output\n[ERROR] Could not resolve artifacts"
+        )
+        with self.assertLogs(level="WARNING") as logs:
+            self.assertIsNone(check_revapi("advisor", "1.0.0"))
+        self.assertEqual(len(logs.records), 1)
+        self.assertIn("Could not resolve artifacts", logs.output[0])
+        self.assertNotIn("Maven diagnostic output", logs.output[0])
+
 
 class TestValidationPackageOutput(unittest.TestCase):
+
+    def _management_validation(
+        self, changelog_breaking, revapi_result, run_mode="spec-pull-request", previous_ga_version="1.1.0",
+        check_revapi_mock=None,
+    ):
+        module = "azure-resourcemanager-deviceregistry"
+        folder = os.path.join("sdk", "deviceregistry", module)
+        changelog = "### Features Added\n\n* `models.Example` was added\n"
+        items = ["`models.Example` was removed"] if changelog_breaking else []
+        if check_revapi_mock is None:
+            check_revapi_mock = Mock(
+                return_value=None if revapi_result is None else (
+                    revapi_result,
+                    ["java.class.removed: class example.Removed: Removed."] if revapi_result else [],
+                )
+            )
+        with patch.multiple(
+            "generate",
+            generate_typespec_project=Mock(return_value=(True, False, folder, "deviceregistry", module)),
+            is_first_release=Mock(return_value=False),
+            infer_sdk_release_type=Mock(return_value="stable"),
+            set_or_increase_version=Mock(return_value=("1.1.0", "1.2.0")),
+            update_version=Mock(),
+            update_revapi_skip=Mock(),
+            compile_arm_package=Mock(return_value=True),
+            get_latest_ga_version=Mock(return_value=previous_ga_version),
+            compare_with_maven_package=Mock(return_value=(changelog_breaking, changelog, items.copy())),
+            check_revapi=check_revapi_mock,
+            update_changelog_version=Mock(),
+            update_changelog_api_versions=Mock(),
+        ):
+            config = {
+                "specFolder": ".",
+                "headSha": "sha",
+                "repoHttpsUrl": "https://github.com/Azure/azure-rest-api-specs",
+                "runMode": run_mode,
+            }
+            result = sdk_automation_typespec_project("deviceregistry", config)["changelog"]
+        return result, changelog, items, check_revapi_mock
 
     def test_management_validation_json_preserves_changelog_output(self):
         config = {
@@ -138,7 +215,7 @@ class TestValidationPackageOutput(unittest.TestCase):
             compile_arm_package=Mock(return_value=True),
             get_latest_ga_version=Mock(return_value="1.1.0"),
             compare_with_maven_package=Mock(return_value=(True, changelog, items.copy())),
-            check_revapi=Mock(return_value=True),
+            check_revapi=Mock(return_value=(True, ["java.class.removed: class example.Removed: Removed."])),
             update_changelog_version=Mock(),
             update_changelog_api_versions=Mock(),
         ):
@@ -146,6 +223,69 @@ class TestValidationPackageOutput(unittest.TestCase):
 
         self.assertEqual(result["content"], changelog)
         self.assertEqual(result["breakingChangeItems"], items)
+
+    def test_logs_revapi_only_breaking_items(self):
+        for run_mode in ("spec-pull-request", "batch"):
+            with self.subTest(run_mode=run_mode):
+                with self.assertLogs(level="WARNING") as logs:
+                    result, changelog, items, check_revapi_mock = self._management_validation(
+                        False, True, run_mode=run_mode
+                    )
+                self.assertEqual(len(logs.records), 1)
+                self.assertIn("[Revapi] Breaking-change detection mismatch", logs.output[0])
+                self.assertIn("azure-resourcemanager-deviceregistry", logs.output[0])
+                self.assertIn("revapi=true, changelog=false", logs.output[0])
+                self.assertIn("previous GA: 1.1.0, current: 1.2.0", logs.output[0])
+                self.assertIn(
+                    "- java.class.removed: class example.Removed: Removed.",
+                    logs.output[0],
+                )
+                self.assertEqual(check_revapi_mock.call_args.kwargs, {})
+                self.assertTrue(result["hasBreakingChange"])
+                self.assertEqual(result["content"], changelog)
+                self.assertEqual(result["breakingChangeItems"], items)
+
+    @patch("generate_utils.shutil.which", return_value="mvn")
+    @patch("generate_utils.subprocess.run")
+    def test_logs_revapi_output_with_discrepancy_summary(self, run, _):
+        finding = "[ERROR] java.class.removed: class example.Removed: Removed. https://revapi.org/error"
+        run.return_value = CompletedProcess(
+            [], 1, stdout="[ERROR] The following API problems caused the build to fail:\n" + finding
+        )
+        with self.assertLogs(level="WARNING") as logs:
+            result, _, _, _ = self._management_validation(False, None, check_revapi_mock=Mock(wraps=check_revapi))
+        self.assertTrue(result["hasBreakingChange"])
+        self.assertEqual(len(logs.records), 1)
+        self.assertIn("Breaking-change detection mismatch", logs.output[0])
+        self.assertIn("java.class.removed: class example.Removed: Removed.", logs.output[0])
+        self.assertNotIn("https://revapi.org/error", logs.output[0])
+
+    def test_does_not_log_other_revapi_and_changelog_results(self):
+        for changelog_breaking, revapi_result in (
+            (False, False), (True, True), (True, False), (False, None), (True, None)
+        ):
+            with self.subTest(changelog_breaking=changelog_breaking, revapi_result=revapi_result):
+                with self.assertNoLogs(level="WARNING"):
+                    result, changelog, items, check_revapi_mock = self._management_validation(
+                        changelog_breaking, revapi_result
+                    )
+                expected_breaking = changelog_breaking if revapi_result is None else revapi_result
+                self.assertEqual(result["hasBreakingChange"], expected_breaking)
+                self.assertEqual(result["content"], changelog)
+                self.assertEqual(result["breakingChangeItems"], items)
+                self.assertEqual(check_revapi_mock.call_args.kwargs, {})
+
+    def test_does_not_run_revapi_outside_validation_or_without_comparable_ga_version(self):
+        for run_mode, previous_ga_version in (
+            ("none", "1.1.0"), ("spec-pull-request", None), ("spec-pull-request", "1.2.0")
+        ):
+            with self.subTest(run_mode=run_mode, previous_ga_version=previous_ga_version):
+                with self.assertNoLogs(level="WARNING"):
+                    result, _, _, check_revapi_mock = self._management_validation(
+                        False, True, run_mode=run_mode, previous_ga_version=previous_ga_version
+                    )
+                self.assertFalse(result["hasBreakingChange"])
+                check_revapi_mock.assert_not_called()
 
     def test_data_plane_reports_sdk_version(self):
         folder = os.path.join("sdk", "service", "azure-service")
