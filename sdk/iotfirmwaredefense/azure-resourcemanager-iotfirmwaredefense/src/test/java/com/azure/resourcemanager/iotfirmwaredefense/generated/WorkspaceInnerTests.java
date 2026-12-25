@@ -16,34 +16,35 @@ public final class WorkspaceInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         WorkspaceInner model = BinaryData.fromString(
-            "{\"properties\":{\"provisioningState\":\"Extracting\"},\"sku\":{\"name\":\"ctazakljlahbcryf\",\"tier\":\"Basic\",\"size\":\"osygex\",\"family\":\"ojakhmsbzjhcrze\",\"capacity\":1286342154},\"location\":\"lxaolthqtrgqjbp\",\"tags\":{\"n\":\"s\",\"wzo\":\"gvfcj\",\"np\":\"xjtfelluwfzit\",\"lxofpdvhpfxxypin\":\"qfpjk\"},\"id\":\"nmayhuybb\",\"name\":\"podepoo\",\"type\":\"inuvamiheogn\"}")
+            "{\"properties\":{\"provisioningState\":\"Analyzing\"},\"sku\":{\"name\":\"fdosyg\",\"tier\":\"Premium\",\"size\":\"ojakhmsbzjhcrze\",\"family\":\"phlxa\",\"capacity\":965033495},\"location\":\"qtrgqjbpfzfsinzg\",\"tags\":{\"j\":\"jrwzox\",\"fpjkjlxofp\":\"felluwfzitonpe\",\"uybbkpodep\":\"vhpfxxypininmay\",\"zxtheotusivyevcc\":\"oginuvamiheognar\"},\"id\":\"qi\",\"name\":\"nhungbw\",\"type\":\"zrnf\"}")
             .toObject(WorkspaceInner.class);
-        Assertions.assertEquals("lxaolthqtrgqjbp", model.location());
-        Assertions.assertEquals("s", model.tags().get("n"));
-        Assertions.assertEquals("ctazakljlahbcryf", model.sku().name());
-        Assertions.assertEquals(SkuTier.BASIC, model.sku().tier());
-        Assertions.assertEquals("osygex", model.sku().size());
-        Assertions.assertEquals("ojakhmsbzjhcrze", model.sku().family());
-        Assertions.assertEquals(1286342154, model.sku().capacity());
+        Assertions.assertEquals("qtrgqjbpfzfsinzg", model.location());
+        Assertions.assertEquals("jrwzox", model.tags().get("j"));
+        Assertions.assertEquals("fdosyg", model.sku().name());
+        Assertions.assertEquals(SkuTier.PREMIUM, model.sku().tier());
+        Assertions.assertEquals("ojakhmsbzjhcrze", model.sku().size());
+        Assertions.assertEquals("phlxa", model.sku().family());
+        Assertions.assertEquals(965033495, model.sku().capacity());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        WorkspaceInner model = new WorkspaceInner().withLocation("lxaolthqtrgqjbp")
-            .withTags(mapOf("n", "s", "wzo", "gvfcj", "np", "xjtfelluwfzit", "lxofpdvhpfxxypin", "qfpjk"))
-            .withSku(new Sku().withName("ctazakljlahbcryf")
-                .withTier(SkuTier.BASIC)
-                .withSize("osygex")
-                .withFamily("ojakhmsbzjhcrze")
-                .withCapacity(1286342154));
+        WorkspaceInner model = new WorkspaceInner().withLocation("qtrgqjbpfzfsinzg")
+            .withTags(mapOf("j", "jrwzox", "fpjkjlxofp", "felluwfzitonpe", "uybbkpodep", "vhpfxxypininmay",
+                "zxtheotusivyevcc", "oginuvamiheognar"))
+            .withSku(new Sku().withName("fdosyg")
+                .withTier(SkuTier.PREMIUM)
+                .withSize("ojakhmsbzjhcrze")
+                .withFamily("phlxa")
+                .withCapacity(965033495));
         model = BinaryData.fromObject(model).toObject(WorkspaceInner.class);
-        Assertions.assertEquals("lxaolthqtrgqjbp", model.location());
-        Assertions.assertEquals("s", model.tags().get("n"));
-        Assertions.assertEquals("ctazakljlahbcryf", model.sku().name());
-        Assertions.assertEquals(SkuTier.BASIC, model.sku().tier());
-        Assertions.assertEquals("osygex", model.sku().size());
-        Assertions.assertEquals("ojakhmsbzjhcrze", model.sku().family());
-        Assertions.assertEquals(1286342154, model.sku().capacity());
+        Assertions.assertEquals("qtrgqjbpfzfsinzg", model.location());
+        Assertions.assertEquals("jrwzox", model.tags().get("j"));
+        Assertions.assertEquals("fdosyg", model.sku().name());
+        Assertions.assertEquals(SkuTier.PREMIUM, model.sku().tier());
+        Assertions.assertEquals("ojakhmsbzjhcrze", model.sku().size());
+        Assertions.assertEquals("phlxa", model.sku().family());
+        Assertions.assertEquals(965033495, model.sku().capacity());
     }
 
     // Use "Map.of" if available

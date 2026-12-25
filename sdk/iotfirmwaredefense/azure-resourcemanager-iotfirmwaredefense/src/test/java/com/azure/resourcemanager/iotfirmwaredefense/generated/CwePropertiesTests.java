@@ -12,10 +12,10 @@ public final class CwePropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CweProperties model
-            = BinaryData.fromString("{\"cweId\":\"crsbfovasr\",\"cweName\":\"v\",\"description\":\"hsqfsubcgjbirxbp\"}")
+            = BinaryData.fromString("{\"cweId\":\"jsflhhcaalnjix\",\"cweName\":\"xyawj\",\"description\":\"aq\"}")
                 .toObject(CweProperties.class);
-        Assertions.assertEquals("crsbfovasr", model.cweId());
-        Assertions.assertEquals("v", model.cweName());
-        Assertions.assertEquals("hsqfsubcgjbirxbp", model.description());
+        Assertions.assertEquals("jsflhhcaalnjix", model.cweId());
+        Assertions.assertEquals("xyawj", model.cweName());
+        Assertions.assertEquals("aq", model.description());
     }
 }

@@ -23,7 +23,7 @@ public final class WorkspacesListByResourceGroupMockTests {
     @Test
     public void testListByResourceGroup() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"provisioningState\":\"Extracting\"},\"sku\":{\"name\":\"emmsbvdkc\",\"tier\":\"Basic\",\"size\":\"jinfw\",\"family\":\"fltkacjv\",\"capacity\":1511151002},\"location\":\"lfoakg\",\"tags\":{\"pulpqblylsyxk\":\"pagao\",\"zuempsbzkf\":\"jnsjervtiagxsd\",\"dxrbuukzcle\":\"beyvpnqicvinvkjj\"},\"id\":\"yhmlwpaztzp\",\"name\":\"fn\",\"type\":\"ckw\"}]}";
+            = "{\"value\":[{\"properties\":{\"provisioningState\":\"Analyzing\"},\"sku\":{\"name\":\"xccedcpnmdyodn\",\"tier\":\"Standard\",\"size\":\"tjc\",\"family\":\"hlt\",\"capacity\":841084025},\"location\":\"xnavvwxq\",\"tags\":{\"vfgbvfvpdboda\":\"qunyowxwlmdjr\"},\"id\":\"izsjqlhkrr\",\"name\":\"bdeibqipqk\",\"type\":\"hvxndzwmkrefajpj\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,14 +33,14 @@ public final class WorkspacesListByResourceGroupMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<Workspace> response
-            = manager.workspaces().listByResourceGroup("niodkooeb", com.azure.core.util.Context.NONE);
+            = manager.workspaces().listByResourceGroup("hfwpracstwit", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("lfoakg", response.iterator().next().location());
-        Assertions.assertEquals("pagao", response.iterator().next().tags().get("pulpqblylsyxk"));
-        Assertions.assertEquals("emmsbvdkc", response.iterator().next().sku().name());
-        Assertions.assertEquals(SkuTier.BASIC, response.iterator().next().sku().tier());
-        Assertions.assertEquals("jinfw", response.iterator().next().sku().size());
-        Assertions.assertEquals("fltkacjv", response.iterator().next().sku().family());
-        Assertions.assertEquals(1511151002, response.iterator().next().sku().capacity());
+        Assertions.assertEquals("xnavvwxq", response.iterator().next().location());
+        Assertions.assertEquals("qunyowxwlmdjr", response.iterator().next().tags().get("vfgbvfvpdboda"));
+        Assertions.assertEquals("xccedcpnmdyodn", response.iterator().next().sku().name());
+        Assertions.assertEquals(SkuTier.STANDARD, response.iterator().next().sku().tier());
+        Assertions.assertEquals("tjc", response.iterator().next().sku().size());
+        Assertions.assertEquals("hlt", response.iterator().next().sku().family());
+        Assertions.assertEquals(841084025, response.iterator().next().sku().capacity());
     }
 }

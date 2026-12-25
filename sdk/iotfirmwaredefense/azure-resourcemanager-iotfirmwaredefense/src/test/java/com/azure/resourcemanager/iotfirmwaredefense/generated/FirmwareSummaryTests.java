@@ -12,14 +12,14 @@ public final class FirmwareSummaryTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         FirmwareSummary model = BinaryData.fromString(
-            "{\"summaryType\":\"Firmware\",\"extractedSize\":9118429342651119617,\"fileSize\":2032891691540283618,\"extractedFileCount\":3898811101398882532,\"componentCount\":6983157428169854223,\"binaryCount\":3813824125962693379,\"analysisTimeSeconds\":7617442549431453664,\"rootFileSystems\":411911013999749991,\"provisioningState\":\"Analyzing\"}")
+            "{\"summaryType\":\"Firmware\",\"extractedSize\":1293904283839070769,\"fileSize\":6514858021429691884,\"extractedFileCount\":2932477024589855825,\"componentCount\":8204459365601972318,\"binaryCount\":4744038705838577883,\"analysisTimeSeconds\":3489008762785982392,\"rootFileSystems\":6566741920348285642,\"provisioningState\":\"Canceled\"}")
             .toObject(FirmwareSummary.class);
-        Assertions.assertEquals(9118429342651119617L, model.extractedSize());
-        Assertions.assertEquals(2032891691540283618L, model.fileSize());
-        Assertions.assertEquals(3898811101398882532L, model.extractedFileCount());
-        Assertions.assertEquals(6983157428169854223L, model.componentCount());
-        Assertions.assertEquals(3813824125962693379L, model.binaryCount());
-        Assertions.assertEquals(7617442549431453664L, model.analysisTimeSeconds());
-        Assertions.assertEquals(411911013999749991L, model.rootFileSystems());
+        Assertions.assertEquals(1293904283839070769L, model.extractedSize());
+        Assertions.assertEquals(6514858021429691884L, model.fileSize());
+        Assertions.assertEquals(2932477024589855825L, model.extractedFileCount());
+        Assertions.assertEquals(8204459365601972318L, model.componentCount());
+        Assertions.assertEquals(4744038705838577883L, model.binaryCount());
+        Assertions.assertEquals(3489008762785982392L, model.analysisTimeSeconds());
+        Assertions.assertEquals(6566741920348285642L, model.rootFileSystems());
     }
 }

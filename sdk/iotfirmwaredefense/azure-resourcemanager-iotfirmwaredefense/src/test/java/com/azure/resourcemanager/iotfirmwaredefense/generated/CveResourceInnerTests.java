@@ -15,39 +15,40 @@ public final class CveResourceInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CveResourceInner model = BinaryData.fromString(
-            "{\"properties\":{\"cveId\":\"zhlrqjb\",\"componentId\":\"kfrlhrxsbky\",\"componentName\":\"ycanuzbpzkafku\",\"componentVersion\":\"crnwbmeh\",\"severity\":\"eyvjusrtslhspkde\",\"cveName\":\"aofmxagkvtme\",\"component\":{\"componentId\":\"krh\",\"name\":\"vljua\",\"version\":\"quhcdhmduala\"},\"cvssScore\":\"qpv\",\"cvssV2Score\":\"dmwsrcrgvxpvgomz\",\"cvssV3Score\":\"misgwbnb\",\"cvssVersion\":\"ldawkzbaliourqha\",\"effectiveCvssScore\":50.710878881745415,\"effectiveCvssVersion\":1375924345,\"effectiveVectorString\":\"sfwxosowzxc\",\"effectiveExploitMaturity\":\"NOT_DEFINED\",\"cvssScores\":[{\"version\":559757947,\"score\":19.32626693592068,\"vectorString\":\"ebwpucwwfvo\",\"exploitMaturity\":\"ATTACKED\"},{\"version\":812601807,\"score\":46.67335949895842,\"vectorString\":\"ivyhzceuojgjrwju\",\"exploitMaturity\":\"ATTACKED\"},{\"version\":798957461,\"score\":86.80580319212577,\"vectorString\":\"ytdxwit\",\"exploitMaturity\":\"NOT_DEFINED\"}],\"links\":[{\"href\":\"gqwgxhniskxfbkp\",\"label\":\"gklwn\"},{\"href\":\"hjdauwhvylwz\",\"label\":\"dhxujznbmpo\"},{\"href\":\"wpr\",\"label\":\"lve\"}],\"description\":\"lupj\",\"epss\":{\"score\":51.07742785273444,\"percentile\":67.89578859974978},\"cwes\":[{\"cweId\":\"s\",\"cweName\":\"jriplrbpbewtghf\",\"description\":\"lcgwxzvlvqh\"}],\"kev\":{\"knownRansomwareCampaignUse\":\"Unknown\",\"dateAdded\":\"2021-11-14T02:33:08Z\",\"remediationDueDate\":\"2021-03-26T15:32:51Z\",\"requiredAction\":\"xiebwwaloayqcg\"},\"fixedInVersions\":[\"zjuzgwyz\",\"htxongmtsavjc\",\"pwxqp\",\"rknftguvriuhprwm\"],\"provisioningState\":\"Succeeded\"},\"id\":\"qtayri\",\"name\":\"wroyqbexrmcq\",\"type\":\"bycnojvkn\"}")
+            "{\"properties\":{\"cveId\":\"mzlfmisgwb\",\"componentId\":\"beldawkzbaliourq\",\"componentName\":\"kauhashsfwxo\",\"componentVersion\":\"w\",\"severity\":\"cugicjoox\",\"cveName\":\"ebwpucwwfvo\",\"component\":{\"componentId\":\"meue\",\"name\":\"vyhzceuojgjrwj\",\"version\":\"iotwmcdytdxwit\"},\"cvssScore\":\"rjaw\",\"cvssV2Score\":\"wgxhn\",\"cvssV3Score\":\"kxfbkpycgklwndn\",\"cvssVersion\":\"dauwhvylwzbtd\",\"effectiveCvssScore\":26.354445857242816,\"effectiveCvssVersion\":872540735,\"effectiveVectorString\":\"mpowuwpr\",\"effectiveExploitMaturity\":\"NOT_DEFINED\",\"cvssScores\":[{\"version\":97995700,\"score\":23.059954115682824,\"vectorString\":\"j\",\"exploitMaturity\":\"UNREPORTED\"},{\"version\":46275154,\"score\":23.89272701584978,\"vectorString\":\"cswsrtjri\",\"exploitMaturity\":\"UNREPORTED\"},{\"version\":768140318,\"score\":48.777339932956465,\"vectorString\":\"tghfgblcgwxzvl\",\"exploitMaturity\":\"UNREPORTED\"}],\"links\":[{\"href\":\"egibtnmxiebww\",\"label\":\"oayqc\"},{\"href\":\"rtzju\",\"label\":\"wyzmhtxon\"}],\"description\":\"ts\",\"epss\":{\"score\":76.81561425663863,\"percentile\":92.02532727697485},\"cwes\":[{\"cweId\":\"rknftguvriuhprwm\",\"cweName\":\"vxqtayriwwroyqbe\",\"description\":\"mcqibycnojv\"}],\"kev\":{\"knownRansomwareCampaignUse\":\"Known\",\"dateAdded\":\"2021-10-05T16:59:27Z\",\"remediationDueDate\":\"2021-05-01T12:30:20Z\",\"requiredAction\":\"vah\"},\"fixedInVersions\":[\"y\",\"hpvgqz\"],\"publishedDate\":\"2021-01-17T14:10:43Z\",\"provisioningState\":\"Pending\"},\"id\":\"jzlmw\",\"name\":\"xkvugfhzov\",\"type\":\"wjvzunluthnn\"}")
             .toObject(CveResourceInner.class);
-        Assertions.assertEquals("zhlrqjb", model.cveId());
-        Assertions.assertEquals("kfrlhrxsbky", model.componentId());
-        Assertions.assertEquals("ycanuzbpzkafku", model.componentName());
-        Assertions.assertEquals("crnwbmeh", model.componentVersion());
-        Assertions.assertEquals("eyvjusrtslhspkde", model.severity());
-        Assertions.assertEquals("aofmxagkvtme", model.cveName());
-        Assertions.assertEquals("krh", model.component().componentId());
-        Assertions.assertEquals("vljua", model.component().name());
-        Assertions.assertEquals("quhcdhmduala", model.component().version());
-        Assertions.assertEquals("qpv", model.cvssScore());
-        Assertions.assertEquals("dmwsrcrgvxpvgomz", model.cvssV2Score());
-        Assertions.assertEquals("misgwbnb", model.cvssV3Score());
-        Assertions.assertEquals("ldawkzbaliourqha", model.cvssVersion());
-        Assertions.assertEquals(50.710878881745415D, model.effectiveCvssScore());
-        Assertions.assertEquals(1375924345, model.effectiveCvssVersion());
-        Assertions.assertEquals("sfwxosowzxc", model.effectiveVectorString());
+        Assertions.assertEquals("mzlfmisgwb", model.cveId());
+        Assertions.assertEquals("beldawkzbaliourq", model.componentId());
+        Assertions.assertEquals("kauhashsfwxo", model.componentName());
+        Assertions.assertEquals("w", model.componentVersion());
+        Assertions.assertEquals("cugicjoox", model.severity());
+        Assertions.assertEquals("ebwpucwwfvo", model.cveName());
+        Assertions.assertEquals("meue", model.component().componentId());
+        Assertions.assertEquals("vyhzceuojgjrwj", model.component().name());
+        Assertions.assertEquals("iotwmcdytdxwit", model.component().version());
+        Assertions.assertEquals("rjaw", model.cvssScore());
+        Assertions.assertEquals("wgxhn", model.cvssV2Score());
+        Assertions.assertEquals("kxfbkpycgklwndn", model.cvssV3Score());
+        Assertions.assertEquals("dauwhvylwzbtd", model.cvssVersion());
+        Assertions.assertEquals(26.354445857242816D, model.effectiveCvssScore());
+        Assertions.assertEquals(872540735, model.effectiveCvssVersion());
+        Assertions.assertEquals("mpowuwpr", model.effectiveVectorString());
         Assertions.assertEquals(ExploitMaturityLevel.NOT_DEFINED, model.effectiveExploitMaturity());
-        Assertions.assertEquals(559757947, model.cvssScores().get(0).version());
-        Assertions.assertEquals(19.32626693592068D, model.cvssScores().get(0).score());
-        Assertions.assertEquals("ebwpucwwfvo", model.cvssScores().get(0).vectorString());
-        Assertions.assertEquals(ExploitMaturityLevel.ATTACKED, model.cvssScores().get(0).exploitMaturity());
-        Assertions.assertEquals("lupj", model.description());
-        Assertions.assertEquals(51.07742785273444D, model.epss().score());
-        Assertions.assertEquals(67.89578859974978D, model.epss().percentile());
-        Assertions.assertEquals("s", model.cwes().get(0).cweId());
-        Assertions.assertEquals("jriplrbpbewtghf", model.cwes().get(0).cweName());
-        Assertions.assertEquals("lcgwxzvlvqh", model.cwes().get(0).description());
-        Assertions.assertEquals(RansomwareCampaignUse.UNKNOWN, model.kev().knownRansomwareCampaignUse());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-11-14T02:33:08Z"), model.kev().dateAdded());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-03-26T15:32:51Z"), model.kev().remediationDueDate());
-        Assertions.assertEquals("xiebwwaloayqcg", model.kev().requiredAction());
-        Assertions.assertEquals("zjuzgwyz", model.fixedInVersions().get(0));
+        Assertions.assertEquals(97995700, model.cvssScores().get(0).version());
+        Assertions.assertEquals(23.059954115682824D, model.cvssScores().get(0).score());
+        Assertions.assertEquals("j", model.cvssScores().get(0).vectorString());
+        Assertions.assertEquals(ExploitMaturityLevel.UNREPORTED, model.cvssScores().get(0).exploitMaturity());
+        Assertions.assertEquals("ts", model.description());
+        Assertions.assertEquals(76.81561425663863D, model.epss().score());
+        Assertions.assertEquals(92.02532727697485D, model.epss().percentile());
+        Assertions.assertEquals("rknftguvriuhprwm", model.cwes().get(0).cweId());
+        Assertions.assertEquals("vxqtayriwwroyqbe", model.cwes().get(0).cweName());
+        Assertions.assertEquals("mcqibycnojv", model.cwes().get(0).description());
+        Assertions.assertEquals(RansomwareCampaignUse.KNOWN, model.kev().knownRansomwareCampaignUse());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-10-05T16:59:27Z"), model.kev().dateAdded());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-05-01T12:30:20Z"), model.kev().remediationDueDate());
+        Assertions.assertEquals("vah", model.kev().requiredAction());
+        Assertions.assertEquals("y", model.fixedInVersions().get(0));
+        Assertions.assertEquals(OffsetDateTime.parse("2021-01-17T14:10:43Z"), model.publishedDate());
     }
 }

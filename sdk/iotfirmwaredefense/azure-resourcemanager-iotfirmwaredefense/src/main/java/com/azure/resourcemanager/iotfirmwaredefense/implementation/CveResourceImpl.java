@@ -15,6 +15,7 @@ import com.azure.resourcemanager.iotfirmwaredefense.models.EpssProperties;
 import com.azure.resourcemanager.iotfirmwaredefense.models.ExploitMaturityLevel;
 import com.azure.resourcemanager.iotfirmwaredefense.models.KevProperties;
 import com.azure.resourcemanager.iotfirmwaredefense.models.ProvisioningState;
+import java.time.OffsetDateTime;
 import java.util.Collections;
 import java.util.List;
 
@@ -151,6 +152,10 @@ public final class CveResourceImpl implements CveResource {
         } else {
             return Collections.emptyList();
         }
+    }
+
+    public OffsetDateTime publishedDate() {
+        return this.innerModel().publishedDate();
     }
 
     public ProvisioningState provisioningState() {

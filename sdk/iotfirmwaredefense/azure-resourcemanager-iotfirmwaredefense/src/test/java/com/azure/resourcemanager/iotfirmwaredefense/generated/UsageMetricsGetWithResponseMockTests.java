@@ -20,7 +20,7 @@ public final class UsageMetricsGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"monthlyFirmwareUploadCount\":7791829863251083462,\"totalFirmwareCount\":5424244248696838673,\"provisioningState\":\"Failed\"},\"id\":\"mhrixkwmyijejve\",\"name\":\"rh\",\"type\":\"pna\"}";
+            = "{\"properties\":{\"monthlyFirmwareUploadCount\":7442673812899592968,\"totalFirmwareCount\":872864438295510259,\"provisioningState\":\"Analyzing\"},\"id\":\"zpjuohminyfl\",\"name\":\"orwmduvwpklv\",\"type\":\"w\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -29,8 +29,9 @@ public final class UsageMetricsGetWithResponseMockTests {
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        UsageMetric response
-            = manager.usageMetrics().getWithResponse("wz", "bnhlmc", "l", com.azure.core.util.Context.NONE).getValue();
+        UsageMetric response = manager.usageMetrics()
+            .getWithResponse("ajjziuxxpshne", "kulfg", "lqubkwdlen", com.azure.core.util.Context.NONE)
+            .getValue();
 
     }
 }

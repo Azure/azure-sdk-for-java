@@ -22,7 +22,7 @@ public final class UnsafeFunctionCallsListByFirmwareMockTests {
     @Test
     public void testListByFirmware() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"fileName\":\"kmcwaekrrjreafx\",\"filePath\":\"gumhjglikkxws\",\"unsafeFunctionCalls\":[{\"functionName\":\"bq\",\"count\":5257661976935925415},{\"functionName\":\"zlmvfelfktgp\",\"count\":4113846236467073097},{\"functionName\":\"pwjxezn\",\"count\":7588777355425280777},{\"functionName\":\"brnjwmw\",\"count\":2107599618781521807}],\"totalUnsafeCallCount\":2791971078148352021,\"totalNetworkCallCount\":7475026912824042888,\"provisioningState\":\"Pending\"},\"id\":\"kagfhsxtt\",\"name\":\"ugzxnf\",\"type\":\"azpxdtnkdmkqjjl\"}]}";
+            = "{\"value\":[{\"properties\":{\"fileName\":\"hhg\",\"filePath\":\"hxmsivfo\",\"unsafeFunctionCalls\":[{\"functionName\":\"ox\",\"count\":8423151087414068837},{\"functionName\":\"ufiqndieuzaof\",\"count\":3806590458194453100},{\"functionName\":\"vcyy\",\"count\":329832461087969581}],\"totalUnsafeCallCount\":4136362384293776575,\"totalNetworkCallCount\":1527067199253129769,\"provisioningState\":\"Analyzing\"},\"id\":\"p\",\"name\":\"ipwoqonmacjek\",\"type\":\"izsh\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,16 +31,16 @@ public final class UnsafeFunctionCallsListByFirmwareMockTests {
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        PagedIterable<UnsafeFunctionCallsResource> response
-            = manager.unsafeFunctionCalls().listByFirmware("y", "s", "ronzmyhgfip", com.azure.core.util.Context.NONE);
+        PagedIterable<UnsafeFunctionCallsResource> response = manager.unsafeFunctionCalls()
+            .listByFirmware("phwzsoldweyuqdu", "vmnnrw", "biorktal", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("kmcwaekrrjreafx", response.iterator().next().properties().fileName());
-        Assertions.assertEquals("gumhjglikkxws", response.iterator().next().properties().filePath());
-        Assertions.assertEquals("bq",
+        Assertions.assertEquals("hhg", response.iterator().next().properties().fileName());
+        Assertions.assertEquals("hxmsivfo", response.iterator().next().properties().filePath());
+        Assertions.assertEquals("ox",
             response.iterator().next().properties().unsafeFunctionCalls().get(0).functionName());
-        Assertions.assertEquals(5257661976935925415L,
+        Assertions.assertEquals(8423151087414068837L,
             response.iterator().next().properties().unsafeFunctionCalls().get(0).count());
-        Assertions.assertEquals(2791971078148352021L, response.iterator().next().properties().totalUnsafeCallCount());
-        Assertions.assertEquals(7475026912824042888L, response.iterator().next().properties().totalNetworkCallCount());
+        Assertions.assertEquals(4136362384293776575L, response.iterator().next().properties().totalUnsafeCallCount());
+        Assertions.assertEquals(1527067199253129769L, response.iterator().next().properties().totalNetworkCallCount());
     }
 }

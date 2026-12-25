@@ -21,7 +21,7 @@ public final class SummariesListByFirmwareMockTests {
     @Test
     public void testListByFirmware() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"summaryType\":\"SummaryResourceProperties\",\"provisioningState\":\"Failed\"},\"id\":\"vjayvblmhvkzu\",\"name\":\"bxvvyhg\",\"type\":\"opbyrqufegxu\"}]}";
+            = "{\"value\":[{\"properties\":{\"summaryType\":\"SummaryResourceProperties\",\"provisioningState\":\"Canceled\"},\"id\":\"coebjvewzcj\",\"name\":\"nmwcpmgu\",\"type\":\"adraufactkahzo\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,7 +31,7 @@ public final class SummariesListByFirmwareMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<SummaryResource> response
-            = manager.summaries().listByFirmware("x", "v", "kkgll", com.azure.core.util.Context.NONE);
+            = manager.summaries().listByFirmware("ehwagoh", "uffkmrqemvvh", "xtdr", com.azure.core.util.Context.NONE);
 
     }
 }

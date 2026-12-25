@@ -12,12 +12,12 @@ public final class UnsafeFunctionCallsSummaryResourceTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         UnsafeFunctionCallsSummaryResource model = BinaryData.fromString(
-            "{\"summaryType\":\"UnsafeFunctionCalls\",\"totalFileCount\":8223750660917060648,\"totalUnsafeCallCount\":8486438671495128315,\"totalNetworkCallCount\":1134026374959990041,\"unsafeCallTotals\":[{\"functionName\":\"wkfvhqcrailvp\",\"count\":6001857334849017698},{\"functionName\":\"fuflrwdmhdlx\",\"count\":3801840058654544074},{\"functionName\":\"xsaga\",\"count\":9162325256105339144}],\"provisioningState\":\"Succeeded\"}")
+            "{\"summaryType\":\"UnsafeFunctionCalls\",\"totalFileCount\":7064706580171927315,\"totalUnsafeCallCount\":6620237582798297782,\"totalNetworkCallCount\":2223326609364776386,\"unsafeCallTotals\":[{\"functionName\":\"yjmoadsu\",\"count\":3074983974704178096},{\"functionName\":\"m\",\"count\":5591094196029620253},{\"functionName\":\"mjsjqb\",\"count\":7543119596845628167},{\"functionName\":\"yxxrwlycoduh\",\"count\":4370015191993628840}],\"provisioningState\":\"Canceled\"}")
             .toObject(UnsafeFunctionCallsSummaryResource.class);
-        Assertions.assertEquals(8223750660917060648L, model.totalFileCount());
-        Assertions.assertEquals(8486438671495128315L, model.totalUnsafeCallCount());
-        Assertions.assertEquals(1134026374959990041L, model.totalNetworkCallCount());
-        Assertions.assertEquals("wkfvhqcrailvp", model.unsafeCallTotals().get(0).functionName());
-        Assertions.assertEquals(6001857334849017698L, model.unsafeCallTotals().get(0).count());
+        Assertions.assertEquals(7064706580171927315L, model.totalFileCount());
+        Assertions.assertEquals(6620237582798297782L, model.totalUnsafeCallCount());
+        Assertions.assertEquals(2223326609364776386L, model.totalNetworkCallCount());
+        Assertions.assertEquals("yjmoadsu", model.unsafeCallTotals().get(0).functionName());
+        Assertions.assertEquals(3074983974704178096L, model.unsafeCallTotals().get(0).count());
     }
 }

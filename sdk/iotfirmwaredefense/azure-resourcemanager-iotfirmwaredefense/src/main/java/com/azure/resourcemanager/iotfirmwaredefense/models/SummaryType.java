@@ -59,6 +59,11 @@ public final class SummaryType extends ExpandableStringEnum<SummaryType> {
     public static final SummaryType UNSAFE_FUNCTION_CALLS = fromString("UnsafeFunctionCalls");
 
     /**
+     * The summary contains information about the latest CVE rescan analysis results.
+     */
+    public static final SummaryType LATEST_CVE = fromString("LatestCve");
+
+    /**
      * Creates a new instance of SummaryType value.
      * 
      * @deprecated Use the {@link #fromString(String)} factory method.

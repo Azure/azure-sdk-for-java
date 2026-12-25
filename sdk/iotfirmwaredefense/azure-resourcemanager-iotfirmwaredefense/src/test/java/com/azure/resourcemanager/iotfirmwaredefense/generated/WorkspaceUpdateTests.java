@@ -16,11 +16,11 @@ public final class WorkspaceUpdateTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         WorkspaceUpdate model = BinaryData.fromString(
-            "{\"sku\":{\"name\":\"kufubljo\",\"tier\":\"Free\",\"size\":\"ofjaeqjhqjb\",\"family\":\"v\",\"capacity\":171596164},\"tags\":{\"ybkzgcwr\":\"ulngsntn\",\"skcqvkocrcjd\":\"clxxwrljdo\",\"lssai\":\"wtnhxbnjbiksqr\",\"pee\":\"qpjwnzlljfm\"}}")
+            "{\"sku\":{\"name\":\"jaeq\",\"tier\":\"Basic\",\"size\":\"b\",\"family\":\"v\",\"capacity\":171596164},\"tags\":{\"ybkzgcwr\":\"ulngsntn\",\"skcqvkocrcjd\":\"clxxwrljdo\",\"lssai\":\"wtnhxbnjbiksqr\",\"pee\":\"qpjwnzlljfm\"}}")
             .toObject(WorkspaceUpdate.class);
-        Assertions.assertEquals("kufubljo", model.sku().name());
-        Assertions.assertEquals(SkuTier.FREE, model.sku().tier());
-        Assertions.assertEquals("ofjaeqjhqjb", model.sku().size());
+        Assertions.assertEquals("jaeq", model.sku().name());
+        Assertions.assertEquals(SkuTier.BASIC, model.sku().tier());
+        Assertions.assertEquals("b", model.sku().size());
         Assertions.assertEquals("v", model.sku().family());
         Assertions.assertEquals(171596164, model.sku().capacity());
         Assertions.assertEquals("ulngsntn", model.tags().get("ybkzgcwr"));
@@ -28,18 +28,14 @@ public final class WorkspaceUpdateTests {
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        WorkspaceUpdate model = new WorkspaceUpdate()
-            .withSku(new Sku().withName("kufubljo")
-                .withTier(SkuTier.FREE)
-                .withSize("ofjaeqjhqjb")
-                .withFamily("v")
-                .withCapacity(171596164))
+        WorkspaceUpdate model = new WorkspaceUpdate().withSku(
+            new Sku().withName("jaeq").withTier(SkuTier.BASIC).withSize("b").withFamily("v").withCapacity(171596164))
             .withTags(mapOf("ybkzgcwr", "ulngsntn", "skcqvkocrcjd", "clxxwrljdo", "lssai", "wtnhxbnjbiksqr", "pee",
                 "qpjwnzlljfm"));
         model = BinaryData.fromObject(model).toObject(WorkspaceUpdate.class);
-        Assertions.assertEquals("kufubljo", model.sku().name());
-        Assertions.assertEquals(SkuTier.FREE, model.sku().tier());
-        Assertions.assertEquals("ofjaeqjhqjb", model.sku().size());
+        Assertions.assertEquals("jaeq", model.sku().name());
+        Assertions.assertEquals(SkuTier.BASIC, model.sku().tier());
+        Assertions.assertEquals("b", model.sku().size());
         Assertions.assertEquals("v", model.sku().family());
         Assertions.assertEquals(171596164, model.sku().capacity());
         Assertions.assertEquals("ulngsntn", model.tags().get("ybkzgcwr"));

@@ -25,7 +25,7 @@ public final class WorkspacesCreateWithResponseMockTests {
     @Test
     public void testCreateWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"provisioningState\":\"Succeeded\"},\"sku\":{\"name\":\"vexztvbtqgs\",\"tier\":\"Basic\",\"size\":\"yzkoowtlmngu\",\"family\":\"wqaldsyu\",\"capacity\":1074129183},\"location\":\"erqf\",\"tags\":{\"utwpfhp\":\"yznkby\",\"tdlmkkzevd\":\"gmhrskdsnfdsdoak\",\"gvbbejdcng\":\"hewpusdsttwv\"},\"id\":\"qmoa\",\"name\":\"ufgmjzrwrdg\",\"type\":\"twaenuuzko\"}";
+            = "{\"properties\":{\"provisioningState\":\"Canceled\"},\"sku\":{\"name\":\"tqs\",\"tier\":\"Standard\",\"size\":\"ujxukndxd\",\"family\":\"rjguufzdmsyqtf\",\"capacity\":1001527531},\"location\":\"botzingamvppho\",\"tags\":{\"nwcvtbvkayhmtnv\":\"zudphqamvdkfw\",\"zcjaesgvvsccy\":\"qiatkzwpcnp\"},\"id\":\"jguq\",\"name\":\"hwyg\",\"type\":\"lvdnkfx\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -35,25 +35,24 @@ public final class WorkspacesCreateWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         Workspace response = manager.workspaces()
-            .define("a")
-            .withRegion("rvtp")
-            .withExistingResourceGroup("dsg")
-            .withTags(mapOf("ndo", "jmqlgkfb", "jitcjedftwwaez", "ongbjcnt", "i", "ojvdcpzfoqo", "oxciqopidoamcio",
-                "ybxarzgszu"))
-            .withSku(new Sku().withName("grauwjuetaebur")
+            .define("rjqc")
+            .withRegion("zfjvfbgofe")
+            .withExistingResourceGroup("lfzxiavrmbzonoki")
+            .withTags(mapOf("ojnal", "grqmqhldvrii"))
+            .withSku(new Sku().withName("frl")
                 .withTier(SkuTier.BASIC)
-                .withSize("ovsm")
-                .withFamily("xwabmqoe")
-                .withCapacity(1641212216))
+                .withSize("rnwoiindfp")
+                .withFamily("jylwbtlhflsj")
+                .withCapacity(2144403306))
             .create();
 
-        Assertions.assertEquals("erqf", response.location());
-        Assertions.assertEquals("yznkby", response.tags().get("utwpfhp"));
-        Assertions.assertEquals("vexztvbtqgs", response.sku().name());
-        Assertions.assertEquals(SkuTier.BASIC, response.sku().tier());
-        Assertions.assertEquals("yzkoowtlmngu", response.sku().size());
-        Assertions.assertEquals("wqaldsyu", response.sku().family());
-        Assertions.assertEquals(1074129183, response.sku().capacity());
+        Assertions.assertEquals("botzingamvppho", response.location());
+        Assertions.assertEquals("zudphqamvdkfw", response.tags().get("nwcvtbvkayhmtnv"));
+        Assertions.assertEquals("tqs", response.sku().name());
+        Assertions.assertEquals(SkuTier.STANDARD, response.sku().tier());
+        Assertions.assertEquals("ujxukndxd", response.sku().size());
+        Assertions.assertEquals("rjguufzdmsyqtf", response.sku().family());
+        Assertions.assertEquals(1001527531, response.sku().capacity());
     }
 
     // Use "Map.of" if available

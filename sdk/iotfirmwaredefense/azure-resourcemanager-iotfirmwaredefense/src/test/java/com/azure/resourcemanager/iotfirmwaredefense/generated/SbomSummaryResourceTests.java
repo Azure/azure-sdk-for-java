@@ -12,8 +12,8 @@ public final class SbomSummaryResourceTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SbomSummaryResource model = BinaryData.fromString(
-            "{\"summaryType\":\"SBOM\",\"totalComponentCount\":4626193574706169830,\"provisioningState\":\"Extracting\"}")
+            "{\"summaryType\":\"SBOM\",\"totalComponentCount\":1087988268403926736,\"provisioningState\":\"Extracting\"}")
             .toObject(SbomSummaryResource.class);
-        Assertions.assertEquals(4626193574706169830L, model.totalComponentCount());
+        Assertions.assertEquals(1087988268403926736L, model.totalComponentCount());
     }
 }

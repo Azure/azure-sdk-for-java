@@ -5,6 +5,7 @@
 package com.azure.resourcemanager.iotfirmwaredefense.fluent.models;
 
 import com.azure.core.annotation.Immutable;
+import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
 import com.azure.json.JsonWriter;
@@ -17,6 +18,8 @@ import com.azure.resourcemanager.iotfirmwaredefense.models.ExploitMaturityLevel;
 import com.azure.resourcemanager.iotfirmwaredefense.models.KevProperties;
 import com.azure.resourcemanager.iotfirmwaredefense.models.ProvisioningState;
 import java.io.IOException;
+import java.time.OffsetDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 /**
@@ -133,6 +136,11 @@ public final class CveResult implements JsonSerializable<CveResult> {
      * The component versions in which this weakness was fixed, if any.
      */
     private List<String> fixedInVersions;
+
+    /*
+     * The date the CVE was published.
+     */
+    private OffsetDateTime publishedDate;
 
     /*
      * The status of the last operation.
@@ -345,6 +353,15 @@ public final class CveResult implements JsonSerializable<CveResult> {
     }
 
     /**
+     * Get the publishedDate property: The date the CVE was published.
+     * 
+     * @return the publishedDate value.
+     */
+    public OffsetDateTime publishedDate() {
+        return this.publishedDate;
+    }
+
+    /**
      * Get the provisioningState property: The status of the last operation.
      * 
      * @return the provisioningState value.
@@ -382,6 +399,8 @@ public final class CveResult implements JsonSerializable<CveResult> {
         jsonWriter.writeJsonField("kev", this.kev);
         jsonWriter.writeArrayField("fixedInVersions", this.fixedInVersions,
             (writer, element) -> writer.writeString(element));
+        jsonWriter.writeStringField("publishedDate",
+            this.publishedDate == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.publishedDate));
         return jsonWriter.writeEndObject();
     }
 
@@ -445,6 +464,9 @@ public final class CveResult implements JsonSerializable<CveResult> {
                 } else if ("fixedInVersions".equals(fieldName)) {
                     List<String> fixedInVersions = reader.readArray(reader1 -> reader1.getString());
                     deserializedCveResult.fixedInVersions = fixedInVersions;
+                } else if ("publishedDate".equals(fieldName)) {
+                    deserializedCveResult.publishedDate = reader
+                        .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else if ("provisioningState".equals(fieldName)) {
                     deserializedCveResult.provisioningState = ProvisioningState.fromString(reader.getString());
                 } else {
