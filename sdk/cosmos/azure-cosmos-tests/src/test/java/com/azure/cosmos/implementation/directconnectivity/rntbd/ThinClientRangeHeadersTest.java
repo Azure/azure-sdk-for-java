@@ -4,8 +4,11 @@
 package com.azure.cosmos.implementation.directconnectivity.rntbd;
 
 import com.azure.cosmos.ConsistencyLevel;
+import com.azure.cosmos.CosmosItemSerializer;
+import com.azure.cosmos.implementation.ApiType;
 import com.azure.cosmos.implementation.DatabaseAccount;
 import com.azure.cosmos.implementation.DiagnosticsClientContext;
+import com.azure.cosmos.implementation.Document;
 import com.azure.cosmos.implementation.DocumentCollection;
 import com.azure.cosmos.implementation.GlobalEndpointManager;
 import com.azure.cosmos.implementation.HttpConstants;
@@ -14,24 +17,40 @@ import com.azure.cosmos.implementation.OperationType;
 import com.azure.cosmos.implementation.PartitionKeyRange;
 import com.azure.cosmos.implementation.ReadFeedKeyType;
 import com.azure.cosmos.implementation.ResourceType;
+import com.azure.cosmos.implementation.QueryCompatibilityMode;
 import com.azure.cosmos.implementation.RxDocumentServiceRequest;
+import com.azure.cosmos.implementation.RxGatewayStoreModel;
 import com.azure.cosmos.implementation.SessionTokenHelper;
 import com.azure.cosmos.implementation.ThinClientStoreModel;
 import com.azure.cosmos.implementation.UserAgentContainer;
 import com.azure.cosmos.implementation.Utils;
+import com.azure.cosmos.implementation.apachecommons.lang.tuple.ImmutablePair;
 import com.azure.cosmos.implementation.caches.RxClientCollectionCache;
 import com.azure.cosmos.implementation.caches.RxPartitionKeyRangeCache;
 import com.azure.cosmos.implementation.directconnectivity.WFConstants;
 import com.azure.cosmos.implementation.http.HttpClient;
+import com.azure.cosmos.implementation.http.HttpHeaders;
+import com.azure.cosmos.implementation.perPartitionCircuitBreaker.GlobalPartitionEndpointManagerForPerPartitionCircuitBreaker;
+import com.azure.cosmos.implementation.query.DocumentQueryExecutionContextFactory;
+import com.azure.cosmos.implementation.query.IDocumentQueryClient;
+import com.azure.cosmos.implementation.query.PartitionedQueryExecutionInfo;
 import com.azure.cosmos.implementation.routing.CollectionRoutingMap;
 import com.azure.cosmos.implementation.routing.HexConvert;
+import com.azure.cosmos.implementation.routing.InMemoryCollectionRoutingMap;
 import com.azure.cosmos.implementation.routing.PartitionKeyInternal;
 import com.azure.cosmos.implementation.routing.PartitionKeyRangeIdentity;
+import com.azure.cosmos.implementation.routing.Range;
+import com.azure.cosmos.models.CosmosQueryRequestOptions;
+import com.azure.cosmos.models.ModelBridgeInternal;
 import com.azure.cosmos.models.PartitionKeyDefinition;
 import com.azure.cosmos.models.PartitionKind;
+import com.azure.cosmos.models.SqlQuerySpec;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.ByteBufUtil;
 import io.netty.buffer.Unpooled;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
@@ -42,7 +61,10 @@ import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import static com.azure.cosmos.implementation.directconnectivity.rntbd.RntbdConstants.RntbdRequestHeader;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -163,6 +185,138 @@ public class ThinClientRangeHeadersTest {
                 buffer.release();
             }
         }
+    }
+
+    @DataProvider
+    public Object[][] sqlPredicates() {
+        return new Object[][] {
+            {"c.pk = 'a'", Collections.singletonList("12")},
+            {"c.pk IN ('a', 'b')", Arrays.asList("12", "18")}
+        };
+    }
+
+    @Test(groups = "unit", dataProvider = "sqlPredicates")
+    public void sqlPredicatesOnPhysicalLeavesDoNotAcquireBackendFilters(String predicate, List<String> points)
+        throws Exception {
+        DocumentCollection collection = new DocumentCollection();
+        collection.setResourceId("ccZ1ANCszwk=");
+        collection.setSelfLink("dbs/ccZ1AA==/colls/ccZ1ANCszwk=/");
+        PartitionKeyDefinition definition = new PartitionKeyDefinition();
+        definition.setPaths(Collections.singletonList("/pk"));
+        collection.setPartitionKey(definition);
+        RxClientCollectionCache collectionCache = Mockito.mock(RxClientCollectionCache.class);
+        Mockito.when(collectionCache.resolveCollectionAsync(Mockito.any(), Mockito.any()))
+            .thenReturn(Mono.just(new Utils.ValueHolder<>(collection)));
+
+        // Both IN points share one physical partition. The producer should target that partition once.
+        PartitionKeyRange target = new PartitionKeyRange("1", "10", "20");
+        CollectionRoutingMap routingMap = InMemoryCollectionRoutingMap.tryCreateCompleteRoutingMap(Arrays.asList(
+            ImmutablePair.of(new PartitionKeyRange("0", "", "10"), null),
+            ImmutablePair.of(target, null),
+            ImmutablePair.of(new PartitionKeyRange("2", "20", "FF"), null)), collection.getResourceId(), null);
+        RxPartitionKeyRangeCache rangeCache = Mockito.mock(RxPartitionKeyRangeCache.class);
+        Mockito.when(rangeCache.tryGetOverlappingRangesAsync(Mockito.any(), Mockito.eq(collection.getResourceId()),
+            Mockito.any(), Mockito.eq(false), Mockito.any())).thenAnswer(invocation -> {
+                Range<String> range = invocation.getArgument(2);
+                return Mono.just(new Utils.ValueHolder<>(routingMap.getOverlappingRanges(range)));
+            });
+
+        ObjectNode plan = Utils.getSimpleObjectMapper().createObjectNode();
+        plan.putObject("queryInfo");
+        ArrayNode ranges = plan.putArray("queryRanges");
+        for (String point : points) {
+            ranges.addObject().put("min", point).put("max", point).put("isMaxInclusive", true);
+        }
+
+        IDocumentQueryClient client = Mockito.mock(IDocumentQueryClient.class);
+        Mockito.when(client.getCollectionCache()).thenReturn(collectionCache);
+        Mockito.when(client.getPartitionKeyRangeCache()).thenReturn(rangeCache);
+        Mockito.when(client.getGlobalPartitionEndpointManagerForCircuitBreaker())
+            .thenReturn(Mockito.mock(GlobalPartitionEndpointManagerForPerPartitionCircuitBreaker.class));
+        Mockito.when(client.getEffectiveItemSerializer(Mockito.any())).thenReturn(CosmosItemSerializer.DEFAULT_SERIALIZER);
+        Mockito.when(client.getQueryCompatibilityMode()).thenReturn(IDocumentQueryClient.QueryCompatibilityMode.Default);
+        Mockito.doReturn(Mono.just(new PartitionedQueryExecutionInfo(plan, null))).when(client)
+            .executeFeedOperationWithAvailabilityStrategy(Mockito.any(), Mockito.eq(OperationType.QueryPlan),
+                Mockito.any(), Mockito.any(), Mockito.any(), Mockito.anyString());
+        ArgumentCaptor<RxDocumentServiceRequest> requests = ArgumentCaptor.forClass(RxDocumentServiceRequest.class);
+        // Return a page without a continuation so the producer finishes after the first request.
+        Mockito.doReturn(Mono.just(ModelBridgeInternal.createFeedResponse(
+            Collections.singletonList(new Document()), new HashMap<>()))).when(client)
+            .executeFeedOperationWithAvailabilityStrategy(Mockito.any(), Mockito.eq(OperationType.Query),
+                Mockito.any(), requests.capture(), Mockito.any(), Mockito.eq(collection.getSelfLink()));
+
+        DocumentQueryExecutionContextFactory.createDocumentQueryExecutionContextAsync(
+            Mockito.mock(DiagnosticsClientContext.class), client, ResourceType.Document, Document.class,
+            new SqlQuerySpec("SELECT * FROM c WHERE " + predicate), new CosmosQueryRequestOptions(),
+            "dbs/db/colls/coll", false, UUID.randomUUID(), false, Collections.emptyMap(), new AtomicBoolean())
+            .flatMap(context -> context.executeAsync()).blockLast();
+
+        assertThat(requests.getAllValues()).hasSize(1);
+        RxDocumentServiceRequest request = requests.getValue();
+        request.getFeedRange().populateFeedRangeFilteringHeaders(rangeCache, request,
+            Mono.just(new Utils.ValueHolder<>(collection))).block();
+        assertThat(request.getEffectiveRange()).isEqualTo(target.toRange());
+        String rangeId = request.getPartitionKeyRangeIdentity().getPartitionKeyRangeId();
+        assertThat(rangeId).isEqualTo(target.getId());
+        request.requestContext.resolvedPartitionKeyRange = routingMap.getRangeByPartitionKeyRangeId(rangeId);
+
+        ThinClientStoreModel model = createModel();
+        RxGatewayStoreModel gateway = createGatewayModel();
+        HttpHeaders headers = gateway.wrapInHttpRequest(request, new URI("https://localhost")).headers();
+        assertThat(headers.value(HttpConstants.HttpHeaders.START_EPK)).isNull();
+        assertThat(headers.value(HttpConstants.HttpHeaders.END_EPK)).isNull();
+        assertThat(headers.value(HttpConstants.HttpHeaders.READ_FEED_KEY_TYPE)).isNull();
+        Map<Short, byte[]> tokens = serialize(model, request);
+        assertThat(tokens.get(RntbdRequestHeader.StartEpkHash.id())).containsExactly(HexConvert.hexToBytes("10"));
+        assertThat(tokens.get(RntbdRequestHeader.EndEpkHash.id())).containsExactly(HexConvert.hexToBytes("20"));
+        assertThat(tokens).doesNotContainKeys(RntbdRequestHeader.StartEpk.id(), RntbdRequestHeader.EndEpk.id(),
+            RntbdRequestHeader.ReadFeedKeyType.id(), RntbdRequestHeader.PartialPartitionKey.id());
+    }
+
+    @Test(groups = "unit")
+    public void partialKeyRoutesToPhysicalLeafWithFullPrefixFallback() throws Exception {
+        RxDocumentServiceRequest request = createRequest(OperationType.Query, "1020", "20");
+        String prefix = "[\"tenant\"]";
+        request.getHeaders().put(HttpConstants.HttpHeaders.PARTIAL_PARTITION_KEY, prefix);
+        request.getHeaders().put(HttpConstants.HttpHeaders.START_EPK, "10");
+        request.getHeaders().put(HttpConstants.HttpHeaders.END_EPK, "10FF");
+        request.getHeaders().put(HttpConstants.HttpHeaders.READ_FEED_KEY_TYPE,
+            ReadFeedKeyType.EffectivePartitionKeyRange.name());
+
+        HttpHeaders gateway = createGatewayModel()
+            .wrapInHttpRequest(request, new URI("https://localhost")).headers();
+        assertThat(gateway.value(HttpConstants.HttpHeaders.PARTIAL_PARTITION_KEY)).isEqualTo(prefix);
+        assertThat(gateway.value(HttpConstants.HttpHeaders.PARTITION_KEY)).isNull();
+        assertThat(gateway.value(HttpConstants.HttpHeaders.START_EPK)).isEqualTo("10");
+        assertThat(gateway.value(HttpConstants.HttpHeaders.END_EPK)).isEqualTo("10FF");
+
+        RntbdRequest direct = RntbdRequest.from(new RntbdRequestArgs(request));
+        assertThat(direct.<String>getHeader(RntbdRequestHeader.PartialPartitionKey)).isEqualTo(prefix);
+        Map<Short, byte[]> tokens = serialize(createModel(), request);
+        assertThat(tokens.get((short) 0x0108)).containsExactly(prefix.getBytes(StandardCharsets.UTF_8));
+        assertThat(tokens.get(RntbdRequestHeader.StartEpkHash.id())).containsExactly(HexConvert.hexToBytes("1020"));
+        assertThat(tokens.get(RntbdRequestHeader.EndEpkHash.id())).containsExactly(HexConvert.hexToBytes("20"));
+        assertThat(tokens.get(RntbdRequestHeader.StartEpk.id())).containsExactly("10".getBytes(StandardCharsets.UTF_8));
+        assertThat(tokens.get(RntbdRequestHeader.EndEpk.id())).containsExactly("10FF".getBytes(StandardCharsets.UTF_8));
+        assertThat(tokens).doesNotContainKeys(RntbdRequestHeader.PartitionKey.id(),
+            RntbdRequestHeader.EffectivePartitionKey.id());
+    }
+
+    @Test(groups = "unit")
+    public void fullKeyUsesPointRoutingWithoutRangeFilters() throws Exception {
+        RxDocumentServiceRequest request = createRequest(OperationType.Query, "", "FF");
+        PartitionKeyDefinition definition = new PartitionKeyDefinition();
+        definition.setPaths(Arrays.asList("/tenant"));
+        PartitionKeyInternal key = PartitionKeyInternal.fromObjectArray(Arrays.asList("tenant"), true);
+        request.setPartitionKeyDefinition(definition);
+        request.setPartitionKeyInternal(key);
+        request.getHeaders().put(HttpConstants.HttpHeaders.PARTITION_KEY, key.toJson());
+        Map<Short, byte[]> tokens = serialize(createModel(), request);
+        assertThat(tokens.get(RntbdRequestHeader.EffectivePartitionKey.id()))
+            .containsExactly(key.getEffectivePartitionKeyBytes(key, definition));
+        assertThat(tokens).doesNotContainKeys(RntbdRequestHeader.StartEpkHash.id(), RntbdRequestHeader.EndEpkHash.id(),
+            RntbdRequestHeader.StartEpk.id(), RntbdRequestHeader.EndEpk.id(), RntbdRequestHeader.ReadFeedKeyType.id(),
+            RntbdRequestHeader.PartialPartitionKey.id());
     }
 
     @Test(groups = "unit")
@@ -299,6 +453,14 @@ public class ThinClientRangeHeadersTest {
             assertThat(request.getHeaders().get(HttpConstants.HttpHeaders.SESSION_TOKEN)).isEqualTo(originalToken);
         }
         Mockito.verify(request, Mockito.never()).clone();
+    }
+
+    private static RxGatewayStoreModel createGatewayModel() {
+        DiagnosticsClientContext context = Mockito.mock(DiagnosticsClientContext.class);
+        Mockito.when(context.getConfig()).thenReturn(new DiagnosticsClientContext.DiagnosticsClientConfig());
+        return new RxGatewayStoreModel(context, Mockito.mock(ISessionContainer.class), ConsistencyLevel.SESSION,
+            QueryCompatibilityMode.Default, new UserAgentContainer(), Mockito.mock(GlobalEndpointManager.class),
+            Mockito.mock(HttpClient.class), ApiType.SQL, null);
     }
 
     private static ThinClientStoreModel createModel() {

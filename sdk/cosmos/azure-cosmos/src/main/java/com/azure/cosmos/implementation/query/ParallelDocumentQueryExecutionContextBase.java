@@ -81,20 +81,25 @@ public abstract class ParallelDocumentQueryExecutionContextBase<T>
                 headers.put(HttpConstants.HttpHeaders.CORRELATED_ACTIVITY_ID, correlatedActivityId.toString());
 
                 PartitionKeyInternal partitionKeyInternal = null;
-                if (cosmosQueryRequestOptions.getPartitionKey() != null && cosmosQueryRequestOptions.getPartitionKey() != PartitionKey.NONE) {
-                    // the next if statement is for the method `createDocumentServiceRequestWithFeedRange` below
-                    // with this added logic we don't have to remove the header (since the header never gets set) and
-                    // partitionKeyInternal gets passed as null which avoids the feedRange normalization.
-                    if (!PartitionKeyInternal.isPartialPartitionKeyQuery(collection, cosmosQueryRequestOptions.getPartitionKey())) {
-                        partitionKeyInternal = BridgeInternal.getPartitionKeyInternal(cosmosQueryRequestOptions.getPartitionKey());
+                PartitionKeyInternal prefix = null;
+                PartitionKey key = cosmosQueryRequestOptions.getPartitionKey();
+                if (key != null && key != PartitionKey.NONE) {
+                    if (PartitionKeyInternal.isPartialPartitionKeyQuery(collection, key)) {
+                        // A prefix must retain the producer's leaf range instead of becoming a point request.
+                        prefix = BridgeInternal.getPartitionKeyInternal(key);
+                    } else {
+                        partitionKeyInternal = BridgeInternal.getPartitionKeyInternal(key);
                         headers.put(HttpConstants.HttpHeaders.PARTITION_KEY, partitionKeyInternal.toJson());
                     }
                 }
 
                 queryOptionsAccessor().setPartitionKeyDefinition(cosmosQueryRequestOptions, collection.getPartitionKey());
                 queryOptionsAccessor().setCollectionRid(cosmosQueryRequestOptions, collection.getResourceId());
-                return this.createDocumentServiceRequestWithFeedRange(headers, querySpecForInit, partitionKeyInternal, feedRange,
-                                                         collection.getResourceId(), cosmosQueryRequestOptions.getThroughputControlGroupName());
+                RxDocumentServiceRequest request = this.createDocumentServiceRequestWithFeedRange(
+                    headers, querySpecForInit, partitionKeyInternal, feedRange, collection.getResourceId(),
+                    cosmosQueryRequestOptions.getThroughputControlGroupName());
+                request.setPartialPartitionKey(prefix);
+                return request;
             };
 
             Function<RxDocumentServiceRequest, Mono<FeedResponse<T>>> executeFunc = (request) ->  this.executeRequestAsync(
