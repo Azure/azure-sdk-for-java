@@ -17,19 +17,23 @@ parameters:
 - name: stages
   type: stageList
   default: []
-- name: UseOfficial
+- name: Use1ESOfficial
   type: boolean
   default: true
+- name: AllowAzureStorage
+  # Passed by the shared eval template. No effect here: the policy below already allows Azure Storage.
+  type: boolean
+  default: false
 - name: oneESTemplateTag
   type: string
   default: release
 
 extends:
-  ${{ if and(parameters.UseOfficial, eq(parameters.oneESTemplateTag, 'canary')) }}:
+  ${{ if and(parameters.Use1ESOfficial, eq(parameters.oneESTemplateTag, 'canary')) }}:
     template: v1/1ES.Official.PipelineTemplate.yml@1ESPipelineTemplatesCanary
   ${{ elseif eq(parameters.oneESTemplateTag, 'canary') }}:
     template: v1/1ES.Unofficial.PipelineTemplate.yml@1ESPipelineTemplatesCanary
-  ${{ elseif and(parameters.UseOfficial, eq(variables['System.TeamProject'], 'internal')) }}:
+  ${{ elseif and(parameters.Use1ESOfficial, eq(variables['System.TeamProject'], 'internal')) }}:
     template: v1/1ES.Official.PipelineTemplate.yml@1ESPipelineTemplates
   ${{ else }}:
     template: v1/1ES.Unofficial.PipelineTemplate.yml@1ESPipelineTemplates
