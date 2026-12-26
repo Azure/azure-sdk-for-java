@@ -234,7 +234,7 @@ final class MessagePump {
 
     private void complete(ServiceBusReceivedMessage message) {
         try {
-            client.complete(message).block();
+            client.complete(message).block(client.getSettlementTimeout());
         } catch (Exception e) {
             logger.atVerbose().log("Failed to complete message", e);
         }
@@ -242,7 +242,7 @@ final class MessagePump {
 
     private void abandon(ServiceBusReceivedMessage message) {
         try {
-            client.abandon(message).block();
+            client.abandon(message).block(client.getSettlementTimeout());
         } catch (Exception e) {
             logger.atVerbose().log("Failed to abandon message", e);
         }
