@@ -218,16 +218,17 @@ public class EventHubsConsumerInstrumentationTests {
 
     @Test
     @SuppressWarnings("try")
-    public void asyncConsumerSpansHaveLinks() throws InterruptedException {
+    public void asyncConsumerSpansHaveLinks() {
         EventHubsConsumerInstrumentation instrumentation
             = new EventHubsConsumerInstrumentation(tracer, meter, FQDN, ENTITY_NAME, CONSUMER_GROUP, false);
 
         Instant enqueuedTime = Instant.now();
         Message message = createMessage(enqueuedTime, TRACEPARENT1);
-        int durationMillis = 100;
+        Span processingSpan;
         try (InstrumentationScope scope = instrumentation.startAsyncConsume(message, "0")) {
-            Thread.sleep(100);
-            assertEquals(TRACEID1, Span.current().getSpanContext().getTraceId());
+            processingSpan = Span.current();
+            assertTrue(processingSpan.isRecording());
+            assertEquals(TRACEID1, processingSpan.getSpanContext().getTraceId());
         }
 
         // async consumer should report spans
@@ -236,7 +237,7 @@ public class EventHubsConsumerInstrumentationTests {
         assertEquals(getSpanName(PROCESS, ENTITY_NAME), span.getName());
         assertEquals(CONSUMER, span.getKind());
         assertEquals(SPANID1, span.getParentSpanId());
-        assertTrue(span.getEndEpochNanos() - span.getStartEpochNanos() >= durationMillis * 1_000_000);
+        assertEquals(processingSpan.getSpanContext().getSpanId(), span.getSpanId());
 
         Map<String, Object> attributes = attributesToMap(span.getAttributes());
         assertAllAttributes(FQDN, ENTITY_NAME, "0", CONSUMER_GROUP, null, PROCESS, attributes);
