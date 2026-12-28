@@ -11,7 +11,7 @@ import com.azure.cosmos.encryption.implementation.mdesrc.cryptography.MicrosoftD
 public class EncryptionKeyStoreProviderImpl extends EncryptionKeyStoreProvider {
     private final KeyEncryptionKeyResolver keyEncryptionKeyResolver;
     private final String keyEncryptionKeyProviderName;
-    public static final String RSA_OAEP = "RSA-OAEP";
+    public static final String RSA_OAEP = KeyEncryptionKeyAlgorithm.RSA_OAEP.getWireName();
 
     public EncryptionKeyStoreProviderImpl(KeyEncryptionKeyResolver keyEncryptionKeyResolver, String keyEncryptionKeyProviderName) {
         this.keyEncryptionKeyResolver = keyEncryptionKeyResolver;
@@ -42,7 +42,7 @@ public class EncryptionKeyStoreProviderImpl extends EncryptionKeyStoreProvider {
      */
     @Override
     public byte[] unwrapKey(String encryptionKeyId, KeyEncryptionKeyAlgorithm algorithm, byte[] encryptedKey) {
-        return this.keyEncryptionKeyResolver.buildKeyEncryptionKey(encryptionKeyId).unwrapKey(getNameForKeyEncryptionKeyAlgorithm(algorithm), encryptedKey);
+        return this.keyEncryptionKeyResolver.buildKeyEncryptionKey(encryptionKeyId).unwrapKey(algorithm.getWireName(), encryptedKey);
     }
 
     /**
@@ -59,7 +59,7 @@ public class EncryptionKeyStoreProviderImpl extends EncryptionKeyStoreProvider {
      */
     @Override
     public byte[] wrapKey(String encryptionKeyId, KeyEncryptionKeyAlgorithm algorithm, byte[] key) {
-        return this.keyEncryptionKeyResolver.buildKeyEncryptionKey(encryptionKeyId).wrapKey(getNameForKeyEncryptionKeyAlgorithm(algorithm), key);
+        return this.keyEncryptionKeyResolver.buildKeyEncryptionKey(encryptionKeyId).wrapKey(algorithm.getWireName(), key);
     }
 
     /**
@@ -92,13 +92,5 @@ public class EncryptionKeyStoreProviderImpl extends EncryptionKeyStoreProvider {
     @Override
     public boolean verify(String encryptionKeyId, boolean allowEnclaveComputations, byte[] signature) throws MicrosoftDataEncryptionException {
         throw new MicrosoftDataEncryptionException("The Verify operation is not supported. ");
-    }
-
-    private static String getNameForKeyEncryptionKeyAlgorithm(KeyEncryptionKeyAlgorithm keyEncryptionKeyAlgorithm) {
-        if(keyEncryptionKeyAlgorithm == KeyEncryptionKeyAlgorithm.RSA_OAEP) {
-            return RSA_OAEP;
-        }
-
-        throw new IllegalArgumentException(String.format("Unexpected algorithm '%s'", keyEncryptionKeyAlgorithm));
     }
 }
