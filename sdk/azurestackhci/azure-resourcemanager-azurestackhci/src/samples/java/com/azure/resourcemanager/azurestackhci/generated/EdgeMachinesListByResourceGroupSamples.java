@@ -9,7 +9,7 @@ package com.azure.resourcemanager.azurestackhci.generated;
  */
 public final class EdgeMachinesListByResourceGroupSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachines_ListByResourceGroup.json
+     * x-ms-original-file: 2027-01-01/EdgeMachines_ListByResourceGroup.json
      */
     /**
      * Sample code: List edge machines in a given resource group.

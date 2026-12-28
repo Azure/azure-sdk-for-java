@@ -12,10 +12,10 @@ public final class CheckNameAvailabilityResultInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CheckNameAvailabilityResultInner model
-            = BinaryData.fromString("{\"message\":\"iyylhalnswhccsp\",\"nameAvailable\":true,\"reason\":\"vwitqscyw\"}")
+            = BinaryData.fromString("{\"message\":\"nvuqeqvldspa\",\"nameAvailable\":true,\"reason\":\"kkdmfl\"}")
                 .toObject(CheckNameAvailabilityResultInner.class);
-        Assertions.assertEquals("iyylhalnswhccsp", model.message());
+        Assertions.assertEquals("nvuqeqvldspa", model.message());
         Assertions.assertTrue(model.nameAvailable());
-        Assertions.assertEquals("vwitqscyw", model.reason());
+        Assertions.assertEquals("kkdmfl", model.reason());
     }
 }

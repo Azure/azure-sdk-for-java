@@ -9,7 +9,7 @@ package com.azure.resourcemanager.azurestackhci.generated;
  */
 public final class EdgeMachineNetworkAdaptersListSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineNetworkAdapters_List.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineNetworkAdapters_List.json
      */
     /**
      * Sample code: EdgeMachineNetworkAdapters_List.

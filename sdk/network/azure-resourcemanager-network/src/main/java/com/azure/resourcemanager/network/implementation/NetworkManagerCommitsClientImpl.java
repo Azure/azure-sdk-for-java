@@ -75,7 +75,7 @@ public final class NetworkManagerCommitsClientImpl implements NetworkManagerComm
             Context context);
     }
 
-    private static final String TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE = "2026-05-01";
+    private static final String TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE = "2026-07-01";
 
     private static final String APPLICATION_JSON = "application/json";
 
@@ -106,7 +106,7 @@ public final class NetworkManagerCommitsClientImpl implements NetworkManagerComm
         } else {
             parameters.validate();
         }
-        return withContext(context -> service.post(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return withContext(context -> service.post(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkManagerName, APPLICATION_JSON, APPLICATION_JSON,
             parameters, context), () -> this.client.getContext());
     }
@@ -142,7 +142,7 @@ public final class NetworkManagerCommitsClientImpl implements NetworkManagerComm
             parameters.validate();
         }
         context = this.client.mergeContext(context);
-        return service.post(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.post(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkManagerName, APPLICATION_JSON, APPLICATION_JSON,
             parameters, context);
     }

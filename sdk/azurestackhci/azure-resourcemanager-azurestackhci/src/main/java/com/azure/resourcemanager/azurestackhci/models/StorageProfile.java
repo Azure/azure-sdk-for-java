@@ -20,6 +20,11 @@ public final class StorageProfile implements JsonSerializable<StorageProfile> {
      */
     private Long poolableDisksCount;
 
+    /*
+     * Local availability zone name assigned to this edge machine after a ConfigureLocalAvailabilityZone job succeeds.
+     */
+    private String localAvailabilityZoneName;
+
     /**
      * Creates an instance of StorageProfile class.
      */
@@ -33,6 +38,16 @@ public final class StorageProfile implements JsonSerializable<StorageProfile> {
      */
     public Long poolableDisksCount() {
         return this.poolableDisksCount;
+    }
+
+    /**
+     * Get the localAvailabilityZoneName property: Local availability zone name assigned to this edge machine after a
+     * ConfigureLocalAvailabilityZone job succeeds.
+     * 
+     * @return the localAvailabilityZoneName value.
+     */
+    public String localAvailabilityZoneName() {
+        return this.localAvailabilityZoneName;
     }
 
     /**
@@ -57,6 +72,8 @@ public final class StorageProfile implements JsonSerializable<StorageProfile> {
             StorageProfile::new, (deserializedStorageProfile, fieldName, reader) -> {
                 if ("poolableDisksCount".equals(fieldName)) {
                     deserializedStorageProfile.poolableDisksCount = reader.getNullable(JsonReader::getLong);
+                } else if ("localAvailabilityZoneName".equals(fieldName)) {
+                    deserializedStorageProfile.localAvailabilityZoneName = reader.getString();
                 } else {
                     reader.skipChildren();
                 }

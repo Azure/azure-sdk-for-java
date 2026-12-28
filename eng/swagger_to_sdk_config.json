@@ -4,7 +4,7 @@
     "initScript": {
       "path": "./eng/automation/init.sh",
       "envs": [
-        "JAVA_HOME_11_X64"
+        "JAVA_HOME_17_X64"
       ]
     }
   },

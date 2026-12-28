@@ -398,6 +398,7 @@ function Invoke-ChangelogGeneration {
         $changelogPomPath
         "-DOLD_JAR=$OldJarPath"
         "-DNEW_JAR=$NewJarPath"
+        "-DskipTests"
     )
     
     if (Get-Command LogDebug -ErrorAction SilentlyContinue) {

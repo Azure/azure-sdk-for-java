@@ -114,6 +114,7 @@ import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -1453,6 +1454,30 @@ public class FileApiTest extends DataLakeTestBase {
         fc.readToFile(testFile.getPath());
 
         assertEquals(DATA.getDefaultText(), new String(Files.readAllBytes(testFile.toPath()), StandardCharsets.UTF_8));
+    }
+
+    @Test
+    public void readToFileChunkedWithRangeMd5PropertiesContentMd5MatchesGetProperties() throws Exception {
+        // The file spans several chunks and range MD5 is requested, so the first response's Content-MD5 is the MD5 of
+        // the first chunk only, not of the file.
+        byte[] data = getRandomByteArray(Constants.KB);
+        fc.append(BinaryData.fromBytes(data), 0);
+        fc.flush(data.length, true);
+        fc.setHttpHeaders(new PathHttpHeaders().setContentMd5(MessageDigest.getInstance("MD5").digest(data)));
+        byte[] expectedMd5 = fc.getProperties().getContentMd5();
+        assertNotNull(expectedMd5);
+
+        File testFile = new File(prefix + ".txt");
+        testFile.deleteOnExit();
+        createdFiles.add(testFile);
+        Files.deleteIfExists(testFile.toPath());
+
+        ReadToFileOptions options = new ReadToFileOptions(testFile.getPath())
+            .setParallelTransferOptions(new ParallelTransferOptions().setBlockSizeLong(256L))
+            .setRangeGetContentMd5(true);
+        PathProperties properties = fc.readToFileWithResponse(options, null, null).getValue();
+
+        assertArrayEquals(expectedMd5, properties.getContentMd5());
     }
 
     @Test

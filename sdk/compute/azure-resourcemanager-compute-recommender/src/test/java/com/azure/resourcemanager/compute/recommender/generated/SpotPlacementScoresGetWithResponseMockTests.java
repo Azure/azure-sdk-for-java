@@ -21,7 +21,7 @@ public final class SpotPlacementScoresGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"supportedResourceTypes\":[\"fmxa\"]},\"id\":\"fjpgddtocjjxhvp\",\"name\":\"o\",\"type\":\"exhd\"}";
+            = "{\"properties\":{\"supportedResourceTypes\":[\"hsgcbacphejkot\",\"nqgoulzndli\"]},\"id\":\"yqkgfg\",\"name\":\"bmadgak\",\"type\":\"qsrxybzqqed\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -30,10 +30,9 @@ public final class SpotPlacementScoresGetWithResponseMockTests {
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        SpotPlacementScoresBase response = manager.spotPlacementScores()
-            .getWithResponse("bkbfkgukdkex", com.azure.core.util.Context.NONE)
-            .getValue();
+        SpotPlacementScoresBase response
+            = manager.spotPlacementScores().getWithResponse("basyy", com.azure.core.util.Context.NONE).getValue();
 
-        Assertions.assertEquals("fmxa", response.properties().supportedResourceTypes().get(0));
+        Assertions.assertEquals("hsgcbacphejkot", response.properties().supportedResourceTypes().get(0));
     }
 }

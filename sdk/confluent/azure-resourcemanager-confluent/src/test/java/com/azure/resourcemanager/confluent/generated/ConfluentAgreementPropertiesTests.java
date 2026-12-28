@@ -13,36 +13,36 @@ public final class ConfluentAgreementPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ConfluentAgreementProperties model = BinaryData.fromString(
-            "{\"publisher\":\"cwkhihi\",\"product\":\"hzdsqtzbsrgnow\",\"plan\":\"hfgmvecactxm\",\"licenseTextLink\":\"teyowclu\",\"privacyPolicyLink\":\"vekqvgqo\",\"retrieveDatetime\":\"2021-10-12T22:41:28Z\",\"signature\":\"zmpjwyiv\",\"accepted\":true}")
+            "{\"publisher\":\"umvq\",\"product\":\"lihrraiouaubr\",\"plan\":\"loqxfuojrngif\",\"licenseTextLink\":\"z\",\"privacyPolicyLink\":\"sccbiuimzd\",\"retrieveDatetime\":\"2020-12-26T08:20:52Z\",\"signature\":\"fqwmkyoquf\",\"accepted\":false}")
             .toObject(ConfluentAgreementProperties.class);
-        Assertions.assertEquals("cwkhihi", model.publisher());
-        Assertions.assertEquals("hzdsqtzbsrgnow", model.product());
-        Assertions.assertEquals("hfgmvecactxm", model.plan());
-        Assertions.assertEquals("teyowclu", model.licenseTextLink());
-        Assertions.assertEquals("vekqvgqo", model.privacyPolicyLink());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-10-12T22:41:28Z"), model.retrieveDatetime());
-        Assertions.assertEquals("zmpjwyiv", model.signature());
-        Assertions.assertTrue(model.accepted());
+        Assertions.assertEquals("umvq", model.publisher());
+        Assertions.assertEquals("lihrraiouaubr", model.product());
+        Assertions.assertEquals("loqxfuojrngif", model.plan());
+        Assertions.assertEquals("z", model.licenseTextLink());
+        Assertions.assertEquals("sccbiuimzd", model.privacyPolicyLink());
+        Assertions.assertEquals(OffsetDateTime.parse("2020-12-26T08:20:52Z"), model.retrieveDatetime());
+        Assertions.assertEquals("fqwmkyoquf", model.signature());
+        Assertions.assertFalse(model.accepted());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ConfluentAgreementProperties model = new ConfluentAgreementProperties().withPublisher("cwkhihi")
-            .withProduct("hzdsqtzbsrgnow")
-            .withPlan("hfgmvecactxm")
-            .withLicenseTextLink("teyowclu")
-            .withPrivacyPolicyLink("vekqvgqo")
-            .withRetrieveDatetime(OffsetDateTime.parse("2021-10-12T22:41:28Z"))
-            .withSignature("zmpjwyiv")
-            .withAccepted(true);
+        ConfluentAgreementProperties model = new ConfluentAgreementProperties().withPublisher("umvq")
+            .withProduct("lihrraiouaubr")
+            .withPlan("loqxfuojrngif")
+            .withLicenseTextLink("z")
+            .withPrivacyPolicyLink("sccbiuimzd")
+            .withRetrieveDatetime(OffsetDateTime.parse("2020-12-26T08:20:52Z"))
+            .withSignature("fqwmkyoquf")
+            .withAccepted(false);
         model = BinaryData.fromObject(model).toObject(ConfluentAgreementProperties.class);
-        Assertions.assertEquals("cwkhihi", model.publisher());
-        Assertions.assertEquals("hzdsqtzbsrgnow", model.product());
-        Assertions.assertEquals("hfgmvecactxm", model.plan());
-        Assertions.assertEquals("teyowclu", model.licenseTextLink());
-        Assertions.assertEquals("vekqvgqo", model.privacyPolicyLink());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-10-12T22:41:28Z"), model.retrieveDatetime());
-        Assertions.assertEquals("zmpjwyiv", model.signature());
-        Assertions.assertTrue(model.accepted());
+        Assertions.assertEquals("umvq", model.publisher());
+        Assertions.assertEquals("lihrraiouaubr", model.product());
+        Assertions.assertEquals("loqxfuojrngif", model.plan());
+        Assertions.assertEquals("z", model.licenseTextLink());
+        Assertions.assertEquals("sccbiuimzd", model.privacyPolicyLink());
+        Assertions.assertEquals(OffsetDateTime.parse("2020-12-26T08:20:52Z"), model.retrieveDatetime());
+        Assertions.assertEquals("fqwmkyoquf", model.signature());
+        Assertions.assertFalse(model.accepted());
     }
 }

@@ -22,7 +22,7 @@ public final class GlobalRulestacksListAdvancedSecurityObjectsWithResponseMockTe
     @Test
     public void testListAdvancedSecurityObjectsWithResponse() throws Exception {
         String responseStr
-            = "{\"value\":{\"type\":\"lbnseqac\",\"entry\":[{\"name\":\"vpilg\",\"description\":\"oq\"},{\"name\":\"agmdit\",\"description\":\"eiookjbsah\"},{\"name\":\"tdtpdelqacslmo\",\"description\":\"ebnfxofvc\"}]},\"nextLink\":\"gdirazf\"}";
+            = "{\"value\":{\"type\":\"kwpzdqtvh\",\"entry\":[{\"name\":\"podaq\",\"description\":\"sipi\"},{\"name\":\"tgbebj\",\"description\":\"lbmoichd\"}]},\"nextLink\":\"nfpubntnbatz\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,13 +32,13 @@ public final class GlobalRulestacksListAdvancedSecurityObjectsWithResponseMockTe
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         AdvSecurityObjectListResponse response = manager.globalRulestacks()
-            .listAdvancedSecurityObjectsWithResponse("jleziunjx", AdvSecurityObjectTypeEnum.URL_CUSTOM, "zantkwceg",
-                1902347173, com.azure.core.util.Context.NONE)
+            .listAdvancedSecurityObjectsWithResponse("qyhqo", AdvSecurityObjectTypeEnum.URL_CUSTOM, "ihiqakydiw",
+                143556698, com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("lbnseqac", response.value().type());
-        Assertions.assertEquals("vpilg", response.value().entry().get(0).name());
-        Assertions.assertEquals("oq", response.value().entry().get(0).description());
-        Assertions.assertEquals("gdirazf", response.nextLink());
+        Assertions.assertEquals("kwpzdqtvh", response.value().type());
+        Assertions.assertEquals("podaq", response.value().entry().get(0).name());
+        Assertions.assertEquals("sipi", response.value().entry().get(0).description());
+        Assertions.assertEquals("nfpubntnbatz", response.nextLink());
     }
 }

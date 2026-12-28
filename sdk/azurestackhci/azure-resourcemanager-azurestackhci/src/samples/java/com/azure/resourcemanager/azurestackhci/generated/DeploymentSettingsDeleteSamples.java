@@ -9,7 +9,7 @@ package com.azure.resourcemanager.azurestackhci.generated;
  */
 public final class DeploymentSettingsDeleteSamples {
     /*
-     * x-ms-original-file: 2026-10-01/DeleteDeploymentSettings.json
+     * x-ms-original-file: 2027-01-01/DeleteDeploymentSettings.json
      */
     /**
      * Sample code: Delete Deployment Settings.

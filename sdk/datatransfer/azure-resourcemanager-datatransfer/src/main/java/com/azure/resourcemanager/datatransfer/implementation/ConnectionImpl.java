@@ -11,6 +11,7 @@ import com.azure.core.util.Context;
 import com.azure.resourcemanager.datatransfer.fluent.models.ConnectionInner;
 import com.azure.resourcemanager.datatransfer.models.Connection;
 import com.azure.resourcemanager.datatransfer.models.ConnectionProperties;
+import com.azure.resourcemanager.datatransfer.models.ConnectionsPatch;
 import com.azure.resourcemanager.datatransfer.models.ManagedServiceIdentity;
 import com.azure.resourcemanager.datatransfer.models.PendingConnection;
 import com.azure.resourcemanager.datatransfer.models.PendingFlow;
@@ -84,6 +85,8 @@ public final class ConnectionImpl implements Connection, Connection.Definition, 
 
     private String connectionName;
 
+    private ConnectionsPatch updateConnection;
+
     public ConnectionImpl withExistingResourceGroup(String resourceGroupName) {
         this.resourceGroupName = resourceGroupName;
         return this;
@@ -107,6 +110,7 @@ public final class ConnectionImpl implements Connection, Connection.Definition, 
     }
 
     public ConnectionImpl update() {
+        this.updateConnection = new ConnectionsPatch();
         return this;
     }
 
@@ -117,7 +121,7 @@ public final class ConnectionImpl implements Connection, Connection.Definition, 
     public Connection apply(Context context) {
         this.innerObject = serviceManager.serviceClient()
             .getConnections()
-            .createOrUpdate(resourceGroupName, connectionName, this.innerModel(), context);
+            .update(resourceGroupName, connectionName, updateConnection, context);
         return this;
     }
 
@@ -180,8 +184,13 @@ public final class ConnectionImpl implements Connection, Connection.Definition, 
     }
 
     public ConnectionImpl withTags(Map<String, String> tags) {
-        this.innerModel().withTags(tags);
-        return this;
+        if (isInCreateMode()) {
+            this.innerModel().withTags(tags);
+            return this;
+        } else {
+            this.updateConnection.withTags(tags);
+            return this;
+        }
     }
 
     public ConnectionImpl withProperties(ConnectionProperties properties) {
@@ -190,7 +199,16 @@ public final class ConnectionImpl implements Connection, Connection.Definition, 
     }
 
     public ConnectionImpl withIdentity(ManagedServiceIdentity identity) {
-        this.innerModel().withIdentity(identity);
-        return this;
+        if (isInCreateMode()) {
+            this.innerModel().withIdentity(identity);
+            return this;
+        } else {
+            this.updateConnection.withIdentity(identity);
+            return this;
+        }
+    }
+
+    private boolean isInCreateMode() {
+        return this.innerModel() == null || this.innerModel().id() == null;
     }
 }

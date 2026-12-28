@@ -13,22 +13,22 @@ public final class SdnIntegrationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SdnIntegration model = BinaryData.fromString(
-            "{\"networkController\":{\"macAddressPoolStart\":\"dzwmkrefajpj\",\"macAddressPoolStop\":\"wkqnyhg\",\"networkVirtualizationEnabled\":false}}")
+            "{\"networkController\":{\"macAddressPoolStart\":\"xbuy\",\"macAddressPoolStop\":\"xzfe\",\"networkVirtualizationEnabled\":false}}")
             .toObject(SdnIntegration.class);
-        Assertions.assertEquals("dzwmkrefajpj", model.networkController().macAddressPoolStart());
-        Assertions.assertEquals("wkqnyhg", model.networkController().macAddressPoolStop());
+        Assertions.assertEquals("xbuy", model.networkController().macAddressPoolStart());
+        Assertions.assertEquals("xzfe", model.networkController().macAddressPoolStop());
         Assertions.assertFalse(model.networkController().networkVirtualizationEnabled());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         SdnIntegration model
-            = new SdnIntegration().withNetworkController(new NetworkController().withMacAddressPoolStart("dzwmkrefajpj")
-                .withMacAddressPoolStop("wkqnyhg")
+            = new SdnIntegration().withNetworkController(new NetworkController().withMacAddressPoolStart("xbuy")
+                .withMacAddressPoolStop("xzfe")
                 .withNetworkVirtualizationEnabled(false));
         model = BinaryData.fromObject(model).toObject(SdnIntegration.class);
-        Assertions.assertEquals("dzwmkrefajpj", model.networkController().macAddressPoolStart());
-        Assertions.assertEquals("wkqnyhg", model.networkController().macAddressPoolStop());
+        Assertions.assertEquals("xbuy", model.networkController().macAddressPoolStart());
+        Assertions.assertEquals("xzfe", model.networkController().macAddressPoolStop());
         Assertions.assertFalse(model.networkController().networkVirtualizationEnabled());
     }
 }

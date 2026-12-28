@@ -9,7 +9,7 @@ package com.azure.resourcemanager.azurestackhci.generated;
  */
 public final class EdgeMachineVolumesGetSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineVolumes_Get.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineVolumes_Get.json
      */
     /**
      * Sample code: EdgeMachineVolumes_Get.

@@ -138,7 +138,7 @@ public final class MonitorsClientImpl implements MonitorsClient {
         Mono<Response<Flux<ByteBuffer>>> delete(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
             @PathParam("resourceGroupName") String resourceGroupName, @PathParam("monitorName") String monitorName,
-            Context context);
+            @QueryParam("softDelete") Boolean softDelete, Context context);
 
         @Headers({ "Accept: application/json;q=0.9", "Content-Type: application/json" })
         @Delete("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Elastic/monitors/{monitorName}")
@@ -147,7 +147,7 @@ public final class MonitorsClientImpl implements MonitorsClient {
         Response<BinaryData> deleteSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
             @PathParam("resourceGroupName") String resourceGroupName, @PathParam("monitorName") String monitorName,
-            Context context);
+            @QueryParam("softDelete") Boolean softDelete, Context context);
 
         @Headers({ "Content-Type: application/json" })
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Elastic/monitors")
@@ -274,7 +274,7 @@ public final class MonitorsClientImpl implements MonitorsClient {
      * Azure resources through Elastic.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param monitorName The monitorName parameter.
+     * @param monitorName Monitor resource name.
      * @param body Elastic monitor resource model.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -295,7 +295,7 @@ public final class MonitorsClientImpl implements MonitorsClient {
      * Azure resources through Elastic.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param monitorName The monitorName parameter.
+     * @param monitorName Monitor resource name.
      * @param body Elastic monitor resource model.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -313,7 +313,7 @@ public final class MonitorsClientImpl implements MonitorsClient {
      * Azure resources through Elastic.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param monitorName The monitorName parameter.
+     * @param monitorName Monitor resource name.
      * @param body Elastic monitor resource model.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -333,7 +333,7 @@ public final class MonitorsClientImpl implements MonitorsClient {
      * Azure resources through Elastic.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param monitorName The monitorName parameter.
+     * @param monitorName Monitor resource name.
      * @param body Elastic monitor resource model.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -354,7 +354,7 @@ public final class MonitorsClientImpl implements MonitorsClient {
      * Azure resources through Elastic.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param monitorName The monitorName parameter.
+     * @param monitorName Monitor resource name.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
@@ -392,7 +392,7 @@ public final class MonitorsClientImpl implements MonitorsClient {
      * Azure resources through Elastic.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param monitorName The monitorName parameter.
+     * @param monitorName Monitor resource name.
      * @param body Elastic monitor resource model.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -411,7 +411,7 @@ public final class MonitorsClientImpl implements MonitorsClient {
      * Azure resources through Elastic.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param monitorName The monitorName parameter.
+     * @param monitorName Monitor resource name.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
@@ -443,7 +443,7 @@ public final class MonitorsClientImpl implements MonitorsClient {
      * performance.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param monitorName The monitorName parameter.
+     * @param monitorName Monitor resource name.
      * @param body Elastic resource model update parameters.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -464,7 +464,7 @@ public final class MonitorsClientImpl implements MonitorsClient {
      * performance.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param monitorName The monitorName parameter.
+     * @param monitorName Monitor resource name.
      * @param body Elastic resource model update parameters.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -482,7 +482,7 @@ public final class MonitorsClientImpl implements MonitorsClient {
      * performance.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param monitorName The monitorName parameter.
+     * @param monitorName Monitor resource name.
      * @param body Elastic resource model update parameters.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -502,7 +502,7 @@ public final class MonitorsClientImpl implements MonitorsClient {
      * performance.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param monitorName The monitorName parameter.
+     * @param monitorName Monitor resource name.
      * @param body Elastic resource model update parameters.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -523,7 +523,7 @@ public final class MonitorsClientImpl implements MonitorsClient {
      * performance.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param monitorName The monitorName parameter.
+     * @param monitorName Monitor resource name.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
@@ -561,7 +561,7 @@ public final class MonitorsClientImpl implements MonitorsClient {
      * performance.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param monitorName The monitorName parameter.
+     * @param monitorName Monitor resource name.
      * @param body Elastic resource model update parameters.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -580,7 +580,7 @@ public final class MonitorsClientImpl implements MonitorsClient {
      * performance.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param monitorName The monitorName parameter.
+     * @param monitorName Monitor resource name.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
@@ -613,16 +613,20 @@ public final class MonitorsClientImpl implements MonitorsClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param monitorName Monitor resource name.
+     * @param softDelete Indicates whether to perform a soft delete. When set to true, the Azure resource (Liftr
+     * integration) only is deleted and not the Partner Cloud resource. When set to false (default), the resource is
+     * permanently deleted from both Azure and the Partner Cloud.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      * @return the {@link Response} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String monitorName) {
+    private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String monitorName,
+        Boolean softDelete) {
         return withContext(
             context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, monitorName, context),
+                this.client.getSubscriptionId(), resourceGroupName, monitorName, softDelete, context),
             () -> this.client.getContext());
     }
 
@@ -632,14 +636,17 @@ public final class MonitorsClientImpl implements MonitorsClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param monitorName Monitor resource name.
+     * @param softDelete Indicates whether to perform a soft delete. When set to true, the Azure resource (Liftr
+     * integration) only is deleted and not the Partner Cloud resource. When set to false (default), the resource is
+     * permanently deleted from both Azure and the Partner Cloud.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      * @return the response body along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Response<BinaryData> deleteWithResponse(String resourceGroupName, String monitorName) {
-        return deleteWithResponse(resourceGroupName, monitorName, Context.NONE);
+    private Response<BinaryData> deleteWithResponse(String resourceGroupName, String monitorName, Boolean softDelete) {
+        return deleteWithResponse(resourceGroupName, monitorName, softDelete, Context.NONE);
     }
 
     /**
@@ -648,6 +655,9 @@ public final class MonitorsClientImpl implements MonitorsClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param monitorName Monitor resource name.
+     * @param softDelete Indicates whether to perform a soft delete. When set to true, the Azure resource (Liftr
+     * integration) only is deleted and not the Partner Cloud resource. When set to false (default), the resource is
+     * permanently deleted from both Azure and the Partner Cloud.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -655,9 +665,32 @@ public final class MonitorsClientImpl implements MonitorsClient {
      * @return the response body along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Response<BinaryData> deleteWithResponse(String resourceGroupName, String monitorName, Context context) {
+    private Response<BinaryData> deleteWithResponse(String resourceGroupName, String monitorName, Boolean softDelete,
+        Context context) {
         return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, monitorName, context);
+            this.client.getSubscriptionId(), resourceGroupName, monitorName, softDelete, context);
+    }
+
+    /**
+     * Delete an existing Elastic monitor resource from your Azure subscription, removing its observability and
+     * monitoring capabilities.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param monitorName Monitor resource name.
+     * @param softDelete Indicates whether to perform a soft delete. When set to true, the Azure resource (Liftr
+     * integration) only is deleted and not the Partner Cloud resource. When set to false (default), the resource is
+     * permanently deleted from both Azure and the Partner Cloud.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of long-running operation.
+     */
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    private PollerFlux<PollResult<Void>, Void> beginDeleteAsync(String resourceGroupName, String monitorName,
+        Boolean softDelete) {
+        Mono<Response<Flux<ByteBuffer>>> mono = deleteWithResponseAsync(resourceGroupName, monitorName, softDelete);
+        return this.client.<Void, Void>getLroResult(mono, this.client.getHttpPipeline(), Void.class, Void.class,
+            this.client.getContext());
     }
 
     /**
@@ -673,7 +706,8 @@ public final class MonitorsClientImpl implements MonitorsClient {
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     private PollerFlux<PollResult<Void>, Void> beginDeleteAsync(String resourceGroupName, String monitorName) {
-        Mono<Response<Flux<ByteBuffer>>> mono = deleteWithResponseAsync(resourceGroupName, monitorName);
+        final Boolean softDelete = null;
+        Mono<Response<Flux<ByteBuffer>>> mono = deleteWithResponseAsync(resourceGroupName, monitorName, softDelete);
         return this.client.<Void, Void>getLroResult(mono, this.client.getHttpPipeline(), Void.class, Void.class,
             this.client.getContext());
     }
@@ -681,15 +715,36 @@ public final class MonitorsClientImpl implements MonitorsClient {
     @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String monitorName) {
-        return beginDelete(resourceGroupName, monitorName, Context.NONE);
+        final Boolean softDelete = null;
+        return beginDelete(resourceGroupName, monitorName, softDelete, Context.NONE);
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String monitorName,
-        Context context) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, monitorName, context);
+        Boolean softDelete, Context context) {
+        Response<BinaryData> response = deleteWithResponse(resourceGroupName, monitorName, softDelete, context);
         return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, context);
+    }
+
+    /**
+     * Delete an existing Elastic monitor resource from your Azure subscription, removing its observability and
+     * monitoring capabilities.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param monitorName Monitor resource name.
+     * @param softDelete Indicates whether to perform a soft delete. When set to true, the Azure resource (Liftr
+     * integration) only is deleted and not the Partner Cloud resource. When set to false (default), the resource is
+     * permanently deleted from both Azure and the Partner Cloud.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return A {@link Mono} that completes when a successful response is received.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<Void> deleteAsync(String resourceGroupName, String monitorName, Boolean softDelete) {
+        return beginDeleteAsync(resourceGroupName, monitorName, softDelete).last()
+            .flatMap(this.client::getLroFinalResultOrError);
     }
 
     /**
@@ -705,19 +760,22 @@ public final class MonitorsClientImpl implements MonitorsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Void> deleteAsync(String resourceGroupName, String monitorName) {
-        return beginDeleteAsync(resourceGroupName, monitorName).last().flatMap(this.client::getLroFinalResultOrError);
+        final Boolean softDelete = null;
+        return beginDeleteAsync(resourceGroupName, monitorName, softDelete).last()
+            .flatMap(this.client::getLroFinalResultOrError);
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String monitorName) {
-        delete(resourceGroupName, monitorName, Context.NONE);
+        final Boolean softDelete = null;
+        delete(resourceGroupName, monitorName, softDelete, Context.NONE);
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public void delete(String resourceGroupName, String monitorName, Context context) {
-        this.client.getLroFinalResultOrError(beginDelete(resourceGroupName, monitorName, context));
+    public void delete(String resourceGroupName, String monitorName, Boolean softDelete, Context context) {
+        this.client.getLroFinalResultOrError(beginDelete(resourceGroupName, monitorName, softDelete, context));
     }
 
     /**

@@ -1112,7 +1112,8 @@ public final class BlobContainerClient {
                     if (StorageImplUtils.hasMatchingHeaderValue(contentType,
                         Constants.ContentTypeConstants.APPLICATION_VND_APACHE_ARROW_STREAM)) {
                         // Arrow response — parse with Arrow parser entrypoint
-                        ArrowListBlobsResult arrowResult = ArrowBlobListDeserializer.deserialize(responseBody);
+                        ArrowListBlobsResult arrowResult = ArrowBlobListDeserializer.deserialize(responseBody,
+                            response.getHeaders().getValue(com.azure.core.http.HttpHeaderName.CONTENT_LENGTH));
 
                         List<BlobItem> value = arrowResult.getBlobItems()
                             .stream()
@@ -1306,7 +1307,8 @@ public final class BlobContainerClient {
             try (InputStream responseBody = response.getValue()) {
                 if (StorageImplUtils.hasMatchingHeaderValue(contentType,
                     Constants.ContentTypeConstants.APPLICATION_VND_APACHE_ARROW_STREAM)) {
-                    ArrowListBlobsResult arrowResult = ArrowBlobListDeserializer.deserialize(responseBody);
+                    ArrowListBlobsResult arrowResult = ArrowBlobListDeserializer.deserialize(responseBody,
+                        response.getHeaders().getValue(com.azure.core.http.HttpHeaderName.CONTENT_LENGTH));
 
                     List<BlobItem> value = arrowResult.getBlobItems()
                         .stream()

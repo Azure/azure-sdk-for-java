@@ -15,22 +15,23 @@ public final class TaggingCriteriaTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         TaggingCriteria model = BinaryData.fromString(
-            "{\"criteria\":[{\"objectType\":\"BackupCriteria\"}],\"isDefault\":false,\"taggingPriority\":8325086939855725582,\"tagInfo\":{\"eTag\":\"riiiojnalghfkv\",\"id\":\"sexso\",\"tagName\":\"ueluqhhahhxvrhmz\"}}")
+            "{\"criteria\":[{\"objectType\":\"BackupCriteria\"},{\"objectType\":\"BackupCriteria\"},{\"objectType\":\"BackupCriteria\"}],\"isDefault\":false,\"taggingPriority\":1210801517644379605,\"tagInfo\":{\"eTag\":\"beesmieknlra\",\"id\":\"aawiuagydwqfb\",\"tagName\":\"lyr\"}}")
             .toObject(TaggingCriteria.class);
         Assertions.assertFalse(model.isDefault());
-        Assertions.assertEquals(8325086939855725582L, model.taggingPriority());
-        Assertions.assertEquals("ueluqhhahhxvrhmz", model.tagInfo().tagName());
+        Assertions.assertEquals(1210801517644379605L, model.taggingPriority());
+        Assertions.assertEquals("lyr", model.tagInfo().tagName());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        TaggingCriteria model = new TaggingCriteria().withCriteria(Arrays.asList(new BackupCriteria()))
+        TaggingCriteria model = new TaggingCriteria()
+            .withCriteria(Arrays.asList(new BackupCriteria(), new BackupCriteria(), new BackupCriteria()))
             .withIsDefault(false)
-            .withTaggingPriority(8325086939855725582L)
-            .withTagInfo(new RetentionTag().withTagName("ueluqhhahhxvrhmz"));
+            .withTaggingPriority(1210801517644379605L)
+            .withTagInfo(new RetentionTag().withTagName("lyr"));
         model = BinaryData.fromObject(model).toObject(TaggingCriteria.class);
         Assertions.assertFalse(model.isDefault());
-        Assertions.assertEquals(8325086939855725582L, model.taggingPriority());
-        Assertions.assertEquals("ueluqhhahhxvrhmz", model.tagInfo().tagName());
+        Assertions.assertEquals(1210801517644379605L, model.taggingPriority());
+        Assertions.assertEquals("lyr", model.tagInfo().tagName());
     }
 }

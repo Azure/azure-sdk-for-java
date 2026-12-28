@@ -7,7 +7,7 @@ BeforeAll {
 }
 
 Describe 'Create-Patch-Mergeback' -Tag @('UnitTest', 'Integration') {
-    It 'creates only version, changelog, and generated POM changes from main for <ReleasedVersion>' -TestCases @(
+    It 'creates version, changelog, POM, and perf changes from main for <ReleasedVersion>' -TestCases @(
         @{ ReleasedVersion = '1.0.1' }
         @{ ReleasedVersion = '1.1.0' }
         @{ ReleasedVersion = '1.1.1' }
@@ -21,6 +21,7 @@ Describe 'Create-Patch-Mergeback' -Tag @('UnitTest', 'Integration') {
         try {
             New-Item -Path (Join-Path $sourceRepo 'eng/versioning') -ItemType Directory -Force | Out-Null
             New-Item -Path (Join-Path $sourceRepo 'sdk/example/azure-example') -ItemType Directory -Force | Out-Null
+            New-Item -Path (Join-Path $sourceRepo 'sdk/other') -ItemType Directory -Force | Out-Null
 
             @'
 com.azure:azure-example;1.0.0;1.1.0-beta.2
@@ -50,12 +51,19 @@ Initial release.
 </project>
 '@ | Set-Content -LiteralPath (Join-Path $sourceRepo 'sdk/example/azure-example/pom.xml') -NoNewline
 
+            "version: 1.0.0" |
+                Set-Content -LiteralPath (Join-Path $sourceRepo 'sdk/other/perf-tests.yml') -NoNewline
+
             @'
+import sys
 from pathlib import Path
 
+assert "--include-perf-tests" in sys.argv and "--perf-tests-ga-only" in sys.argv
 pom = Path("sdk/example/azure-example/pom.xml")
 version = Path("eng/versioning/version_client.txt").read_text().split(";")[1]
 pom.write_text(pom.read_text().replace("<version>1.0.0</version>", f"<version>{version}</version>"))
+perf = Path("sdk/other/perf-tests.yml")
+perf.write_text(perf.read_text().replace("1.0.0", version))
 '@ | Set-Content -LiteralPath (Join-Path $sourceRepo 'eng/versioning/update_versions.py') -NoNewline
 
             git -C $sourceRepo init -b main | Out-Null
@@ -103,12 +111,15 @@ pom.write_text(pom.read_text().replace("<version>1.0.0</version>", f"<version>{v
                 Should -BeExactly $expectedChangelog
             Get-Content -LiteralPath (Join-Path $cloneRepo 'sdk/example/azure-example/pom.xml') -Raw |
                 Should -Match "<version>$([regex]::Escape($ReleasedVersion))</version>"
+            Get-Content -LiteralPath (Join-Path $cloneRepo 'sdk/other/perf-tests.yml') -Raw |
+                Should -BeExactly "version: $ReleasedVersion"
 
             $changedPaths = @(git -C $cloneRepo status --porcelain | ForEach-Object { $_.Substring(3).Replace('\', '/') })
             $changedPaths | Should -Be @(
                 'eng/versioning/version_client.txt',
                 'sdk/example/azure-example/CHANGELOG.md',
-                'sdk/example/azure-example/pom.xml'
+                'sdk/example/azure-example/pom.xml',
+                'sdk/other/perf-tests.yml'
             )
         } finally {
             if (Test-Path -LiteralPath $testRoot) {

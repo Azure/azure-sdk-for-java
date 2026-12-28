@@ -25,7 +25,7 @@ import reactor.core.publisher.Mono;
 public final class AzureDataTransfersValidateSchemaWithResponseMockTests {
     @Test
     public void testValidateSchemaWithResponse() throws Exception {
-        String responseStr = "{\"status\":\"Succeeded\",\"message\":\"vzvluyq\"}";
+        String responseStr = "{\"status\":\"Succeeded\",\"message\":\"bjizqfsgn\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -35,17 +35,17 @@ public final class AzureDataTransfersValidateSchemaWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         ValidateSchemaResult response = manager.azureDataTransfers()
-            .validateSchemaWithResponse(new Schema().withId("taznkcqwwxwjyof")
-                .withConnectionId("hnkbtlwljssmctsn")
-                .withStatus(SchemaStatus.NEW)
-                .withName("wolgisubxbt")
-                .withContent("gfgf")
+            .validateSchemaWithResponse(new Schema().withId("lwzgh")
+                .withConnectionId("jvmabzzbway")
+                .withStatus(SchemaStatus.APPROVED)
+                .withName("afbgymqtn")
+                .withContent("reojxrjnbsc")
                 .withDirection(Direction.RECEIVE)
-                .withSchemaUri("ykwlefksxqceazf")
+                .withSchemaUri("vi")
                 .withSchemaType(SchemaType.XSD), com.azure.core.util.Context.NONE)
             .getValue();
 
         Assertions.assertEquals(ValidateSchemaStatus.SUCCEEDED, response.status());
-        Assertions.assertEquals("vzvluyq", response.message());
+        Assertions.assertEquals("bjizqfsgn", response.message());
     }
 }

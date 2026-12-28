@@ -22,7 +22,7 @@ import reactor.core.publisher.Mono;
 public final class DppResourceGuardProxiesUnlockDeleteWithResponseMockTests {
     @Test
     public void testUnlockDeleteWithResponse() throws Exception {
-        String responseStr = "{\"unlockDeleteExpiryTime\":\"itacgxmfcsserx\"}";
+        String responseStr = "{\"unlockDeleteExpiryTime\":\"hqxu\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,12 +32,12 @@ public final class DppResourceGuardProxiesUnlockDeleteWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         UnlockDeleteResponse response = manager.dppResourceGuardProxies()
-            .unlockDeleteWithResponse("qxfzyjqttvwk", "qhjpenuygbqe", "qekewvnqvcd",
-                new UnlockDeleteRequest().withResourceGuardOperationRequests(Arrays.asList("a", "cmfdjwnlax"))
-                    .withResourceToBeDeleted("njqikcz"),
+            .unlockDeleteWithResponse("yglqdhmrjzral", "xpjb", "ypsjoq",
+                new UnlockDeleteRequest().withResourceGuardOperationRequests(Arrays.asList("nkyhf"))
+                    .withResourceToBeDeleted("vsqxfxjelgcmpzqj"),
                 com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("itacgxmfcsserx", response.unlockDeleteExpiryTime());
+        Assertions.assertEquals("hqxu", response.unlockDeleteExpiryTime());
     }
 }

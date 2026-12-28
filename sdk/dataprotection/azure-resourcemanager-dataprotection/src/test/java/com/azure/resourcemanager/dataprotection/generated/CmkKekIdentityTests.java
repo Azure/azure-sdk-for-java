@@ -12,17 +12,18 @@ import org.junit.jupiter.api.Assertions;
 public final class CmkKekIdentityTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        CmkKekIdentity model = BinaryData.fromString("{\"identityType\":\"UserAssigned\",\"identityId\":\"qiy\"}")
+        CmkKekIdentity model = BinaryData.fromString("{\"identityType\":\"SystemAssigned\",\"identityId\":\"lfoakg\"}")
             .toObject(CmkKekIdentity.class);
-        Assertions.assertEquals(IdentityType.USER_ASSIGNED, model.identityType());
-        Assertions.assertEquals("qiy", model.identityId());
+        Assertions.assertEquals(IdentityType.SYSTEM_ASSIGNED, model.identityType());
+        Assertions.assertEquals("lfoakg", model.identityId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        CmkKekIdentity model = new CmkKekIdentity().withIdentityType(IdentityType.USER_ASSIGNED).withIdentityId("qiy");
+        CmkKekIdentity model
+            = new CmkKekIdentity().withIdentityType(IdentityType.SYSTEM_ASSIGNED).withIdentityId("lfoakg");
         model = BinaryData.fromObject(model).toObject(CmkKekIdentity.class);
-        Assertions.assertEquals(IdentityType.USER_ASSIGNED, model.identityType());
-        Assertions.assertEquals("qiy", model.identityId());
+        Assertions.assertEquals(IdentityType.SYSTEM_ASSIGNED, model.identityType());
+        Assertions.assertEquals("lfoakg", model.identityId());
     }
 }

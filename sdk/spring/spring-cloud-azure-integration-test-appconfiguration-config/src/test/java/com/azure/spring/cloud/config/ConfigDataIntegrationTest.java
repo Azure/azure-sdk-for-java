@@ -24,9 +24,14 @@ import com.azure.core.util.BinaryData;
 import com.azure.spring.cloud.appconfiguration.config.ConfigurationClientCustomizer;
 import com.azure.spring.cloud.appconfiguration.config.SecretClientCustomizer;
 import com.azure.spring.cloud.feature.management.FeatureManager;
+import com.azure.spring.cloud.feature.management.implementation.FeatureManagementProperties;
+import com.azure.spring.cloud.feature.management.models.FeatureDefinition;
+import com.azure.spring.cloud.feature.management.models.Variant;
+import com.azure.spring.cloud.feature.management.targeting.TargetingContextAccessor;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.WebApplicationType;
 import org.springframework.context.ConfigurableApplicationContext;
@@ -164,6 +169,88 @@ class ConfigDataIntegrationTest {
             assertFalse(featureManager.isEnabled("Disabled"));
             assertTrue(configurationRequests.get() > 0, "The App Configuration customizer must supply the transport.");
             assertTrue(secretRequests.get() > 0, "The Key Vault customizer must supply the transport.");
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = { true, false })
+    void bindsVariantAllocationAndTelemetryThroughConfigData(boolean enabled) {
+        Map<String, Object> flag = Map.of(
+            "id", "Theme",
+            "enabled", enabled,
+            "conditions", Map.of("client_filters", List.of()),
+            "variants", List.of(
+                Map.of("name", "Blue", "configuration_value", Map.of("title", "Blue theme", "size", 3)),
+                Map.of("name", "Off", "configuration_value", Map.of("title", "Disabled theme", "size", 0))),
+            "allocation", Map.of(
+                "default_when_enabled", "Blue",
+                "default_when_disabled", "Off",
+                "seed", "synthetic-seed",
+                "user", List.of(Map.of("variant", "Blue", "users", List.of("test-user"))),
+                "group", List.of(Map.of("variant", "Blue", "groups", List.of("test-group"))),
+                "percentile", List.of(Map.of("variant", "Blue", "from", 0, "to", 100))),
+            "telemetry", Map.of("enabled", true, "metadata", Map.of("source", "synthetic")));
+        BinaryData settings = BinaryData.fromObject(Map.of("items", List.of(Map.of(
+            "key", ".appconfig.featureflag/Theme",
+            "content_type", "application/vnd.microsoft.appconfig.ff+json;charset=utf-8",
+            "value", BinaryData.fromObject(flag).toString()))));
+        TokenCredential credential = context ->
+            Mono.just(new AccessToken("synthetic-test-token", OffsetDateTime.now().plusHours(1)));
+        SpringApplication application = application();
+        application.addBootstrapRegistryInitializer(registry ->
+            registry.register(ConfigurationClientCustomizer.class, context -> (builder, endpoint) ->
+                builder.credential(credential).httpClient(request -> Mono.just(response(request, settings)))));
+        TargetingContextAccessor targetingContextAccessor = targetingContext -> {
+            targetingContext.setUserId("test-user");
+            targetingContext.setGroups(List.of("test-group"));
+        };
+        application.addInitializers(context -> context.getBeanFactory()
+            .registerSingleton("testTargetingContextAccessor", targetingContextAccessor));
+
+        try (ConfigurableApplicationContext context = application.run(
+            "--spring.config.import=azureAppConfiguration",
+            "--spring.cloud.azure.appconfiguration.stores[0].endpoint=https://config.example",
+            "--spring.cloud.azure.appconfiguration.stores[0].replica-discovery-enabled=false",
+            "--spring.cloud.azure.appconfiguration.stores[0].feature-flags.enabled=true")) {
+            FeatureDefinition feature = context.getBean(FeatureManagementProperties.class).getFeatureFlags().get(0);
+            assertEquals("synthetic-seed", feature.getAllocation().getSeed());
+            assertEquals(List.of("test-user"), feature.getAllocation().getUser().get(0).getUsers());
+            assertEquals(List.of("test-group"), feature.getAllocation().getGroup().get(0).getGroups());
+            assertEquals("Blue", feature.getAllocation().getPercentile().get(0).getVariant());
+            assertTrue(feature.getTelemetry().isEnabled());
+            assertEquals("synthetic", feature.getTelemetry().getMetadata().get("source"));
+
+            FeatureManager manager = context.getBean(FeatureManager.class);
+            assertEquals(enabled, manager.isEnabled("Theme"));
+            Variant variant = manager.getVariant("Theme");
+            assertEquals(enabled ? "Blue" : "Off", variant.getName());
+            assertEquals(enabled ? Map.of("title", "Blue theme", "size", 3)
+                : Map.of("title", "Disabled theme", "size", 0), variant.getValue());
+        }
+    }
+
+    @Test
+    void commandLinePropertiesOverrideImportedConfiguration() {
+        AtomicInteger requests = new AtomicInteger();
+        TokenCredential credential = context ->
+            Mono.just(new AccessToken("synthetic-test-token", OffsetDateTime.now().plusHours(1)));
+        SpringApplication application = application();
+        application.addBootstrapRegistryInitializer(registry ->
+            registry.register(ConfigurationClientCustomizer.class, context -> (builder, endpoint) ->
+                builder.credential(credential).httpClient(request -> {
+                    requests.incrementAndGet();
+                    return Mono.just(response(request, BinaryData.fromObject(Map.of("items", List.of(
+                        Map.of("key", "/application/config.message", "value", "Remote"))))));
+                })));
+
+        try (ConfigurableApplicationContext context = application.run(
+            "--spring.config.import=azureAppConfiguration",
+            "--spring.cloud.azure.appconfiguration.stores[0].endpoint=https://config.example",
+            "--spring.cloud.azure.appconfiguration.stores[0].replica-discovery-enabled=false",
+            "--config.message=Command line")) {
+            assertTrue(requests.get() > 0);
+            assertEquals("Command line", context.getBean(MessageProperties.class).getMessage());
+            assertEquals("Command line", context.getEnvironment().getProperty("config.message"));
         }
     }
 

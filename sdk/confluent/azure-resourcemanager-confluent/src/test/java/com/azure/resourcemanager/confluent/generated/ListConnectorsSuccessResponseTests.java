@@ -15,14 +15,15 @@ public final class ListConnectorsSuccessResponseTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ListConnectorsSuccessResponse model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"connectorBasicInfo\":{\"connectorType\":\"SOURCE\",\"connectorClass\":\"AZUREBLOBSINK\",\"connectorName\":\"pfgfbkjub\",\"connectorId\":\"hgkfmin\",\"connectorState\":\"PAUSED\"},\"connectorServiceTypeInfo\":{\"connectorServiceType\":\"ConnectorServiceTypeInfoBase\"},\"partnerConnectorInfo\":{\"partnerConnectorType\":\"PartnerInfoBase\"}},\"id\":\"ttsttktlahbqact\",\"name\":\"tgzukxitmmqt\",\"type\":\"qqqxhrnxrx\"}],\"nextLink\":\"juisavokqdzf\"}")
+            "{\"value\":[{\"properties\":{\"connectorBasicInfo\":{\"connectorType\":\"SINK\",\"connectorClass\":\"AZUREBLOBSOURCE\",\"connectorName\":\"idgfc\",\"connectorId\":\"mpimaqxzhemjyh\",\"connectorState\":\"PROVISIONING\"},\"connectorServiceTypeInfo\":{\"connectorServiceType\":\"ConnectorServiceTypeInfoBase\"},\"partnerConnectorInfo\":{\"partnerConnectorType\":\"PartnerInfoBase\"}},\"id\":\"t\",\"name\":\"kozzwculkb\",\"type\":\"wpfaj\"},{\"properties\":{\"connectorBasicInfo\":{\"connectorType\":\"SOURCE\",\"connectorClass\":\"AZURECOSMOSV2SINK\",\"connectorName\":\"tjjguktalhsnvkc\",\"connectorId\":\"xzrpo\",\"connectorState\":\"FAILED\"},\"connectorServiceTypeInfo\":{\"connectorServiceType\":\"ConnectorServiceTypeInfoBase\"},\"partnerConnectorInfo\":{\"partnerConnectorType\":\"PartnerInfoBase\"}},\"id\":\"iaaomylweazul\",\"name\":\"sethwwn\",\"type\":\"jhlfzswpchwahf\"},{\"properties\":{\"connectorBasicInfo\":{\"connectorType\":\"SOURCE\",\"connectorClass\":\"AZUREBLOBSINK\",\"connectorName\":\"pgfewetwlyx\",\"connectorId\":\"cxy\",\"connectorState\":\"PAUSED\"},\"connectorServiceTypeInfo\":{\"connectorServiceType\":\"ConnectorServiceTypeInfoBase\"},\"partnerConnectorInfo\":{\"partnerConnectorType\":\"PartnerInfoBase\"}},\"id\":\"limmbcxf\",\"name\":\"bcporxvxcjzhqizx\",\"type\":\"pxtgqscjav\"},{\"properties\":{\"connectorBasicInfo\":{\"connectorType\":\"SINK\",\"connectorClass\":\"AZURECOSMOSV2SOURCE\",\"connectorName\":\"azkmtgguwp\",\"connectorId\":\"r\",\"connectorState\":\"RUNNING\"},\"connectorServiceTypeInfo\":{\"connectorServiceType\":\"ConnectorServiceTypeInfoBase\"},\"partnerConnectorInfo\":{\"partnerConnectorType\":\"PartnerInfoBase\"}},\"id\":\"mghfcfiwrxgkne\",\"name\":\"vyi\",\"type\":\"zqodfvpgshox\"}],\"nextLink\":\"gbpfgz\"}")
             .toObject(ListConnectorsSuccessResponse.class);
-        Assertions.assertEquals(ConnectorType.SOURCE, model.value().get(0).connectorBasicInfo().connectorType());
-        Assertions.assertEquals(ConnectorClass.AZUREBLOBSINK,
+        Assertions.assertEquals(ConnectorType.SINK, model.value().get(0).connectorBasicInfo().connectorType());
+        Assertions.assertEquals(ConnectorClass.AZUREBLOBSOURCE,
             model.value().get(0).connectorBasicInfo().connectorClass());
-        Assertions.assertEquals("pfgfbkjub", model.value().get(0).connectorBasicInfo().connectorName());
-        Assertions.assertEquals("hgkfmin", model.value().get(0).connectorBasicInfo().connectorId());
-        Assertions.assertEquals(ConnectorStatus.PAUSED, model.value().get(0).connectorBasicInfo().connectorState());
-        Assertions.assertEquals("juisavokqdzf", model.nextLink());
+        Assertions.assertEquals("idgfc", model.value().get(0).connectorBasicInfo().connectorName());
+        Assertions.assertEquals("mpimaqxzhemjyh", model.value().get(0).connectorBasicInfo().connectorId());
+        Assertions.assertEquals(ConnectorStatus.PROVISIONING,
+            model.value().get(0).connectorBasicInfo().connectorState());
+        Assertions.assertEquals("gbpfgz", model.nextLink());
     }
 }
