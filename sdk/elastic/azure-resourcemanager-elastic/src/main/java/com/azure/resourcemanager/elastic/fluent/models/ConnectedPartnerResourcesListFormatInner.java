@@ -7,7 +7,6 @@ package com.azure.resourcemanager.elastic.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.elastic.models.ConnectedPartnerResourceProperties;
 import java.io.IOException;
@@ -57,22 +56,15 @@ public final class ConnectedPartnerResourcesListFormatInner
      * @throws IOException If an error occurs while reading the ConnectedPartnerResourcesListFormatInner.
      */
     public static ConnectedPartnerResourcesListFormatInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ConnectedPartnerResourcesListFormatInner deserializedConnectedPartnerResourcesListFormatInner
-                = new ConnectedPartnerResourcesListFormatInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.elastic.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ConnectedPartnerResourcesListFormatInner::new,
+            (deserializedConnectedPartnerResourcesListFormatInner, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     deserializedConnectedPartnerResourcesListFormatInner.properties
                         = ConnectedPartnerResourceProperties.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedConnectedPartnerResourcesListFormatInner;
-        });
+            });
     }
 }

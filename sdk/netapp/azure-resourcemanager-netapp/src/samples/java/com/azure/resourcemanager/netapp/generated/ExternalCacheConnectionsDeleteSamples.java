@@ -9,7 +9,7 @@ package com.azure.resourcemanager.netapp.generated;
  */
 public final class ExternalCacheConnectionsDeleteSamples {
     /*
-     * x-ms-original-file: 2026-08-15-preview/ExternalCacheConnections_Delete.json
+     * x-ms-original-file: 2026-10-15-preview/ExternalCacheConnections_Delete.json
      */
     /**
      * Sample code: ExternalCacheConnections_Delete.

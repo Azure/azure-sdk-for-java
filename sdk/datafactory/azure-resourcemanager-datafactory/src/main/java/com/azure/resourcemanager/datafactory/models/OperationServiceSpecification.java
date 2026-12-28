@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datafactory.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -73,13 +72,8 @@ public final class OperationServiceSpecification implements JsonSerializable<Ope
      * @throws IOException If an error occurs while reading the OperationServiceSpecification.
      */
     public static OperationServiceSpecification fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            OperationServiceSpecification deserializedOperationServiceSpecification
-                = new OperationServiceSpecification();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
+            OperationServiceSpecification::new, (deserializedOperationServiceSpecification, fieldName, reader) -> {
                 if ("logSpecifications".equals(fieldName)) {
                     List<OperationLogSpecification> logSpecifications
                         = reader.readArray(reader1 -> OperationLogSpecification.fromJson(reader1));
@@ -91,9 +85,6 @@ public final class OperationServiceSpecification implements JsonSerializable<Ope
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedOperationServiceSpecification;
-        });
+            });
     }
 }

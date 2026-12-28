@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appcontainers.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,12 +91,8 @@ public final class HttpRoute implements JsonSerializable<HttpRoute> {
      * @throws IOException If an error occurs while reading the HttpRoute.
      */
     public static HttpRoute fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            HttpRoute deserializedHttpRoute = new HttpRoute();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.readObject(jsonReader,
+            HttpRoute::new, (deserializedHttpRoute, fieldName, reader) -> {
                 if ("match".equals(fieldName)) {
                     deserializedHttpRoute.match = HttpRouteMatch.fromJson(reader);
                 } else if ("action".equals(fieldName)) {
@@ -105,9 +100,6 @@ public final class HttpRoute implements JsonSerializable<HttpRoute> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedHttpRoute;
-        });
+            });
     }
 }

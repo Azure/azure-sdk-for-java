@@ -7,7 +7,6 @@ package com.azure.resourcemanager.authorization.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -108,12 +107,8 @@ public final class ExpandedPropertiesPrincipal implements JsonSerializable<Expan
      * @throws IOException If an error occurs while reading the ExpandedPropertiesPrincipal.
      */
     public static ExpandedPropertiesPrincipal fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ExpandedPropertiesPrincipal deserializedExpandedPropertiesPrincipal = new ExpandedPropertiesPrincipal();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.authorization.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ExpandedPropertiesPrincipal::new, (deserializedExpandedPropertiesPrincipal, fieldName, reader) -> {
                 if ("id".equals(fieldName)) {
                     deserializedExpandedPropertiesPrincipal.id = reader.getString();
                 } else if ("displayName".equals(fieldName)) {
@@ -125,9 +120,6 @@ public final class ExpandedPropertiesPrincipal implements JsonSerializable<Expan
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedExpandedPropertiesPrincipal;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicesbackup.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -144,12 +143,8 @@ public final class SqlDataDirectoryMapping implements JsonSerializable<SqlDataDi
      * @throws IOException If an error occurs while reading the SqlDataDirectoryMapping.
      */
     public static SqlDataDirectoryMapping fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SqlDataDirectoryMapping deserializedSqlDataDirectoryMapping = new SqlDataDirectoryMapping();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicesbackup.implementation.ResourceManagerUtils.readObject(
+            jsonReader, SqlDataDirectoryMapping::new, (deserializedSqlDataDirectoryMapping, fieldName, reader) -> {
                 if ("mappingType".equals(fieldName)) {
                     deserializedSqlDataDirectoryMapping.mappingType
                         = SqlDataDirectoryType.fromString(reader.getString());
@@ -162,9 +157,6 @@ public final class SqlDataDirectoryMapping implements JsonSerializable<SqlDataDi
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSqlDataDirectoryMapping;
-        });
+            });
     }
 }

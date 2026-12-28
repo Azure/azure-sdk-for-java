@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerservice.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.containerservice.models.EndpointDependency;
 import java.io.IOException;
@@ -84,13 +83,9 @@ public final class OutboundEnvironmentEndpointInner implements JsonSerializable<
      * @throws IOException If an error occurs while reading the OutboundEnvironmentEndpointInner.
      */
     public static OutboundEnvironmentEndpointInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            OutboundEnvironmentEndpointInner deserializedOutboundEnvironmentEndpointInner
-                = new OutboundEnvironmentEndpointInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            OutboundEnvironmentEndpointInner::new,
+            (deserializedOutboundEnvironmentEndpointInner, fieldName, reader) -> {
                 if ("category".equals(fieldName)) {
                     deserializedOutboundEnvironmentEndpointInner.category = reader.getString();
                 } else if ("endpoints".equals(fieldName)) {
@@ -100,9 +95,6 @@ public final class OutboundEnvironmentEndpointInner implements JsonSerializable<
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedOutboundEnvironmentEndpointInner;
-        });
+            });
     }
 }

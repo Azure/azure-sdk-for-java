@@ -8,7 +8,6 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -146,13 +145,8 @@ public final class AcsRecordingChunkInfoProperties implements JsonSerializable<A
      */
     @Generated
     public static AcsRecordingChunkInfoProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AcsRecordingChunkInfoProperties deserializedAcsRecordingChunkInfoProperties
-                = new AcsRecordingChunkInfoProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.messaging.eventgrid.systemevents.implementation.ClientUtils.readObject(jsonReader,
+            AcsRecordingChunkInfoProperties::new, (deserializedAcsRecordingChunkInfoProperties, fieldName, reader) -> {
                 if ("documentId".equals(fieldName)) {
                     deserializedAcsRecordingChunkInfoProperties.documentId = reader.getString();
                 } else if ("index".equals(fieldName)) {
@@ -168,9 +162,6 @@ public final class AcsRecordingChunkInfoProperties implements JsonSerializable<A
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAcsRecordingChunkInfoProperties;
-        });
+            });
     }
 }

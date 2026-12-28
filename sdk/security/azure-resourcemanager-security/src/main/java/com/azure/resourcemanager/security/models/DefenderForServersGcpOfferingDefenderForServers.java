@@ -7,7 +7,6 @@ package com.azure.resourcemanager.security.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -103,13 +102,9 @@ public final class DefenderForServersGcpOfferingDefenderForServers
      * @throws IOException If an error occurs while reading the DefenderForServersGcpOfferingDefenderForServers.
      */
     public static DefenderForServersGcpOfferingDefenderForServers fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DefenderForServersGcpOfferingDefenderForServers deserializedDefenderForServersGcpOfferingDefenderForServers
-                = new DefenderForServersGcpOfferingDefenderForServers();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.security.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DefenderForServersGcpOfferingDefenderForServers::new,
+            (deserializedDefenderForServersGcpOfferingDefenderForServers, fieldName, reader) -> {
                 if ("workloadIdentityProviderId".equals(fieldName)) {
                     deserializedDefenderForServersGcpOfferingDefenderForServers.workloadIdentityProviderId
                         = reader.getString();
@@ -119,9 +114,6 @@ public final class DefenderForServersGcpOfferingDefenderForServers
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDefenderForServersGcpOfferingDefenderForServers;
-        });
+            });
     }
 }

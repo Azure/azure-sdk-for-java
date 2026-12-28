@@ -7,7 +7,6 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -100,12 +99,8 @@ public final class LoadBalancerSku implements JsonSerializable<LoadBalancerSku> 
      * @throws IOException If an error occurs while reading the LoadBalancerSku.
      */
     public static LoadBalancerSku fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            LoadBalancerSku deserializedLoadBalancerSku = new LoadBalancerSku();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            LoadBalancerSku::new, (deserializedLoadBalancerSku, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedLoadBalancerSku.name = LoadBalancerSkuName.fromString(reader.getString());
                 } else if ("tier".equals(fieldName)) {
@@ -113,9 +108,6 @@ public final class LoadBalancerSku implements JsonSerializable<LoadBalancerSku> 
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedLoadBalancerSku;
-        });
+            });
     }
 }

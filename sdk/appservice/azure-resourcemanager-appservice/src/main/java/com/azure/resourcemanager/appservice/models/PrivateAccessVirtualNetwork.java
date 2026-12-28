@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -159,12 +158,8 @@ public final class PrivateAccessVirtualNetwork implements JsonSerializable<Priva
      * @throws IOException If an error occurs while reading the PrivateAccessVirtualNetwork.
      */
     public static PrivateAccessVirtualNetwork fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PrivateAccessVirtualNetwork deserializedPrivateAccessVirtualNetwork = new PrivateAccessVirtualNetwork();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PrivateAccessVirtualNetwork::new, (deserializedPrivateAccessVirtualNetwork, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedPrivateAccessVirtualNetwork.name = reader.getString();
                 } else if ("key".equals(fieldName)) {
@@ -178,9 +173,6 @@ public final class PrivateAccessVirtualNetwork implements JsonSerializable<Priva
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPrivateAccessVirtualNetwork;
-        });
+            });
     }
 }

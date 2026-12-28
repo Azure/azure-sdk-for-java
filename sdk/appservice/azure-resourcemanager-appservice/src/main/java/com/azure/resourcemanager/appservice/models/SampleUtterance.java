@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appservice.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -94,12 +93,8 @@ public final class SampleUtterance implements JsonSerializable<SampleUtterance> 
      * @throws IOException If an error occurs while reading the SampleUtterance.
      */
     public static SampleUtterance fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SampleUtterance deserializedSampleUtterance = new SampleUtterance();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SampleUtterance::new, (deserializedSampleUtterance, fieldName, reader) -> {
                 if ("text".equals(fieldName)) {
                     deserializedSampleUtterance.text = reader.getString();
                 } else if ("links".equals(fieldName)) {
@@ -110,9 +105,6 @@ public final class SampleUtterance implements JsonSerializable<SampleUtterance> 
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSampleUtterance;
-        });
+            });
     }
 }

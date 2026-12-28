@@ -7,7 +7,6 @@ package com.azure.resourcemanager.monitor.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.monitor.models.AggregationType;
 import com.azure.resourcemanager.monitor.models.MetricAvailability;
@@ -261,12 +260,8 @@ public final class MetricDefinitionInner implements JsonSerializable<MetricDefin
      * @throws IOException If an error occurs while reading the MetricDefinitionInner.
      */
     public static MetricDefinitionInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MetricDefinitionInner deserializedMetricDefinitionInner = new MetricDefinitionInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.monitor.implementation.ResourceManagerUtils.readObject(jsonReader,
+            MetricDefinitionInner::new, (deserializedMetricDefinitionInner, fieldName, reader) -> {
                 if ("isDimensionRequired".equals(fieldName)) {
                     deserializedMetricDefinitionInner.isDimensionRequired = reader.getNullable(JsonReader::getBoolean);
                 } else if ("resourceId".equals(fieldName)) {
@@ -303,9 +298,6 @@ public final class MetricDefinitionInner implements JsonSerializable<MetricDefin
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMetricDefinitionInner;
-        });
+            });
     }
 }

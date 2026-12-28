@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.appservice.models.DefaultIdentity;
 import com.azure.resourcemanager.appservice.models.HostingEnvironmentProfile;
@@ -842,12 +841,8 @@ public final class AppServicePlanProperties implements JsonSerializable<AppServi
      * @throws IOException If an error occurs while reading the AppServicePlanProperties.
      */
     public static AppServicePlanProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AppServicePlanProperties deserializedAppServicePlanProperties = new AppServicePlanProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AppServicePlanProperties::new, (deserializedAppServicePlanProperties, fieldName, reader) -> {
                 if ("workerTierName".equals(fieldName)) {
                     deserializedAppServicePlanProperties.workerTierName = reader.getString();
                 } else if ("status".equals(fieldName)) {
@@ -926,9 +921,6 @@ public final class AppServicePlanProperties implements JsonSerializable<AppServi
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAppServicePlanProperties;
-        });
+            });
     }
 }

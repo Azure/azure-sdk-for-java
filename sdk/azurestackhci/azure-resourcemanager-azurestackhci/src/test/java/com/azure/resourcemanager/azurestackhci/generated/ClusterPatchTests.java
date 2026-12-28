@@ -19,39 +19,40 @@ public final class ClusterPatchTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ClusterPatch model = BinaryData.fromString(
-            "{\"tags\":{\"q\":\"fbkrvrnsvs\",\"rruvwbhsq\":\"ohxcrsbfova\",\"gjb\":\"sub\"},\"identity\":{\"principalId\":\"bpybsrfbjf\",\"tenantId\":\"w\",\"type\":\"SystemAssigned\",\"userAssignedIdentities\":{\"ruoujmk\":{\"principalId\":\"tpvjzbexilzznfqq\",\"clientId\":\"wpmqt\"}}},\"properties\":{\"cloudManagementEndpoint\":\"wqytjrybnwjewgdr\",\"aadClientId\":\"rvnaenqpeh\",\"aadTenantId\":\"doy\",\"desiredProperties\":{\"windowsServerSubscription\":\"Disabled\",\"diagnosticLevel\":\"Basic\"}}}")
+            "{\"tags\":{\"qzcjrvxdj\":\"sgzvahapjyzhpv\",\"awjvzunluthnnp\":\"lmwlxkvugfhzo\",\"jzuaejxdultskzbb\":\"nxipeil\"},\"identity\":{\"principalId\":\"umveekgpwozuhkf\",\"tenantId\":\"sjyofdx\",\"type\":\"UserAssigned\",\"userAssignedIdentities\":{\"wyjsflhhcaalnjix\":{\"principalId\":\"ttouwaboekqvkel\",\"clientId\":\"mvb\"}}},\"properties\":{\"cloudManagementEndpoint\":\"yaw\",\"aadClientId\":\"yaqcslyjpkiidz\",\"aadTenantId\":\"xznelixhnrztf\",\"desiredProperties\":{\"windowsServerSubscription\":\"Enabled\",\"diagnosticLevel\":\"Off\"}}}")
             .toObject(ClusterPatch.class);
-        Assertions.assertEquals("fbkrvrnsvs", model.tags().get("q"));
-        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED, model.type());
-        Assertions.assertEquals("wqytjrybnwjewgdr", model.cloudManagementEndpoint());
-        Assertions.assertEquals("rvnaenqpeh", model.aadClientId());
-        Assertions.assertEquals("doy", model.aadTenantId());
-        Assertions.assertEquals(WindowsServerSubscription.DISABLED,
+        Assertions.assertEquals("sgzvahapjyzhpv", model.tags().get("qzcjrvxdj"));
+        Assertions.assertEquals(ManagedServiceIdentityType.USER_ASSIGNED, model.type());
+        Assertions.assertEquals("yaw", model.cloudManagementEndpoint());
+        Assertions.assertEquals("yaqcslyjpkiidz", model.aadClientId());
+        Assertions.assertEquals("xznelixhnrztf", model.aadTenantId());
+        Assertions.assertEquals(WindowsServerSubscription.ENABLED,
             model.desiredProperties().windowsServerSubscription());
-        Assertions.assertEquals(DiagnosticLevel.BASIC, model.desiredProperties().diagnosticLevel());
+        Assertions.assertEquals(DiagnosticLevel.OFF, model.desiredProperties().diagnosticLevel());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ClusterPatch model
-            = new ClusterPatch().withTags(mapOf("q", "fbkrvrnsvs", "rruvwbhsq", "ohxcrsbfova", "gjb", "sub"))
-                .withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED)
-                .withUserAssignedIdentities(mapOf("ruoujmk", new UserAssignedIdentity()))
-                .withCloudManagementEndpoint("wqytjrybnwjewgdr")
-                .withAadClientId("rvnaenqpeh")
-                .withAadTenantId("doy")
-                .withDesiredProperties(
-                    new ClusterDesiredProperties().withWindowsServerSubscription(WindowsServerSubscription.DISABLED)
-                        .withDiagnosticLevel(DiagnosticLevel.BASIC));
+        ClusterPatch model = new ClusterPatch()
+            .withTags(
+                mapOf("qzcjrvxdj", "sgzvahapjyzhpv", "awjvzunluthnnp", "lmwlxkvugfhzo", "jzuaejxdultskzbb", "nxipeil"))
+            .withType(ManagedServiceIdentityType.USER_ASSIGNED)
+            .withUserAssignedIdentities(mapOf("wyjsflhhcaalnjix", new UserAssignedIdentity()))
+            .withCloudManagementEndpoint("yaw")
+            .withAadClientId("yaqcslyjpkiidz")
+            .withAadTenantId("xznelixhnrztf")
+            .withDesiredProperties(
+                new ClusterDesiredProperties().withWindowsServerSubscription(WindowsServerSubscription.ENABLED)
+                    .withDiagnosticLevel(DiagnosticLevel.OFF));
         model = BinaryData.fromObject(model).toObject(ClusterPatch.class);
-        Assertions.assertEquals("fbkrvrnsvs", model.tags().get("q"));
-        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED, model.type());
-        Assertions.assertEquals("wqytjrybnwjewgdr", model.cloudManagementEndpoint());
-        Assertions.assertEquals("rvnaenqpeh", model.aadClientId());
-        Assertions.assertEquals("doy", model.aadTenantId());
-        Assertions.assertEquals(WindowsServerSubscription.DISABLED,
+        Assertions.assertEquals("sgzvahapjyzhpv", model.tags().get("qzcjrvxdj"));
+        Assertions.assertEquals(ManagedServiceIdentityType.USER_ASSIGNED, model.type());
+        Assertions.assertEquals("yaw", model.cloudManagementEndpoint());
+        Assertions.assertEquals("yaqcslyjpkiidz", model.aadClientId());
+        Assertions.assertEquals("xznelixhnrztf", model.aadTenantId());
+        Assertions.assertEquals(WindowsServerSubscription.ENABLED,
             model.desiredProperties().windowsServerSubscription());
-        Assertions.assertEquals(DiagnosticLevel.BASIC, model.desiredProperties().diagnosticLevel());
+        Assertions.assertEquals(DiagnosticLevel.OFF, model.desiredProperties().diagnosticLevel());
     }
 
     // Use "Map.of" if available

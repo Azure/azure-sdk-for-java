@@ -21,7 +21,7 @@ public final class ExternalCachesListByParentMockTests {
     @Test
     public void testListByParent() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"provisioningState\":\"Accepted\",\"externalCacheName\":\"usxxhdodpjwybl\",\"originVolumeResourceId\":\"bdmvsby\",\"originVolumeName\":\"aelqpvekmkwjf\",\"originSvmName\":\"tlo\",\"sizeInBytes\":7119699857862836203,\"state\":\"error\",\"createCommand\":\"rsuivux\",\"connectionStatus\":\"Disconnected\"},\"id\":\"oqwczsyi\",\"name\":\"rizfwihvaang\",\"type\":\"tnhjrfdmfd\"}]}";
+            = "{\"value\":[{\"properties\":{\"provisioningState\":\"Canceled\",\"externalCacheName\":\"noehrguqlhfwa\",\"originVolumeResourceId\":\"jzmpy\",\"originVolumeName\":\"uyfazbkoc\",\"originSvmName\":\"gvthrmxkbcjww\",\"sizeInBytes\":4776688946124482352,\"state\":\"unsupported\",\"createCommand\":\"ppkeboozflyacag\",\"connectionStatus\":\"Connected\"},\"id\":\"oiqclmgdtwgab\",\"name\":\"xfkuzbw\",\"type\":\"ecooyvhtuqbp\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -30,8 +30,8 @@ public final class ExternalCachesListByParentMockTests {
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        PagedIterable<ExternalCache> response = manager.externalCaches()
-            .listByParent("pffmnoii", "sudyh", "rjjtalxrdsjrho", com.azure.core.util.Context.NONE);
+        PagedIterable<ExternalCache> response
+            = manager.externalCaches().listByParent("owkdnjr", "gkr", "wiehycpn", com.azure.core.util.Context.NONE);
 
     }
 }

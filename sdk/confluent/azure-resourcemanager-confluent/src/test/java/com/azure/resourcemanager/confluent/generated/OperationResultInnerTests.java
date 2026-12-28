@@ -12,13 +12,13 @@ public final class OperationResultInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         OperationResultInner model = BinaryData.fromString(
-            "{\"name\":\"pa\",\"display\":{\"provider\":\"jpsq\",\"resource\":\"mpoyfd\",\"operation\":\"ogknygjofjdd\",\"description\":\"s\"},\"isDataAction\":true}")
+            "{\"name\":\"xhdzxibqeojnx\",\"display\":{\"provider\":\"vddntwn\",\"resource\":\"icbtwnpzao\",\"operation\":\"uhrhcffcyddgl\",\"description\":\"t\"},\"isDataAction\":true}")
             .toObject(OperationResultInner.class);
-        Assertions.assertEquals("pa", model.name());
-        Assertions.assertEquals("jpsq", model.display().provider());
-        Assertions.assertEquals("mpoyfd", model.display().resource());
-        Assertions.assertEquals("ogknygjofjdd", model.display().operation());
-        Assertions.assertEquals("s", model.display().description());
+        Assertions.assertEquals("xhdzxibqeojnx", model.name());
+        Assertions.assertEquals("vddntwn", model.display().provider());
+        Assertions.assertEquals("icbtwnpzao", model.display().resource());
+        Assertions.assertEquals("uhrhcffcyddgl", model.display().operation());
+        Assertions.assertEquals("t", model.display().description());
         Assertions.assertTrue(model.isDataAction());
     }
 }

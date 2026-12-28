@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datafactory.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -99,13 +98,9 @@ public final class SalesforceV2ObjectDatasetTypeProperties
      * @throws IOException If an error occurs while reading the SalesforceV2ObjectDatasetTypeProperties.
      */
     public static SalesforceV2ObjectDatasetTypeProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SalesforceV2ObjectDatasetTypeProperties deserializedSalesforceV2ObjectDatasetTypeProperties
-                = new SalesforceV2ObjectDatasetTypeProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SalesforceV2ObjectDatasetTypeProperties::new,
+            (deserializedSalesforceV2ObjectDatasetTypeProperties, fieldName, reader) -> {
                 if ("objectApiName".equals(fieldName)) {
                     deserializedSalesforceV2ObjectDatasetTypeProperties.objectApiName = reader.readUntyped();
                 } else if ("reportId".equals(fieldName)) {
@@ -113,9 +108,6 @@ public final class SalesforceV2ObjectDatasetTypeProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSalesforceV2ObjectDatasetTypeProperties;
-        });
+            });
     }
 }

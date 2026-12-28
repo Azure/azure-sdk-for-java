@@ -11,7 +11,7 @@ public final class EdgeMachineWorkloadInventoryItemTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         EdgeMachineWorkloadInventoryItem model = BinaryData.fromString(
-            "{\"workloadId\":\"lwivqt\",\"name\":\"lhl\",\"resourceId\":\"coybaj\",\"workloadType\":\"qubfajcyw\",\"state\":\"qwmchqohtfxc\",\"virtualProcessorCount\":\"pukiymjzpwdlvwt\",\"memoryInBytes\":\"smosaonhqnam\"}")
+            "{\"workloadId\":\"kn\",\"name\":\"clctzey\",\"resourceId\":\"mndcov\",\"workloadType\":\"zqauxzan\",\"state\":\"kvfruwkudr\",\"virtualProcessorCount\":\"pftxudqyeme\",\"memoryInBytes\":\"naucmcirtnee\"}")
             .toObject(EdgeMachineWorkloadInventoryItem.class);
     }
 }

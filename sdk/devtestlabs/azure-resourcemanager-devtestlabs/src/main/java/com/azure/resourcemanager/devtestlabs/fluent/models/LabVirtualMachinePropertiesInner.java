@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.devtestlabs.models.ArtifactDeploymentStatusProperties;
 import com.azure.resourcemanager.devtestlabs.models.ArtifactInstallProperties;
@@ -827,13 +826,9 @@ public final class LabVirtualMachinePropertiesInner implements JsonSerializable<
      * @throws IOException If an error occurs while reading the LabVirtualMachinePropertiesInner.
      */
     public static LabVirtualMachinePropertiesInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            LabVirtualMachinePropertiesInner deserializedLabVirtualMachinePropertiesInner
-                = new LabVirtualMachinePropertiesInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.devtestlabs.implementation.ResourceManagerUtils.readObject(jsonReader,
+            LabVirtualMachinePropertiesInner::new,
+            (deserializedLabVirtualMachinePropertiesInner, fieldName, reader) -> {
                 if ("notes".equals(fieldName)) {
                     deserializedLabVirtualMachinePropertiesInner.notes = reader.getString();
                 } else if ("ownerObjectId".equals(fieldName)) {
@@ -923,9 +918,6 @@ public final class LabVirtualMachinePropertiesInner implements JsonSerializable<
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedLabVirtualMachinePropertiesInner;
-        });
+            });
     }
 }

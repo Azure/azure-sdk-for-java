@@ -7,7 +7,6 @@ package com.azure.resourcemanager.nginx.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -124,13 +123,9 @@ public final class NginxConfigurationProtectedFileRequest
      * @throws IOException If an error occurs while reading the NginxConfigurationProtectedFileRequest.
      */
     public static NginxConfigurationProtectedFileRequest fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NginxConfigurationProtectedFileRequest deserializedNginxConfigurationProtectedFileRequest
-                = new NginxConfigurationProtectedFileRequest();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.nginx.implementation.ResourceManagerUtils.readObject(jsonReader,
+            NginxConfigurationProtectedFileRequest::new,
+            (deserializedNginxConfigurationProtectedFileRequest, fieldName, reader) -> {
                 if ("content".equals(fieldName)) {
                     deserializedNginxConfigurationProtectedFileRequest.content = reader.getString();
                 } else if ("virtualPath".equals(fieldName)) {
@@ -140,9 +135,6 @@ public final class NginxConfigurationProtectedFileRequest
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNginxConfigurationProtectedFileRequest;
-        });
+            });
     }
 }

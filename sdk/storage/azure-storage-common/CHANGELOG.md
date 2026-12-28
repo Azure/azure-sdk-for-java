@@ -5,6 +5,7 @@
 ### Features Added
 
 ### Breaking Changes
+- Account SAS generation now throws `IllegalArgumentException` if a signed field contains a line feed (`\n`).
 
 ### Bugs Fixed
 
@@ -20,6 +21,15 @@
 - Added `DataLocalityPolicy`, an `HttpPipelinePolicy` that routes a request to an ideal endpoint set on the per-call
   `Context` (see `DataLocalityPolicy.LAYOUT_ENDPOINT_KEY`), for internal use by data-locality-aware download paths.
 - Added support for service version 2027-03-07.
+
+## 12.36.3 (2026-12-11)
+
+### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-core` from `1.61.0` to version `1.62.0`.
+- Upgraded `azure-core-http-netty` from `1.17.0` to version `1.18.0`.
 
 ## 12.36.2 (2026-11-03)
 

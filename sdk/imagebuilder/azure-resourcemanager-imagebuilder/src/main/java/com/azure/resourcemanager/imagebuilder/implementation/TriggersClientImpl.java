@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.imagebuilder.implementation;
 
+import static com.azure.resourcemanager.imagebuilder.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.imagebuilder.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,14 +25,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.imagebuilder.fluent.TriggersClient;
@@ -167,6 +168,8 @@ public final class TriggersClientImpl implements TriggersClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get the specified trigger for the specified image template resource.
      * 
@@ -182,11 +185,9 @@ public final class TriggersClientImpl implements TriggersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<TriggerInner>> getWithResponseAsync(String resourceGroupName, String imageTemplateName,
         String triggerName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, imageTemplateName, triggerName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, imageTemplateName, triggerName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -206,37 +207,15 @@ public final class TriggersClientImpl implements TriggersClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get the specified trigger for the specified image template resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param imageTemplateName The name of the image Template.
-     * @param triggerName The name of the trigger.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified trigger for the specified image template resource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<TriggerInner> getWithResponse(String resourceGroupName, String imageTemplateName,
         String triggerName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, imageTemplateName, triggerName, accept, context);
+            resourceGroupName, imageTemplateName, triggerName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get the specified trigger for the specified image template resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param imageTemplateName The name of the image Template.
-     * @param triggerName The name of the trigger.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified trigger for the specified image template resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public TriggerInner get(String resourceGroupName, String imageTemplateName, String triggerName) {
         return getWithResponse(resourceGroupName, imageTemplateName, triggerName, Context.NONE).getValue();
@@ -258,13 +237,9 @@ public final class TriggersClientImpl implements TriggersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String imageTemplateName, String triggerName, TriggerInner parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, imageTemplateName, triggerName, contentType, accept,
-                parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, imageTemplateName, triggerName, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -282,11 +257,7 @@ public final class TriggersClientImpl implements TriggersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String imageTemplateName,
         String triggerName, TriggerInner parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, imageTemplateName, triggerName, contentType, accept,
-            parameters, Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, imageTemplateName, triggerName, parameters, Context.NONE);
     }
 
     /**
@@ -305,11 +276,9 @@ public final class TriggersClientImpl implements TriggersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String imageTemplateName,
         String triggerName, TriggerInner parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, imageTemplateName, triggerName, contentType, accept,
-            parameters, context);
+            this.client.getSubscriptionId(), resourceGroupName, imageTemplateName, triggerName, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context);
     }
 
     /**
@@ -333,40 +302,14 @@ public final class TriggersClientImpl implements TriggersClient {
             TriggerInner.class, TriggerInner.class, this.client.getContext());
     }
 
-    /**
-     * Create or update a trigger for the specified virtual machine image template.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param imageTemplateName The name of the image Template.
-     * @param triggerName The name of the trigger.
-     * @param parameters Parameters supplied to the CreateTrigger operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of represents a trigger that can invoke an image template build.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<TriggerInner>, TriggerInner> beginCreateOrUpdate(String resourceGroupName,
         String imageTemplateName, String triggerName, TriggerInner parameters) {
-        Response<BinaryData> response
-            = createOrUpdateWithResponse(resourceGroupName, imageTemplateName, triggerName, parameters);
-        return this.client.<TriggerInner, TriggerInner>getLroResult(response, TriggerInner.class, TriggerInner.class,
-            Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, imageTemplateName, triggerName, parameters, Context.NONE);
     }
 
-    /**
-     * Create or update a trigger for the specified virtual machine image template.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param imageTemplateName The name of the image Template.
-     * @param triggerName The name of the trigger.
-     * @param parameters Parameters supplied to the CreateTrigger operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of represents a trigger that can invoke an image template build.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<TriggerInner>, TriggerInner> beginCreateOrUpdate(String resourceGroupName,
         String imageTemplateName, String triggerName, TriggerInner parameters, Context context) {
@@ -395,42 +338,19 @@ public final class TriggersClientImpl implements TriggersClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create or update a trigger for the specified virtual machine image template.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param imageTemplateName The name of the image Template.
-     * @param triggerName The name of the trigger.
-     * @param parameters Parameters supplied to the CreateTrigger operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return represents a trigger that can invoke an image template build.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public TriggerInner createOrUpdate(String resourceGroupName, String imageTemplateName, String triggerName,
         TriggerInner parameters) {
-        return beginCreateOrUpdate(resourceGroupName, imageTemplateName, triggerName, parameters).getFinalResult();
+        return createOrUpdate(resourceGroupName, imageTemplateName, triggerName, parameters, Context.NONE);
     }
 
-    /**
-     * Create or update a trigger for the specified virtual machine image template.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param imageTemplateName The name of the image Template.
-     * @param triggerName The name of the trigger.
-     * @param parameters Parameters supplied to the CreateTrigger operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return represents a trigger that can invoke an image template build.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public TriggerInner createOrUpdate(String resourceGroupName, String imageTemplateName, String triggerName,
         TriggerInner parameters, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, imageTemplateName, triggerName, parameters, context)
-            .getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginCreateOrUpdate(resourceGroupName, imageTemplateName, triggerName, parameters, context));
     }
 
     /**
@@ -447,10 +367,10 @@ public final class TriggersClientImpl implements TriggersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String imageTemplateName,
         String triggerName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, imageTemplateName, triggerName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, imageTemplateName, triggerName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -467,8 +387,7 @@ public final class TriggersClientImpl implements TriggersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String imageTemplateName,
         String triggerName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, imageTemplateName, triggerName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, imageTemplateName, triggerName, Context.NONE);
     }
 
     /**
@@ -510,36 +429,14 @@ public final class TriggersClientImpl implements TriggersClient {
             this.client.getContext());
     }
 
-    /**
-     * Delete a trigger for the specified virtual machine image template.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param imageTemplateName The name of the image Template.
-     * @param triggerName The name of the trigger.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String imageTemplateName,
         String triggerName) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, imageTemplateName, triggerName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, imageTemplateName, triggerName, Context.NONE);
     }
 
-    /**
-     * Delete a trigger for the specified virtual machine image template.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param imageTemplateName The name of the image Template.
-     * @param triggerName The name of the trigger.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String imageTemplateName,
         String triggerName, Context context) {
@@ -564,35 +461,16 @@ public final class TriggersClientImpl implements TriggersClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete a trigger for the specified virtual machine image template.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param imageTemplateName The name of the image Template.
-     * @param triggerName The name of the trigger.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String imageTemplateName, String triggerName) {
-        beginDelete(resourceGroupName, imageTemplateName, triggerName).getFinalResult();
+        delete(resourceGroupName, imageTemplateName, triggerName, Context.NONE);
     }
 
-    /**
-     * Delete a trigger for the specified virtual machine image template.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param imageTemplateName The name of the image Template.
-     * @param triggerName The name of the trigger.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String imageTemplateName, String triggerName, Context context) {
-        beginDelete(resourceGroupName, imageTemplateName, triggerName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(resourceGroupName, imageTemplateName, triggerName, context));
     }
 
     /**
@@ -609,13 +487,12 @@ public final class TriggersClientImpl implements TriggersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<TriggerInner>> listByImageTemplateSinglePageAsync(String resourceGroupName,
         String imageTemplateName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByImageTemplate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, imageTemplateName, accept, context))
-            .<PagedResponse<TriggerInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByImageTemplate(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, imageTemplateName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -639,27 +516,6 @@ public final class TriggersClientImpl implements TriggersClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param imageTemplateName The name of the image Template.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the result of List triggers operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<TriggerInner> listByImageTemplateSinglePage(String resourceGroupName,
-        String imageTemplateName) {
-        final String accept = "application/json";
-        Response<TriggerCollection> res
-            = service.listByImageTemplateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, imageTemplateName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List all triggers for the specified Image Template resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param imageTemplateName The name of the image Template.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -669,41 +525,19 @@ public final class TriggersClientImpl implements TriggersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<TriggerInner> listByImageTemplateSinglePage(String resourceGroupName,
         String imageTemplateName, Context context) {
-        final String accept = "application/json";
         Response<TriggerCollection> res
             = service.listByImageTemplateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, imageTemplateName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, imageTemplateName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List all triggers for the specified Image Template resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param imageTemplateName The name of the image Template.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the result of List triggers operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<TriggerInner> listByImageTemplate(String resourceGroupName, String imageTemplateName) {
-        return new PagedIterable<>(() -> listByImageTemplateSinglePage(resourceGroupName, imageTemplateName),
-            nextLink -> listByImageTemplateNextSinglePage(nextLink));
+        return listByImageTemplate(resourceGroupName, imageTemplateName, Context.NONE);
     }
 
-    /**
-     * List all triggers for the specified Image Template resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param imageTemplateName The name of the image Template.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the result of List triggers operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<TriggerInner> listByImageTemplate(String resourceGroupName, String imageTemplateName,
         Context context) {
@@ -723,13 +557,10 @@ public final class TriggersClientImpl implements TriggersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<TriggerInner>> listByImageTemplateNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByImageTemplateNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<TriggerInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByImageTemplateNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -743,11 +574,7 @@ public final class TriggersClientImpl implements TriggersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<TriggerInner> listByImageTemplateNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<TriggerCollection> res
-            = service.listByImageTemplateNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByImageTemplateNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -762,10 +589,8 @@ public final class TriggersClientImpl implements TriggersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<TriggerInner> listByImageTemplateNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<TriggerCollection> res
-            = service.listByImageTemplateNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByImageTemplateNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

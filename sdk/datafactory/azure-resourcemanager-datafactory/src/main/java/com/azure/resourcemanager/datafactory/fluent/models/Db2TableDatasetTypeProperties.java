@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datafactory.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -126,13 +125,8 @@ public final class Db2TableDatasetTypeProperties implements JsonSerializable<Db2
      * @throws IOException If an error occurs while reading the Db2TableDatasetTypeProperties.
      */
     public static Db2TableDatasetTypeProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            Db2TableDatasetTypeProperties deserializedDb2TableDatasetTypeProperties
-                = new Db2TableDatasetTypeProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
+            Db2TableDatasetTypeProperties::new, (deserializedDb2TableDatasetTypeProperties, fieldName, reader) -> {
                 if ("tableName".equals(fieldName)) {
                     deserializedDb2TableDatasetTypeProperties.tableName = reader.readUntyped();
                 } else if ("schema".equals(fieldName)) {
@@ -142,9 +136,6 @@ public final class Db2TableDatasetTypeProperties implements JsonSerializable<Db2
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDb2TableDatasetTypeProperties;
-        });
+            });
     }
 }

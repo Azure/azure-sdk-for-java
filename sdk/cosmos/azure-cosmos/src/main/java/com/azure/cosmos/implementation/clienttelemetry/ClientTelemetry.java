@@ -145,6 +145,16 @@ public class ClientTelemetry {
         return getMachineId(diagnosticsClientConfig);
     }
 
+    /**
+     * Allows internal tests to await the shared IMDS lookup before capturing diagnostics expectations.
+     * Completion means metadata has been cached, either successfully or as unavailable.
+     *
+     * @return a completion signal for the existing lookup, without starting a separate request
+     */
+    public static Mono<Void> awaitMetadataInitialization() {
+        return CACHED_METADATA.then();
+    }
+
     public static String getMachineId(DiagnosticsClientContext.DiagnosticsClientConfig diagnosticsClientConfig) {
         // Try to get cached metadata (non-blocking if already resolved)
         try {

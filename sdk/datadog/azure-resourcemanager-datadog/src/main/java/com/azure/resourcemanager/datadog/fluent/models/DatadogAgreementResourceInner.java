@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.management.SystemData;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.datadog.models.DatadogAgreementProperties;
 import java.io.IOException;
@@ -124,13 +123,8 @@ public final class DatadogAgreementResourceInner implements JsonSerializable<Dat
      * @throws IOException If an error occurs while reading the DatadogAgreementResourceInner.
      */
     public static DatadogAgreementResourceInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DatadogAgreementResourceInner deserializedDatadogAgreementResourceInner
-                = new DatadogAgreementResourceInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datadog.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DatadogAgreementResourceInner::new, (deserializedDatadogAgreementResourceInner, fieldName, reader) -> {
                 if ("id".equals(fieldName)) {
                     deserializedDatadogAgreementResourceInner.id = reader.getString();
                 } else if ("name".equals(fieldName)) {
@@ -144,9 +138,6 @@ public final class DatadogAgreementResourceInner implements JsonSerializable<Dat
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDatadogAgreementResourceInner;
-        });
+            });
     }
 }

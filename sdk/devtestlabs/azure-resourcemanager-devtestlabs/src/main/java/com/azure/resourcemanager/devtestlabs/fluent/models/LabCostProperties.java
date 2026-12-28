@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.devtestlabs.models.LabCostDetailsProperties;
 import com.azure.resourcemanager.devtestlabs.models.LabCostSummaryProperties;
@@ -251,12 +250,8 @@ public final class LabCostProperties implements JsonSerializable<LabCostProperti
      * @throws IOException If an error occurs while reading the LabCostProperties.
      */
     public static LabCostProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            LabCostProperties deserializedLabCostProperties = new LabCostProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.devtestlabs.implementation.ResourceManagerUtils.readObject(jsonReader,
+            LabCostProperties::new, (deserializedLabCostProperties, fieldName, reader) -> {
                 if ("targetCost".equals(fieldName)) {
                     deserializedLabCostProperties.targetCost = TargetCostProperties.fromJson(reader);
                 } else if ("labCostSummary".equals(fieldName)) {
@@ -287,9 +282,6 @@ public final class LabCostProperties implements JsonSerializable<LabCostProperti
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedLabCostProperties;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.confluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -85,12 +84,8 @@ public final class ClusterByokEntity implements JsonSerializable<ClusterByokEnti
      * @throws IOException If an error occurs while reading the ClusterByokEntity.
      */
     public static ClusterByokEntity fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ClusterByokEntity deserializedClusterByokEntity = new ClusterByokEntity();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.confluent.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ClusterByokEntity::new, (deserializedClusterByokEntity, fieldName, reader) -> {
                 if ("id".equals(fieldName)) {
                     deserializedClusterByokEntity.id = reader.getString();
                 } else if ("related".equals(fieldName)) {
@@ -100,9 +95,6 @@ public final class ClusterByokEntity implements JsonSerializable<ClusterByokEnti
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedClusterByokEntity;
-        });
+            });
     }
 }

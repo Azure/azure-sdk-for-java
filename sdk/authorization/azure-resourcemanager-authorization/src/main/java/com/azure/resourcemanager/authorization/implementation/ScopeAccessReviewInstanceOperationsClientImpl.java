@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.authorization.implementation;
 
+import static com.azure.resourcemanager.authorization.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.authorization.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -21,7 +24,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.authorization.fluent.ScopeAccessReviewInstanceOperationsClient;
 import com.azure.resourcemanager.authorization.models.RecordAllDecisionsProperties;
 import reactor.core.publisher.Mono;
@@ -105,37 +107,32 @@ public final class ScopeAccessReviewInstanceOperationsClientImpl implements Scop
             Context context);
     }
 
-    /**
-     * An action to stop an access review instance.
-     * 
-     * @param scope The scope of the resource.
-     * @param scheduleDefinitionId The id of the access review schedule definition.
-     * @param id The id of the access review instance.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
+    private static final String TWO_ZERO_TWO_ONE_ONE_TWO_ZERO_ONE_PREVIEW = "2021-12-01-preview";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> stopWithResponseAsync(String scope, String scheduleDefinitionId, String id) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (scheduleDefinitionId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter scheduleDefinitionId is required and cannot be null."));
+        if ((validationError = validateNotNull(scheduleDefinitionId, "scheduleDefinitionId")) != null) {
+            return Mono.error(validationError);
         }
-        if (id == null) {
-            return Mono.error(new IllegalArgumentException("Parameter id is required and cannot be null."));
+        if ((validationError = validateNotNull(id, "id")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2021-12-01-preview";
-        return FluxUtil.withContext(
-            context -> service.stop(this.client.getEndpoint(), apiVersion, scope, scheduleDefinitionId, id, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.stop(this.client.getEndpoint(), TWO_ZERO_TWO_ONE_ONE_TWO_ZERO_ONE_PREVIEW,
+            scope, scheduleDefinitionId, id, context), () -> this.client.getContext());
     }
 
     /**
@@ -153,113 +150,68 @@ public final class ScopeAccessReviewInstanceOperationsClientImpl implements Scop
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> stopWithResponseAsync(String scope, String scheduleDefinitionId, String id,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (scheduleDefinitionId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter scheduleDefinitionId is required and cannot be null."));
+        if ((validationError = validateNotNull(scheduleDefinitionId, "scheduleDefinitionId")) != null) {
+            return Mono.error(validationError);
         }
-        if (id == null) {
-            return Mono.error(new IllegalArgumentException("Parameter id is required and cannot be null."));
+        if ((validationError = validateNotNull(id, "id")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2021-12-01-preview";
         context = this.client.mergeContext(context);
-        return service.stop(this.client.getEndpoint(), apiVersion, scope, scheduleDefinitionId, id, context);
+        return service.stop(this.client.getEndpoint(), TWO_ZERO_TWO_ONE_ONE_TWO_ZERO_ONE_PREVIEW, scope,
+            scheduleDefinitionId, id, context);
     }
 
-    /**
-     * An action to stop an access review instance.
-     * 
-     * @param scope The scope of the resource.
-     * @param scheduleDefinitionId The id of the access review schedule definition.
-     * @param id The id of the access review instance.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> stopAsync(String scope, String scheduleDefinitionId, String id) {
         return stopWithResponseAsync(scope, scheduleDefinitionId, id).flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * An action to stop an access review instance.
-     * 
-     * @param scope The scope of the resource.
-     * @param scheduleDefinitionId The id of the access review schedule definition.
-     * @param id The id of the access review instance.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> stopWithResponse(String scope, String scheduleDefinitionId, String id, Context context) {
         return stopWithResponseAsync(scope, scheduleDefinitionId, id, context).block();
     }
 
-    /**
-     * An action to stop an access review instance.
-     * 
-     * @param scope The scope of the resource.
-     * @param scheduleDefinitionId The id of the access review schedule definition.
-     * @param id The id of the access review instance.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void stop(String scope, String scheduleDefinitionId, String id) {
         stopWithResponse(scope, scheduleDefinitionId, id, Context.NONE);
     }
 
-    /**
-     * An action to approve/deny all decisions for a review with certain filters.
-     * 
-     * @param scope The scope of the resource.
-     * @param scheduleDefinitionId The id of the access review schedule definition.
-     * @param id The id of the access review instance.
-     * @param properties Record all decisions payload.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> recordAllDecisionsWithResponseAsync(String scope, String scheduleDefinitionId,
         String id, RecordAllDecisionsProperties properties) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (scheduleDefinitionId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter scheduleDefinitionId is required and cannot be null."));
+        if ((validationError = validateNotNull(scheduleDefinitionId, "scheduleDefinitionId")) != null) {
+            return Mono.error(validationError);
         }
-        if (id == null) {
-            return Mono.error(new IllegalArgumentException("Parameter id is required and cannot be null."));
+        if ((validationError = validateNotNull(id, "id")) != null) {
+            return Mono.error(validationError);
         }
-        if (properties == null) {
-            return Mono.error(new IllegalArgumentException("Parameter properties is required and cannot be null."));
+        if ((validationError = validateNotNull(properties, "properties")) != null) {
+            return Mono.error(validationError);
         } else {
             properties.validate();
         }
-        final String apiVersion = "2021-12-01-preview";
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.recordAllDecisions(this.client.getEndpoint(), apiVersion, scope,
-                scheduleDefinitionId, id, contentType, properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.recordAllDecisions(this.client.getEndpoint(), TWO_ZERO_TWO_ONE_ONE_TWO_ZERO_ONE_PREVIEW,
+                scope, scheduleDefinitionId, id, APPLICATION_JSON, properties, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -278,44 +230,30 @@ public final class ScopeAccessReviewInstanceOperationsClientImpl implements Scop
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> recordAllDecisionsWithResponseAsync(String scope, String scheduleDefinitionId,
         String id, RecordAllDecisionsProperties properties, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (scheduleDefinitionId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter scheduleDefinitionId is required and cannot be null."));
+        if ((validationError = validateNotNull(scheduleDefinitionId, "scheduleDefinitionId")) != null) {
+            return Mono.error(validationError);
         }
-        if (id == null) {
-            return Mono.error(new IllegalArgumentException("Parameter id is required and cannot be null."));
+        if ((validationError = validateNotNull(id, "id")) != null) {
+            return Mono.error(validationError);
         }
-        if (properties == null) {
-            return Mono.error(new IllegalArgumentException("Parameter properties is required and cannot be null."));
+        if ((validationError = validateNotNull(properties, "properties")) != null) {
+            return Mono.error(validationError);
         } else {
             properties.validate();
         }
-        final String apiVersion = "2021-12-01-preview";
-        final String contentType = "application/json";
         context = this.client.mergeContext(context);
-        return service.recordAllDecisions(this.client.getEndpoint(), apiVersion, scope, scheduleDefinitionId, id,
-            contentType, properties, context);
+        return service.recordAllDecisions(this.client.getEndpoint(), TWO_ZERO_TWO_ONE_ONE_TWO_ZERO_ONE_PREVIEW, scope,
+            scheduleDefinitionId, id, APPLICATION_JSON, properties, context);
     }
 
-    /**
-     * An action to approve/deny all decisions for a review with certain filters.
-     * 
-     * @param scope The scope of the resource.
-     * @param scheduleDefinitionId The id of the access review schedule definition.
-     * @param id The id of the access review instance.
-     * @param properties Record all decisions payload.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> recordAllDecisionsAsync(String scope, String scheduleDefinitionId, String id,
         RecordAllDecisionsProperties properties) {
@@ -323,74 +261,39 @@ public final class ScopeAccessReviewInstanceOperationsClientImpl implements Scop
             .flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * An action to approve/deny all decisions for a review with certain filters.
-     * 
-     * @param scope The scope of the resource.
-     * @param scheduleDefinitionId The id of the access review schedule definition.
-     * @param id The id of the access review instance.
-     * @param properties Record all decisions payload.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> recordAllDecisionsWithResponse(String scope, String scheduleDefinitionId, String id,
         RecordAllDecisionsProperties properties, Context context) {
         return recordAllDecisionsWithResponseAsync(scope, scheduleDefinitionId, id, properties, context).block();
     }
 
-    /**
-     * An action to approve/deny all decisions for a review with certain filters.
-     * 
-     * @param scope The scope of the resource.
-     * @param scheduleDefinitionId The id of the access review schedule definition.
-     * @param id The id of the access review instance.
-     * @param properties Record all decisions payload.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void recordAllDecisions(String scope, String scheduleDefinitionId, String id,
         RecordAllDecisionsProperties properties) {
         recordAllDecisionsWithResponse(scope, scheduleDefinitionId, id, properties, Context.NONE);
     }
 
-    /**
-     * An action to reset all decisions for an access review instance.
-     * 
-     * @param scope The scope of the resource.
-     * @param scheduleDefinitionId The id of the access review schedule definition.
-     * @param id The id of the access review instance.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> resetDecisionsWithResponseAsync(String scope, String scheduleDefinitionId, String id) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (scheduleDefinitionId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter scheduleDefinitionId is required and cannot be null."));
+        if ((validationError = validateNotNull(scheduleDefinitionId, "scheduleDefinitionId")) != null) {
+            return Mono.error(validationError);
         }
-        if (id == null) {
-            return Mono.error(new IllegalArgumentException("Parameter id is required and cannot be null."));
+        if ((validationError = validateNotNull(id, "id")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2021-12-01-preview";
-        return FluxUtil
-            .withContext(context -> service.resetDecisions(this.client.getEndpoint(), apiVersion, scope,
-                scheduleDefinitionId, id, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.resetDecisions(this.client.getEndpoint(),
+            TWO_ZERO_TWO_ONE_ONE_TWO_ZERO_ONE_PREVIEW, scope, scheduleDefinitionId, id, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -408,106 +311,62 @@ public final class ScopeAccessReviewInstanceOperationsClientImpl implements Scop
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> resetDecisionsWithResponseAsync(String scope, String scheduleDefinitionId, String id,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (scheduleDefinitionId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter scheduleDefinitionId is required and cannot be null."));
+        if ((validationError = validateNotNull(scheduleDefinitionId, "scheduleDefinitionId")) != null) {
+            return Mono.error(validationError);
         }
-        if (id == null) {
-            return Mono.error(new IllegalArgumentException("Parameter id is required and cannot be null."));
+        if ((validationError = validateNotNull(id, "id")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2021-12-01-preview";
         context = this.client.mergeContext(context);
-        return service.resetDecisions(this.client.getEndpoint(), apiVersion, scope, scheduleDefinitionId, id, context);
+        return service.resetDecisions(this.client.getEndpoint(), TWO_ZERO_TWO_ONE_ONE_TWO_ZERO_ONE_PREVIEW, scope,
+            scheduleDefinitionId, id, context);
     }
 
-    /**
-     * An action to reset all decisions for an access review instance.
-     * 
-     * @param scope The scope of the resource.
-     * @param scheduleDefinitionId The id of the access review schedule definition.
-     * @param id The id of the access review instance.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> resetDecisionsAsync(String scope, String scheduleDefinitionId, String id) {
         return resetDecisionsWithResponseAsync(scope, scheduleDefinitionId, id).flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * An action to reset all decisions for an access review instance.
-     * 
-     * @param scope The scope of the resource.
-     * @param scheduleDefinitionId The id of the access review schedule definition.
-     * @param id The id of the access review instance.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> resetDecisionsWithResponse(String scope, String scheduleDefinitionId, String id,
         Context context) {
         return resetDecisionsWithResponseAsync(scope, scheduleDefinitionId, id, context).block();
     }
 
-    /**
-     * An action to reset all decisions for an access review instance.
-     * 
-     * @param scope The scope of the resource.
-     * @param scheduleDefinitionId The id of the access review schedule definition.
-     * @param id The id of the access review instance.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void resetDecisions(String scope, String scheduleDefinitionId, String id) {
         resetDecisionsWithResponse(scope, scheduleDefinitionId, id, Context.NONE);
     }
 
-    /**
-     * An action to apply all decisions for an access review instance.
-     * 
-     * @param scope The scope of the resource.
-     * @param scheduleDefinitionId The id of the access review schedule definition.
-     * @param id The id of the access review instance.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> applyDecisionsWithResponseAsync(String scope, String scheduleDefinitionId, String id) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (scheduleDefinitionId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter scheduleDefinitionId is required and cannot be null."));
+        if ((validationError = validateNotNull(scheduleDefinitionId, "scheduleDefinitionId")) != null) {
+            return Mono.error(validationError);
         }
-        if (id == null) {
-            return Mono.error(new IllegalArgumentException("Parameter id is required and cannot be null."));
+        if ((validationError = validateNotNull(id, "id")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2021-12-01-preview";
-        return FluxUtil
-            .withContext(context -> service.applyDecisions(this.client.getEndpoint(), apiVersion, scope,
-                scheduleDefinitionId, id, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.applyDecisions(this.client.getEndpoint(),
+            TWO_ZERO_TWO_ONE_ONE_TWO_ZERO_ONE_PREVIEW, scope, scheduleDefinitionId, id, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -525,106 +384,62 @@ public final class ScopeAccessReviewInstanceOperationsClientImpl implements Scop
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> applyDecisionsWithResponseAsync(String scope, String scheduleDefinitionId, String id,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (scheduleDefinitionId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter scheduleDefinitionId is required and cannot be null."));
+        if ((validationError = validateNotNull(scheduleDefinitionId, "scheduleDefinitionId")) != null) {
+            return Mono.error(validationError);
         }
-        if (id == null) {
-            return Mono.error(new IllegalArgumentException("Parameter id is required and cannot be null."));
+        if ((validationError = validateNotNull(id, "id")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2021-12-01-preview";
         context = this.client.mergeContext(context);
-        return service.applyDecisions(this.client.getEndpoint(), apiVersion, scope, scheduleDefinitionId, id, context);
+        return service.applyDecisions(this.client.getEndpoint(), TWO_ZERO_TWO_ONE_ONE_TWO_ZERO_ONE_PREVIEW, scope,
+            scheduleDefinitionId, id, context);
     }
 
-    /**
-     * An action to apply all decisions for an access review instance.
-     * 
-     * @param scope The scope of the resource.
-     * @param scheduleDefinitionId The id of the access review schedule definition.
-     * @param id The id of the access review instance.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> applyDecisionsAsync(String scope, String scheduleDefinitionId, String id) {
         return applyDecisionsWithResponseAsync(scope, scheduleDefinitionId, id).flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * An action to apply all decisions for an access review instance.
-     * 
-     * @param scope The scope of the resource.
-     * @param scheduleDefinitionId The id of the access review schedule definition.
-     * @param id The id of the access review instance.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> applyDecisionsWithResponse(String scope, String scheduleDefinitionId, String id,
         Context context) {
         return applyDecisionsWithResponseAsync(scope, scheduleDefinitionId, id, context).block();
     }
 
-    /**
-     * An action to apply all decisions for an access review instance.
-     * 
-     * @param scope The scope of the resource.
-     * @param scheduleDefinitionId The id of the access review schedule definition.
-     * @param id The id of the access review instance.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void applyDecisions(String scope, String scheduleDefinitionId, String id) {
         applyDecisionsWithResponse(scope, scheduleDefinitionId, id, Context.NONE);
     }
 
-    /**
-     * An action to send reminders for an access review instance.
-     * 
-     * @param scope The scope of the resource.
-     * @param scheduleDefinitionId The id of the access review schedule definition.
-     * @param id The id of the access review instance.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> sendRemindersWithResponseAsync(String scope, String scheduleDefinitionId, String id) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (scheduleDefinitionId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter scheduleDefinitionId is required and cannot be null."));
+        if ((validationError = validateNotNull(scheduleDefinitionId, "scheduleDefinitionId")) != null) {
+            return Mono.error(validationError);
         }
-        if (id == null) {
-            return Mono.error(new IllegalArgumentException("Parameter id is required and cannot be null."));
+        if ((validationError = validateNotNull(id, "id")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2021-12-01-preview";
-        return FluxUtil
-            .withContext(context -> service.sendReminders(this.client.getEndpoint(), apiVersion, scope,
-                scheduleDefinitionId, id, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.sendReminders(this.client.getEndpoint(),
+            TWO_ZERO_TWO_ONE_ONE_TWO_ZERO_ONE_PREVIEW, scope, scheduleDefinitionId, id, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -642,69 +457,38 @@ public final class ScopeAccessReviewInstanceOperationsClientImpl implements Scop
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> sendRemindersWithResponseAsync(String scope, String scheduleDefinitionId, String id,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (scheduleDefinitionId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter scheduleDefinitionId is required and cannot be null."));
+        if ((validationError = validateNotNull(scheduleDefinitionId, "scheduleDefinitionId")) != null) {
+            return Mono.error(validationError);
         }
-        if (id == null) {
-            return Mono.error(new IllegalArgumentException("Parameter id is required and cannot be null."));
+        if ((validationError = validateNotNull(id, "id")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2021-12-01-preview";
         context = this.client.mergeContext(context);
-        return service.sendReminders(this.client.getEndpoint(), apiVersion, scope, scheduleDefinitionId, id, context);
+        return service.sendReminders(this.client.getEndpoint(), TWO_ZERO_TWO_ONE_ONE_TWO_ZERO_ONE_PREVIEW, scope,
+            scheduleDefinitionId, id, context);
     }
 
-    /**
-     * An action to send reminders for an access review instance.
-     * 
-     * @param scope The scope of the resource.
-     * @param scheduleDefinitionId The id of the access review schedule definition.
-     * @param id The id of the access review instance.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> sendRemindersAsync(String scope, String scheduleDefinitionId, String id) {
         return sendRemindersWithResponseAsync(scope, scheduleDefinitionId, id).flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * An action to send reminders for an access review instance.
-     * 
-     * @param scope The scope of the resource.
-     * @param scheduleDefinitionId The id of the access review schedule definition.
-     * @param id The id of the access review instance.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> sendRemindersWithResponse(String scope, String scheduleDefinitionId, String id,
         Context context) {
         return sendRemindersWithResponseAsync(scope, scheduleDefinitionId, id, context).block();
     }
 
-    /**
-     * An action to send reminders for an access review instance.
-     * 
-     * @param scope The scope of the resource.
-     * @param scheduleDefinitionId The id of the access review schedule definition.
-     * @param id The id of the access review instance.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void sendReminders(String scope, String scheduleDefinitionId, String id) {
         sendRemindersWithResponse(scope, scheduleDefinitionId, id, Context.NONE);

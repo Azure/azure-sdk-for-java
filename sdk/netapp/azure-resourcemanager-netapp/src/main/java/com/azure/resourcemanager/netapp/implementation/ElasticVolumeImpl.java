@@ -107,10 +107,7 @@ public final class ElasticVolumeImpl implements ElasticVolume, ElasticVolume.Def
     }
 
     public ElasticVolume create() {
-        this.innerObject = serviceManager.serviceClient()
-            .getElasticVolumes()
-            .createOrUpdate(resourceGroupName, accountName, poolName, volumeName, this.innerModel(), Context.NONE);
-        return this;
+        return this.create(Context.NONE);
     }
 
     public ElasticVolume create(Context context) {
@@ -132,10 +129,7 @@ public final class ElasticVolumeImpl implements ElasticVolume, ElasticVolume.Def
     }
 
     public ElasticVolume apply() {
-        this.innerObject = serviceManager.serviceClient()
-            .getElasticVolumes()
-            .update(resourceGroupName, accountName, poolName, volumeName, updateBody, Context.NONE);
-        return this;
+        return this.apply(Context.NONE);
     }
 
     public ElasticVolume apply(Context context) {
@@ -164,11 +158,7 @@ public final class ElasticVolumeImpl implements ElasticVolume, ElasticVolume.Def
     }
 
     public ElasticVolume refresh() {
-        this.innerObject = serviceManager.serviceClient()
-            .getElasticVolumes()
-            .getWithResponse(resourceGroupName, accountName, poolName, volumeName, Context.NONE)
-            .getValue();
-        return this;
+        return this.refresh(Context.NONE);
     }
 
     public ElasticVolume refresh(Context context) {

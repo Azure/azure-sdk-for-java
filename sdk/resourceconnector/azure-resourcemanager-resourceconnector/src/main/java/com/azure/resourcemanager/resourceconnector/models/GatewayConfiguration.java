@@ -7,7 +7,6 @@ package com.azure.resourcemanager.resourceconnector.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -66,20 +65,13 @@ public final class GatewayConfiguration implements JsonSerializable<GatewayConfi
      * @throws IOException If an error occurs while reading the GatewayConfiguration.
      */
     public static GatewayConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            GatewayConfiguration deserializedGatewayConfiguration = new GatewayConfiguration();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.resourceconnector.implementation.ResourceManagerUtils.readObject(jsonReader,
+            GatewayConfiguration::new, (deserializedGatewayConfiguration, fieldName, reader) -> {
                 if ("version".equals(fieldName)) {
                     deserializedGatewayConfiguration.version = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedGatewayConfiguration;
-        });
+            });
     }
 }

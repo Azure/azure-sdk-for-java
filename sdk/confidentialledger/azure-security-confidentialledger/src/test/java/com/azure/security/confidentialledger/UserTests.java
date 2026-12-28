@@ -9,7 +9,6 @@ import com.azure.core.http.rest.RequestOptions;
 import com.azure.core.http.rest.Response;
 import com.azure.core.test.TestMode;
 import com.azure.core.util.BinaryData;
-import com.azure.identity.DefaultAzureCredentialBuilder;
 import com.azure.json.models.JsonObject;
 import com.azure.json.models.JsonString;
 import org.junit.jupiter.api.Assertions;
@@ -30,9 +29,7 @@ public final class UserTests extends ConfidentialLedgerClientTestBase {
             oid = SANITIZED_USER_OID;
         } else {
             // In live/record mode, get the current user's OID from the access token
-            AccessToken token = new DefaultAzureCredentialBuilder().build()
-                .getToken(new TokenRequestContext().addScopes("https://confidential-ledger.azure.com/.default"))
-                .block();
+            AccessToken token = ledgerCredential.getToken(new TokenRequestContext().addScopes(LEDGER_SCOPE)).block();
             Assertions.assertNotNull(token, "Should be able to get an access token");
 
             // Decode JWT payload to extract oid claim

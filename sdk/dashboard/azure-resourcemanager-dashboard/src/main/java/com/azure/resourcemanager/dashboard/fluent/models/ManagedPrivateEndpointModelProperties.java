@@ -7,7 +7,6 @@ package com.azure.resourcemanager.dashboard.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.dashboard.models.ManagedPrivateEndpointConnectionState;
 import com.azure.resourcemanager.dashboard.models.ProvisioningState;
@@ -224,13 +223,9 @@ public final class ManagedPrivateEndpointModelProperties
      * @throws IOException If an error occurs while reading the ManagedPrivateEndpointModelProperties.
      */
     public static ManagedPrivateEndpointModelProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ManagedPrivateEndpointModelProperties deserializedManagedPrivateEndpointModelProperties
-                = new ManagedPrivateEndpointModelProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.dashboard.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ManagedPrivateEndpointModelProperties::new,
+            (deserializedManagedPrivateEndpointModelProperties, fieldName, reader) -> {
                 if ("provisioningState".equals(fieldName)) {
                     deserializedManagedPrivateEndpointModelProperties.provisioningState
                         = ProvisioningState.fromString(reader.getString());
@@ -253,9 +248,6 @@ public final class ManagedPrivateEndpointModelProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedManagedPrivateEndpointModelProperties;
-        });
+            });
     }
 }

@@ -11,7 +11,7 @@ public final class EdgeMachineSecurityPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         EdgeMachineSecurityProperties model = BinaryData.fromString(
-            "{\"provisioningState\":\"DisableInProgress\",\"securityComplianceStatus\":{\"fipsStatus\":\"Compliant\",\"secureBootStatus\":\"Pending\",\"encryptionAtRestStatus\":\"Pending\",\"seLinuxPolicyStatus\":\"Pending\",\"securityBaselineStatus\":\"Compliant\"},\"registrationTimestamp\":\"2021-01-25T05:53:36Z\",\"lastSyncTimestamp\":\"2021-10-09T17:50:02Z\"}")
+            "{\"provisioningState\":\"Failed\",\"securityComplianceStatus\":{\"fipsStatus\":\"Pending\",\"secureBootStatus\":\"Compliant\",\"encryptionAtRestStatus\":\"Compliant\",\"seLinuxPolicyStatus\":\"Compliant\",\"securityBaselineStatus\":\"Pending\"},\"registrationTimestamp\":\"2021-10-28T10:14:09Z\",\"lastSyncTimestamp\":\"2021-06-23T06:37:38Z\"}")
             .toObject(EdgeMachineSecurityProperties.class);
     }
 

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.vm.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -72,13 +71,9 @@ public final class NetworkSecurityGroupStatusProvisioningStatus
      * @throws IOException If an error occurs while reading the NetworkSecurityGroupStatusProvisioningStatus.
      */
     public static NetworkSecurityGroupStatusProvisioningStatus fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NetworkSecurityGroupStatusProvisioningStatus deserializedNetworkSecurityGroupStatusProvisioningStatus
-                = new NetworkSecurityGroupStatusProvisioningStatus();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.vm.implementation.ResourceManagerUtils.readObject(jsonReader,
+            NetworkSecurityGroupStatusProvisioningStatus::new,
+            (deserializedNetworkSecurityGroupStatusProvisioningStatus, fieldName, reader) -> {
                 if ("operationId".equals(fieldName)) {
                     deserializedNetworkSecurityGroupStatusProvisioningStatus.operationId = reader.getString();
                 } else if ("status".equals(fieldName)) {
@@ -87,9 +82,6 @@ public final class NetworkSecurityGroupStatusProvisioningStatus
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNetworkSecurityGroupStatusProvisioningStatus;
-        });
+            });
     }
 }

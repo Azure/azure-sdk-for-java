@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.authorization.implementation;
 
+import static com.azure.resourcemanager.authorization.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.authorization.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
 import com.azure.core.annotation.Headers;
@@ -20,7 +23,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.authorization.fluent.AccessReviewHistoryDefinitionInstancesClient;
 import com.azure.resourcemanager.authorization.fluent.models.AccessReviewHistoryInstanceInner;
 import reactor.core.publisher.Mono;
@@ -69,42 +71,36 @@ public final class AccessReviewHistoryDefinitionInstancesClientImpl
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    /**
-     * Generates a uri which can be used to retrieve review history data. This URI has a TTL of 1 day and can be
-     * retrieved by fetching the accessReviewHistoryDefinition object.
-     * 
-     * @param historyDefinitionId The id of the access review history definition.
-     * @param instanceId The id of the access review history definition instance to generate a URI for.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return access Review History Definition Instance along with {@link Response} on successful completion of
-     * {@link Mono}.
-     */
+    private static final String TWO_ZERO_TWO_ONE_ONE_TWO_ZERO_ONE_PREVIEW = "2021-12-01-preview";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<AccessReviewHistoryInstanceInner>>
         generateDownloadUriWithResponseAsync(String historyDefinitionId, String instanceId) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(historyDefinitionId, "historyDefinitionId")) != null) {
+            return Mono.error(validationError);
         }
-        if (historyDefinitionId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter historyDefinitionId is required and cannot be null."));
+        if ((validationError = validateNotNull(instanceId, "instanceId")) != null) {
+            return Mono.error(validationError);
         }
-        if (instanceId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter instanceId is required and cannot be null."));
-        }
-        final String apiVersion = "2021-12-01-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.generateDownloadUri(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), historyDefinitionId, instanceId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.generateDownloadUri(this.client.getEndpoint(), TWO_ZERO_TWO_ONE_ONE_TWO_ZERO_ONE_PREVIEW,
+                this.client.getSubscriptionId(), historyDefinitionId, instanceId, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -123,39 +119,22 @@ public final class AccessReviewHistoryDefinitionInstancesClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AccessReviewHistoryInstanceInner>>
         generateDownloadUriWithResponseAsync(String historyDefinitionId, String instanceId, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(historyDefinitionId, "historyDefinitionId")) != null) {
+            return Mono.error(validationError);
         }
-        if (historyDefinitionId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter historyDefinitionId is required and cannot be null."));
+        if ((validationError = validateNotNull(instanceId, "instanceId")) != null) {
+            return Mono.error(validationError);
         }
-        if (instanceId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter instanceId is required and cannot be null."));
-        }
-        final String apiVersion = "2021-12-01-preview";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.generateDownloadUri(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            historyDefinitionId, instanceId, accept, context);
+        return service.generateDownloadUri(this.client.getEndpoint(), TWO_ZERO_TWO_ONE_ONE_TWO_ZERO_ONE_PREVIEW,
+            this.client.getSubscriptionId(), historyDefinitionId, instanceId, APPLICATION_JSON, context);
     }
 
-    /**
-     * Generates a uri which can be used to retrieve review history data. This URI has a TTL of 1 day and can be
-     * retrieved by fetching the accessReviewHistoryDefinition object.
-     * 
-     * @param historyDefinitionId The id of the access review history definition.
-     * @param instanceId The id of the access review history definition instance to generate a URI for.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return access Review History Definition Instance on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<AccessReviewHistoryInstanceInner> generateDownloadUriAsync(String historyDefinitionId,
         String instanceId) {
@@ -163,35 +142,14 @@ public final class AccessReviewHistoryDefinitionInstancesClientImpl
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Generates a uri which can be used to retrieve review history data. This URI has a TTL of 1 day and can be
-     * retrieved by fetching the accessReviewHistoryDefinition object.
-     * 
-     * @param historyDefinitionId The id of the access review history definition.
-     * @param instanceId The id of the access review history definition instance to generate a URI for.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return access Review History Definition Instance along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AccessReviewHistoryInstanceInner> generateDownloadUriWithResponse(String historyDefinitionId,
         String instanceId, Context context) {
         return generateDownloadUriWithResponseAsync(historyDefinitionId, instanceId, context).block();
     }
 
-    /**
-     * Generates a uri which can be used to retrieve review history data. This URI has a TTL of 1 day and can be
-     * retrieved by fetching the accessReviewHistoryDefinition object.
-     * 
-     * @param historyDefinitionId The id of the access review history definition.
-     * @param instanceId The id of the access review history definition instance to generate a URI for.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return access Review History Definition Instance.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AccessReviewHistoryInstanceInner generateDownloadUri(String historyDefinitionId, String instanceId) {
         return generateDownloadUriWithResponse(historyDefinitionId, instanceId, Context.NONE).getValue();

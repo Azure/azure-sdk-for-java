@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -200,12 +199,8 @@ public final class KeyValueProperties implements JsonSerializable<KeyValueProper
      * @throws IOException If an error occurs while reading the KeyValueProperties.
      */
     public static KeyValueProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            KeyValueProperties deserializedKeyValueProperties = new KeyValueProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appconfiguration.implementation.ResourceManagerUtils.readObject(jsonReader,
+            KeyValueProperties::new, (deserializedKeyValueProperties, fieldName, reader) -> {
                 if ("key".equals(fieldName)) {
                     deserializedKeyValueProperties.key = reader.getString();
                 } else if ("label".equals(fieldName)) {
@@ -227,9 +222,6 @@ public final class KeyValueProperties implements JsonSerializable<KeyValueProper
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedKeyValueProperties;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.kubernetesconfiguration.extensions.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -120,12 +119,8 @@ public final class AccessDetail implements JsonSerializable<AccessDetail> {
      * @throws IOException If an error occurs while reading the AccessDetail.
      */
     public static AccessDetail fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AccessDetail deserializedAccessDetail = new AccessDetail();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.kubernetesconfiguration.extensions.implementation.ResourceManagerUtils
+            .readObject(jsonReader, AccessDetail::new, (deserializedAccessDetail, fieldName, reader) -> {
                 if ("entity".equals(fieldName)) {
                     deserializedAccessDetail.entity = reader.getString();
                 } else if ("allowedActions".equals(fieldName)) {
@@ -136,9 +131,6 @@ public final class AccessDetail implements JsonSerializable<AccessDetail> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAccessDetail;
-        });
+            });
     }
 }

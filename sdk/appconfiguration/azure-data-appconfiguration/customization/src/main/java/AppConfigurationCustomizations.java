@@ -76,6 +76,9 @@ public class AppConfigurationCustomizations extends Customization {
     // and references to AzureAppConfigurationServiceVersion. The hand-written public client surface
     // (ConfigurationClient/AsyncClient/Builder) targets ConfigurationClientImpl + ConfigurationServiceVersion,
     // so rewrite both the class name and the service-version type, and move the file to the expected path.
+    // The generator passes only Java sources to customization and writes native-image JSON afterward.
+    // Until it supports post-customization names, regeneration also requires correcting proxy-config.json to
+    // ConfigurationClientImpl$ConfigurationClientService. NativeImageConfigurationTest guards that registration.
     private static void renameGeneratedImpl(Editor editor, Logger logger) {
         String content = editor.getContents().get(GENERATED_IMPL_PATH);
         if (content == null) {

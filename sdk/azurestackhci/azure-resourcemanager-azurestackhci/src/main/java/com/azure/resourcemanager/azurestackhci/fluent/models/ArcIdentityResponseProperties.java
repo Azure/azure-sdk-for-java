@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -100,13 +99,8 @@ public final class ArcIdentityResponseProperties implements JsonSerializable<Arc
      * @throws IOException If an error occurs while reading the ArcIdentityResponseProperties.
      */
     public static ArcIdentityResponseProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ArcIdentityResponseProperties deserializedArcIdentityResponseProperties
-                = new ArcIdentityResponseProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ArcIdentityResponseProperties::new, (deserializedArcIdentityResponseProperties, fieldName, reader) -> {
                 if ("arcApplicationClientId".equals(fieldName)) {
                     deserializedArcIdentityResponseProperties.arcApplicationClientId = reader.getString();
                 } else if ("arcApplicationTenantId".equals(fieldName)) {
@@ -118,9 +112,6 @@ public final class ArcIdentityResponseProperties implements JsonSerializable<Arc
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedArcIdentityResponseProperties;
-        });
+            });
     }
 }

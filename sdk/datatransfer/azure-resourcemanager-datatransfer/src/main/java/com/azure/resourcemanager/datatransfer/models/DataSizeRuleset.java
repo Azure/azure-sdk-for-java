@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datatransfer.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -98,12 +97,8 @@ public final class DataSizeRuleset implements JsonSerializable<DataSizeRuleset> 
      * @throws IOException If an error occurs while reading the DataSizeRuleset.
      */
     public static DataSizeRuleset fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DataSizeRuleset deserializedDataSizeRuleset = new DataSizeRuleset();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datatransfer.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DataSizeRuleset::new, (deserializedDataSizeRuleset, fieldName, reader) -> {
                 if ("maximum".equals(fieldName)) {
                     deserializedDataSizeRuleset.maximum = reader.getNullable(JsonReader::getLong);
                 } else if ("minimum".equals(fieldName)) {
@@ -111,9 +106,6 @@ public final class DataSizeRuleset implements JsonSerializable<DataSizeRuleset> 
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDataSizeRuleset;
-        });
+            });
     }
 }

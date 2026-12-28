@@ -7,7 +7,6 @@ package com.azure.resourcemanager.resourceconnector.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -69,12 +68,8 @@ public final class UpgradeGraphProperties implements JsonSerializable<UpgradeGra
      * @throws IOException If an error occurs while reading the UpgradeGraphProperties.
      */
     public static UpgradeGraphProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            UpgradeGraphProperties deserializedUpgradeGraphProperties = new UpgradeGraphProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.resourceconnector.implementation.ResourceManagerUtils.readObject(jsonReader,
+            UpgradeGraphProperties::new, (deserializedUpgradeGraphProperties, fieldName, reader) -> {
                 if ("applianceVersion".equals(fieldName)) {
                     deserializedUpgradeGraphProperties.applianceVersion = reader.getString();
                 } else if ("supportedVersions".equals(fieldName)) {
@@ -84,9 +79,6 @@ public final class UpgradeGraphProperties implements JsonSerializable<UpgradeGra
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedUpgradeGraphProperties;
-        });
+            });
     }
 }

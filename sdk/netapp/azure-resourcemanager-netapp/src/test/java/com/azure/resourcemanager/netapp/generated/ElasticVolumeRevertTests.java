@@ -12,14 +12,14 @@ public final class ElasticVolumeRevertTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ElasticVolumeRevert model
-            = BinaryData.fromString("{\"snapshotResourceId\":\"ruzslzoj\"}").toObject(ElasticVolumeRevert.class);
-        Assertions.assertEquals("ruzslzoj", model.snapshotResourceId());
+            = BinaryData.fromString("{\"snapshotResourceId\":\"geyzihgrkyuiz\"}").toObject(ElasticVolumeRevert.class);
+        Assertions.assertEquals("geyzihgrkyuiz", model.snapshotResourceId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ElasticVolumeRevert model = new ElasticVolumeRevert().withSnapshotResourceId("ruzslzoj");
+        ElasticVolumeRevert model = new ElasticVolumeRevert().withSnapshotResourceId("geyzihgrkyuiz");
         model = BinaryData.fromObject(model).toObject(ElasticVolumeRevert.class);
-        Assertions.assertEquals("ruzslzoj", model.snapshotResourceId());
+        Assertions.assertEquals("geyzihgrkyuiz", model.snapshotResourceId());
     }
 }

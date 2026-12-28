@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.securityinsights.implementation;
 
+import static com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,7 +25,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.securityinsights.fluent.SentinelOnboardingStatesClient;
 import com.azure.resourcemanager.securityinsights.fluent.models.SentinelOnboardingStateInner;
 import com.azure.resourcemanager.securityinsights.fluent.models.SentinelOnboardingStatesListInner;
@@ -142,6 +143,8 @@ public final class SentinelOnboardingStatesClientImpl implements SentinelOnboard
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get Sentinel onboarding state.
      * 
@@ -156,12 +159,9 @@ public final class SentinelOnboardingStatesClientImpl implements SentinelOnboard
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SentinelOnboardingStateInner>> getWithResponseAsync(String resourceGroupName,
         String workspaceName, String sentinelOnboardingStateName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, sentinelOnboardingStateName, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, sentinelOnboardingStateName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -182,37 +182,15 @@ public final class SentinelOnboardingStatesClientImpl implements SentinelOnboard
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get Sentinel onboarding state.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the monitor workspace.
-     * @param sentinelOnboardingStateName The Sentinel onboarding state name. Supports - default.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return sentinel onboarding state along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SentinelOnboardingStateInner> getWithResponse(String resourceGroupName, String workspaceName,
         String sentinelOnboardingStateName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, workspaceName, sentinelOnboardingStateName, accept, context);
+            resourceGroupName, workspaceName, sentinelOnboardingStateName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get Sentinel onboarding state.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the monitor workspace.
-     * @param sentinelOnboardingStateName The Sentinel onboarding state name. Supports - default.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return sentinel onboarding state.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SentinelOnboardingStateInner get(String resourceGroupName, String workspaceName,
         String sentinelOnboardingStateName) {
@@ -235,12 +213,9 @@ public final class SentinelOnboardingStatesClientImpl implements SentinelOnboard
     private Mono<Response<SentinelOnboardingStateInner>> createWithResponseAsync(String resourceGroupName,
         String workspaceName, String sentinelOnboardingStateName,
         SentinelOnboardingStateInner sentinelOnboardingStateParameter) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, sentinelOnboardingStateName, accept,
-                sentinelOnboardingStateParameter, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, sentinelOnboardingStateName,
+            APPLICATION_JSON, sentinelOnboardingStateParameter, context), () -> this.client.getContext());
     }
 
     /**
@@ -262,40 +237,17 @@ public final class SentinelOnboardingStatesClientImpl implements SentinelOnboard
             sentinelOnboardingStateParameter).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Create Sentinel onboarding state.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the workspace.
-     * @param sentinelOnboardingStateName The Sentinel onboarding state name. Supports - default.
-     * @param sentinelOnboardingStateParameter The Sentinel onboarding state parameter.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return sentinel onboarding state along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SentinelOnboardingStateInner> createWithResponse(String resourceGroupName, String workspaceName,
         String sentinelOnboardingStateName, SentinelOnboardingStateInner sentinelOnboardingStateParameter,
         Context context) {
-        final String accept = "application/json";
         return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, sentinelOnboardingStateName, accept,
-            sentinelOnboardingStateParameter, context);
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, sentinelOnboardingStateName,
+            APPLICATION_JSON, sentinelOnboardingStateParameter, context);
     }
 
-    /**
-     * Create Sentinel onboarding state.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the workspace.
-     * @param sentinelOnboardingStateName The Sentinel onboarding state name. Supports - default.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return sentinel onboarding state.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SentinelOnboardingStateInner create(String resourceGroupName, String workspaceName,
         String sentinelOnboardingStateName) {
@@ -318,9 +270,9 @@ public final class SentinelOnboardingStatesClientImpl implements SentinelOnboard
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String workspaceName,
         String sentinelOnboardingStateName) {
-        return FluxUtil.withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, sentinelOnboardingStateName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, sentinelOnboardingStateName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -340,18 +292,7 @@ public final class SentinelOnboardingStatesClientImpl implements SentinelOnboard
             .flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Delete Sentinel onboarding state.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the monitor workspace.
-     * @param sentinelOnboardingStateName The Sentinel onboarding state name. Supports - default.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String resourceGroupName, String workspaceName,
         String sentinelOnboardingStateName, Context context) {
@@ -359,16 +300,7 @@ public final class SentinelOnboardingStatesClientImpl implements SentinelOnboard
             this.client.getSubscriptionId(), resourceGroupName, workspaceName, sentinelOnboardingStateName, context);
     }
 
-    /**
-     * Delete Sentinel onboarding state.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the monitor workspace.
-     * @param sentinelOnboardingStateName The Sentinel onboarding state name. Supports - default.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String workspaceName, String sentinelOnboardingStateName) {
         deleteWithResponse(resourceGroupName, workspaceName, sentinelOnboardingStateName, Context.NONE);
@@ -387,11 +319,10 @@ public final class SentinelOnboardingStatesClientImpl implements SentinelOnboard
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SentinelOnboardingStatesListInner>> listWithResponseAsync(String resourceGroupName,
         String workspaceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, workspaceName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -409,35 +340,15 @@ public final class SentinelOnboardingStatesClientImpl implements SentinelOnboard
         return listWithResponseAsync(resourceGroupName, workspaceName).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets all Sentinel onboarding states.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the workspace.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all Sentinel onboarding states along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SentinelOnboardingStatesListInner> listWithResponse(String resourceGroupName, String workspaceName,
         Context context) {
-        final String accept = "application/json";
         return service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, workspaceName, accept, context);
+            resourceGroupName, workspaceName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets all Sentinel onboarding states.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the workspace.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all Sentinel onboarding states.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SentinelOnboardingStatesListInner list(String resourceGroupName, String workspaceName) {
         return listWithResponse(resourceGroupName, workspaceName, Context.NONE).getValue();

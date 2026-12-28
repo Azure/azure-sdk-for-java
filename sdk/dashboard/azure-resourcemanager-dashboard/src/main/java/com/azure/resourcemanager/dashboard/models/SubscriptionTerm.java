@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -90,12 +89,8 @@ public final class SubscriptionTerm implements JsonSerializable<SubscriptionTerm
      * @throws IOException If an error occurs while reading the SubscriptionTerm.
      */
     public static SubscriptionTerm fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SubscriptionTerm deserializedSubscriptionTerm = new SubscriptionTerm();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.dashboard.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SubscriptionTerm::new, (deserializedSubscriptionTerm, fieldName, reader) -> {
                 if ("termUnit".equals(fieldName)) {
                     deserializedSubscriptionTerm.termUnit = reader.getString();
                 } else if ("startDate".equals(fieldName)) {
@@ -107,9 +102,6 @@ public final class SubscriptionTerm implements JsonSerializable<SubscriptionTerm
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSubscriptionTerm;
-        });
+            });
     }
 }

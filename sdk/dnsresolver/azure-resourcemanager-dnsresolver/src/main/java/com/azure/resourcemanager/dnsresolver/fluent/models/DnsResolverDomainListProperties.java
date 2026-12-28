@@ -7,7 +7,6 @@ package com.azure.resourcemanager.dnsresolver.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.dnsresolver.models.ProvisioningState;
 import java.io.IOException;
@@ -114,13 +113,8 @@ public final class DnsResolverDomainListProperties implements JsonSerializable<D
      * @throws IOException If an error occurs while reading the DnsResolverDomainListProperties.
      */
     public static DnsResolverDomainListProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DnsResolverDomainListProperties deserializedDnsResolverDomainListProperties
-                = new DnsResolverDomainListProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.dnsresolver.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DnsResolverDomainListProperties::new, (deserializedDnsResolverDomainListProperties, fieldName, reader) -> {
                 if ("domains".equals(fieldName)) {
                     List<String> domains = reader.readArray(reader1 -> reader1.getString());
                     deserializedDnsResolverDomainListProperties.domains = domains;
@@ -134,9 +128,6 @@ public final class DnsResolverDomainListProperties implements JsonSerializable<D
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDnsResolverDomainListProperties;
-        });
+            });
     }
 }

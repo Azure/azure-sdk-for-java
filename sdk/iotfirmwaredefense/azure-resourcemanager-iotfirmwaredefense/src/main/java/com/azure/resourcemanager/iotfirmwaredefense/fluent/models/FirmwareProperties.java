@@ -7,7 +7,6 @@ package com.azure.resourcemanager.iotfirmwaredefense.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.iotfirmwaredefense.models.ProvisioningState;
 import com.azure.resourcemanager.iotfirmwaredefense.models.Status;
@@ -267,12 +266,8 @@ public final class FirmwareProperties implements JsonSerializable<FirmwareProper
      * @throws IOException If an error occurs while reading the FirmwareProperties.
      */
     public static FirmwareProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            FirmwareProperties deserializedFirmwareProperties = new FirmwareProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.iotfirmwaredefense.implementation.ResourceManagerUtils.readObject(jsonReader,
+            FirmwareProperties::new, (deserializedFirmwareProperties, fieldName, reader) -> {
                 if ("fileName".equals(fieldName)) {
                     deserializedFirmwareProperties.fileName = reader.getString();
                 } else if ("vendor".equals(fieldName)) {
@@ -295,9 +290,6 @@ public final class FirmwareProperties implements JsonSerializable<FirmwareProper
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedFirmwareProperties;
-        });
+            });
     }
 }

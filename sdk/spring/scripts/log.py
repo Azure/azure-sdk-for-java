@@ -23,7 +23,8 @@ class Log:
 
     def __init__(self):
         self.level = Log.INFO
-        os.system('color')
+        if os.name == 'nt':
+            os.system('color')
 
     def set_log_level(self, level):
         log_dict = {

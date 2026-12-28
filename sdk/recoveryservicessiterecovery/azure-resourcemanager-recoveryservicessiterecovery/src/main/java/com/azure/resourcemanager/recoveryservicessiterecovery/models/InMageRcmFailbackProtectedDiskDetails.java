@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -213,13 +212,9 @@ public final class InMageRcmFailbackProtectedDiskDetails
      * @throws IOException If an error occurs while reading the InMageRcmFailbackProtectedDiskDetails.
      */
     public static InMageRcmFailbackProtectedDiskDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            InMageRcmFailbackProtectedDiskDetails deserializedInMageRcmFailbackProtectedDiskDetails
-                = new InMageRcmFailbackProtectedDiskDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicessiterecovery.implementation.ResourceManagerUtils.readObject(
+            jsonReader, InMageRcmFailbackProtectedDiskDetails::new,
+            (deserializedInMageRcmFailbackProtectedDiskDetails, fieldName, reader) -> {
                 if ("diskId".equals(fieldName)) {
                     deserializedInMageRcmFailbackProtectedDiskDetails.diskId = reader.getString();
                 } else if ("diskName".equals(fieldName)) {
@@ -251,9 +246,6 @@ public final class InMageRcmFailbackProtectedDiskDetails
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedInMageRcmFailbackProtectedDiskDetails;
-        });
+            });
     }
 }

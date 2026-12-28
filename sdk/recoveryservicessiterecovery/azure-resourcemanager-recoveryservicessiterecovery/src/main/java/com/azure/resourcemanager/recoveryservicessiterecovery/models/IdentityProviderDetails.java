@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicessiterecovery.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -131,12 +130,8 @@ public final class IdentityProviderDetails implements JsonSerializable<IdentityP
      * @throws IOException If an error occurs while reading the IdentityProviderDetails.
      */
     public static IdentityProviderDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            IdentityProviderDetails deserializedIdentityProviderDetails = new IdentityProviderDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicessiterecovery.implementation.ResourceManagerUtils.readObject(
+            jsonReader, IdentityProviderDetails::new, (deserializedIdentityProviderDetails, fieldName, reader) -> {
                 if ("tenantId".equals(fieldName)) {
                     deserializedIdentityProviderDetails.tenantId = reader.getString();
                 } else if ("applicationId".equals(fieldName)) {
@@ -150,9 +145,6 @@ public final class IdentityProviderDetails implements JsonSerializable<IdentityP
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedIdentityProviderDetails;
-        });
+            });
     }
 }

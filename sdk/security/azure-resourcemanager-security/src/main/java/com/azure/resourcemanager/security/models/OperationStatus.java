@@ -7,7 +7,6 @@ package com.azure.resourcemanager.security.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -78,12 +77,8 @@ public final class OperationStatus implements JsonSerializable<OperationStatus> 
      * @throws IOException If an error occurs while reading the OperationStatus.
      */
     public static OperationStatus fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            OperationStatus deserializedOperationStatus = new OperationStatus();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.security.implementation.ResourceManagerUtils.readObject(jsonReader,
+            OperationStatus::new, (deserializedOperationStatus, fieldName, reader) -> {
                 if ("code".equals(fieldName)) {
                     deserializedOperationStatus.code = reader.getString();
                 } else if ("message".equals(fieldName)) {
@@ -91,9 +86,6 @@ public final class OperationStatus implements JsonSerializable<OperationStatus> 
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedOperationStatus;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.iotoperations.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -72,22 +71,15 @@ public final class DataflowEndpointAuthenticationSystemAssignedManagedIdentity
      */
     public static DataflowEndpointAuthenticationSystemAssignedManagedIdentity fromJson(JsonReader jsonReader)
         throws IOException {
-        return jsonReader.readObject(reader -> {
-            DataflowEndpointAuthenticationSystemAssignedManagedIdentity deserializedDataflowEndpointAuthenticationSystemAssignedManagedIdentity
-                = new DataflowEndpointAuthenticationSystemAssignedManagedIdentity();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.iotoperations.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DataflowEndpointAuthenticationSystemAssignedManagedIdentity::new,
+            (deserializedDataflowEndpointAuthenticationSystemAssignedManagedIdentity, fieldName, reader) -> {
                 if ("audience".equals(fieldName)) {
                     deserializedDataflowEndpointAuthenticationSystemAssignedManagedIdentity.audience
                         = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDataflowEndpointAuthenticationSystemAssignedManagedIdentity;
-        });
+            });
     }
 }

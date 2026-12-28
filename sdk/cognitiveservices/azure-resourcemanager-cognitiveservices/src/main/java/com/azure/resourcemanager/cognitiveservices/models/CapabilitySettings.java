@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cognitiveservices.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -119,12 +118,8 @@ public final class CapabilitySettings implements JsonSerializable<CapabilitySett
      * @throws IOException If an error occurs while reading the CapabilitySettings.
      */
     public static CapabilitySettings fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CapabilitySettings deserializedCapabilitySettings = new CapabilitySettings();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CapabilitySettings::new, (deserializedCapabilitySettings, fieldName, reader) -> {
                 if ("documentStore".equals(fieldName)) {
                     deserializedCapabilitySettings.documentStore = reader.getString();
                 } else if ("vectorStore".equals(fieldName)) {
@@ -134,9 +129,6 @@ public final class CapabilitySettings implements JsonSerializable<CapabilitySett
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCapabilitySettings;
-        });
+            });
     }
 }

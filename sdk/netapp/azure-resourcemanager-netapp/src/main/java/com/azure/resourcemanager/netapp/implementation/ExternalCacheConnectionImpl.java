@@ -85,10 +85,7 @@ public final class ExternalCacheConnectionImpl
     }
 
     public ExternalCacheConnection create() {
-        this.innerObject = serviceManager.serviceClient()
-            .getExternalCacheConnections()
-            .createOrUpdate(resourceGroupName, externalCacheConnectionName, this.innerModel(), Context.NONE);
-        return this;
+        return this.create(Context.NONE);
     }
 
     public ExternalCacheConnection create(Context context) {
@@ -110,10 +107,7 @@ public final class ExternalCacheConnectionImpl
     }
 
     public ExternalCacheConnection apply() {
-        this.innerObject = serviceManager.serviceClient()
-            .getExternalCacheConnections()
-            .update(resourceGroupName, externalCacheConnectionName, updateProperties, Context.NONE);
-        return this;
+        return this.apply(Context.NONE);
     }
 
     public ExternalCacheConnection apply(Context context) {
@@ -136,11 +130,7 @@ public final class ExternalCacheConnectionImpl
     }
 
     public ExternalCacheConnection refresh() {
-        this.innerObject = serviceManager.serviceClient()
-            .getExternalCacheConnections()
-            .getByResourceGroupWithResponse(resourceGroupName, externalCacheConnectionName, Context.NONE)
-            .getValue();
-        return this;
+        return this.refresh(Context.NONE);
     }
 
     public ExternalCacheConnection refresh(Context context) {

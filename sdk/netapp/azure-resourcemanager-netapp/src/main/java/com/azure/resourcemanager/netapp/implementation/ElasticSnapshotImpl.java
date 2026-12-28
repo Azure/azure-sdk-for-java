@@ -67,11 +67,7 @@ public final class ElasticSnapshotImpl implements ElasticSnapshot, ElasticSnapsh
     }
 
     public ElasticSnapshot create() {
-        this.innerObject = serviceManager.serviceClient()
-            .getElasticSnapshots()
-            .createOrUpdate(resourceGroupName, accountName, poolName, volumeName, snapshotName, this.innerModel(),
-                Context.NONE);
-        return this;
+        return this.create(Context.NONE);
     }
 
     public ElasticSnapshot create(Context context) {
@@ -93,11 +89,7 @@ public final class ElasticSnapshotImpl implements ElasticSnapshot, ElasticSnapsh
     }
 
     public ElasticSnapshot apply() {
-        this.innerObject = serviceManager.serviceClient()
-            .getElasticSnapshots()
-            .createOrUpdate(resourceGroupName, accountName, poolName, volumeName, snapshotName, this.innerModel(),
-                Context.NONE);
-        return this;
+        return this.apply(Context.NONE);
     }
 
     public ElasticSnapshot apply(Context context) {
@@ -130,11 +122,7 @@ public final class ElasticSnapshotImpl implements ElasticSnapshot, ElasticSnapsh
     }
 
     public ElasticSnapshot refresh() {
-        this.innerObject = serviceManager.serviceClient()
-            .getElasticSnapshots()
-            .getWithResponse(resourceGroupName, accountName, poolName, volumeName, snapshotName, Context.NONE)
-            .getValue();
-        return this;
+        return this.refresh(Context.NONE);
     }
 
     public ElasticSnapshot refresh(Context context) {

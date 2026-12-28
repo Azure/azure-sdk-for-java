@@ -7,7 +7,6 @@ package com.azure.resourcemanager.sql.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.sql.models.QueryMetricInterval;
 import java.io.IOException;
@@ -124,12 +123,8 @@ public final class QueryStatisticsProperties implements JsonSerializable<QuerySt
      * @throws IOException If an error occurs while reading the QueryStatisticsProperties.
      */
     public static QueryStatisticsProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            QueryStatisticsProperties deserializedQueryStatisticsProperties = new QueryStatisticsProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
+            QueryStatisticsProperties::new, (deserializedQueryStatisticsProperties, fieldName, reader) -> {
                 if ("databaseName".equals(fieldName)) {
                     deserializedQueryStatisticsProperties.databaseName = reader.getString();
                 } else if ("queryId".equals(fieldName)) {
@@ -145,9 +140,6 @@ public final class QueryStatisticsProperties implements JsonSerializable<QuerySt
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedQueryStatisticsProperties;
-        });
+            });
     }
 }

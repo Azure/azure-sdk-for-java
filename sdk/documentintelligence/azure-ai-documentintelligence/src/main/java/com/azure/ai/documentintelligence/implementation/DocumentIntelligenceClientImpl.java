@@ -4,6 +4,8 @@
 
 package com.azure.ai.documentintelligence.implementation;
 
+import static com.azure.ai.documentintelligence.implementation.ClientUtils.createPagedResponse;
+
 import com.azure.ai.documentintelligence.DocumentIntelligenceServiceVersion;
 import com.azure.ai.documentintelligence.models.AnalyzeBatchOperationDetails;
 import com.azure.ai.documentintelligence.models.AnalyzeBatchResult;
@@ -34,7 +36,6 @@ import com.azure.core.http.policy.UserAgentPolicy;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.RequestOptions;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
@@ -381,6 +382,12 @@ public final class DocumentIntelligenceClientImpl {
             @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
+    private static final String APPLICATION_PDF = "application/pdf";
+
+    private static final String IMAGE_PNG = "image/png";
+
     /**
      * Analyzes document with document model.
      * <p><strong>Query Parameters</strong></p>
@@ -426,9 +433,8 @@ public final class DocumentIntelligenceClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> analyzeDocumentWithResponseAsync(String modelId, BinaryData analyzeRequest,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
         return FluxUtil.withContext(context -> service.analyzeDocument(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), modelId, contentType, analyzeRequest, requestOptions, context));
+            this.getServiceVersion().getVersion(), modelId, APPLICATION_JSON, analyzeRequest, requestOptions, context));
     }
 
     /**
@@ -476,9 +482,8 @@ public final class DocumentIntelligenceClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<Void> analyzeDocumentWithResponse(String modelId, BinaryData analyzeRequest,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
         return service.analyzeDocumentSync(this.getEndpoint(), this.getServiceVersion().getVersion(), modelId,
-            contentType, analyzeRequest, requestOptions, Context.NONE);
+            APPLICATION_JSON, analyzeRequest, requestOptions, Context.NONE);
     }
 
     /**
@@ -738,9 +743,8 @@ public final class DocumentIntelligenceClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getAnalyzeResultPdfWithResponseAsync(String modelId, String resultId,
         RequestOptions requestOptions) {
-        final String accept = "application/pdf";
         return FluxUtil.withContext(context -> service.getAnalyzeResultPdf(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), modelId, resultId, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), modelId, resultId, APPLICATION_PDF, requestOptions, context));
     }
 
     /**
@@ -765,9 +769,8 @@ public final class DocumentIntelligenceClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getAnalyzeResultPdfWithResponse(String modelId, String resultId,
         RequestOptions requestOptions) {
-        final String accept = "application/pdf";
         return service.getAnalyzeResultPdfSync(this.getEndpoint(), this.getServiceVersion().getVersion(), modelId,
-            resultId, accept, requestOptions, Context.NONE);
+            resultId, APPLICATION_PDF, requestOptions, Context.NONE);
     }
 
     /**
@@ -794,9 +797,8 @@ public final class DocumentIntelligenceClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getAnalyzeResultFigureWithResponseAsync(String modelId, String resultId,
         String figureId, RequestOptions requestOptions) {
-        final String accept = "image/png";
         return FluxUtil.withContext(context -> service.getAnalyzeResultFigure(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), modelId, resultId, figureId, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), modelId, resultId, figureId, IMAGE_PNG, requestOptions, context));
     }
 
     /**
@@ -822,9 +824,8 @@ public final class DocumentIntelligenceClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getAnalyzeResultFigureWithResponse(String modelId, String resultId, String figureId,
         RequestOptions requestOptions) {
-        final String accept = "image/png";
         return service.getAnalyzeResultFigureSync(this.getEndpoint(), this.getServiceVersion().getVersion(), modelId,
-            resultId, figureId, accept, requestOptions, Context.NONE);
+            resultId, figureId, IMAGE_PNG, requestOptions, Context.NONE);
     }
 
     /**
@@ -919,9 +920,9 @@ public final class DocumentIntelligenceClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> analyzeBatchDocumentsWithResponseAsync(String modelId, BinaryData analyzeBatchRequest,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        return FluxUtil.withContext(context -> service.analyzeBatchDocuments(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), modelId, contentType, analyzeBatchRequest, requestOptions, context));
+        return FluxUtil.withContext(
+            context -> service.analyzeBatchDocuments(this.getEndpoint(), this.getServiceVersion().getVersion(), modelId,
+                APPLICATION_JSON, analyzeBatchRequest, requestOptions, context));
     }
 
     /**
@@ -978,9 +979,8 @@ public final class DocumentIntelligenceClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<Void> analyzeBatchDocumentsWithResponse(String modelId, BinaryData analyzeBatchRequest,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
         return service.analyzeBatchDocumentsSync(this.getEndpoint(), this.getServiceVersion().getVersion(), modelId,
-            contentType, analyzeBatchRequest, requestOptions, Context.NONE);
+            APPLICATION_JSON, analyzeBatchRequest, requestOptions, Context.NONE);
     }
 
     /**
@@ -1307,12 +1307,11 @@ public final class DocumentIntelligenceClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listAnalyzeBatchResultsSinglePageAsync(String modelId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listAnalyzeBatchResults(this.getEndpoint(),
-                this.getServiceVersion().getVersion(), modelId, accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+                this.getServiceVersion().getVersion(), modelId, APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -1426,11 +1425,10 @@ public final class DocumentIntelligenceClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listAnalyzeBatchResultsSinglePage(String modelId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res = service.listAnalyzeBatchResultsSync(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), modelId, accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+            this.getServiceVersion().getVersion(), modelId, APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -1585,9 +1583,8 @@ public final class DocumentIntelligenceClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getAnalyzeBatchResultWithResponseAsync(String modelId, String resultId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getAnalyzeBatchResult(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), modelId, resultId, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), modelId, resultId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -1644,9 +1641,8 @@ public final class DocumentIntelligenceClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getAnalyzeBatchResultWithResponse(String modelId, String resultId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getAnalyzeBatchResultSync(this.getEndpoint(), this.getServiceVersion().getVersion(), modelId,
-            resultId, accept, requestOptions, Context.NONE);
+            resultId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -1685,10 +1681,9 @@ public final class DocumentIntelligenceClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> classifyDocumentWithResponseAsync(String classifierId, BinaryData classifyRequest,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
         return FluxUtil
             .withContext(context -> service.classifyDocument(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                classifierId, contentType, classifyRequest, requestOptions, context));
+                classifierId, APPLICATION_JSON, classifyRequest, requestOptions, context));
     }
 
     /**
@@ -1727,9 +1722,8 @@ public final class DocumentIntelligenceClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<Void> classifyDocumentWithResponse(String classifierId, BinaryData classifyRequest,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
         return service.classifyDocumentSync(this.getEndpoint(), this.getServiceVersion().getVersion(), classifierId,
-            contentType, classifyRequest, requestOptions, Context.NONE);
+            APPLICATION_JSON, classifyRequest, requestOptions, Context.NONE);
     }
 
     /**
@@ -1984,12 +1978,11 @@ public final class DocumentIntelligenceClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listAnalyzeBatchResultsNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
-            .withContext(context -> service.listAnalyzeBatchResultsNext(nextLink, this.getEndpoint(), accept,
+            .withContext(context -> service.listAnalyzeBatchResultsNext(nextLink, this.getEndpoint(), APPLICATION_JSON,
                 requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -2045,11 +2038,10 @@ public final class DocumentIntelligenceClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listAnalyzeBatchResultsNextSinglePage(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        Response<BinaryData> res = service.listAnalyzeBatchResultsNextSync(nextLink, this.getEndpoint(), accept,
-            requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+        Response<BinaryData> res = service.listAnalyzeBatchResultsNextSync(nextLink, this.getEndpoint(),
+            APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     private List<BinaryData> getValues(BinaryData binaryData, String... path) {

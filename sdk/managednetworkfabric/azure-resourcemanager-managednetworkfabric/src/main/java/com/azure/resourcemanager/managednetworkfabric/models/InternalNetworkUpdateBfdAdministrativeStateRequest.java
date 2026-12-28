@@ -7,7 +7,6 @@ package com.azure.resourcemanager.managednetworkfabric.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -124,13 +123,9 @@ public final class InternalNetworkUpdateBfdAdministrativeStateRequest
      */
     public static InternalNetworkUpdateBfdAdministrativeStateRequest fromJson(JsonReader jsonReader)
         throws IOException {
-        return jsonReader.readObject(reader -> {
-            InternalNetworkUpdateBfdAdministrativeStateRequest deserializedInternalNetworkUpdateBfdAdministrativeStateRequest
-                = new InternalNetworkUpdateBfdAdministrativeStateRequest();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.managednetworkfabric.implementation.ResourceManagerUtils.readObject(jsonReader,
+            InternalNetworkUpdateBfdAdministrativeStateRequest::new,
+            (deserializedInternalNetworkUpdateBfdAdministrativeStateRequest, fieldName, reader) -> {
                 if ("routeType".equals(fieldName)) {
                     deserializedInternalNetworkUpdateBfdAdministrativeStateRequest.routeType
                         = InternalNetworkRouteType.fromString(reader.getString());
@@ -142,9 +137,6 @@ public final class InternalNetworkUpdateBfdAdministrativeStateRequest
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedInternalNetworkUpdateBfdAdministrativeStateRequest;
-        });
+            });
     }
 }

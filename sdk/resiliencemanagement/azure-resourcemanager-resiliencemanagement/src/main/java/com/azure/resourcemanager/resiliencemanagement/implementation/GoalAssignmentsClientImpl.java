@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.resiliencemanagement.implementation;
 
+import static com.azure.resourcemanager.resiliencemanagement.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.resiliencemanagement.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,14 +27,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.resiliencemanagement.fluent.GoalAssignmentsClient;
@@ -233,6 +234,8 @@ public final class GoalAssignmentsClientImpl implements GoalAssignmentsClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets a goal assignment.
      * 
@@ -246,11 +249,9 @@ public final class GoalAssignmentsClientImpl implements GoalAssignmentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<GoalAssignmentInner>> getWithResponseAsync(String serviceGroupName,
         String goalAssignmentName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), serviceGroupName,
-                this.client.getApiVersion(), goalAssignmentName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), serviceGroupName,
+            this.client.getApiVersion(), goalAssignmentName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -269,35 +270,15 @@ public final class GoalAssignmentsClientImpl implements GoalAssignmentsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets a goal assignment.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param goalAssignmentName The name of the goal assignment.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a goal assignment along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<GoalAssignmentInner> getWithResponse(String serviceGroupName, String goalAssignmentName,
         Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(),
-            goalAssignmentName, accept, context);
+            goalAssignmentName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets a goal assignment.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param goalAssignmentName The name of the goal assignment.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a goal assignment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public GoalAssignmentInner get(String serviceGroupName, String goalAssignmentName) {
         return getWithResponse(serviceGroupName, goalAssignmentName, Context.NONE).getValue();
@@ -318,12 +299,10 @@ public final class GoalAssignmentsClientImpl implements GoalAssignmentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String serviceGroupName,
         String goalAssignmentName, GoalAssignmentInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), serviceGroupName,
-                this.client.getApiVersion(), goalAssignmentName, contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.createOrUpdate(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(),
+                goalAssignmentName, APPLICATION_JSON, APPLICATION_JSON, resource, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -340,10 +319,7 @@ public final class GoalAssignmentsClientImpl implements GoalAssignmentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String serviceGroupName, String goalAssignmentName,
         GoalAssignmentInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(),
-            goalAssignmentName, contentType, accept, resource, Context.NONE);
+        return createOrUpdateWithResponse(serviceGroupName, goalAssignmentName, resource, Context.NONE);
     }
 
     /**
@@ -361,10 +337,8 @@ public final class GoalAssignmentsClientImpl implements GoalAssignmentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String serviceGroupName, String goalAssignmentName,
         GoalAssignmentInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(),
-            goalAssignmentName, contentType, accept, resource, context);
+            goalAssignmentName, APPLICATION_JSON, APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -388,38 +362,14 @@ public final class GoalAssignmentsClientImpl implements GoalAssignmentsClient {
             this.client.getContext());
     }
 
-    /**
-     * Creates or updates a goal assignment.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param goalAssignmentName The name of the goal assignment.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a goal assignment resource in the Azure Resilience Management
-     * provider.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginCreateOrUpdate(String serviceGroupName, String goalAssignmentName,
         GoalAssignmentInner resource) {
-        Response<BinaryData> response = createOrUpdateWithResponse(serviceGroupName, goalAssignmentName, resource);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginCreateOrUpdate(serviceGroupName, goalAssignmentName, resource, Context.NONE);
     }
 
-    /**
-     * Creates or updates a goal assignment.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param goalAssignmentName The name of the goal assignment.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a goal assignment resource in the Azure Resilience Management
-     * provider.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginCreateOrUpdate(String serviceGroupName, String goalAssignmentName,
         GoalAssignmentInner resource, Context context) {
@@ -447,36 +397,18 @@ public final class GoalAssignmentsClientImpl implements GoalAssignmentsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Creates or updates a goal assignment.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param goalAssignmentName The name of the goal assignment.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void createOrUpdate(String serviceGroupName, String goalAssignmentName, GoalAssignmentInner resource) {
-        beginCreateOrUpdate(serviceGroupName, goalAssignmentName, resource).getFinalResult();
+        createOrUpdate(serviceGroupName, goalAssignmentName, resource, Context.NONE);
     }
 
-    /**
-     * Creates or updates a goal assignment.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param goalAssignmentName The name of the goal assignment.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void createOrUpdate(String serviceGroupName, String goalAssignmentName, GoalAssignmentInner resource,
         Context context) {
-        beginCreateOrUpdate(serviceGroupName, goalAssignmentName, resource, context).getFinalResult();
+        this.client
+            .getLroFinalResultOrError(beginCreateOrUpdate(serviceGroupName, goalAssignmentName, resource, context));
     }
 
     /**
@@ -494,12 +426,10 @@ public final class GoalAssignmentsClientImpl implements GoalAssignmentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String serviceGroupName, String goalAssignmentName,
         GoalAssignmentInner properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), serviceGroupName,
-                this.client.getApiVersion(), goalAssignmentName, contentType, accept, properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.update(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(),
+                goalAssignmentName, APPLICATION_JSON, APPLICATION_JSON, properties, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -516,10 +446,7 @@ public final class GoalAssignmentsClientImpl implements GoalAssignmentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String serviceGroupName, String goalAssignmentName,
         GoalAssignmentInner properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(),
-            goalAssignmentName, contentType, accept, properties, Context.NONE);
+        return updateWithResponse(serviceGroupName, goalAssignmentName, properties, Context.NONE);
     }
 
     /**
@@ -537,10 +464,8 @@ public final class GoalAssignmentsClientImpl implements GoalAssignmentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String serviceGroupName, String goalAssignmentName,
         GoalAssignmentInner properties, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(),
-            goalAssignmentName, contentType, accept, properties, context);
+            goalAssignmentName, APPLICATION_JSON, APPLICATION_JSON, properties, context);
     }
 
     /**
@@ -564,38 +489,14 @@ public final class GoalAssignmentsClientImpl implements GoalAssignmentsClient {
             this.client.getContext());
     }
 
-    /**
-     * Updates a goal assignment.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param goalAssignmentName The name of the goal assignment.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a goal assignment resource in the Azure Resilience Management
-     * provider.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginUpdate(String serviceGroupName, String goalAssignmentName,
         GoalAssignmentInner properties) {
-        Response<BinaryData> response = updateWithResponse(serviceGroupName, goalAssignmentName, properties);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginUpdate(serviceGroupName, goalAssignmentName, properties, Context.NONE);
     }
 
-    /**
-     * Updates a goal assignment.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param goalAssignmentName The name of the goal assignment.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a goal assignment resource in the Azure Resilience Management
-     * provider.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginUpdate(String serviceGroupName, String goalAssignmentName,
         GoalAssignmentInner properties, Context context) {
@@ -621,36 +522,17 @@ public final class GoalAssignmentsClientImpl implements GoalAssignmentsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Updates a goal assignment.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param goalAssignmentName The name of the goal assignment.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void update(String serviceGroupName, String goalAssignmentName, GoalAssignmentInner properties) {
-        beginUpdate(serviceGroupName, goalAssignmentName, properties).getFinalResult();
+        update(serviceGroupName, goalAssignmentName, properties, Context.NONE);
     }
 
-    /**
-     * Updates a goal assignment.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param goalAssignmentName The name of the goal assignment.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void update(String serviceGroupName, String goalAssignmentName, GoalAssignmentInner properties,
         Context context) {
-        beginUpdate(serviceGroupName, goalAssignmentName, properties, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginUpdate(serviceGroupName, goalAssignmentName, properties, context));
     }
 
     /**
@@ -668,12 +550,10 @@ public final class GoalAssignmentsClientImpl implements GoalAssignmentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateGoalResourcesWithResponseAsync(String serviceGroupName,
         String goalAssignmentName, UpdateGoalResourceRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.updateGoalResources(this.client.getEndpoint(), serviceGroupName,
-                this.client.getApiVersion(), goalAssignmentName, contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.updateGoalResources(this.client.getEndpoint(), serviceGroupName,
+                this.client.getApiVersion(), goalAssignmentName, APPLICATION_JSON, APPLICATION_JSON, body, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -690,10 +570,7 @@ public final class GoalAssignmentsClientImpl implements GoalAssignmentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateGoalResourcesWithResponse(String serviceGroupName, String goalAssignmentName,
         UpdateGoalResourceRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateGoalResourcesSync(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(),
-            goalAssignmentName, contentType, accept, body, Context.NONE);
+        return updateGoalResourcesWithResponse(serviceGroupName, goalAssignmentName, body, Context.NONE);
     }
 
     /**
@@ -711,10 +588,8 @@ public final class GoalAssignmentsClientImpl implements GoalAssignmentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateGoalResourcesWithResponse(String serviceGroupName, String goalAssignmentName,
         UpdateGoalResourceRequest body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateGoalResourcesSync(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(),
-            goalAssignmentName, contentType, accept, body, context);
+            goalAssignmentName, APPLICATION_JSON, APPLICATION_JSON, body, context);
     }
 
     /**
@@ -737,36 +612,14 @@ public final class GoalAssignmentsClientImpl implements GoalAssignmentsClient {
             this.client.getContext());
     }
 
-    /**
-     * Updates goal resources under a goal assignment.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param goalAssignmentName The name of the goal assignment.
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of response from updating goal resources.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginUpdateGoalResources(String serviceGroupName,
         String goalAssignmentName, UpdateGoalResourceRequest body) {
-        Response<BinaryData> response = updateGoalResourcesWithResponse(serviceGroupName, goalAssignmentName, body);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginUpdateGoalResources(serviceGroupName, goalAssignmentName, body, Context.NONE);
     }
 
-    /**
-     * Updates goal resources under a goal assignment.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param goalAssignmentName The name of the goal assignment.
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of response from updating goal resources.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginUpdateGoalResources(String serviceGroupName,
         String goalAssignmentName, UpdateGoalResourceRequest body, Context context) {
@@ -793,37 +646,19 @@ public final class GoalAssignmentsClientImpl implements GoalAssignmentsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Updates goal resources under a goal assignment.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param goalAssignmentName The name of the goal assignment.
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void updateGoalResources(String serviceGroupName, String goalAssignmentName,
         UpdateGoalResourceRequest body) {
-        beginUpdateGoalResources(serviceGroupName, goalAssignmentName, body).getFinalResult();
+        updateGoalResources(serviceGroupName, goalAssignmentName, body, Context.NONE);
     }
 
-    /**
-     * Updates goal resources under a goal assignment.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param goalAssignmentName The name of the goal assignment.
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void updateGoalResources(String serviceGroupName, String goalAssignmentName, UpdateGoalResourceRequest body,
         Context context) {
-        beginUpdateGoalResources(serviceGroupName, goalAssignmentName, body, context).getFinalResult();
+        this.client
+            .getLroFinalResultOrError(beginUpdateGoalResources(serviceGroupName, goalAssignmentName, body, context));
     }
 
     /**
@@ -841,11 +676,10 @@ public final class GoalAssignmentsClientImpl implements GoalAssignmentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> refreshGoalResourcesWithResponseAsync(String serviceGroupName,
         String goalAssignmentName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.refreshGoalResources(this.client.getEndpoint(), serviceGroupName,
-                this.client.getApiVersion(), goalAssignmentName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.refreshGoalResources(this.client.getEndpoint(), serviceGroupName,
+                this.client.getApiVersion(), goalAssignmentName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -861,9 +695,7 @@ public final class GoalAssignmentsClientImpl implements GoalAssignmentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> refreshGoalResourcesWithResponse(String serviceGroupName, String goalAssignmentName) {
-        final String accept = "application/json";
-        return service.refreshGoalResourcesSync(this.client.getEndpoint(), serviceGroupName,
-            this.client.getApiVersion(), goalAssignmentName, accept, Context.NONE);
+        return refreshGoalResourcesWithResponse(serviceGroupName, goalAssignmentName, Context.NONE);
     }
 
     /**
@@ -881,9 +713,8 @@ public final class GoalAssignmentsClientImpl implements GoalAssignmentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> refreshGoalResourcesWithResponse(String serviceGroupName, String goalAssignmentName,
         Context context) {
-        final String accept = "application/json";
         return service.refreshGoalResourcesSync(this.client.getEndpoint(), serviceGroupName,
-            this.client.getApiVersion(), goalAssignmentName, accept, context);
+            this.client.getApiVersion(), goalAssignmentName, APPLICATION_JSON, context);
     }
 
     /**
@@ -906,36 +737,14 @@ public final class GoalAssignmentsClientImpl implements GoalAssignmentsClient {
             this.client.getContext());
     }
 
-    /**
-     * Refreshes the goal resources under a goal assignment. This operation scans for new resources under the scope of
-     * the assignment.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param goalAssignmentName The name of the goal assignment.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of response model for refresh goal resources.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginRefreshGoalResources(String serviceGroupName,
         String goalAssignmentName) {
-        Response<BinaryData> response = refreshGoalResourcesWithResponse(serviceGroupName, goalAssignmentName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginRefreshGoalResources(serviceGroupName, goalAssignmentName, Context.NONE);
     }
 
-    /**
-     * Refreshes the goal resources under a goal assignment. This operation scans for new resources under the scope of
-     * the assignment.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param goalAssignmentName The name of the goal assignment.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of response model for refresh goal resources.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginRefreshGoalResources(String serviceGroupName,
         String goalAssignmentName, Context context) {
@@ -960,35 +769,16 @@ public final class GoalAssignmentsClientImpl implements GoalAssignmentsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Refreshes the goal resources under a goal assignment. This operation scans for new resources under the scope of
-     * the assignment.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param goalAssignmentName The name of the goal assignment.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void refreshGoalResources(String serviceGroupName, String goalAssignmentName) {
-        beginRefreshGoalResources(serviceGroupName, goalAssignmentName).getFinalResult();
+        refreshGoalResources(serviceGroupName, goalAssignmentName, Context.NONE);
     }
 
-    /**
-     * Refreshes the goal resources under a goal assignment. This operation scans for new resources under the scope of
-     * the assignment.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param goalAssignmentName The name of the goal assignment.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void refreshGoalResources(String serviceGroupName, String goalAssignmentName, Context context) {
-        beginRefreshGoalResources(serviceGroupName, goalAssignmentName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginRefreshGoalResources(serviceGroupName, goalAssignmentName, context));
     }
 
     /**
@@ -1004,10 +794,8 @@ public final class GoalAssignmentsClientImpl implements GoalAssignmentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String serviceGroupName,
         String goalAssignmentName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), serviceGroupName,
-                this.client.getApiVersion(), goalAssignmentName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), serviceGroupName,
+            this.client.getApiVersion(), goalAssignmentName, context), () -> this.client.getContext());
     }
 
     /**
@@ -1022,8 +810,7 @@ public final class GoalAssignmentsClientImpl implements GoalAssignmentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String serviceGroupName, String goalAssignmentName) {
-        return service.deleteSync(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(),
-            goalAssignmentName, Context.NONE);
+        return deleteWithResponse(serviceGroupName, goalAssignmentName, Context.NONE);
     }
 
     /**
@@ -1061,33 +848,13 @@ public final class GoalAssignmentsClientImpl implements GoalAssignmentsClient {
             this.client.getContext());
     }
 
-    /**
-     * Deletes a goal assignment.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param goalAssignmentName The name of the goal assignment.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String serviceGroupName, String goalAssignmentName) {
-        Response<BinaryData> response = deleteWithResponse(serviceGroupName, goalAssignmentName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(serviceGroupName, goalAssignmentName, Context.NONE);
     }
 
-    /**
-     * Deletes a goal assignment.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param goalAssignmentName The name of the goal assignment.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String serviceGroupName, String goalAssignmentName,
         Context context) {
@@ -1111,33 +878,16 @@ public final class GoalAssignmentsClientImpl implements GoalAssignmentsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Deletes a goal assignment.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param goalAssignmentName The name of the goal assignment.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String serviceGroupName, String goalAssignmentName) {
-        beginDelete(serviceGroupName, goalAssignmentName).getFinalResult();
+        delete(serviceGroupName, goalAssignmentName, Context.NONE);
     }
 
-    /**
-     * Deletes a goal assignment.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param goalAssignmentName The name of the goal assignment.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String serviceGroupName, String goalAssignmentName, Context context) {
-        beginDelete(serviceGroupName, goalAssignmentName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(serviceGroupName, goalAssignmentName, context));
     }
 
     /**
@@ -1156,12 +906,10 @@ public final class GoalAssignmentsClientImpl implements GoalAssignmentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> recommendCapacityWithResponseAsync(String serviceGroupName,
         String goalAssignmentName, RecommendCapacityRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.recommendCapacity(this.client.getEndpoint(), serviceGroupName,
-                this.client.getApiVersion(), goalAssignmentName, contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.recommendCapacity(this.client.getEndpoint(), serviceGroupName,
+                this.client.getApiVersion(), goalAssignmentName, APPLICATION_JSON, APPLICATION_JSON, body, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1180,10 +928,7 @@ public final class GoalAssignmentsClientImpl implements GoalAssignmentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> recommendCapacityWithResponse(String serviceGroupName, String goalAssignmentName,
         RecommendCapacityRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.recommendCapacitySync(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(),
-            goalAssignmentName, contentType, accept, body, Context.NONE);
+        return recommendCapacityWithResponse(serviceGroupName, goalAssignmentName, body, Context.NONE);
     }
 
     /**
@@ -1203,10 +948,8 @@ public final class GoalAssignmentsClientImpl implements GoalAssignmentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> recommendCapacityWithResponse(String serviceGroupName, String goalAssignmentName,
         RecommendCapacityRequest body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.recommendCapacitySync(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(),
-            goalAssignmentName, contentType, accept, body, context);
+            goalAssignmentName, APPLICATION_JSON, APPLICATION_JSON, body, context);
     }
 
     /**
@@ -1231,40 +974,14 @@ public final class GoalAssignmentsClientImpl implements GoalAssignmentsClient {
             this.client.getContext());
     }
 
-    /**
-     * Recommends capacity improvements for resources under the goal assignment's scope. Returns AI-powered capacity
-     * assessments and recommendations.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param goalAssignmentName The name of the goal assignment.
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of result of a completed recommend capacity operation, containing
-     * per-resource assessments and cross-cutting recommendations.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginRecommendCapacity(String serviceGroupName, String goalAssignmentName,
         RecommendCapacityRequest body) {
-        Response<BinaryData> response = recommendCapacityWithResponse(serviceGroupName, goalAssignmentName, body);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginRecommendCapacity(serviceGroupName, goalAssignmentName, body, Context.NONE);
     }
 
-    /**
-     * Recommends capacity improvements for resources under the goal assignment's scope. Returns AI-powered capacity
-     * assessments and recommendations.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param goalAssignmentName The name of the goal assignment.
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of result of a completed recommend capacity operation, containing
-     * per-resource assessments and cross-cutting recommendations.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginRecommendCapacity(String serviceGroupName, String goalAssignmentName,
         RecommendCapacityRequest body, Context context) {
@@ -1293,38 +1010,18 @@ public final class GoalAssignmentsClientImpl implements GoalAssignmentsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Recommends capacity improvements for resources under the goal assignment's scope. Returns AI-powered capacity
-     * assessments and recommendations.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param goalAssignmentName The name of the goal assignment.
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void recommendCapacity(String serviceGroupName, String goalAssignmentName, RecommendCapacityRequest body) {
-        beginRecommendCapacity(serviceGroupName, goalAssignmentName, body).getFinalResult();
+        recommendCapacity(serviceGroupName, goalAssignmentName, body, Context.NONE);
     }
 
-    /**
-     * Recommends capacity improvements for resources under the goal assignment's scope. Returns AI-powered capacity
-     * assessments and recommendations.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param goalAssignmentName The name of the goal assignment.
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void recommendCapacity(String serviceGroupName, String goalAssignmentName, RecommendCapacityRequest body,
         Context context) {
-        beginRecommendCapacity(serviceGroupName, goalAssignmentName, body, context).getFinalResult();
+        this.client
+            .getLroFinalResultOrError(beginRecommendCapacity(serviceGroupName, goalAssignmentName, body, context));
     }
 
     /**
@@ -1342,13 +1039,12 @@ public final class GoalAssignmentsClientImpl implements GoalAssignmentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<GoalAssignmentInner>> listSinglePageAsync(String serviceGroupName, String skipToken,
         Integer top) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), serviceGroupName,
-                this.client.getApiVersion(), skipToken, top, accept, context))
-            .<PagedResponse<GoalAssignmentInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(), skipToken, top,
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1391,26 +1087,6 @@ public final class GoalAssignmentsClientImpl implements GoalAssignmentsClient {
      * @param serviceGroupName The name of the service group.
      * @param skipToken Skip over when retrieving results.
      * @param top Number of elements to return when retrieving results.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a GoalAssignment list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<GoalAssignmentInner> listSinglePage(String serviceGroupName, String skipToken, Integer top) {
-        final String accept = "application/json";
-        Response<GoalAssignmentListResult> res = service.listSync(this.client.getEndpoint(), serviceGroupName,
-            this.client.getApiVersion(), skipToken, top, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Lists goal assignments in a service group.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param skipToken Skip over when retrieving results.
-     * @param top Number of elements to return when retrieving results.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1420,42 +1096,20 @@ public final class GoalAssignmentsClientImpl implements GoalAssignmentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<GoalAssignmentInner> listSinglePage(String serviceGroupName, String skipToken, Integer top,
         Context context) {
-        final String accept = "application/json";
         Response<GoalAssignmentListResult> res = service.listSync(this.client.getEndpoint(), serviceGroupName,
-            this.client.getApiVersion(), skipToken, top, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), skipToken, top, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Lists goal assignments in a service group.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a GoalAssignment list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<GoalAssignmentInner> list(String serviceGroupName) {
         final String skipToken = null;
         final Integer top = null;
-        return new PagedIterable<>(() -> listSinglePage(serviceGroupName, skipToken, top),
-            nextLink -> listNextSinglePage(nextLink));
+        return list(serviceGroupName, skipToken, top, Context.NONE);
     }
 
-    /**
-     * Lists goal assignments in a service group.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param skipToken Skip over when retrieving results.
-     * @param top Number of elements to return when retrieving results.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a GoalAssignment list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<GoalAssignmentInner> list(String serviceGroupName, String skipToken, Integer top,
         Context context) {
@@ -1475,11 +1129,10 @@ public final class GoalAssignmentsClientImpl implements GoalAssignmentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<GoalAssignmentInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<GoalAssignmentInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1493,11 +1146,7 @@ public final class GoalAssignmentsClientImpl implements GoalAssignmentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<GoalAssignmentInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<GoalAssignmentListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1512,10 +1161,8 @@ public final class GoalAssignmentsClientImpl implements GoalAssignmentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<GoalAssignmentInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<GoalAssignmentListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

@@ -4,7 +4,7 @@ The Discovery data-plane tests run in **playback** mode by default against recor
 
 ## Running against live resources
 
-To run the tests in **live** or **record** mode you must point them at **pre-provisioned** Discovery resources. Discovery Workspace and Bookshelf services — and the projects, investigations, tools, node pools, and storage assets they contain — are data-plane resources that are **not** created by `test-resources.json`; that template only surfaces externally supplied values as outputs. Provide the following environment variables, each referencing an existing resource:
+To run the tests in **live** or **record** mode you must point them at **pre-provisioned** Discovery resources. Discovery Workspace and Bookshelf services — and the projects, investigations, tools, node pools, and storage assets they contain — are data-plane resources that are **not** created by `test-resources.bicep`; that template only surfaces externally supplied values as outputs. Provide the following environment variables, each referencing an existing resource:
 
 | Environment variable | Description |
 | --- | --- |
@@ -19,7 +19,7 @@ To run the tests in **live** or **record** mode you must point them at **pre-pro
 | `STORAGE_ASSET_ID` | Resource ID of a pre-provisioned storage asset used by Bookshelf tests. |
 | `USER_ASSIGNED_IDENTITY` | Resource ID of a user-assigned managed identity used by Bookshelf tests. |
 
-These names match the parameter defaults and outputs declared in `test-resources.json`. When a variable is not set, the test base falls back to a sanitized placeholder that is only valid for playback.
+These names match the parameter defaults and outputs declared in `test-resources.bicep`. When a variable is not set, the test base falls back to a sanitized placeholder that is only valid for playback.
 
 ## Authentication
 

@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.cognitiveservices.implementation;
 
+import static com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -22,12 +25,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.cognitiveservices.fluent.DefenderForAISettingsClient;
 import com.azure.resourcemanager.cognitiveservices.fluent.models.DefenderForAISettingInner;
 import com.azure.resourcemanager.cognitiveservices.implementation.models.DefenderForAISettingResult;
@@ -160,6 +161,8 @@ public final class DefenderForAISettingsClientImpl implements DefenderForAISetti
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets the specified Defender for AI setting by name.
      * 
@@ -175,10 +178,9 @@ public final class DefenderForAISettingsClientImpl implements DefenderForAISetti
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DefenderForAISettingInner>> getWithResponseAsync(String resourceGroupName, String accountName,
         String defenderForAISettingName) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, defenderForAISettingName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, accountName, defenderForAISettingName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -199,37 +201,15 @@ public final class DefenderForAISettingsClientImpl implements DefenderForAISetti
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets the specified Defender for AI setting by name.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param defenderForAISettingName The name of the defender for AI setting.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified Defender for AI setting by name along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DefenderForAISettingInner> getWithResponse(String resourceGroupName, String accountName,
         String defenderForAISettingName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, accountName, defenderForAISettingName, accept, context);
+            resourceGroupName, accountName, defenderForAISettingName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets the specified Defender for AI setting by name.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param defenderForAISettingName The name of the defender for AI setting.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified Defender for AI setting by name.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DefenderForAISettingInner get(String resourceGroupName, String accountName,
         String defenderForAISettingName) {
@@ -251,13 +231,9 @@ public final class DefenderForAISettingsClientImpl implements DefenderForAISetti
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DefenderForAISettingInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String accountName, String defenderForAISettingName, DefenderForAISettingInner defenderForAISettings) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, defenderForAISettingName, contentType,
-                accept, defenderForAISettings, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, accountName, defenderForAISettingName, APPLICATION_JSON,
+            APPLICATION_JSON, defenderForAISettings, context), () -> this.client.getContext());
     }
 
     /**
@@ -279,41 +255,16 @@ public final class DefenderForAISettingsClientImpl implements DefenderForAISetti
             defenderForAISettings).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Creates or Updates the specified Defender for AI setting.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param defenderForAISettingName The name of the defender for AI setting.
-     * @param defenderForAISettings Properties describing the Defender for AI setting.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the Defender for AI resource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DefenderForAISettingInner> createOrUpdateWithResponse(String resourceGroupName, String accountName,
         String defenderForAISettingName, DefenderForAISettingInner defenderForAISettings, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, defenderForAISettingName, contentType,
-            accept, defenderForAISettings, context);
+            this.client.getSubscriptionId(), resourceGroupName, accountName, defenderForAISettingName, APPLICATION_JSON,
+            APPLICATION_JSON, defenderForAISettings, context);
     }
 
-    /**
-     * Creates or Updates the specified Defender for AI setting.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param defenderForAISettingName The name of the defender for AI setting.
-     * @param defenderForAISettings Properties describing the Defender for AI setting.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the Defender for AI resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DefenderForAISettingInner createOrUpdate(String resourceGroupName, String accountName,
         String defenderForAISettingName, DefenderForAISettingInner defenderForAISettings) {
@@ -336,13 +287,9 @@ public final class DefenderForAISettingsClientImpl implements DefenderForAISetti
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DefenderForAISettingInner>> updateWithResponseAsync(String resourceGroupName,
         String accountName, String defenderForAISettingName, DefenderForAISettingInner defenderForAISettings) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, defenderForAISettingName, contentType,
-                accept, defenderForAISettings, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, accountName, defenderForAISettingName, APPLICATION_JSON,
+            APPLICATION_JSON, defenderForAISettings, context), () -> this.client.getContext());
     }
 
     /**
@@ -364,41 +311,16 @@ public final class DefenderForAISettingsClientImpl implements DefenderForAISetti
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Updates the specified Defender for AI setting.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param defenderForAISettingName The name of the defender for AI setting.
-     * @param defenderForAISettings Properties describing the Defender for AI setting.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the Defender for AI resource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DefenderForAISettingInner> updateWithResponse(String resourceGroupName, String accountName,
         String defenderForAISettingName, DefenderForAISettingInner defenderForAISettings, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, defenderForAISettingName, contentType,
-            accept, defenderForAISettings, context);
+            this.client.getSubscriptionId(), resourceGroupName, accountName, defenderForAISettingName, APPLICATION_JSON,
+            APPLICATION_JSON, defenderForAISettings, context);
     }
 
-    /**
-     * Updates the specified Defender for AI setting.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param defenderForAISettingName The name of the defender for AI setting.
-     * @param defenderForAISettings Properties describing the Defender for AI setting.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the Defender for AI resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DefenderForAISettingInner update(String resourceGroupName, String accountName,
         String defenderForAISettingName, DefenderForAISettingInner defenderForAISettings) {
@@ -420,13 +342,12 @@ public final class DefenderForAISettingsClientImpl implements DefenderForAISetti
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DefenderForAISettingInner>> listSinglePageAsync(String resourceGroupName,
         String accountName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, accept, context))
-            .<PagedResponse<DefenderForAISettingInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, accountName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -450,26 +371,6 @@ public final class DefenderForAISettingsClientImpl implements DefenderForAISetti
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param accountName The name of Cognitive Services account.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of cognitive services Defender for AI Settings along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<DefenderForAISettingInner> listSinglePage(String resourceGroupName, String accountName) {
-        final String accept = "application/json";
-        Response<DefenderForAISettingResult> res
-            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, accountName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Lists the Defender for AI settings.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -479,41 +380,19 @@ public final class DefenderForAISettingsClientImpl implements DefenderForAISetti
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DefenderForAISettingInner> listSinglePage(String resourceGroupName, String accountName,
         Context context) {
-        final String accept = "application/json";
         Response<DefenderForAISettingResult> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, accountName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                resourceGroupName, accountName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Lists the Defender for AI settings.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of cognitive services Defender for AI Settings as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DefenderForAISettingInner> list(String resourceGroupName, String accountName) {
-        return new PagedIterable<>(() -> listSinglePage(resourceGroupName, accountName),
-            nextLink -> listNextSinglePage(nextLink));
+        return list(resourceGroupName, accountName, Context.NONE);
     }
 
-    /**
-     * Lists the Defender for AI settings.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of cognitive services Defender for AI Settings as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DefenderForAISettingInner> list(String resourceGroupName, String accountName,
         Context context) {
@@ -533,11 +412,10 @@ public final class DefenderForAISettingsClientImpl implements DefenderForAISetti
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DefenderForAISettingInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<DefenderForAISettingInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -551,11 +429,7 @@ public final class DefenderForAISettingsClientImpl implements DefenderForAISetti
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DefenderForAISettingInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<DefenderForAISettingResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -570,10 +444,8 @@ public final class DefenderForAISettingsClientImpl implements DefenderForAISetti
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DefenderForAISettingInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<DefenderForAISettingResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

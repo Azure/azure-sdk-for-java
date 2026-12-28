@@ -12,9 +12,9 @@ public final class DetectorResponseInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         DetectorResponseInner model = BinaryData.fromString(
-            "{\"properties\":{\"value\":\"k\"},\"etag\":\"kdkexxp\",\"tags\":{\"jpgd\":\"mxaxc\"},\"id\":\"ocjjxhvpmouexh\",\"name\":\"zxibqeoj\",\"type\":\"xqbzvddntwnd\"}")
+            "{\"properties\":{\"value\":\"fblj\"},\"etag\":\"pbtoqcjmkl\",\"tags\":{\"yulpkudjkr\":\"bqidtqaj\",\"e\":\"khbzhfepgzg\"},\"id\":\"locx\",\"name\":\"c\",\"type\":\"aierhhb\"}")
             .toObject(DetectorResponseInner.class);
-        Assertions.assertEquals("mxaxc", model.tags().get("jpgd"));
-        Assertions.assertEquals("k", model.value());
+        Assertions.assertEquals("bqidtqaj", model.tags().get("yulpkudjkr"));
+        Assertions.assertEquals("fblj", model.value());
     }
 }

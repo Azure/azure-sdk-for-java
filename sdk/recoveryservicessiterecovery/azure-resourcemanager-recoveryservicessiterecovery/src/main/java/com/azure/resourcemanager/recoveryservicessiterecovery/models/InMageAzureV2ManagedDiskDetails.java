@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicessiterecovery.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -123,13 +122,9 @@ public final class InMageAzureV2ManagedDiskDetails implements JsonSerializable<I
      * @throws IOException If an error occurs while reading the InMageAzureV2ManagedDiskDetails.
      */
     public static InMageAzureV2ManagedDiskDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            InMageAzureV2ManagedDiskDetails deserializedInMageAzureV2ManagedDiskDetails
-                = new InMageAzureV2ManagedDiskDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicessiterecovery.implementation.ResourceManagerUtils.readObject(
+            jsonReader, InMageAzureV2ManagedDiskDetails::new,
+            (deserializedInMageAzureV2ManagedDiskDetails, fieldName, reader) -> {
                 if ("diskId".equals(fieldName)) {
                     deserializedInMageAzureV2ManagedDiskDetails.diskId = reader.getString();
                 } else if ("seedManagedDiskId".equals(fieldName)) {
@@ -143,9 +138,6 @@ public final class InMageAzureV2ManagedDiskDetails implements JsonSerializable<I
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedInMageAzureV2ManagedDiskDetails;
-        });
+            });
     }
 }

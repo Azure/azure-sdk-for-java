@@ -7,7 +7,6 @@ package com.azure.resourcemanager.keyvault.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -106,12 +105,8 @@ public final class Trigger implements JsonSerializable<Trigger> {
      * @throws IOException If an error occurs while reading the Trigger.
      */
     public static Trigger fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            Trigger deserializedTrigger = new Trigger();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.keyvault.implementation.ResourceManagerUtils.readObject(jsonReader,
+            Trigger::new, (deserializedTrigger, fieldName, reader) -> {
                 if ("timeAfterCreate".equals(fieldName)) {
                     deserializedTrigger.timeAfterCreate = reader.getString();
                 } else if ("timeBeforeExpiry".equals(fieldName)) {
@@ -119,9 +114,6 @@ public final class Trigger implements JsonSerializable<Trigger> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedTrigger;
-        });
+            });
     }
 }

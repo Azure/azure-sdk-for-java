@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -151,12 +150,8 @@ public final class FoundryAutoUpgrade implements JsonSerializable<FoundryAutoUpg
      * @throws IOException If an error occurs while reading the FoundryAutoUpgrade.
      */
     public static FoundryAutoUpgrade fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            FoundryAutoUpgrade deserializedFoundryAutoUpgrade = new FoundryAutoUpgrade();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.readObject(jsonReader,
+            FoundryAutoUpgrade::new, (deserializedFoundryAutoUpgrade, fieldName, reader) -> {
                 if ("mode".equals(fieldName)) {
                     deserializedFoundryAutoUpgrade.mode = FoundryAutoUpgradeMode.fromString(reader.getString());
                 } else if ("plannedByMicrosoft".equals(fieldName)) {
@@ -169,9 +164,6 @@ public final class FoundryAutoUpgrade implements JsonSerializable<FoundryAutoUpg
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedFoundryAutoUpgrade;
-        });
+            });
     }
 }

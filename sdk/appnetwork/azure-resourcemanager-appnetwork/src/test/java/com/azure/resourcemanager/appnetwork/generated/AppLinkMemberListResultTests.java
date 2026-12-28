@@ -16,22 +16,22 @@ public final class AppLinkMemberListResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AppLinkMemberListResult model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"clusterType\":\"AKS\",\"metadata\":{\"resourceId\":\"a\"},\"upgradeProfile\":{\"mode\":\"SelfManaged\",\"fullyManagedUpgradeProfile\":{\"releaseChannel\":\"Rapid\"},\"selfManagedUpgradeProfile\":{\"version\":\"ayvvtpgvdf\"}},\"observabilityProfile\":{\"metrics\":{\"metricsEndpoint\":\"kftutqxlngxlefg\"}},\"connectivityProfile\":{\"eastWestGateway\":{\"visibility\":\"Internal\"},\"privateConnect\":{\"subnetResourceId\":\"rxdq\"},\"network\":\"dt\"},\"provisioningState\":\"Accepted\"},\"location\":\"vqdra\",\"tags\":{\"gehoqfbowskany\":\"yb\",\"rvynhzgpph\":\"tzlcuiywgqywgn\"},\"id\":\"cgyncocpecf\",\"name\":\"m\",\"type\":\"coofsxlzev\"}],\"nextLink\":\"m\"}")
+            "{\"value\":[{\"properties\":{\"clusterType\":\"AKS\",\"metadata\":{\"resourceId\":\"wska\"},\"upgradeProfile\":{\"mode\":\"SelfManaged\",\"fullyManagedUpgradeProfile\":{\"releaseChannel\":\"Stable\"},\"selfManagedUpgradeProfile\":{\"version\":\"cuiywgqyw\"}},\"observabilityProfile\":{\"metrics\":{\"metricsEndpoint\":\"vynhzgpphrcg\"}},\"connectivityProfile\":{\"eastWestGateway\":{\"visibility\":\"External\"},\"privateConnect\":{\"subnetResourceId\":\"pec\"},\"network\":\"m\",\"controlPlaneFqdn\":\"oo\"},\"provisioningState\":\"Deleting\"},\"location\":\"zevgb\",\"tags\":{\"vkwlzuvccfwnf\":\"qabcypm\",\"tzxdpnqbqqwx\":\"bacfionlebxetq\",\"snjampmng\":\"jfeallnwsub\",\"chcbonqvpkvlrxnj\":\"zscxaqwo\"},\"id\":\"ase\",\"name\":\"pheoflokeyy\",\"type\":\"enjbdlwtgrhp\"},{\"properties\":{\"clusterType\":\"AKS\",\"metadata\":{\"resourceId\":\"umasxazjpq\"},\"upgradeProfile\":{\"mode\":\"FullyManaged\",\"fullyManagedUpgradeProfile\":{\"releaseChannel\":\"Rapid\"},\"selfManagedUpgradeProfile\":{\"version\":\"hb\"}},\"observabilityProfile\":{\"metrics\":{\"metricsEndpoint\":\"jj\"}},\"connectivityProfile\":{\"eastWestGateway\":{\"visibility\":\"External\"},\"privateConnect\":{\"subnetResourceId\":\"dgwdslfhot\"},\"network\":\"cynpwlbjnp\",\"controlPlaneFqdn\":\"cftadeh\"},\"provisioningState\":\"Succeeded\"},\"location\":\"yfsoppu\",\"tags\":{\"jbavorxzdm\":\"snzwd\",\"nvowgujju\":\"hctbqvudwxdn\"},\"id\":\"wdkcglhsl\",\"name\":\"zj\",\"type\":\"yggdtjixh\"}],\"nextLink\":\"uofqwe\"}")
             .toObject(AppLinkMemberListResult.class);
-        Assertions.assertEquals("vqdra", model.value().get(0).location());
-        Assertions.assertEquals("yb", model.value().get(0).tags().get("gehoqfbowskany"));
+        Assertions.assertEquals("zevgb", model.value().get(0).location());
+        Assertions.assertEquals("qabcypm", model.value().get(0).tags().get("vkwlzuvccfwnf"));
         Assertions.assertEquals(ClusterType.AKS, model.value().get(0).properties().clusterType());
-        Assertions.assertEquals("a", model.value().get(0).properties().metadata().resourceId());
+        Assertions.assertEquals("wska", model.value().get(0).properties().metadata().resourceId());
         Assertions.assertEquals(UpgradeMode.SELF_MANAGED, model.value().get(0).properties().upgradeProfile().mode());
-        Assertions.assertEquals(UpgradeReleaseChannel.RAPID,
+        Assertions.assertEquals(UpgradeReleaseChannel.STABLE,
             model.value().get(0).properties().upgradeProfile().fullyManagedUpgradeProfile().releaseChannel());
-        Assertions.assertEquals("ayvvtpgvdf",
+        Assertions.assertEquals("cuiywgqyw",
             model.value().get(0).properties().upgradeProfile().selfManagedUpgradeProfile().version());
-        Assertions.assertEquals(EastWestGatewayVisibility.INTERNAL,
+        Assertions.assertEquals(EastWestGatewayVisibility.EXTERNAL,
             model.value().get(0).properties().connectivityProfile().eastWestGateway().visibility());
-        Assertions.assertEquals("rxdq",
+        Assertions.assertEquals("pec",
             model.value().get(0).properties().connectivityProfile().privateConnect().subnetResourceId());
-        Assertions.assertEquals("dt", model.value().get(0).properties().connectivityProfile().network());
-        Assertions.assertEquals("m", model.nextLink());
+        Assertions.assertEquals("m", model.value().get(0).properties().connectivityProfile().network());
+        Assertions.assertEquals("uofqwe", model.nextLink());
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.providerhub.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -2275,13 +2274,9 @@ public final class ResourceTypeRegistrationProperties implements JsonSerializabl
      * @throws IOException If an error occurs while reading the ResourceTypeRegistrationProperties.
      */
     public static ResourceTypeRegistrationProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ResourceTypeRegistrationProperties deserializedResourceTypeRegistrationProperties
-                = new ResourceTypeRegistrationProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.providerhub.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ResourceTypeRegistrationProperties::new,
+            (deserializedResourceTypeRegistrationProperties, fieldName, reader) -> {
                 if ("routingType".equals(fieldName)) {
                     deserializedResourceTypeRegistrationProperties.routingType
                         = RoutingType.fromString(reader.getString());
@@ -2533,9 +2528,6 @@ public final class ResourceTypeRegistrationProperties implements JsonSerializabl
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedResourceTypeRegistrationProperties;
-        });
+            });
     }
 }

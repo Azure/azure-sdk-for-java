@@ -23,7 +23,7 @@ public final class ClusterJobsListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"jobType\":\"ClusterJobProperties\",\"deploymentMode\":\"Validate\",\"provisioningState\":\"Deleting\",\"jobId\":\"hqsacj\",\"startTimeUtc\":\"2021-04-08T12:19:05Z\",\"endTimeUtc\":\"2021-02-11T11:05:26Z\",\"status\":\"Scheduled\",\"reportedProperties\":{\"percentComplete\":1517617142,\"validationStatus\":{\"status\":\"p\",\"steps\":[{},{},{},{}]},\"deploymentStatus\":{\"status\":\"vmkmzv\",\"steps\":[{},{}]}}},\"id\":\"fblsxyfqgtodg\",\"name\":\"llefmizdcsrv\",\"type\":\"bnasgfyxhsxcg\"}]}";
+            = "{\"value\":[{\"properties\":{\"jobType\":\"ClusterJobProperties\",\"deploymentMode\":\"Validate\",\"provisioningState\":\"Succeeded\",\"jobId\":\"gqnaidvss\",\"startTimeUtc\":\"2021-01-19T18:19:28Z\",\"endTimeUtc\":\"2021-06-30T12:20:50Z\",\"status\":\"Failed\",\"reportedProperties\":{\"percentComplete\":1322273562,\"validationStatus\":{\"status\":\"jnknpbqgz\",\"steps\":[{}]},\"deploymentStatus\":{\"status\":\"lobnaqeiz\",\"steps\":[{},{}]}}},\"id\":\"lyugpnn\",\"name\":\"zjmkffeonmnvmu\",\"type\":\"yiqywlpxmli\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,7 +33,7 @@ public final class ClusterJobsListMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<ClusterJob> response
-            = manager.clusterJobs().list("nxrlncm", "z", com.azure.core.util.Context.NONE);
+            = manager.clusterJobs().list("mz", "ujfgtg", com.azure.core.util.Context.NONE);
 
         Assertions.assertEquals(DeploymentMode.VALIDATE, response.iterator().next().properties().deploymentMode());
     }

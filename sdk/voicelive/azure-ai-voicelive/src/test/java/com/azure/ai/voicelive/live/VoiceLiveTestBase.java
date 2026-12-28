@@ -17,6 +17,9 @@ import com.azure.core.credential.KeyCredential;
 import com.azure.core.test.TestProxyTestBase;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Configuration;
+import com.azure.json.JsonProviders;
+import com.azure.json.JsonReader;
+import com.azure.json.JsonToken;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.params.provider.Arguments;
 
@@ -30,6 +33,7 @@ import java.time.Duration;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /**
@@ -43,7 +47,8 @@ public abstract class VoiceLiveTestBase extends TestProxyTestBase {
     protected static final String MODEL_GPT_REALTIME = "gpt-realtime";
     protected static final String MODEL_GPT_41 = "gpt-4.1";
     protected static final String MODEL_GPT_5 = "gpt-5";
-    protected static final String MODEL_GPT_5_CHAT = "gpt-5-chat";
+    // Replacement for gpt-5-chat, which the service retired ("model_retired").
+    protected static final String MODEL_GPT_5_4 = "gpt-5.4";
     protected static final String MODEL_PHI4_MM_REALTIME = "phi4-mm-realtime";
     protected static final String MODEL_PHI4_MINI = "phi4-mini";
 
@@ -67,6 +72,9 @@ public abstract class VoiceLiveTestBase extends TestProxyTestBase {
 
     // API versions exercised by parameterized live tests.
     protected static final String[] API_VERSIONS = { "2025-10-01", "2026-07-15" };
+
+    private static final Pattern BEIJING_LOCATION
+        = Pattern.compile("(?:北京|(?i:beijing))(?:\\s*(?:今天|明天|(?i:today|tomorrow)))?");
 
     protected String getEndpoint() {
         String endpoint = Configuration.getGlobalConfiguration().get("AI_SERVICES_ENDPOINT");
@@ -229,5 +237,37 @@ public abstract class VoiceLiveTestBase extends TestProxyTestBase {
         params.put("required", Arrays.asList(requiredFields));
 
         return BinaryData.fromObject(params);
+    }
+
+    /**
+     * Asserts that function call arguments are a single JSON object whose {@code location} is Beijing. The model
+     * sometimes appends a day qualifier to the location (for example {@code "北京 明天"}), so a trailing "today" or
+     * "tomorrow" (in Chinese or English) is tolerated; any other location value fails.
+     */
+    protected static void assertLocationIsBeijing(String arguments, String messagePrefix) {
+        Object location = null;
+        try (JsonReader reader = JsonProviders.createReader(arguments)) {
+            if (reader.nextToken() == JsonToken.START_OBJECT) {
+                int locationCount = 0;
+                Object value = null;
+                while (reader.nextToken() != JsonToken.END_OBJECT) {
+                    String fieldName = reader.getFieldName();
+                    reader.nextToken();
+                    if ("location".equals(fieldName)) {
+                        locationCount++;
+                        value = reader.readUntyped();
+                    } else {
+                        reader.skipChildren();
+                    }
+                }
+                if (locationCount == 1 && reader.nextToken() == JsonToken.END_DOCUMENT) {
+                    location = value;
+                }
+            }
+        } catch (IOException | RuntimeException e) {
+            // Fall through to the assertion failure below.
+        }
+        boolean matchesBeijing = location instanceof String && BEIJING_LOCATION.matcher((String) location).matches();
+        Assertions.assertTrue(matchesBeijing, messagePrefix + "Arguments should contain Beijing, got: " + arguments);
     }
 }

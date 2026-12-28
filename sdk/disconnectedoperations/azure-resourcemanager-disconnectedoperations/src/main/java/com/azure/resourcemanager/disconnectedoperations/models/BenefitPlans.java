@@ -7,7 +7,6 @@ package com.azure.resourcemanager.disconnectedoperations.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -95,12 +94,8 @@ public final class BenefitPlans implements JsonSerializable<BenefitPlans> {
      * @throws IOException If an error occurs while reading the BenefitPlans.
      */
     public static BenefitPlans fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            BenefitPlans deserializedBenefitPlans = new BenefitPlans();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.disconnectedoperations.implementation.ResourceManagerUtils
+            .readObject(jsonReader, BenefitPlans::new, (deserializedBenefitPlans, fieldName, reader) -> {
                 if ("azureHybridWindowsServerBenefit".equals(fieldName)) {
                     deserializedBenefitPlans.azureHybridWindowsServerBenefit
                         = BenefitPlanStatus.fromString(reader.getString());
@@ -109,9 +104,6 @@ public final class BenefitPlans implements JsonSerializable<BenefitPlans> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedBenefitPlans;
-        });
+            });
     }
 }

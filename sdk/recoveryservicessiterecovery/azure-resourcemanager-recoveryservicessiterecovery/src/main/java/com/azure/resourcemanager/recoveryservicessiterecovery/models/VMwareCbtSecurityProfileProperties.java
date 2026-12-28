@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicessiterecovery.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -186,13 +185,9 @@ public final class VMwareCbtSecurityProfileProperties implements JsonSerializabl
      * @throws IOException If an error occurs while reading the VMwareCbtSecurityProfileProperties.
      */
     public static VMwareCbtSecurityProfileProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VMwareCbtSecurityProfileProperties deserializedVMwareCbtSecurityProfileProperties
-                = new VMwareCbtSecurityProfileProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicessiterecovery.implementation.ResourceManagerUtils.readObject(
+            jsonReader, VMwareCbtSecurityProfileProperties::new,
+            (deserializedVMwareCbtSecurityProfileProperties, fieldName, reader) -> {
                 if ("targetVmSecurityType".equals(fieldName)) {
                     deserializedVMwareCbtSecurityProfileProperties.targetVmSecurityType
                         = SecurityType.fromString(reader.getString());
@@ -209,9 +204,6 @@ public final class VMwareCbtSecurityProfileProperties implements JsonSerializabl
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVMwareCbtSecurityProfileProperties;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.compute.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -63,21 +62,14 @@ public final class SharedGalleryProperties implements JsonSerializable<SharedGal
      * @throws IOException If an error occurs while reading the SharedGalleryProperties.
      */
     public static SharedGalleryProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SharedGalleryProperties deserializedSharedGalleryProperties = new SharedGalleryProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SharedGalleryProperties::new, (deserializedSharedGalleryProperties, fieldName, reader) -> {
                 if ("artifactTags".equals(fieldName)) {
                     Map<String, String> artifactTags = reader.readMap(reader1 -> reader1.getString());
                     deserializedSharedGalleryProperties.artifactTags = artifactTags;
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSharedGalleryProperties;
-        });
+            });
     }
 }

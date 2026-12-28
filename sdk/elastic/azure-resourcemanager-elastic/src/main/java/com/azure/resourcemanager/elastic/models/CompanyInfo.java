@@ -7,7 +7,6 @@ package com.azure.resourcemanager.elastic.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -170,12 +169,8 @@ public final class CompanyInfo implements JsonSerializable<CompanyInfo> {
      * @throws IOException If an error occurs while reading the CompanyInfo.
      */
     public static CompanyInfo fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CompanyInfo deserializedCompanyInfo = new CompanyInfo();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.elastic.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CompanyInfo::new, (deserializedCompanyInfo, fieldName, reader) -> {
                 if ("domain".equals(fieldName)) {
                     deserializedCompanyInfo.domain = reader.getString();
                 } else if ("business".equals(fieldName)) {
@@ -189,9 +184,6 @@ public final class CompanyInfo implements JsonSerializable<CompanyInfo> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCompanyInfo;
-        });
+            });
     }
 }

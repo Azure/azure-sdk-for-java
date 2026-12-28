@@ -20,7 +20,7 @@ public final class ExternalCachesGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"provisioningState\":\"Failed\",\"externalCacheName\":\"lpnerxrzutylcur\",\"originVolumeResourceId\":\"q\",\"originVolumeName\":\"b\",\"originSvmName\":\"aehtd\",\"sizeInBytes\":9191949324556911277,\"state\":\"unsupported\",\"createCommand\":\"nfaooeactedcgls\",\"connectionStatus\":\"Pending\"},\"id\":\"didahzl\",\"name\":\"rqm\",\"type\":\"lpbyxroiduyq\"}";
+            = "{\"properties\":{\"provisioningState\":\"Accepted\",\"externalCacheName\":\"xqbolxvhhyqqegat\",\"originVolumeResourceId\":\"rznmginmtsdixc\",\"originVolumeName\":\"kibmgjymn\",\"originSvmName\":\"cag\",\"sizeInBytes\":5914945192220163447,\"state\":\"pending\",\"createCommand\":\"oo\",\"connectionStatus\":\"Unknown\"},\"id\":\"jsvepfbhtleberp\",\"name\":\"ljekn\",\"type\":\"qnwjjq\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -30,7 +30,7 @@ public final class ExternalCachesGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         ExternalCache response = manager.externalCaches()
-            .getWithResponse("lef", "ioyidoxznvg", "dtmuuvd", "wsxmrszb", com.azure.core.util.Context.NONE)
+            .getWithResponse("bhlenntrvrkpsab", "u", "vzm", "ghnysvlpyeuu", com.azure.core.util.Context.NONE)
             .getValue();
 
     }

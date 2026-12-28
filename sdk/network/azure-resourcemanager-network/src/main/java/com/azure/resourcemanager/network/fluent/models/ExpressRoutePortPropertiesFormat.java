@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.management.SubResource;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.ExpressRoutePortsBillingType;
 import com.azure.resourcemanager.network.models.ExpressRoutePortsEncapsulation;
@@ -295,13 +294,9 @@ public final class ExpressRoutePortPropertiesFormat implements JsonSerializable<
      * @throws IOException If an error occurs while reading the ExpressRoutePortPropertiesFormat.
      */
     public static ExpressRoutePortPropertiesFormat fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ExpressRoutePortPropertiesFormat deserializedExpressRoutePortPropertiesFormat
-                = new ExpressRoutePortPropertiesFormat();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ExpressRoutePortPropertiesFormat::new,
+            (deserializedExpressRoutePortPropertiesFormat, fieldName, reader) -> {
                 if ("peeringLocation".equals(fieldName)) {
                     deserializedExpressRoutePortPropertiesFormat.peeringLocation = reader.getString();
                 } else if ("bandwidthInGbps".equals(fieldName)) {
@@ -337,9 +332,6 @@ public final class ExpressRoutePortPropertiesFormat implements JsonSerializable<
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedExpressRoutePortPropertiesFormat;
-        });
+            });
     }
 }

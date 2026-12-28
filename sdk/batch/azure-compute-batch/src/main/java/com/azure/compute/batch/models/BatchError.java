@@ -10,7 +10,6 @@ import com.azure.core.http.HttpResponse;
 import com.azure.json.JsonProviders;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.io.StringReader;
@@ -95,11 +94,8 @@ public final class BatchError implements JsonSerializable<BatchError> {
      */
     @Generated
     public static BatchError fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            BatchError deserializedBatchError = new BatchError();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.compute.batch.implementation.ClientUtils.readObject(jsonReader, BatchError::new,
+            (deserializedBatchError, fieldName, reader) -> {
                 if ("code".equals(fieldName)) {
                     deserializedBatchError.code = reader.getString();
                 } else if ("message".equals(fieldName)) {
@@ -110,9 +106,7 @@ public final class BatchError implements JsonSerializable<BatchError> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedBatchError;
-        });
+            });
     }
 
     /**

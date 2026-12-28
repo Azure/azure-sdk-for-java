@@ -7,7 +7,6 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -132,12 +131,8 @@ public final class PacketCaptureSettings implements JsonSerializable<PacketCaptu
      * @throws IOException If an error occurs while reading the PacketCaptureSettings.
      */
     public static PacketCaptureSettings fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PacketCaptureSettings deserializedPacketCaptureSettings = new PacketCaptureSettings();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PacketCaptureSettings::new, (deserializedPacketCaptureSettings, fieldName, reader) -> {
                 if ("fileCount".equals(fieldName)) {
                     deserializedPacketCaptureSettings.fileCount = reader.getNullable(JsonReader::getInt);
                 } else if ("fileSizeInBytes".equals(fieldName)) {
@@ -148,9 +143,6 @@ public final class PacketCaptureSettings implements JsonSerializable<PacketCaptu
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPacketCaptureSettings;
-        });
+            });
     }
 }

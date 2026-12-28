@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.BinaryData;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.resources.policy.models.ExternalEvaluationEnforcementSettings;
 import com.azure.resourcemanager.resources.policy.models.ParameterDefinitionsValue;
@@ -295,13 +294,9 @@ public final class PolicyDefinitionVersionProperties implements JsonSerializable
      * @throws IOException If an error occurs while reading the PolicyDefinitionVersionProperties.
      */
     public static PolicyDefinitionVersionProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PolicyDefinitionVersionProperties deserializedPolicyDefinitionVersionProperties
-                = new PolicyDefinitionVersionProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.resources.policy.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PolicyDefinitionVersionProperties::new,
+            (deserializedPolicyDefinitionVersionProperties, fieldName, reader) -> {
                 if ("policyType".equals(fieldName)) {
                     deserializedPolicyDefinitionVersionProperties.policyType
                         = PolicyType.fromString(reader.getString());
@@ -329,9 +324,6 @@ public final class PolicyDefinitionVersionProperties implements JsonSerializable
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPolicyDefinitionVersionProperties;
-        });
+            });
     }
 }

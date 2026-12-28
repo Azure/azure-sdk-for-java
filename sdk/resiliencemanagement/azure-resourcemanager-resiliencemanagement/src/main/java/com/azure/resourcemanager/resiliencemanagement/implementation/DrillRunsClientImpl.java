@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.resiliencemanagement.implementation;
 
+import static com.azure.resourcemanager.resiliencemanagement.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.resiliencemanagement.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -21,14 +24,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.resiliencemanagement.fluent.DrillRunsClient;
@@ -262,6 +263,8 @@ public final class DrillRunsClientImpl implements DrillRunsClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a DrillRun.
      * 
@@ -276,11 +279,9 @@ public final class DrillRunsClientImpl implements DrillRunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DrillRunInner>> getWithResponseAsync(String serviceGroupName, String drillName,
         String drillRunName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), serviceGroupName,
-                this.client.getApiVersion(), drillName, drillRunName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), serviceGroupName,
+            this.client.getApiVersion(), drillName, drillRunName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -300,37 +301,15 @@ public final class DrillRunsClientImpl implements DrillRunsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a DrillRun.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param drillName The name of the Drill.
-     * @param drillRunName The name of the DrillRun (GUID).
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a DrillRun along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DrillRunInner> getWithResponse(String serviceGroupName, String drillName, String drillRunName,
         Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(), drillName,
-            drillRunName, accept, context);
+            drillRunName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a DrillRun.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param drillName The name of the Drill.
-     * @param drillRunName The name of the DrillRun (GUID).
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a DrillRun.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DrillRunInner get(String serviceGroupName, String drillName, String drillRunName) {
         return getWithResponse(serviceGroupName, drillName, drillRunName, Context.NONE).getValue();
@@ -349,13 +328,12 @@ public final class DrillRunsClientImpl implements DrillRunsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DrillRunInner>> listSinglePageAsync(String serviceGroupName, String drillName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), serviceGroupName,
-                this.client.getApiVersion(), drillName, accept, context))
-            .<PagedResponse<DrillRunInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(), drillName,
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -379,25 +357,6 @@ public final class DrillRunsClientImpl implements DrillRunsClient {
      * 
      * @param serviceGroupName The name of the service group.
      * @param drillName The name of the Drill.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a DrillRun list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<DrillRunInner> listSinglePage(String serviceGroupName, String drillName) {
-        final String accept = "application/json";
-        Response<DrillRunListResult> res = service.listSync(this.client.getEndpoint(), serviceGroupName,
-            this.client.getApiVersion(), drillName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List DrillRun resources by Drill.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param drillName The name of the Drill.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -406,40 +365,18 @@ public final class DrillRunsClientImpl implements DrillRunsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DrillRunInner> listSinglePage(String serviceGroupName, String drillName, Context context) {
-        final String accept = "application/json";
         Response<DrillRunListResult> res = service.listSync(this.client.getEndpoint(), serviceGroupName,
-            this.client.getApiVersion(), drillName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), drillName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List DrillRun resources by Drill.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param drillName The name of the Drill.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a DrillRun list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DrillRunInner> list(String serviceGroupName, String drillName) {
-        return new PagedIterable<>(() -> listSinglePage(serviceGroupName, drillName),
-            nextLink -> listNextSinglePage(nextLink));
+        return list(serviceGroupName, drillName, Context.NONE);
     }
 
-    /**
-     * List DrillRun resources by Drill.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param drillName The name of the Drill.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a DrillRun list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DrillRunInner> list(String serviceGroupName, String drillName, Context context) {
         return new PagedIterable<>(() -> listSinglePage(serviceGroupName, drillName, context),
@@ -463,11 +400,9 @@ public final class DrillRunsClientImpl implements DrillRunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> failOverWithResponseAsync(String serviceGroupName, String operationId,
         String drillName, String drillRunName, DrillRunFailoverRequest body) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.failOver(this.client.getEndpoint(), serviceGroupName,
-                this.client.getApiVersion(), operationId, drillName, drillRunName, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.failOver(this.client.getEndpoint(), serviceGroupName,
+            this.client.getApiVersion(), operationId, drillName, drillRunName, APPLICATION_JSON, body, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -486,9 +421,7 @@ public final class DrillRunsClientImpl implements DrillRunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> failOverWithResponse(String serviceGroupName, String operationId, String drillName,
         String drillRunName, DrillRunFailoverRequest body) {
-        final String accept = "application/json";
-        return service.failOverSync(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(),
-            operationId, drillName, drillRunName, accept, body, Context.NONE);
+        return failOverWithResponse(serviceGroupName, operationId, drillName, drillRunName, body, Context.NONE);
     }
 
     /**
@@ -508,9 +441,8 @@ public final class DrillRunsClientImpl implements DrillRunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> failOverWithResponse(String serviceGroupName, String operationId, String drillName,
         String drillRunName, DrillRunFailoverRequest body, Context context) {
-        final String accept = "application/json";
         return service.failOverSync(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(),
-            operationId, drillName, drillRunName, accept, body, context);
+            operationId, drillName, drillRunName, APPLICATION_JSON, body, context);
     }
 
     /**
@@ -557,62 +489,15 @@ public final class DrillRunsClientImpl implements DrillRunsClient {
             this.client.getContext());
     }
 
-    /**
-     * This initiates a new Failover operation on this Drill Run.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param operationId A GUID that represents the Long Running OperationId.
-     * @param drillName The name of the Drill.
-     * @param drillRunName The name of the DrillRun (GUID).
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of request body for TestFailoverCleanup API.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<PollResult<Void>, Void> beginFailOver(String serviceGroupName, String operationId,
-        String drillName, String drillRunName, DrillRunFailoverRequest body) {
-        Response<BinaryData> response
-            = failOverWithResponse(serviceGroupName, operationId, drillName, drillRunName, body);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
-    }
-
-    /**
-     * This initiates a new Failover operation on this Drill Run.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param operationId A GUID that represents the Long Running OperationId.
-     * @param drillName The name of the Drill.
-     * @param drillRunName The name of the DrillRun (GUID).
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of request body for TestFailoverCleanup API.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginFailOver(String serviceGroupName, String operationId,
         String drillName, String drillRunName) {
         final DrillRunFailoverRequest body = null;
-        Response<BinaryData> response
-            = failOverWithResponse(serviceGroupName, operationId, drillName, drillRunName, body);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginFailOver(serviceGroupName, operationId, drillName, drillRunName, body, Context.NONE);
     }
 
-    /**
-     * This initiates a new Failover operation on this Drill Run.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param operationId A GUID that represents the Long Running OperationId.
-     * @param drillName The name of the Drill.
-     * @param drillRunName The name of the DrillRun (GUID).
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of request body for TestFailoverCleanup API.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginFailOver(String serviceGroupName, String operationId,
         String drillName, String drillRunName, DrillRunFailoverRequest body, Context context) {
@@ -661,40 +546,19 @@ public final class DrillRunsClientImpl implements DrillRunsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * This initiates a new Failover operation on this Drill Run.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param operationId A GUID that represents the Long Running OperationId.
-     * @param drillName The name of the Drill.
-     * @param drillRunName The name of the DrillRun (GUID).
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void failOver(String serviceGroupName, String operationId, String drillName, String drillRunName) {
         final DrillRunFailoverRequest body = null;
-        beginFailOver(serviceGroupName, operationId, drillName, drillRunName, body).getFinalResult();
+        failOver(serviceGroupName, operationId, drillName, drillRunName, body, Context.NONE);
     }
 
-    /**
-     * This initiates a new Failover operation on this Drill Run.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param operationId A GUID that represents the Long Running OperationId.
-     * @param drillName The name of the Drill.
-     * @param drillRunName The name of the DrillRun (GUID).
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void failOver(String serviceGroupName, String operationId, String drillName, String drillRunName,
         DrillRunFailoverRequest body, Context context) {
-        beginFailOver(serviceGroupName, operationId, drillName, drillRunName, body, context).getFinalResult();
+        this.client.getLroFinalResultOrError(
+            beginFailOver(serviceGroupName, operationId, drillName, drillRunName, body, context));
     }
 
     /**
@@ -714,11 +578,9 @@ public final class DrillRunsClientImpl implements DrillRunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> reprotectWithResponseAsync(String serviceGroupName, String operationId,
         String drillName, String drillRunName, DrillRunReprotectRequest body) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.reprotect(this.client.getEndpoint(), serviceGroupName,
-                this.client.getApiVersion(), operationId, drillName, drillRunName, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.reprotect(this.client.getEndpoint(), serviceGroupName,
+            this.client.getApiVersion(), operationId, drillName, drillRunName, APPLICATION_JSON, body, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -737,9 +599,7 @@ public final class DrillRunsClientImpl implements DrillRunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> reprotectWithResponse(String serviceGroupName, String operationId, String drillName,
         String drillRunName, DrillRunReprotectRequest body) {
-        final String accept = "application/json";
-        return service.reprotectSync(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(),
-            operationId, drillName, drillRunName, accept, body, Context.NONE);
+        return reprotectWithResponse(serviceGroupName, operationId, drillName, drillRunName, body, Context.NONE);
     }
 
     /**
@@ -759,9 +619,8 @@ public final class DrillRunsClientImpl implements DrillRunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> reprotectWithResponse(String serviceGroupName, String operationId, String drillName,
         String drillRunName, DrillRunReprotectRequest body, Context context) {
-        final String accept = "application/json";
         return service.reprotectSync(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(),
-            operationId, drillName, drillRunName, accept, body, context);
+            operationId, drillName, drillRunName, APPLICATION_JSON, body, context);
     }
 
     /**
@@ -808,62 +667,15 @@ public final class DrillRunsClientImpl implements DrillRunsClient {
             this.client.getContext());
     }
 
-    /**
-     * This initiates a new Reprotect operation on this Drill Run.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param operationId A GUID that represents the Long Running OperationId.
-     * @param drillName The name of the Drill.
-     * @param drillRunName The name of the DrillRun (GUID).
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of request body for TestFailoverCleanup API.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<PollResult<Void>, Void> beginReprotect(String serviceGroupName, String operationId,
-        String drillName, String drillRunName, DrillRunReprotectRequest body) {
-        Response<BinaryData> response
-            = reprotectWithResponse(serviceGroupName, operationId, drillName, drillRunName, body);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
-    }
-
-    /**
-     * This initiates a new Reprotect operation on this Drill Run.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param operationId A GUID that represents the Long Running OperationId.
-     * @param drillName The name of the Drill.
-     * @param drillRunName The name of the DrillRun (GUID).
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of request body for TestFailoverCleanup API.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginReprotect(String serviceGroupName, String operationId,
         String drillName, String drillRunName) {
         final DrillRunReprotectRequest body = null;
-        Response<BinaryData> response
-            = reprotectWithResponse(serviceGroupName, operationId, drillName, drillRunName, body);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginReprotect(serviceGroupName, operationId, drillName, drillRunName, body, Context.NONE);
     }
 
-    /**
-     * This initiates a new Reprotect operation on this Drill Run.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param operationId A GUID that represents the Long Running OperationId.
-     * @param drillName The name of the Drill.
-     * @param drillRunName The name of the DrillRun (GUID).
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of request body for TestFailoverCleanup API.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginReprotect(String serviceGroupName, String operationId,
         String drillName, String drillRunName, DrillRunReprotectRequest body, Context context) {
@@ -912,40 +724,19 @@ public final class DrillRunsClientImpl implements DrillRunsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * This initiates a new Reprotect operation on this Drill Run.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param operationId A GUID that represents the Long Running OperationId.
-     * @param drillName The name of the Drill.
-     * @param drillRunName The name of the DrillRun (GUID).
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void reprotect(String serviceGroupName, String operationId, String drillName, String drillRunName) {
         final DrillRunReprotectRequest body = null;
-        beginReprotect(serviceGroupName, operationId, drillName, drillRunName, body).getFinalResult();
+        reprotect(serviceGroupName, operationId, drillName, drillRunName, body, Context.NONE);
     }
 
-    /**
-     * This initiates a new Reprotect operation on this Drill Run.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param operationId A GUID that represents the Long Running OperationId.
-     * @param drillName The name of the Drill.
-     * @param drillRunName The name of the DrillRun (GUID).
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void reprotect(String serviceGroupName, String operationId, String drillName, String drillRunName,
         DrillRunReprotectRequest body, Context context) {
-        beginReprotect(serviceGroupName, operationId, drillName, drillRunName, body, context).getFinalResult();
+        this.client.getLroFinalResultOrError(
+            beginReprotect(serviceGroupName, operationId, drillName, drillRunName, body, context));
     }
 
     /**
@@ -965,12 +756,10 @@ public final class DrillRunsClientImpl implements DrillRunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> addNotesWithResponseAsync(String serviceGroupName, String operationId,
         String drillName, String drillRunName, DrillRunAddNotesRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.addNotes(this.client.getEndpoint(), serviceGroupName,
-                this.client.getApiVersion(), operationId, drillName, drillRunName, contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.addNotes(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(),
+                operationId, drillName, drillRunName, APPLICATION_JSON, APPLICATION_JSON, body, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -989,10 +778,7 @@ public final class DrillRunsClientImpl implements DrillRunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> addNotesWithResponse(String serviceGroupName, String operationId, String drillName,
         String drillRunName, DrillRunAddNotesRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.addNotesSync(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(),
-            operationId, drillName, drillRunName, contentType, accept, body, Context.NONE);
+        return addNotesWithResponse(serviceGroupName, operationId, drillName, drillRunName, body, Context.NONE);
     }
 
     /**
@@ -1012,10 +798,8 @@ public final class DrillRunsClientImpl implements DrillRunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> addNotesWithResponse(String serviceGroupName, String operationId, String drillName,
         String drillRunName, DrillRunAddNotesRequest body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.addNotesSync(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(),
-            operationId, drillName, drillRunName, contentType, accept, body, context);
+            operationId, drillName, drillRunName, APPLICATION_JSON, APPLICATION_JSON, body, context);
     }
 
     /**
@@ -1040,41 +824,14 @@ public final class DrillRunsClientImpl implements DrillRunsClient {
             this.client.getContext());
     }
 
-    /**
-     * This enables the user to add notes on this Drill Run.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param operationId A GUID that represents the Long Running OperationId.
-     * @param drillName The name of the Drill.
-     * @param drillRunName The name of the DrillRun (GUID).
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of request body for TestFailoverCleanup API.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginAddNotes(String serviceGroupName, String operationId,
         String drillName, String drillRunName, DrillRunAddNotesRequest body) {
-        Response<BinaryData> response
-            = addNotesWithResponse(serviceGroupName, operationId, drillName, drillRunName, body);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginAddNotes(serviceGroupName, operationId, drillName, drillRunName, body, Context.NONE);
     }
 
-    /**
-     * This enables the user to add notes on this Drill Run.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param operationId A GUID that represents the Long Running OperationId.
-     * @param drillName The name of the Drill.
-     * @param drillRunName The name of the DrillRun (GUID).
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of request body for TestFailoverCleanup API.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginAddNotes(String serviceGroupName, String operationId,
         String drillName, String drillRunName, DrillRunAddNotesRequest body, Context context) {
@@ -1103,41 +860,19 @@ public final class DrillRunsClientImpl implements DrillRunsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * This enables the user to add notes on this Drill Run.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param operationId A GUID that represents the Long Running OperationId.
-     * @param drillName The name of the Drill.
-     * @param drillRunName The name of the DrillRun (GUID).
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void addNotes(String serviceGroupName, String operationId, String drillName, String drillRunName,
         DrillRunAddNotesRequest body) {
-        beginAddNotes(serviceGroupName, operationId, drillName, drillRunName, body).getFinalResult();
+        addNotes(serviceGroupName, operationId, drillName, drillRunName, body, Context.NONE);
     }
 
-    /**
-     * This enables the user to add notes on this Drill Run.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param operationId A GUID that represents the Long Running OperationId.
-     * @param drillName The name of the Drill.
-     * @param drillRunName The name of the DrillRun (GUID).
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void addNotes(String serviceGroupName, String operationId, String drillName, String drillRunName,
         DrillRunAddNotesRequest body, Context context) {
-        beginAddNotes(serviceGroupName, operationId, drillName, drillRunName, body, context).getFinalResult();
+        this.client.getLroFinalResultOrError(
+            beginAddNotes(serviceGroupName, operationId, drillName, drillRunName, body, context));
     }
 
     /**
@@ -1156,11 +891,9 @@ public final class DrillRunsClientImpl implements DrillRunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> resumeWithResponseAsync(String serviceGroupName, String operationId,
         String drillName, String drillRunName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.resume(this.client.getEndpoint(), serviceGroupName,
-                this.client.getApiVersion(), operationId, drillName, drillRunName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.resume(this.client.getEndpoint(), serviceGroupName,
+            this.client.getApiVersion(), operationId, drillName, drillRunName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1178,9 +911,7 @@ public final class DrillRunsClientImpl implements DrillRunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> resumeWithResponse(String serviceGroupName, String operationId, String drillName,
         String drillRunName) {
-        final String accept = "application/json";
-        return service.resumeSync(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(), operationId,
-            drillName, drillRunName, accept, Context.NONE);
+        return resumeWithResponse(serviceGroupName, operationId, drillName, drillRunName, Context.NONE);
     }
 
     /**
@@ -1199,9 +930,8 @@ public final class DrillRunsClientImpl implements DrillRunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> resumeWithResponse(String serviceGroupName, String operationId, String drillName,
         String drillRunName, Context context) {
-        final String accept = "application/json";
         return service.resumeSync(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(), operationId,
-            drillName, drillRunName, accept, context);
+            drillName, drillRunName, APPLICATION_JSON, context);
     }
 
     /**
@@ -1225,38 +955,14 @@ public final class DrillRunsClientImpl implements DrillRunsClient {
             this.client.getContext());
     }
 
-    /**
-     * This unblocks a Failover workflow that is paused after the Fault stage, to proceed to the Failover stage.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param operationId A GUID that represents the Long Running OperationId.
-     * @param drillName The name of the Drill.
-     * @param drillRunName The name of the DrillRun (GUID).
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of request body for TestFailoverCleanup API.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginResume(String serviceGroupName, String operationId, String drillName,
         String drillRunName) {
-        Response<BinaryData> response = resumeWithResponse(serviceGroupName, operationId, drillName, drillRunName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginResume(serviceGroupName, operationId, drillName, drillRunName, Context.NONE);
     }
 
-    /**
-     * This unblocks a Failover workflow that is paused after the Fault stage, to proceed to the Failover stage.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param operationId A GUID that represents the Long Running OperationId.
-     * @param drillName The name of the Drill.
-     * @param drillRunName The name of the DrillRun (GUID).
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of request body for TestFailoverCleanup API.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginResume(String serviceGroupName, String operationId, String drillName,
         String drillRunName, Context context) {
@@ -1283,38 +989,18 @@ public final class DrillRunsClientImpl implements DrillRunsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * This unblocks a Failover workflow that is paused after the Fault stage, to proceed to the Failover stage.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param operationId A GUID that represents the Long Running OperationId.
-     * @param drillName The name of the Drill.
-     * @param drillRunName The name of the DrillRun (GUID).
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void resume(String serviceGroupName, String operationId, String drillName, String drillRunName) {
-        beginResume(serviceGroupName, operationId, drillName, drillRunName).getFinalResult();
+        resume(serviceGroupName, operationId, drillName, drillRunName, Context.NONE);
     }
 
-    /**
-     * This unblocks a Failover workflow that is paused after the Fault stage, to proceed to the Failover stage.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param operationId A GUID that represents the Long Running OperationId.
-     * @param drillName The name of the Drill.
-     * @param drillRunName The name of the DrillRun (GUID).
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void resume(String serviceGroupName, String operationId, String drillName, String drillRunName,
         Context context) {
-        beginResume(serviceGroupName, operationId, drillName, drillRunName, context).getFinalResult();
+        this.client
+            .getLroFinalResultOrError(beginResume(serviceGroupName, operationId, drillName, drillRunName, context));
     }
 
     /**
@@ -1334,12 +1020,10 @@ public final class DrillRunsClientImpl implements DrillRunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> markAsCompleteWithResponseAsync(String serviceGroupName,
         String operationId, String drillName, String drillRunName, MarkAsCompleteRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.markAsComplete(this.client.getEndpoint(), serviceGroupName,
-                this.client.getApiVersion(), operationId, drillName, drillRunName, contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.markAsComplete(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(),
+                operationId, drillName, drillRunName, APPLICATION_JSON, APPLICATION_JSON, body, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1358,10 +1042,7 @@ public final class DrillRunsClientImpl implements DrillRunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> markAsCompleteWithResponse(String serviceGroupName, String operationId,
         String drillName, String drillRunName, MarkAsCompleteRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.markAsCompleteSync(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(),
-            operationId, drillName, drillRunName, contentType, accept, body, Context.NONE);
+        return markAsCompleteWithResponse(serviceGroupName, operationId, drillName, drillRunName, body, Context.NONE);
     }
 
     /**
@@ -1381,10 +1062,8 @@ public final class DrillRunsClientImpl implements DrillRunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> markAsCompleteWithResponse(String serviceGroupName, String operationId,
         String drillName, String drillRunName, MarkAsCompleteRequest body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.markAsCompleteSync(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(),
-            operationId, drillName, drillRunName, contentType, accept, body, context);
+            operationId, drillName, drillRunName, APPLICATION_JSON, APPLICATION_JSON, body, context);
     }
 
     /**
@@ -1409,41 +1088,14 @@ public final class DrillRunsClientImpl implements DrillRunsClient {
             this.client.getContext());
     }
 
-    /**
-     * This enables the user to mark this stage as complete, disabling further retries on it.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param operationId A GUID that represents the Long Running OperationId.
-     * @param drillName The name of the Drill.
-     * @param drillRunName The name of the DrillRun (GUID).
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of response body for MarkAsComplete API.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginMarkAsComplete(String serviceGroupName, String operationId,
         String drillName, String drillRunName, MarkAsCompleteRequest body) {
-        Response<BinaryData> response
-            = markAsCompleteWithResponse(serviceGroupName, operationId, drillName, drillRunName, body);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginMarkAsComplete(serviceGroupName, operationId, drillName, drillRunName, body, Context.NONE);
     }
 
-    /**
-     * This enables the user to mark this stage as complete, disabling further retries on it.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param operationId A GUID that represents the Long Running OperationId.
-     * @param drillName The name of the Drill.
-     * @param drillRunName The name of the DrillRun (GUID).
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of response body for MarkAsComplete API.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginMarkAsComplete(String serviceGroupName, String operationId,
         String drillName, String drillRunName, MarkAsCompleteRequest body, Context context) {
@@ -1472,41 +1124,19 @@ public final class DrillRunsClientImpl implements DrillRunsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * This enables the user to mark this stage as complete, disabling further retries on it.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param operationId A GUID that represents the Long Running OperationId.
-     * @param drillName The name of the Drill.
-     * @param drillRunName The name of the DrillRun (GUID).
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void markAsComplete(String serviceGroupName, String operationId, String drillName, String drillRunName,
         MarkAsCompleteRequest body) {
-        beginMarkAsComplete(serviceGroupName, operationId, drillName, drillRunName, body).getFinalResult();
+        markAsComplete(serviceGroupName, operationId, drillName, drillRunName, body, Context.NONE);
     }
 
-    /**
-     * This enables the user to mark this stage as complete, disabling further retries on it.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param operationId A GUID that represents the Long Running OperationId.
-     * @param drillName The name of the Drill.
-     * @param drillRunName The name of the DrillRun (GUID).
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void markAsComplete(String serviceGroupName, String operationId, String drillName, String drillRunName,
         MarkAsCompleteRequest body, Context context) {
-        beginMarkAsComplete(serviceGroupName, operationId, drillName, drillRunName, body, context).getFinalResult();
+        this.client.getLroFinalResultOrError(
+            beginMarkAsComplete(serviceGroupName, operationId, drillName, drillRunName, body, context));
     }
 
     /**
@@ -1527,11 +1157,9 @@ public final class DrillRunsClientImpl implements DrillRunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> generateReportWithResponseAsync(String serviceGroupName,
         String operationId, String drillName, String drillRunName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.generateReport(this.client.getEndpoint(), serviceGroupName,
-                this.client.getApiVersion(), operationId, drillName, drillRunName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.generateReport(this.client.getEndpoint(), serviceGroupName,
+            this.client.getApiVersion(), operationId, drillName, drillRunName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1551,9 +1179,7 @@ public final class DrillRunsClientImpl implements DrillRunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> generateReportWithResponse(String serviceGroupName, String operationId,
         String drillName, String drillRunName) {
-        final String accept = "application/json";
-        return service.generateReportSync(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(),
-            operationId, drillName, drillRunName, accept, Context.NONE);
+        return generateReportWithResponse(serviceGroupName, operationId, drillName, drillRunName, Context.NONE);
     }
 
     /**
@@ -1574,9 +1200,8 @@ public final class DrillRunsClientImpl implements DrillRunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> generateReportWithResponse(String serviceGroupName, String operationId,
         String drillName, String drillRunName, Context context) {
-        final String accept = "application/json";
         return service.generateReportSync(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(),
-            operationId, drillName, drillRunName, accept, context);
+            operationId, drillName, drillRunName, APPLICATION_JSON, context);
     }
 
     /**
@@ -1603,44 +1228,14 @@ public final class DrillRunsClientImpl implements DrillRunsClient {
             this.client.getContext());
     }
 
-    /**
-     * This generates, or regenerates, the report for this Drill Run. The action is idempotent and is safe to call at
-     * any time: a call that arrives while a generation is already running joins it, and a call made after a failed
-     * attempt retries it. A report that has been finalized is never regenerated.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param operationId A GUID that represents the Long Running OperationId.
-     * @param drillName The name of the Drill.
-     * @param drillRunName The name of the DrillRun (GUID).
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of public, read-only summary of report generation for a Drill Run.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<DrillReportSummaryInner>, DrillReportSummaryInner>
         beginGenerateReport(String serviceGroupName, String operationId, String drillName, String drillRunName) {
-        Response<BinaryData> response
-            = generateReportWithResponse(serviceGroupName, operationId, drillName, drillRunName);
-        return this.client.<DrillReportSummaryInner, DrillReportSummaryInner>getLroResult(response,
-            DrillReportSummaryInner.class, DrillReportSummaryInner.class, Context.NONE);
+        return beginGenerateReport(serviceGroupName, operationId, drillName, drillRunName, Context.NONE);
     }
 
-    /**
-     * This generates, or regenerates, the report for this Drill Run. The action is idempotent and is safe to call at
-     * any time: a call that arrives while a generation is already running joins it, and a call made after a failed
-     * attempt retries it. A report that has been finalized is never regenerated.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param operationId A GUID that represents the Long Running OperationId.
-     * @param drillName The name of the Drill.
-     * @param drillRunName The name of the DrillRun (GUID).
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of public, read-only summary of report generation for a Drill Run.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<DrillReportSummaryInner>, DrillReportSummaryInner> beginGenerateReport(
         String serviceGroupName, String operationId, String drillName, String drillRunName, Context context) {
@@ -1671,45 +1266,19 @@ public final class DrillRunsClientImpl implements DrillRunsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * This generates, or regenerates, the report for this Drill Run. The action is idempotent and is safe to call at
-     * any time: a call that arrives while a generation is already running joins it, and a call made after a failed
-     * attempt retries it. A report that has been finalized is never regenerated.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param operationId A GUID that represents the Long Running OperationId.
-     * @param drillName The name of the Drill.
-     * @param drillRunName The name of the DrillRun (GUID).
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return public, read-only summary of report generation for a Drill Run.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DrillReportSummaryInner generateReport(String serviceGroupName, String operationId, String drillName,
         String drillRunName) {
-        return beginGenerateReport(serviceGroupName, operationId, drillName, drillRunName).getFinalResult();
+        return generateReport(serviceGroupName, operationId, drillName, drillRunName, Context.NONE);
     }
 
-    /**
-     * This generates, or regenerates, the report for this Drill Run. The action is idempotent and is safe to call at
-     * any time: a call that arrives while a generation is already running joins it, and a call made after a failed
-     * attempt retries it. A report that has been finalized is never regenerated.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param operationId A GUID that represents the Long Running OperationId.
-     * @param drillName The name of the Drill.
-     * @param drillRunName The name of the DrillRun (GUID).
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return public, read-only summary of report generation for a Drill Run.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DrillReportSummaryInner generateReport(String serviceGroupName, String operationId, String drillName,
         String drillRunName, Context context) {
-        return beginGenerateReport(serviceGroupName, operationId, drillName, drillRunName, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginGenerateReport(serviceGroupName, operationId, drillName, drillRunName, context));
     }
 
     /**
@@ -1730,12 +1299,9 @@ public final class DrillRunsClientImpl implements DrillRunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> listReportDownloadUrlWithResponseAsync(String serviceGroupName,
         String operationId, String drillName, String drillRunName, ListReportDownloadUrlRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listReportDownloadUrl(this.client.getEndpoint(), serviceGroupName,
-                this.client.getApiVersion(), operationId, drillName, drillRunName, contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listReportDownloadUrl(this.client.getEndpoint(), serviceGroupName,
+            this.client.getApiVersion(), operationId, drillName, drillRunName, APPLICATION_JSON, APPLICATION_JSON, body,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -1756,10 +1322,8 @@ public final class DrillRunsClientImpl implements DrillRunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> listReportDownloadUrlWithResponse(String serviceGroupName, String operationId,
         String drillName, String drillRunName, ListReportDownloadUrlRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.listReportDownloadUrlSync(this.client.getEndpoint(), serviceGroupName,
-            this.client.getApiVersion(), operationId, drillName, drillRunName, contentType, accept, body, Context.NONE);
+        return listReportDownloadUrlWithResponse(serviceGroupName, operationId, drillName, drillRunName, body,
+            Context.NONE);
     }
 
     /**
@@ -1781,10 +1345,9 @@ public final class DrillRunsClientImpl implements DrillRunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> listReportDownloadUrlWithResponse(String serviceGroupName, String operationId,
         String drillName, String drillRunName, ListReportDownloadUrlRequest body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.listReportDownloadUrlSync(this.client.getEndpoint(), serviceGroupName,
-            this.client.getApiVersion(), operationId, drillName, drillRunName, contentType, accept, body, context);
+            this.client.getApiVersion(), operationId, drillName, drillRunName, APPLICATION_JSON, APPLICATION_JSON, body,
+            context);
     }
 
     /**
@@ -1813,47 +1376,15 @@ public final class DrillRunsClientImpl implements DrillRunsClient {
             ListReportDownloadUrlResponseInner.class, this.client.getContext());
     }
 
-    /**
-     * This returns a short-lived, read-only URL to download the report for this Drill Run. The URL expires at the
-     * returned expiryTimestamp and grants access to that single report only.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param operationId A GUID that represents the Long Running OperationId.
-     * @param drillName The name of the Drill.
-     * @param drillRunName The name of the DrillRun (GUID).
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of response containing a short-lived, read-only download URL for a
-     * Drill Run report.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ListReportDownloadUrlResponseInner>, ListReportDownloadUrlResponseInner>
         beginListReportDownloadUrl(String serviceGroupName, String operationId, String drillName, String drillRunName,
             ListReportDownloadUrlRequest body) {
-        Response<BinaryData> response
-            = listReportDownloadUrlWithResponse(serviceGroupName, operationId, drillName, drillRunName, body);
-        return this.client.<ListReportDownloadUrlResponseInner, ListReportDownloadUrlResponseInner>getLroResult(
-            response, ListReportDownloadUrlResponseInner.class, ListReportDownloadUrlResponseInner.class, Context.NONE);
+        return beginListReportDownloadUrl(serviceGroupName, operationId, drillName, drillRunName, body, Context.NONE);
     }
 
-    /**
-     * This returns a short-lived, read-only URL to download the report for this Drill Run. The URL expires at the
-     * returned expiryTimestamp and grants access to that single report only.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param operationId A GUID that represents the Long Running OperationId.
-     * @param drillName The name of the Drill.
-     * @param drillRunName The name of the DrillRun (GUID).
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of response containing a short-lived, read-only download URL for a
-     * Drill Run report.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ListReportDownloadUrlResponseInner>, ListReportDownloadUrlResponseInner>
         beginListReportDownloadUrl(String serviceGroupName, String operationId, String drillName, String drillRunName,
@@ -1886,47 +1417,19 @@ public final class DrillRunsClientImpl implements DrillRunsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * This returns a short-lived, read-only URL to download the report for this Drill Run. The URL expires at the
-     * returned expiryTimestamp and grants access to that single report only.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param operationId A GUID that represents the Long Running OperationId.
-     * @param drillName The name of the Drill.
-     * @param drillRunName The name of the DrillRun (GUID).
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return response containing a short-lived, read-only download URL for a Drill Run report.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ListReportDownloadUrlResponseInner listReportDownloadUrl(String serviceGroupName, String operationId,
         String drillName, String drillRunName, ListReportDownloadUrlRequest body) {
-        return beginListReportDownloadUrl(serviceGroupName, operationId, drillName, drillRunName, body)
-            .getFinalResult();
+        return listReportDownloadUrl(serviceGroupName, operationId, drillName, drillRunName, body, Context.NONE);
     }
 
-    /**
-     * This returns a short-lived, read-only URL to download the report for this Drill Run. The URL expires at the
-     * returned expiryTimestamp and grants access to that single report only.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param operationId A GUID that represents the Long Running OperationId.
-     * @param drillName The name of the Drill.
-     * @param drillRunName The name of the DrillRun (GUID).
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return response containing a short-lived, read-only download URL for a Drill Run report.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ListReportDownloadUrlResponseInner listReportDownloadUrl(String serviceGroupName, String operationId,
         String drillName, String drillRunName, ListReportDownloadUrlRequest body, Context context) {
-        return beginListReportDownloadUrl(serviceGroupName, operationId, drillName, drillRunName, body, context)
-            .getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginListReportDownloadUrl(serviceGroupName, operationId, drillName, drillRunName, body, context));
     }
 
     /**
@@ -1941,11 +1444,10 @@ public final class DrillRunsClientImpl implements DrillRunsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DrillRunInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<DrillRunInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1959,11 +1461,7 @@ public final class DrillRunsClientImpl implements DrillRunsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DrillRunInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<DrillRunListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1978,9 +1476,8 @@ public final class DrillRunsClientImpl implements DrillRunsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DrillRunInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
-        Response<DrillRunListResult> res = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<DrillRunListResult> res
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

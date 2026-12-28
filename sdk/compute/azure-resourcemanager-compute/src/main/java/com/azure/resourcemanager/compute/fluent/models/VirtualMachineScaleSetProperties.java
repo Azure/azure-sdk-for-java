@@ -9,7 +9,6 @@ import com.azure.core.management.SubResource;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.compute.models.AdditionalCapabilities;
 import com.azure.resourcemanager.compute.models.AutomaticRepairsPolicy;
@@ -788,13 +787,9 @@ public final class VirtualMachineScaleSetProperties implements JsonSerializable<
      * @throws IOException If an error occurs while reading the VirtualMachineScaleSetProperties.
      */
     public static VirtualMachineScaleSetProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VirtualMachineScaleSetProperties deserializedVirtualMachineScaleSetProperties
-                = new VirtualMachineScaleSetProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VirtualMachineScaleSetProperties::new,
+            (deserializedVirtualMachineScaleSetProperties, fieldName, reader) -> {
                 if ("upgradePolicy".equals(fieldName)) {
                     deserializedVirtualMachineScaleSetProperties.upgradePolicy = UpgradePolicy.fromJson(reader);
                 } else if ("scheduledEventsPolicy".equals(fieldName)) {
@@ -866,9 +861,6 @@ public final class VirtualMachineScaleSetProperties implements JsonSerializable<
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVirtualMachineScaleSetProperties;
-        });
+            });
     }
 }

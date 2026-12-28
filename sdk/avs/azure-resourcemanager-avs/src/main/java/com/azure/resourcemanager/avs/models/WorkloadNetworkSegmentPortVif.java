@@ -7,7 +7,6 @@ package com.azure.resourcemanager.avs.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -63,21 +62,13 @@ public final class WorkloadNetworkSegmentPortVif implements JsonSerializable<Wor
      * @throws IOException If an error occurs while reading the WorkloadNetworkSegmentPortVif.
      */
     public static WorkloadNetworkSegmentPortVif fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            WorkloadNetworkSegmentPortVif deserializedWorkloadNetworkSegmentPortVif
-                = new WorkloadNetworkSegmentPortVif();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.avs.implementation.ResourceManagerUtils.readObject(jsonReader,
+            WorkloadNetworkSegmentPortVif::new, (deserializedWorkloadNetworkSegmentPortVif, fieldName, reader) -> {
                 if ("portName".equals(fieldName)) {
                     deserializedWorkloadNetworkSegmentPortVif.portName = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedWorkloadNetworkSegmentPortVif;
-        });
+            });
     }
 }

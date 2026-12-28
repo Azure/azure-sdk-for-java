@@ -12,10 +12,10 @@ public final class SchemaRegistryClusterEnvironmentRegionEntityTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SchemaRegistryClusterEnvironmentRegionEntity model = BinaryData
-            .fromString("{\"id\":\"pabgyeps\",\"related\":\"tazqugxywpmueefj\",\"resourceName\":\"fqkquj\"}")
+            .fromString("{\"id\":\"lvmbmpaxmodfvuef\",\"related\":\"sbpfvmwyhr\",\"resourceName\":\"uyfta\"}")
             .toObject(SchemaRegistryClusterEnvironmentRegionEntity.class);
-        Assertions.assertEquals("pabgyeps", model.id());
-        Assertions.assertEquals("tazqugxywpmueefj", model.related());
-        Assertions.assertEquals("fqkquj", model.resourceName());
+        Assertions.assertEquals("lvmbmpaxmodfvuef", model.id());
+        Assertions.assertEquals("sbpfvmwyhr", model.related());
+        Assertions.assertEquals("uyfta", model.resourceName());
     }
 }

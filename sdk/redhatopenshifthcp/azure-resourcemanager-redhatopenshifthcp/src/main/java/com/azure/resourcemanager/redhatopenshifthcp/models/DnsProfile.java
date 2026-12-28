@@ -7,7 +7,6 @@ package com.azure.resourcemanager.redhatopenshifthcp.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -85,12 +84,8 @@ public final class DnsProfile implements JsonSerializable<DnsProfile> {
      * @throws IOException If an error occurs while reading the DnsProfile.
      */
     public static DnsProfile fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DnsProfile deserializedDnsProfile = new DnsProfile();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.redhatopenshifthcp.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DnsProfile::new, (deserializedDnsProfile, fieldName, reader) -> {
                 if ("baseDomain".equals(fieldName)) {
                     deserializedDnsProfile.baseDomain = reader.getString();
                 } else if ("baseDomainPrefix".equals(fieldName)) {
@@ -98,9 +93,6 @@ public final class DnsProfile implements JsonSerializable<DnsProfile> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDnsProfile;
-        });
+            });
     }
 }

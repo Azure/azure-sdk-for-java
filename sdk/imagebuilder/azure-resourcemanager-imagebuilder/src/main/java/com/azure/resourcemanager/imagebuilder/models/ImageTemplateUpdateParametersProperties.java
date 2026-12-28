@@ -7,7 +7,6 @@ package com.azure.resourcemanager.imagebuilder.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -94,13 +93,9 @@ public final class ImageTemplateUpdateParametersProperties
      * @throws IOException If an error occurs while reading the ImageTemplateUpdateParametersProperties.
      */
     public static ImageTemplateUpdateParametersProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ImageTemplateUpdateParametersProperties deserializedImageTemplateUpdateParametersProperties
-                = new ImageTemplateUpdateParametersProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.imagebuilder.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ImageTemplateUpdateParametersProperties::new,
+            (deserializedImageTemplateUpdateParametersProperties, fieldName, reader) -> {
                 if ("distribute".equals(fieldName)) {
                     List<ImageTemplateDistributor> distribute
                         = reader.readArray(reader1 -> ImageTemplateDistributor.fromJson(reader1));
@@ -111,9 +106,6 @@ public final class ImageTemplateUpdateParametersProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedImageTemplateUpdateParametersProperties;
-        });
+            });
     }
 }

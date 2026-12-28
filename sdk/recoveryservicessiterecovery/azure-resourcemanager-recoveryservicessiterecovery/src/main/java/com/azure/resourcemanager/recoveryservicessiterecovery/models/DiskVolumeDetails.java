@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicessiterecovery.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -78,12 +77,8 @@ public final class DiskVolumeDetails implements JsonSerializable<DiskVolumeDetai
      * @throws IOException If an error occurs while reading the DiskVolumeDetails.
      */
     public static DiskVolumeDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DiskVolumeDetails deserializedDiskVolumeDetails = new DiskVolumeDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicessiterecovery.implementation.ResourceManagerUtils
+            .readObject(jsonReader, DiskVolumeDetails::new, (deserializedDiskVolumeDetails, fieldName, reader) -> {
                 if ("label".equals(fieldName)) {
                     deserializedDiskVolumeDetails.label = reader.getString();
                 } else if ("name".equals(fieldName)) {
@@ -91,9 +86,6 @@ public final class DiskVolumeDetails implements JsonSerializable<DiskVolumeDetai
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDiskVolumeDetails;
-        });
+            });
     }
 }

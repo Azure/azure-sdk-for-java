@@ -9,7 +9,6 @@ import com.azure.core.management.exception.ManagementError;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -166,12 +165,8 @@ public final class ProductFeature implements JsonSerializable<ProductFeature> {
      * @throws IOException If an error occurs while reading the ProductFeature.
      */
     public static ProductFeature fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ProductFeature deserializedProductFeature = new ProductFeature();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.hybridcompute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ProductFeature::new, (deserializedProductFeature, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedProductFeature.name = reader.getString();
                 } else if ("subscriptionStatus".equals(fieldName)) {
@@ -194,9 +189,6 @@ public final class ProductFeature implements JsonSerializable<ProductFeature> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedProductFeature;
-        });
+            });
     }
 }

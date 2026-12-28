@@ -7,7 +7,6 @@ package com.azure.resourcemanager.networkcloud.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.networkcloud.models.AgentPoolUpgradeSettings;
 import com.azure.resourcemanager.networkcloud.models.NodePoolAdministratorConfigurationPatch;
@@ -123,12 +122,8 @@ public final class AgentPoolPatchProperties implements JsonSerializable<AgentPoo
      * @throws IOException If an error occurs while reading the AgentPoolPatchProperties.
      */
     public static AgentPoolPatchProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AgentPoolPatchProperties deserializedAgentPoolPatchProperties = new AgentPoolPatchProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.networkcloud.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AgentPoolPatchProperties::new, (deserializedAgentPoolPatchProperties, fieldName, reader) -> {
                 if ("administratorConfiguration".equals(fieldName)) {
                     deserializedAgentPoolPatchProperties.administratorConfiguration
                         = NodePoolAdministratorConfigurationPatch.fromJson(reader);
@@ -139,9 +134,6 @@ public final class AgentPoolPatchProperties implements JsonSerializable<AgentPoo
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAgentPoolPatchProperties;
-        });
+            });
     }
 }

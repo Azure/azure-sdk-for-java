@@ -7,7 +7,6 @@ package com.azure.resourcemanager.providerhub.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -100,12 +99,8 @@ public final class AdditionalAuthorization implements JsonSerializable<Additiona
      * @throws IOException If an error occurs while reading the AdditionalAuthorization.
      */
     public static AdditionalAuthorization fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AdditionalAuthorization deserializedAdditionalAuthorization = new AdditionalAuthorization();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.providerhub.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AdditionalAuthorization::new, (deserializedAdditionalAuthorization, fieldName, reader) -> {
                 if ("applicationId".equals(fieldName)) {
                     deserializedAdditionalAuthorization.applicationId = reader.getString();
                 } else if ("roleDefinitionId".equals(fieldName)) {
@@ -113,9 +108,6 @@ public final class AdditionalAuthorization implements JsonSerializable<Additiona
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAdditionalAuthorization;
-        });
+            });
     }
 }

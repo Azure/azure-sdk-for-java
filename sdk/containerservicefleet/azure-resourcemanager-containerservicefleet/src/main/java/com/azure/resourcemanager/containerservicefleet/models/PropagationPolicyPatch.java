@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerservicefleet.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,12 +91,8 @@ public final class PropagationPolicyPatch implements JsonSerializable<Propagatio
      * @throws IOException If an error occurs while reading the PropagationPolicyPatch.
      */
     public static PropagationPolicyPatch fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PropagationPolicyPatch deserializedPropagationPolicyPatch = new PropagationPolicyPatch();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerservicefleet.implementation.ResourceManagerUtils.readObject(
+            jsonReader, PropagationPolicyPatch::new, (deserializedPropagationPolicyPatch, fieldName, reader) -> {
                 if ("type".equals(fieldName)) {
                     deserializedPropagationPolicyPatch.type = PropagationType.fromString(reader.getString());
                 } else if ("placementProfile".equals(fieldName)) {
@@ -105,9 +100,6 @@ public final class PropagationPolicyPatch implements JsonSerializable<Propagatio
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPropagationPolicyPatch;
-        });
+            });
     }
 }

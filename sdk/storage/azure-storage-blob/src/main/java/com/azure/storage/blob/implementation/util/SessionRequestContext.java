@@ -6,26 +6,29 @@ package com.azure.storage.blob.implementation.util;
 import com.azure.core.util.Context;
 import com.azure.core.util.CoreUtils;
 import com.azure.core.util.logging.ClientLogger;
+import com.azure.storage.blob.BlobUrlParts;
 
+import java.net.URL;
 import java.util.Objects;
 
 /**
- * Carries the request-scoped parameters needed to obtain a {@link SessionCredential}, such as the target
- * container and account.
+ * Describes the request a {@link SessionCredential} is needed for.
  * <p>
- * The session authentication policy populates the container name from the request URL. The account name is
- * resolved at client construction and carried by the acquirer. A nonempty container name and an acquirer are
- * required.
+ * The session authentication policy creates a context only for requests that are eligible for session
+ * authentication. The URL is the request URL as addressed to the account: for a layout-routed request it names the
+ * account authority from the {@code Host} header rather than the layout endpoint. The URL is the only description of
+ * the resource; values such as the container name are derived from it here, once, so every consumer sees the same
+ * value.
  * <p>
- * This exists so a single provider instance can be asked for a session that is scoped to a
- * specific container at call time, rather than being permanently bound to one container at construction
- * time - allowing one provider to serve sessions for many containers.
+ * The context also carries the {@link SessionAcquirer} bound to the requesting client's pipeline and the context of
+ * the request, so a cache shared by many clients acquires sessions through the client that asked for them.
  *
  * RESERVED FOR INTERNAL USE.
  */
 final class SessionRequestContext {
     private static final ClientLogger LOGGER = new ClientLogger(SessionRequestContext.class);
 
+    private final URL url;
     private final String containerName;
     private final SessionAcquirer acquirer;
     private final Context context;
@@ -33,22 +36,32 @@ final class SessionRequestContext {
     /**
      * Creates a new {@link SessionRequestContext}.
      *
-     * @param containerName The container name. Must not be null or empty.
+     * @param url The URL of the resource to authenticate, as addressed to the account.
      * @param acquirer The session acquirer.
      * @param context The context of the request that triggered session acquisition.
+     * @throws IllegalArgumentException if {@code url} does not address a blob container.
      */
-    SessionRequestContext(String containerName, SessionAcquirer acquirer, Context context) {
+    SessionRequestContext(URL url, SessionAcquirer acquirer, Context context) {
+        this.url = Objects.requireNonNull(url, "'url' cannot be null.");
+        this.containerName = BlobUrlParts.parse(url).getBlobContainerName();
         if (CoreUtils.isNullOrEmpty(containerName)) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException("'containerName' cannot be null or empty."));
+            throw LOGGER.logExceptionAsError(new IllegalArgumentException("'url' must address a blob container."));
         }
-
-        this.containerName = containerName;
         this.acquirer = Objects.requireNonNull(acquirer, "'acquirer' cannot be null.");
         this.context = Objects.requireNonNull(context, "'context' cannot be null.");
     }
 
     /**
-     * Gets the name of the container the session should be scoped to.
+     * Gets the URL of the resource to authenticate, as addressed to the account.
+     *
+     * @return the resource URL.
+     */
+    URL getUrl() {
+        return url;
+    }
+
+    /**
+     * Gets the name of the container addressed by {@link #getUrl()}.
      *
      * @return the container name.
      */

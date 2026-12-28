@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datafactory.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -66,21 +65,14 @@ public final class DeleteDataFlowDebugSessionRequest implements JsonSerializable
      * @throws IOException If an error occurs while reading the DeleteDataFlowDebugSessionRequest.
      */
     public static DeleteDataFlowDebugSessionRequest fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DeleteDataFlowDebugSessionRequest deserializedDeleteDataFlowDebugSessionRequest
-                = new DeleteDataFlowDebugSessionRequest();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DeleteDataFlowDebugSessionRequest::new,
+            (deserializedDeleteDataFlowDebugSessionRequest, fieldName, reader) -> {
                 if ("sessionId".equals(fieldName)) {
                     deserializedDeleteDataFlowDebugSessionRequest.sessionId = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDeleteDataFlowDebugSessionRequest;
-        });
+            });
     }
 }

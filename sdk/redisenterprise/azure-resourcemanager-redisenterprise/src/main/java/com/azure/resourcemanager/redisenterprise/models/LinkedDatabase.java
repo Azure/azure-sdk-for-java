@@ -7,7 +7,6 @@ package com.azure.resourcemanager.redisenterprise.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -80,12 +79,8 @@ public final class LinkedDatabase implements JsonSerializable<LinkedDatabase> {
      * @throws IOException If an error occurs while reading the LinkedDatabase.
      */
     public static LinkedDatabase fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            LinkedDatabase deserializedLinkedDatabase = new LinkedDatabase();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.redisenterprise.implementation.ResourceManagerUtils.readObject(jsonReader,
+            LinkedDatabase::new, (deserializedLinkedDatabase, fieldName, reader) -> {
                 if ("id".equals(fieldName)) {
                     deserializedLinkedDatabase.id = reader.getString();
                 } else if ("state".equals(fieldName)) {
@@ -93,9 +88,6 @@ public final class LinkedDatabase implements JsonSerializable<LinkedDatabase> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedLinkedDatabase;
-        });
+            });
     }
 }

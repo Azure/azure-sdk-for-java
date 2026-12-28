@@ -15,10 +15,14 @@ import com.azure.spring.cloud.autoconfigure.implementation.aad.security.AadOidcI
 import com.azure.spring.cloud.autoconfigure.implementation.aad.security.JacksonHttpSessionOAuth2AuthorizedClientRepository;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.security.OAuth2ClientAuthenticationJwkResolver;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.security.properties.AadAuthorizationServerEndpoints;
+import com.azure.spring.cloud.autoconfigure.implementation.aad.utils.AadOAuth2TokenRestClientFactory;
+import com.azure.spring.cloud.autoconfigure.implementation.aad.utils.AadRestClientBuilderResolver;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.configuration.properties.AadProfileProperties;
+import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.restclient.RestTemplateBuilder;
+import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Conditional;
 import org.springframework.context.annotation.Configuration;
@@ -35,19 +39,21 @@ import org.springframework.security.oauth2.client.registration.ClientRegistratio
 import org.springframework.security.oauth2.client.web.DefaultOAuth2AuthorizedClientManager;
 import org.springframework.security.oauth2.client.web.OAuth2AuthorizedClientRepository;
 import org.springframework.security.oauth2.jwt.JwtDecoderFactory;
-import org.springframework.web.client.RestClient;
 
-import static com.azure.spring.cloud.autoconfigure.implementation.aad.utils.AadRestTemplateCreator.createOAuth2AccessTokenResponseClientRestTemplate;
 import static com.azure.spring.cloud.autoconfigure.implementation.aad.utils.AadRestTemplateCreator.createRestTemplate;
 
 @Configuration(proxyBeanMethods = false)
 @Conditional(ClientRegistrationCondition.class)
 class AadOAuth2ClientConfiguration {
 
-    private final RestTemplateBuilder restTemplateBuilder;
+    @SuppressWarnings("removal")
+    private final @Nullable RestTemplateBuilder restTemplateBuilder;
+    private final ApplicationContext context;
 
-    AadOAuth2ClientConfiguration(RestTemplateBuilder restTemplateBuilder) {
+    @SuppressWarnings("removal")
+    AadOAuth2ClientConfiguration(@Nullable RestTemplateBuilder restTemplateBuilder, ApplicationContext context) {
         this.restTemplateBuilder = restTemplateBuilder;
+        this.context = context;
     }
 
     @Bean
@@ -106,7 +112,7 @@ class AadOAuth2ClientConfiguration {
         JwtBearerOAuth2AuthorizedClientProvider provider = new JwtBearerOAuth2AuthorizedClientProvider();
         OAuth2ClientAuthenticationJwkResolver resolver = resolvers.getIfUnique();
         RestClientJwtBearerTokenResponseClient client = new RestClientJwtBearerTokenResponseClient();
-        client.setRestClient(RestClient.create(createOAuth2AccessTokenResponseClientRestTemplate(restTemplateBuilder)));
+        client.setRestClient(AadOAuth2TokenRestClientFactory.create(context, restTemplateBuilder));
         client.addParametersConverter(new AadJwtBearerGrantRequestParametersConverter());
         if (resolver != null) {
             client.addParametersConverter(new AadJwtClientAuthenticationParametersConverter<>(resolver::resolve));
@@ -122,7 +128,7 @@ class AadOAuth2ClientConfiguration {
         RefreshTokenOAuth2AuthorizedClientProvider provider = new RefreshTokenOAuth2AuthorizedClientProvider();
         OAuth2ClientAuthenticationJwkResolver resolver = resolvers.getIfUnique();
         RestClientRefreshTokenTokenResponseClient client = new RestClientRefreshTokenTokenResponseClient();
-        client.setRestClient(RestClient.create(createOAuth2AccessTokenResponseClientRestTemplate(restTemplateBuilder)));
+        client.setRestClient(AadOAuth2TokenRestClientFactory.create(context, restTemplateBuilder));
         if (resolver != null) {
             client.addParametersConverter(new AadJwtClientAuthenticationParametersConverter<>(resolver::resolve));
         }
@@ -136,15 +142,18 @@ class AadOAuth2ClientConfiguration {
         AadProfileProperties profile = properties.getProfile();
         AadAuthorizationServerEndpoints endpoints = new AadAuthorizationServerEndpoints(
                 profile.getEnvironment().getActiveDirectoryEndpoint(), profile.getTenantId());
-        return new AadOidcIdTokenDecoderFactory(endpoints.getJwkSetEndpoint(),
-                createRestTemplate(restTemplateBuilder), properties);
+        String jwkSetUri = endpoints.getJwkSetEndpoint();
+        return AadRestClientBuilderResolver.resolve(context, restTemplateBuilder)
+            .map(builder -> AadOidcIdTokenDecoderFactory.withRestClient(jwkSetUri, builder.build(), properties))
+            .orElseGet(() -> new AadOidcIdTokenDecoderFactory(
+                jwkSetUri, createRestTemplate(restTemplateBuilder), properties));
     }
 
     private void clientCredentialsGrantBuilderAccessTokenResponseClientCustomizer(
             OAuth2AuthorizedClientProviderBuilder.ClientCredentialsGrantBuilder builder,
             OAuth2ClientAuthenticationJwkResolver resolver) {
         RestClientClientCredentialsTokenResponseClient client = new RestClientClientCredentialsTokenResponseClient();
-        client.setRestClient(RestClient.create(createOAuth2AccessTokenResponseClientRestTemplate(restTemplateBuilder)));
+        client.setRestClient(AadOAuth2TokenRestClientFactory.create(context, restTemplateBuilder));
         if (resolver != null) {
             client.addParametersConverter(new AadJwtClientAuthenticationParametersConverter<>(resolver::resolve));
         }

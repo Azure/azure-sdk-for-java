@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datatransfer.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -119,12 +118,8 @@ public final class FlowsPatch implements JsonSerializable<FlowsPatch> {
      * @throws IOException If an error occurs while reading the FlowsPatch.
      */
     public static FlowsPatch fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            FlowsPatch deserializedFlowsPatch = new FlowsPatch();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datatransfer.implementation.ResourceManagerUtils.readObject(jsonReader,
+            FlowsPatch::new, (deserializedFlowsPatch, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     deserializedFlowsPatch.properties = FlowsPatchProperties.fromJson(reader);
                 } else if ("identity".equals(fieldName)) {
@@ -135,9 +130,6 @@ public final class FlowsPatch implements JsonSerializable<FlowsPatch> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedFlowsPatch;
-        });
+            });
     }
 }

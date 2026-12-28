@@ -7,7 +7,6 @@ package com.azure.resourcemanager.search.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -28,11 +27,6 @@ public final class EncryptionWithCmk implements JsonSerializable<EncryptionWithC
      * than one unencrypted object, and enforcement is enabled, the service is marked as noncompliant.
      */
     private SearchEncryptionComplianceStatus encryptionComplianceStatus;
-
-    /*
-     * Describes the customer-managed key configuration for encrypting the search service.
-     */
-    private SearchResourceEncryptionKey serviceLevelEncryptionKey;
 
     /**
      * Creates an instance of EncryptionWithCmk class.
@@ -74,36 +68,11 @@ public final class EncryptionWithCmk implements JsonSerializable<EncryptionWithC
     }
 
     /**
-     * Get the serviceLevelEncryptionKey property: Describes the customer-managed key configuration for encrypting the
-     * search service.
-     * 
-     * @return the serviceLevelEncryptionKey value.
-     */
-    public SearchResourceEncryptionKey serviceLevelEncryptionKey() {
-        return this.serviceLevelEncryptionKey;
-    }
-
-    /**
-     * Set the serviceLevelEncryptionKey property: Describes the customer-managed key configuration for encrypting the
-     * search service.
-     * 
-     * @param serviceLevelEncryptionKey the serviceLevelEncryptionKey value to set.
-     * @return the EncryptionWithCmk object itself.
-     */
-    public EncryptionWithCmk withServiceLevelEncryptionKey(SearchResourceEncryptionKey serviceLevelEncryptionKey) {
-        this.serviceLevelEncryptionKey = serviceLevelEncryptionKey;
-        return this;
-    }
-
-    /**
      * Validates the instance.
      * 
      * @throws IllegalArgumentException thrown if the instance is not valid.
      */
     public void validate() {
-        if (serviceLevelEncryptionKey() != null) {
-            serviceLevelEncryptionKey().validate();
-        }
     }
 
     /**
@@ -113,7 +82,6 @@ public final class EncryptionWithCmk implements JsonSerializable<EncryptionWithC
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
         jsonWriter.writeStringField("enforcement", this.enforcement == null ? null : this.enforcement.toString());
-        jsonWriter.writeJsonField("serviceLevelEncryptionKey", this.serviceLevelEncryptionKey);
         return jsonWriter.writeEndObject();
     }
 
@@ -126,26 +94,16 @@ public final class EncryptionWithCmk implements JsonSerializable<EncryptionWithC
      * @throws IOException If an error occurs while reading the EncryptionWithCmk.
      */
     public static EncryptionWithCmk fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            EncryptionWithCmk deserializedEncryptionWithCmk = new EncryptionWithCmk();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.search.implementation.ResourceManagerUtils.readObject(jsonReader,
+            EncryptionWithCmk::new, (deserializedEncryptionWithCmk, fieldName, reader) -> {
                 if ("enforcement".equals(fieldName)) {
                     deserializedEncryptionWithCmk.enforcement = SearchEncryptionWithCmk.fromString(reader.getString());
                 } else if ("encryptionComplianceStatus".equals(fieldName)) {
                     deserializedEncryptionWithCmk.encryptionComplianceStatus
                         = SearchEncryptionComplianceStatus.fromString(reader.getString());
-                } else if ("serviceLevelEncryptionKey".equals(fieldName)) {
-                    deserializedEncryptionWithCmk.serviceLevelEncryptionKey
-                        = SearchResourceEncryptionKey.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedEncryptionWithCmk;
-        });
+            });
     }
 }

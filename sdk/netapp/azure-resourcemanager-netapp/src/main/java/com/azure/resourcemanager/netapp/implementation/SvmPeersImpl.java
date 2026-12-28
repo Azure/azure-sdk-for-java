@@ -45,9 +45,7 @@ public final class SvmPeersImpl implements SvmPeers {
     }
 
     public PagedIterable<SvmPeer> listByParent(String resourceGroupName, String externalClusterName, String peerId) {
-        PagedIterable<SvmPeerInner> inner
-            = this.serviceClient().listByParent(resourceGroupName, externalClusterName, peerId);
-        return ResourceManagerUtils.mapPage(inner, inner1 -> new SvmPeerImpl(inner1, this.manager()));
+        return this.listByParent(resourceGroupName, externalClusterName, peerId, Context.NONE);
     }
 
     public PagedIterable<SvmPeer> listByParent(String resourceGroupName, String externalClusterName, String peerId,

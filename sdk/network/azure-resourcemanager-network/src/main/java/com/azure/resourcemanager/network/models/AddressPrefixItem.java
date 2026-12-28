@@ -7,7 +7,6 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -101,12 +100,8 @@ public final class AddressPrefixItem implements JsonSerializable<AddressPrefixIt
      * @throws IOException If an error occurs while reading the AddressPrefixItem.
      */
     public static AddressPrefixItem fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AddressPrefixItem deserializedAddressPrefixItem = new AddressPrefixItem();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AddressPrefixItem::new, (deserializedAddressPrefixItem, fieldName, reader) -> {
                 if ("addressPrefix".equals(fieldName)) {
                     deserializedAddressPrefixItem.addressPrefix = reader.getString();
                 } else if ("addressPrefixType".equals(fieldName)) {
@@ -114,9 +109,6 @@ public final class AddressPrefixItem implements JsonSerializable<AddressPrefixIt
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAddressPrefixItem;
-        });
+            });
     }
 }

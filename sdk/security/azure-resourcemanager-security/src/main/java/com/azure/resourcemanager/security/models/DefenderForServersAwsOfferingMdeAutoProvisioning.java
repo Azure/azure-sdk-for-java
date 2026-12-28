@@ -7,7 +7,6 @@ package com.azure.resourcemanager.security.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -103,13 +102,9 @@ public final class DefenderForServersAwsOfferingMdeAutoProvisioning
      * @throws IOException If an error occurs while reading the DefenderForServersAwsOfferingMdeAutoProvisioning.
      */
     public static DefenderForServersAwsOfferingMdeAutoProvisioning fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DefenderForServersAwsOfferingMdeAutoProvisioning deserializedDefenderForServersAwsOfferingMdeAutoProvisioning
-                = new DefenderForServersAwsOfferingMdeAutoProvisioning();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.security.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DefenderForServersAwsOfferingMdeAutoProvisioning::new,
+            (deserializedDefenderForServersAwsOfferingMdeAutoProvisioning, fieldName, reader) -> {
                 if ("enabled".equals(fieldName)) {
                     deserializedDefenderForServersAwsOfferingMdeAutoProvisioning.enabled
                         = reader.getNullable(JsonReader::getBoolean);
@@ -118,9 +113,6 @@ public final class DefenderForServersAwsOfferingMdeAutoProvisioning
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDefenderForServersAwsOfferingMdeAutoProvisioning;
-        });
+            });
     }
 }

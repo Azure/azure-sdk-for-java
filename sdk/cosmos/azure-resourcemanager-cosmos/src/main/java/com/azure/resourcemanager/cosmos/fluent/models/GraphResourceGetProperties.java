@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cosmos.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.cosmos.models.GraphResourceGetPropertiesOptions;
 import com.azure.resourcemanager.cosmos.models.GraphResourceGetPropertiesResource;
@@ -86,12 +85,8 @@ public final class GraphResourceGetProperties implements JsonSerializable<GraphR
      * @throws IOException If an error occurs while reading the GraphResourceGetProperties.
      */
     public static GraphResourceGetProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            GraphResourceGetProperties deserializedGraphResourceGetProperties = new GraphResourceGetProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.readObject(jsonReader,
+            GraphResourceGetProperties::new, (deserializedGraphResourceGetProperties, fieldName, reader) -> {
                 if ("resource".equals(fieldName)) {
                     deserializedGraphResourceGetProperties.resource
                         = GraphResourceGetPropertiesResource.fromJson(reader);
@@ -100,9 +95,6 @@ public final class GraphResourceGetProperties implements JsonSerializable<GraphR
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedGraphResourceGetProperties;
-        });
+            });
     }
 }

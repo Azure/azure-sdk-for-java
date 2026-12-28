@@ -12,8 +12,8 @@ public final class ValidationResponseInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ValidationResponseInner model = BinaryData.fromString(
-            "{\"info\":{\"mpjw\":\"uqovekqvgqouwif\",\"sphuagrttikteus\":\"ivqikfxcvhr\",\"kvyklxubyjaffmm\":\"c\"}}")
+            "{\"info\":{\"z\":\"btijvacvbm\",\"wxacevehj\":\"qqxlajr\",\"aoqltfaey\":\"uyxoaf\",\"hriypoqeyhlqhy\":\"inmfgvxirp\"}}")
             .toObject(ValidationResponseInner.class);
-        Assertions.assertEquals("uqovekqvgqouwif", model.info().get("mpjw"));
+        Assertions.assertEquals("btijvacvbm", model.info().get("z"));
     }
 }

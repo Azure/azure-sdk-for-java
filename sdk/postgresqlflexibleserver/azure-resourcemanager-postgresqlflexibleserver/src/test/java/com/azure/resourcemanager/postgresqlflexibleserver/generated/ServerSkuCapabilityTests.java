@@ -11,7 +11,7 @@ public final class ServerSkuCapabilityTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ServerSkuCapability model = BinaryData.fromString(
-            "{\"name\":\"xz\",\"vCores\":685064266,\"supportedIops\":1207165403,\"supportedMemoryPerVcoreMb\":2879480292991472478,\"supportedZones\":[\"vqagtltdhlf\",\"qojpy\"],\"supportedHaMode\":[\"ZoneRedundant\"],\"supportedFeatures\":[{\"name\":\"nifmzzsdymbrnysu\",\"status\":\"Disabled\"},{\"name\":\"a\",\"status\":\"Enabled\"}],\"securityProfile\":\"khocxvdfffwaf\",\"status\":\"Disabled\",\"reason\":\"daspavehhrvk\"}")
+            "{\"name\":\"iqtgdqoh\",\"vCores\":1207101773,\"supportedIops\":951220413,\"supportedMemoryPerVcoreMb\":3457196053454711683,\"supportedZones\":[\"tpwb\",\"a\",\"llibphbqzmizak\"],\"supportedHaMode\":[\"Disabled\",\"SameZone\",\"ZoneRedundant\"],\"supportedFeatures\":[{\"name\":\"jzhajoy\",\"status\":\"Disabled\"},{\"name\":\"muoyxprimr\",\"status\":\"Enabled\"}],\"securityProfile\":\"eecjmeis\",\"status\":\"Available\",\"reason\":\"asylwx\"}")
             .toObject(ServerSkuCapability.class);
     }
 }

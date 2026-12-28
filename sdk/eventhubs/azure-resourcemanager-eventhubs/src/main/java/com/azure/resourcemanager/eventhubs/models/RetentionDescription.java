@@ -7,7 +7,6 @@ package com.azure.resourcemanager.eventhubs.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -170,12 +169,8 @@ public final class RetentionDescription implements JsonSerializable<RetentionDes
      * @throws IOException If an error occurs while reading the RetentionDescription.
      */
     public static RetentionDescription fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RetentionDescription deserializedRetentionDescription = new RetentionDescription();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.eventhubs.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RetentionDescription::new, (deserializedRetentionDescription, fieldName, reader) -> {
                 if ("cleanupPolicy".equals(fieldName)) {
                     deserializedRetentionDescription.cleanupPolicy
                         = CleanupPolicyRetentionDescription.fromString(reader.getString());
@@ -190,9 +185,6 @@ public final class RetentionDescription implements JsonSerializable<RetentionDes
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRetentionDescription;
-        });
+            });
     }
 }

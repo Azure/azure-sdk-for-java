@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservices.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.recoveryservices.fluent.models.VaultUsageInner;
 import java.io.IOException;
@@ -72,12 +71,8 @@ public final class VaultUsageList implements JsonSerializable<VaultUsageList> {
      * @throws IOException If an error occurs while reading the VaultUsageList.
      */
     public static VaultUsageList fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VaultUsageList deserializedVaultUsageList = new VaultUsageList();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservices.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VaultUsageList::new, (deserializedVaultUsageList, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<VaultUsageInner> value = reader.readArray(reader1 -> VaultUsageInner.fromJson(reader1));
                     deserializedVaultUsageList.value = value;
@@ -86,9 +81,6 @@ public final class VaultUsageList implements JsonSerializable<VaultUsageList> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVaultUsageList;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cognitiveservices.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -70,12 +69,8 @@ public final class CommitmentQuota implements JsonSerializable<CommitmentQuota> 
      * @throws IOException If an error occurs while reading the CommitmentQuota.
      */
     public static CommitmentQuota fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CommitmentQuota deserializedCommitmentQuota = new CommitmentQuota();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CommitmentQuota::new, (deserializedCommitmentQuota, fieldName, reader) -> {
                 if ("quantity".equals(fieldName)) {
                     deserializedCommitmentQuota.quantity = reader.getNullable(JsonReader::getLong);
                 } else if ("unit".equals(fieldName)) {
@@ -83,9 +78,6 @@ public final class CommitmentQuota implements JsonSerializable<CommitmentQuota> 
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCommitmentQuota;
-        });
+            });
     }
 }

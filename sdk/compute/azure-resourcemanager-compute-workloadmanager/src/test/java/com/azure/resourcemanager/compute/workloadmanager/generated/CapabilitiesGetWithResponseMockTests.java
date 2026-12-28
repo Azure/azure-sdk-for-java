@@ -23,7 +23,7 @@ public final class CapabilitiesGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"versionPolicy\":\"ServiceManaged\",\"effectiveVersion\":\"mcdytdxwitxnrj\",\"provisioningState\":\"Deleting\"},\"kind\":\"AgentSandbox\",\"location\":\"xhniskxfbkpycgk\",\"tags\":{\"btdhxujznbm\":\"dnhjdauwhvylw\",\"wpr\":\"ow\"},\"id\":\"qlveualupjmkh\",\"name\":\"xobbcswsrt\",\"type\":\"riplrbpbewtg\"}";
+            = "{\"properties\":{\"versionPolicy\":\"ServiceManaged\",\"settings\":[{\"name\":\"ouyftaakc\",\"value\":\"wiyzvqtmnubexkp\"},{\"name\":\"ksmond\",\"value\":\"mquxvypo\"}],\"provisioningState\":\"Canceled\",\"state\":\"Ready\",\"message\":\"whojvp\"},\"kind\":\"AgentSandbox\",\"id\":\"gxysmocmbqfqvm\",\"name\":\"cxozapvhelxp\",\"type\":\"glyatddckcbcuej\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,12 +33,12 @@ public final class CapabilitiesGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         Capability response = manager.capabilities()
-            .getWithResponse("cjooxdjebwpucwwf", "ovbvmeueciv", "hzceuojgjrwjue", com.azure.core.util.Context.NONE)
+            .getWithResponse("yqsluic", "dggkzzlvmbmpa", "modfvuefywsbpfvm", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("xhniskxfbkpycgk", response.location());
-        Assertions.assertEquals("dnhjdauwhvylw", response.tags().get("btdhxujznbm"));
         Assertions.assertEquals(VersionPolicy.SERVICE_MANAGED, response.properties().versionPolicy());
+        Assertions.assertEquals("ouyftaakc", response.properties().settings().get(0).name());
+        Assertions.assertEquals("wiyzvqtmnubexkp", response.properties().settings().get(0).value());
         Assertions.assertEquals(CapabilityKind.AGENT_SANDBOX, response.kind());
     }
 }

@@ -10,9 +10,8 @@ import com.azure.resourcemanager.azurestackhci.models.SwitchExtension;
 public final class SwitchExtensionTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        SwitchExtension model = BinaryData
-            .fromString(
-                "{\"switchId\":\"mxqhndvnoamldse\",\"extensionName\":\"ohdjhhflzok\",\"extensionEnabled\":false}")
-            .toObject(SwitchExtension.class);
+        SwitchExtension model
+            = BinaryData.fromString("{\"switchId\":\"zoibgsxg\",\"extensionName\":\"fyq\",\"extensionEnabled\":false}")
+                .toObject(SwitchExtension.class);
     }
 }

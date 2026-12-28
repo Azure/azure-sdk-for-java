@@ -7,7 +7,6 @@ package com.azure.resourcemanager.newrelicobservability.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -57,21 +56,15 @@ public final class MetricsStatusResponseInner implements JsonSerializable<Metric
      * @throws IOException If an error occurs while reading the MetricsStatusResponseInner.
      */
     public static MetricsStatusResponseInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MetricsStatusResponseInner deserializedMetricsStatusResponseInner = new MetricsStatusResponseInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.newrelicobservability.implementation.ResourceManagerUtils.readObject(
+            jsonReader, MetricsStatusResponseInner::new,
+            (deserializedMetricsStatusResponseInner, fieldName, reader) -> {
                 if ("azureResourceIds".equals(fieldName)) {
                     List<String> azureResourceIds = reader.readArray(reader1 -> reader1.getString());
                     deserializedMetricsStatusResponseInner.azureResourceIds = azureResourceIds;
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMetricsStatusResponseInner;
-        });
+            });
     }
 }

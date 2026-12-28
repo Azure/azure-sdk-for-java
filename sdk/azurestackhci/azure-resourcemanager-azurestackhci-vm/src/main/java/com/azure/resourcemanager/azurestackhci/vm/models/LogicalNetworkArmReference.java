@@ -7,17 +7,16 @@ package com.azure.resourcemanager.azurestackhci.vm.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
 /**
- * The ARM ID for a Logical Network.
+ * The Azure Resource ID for a Logical Network.
  */
 @Fluent
 public final class LogicalNetworkArmReference implements JsonSerializable<LogicalNetworkArmReference> {
     /*
-     * The ARM ID for a Logical Network.
+     * The Azure Resource ID for a Logical Network.
      */
     private String id;
 
@@ -28,7 +27,7 @@ public final class LogicalNetworkArmReference implements JsonSerializable<Logica
     }
 
     /**
-     * Get the id property: The ARM ID for a Logical Network.
+     * Get the id property: The Azure Resource ID for a Logical Network.
      * 
      * @return the id value.
      */
@@ -37,7 +36,7 @@ public final class LogicalNetworkArmReference implements JsonSerializable<Logica
     }
 
     /**
-     * Set the id property: The ARM ID for a Logical Network.
+     * Set the id property: The Azure Resource ID for a Logical Network.
      * 
      * @param id the id value to set.
      * @return the LogicalNetworkArmReference object itself.
@@ -66,20 +65,13 @@ public final class LogicalNetworkArmReference implements JsonSerializable<Logica
      * @throws IOException If an error occurs while reading the LogicalNetworkArmReference.
      */
     public static LogicalNetworkArmReference fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            LogicalNetworkArmReference deserializedLogicalNetworkArmReference = new LogicalNetworkArmReference();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.vm.implementation.ResourceManagerUtils.readObject(jsonReader,
+            LogicalNetworkArmReference::new, (deserializedLogicalNetworkArmReference, fieldName, reader) -> {
                 if ("id".equals(fieldName)) {
                     deserializedLogicalNetworkArmReference.id = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedLogicalNetworkArmReference;
-        });
+            });
     }
 }

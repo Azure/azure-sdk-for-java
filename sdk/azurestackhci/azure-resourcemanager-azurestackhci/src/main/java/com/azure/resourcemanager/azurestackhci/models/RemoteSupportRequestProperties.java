@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -113,13 +112,8 @@ public final class RemoteSupportRequestProperties implements JsonSerializable<Re
      * @throws IOException If an error occurs while reading the RemoteSupportRequestProperties.
      */
     public static RemoteSupportRequestProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RemoteSupportRequestProperties deserializedRemoteSupportRequestProperties
-                = new RemoteSupportRequestProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RemoteSupportRequestProperties::new, (deserializedRemoteSupportRequestProperties, fieldName, reader) -> {
                 if ("accessLevel".equals(fieldName)) {
                     deserializedRemoteSupportRequestProperties.accessLevel = AccessLevel.fromString(reader.getString());
                 } else if ("expirationTimeStamp".equals(fieldName)) {
@@ -131,9 +125,6 @@ public final class RemoteSupportRequestProperties implements JsonSerializable<Re
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRemoteSupportRequestProperties;
-        });
+            });
     }
 }

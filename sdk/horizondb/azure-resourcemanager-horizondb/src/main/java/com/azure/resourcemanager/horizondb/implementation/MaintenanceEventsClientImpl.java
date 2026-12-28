@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.horizondb.implementation;
 
+import static com.azure.resourcemanager.horizondb.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.horizondb.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -21,14 +24,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.horizondb.fluent.MaintenanceEventsClient;
@@ -169,42 +170,18 @@ public final class MaintenanceEventsClientImpl implements MaintenanceEventsClien
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    /**
-     * Gets information about a maintenance event for a HorizonDB pool.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the HorizonDB cluster.
-     * @param poolName The name of the HorizonDB pool.
-     * @param maintenanceEventId The identifier of the maintenance event.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return information about a maintenance event for a HorizonDB pool along with {@link Response} on successful
-     * completion of {@link Mono}.
-     */
+    private static final String APPLICATION_JSON = "application/json";
+
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<MaintenanceEventInner>> getWithResponseAsync(String resourceGroupName, String clusterName,
         String poolName, String maintenanceEventId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterName, poolName, maintenanceEventId, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, clusterName, poolName, maintenanceEventId,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
-    /**
-     * Gets information about a maintenance event for a HorizonDB pool.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the HorizonDB cluster.
-     * @param poolName The name of the HorizonDB pool.
-     * @param maintenanceEventId The identifier of the maintenance event.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return information about a maintenance event for a HorizonDB pool on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<MaintenanceEventInner> getAsync(String resourceGroupName, String clusterName, String poolName,
         String maintenanceEventId) {
@@ -212,39 +189,15 @@ public final class MaintenanceEventsClientImpl implements MaintenanceEventsClien
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets information about a maintenance event for a HorizonDB pool.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the HorizonDB cluster.
-     * @param poolName The name of the HorizonDB pool.
-     * @param maintenanceEventId The identifier of the maintenance event.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return information about a maintenance event for a HorizonDB pool along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<MaintenanceEventInner> getWithResponse(String resourceGroupName, String clusterName,
         String poolName, String maintenanceEventId, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, clusterName, poolName, maintenanceEventId, accept, context);
+            resourceGroupName, clusterName, poolName, maintenanceEventId, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets information about a maintenance event for a HorizonDB pool.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the HorizonDB cluster.
-     * @param poolName The name of the HorizonDB pool.
-     * @param maintenanceEventId The identifier of the maintenance event.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return information about a maintenance event for a HorizonDB pool.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public MaintenanceEventInner get(String resourceGroupName, String clusterName, String poolName,
         String maintenanceEventId) {
@@ -269,29 +222,15 @@ public final class MaintenanceEventsClientImpl implements MaintenanceEventsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<MaintenanceEventInner>> listSinglePageAsync(String resourceGroupName, String clusterName,
         String poolName, String filter) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterName, poolName, filter, accept, context))
-            .<PagedResponse<MaintenanceEventInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, clusterName, poolName, filter, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
-    /**
-     * Lists maintenance events for a HorizonDB pool. Use the OData $filter query parameter to filter by
-     * properties/status with the eq and or operators. For example, properties/status eq 'Planned' or properties/status
-     * eq 'InProgress' returns upcoming events.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the HorizonDB cluster.
-     * @param poolName The name of the HorizonDB pool.
-     * @param filter The OData filter expression to apply to the list operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a MaintenanceEvent list operation as paginated response with {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<MaintenanceEventInner> listAsync(String resourceGroupName, String clusterName, String poolName,
         String filter) {
@@ -299,49 +238,12 @@ public final class MaintenanceEventsClientImpl implements MaintenanceEventsClien
             nextLink -> listNextSinglePageAsync(nextLink));
     }
 
-    /**
-     * Lists maintenance events for a HorizonDB pool. Use the OData $filter query parameter to filter by
-     * properties/status with the eq and or operators. For example, properties/status eq 'Planned' or properties/status
-     * eq 'InProgress' returns upcoming events.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the HorizonDB cluster.
-     * @param poolName The name of the HorizonDB pool.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a MaintenanceEvent list operation as paginated response with {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<MaintenanceEventInner> listAsync(String resourceGroupName, String clusterName, String poolName) {
         final String filter = null;
         return new PagedFlux<>(() -> listSinglePageAsync(resourceGroupName, clusterName, poolName, filter),
             nextLink -> listNextSinglePageAsync(nextLink));
-    }
-
-    /**
-     * Lists maintenance events for a HorizonDB pool. Use the OData $filter query parameter to filter by
-     * properties/status with the eq and or operators. For example, properties/status eq 'Planned' or properties/status
-     * eq 'InProgress' returns upcoming events.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the HorizonDB cluster.
-     * @param poolName The name of the HorizonDB pool.
-     * @param filter The OData filter expression to apply to the list operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a MaintenanceEvent list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<MaintenanceEventInner> listSinglePage(String resourceGroupName, String clusterName,
-        String poolName, String filter) {
-        final String accept = "application/json";
-        Response<MaintenanceEventListResult> res
-            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, clusterName, poolName, filter, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
     }
 
     /**
@@ -362,49 +264,20 @@ public final class MaintenanceEventsClientImpl implements MaintenanceEventsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<MaintenanceEventInner> listSinglePage(String resourceGroupName, String clusterName,
         String poolName, String filter, Context context) {
-        final String accept = "application/json";
         Response<MaintenanceEventListResult> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, clusterName, poolName, filter, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                resourceGroupName, clusterName, poolName, filter, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Lists maintenance events for a HorizonDB pool. Use the OData $filter query parameter to filter by
-     * properties/status with the eq and or operators. For example, properties/status eq 'Planned' or properties/status
-     * eq 'InProgress' returns upcoming events.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the HorizonDB cluster.
-     * @param poolName The name of the HorizonDB pool.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a MaintenanceEvent list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<MaintenanceEventInner> list(String resourceGroupName, String clusterName, String poolName) {
         final String filter = null;
-        return new PagedIterable<>(() -> listSinglePage(resourceGroupName, clusterName, poolName, filter),
-            nextLink -> listNextSinglePage(nextLink));
+        return list(resourceGroupName, clusterName, poolName, filter, Context.NONE);
     }
 
-    /**
-     * Lists maintenance events for a HorizonDB pool. Use the OData $filter query parameter to filter by
-     * properties/status with the eq and or operators. For example, properties/status eq 'Planned' or properties/status
-     * eq 'InProgress' returns upcoming events.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the HorizonDB cluster.
-     * @param poolName The name of the HorizonDB pool.
-     * @param filter The OData filter expression to apply to the list operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a MaintenanceEvent list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<MaintenanceEventInner> list(String resourceGroupName, String clusterName, String poolName,
         String filter, Context context) {
@@ -412,30 +285,13 @@ public final class MaintenanceEventsClientImpl implements MaintenanceEventsClien
             nextLink -> listNextSinglePage(nextLink, context));
     }
 
-    /**
-     * Reschedules a maintenance event to a new date and time.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the HorizonDB cluster.
-     * @param poolName The name of the HorizonDB pool.
-     * @param maintenanceEventId The identifier of the maintenance event.
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response from a maintenance event reschedule or apply-now action along with {@link Response} on
-     * successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> rescheduleWithResponseAsync(String resourceGroupName, String clusterName,
         String poolName, String maintenanceEventId, MaintenanceEventRescheduleRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.reschedule(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterName, poolName, maintenanceEventId,
-                contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.reschedule(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, clusterName, poolName, maintenanceEventId,
+            APPLICATION_JSON, APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -454,11 +310,7 @@ public final class MaintenanceEventsClientImpl implements MaintenanceEventsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> rescheduleWithResponse(String resourceGroupName, String clusterName, String poolName,
         String maintenanceEventId, MaintenanceEventRescheduleRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.rescheduleSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, clusterName, poolName, maintenanceEventId, contentType,
-            accept, body, Context.NONE);
+        return rescheduleWithResponse(resourceGroupName, clusterName, poolName, maintenanceEventId, body, Context.NONE);
     }
 
     /**
@@ -478,27 +330,12 @@ public final class MaintenanceEventsClientImpl implements MaintenanceEventsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> rescheduleWithResponse(String resourceGroupName, String clusterName, String poolName,
         String maintenanceEventId, MaintenanceEventRescheduleRequest body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.rescheduleSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, clusterName, poolName, maintenanceEventId, contentType,
-            accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, clusterName, poolName, maintenanceEventId,
+            APPLICATION_JSON, APPLICATION_JSON, body, context);
     }
 
-    /**
-     * Reschedules a maintenance event to a new date and time.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the HorizonDB cluster.
-     * @param poolName The name of the HorizonDB pool.
-     * @param maintenanceEventId The identifier of the maintenance event.
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of the response from a maintenance event reschedule or apply-now
-     * action.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<MaintenanceEventActionResponseInner>, MaintenanceEventActionResponseInner>
         beginRescheduleAsync(String resourceGroupName, String clusterName, String poolName, String maintenanceEventId,
@@ -510,46 +347,15 @@ public final class MaintenanceEventsClientImpl implements MaintenanceEventsClien
             MaintenanceEventActionResponseInner.class, this.client.getContext());
     }
 
-    /**
-     * Reschedules a maintenance event to a new date and time.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the HorizonDB cluster.
-     * @param poolName The name of the HorizonDB pool.
-     * @param maintenanceEventId The identifier of the maintenance event.
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the response from a maintenance event reschedule or apply-now
-     * action.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<MaintenanceEventActionResponseInner>, MaintenanceEventActionResponseInner>
         beginReschedule(String resourceGroupName, String clusterName, String poolName, String maintenanceEventId,
             MaintenanceEventRescheduleRequest body) {
-        Response<BinaryData> response
-            = rescheduleWithResponse(resourceGroupName, clusterName, poolName, maintenanceEventId, body);
-        return this.client.<MaintenanceEventActionResponseInner, MaintenanceEventActionResponseInner>getLroResult(
-            response, MaintenanceEventActionResponseInner.class, MaintenanceEventActionResponseInner.class,
-            Context.NONE);
+        return beginReschedule(resourceGroupName, clusterName, poolName, maintenanceEventId, body, Context.NONE);
     }
 
-    /**
-     * Reschedules a maintenance event to a new date and time.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the HorizonDB cluster.
-     * @param poolName The name of the HorizonDB pool.
-     * @param maintenanceEventId The identifier of the maintenance event.
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the response from a maintenance event reschedule or apply-now
-     * action.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<MaintenanceEventActionResponseInner>, MaintenanceEventActionResponseInner>
         beginReschedule(String resourceGroupName, String clusterName, String poolName, String maintenanceEventId,
@@ -560,20 +366,7 @@ public final class MaintenanceEventsClientImpl implements MaintenanceEventsClien
             response, MaintenanceEventActionResponseInner.class, MaintenanceEventActionResponseInner.class, context);
     }
 
-    /**
-     * Reschedules a maintenance event to a new date and time.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the HorizonDB cluster.
-     * @param poolName The name of the HorizonDB pool.
-     * @param maintenanceEventId The identifier of the maintenance event.
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response from a maintenance event reschedule or apply-now action on successful completion of
-     * {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<MaintenanceEventActionResponseInner> rescheduleAsync(String resourceGroupName, String clusterName,
         String poolName, String maintenanceEventId, MaintenanceEventRescheduleRequest body) {
@@ -581,68 +374,28 @@ public final class MaintenanceEventsClientImpl implements MaintenanceEventsClien
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Reschedules a maintenance event to a new date and time.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the HorizonDB cluster.
-     * @param poolName The name of the HorizonDB pool.
-     * @param maintenanceEventId The identifier of the maintenance event.
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response from a maintenance event reschedule or apply-now action.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public MaintenanceEventActionResponseInner reschedule(String resourceGroupName, String clusterName, String poolName,
         String maintenanceEventId, MaintenanceEventRescheduleRequest body) {
-        return beginReschedule(resourceGroupName, clusterName, poolName, maintenanceEventId, body).getFinalResult();
+        return reschedule(resourceGroupName, clusterName, poolName, maintenanceEventId, body, Context.NONE);
     }
 
-    /**
-     * Reschedules a maintenance event to a new date and time.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the HorizonDB cluster.
-     * @param poolName The name of the HorizonDB pool.
-     * @param maintenanceEventId The identifier of the maintenance event.
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response from a maintenance event reschedule or apply-now action.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public MaintenanceEventActionResponseInner reschedule(String resourceGroupName, String clusterName, String poolName,
         String maintenanceEventId, MaintenanceEventRescheduleRequest body, Context context) {
-        return beginReschedule(resourceGroupName, clusterName, poolName, maintenanceEventId, body, context)
-            .getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginReschedule(resourceGroupName, clusterName, poolName, maintenanceEventId, body, context));
     }
 
-    /**
-     * Applies the maintenance event immediately.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the HorizonDB cluster.
-     * @param poolName The name of the HorizonDB pool.
-     * @param maintenanceEventId The identifier of the maintenance event.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response from a maintenance event reschedule or apply-now action along with {@link Response} on
-     * successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> applyNowWithResponseAsync(String resourceGroupName, String clusterName,
         String poolName, String maintenanceEventId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.applyNow(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterName, poolName, maintenanceEventId, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.applyNow(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, clusterName, poolName, maintenanceEventId,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -660,10 +413,7 @@ public final class MaintenanceEventsClientImpl implements MaintenanceEventsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> applyNowWithResponse(String resourceGroupName, String clusterName, String poolName,
         String maintenanceEventId) {
-        final String accept = "application/json";
-        return service.applyNowSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, clusterName, poolName, maintenanceEventId, accept,
-            Context.NONE);
+        return applyNowWithResponse(resourceGroupName, clusterName, poolName, maintenanceEventId, Context.NONE);
     }
 
     /**
@@ -682,25 +432,12 @@ public final class MaintenanceEventsClientImpl implements MaintenanceEventsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> applyNowWithResponse(String resourceGroupName, String clusterName, String poolName,
         String maintenanceEventId, Context context) {
-        final String accept = "application/json";
         return service.applyNowSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, clusterName, poolName, maintenanceEventId, accept,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, clusterName, poolName, maintenanceEventId,
+            APPLICATION_JSON, context);
     }
 
-    /**
-     * Applies the maintenance event immediately.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the HorizonDB cluster.
-     * @param poolName The name of the HorizonDB pool.
-     * @param maintenanceEventId The identifier of the maintenance event.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of the response from a maintenance event reschedule or apply-now
-     * action.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<MaintenanceEventActionResponseInner>, MaintenanceEventActionResponseInner>
         beginApplyNowAsync(String resourceGroupName, String clusterName, String poolName, String maintenanceEventId) {
@@ -711,43 +448,14 @@ public final class MaintenanceEventsClientImpl implements MaintenanceEventsClien
             MaintenanceEventActionResponseInner.class, this.client.getContext());
     }
 
-    /**
-     * Applies the maintenance event immediately.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the HorizonDB cluster.
-     * @param poolName The name of the HorizonDB pool.
-     * @param maintenanceEventId The identifier of the maintenance event.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the response from a maintenance event reschedule or apply-now
-     * action.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<MaintenanceEventActionResponseInner>, MaintenanceEventActionResponseInner>
         beginApplyNow(String resourceGroupName, String clusterName, String poolName, String maintenanceEventId) {
-        Response<BinaryData> response
-            = applyNowWithResponse(resourceGroupName, clusterName, poolName, maintenanceEventId);
-        return this.client.<MaintenanceEventActionResponseInner, MaintenanceEventActionResponseInner>getLroResult(
-            response, MaintenanceEventActionResponseInner.class, MaintenanceEventActionResponseInner.class,
-            Context.NONE);
+        return beginApplyNow(resourceGroupName, clusterName, poolName, maintenanceEventId, Context.NONE);
     }
 
-    /**
-     * Applies the maintenance event immediately.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the HorizonDB cluster.
-     * @param poolName The name of the HorizonDB pool.
-     * @param maintenanceEventId The identifier of the maintenance event.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the response from a maintenance event reschedule or apply-now
-     * action.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<MaintenanceEventActionResponseInner>, MaintenanceEventActionResponseInner>
         beginApplyNow(String resourceGroupName, String clusterName, String poolName, String maintenanceEventId,
@@ -758,19 +466,7 @@ public final class MaintenanceEventsClientImpl implements MaintenanceEventsClien
             response, MaintenanceEventActionResponseInner.class, MaintenanceEventActionResponseInner.class, context);
     }
 
-    /**
-     * Applies the maintenance event immediately.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the HorizonDB cluster.
-     * @param poolName The name of the HorizonDB pool.
-     * @param maintenanceEventId The identifier of the maintenance event.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response from a maintenance event reschedule or apply-now action on successful completion of
-     * {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<MaintenanceEventActionResponseInner> applyNowAsync(String resourceGroupName, String clusterName,
         String poolName, String maintenanceEventId) {
@@ -778,41 +474,19 @@ public final class MaintenanceEventsClientImpl implements MaintenanceEventsClien
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Applies the maintenance event immediately.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the HorizonDB cluster.
-     * @param poolName The name of the HorizonDB pool.
-     * @param maintenanceEventId The identifier of the maintenance event.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response from a maintenance event reschedule or apply-now action.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public MaintenanceEventActionResponseInner applyNow(String resourceGroupName, String clusterName, String poolName,
         String maintenanceEventId) {
-        return beginApplyNow(resourceGroupName, clusterName, poolName, maintenanceEventId).getFinalResult();
+        return applyNow(resourceGroupName, clusterName, poolName, maintenanceEventId, Context.NONE);
     }
 
-    /**
-     * Applies the maintenance event immediately.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the HorizonDB cluster.
-     * @param poolName The name of the HorizonDB pool.
-     * @param maintenanceEventId The identifier of the maintenance event.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response from a maintenance event reschedule or apply-now action.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public MaintenanceEventActionResponseInner applyNow(String resourceGroupName, String clusterName, String poolName,
         String maintenanceEventId, Context context) {
-        return beginApplyNow(resourceGroupName, clusterName, poolName, maintenanceEventId, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginApplyNow(resourceGroupName, clusterName, poolName, maintenanceEventId, context));
     }
 
     /**
@@ -827,11 +501,10 @@ public final class MaintenanceEventsClientImpl implements MaintenanceEventsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<MaintenanceEventInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<MaintenanceEventInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -845,11 +518,7 @@ public final class MaintenanceEventsClientImpl implements MaintenanceEventsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<MaintenanceEventInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<MaintenanceEventListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -864,10 +533,8 @@ public final class MaintenanceEventsClientImpl implements MaintenanceEventsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<MaintenanceEventInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<MaintenanceEventListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

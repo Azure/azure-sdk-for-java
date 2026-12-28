@@ -11,7 +11,7 @@ public final class HciEdgeDeviceStorageAdapterIpInfoTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         HciEdgeDeviceStorageAdapterIpInfo model = BinaryData
-            .fromString("{\"physicalNode\":\"vmfqhppubo\",\"ipv4Address\":\"epdfgkmtdherng\",\"subnetMask\":\"c\"}")
+            .fromString("{\"physicalNode\":\"tbhjmznnbsoqe\",\"ipv4Address\":\"larvlagunbtg\",\"subnetMask\":\"bwln\"}")
             .toObject(HciEdgeDeviceStorageAdapterIpInfo.class);
     }
 }

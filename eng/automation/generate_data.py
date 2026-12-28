@@ -12,7 +12,7 @@ from utils import set_or_default_version
 from utils import update_service_files_for_new_lib
 from utils import update_root_pom
 
-from generate_utils import generate_typespec_project, clean_sdk_folder
+from generate_utils import generate_typespec_project, clean_sdk_folder, update_changelog_api_versions
 
 GROUP_ID = "com.azure"
 
@@ -26,6 +26,7 @@ def sdk_automation_typespec_project(tsp_project: str, config: dict) -> dict:
     breaking: bool = False
     changelog: str = ""
     breaking_change_items = []
+    current_version = None
 
     # the fallback logic is only enabled when this automation is run for specs PR validation
     # we do not want to delete code from user for SDK generation
@@ -94,6 +95,9 @@ def sdk_automation_typespec_project(tsp_project: str, config: dict) -> dict:
                         module,
                     )
 
+    if compile_succeeded:
+        update_changelog_api_versions(sdk_root, sdk_folder, module)
+
     # output
     if sdk_folder and module and service:
         artifacts = ["{0}/pom.xml".format(sdk_folder)]
@@ -104,6 +108,7 @@ def sdk_automation_typespec_project(tsp_project: str, config: dict) -> dict:
 
         return {
             "packageName": module,
+            **({"version": current_version} if current_version else {}),
             "path": [
                 sdk_folder,
                 CI_FILE_FORMAT.format(service),

@@ -2,7 +2,6 @@
 // Licensed under the MIT License.
 package com.azure.spring.cloud.appconfiguration.config.implementation;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.boot.context.properties.source.InvalidConfigurationPropertyValueException;
@@ -10,7 +9,6 @@ import org.springframework.boot.context.properties.source.InvalidConfigurationPr
 import com.azure.core.util.Context;
 import com.azure.data.appconfiguration.models.ConfigurationSetting;
 import com.azure.data.appconfiguration.models.FeatureFlagConfigurationSetting;
-import com.azure.spring.cloud.appconfiguration.config.implementation.configuration.WatchedConfigurationSettings;
 
 /**
  * Azure App Configuration PropertySource unique per Store Label(Profile) combo.
@@ -23,18 +21,13 @@ final class AppConfigurationSnapshotPropertySource extends AppConfigurationAppli
 
     private final String snapshotName;
 
-    private final FeatureFlagClient featureFlagClient;
-
-    private List<ConfigurationSetting> featureFlagsList = new ArrayList<>();
-
     AppConfigurationSnapshotPropertySource(String name, AppConfigurationReplicaClient replicaClient,
         AppConfigurationKeyVaultClientFactory keyVaultClientFactory, String snapshotName,
         FeatureFlagClient featureFlagClient) {
         // The context alone does not uniquely define a PropertySource, append storeName
         // and label to uniquely define a PropertySource
-        super(name, replicaClient, keyVaultClientFactory, null, null, null);
+        super(name, replicaClient, keyVaultClientFactory, null, null, null, featureFlagClient);
         this.snapshotName = snapshotName;
-        this.featureFlagClient = featureFlagClient;
     }
 
     /**
@@ -43,15 +36,19 @@ final class AppConfigurationSnapshotPropertySource extends AppConfigurationAppli
      * </p>
      *
      * @param trim prefix to trim
-     * @param isRefresh true if a refresh triggered the loading of the Snapshot.
+     * @param context request context propagated to the App Configuration client.
      * @throws InvalidConfigurationPropertyValueException thrown if fails to parse Json content type
      */
+    @Override
     public void initProperties(List<String> trim, Context context) throws InvalidConfigurationPropertyValueException {
         replicaClient.getTracingInfo().resetAiConfigurationTracing();
-        processConfigurationSettings(replicaClient.listSettingSnapshot(snapshotName, context), null, trim);
-
-        WatchedConfigurationSettings featureFlags = new WatchedConfigurationSettings(null, featureFlagsList);
-        featureFlagClient.processFeatureFlags(featureFlags, replicaClient.getEndpoint());
+        List<ConfigurationSetting> settings = replicaClient.listSettingSnapshot(snapshotName, context);
+        
+        for (ConfigurationSetting setting : settings) {
+            replicaClient.getTracingInfo().updateAiConfigurationTracing(setting.getContentType());
+            processConfigurationSetting(setting, trim);
+        }
+        featureFlagClient.processFeatureFlags(featureFlagsList, replicaClient.getEndpoint());
     }
 
     @Override

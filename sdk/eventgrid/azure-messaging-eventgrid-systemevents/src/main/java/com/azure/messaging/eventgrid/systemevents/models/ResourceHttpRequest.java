@@ -8,7 +8,6 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -112,12 +111,8 @@ public final class ResourceHttpRequest implements JsonSerializable<ResourceHttpR
      */
     @Generated
     public static ResourceHttpRequest fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ResourceHttpRequest deserializedResourceHttpRequest = new ResourceHttpRequest();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.messaging.eventgrid.systemevents.implementation.ClientUtils.readObject(jsonReader,
+            ResourceHttpRequest::new, (deserializedResourceHttpRequest, fieldName, reader) -> {
                 if ("clientRequestId".equals(fieldName)) {
                     deserializedResourceHttpRequest.clientRequestId = reader.getString();
                 } else if ("clientIpAddress".equals(fieldName)) {
@@ -129,9 +124,6 @@ public final class ResourceHttpRequest implements JsonSerializable<ResourceHttpR
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedResourceHttpRequest;
-        });
+            });
     }
 }

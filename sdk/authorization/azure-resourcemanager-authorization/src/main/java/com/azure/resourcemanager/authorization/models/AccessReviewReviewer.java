@@ -7,7 +7,6 @@ package com.azure.resourcemanager.authorization.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -88,12 +87,8 @@ public final class AccessReviewReviewer implements JsonSerializable<AccessReview
      * @throws IOException If an error occurs while reading the AccessReviewReviewer.
      */
     public static AccessReviewReviewer fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AccessReviewReviewer deserializedAccessReviewReviewer = new AccessReviewReviewer();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.authorization.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AccessReviewReviewer::new, (deserializedAccessReviewReviewer, fieldName, reader) -> {
                 if ("principalId".equals(fieldName)) {
                     deserializedAccessReviewReviewer.principalId = reader.getString();
                 } else if ("principalType".equals(fieldName)) {
@@ -102,9 +97,6 @@ public final class AccessReviewReviewer implements JsonSerializable<AccessReview
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAccessReviewReviewer;
-        });
+            });
     }
 }

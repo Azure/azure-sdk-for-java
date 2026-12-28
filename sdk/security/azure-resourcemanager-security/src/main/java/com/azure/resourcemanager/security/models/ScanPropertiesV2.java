@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -279,12 +278,8 @@ public final class ScanPropertiesV2 implements JsonSerializable<ScanPropertiesV2
      * @throws IOException If an error occurs while reading the ScanPropertiesV2.
      */
     public static ScanPropertiesV2 fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ScanPropertiesV2 deserializedScanPropertiesV2 = new ScanPropertiesV2();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.security.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ScanPropertiesV2::new, (deserializedScanPropertiesV2, fieldName, reader) -> {
                 if ("triggerType".equals(fieldName)) {
                     deserializedScanPropertiesV2.triggerType = ScanTriggerType.fromString(reader.getString());
                 } else if ("state".equals(fieldName)) {
@@ -322,9 +317,6 @@ public final class ScanPropertiesV2 implements JsonSerializable<ScanPropertiesV2
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedScanPropertiesV2;
-        });
+            });
     }
 }

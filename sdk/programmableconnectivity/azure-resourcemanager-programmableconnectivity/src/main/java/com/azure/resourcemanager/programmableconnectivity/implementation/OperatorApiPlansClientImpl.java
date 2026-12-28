@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.programmableconnectivity.implementation;
 
+import static com.azure.resourcemanager.programmableconnectivity.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.programmableconnectivity.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,12 +22,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.programmableconnectivity.fluent.OperatorApiPlansClient;
 import com.azure.resourcemanager.programmableconnectivity.fluent.models.OperatorApiPlanInner;
 import com.azure.resourcemanager.programmableconnectivity.implementation.models.OperatorApiPlanListResult;
@@ -115,6 +116,8 @@ public final class OperatorApiPlansClientImpl implements OperatorApiPlansClient 
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get an OperatorApiPlan resource by name.
      * 
@@ -126,11 +129,10 @@ public final class OperatorApiPlansClientImpl implements OperatorApiPlansClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<OperatorApiPlanInner>> getWithResponseAsync(String operatorApiPlanName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), operatorApiPlanName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), operatorApiPlanName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -147,32 +149,14 @@ public final class OperatorApiPlansClientImpl implements OperatorApiPlansClient 
         return getWithResponseAsync(operatorApiPlanName).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get an OperatorApiPlan resource by name.
-     * 
-     * @param operatorApiPlanName APC Gateway Plan Name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an OperatorApiPlan resource by name along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<OperatorApiPlanInner> getWithResponse(String operatorApiPlanName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            operatorApiPlanName, accept, context);
+            operatorApiPlanName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get an OperatorApiPlan resource by name.
-     * 
-     * @param operatorApiPlanName APC Gateway Plan Name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an OperatorApiPlan resource by name.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public OperatorApiPlanInner get(String operatorApiPlanName) {
         return getWithResponse(operatorApiPlanName, Context.NONE).getValue();
@@ -192,13 +176,12 @@ public final class OperatorApiPlansClientImpl implements OperatorApiPlansClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<OperatorApiPlanInner>> listSinglePageAsync(String filter, Integer top, Integer skip) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), filter, top, skip, accept, context))
-            .<PagedResponse<OperatorApiPlanInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(), filter,
+                    top, skip, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -240,26 +223,6 @@ public final class OperatorApiPlansClientImpl implements OperatorApiPlansClient 
      * @param filter An optional OData based filter expression to apply on the operation.
      * @param top An optional query parameter which specifies the maximum number of records to be returned.
      * @param skip An optional query parameter which specifies the number of records to be skipped.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a OperatorApiPlan list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<OperatorApiPlanInner> listSinglePage(String filter, Integer top, Integer skip) {
-        final String accept = "application/json";
-        Response<OperatorApiPlanListResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), filter, top, skip, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List OperatorApiPlan resources by subscription ID.
-     * 
-     * @param filter An optional OData based filter expression to apply on the operation.
-     * @param top An optional query parameter which specifies the maximum number of records to be returned.
-     * @param skip An optional query parameter which specifies the number of records to be skipped.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -269,41 +232,21 @@ public final class OperatorApiPlansClientImpl implements OperatorApiPlansClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<OperatorApiPlanInner> listSinglePage(String filter, Integer top, Integer skip,
         Context context) {
-        final String accept = "application/json";
         Response<OperatorApiPlanListResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), filter, top, skip, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), filter, top, skip, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List OperatorApiPlan resources by subscription ID.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a OperatorApiPlan list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<OperatorApiPlanInner> list() {
         final String filter = null;
         final Integer top = null;
         final Integer skip = null;
-        return new PagedIterable<>(() -> listSinglePage(filter, top, skip),
-            nextLink -> listBySubscriptionNextSinglePage(nextLink));
+        return list(filter, top, skip, Context.NONE);
     }
 
-    /**
-     * List OperatorApiPlan resources by subscription ID.
-     * 
-     * @param filter An optional OData based filter expression to apply on the operation.
-     * @param top An optional query parameter which specifies the maximum number of records to be returned.
-     * @param skip An optional query parameter which specifies the number of records to be skipped.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a OperatorApiPlan list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<OperatorApiPlanInner> list(String filter, Integer top, Integer skip, Context context) {
         return new PagedIterable<>(() -> listSinglePage(filter, top, skip, context),
@@ -322,13 +265,10 @@ public final class OperatorApiPlansClientImpl implements OperatorApiPlansClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<OperatorApiPlanInner>> listBySubscriptionNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<OperatorApiPlanInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -342,11 +282,7 @@ public final class OperatorApiPlansClientImpl implements OperatorApiPlansClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<OperatorApiPlanInner> listBySubscriptionNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<OperatorApiPlanListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listBySubscriptionNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -361,10 +297,8 @@ public final class OperatorApiPlansClientImpl implements OperatorApiPlansClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<OperatorApiPlanInner> listBySubscriptionNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<OperatorApiPlanListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

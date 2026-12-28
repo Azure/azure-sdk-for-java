@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicessiterecovery.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -185,13 +184,9 @@ public final class HyperVReplicaAzureManagedDiskDetails
      * @throws IOException If an error occurs while reading the HyperVReplicaAzureManagedDiskDetails.
      */
     public static HyperVReplicaAzureManagedDiskDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            HyperVReplicaAzureManagedDiskDetails deserializedHyperVReplicaAzureManagedDiskDetails
-                = new HyperVReplicaAzureManagedDiskDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicessiterecovery.implementation.ResourceManagerUtils.readObject(
+            jsonReader, HyperVReplicaAzureManagedDiskDetails::new,
+            (deserializedHyperVReplicaAzureManagedDiskDetails, fieldName, reader) -> {
                 if ("diskId".equals(fieldName)) {
                     deserializedHyperVReplicaAzureManagedDiskDetails.diskId = reader.getString();
                 } else if ("seedManagedDiskId".equals(fieldName)) {
@@ -217,9 +212,6 @@ public final class HyperVReplicaAzureManagedDiskDetails
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedHyperVReplicaAzureManagedDiskDetails;
-        });
+            });
     }
 }

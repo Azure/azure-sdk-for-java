@@ -7,7 +7,6 @@ package com.azure.resourcemanager.hybridcompute.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -97,13 +96,9 @@ public final class PrivateEndpointConnectionDataModel implements JsonSerializabl
      * @throws IOException If an error occurs while reading the PrivateEndpointConnectionDataModel.
      */
     public static PrivateEndpointConnectionDataModel fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PrivateEndpointConnectionDataModel deserializedPrivateEndpointConnectionDataModel
-                = new PrivateEndpointConnectionDataModel();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.hybridcompute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PrivateEndpointConnectionDataModel::new,
+            (deserializedPrivateEndpointConnectionDataModel, fieldName, reader) -> {
                 if ("id".equals(fieldName)) {
                     deserializedPrivateEndpointConnectionDataModel.id = reader.getString();
                 } else if ("name".equals(fieldName)) {
@@ -116,9 +111,6 @@ public final class PrivateEndpointConnectionDataModel implements JsonSerializabl
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPrivateEndpointConnectionDataModel;
-        });
+            });
     }
 }

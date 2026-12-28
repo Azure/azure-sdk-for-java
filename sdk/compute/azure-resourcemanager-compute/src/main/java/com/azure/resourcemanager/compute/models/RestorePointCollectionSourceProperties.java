@@ -7,7 +7,6 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -89,13 +88,9 @@ public final class RestorePointCollectionSourceProperties
      * @throws IOException If an error occurs while reading the RestorePointCollectionSourceProperties.
      */
     public static RestorePointCollectionSourceProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RestorePointCollectionSourceProperties deserializedRestorePointCollectionSourceProperties
-                = new RestorePointCollectionSourceProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RestorePointCollectionSourceProperties::new,
+            (deserializedRestorePointCollectionSourceProperties, fieldName, reader) -> {
                 if ("location".equals(fieldName)) {
                     deserializedRestorePointCollectionSourceProperties.location = reader.getString();
                 } else if ("id".equals(fieldName)) {
@@ -103,9 +98,6 @@ public final class RestorePointCollectionSourceProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRestorePointCollectionSourceProperties;
-        });
+            });
     }
 }

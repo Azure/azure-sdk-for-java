@@ -7,7 +7,6 @@ package com.azure.resourcemanager.neonpostgres.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -210,12 +209,8 @@ public final class ConnectionUriPropertiesInner implements JsonSerializable<Conn
      * @throws IOException If an error occurs while reading the ConnectionUriPropertiesInner.
      */
     public static ConnectionUriPropertiesInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ConnectionUriPropertiesInner deserializedConnectionUriPropertiesInner = new ConnectionUriPropertiesInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.neonpostgres.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ConnectionUriPropertiesInner::new, (deserializedConnectionUriPropertiesInner, fieldName, reader) -> {
                 if ("projectId".equals(fieldName)) {
                     deserializedConnectionUriPropertiesInner.projectId = reader.getString();
                 } else if ("branchId".equals(fieldName)) {
@@ -233,9 +228,6 @@ public final class ConnectionUriPropertiesInner implements JsonSerializable<Conn
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedConnectionUriPropertiesInner;
-        });
+            });
     }
 }

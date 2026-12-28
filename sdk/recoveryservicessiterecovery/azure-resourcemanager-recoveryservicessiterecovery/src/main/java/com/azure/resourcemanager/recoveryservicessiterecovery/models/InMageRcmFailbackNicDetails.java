@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicessiterecovery.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -104,12 +103,9 @@ public final class InMageRcmFailbackNicDetails implements JsonSerializable<InMag
      * @throws IOException If an error occurs while reading the InMageRcmFailbackNicDetails.
      */
     public static InMageRcmFailbackNicDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            InMageRcmFailbackNicDetails deserializedInMageRcmFailbackNicDetails = new InMageRcmFailbackNicDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicessiterecovery.implementation.ResourceManagerUtils.readObject(
+            jsonReader, InMageRcmFailbackNicDetails::new,
+            (deserializedInMageRcmFailbackNicDetails, fieldName, reader) -> {
                 if ("macAddress".equals(fieldName)) {
                     deserializedInMageRcmFailbackNicDetails.macAddress = reader.getString();
                 } else if ("networkName".equals(fieldName)) {
@@ -121,9 +117,6 @@ public final class InMageRcmFailbackNicDetails implements JsonSerializable<InMag
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedInMageRcmFailbackNicDetails;
-        });
+            });
     }
 }

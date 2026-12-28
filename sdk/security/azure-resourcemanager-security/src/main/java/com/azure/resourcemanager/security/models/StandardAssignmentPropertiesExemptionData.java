@@ -7,7 +7,6 @@ package com.azure.resourcemanager.security.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -107,13 +106,9 @@ public final class StandardAssignmentPropertiesExemptionData
      * @throws IOException If an error occurs while reading the StandardAssignmentPropertiesExemptionData.
      */
     public static StandardAssignmentPropertiesExemptionData fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            StandardAssignmentPropertiesExemptionData deserializedStandardAssignmentPropertiesExemptionData
-                = new StandardAssignmentPropertiesExemptionData();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.security.implementation.ResourceManagerUtils.readObject(jsonReader,
+            StandardAssignmentPropertiesExemptionData::new,
+            (deserializedStandardAssignmentPropertiesExemptionData, fieldName, reader) -> {
                 if ("exemptionCategory".equals(fieldName)) {
                     deserializedStandardAssignmentPropertiesExemptionData.exemptionCategory
                         = ExemptionCategory.fromString(reader.getString());
@@ -123,9 +118,6 @@ public final class StandardAssignmentPropertiesExemptionData
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedStandardAssignmentPropertiesExemptionData;
-        });
+            });
     }
 }

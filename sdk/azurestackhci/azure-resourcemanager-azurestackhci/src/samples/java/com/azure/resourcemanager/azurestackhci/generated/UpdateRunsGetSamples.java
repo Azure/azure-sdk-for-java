@@ -9,7 +9,7 @@ package com.azure.resourcemanager.azurestackhci.generated;
  */
 public final class UpdateRunsGetSamples {
     /*
-     * x-ms-original-file: 2026-10-01/GetUpdateRuns.json
+     * x-ms-original-file: 2027-01-01/GetUpdateRuns.json
      */
     /**
      * Sample code: Get Update runs under cluster resource.

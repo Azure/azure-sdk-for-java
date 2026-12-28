@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicessiterecovery.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.recoveryservicessiterecovery.models.TargetComputeSizeProperties;
 import java.io.IOException;
@@ -112,12 +111,8 @@ public final class TargetComputeSizeInner implements JsonSerializable<TargetComp
      * @throws IOException If an error occurs while reading the TargetComputeSizeInner.
      */
     public static TargetComputeSizeInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            TargetComputeSizeInner deserializedTargetComputeSizeInner = new TargetComputeSizeInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicessiterecovery.implementation.ResourceManagerUtils.readObject(
+            jsonReader, TargetComputeSizeInner::new, (deserializedTargetComputeSizeInner, fieldName, reader) -> {
                 if ("id".equals(fieldName)) {
                     deserializedTargetComputeSizeInner.id = reader.getString();
                 } else if ("name".equals(fieldName)) {
@@ -129,9 +124,6 @@ public final class TargetComputeSizeInner implements JsonSerializable<TargetComp
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedTargetComputeSizeInner;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appcontainers.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -103,12 +102,8 @@ public final class AuthPlatform implements JsonSerializable<AuthPlatform> {
      * @throws IOException If an error occurs while reading the AuthPlatform.
      */
     public static AuthPlatform fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AuthPlatform deserializedAuthPlatform = new AuthPlatform();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AuthPlatform::new, (deserializedAuthPlatform, fieldName, reader) -> {
                 if ("enabled".equals(fieldName)) {
                     deserializedAuthPlatform.enabled = reader.getNullable(JsonReader::getBoolean);
                 } else if ("runtimeVersion".equals(fieldName)) {
@@ -116,9 +111,6 @@ public final class AuthPlatform implements JsonSerializable<AuthPlatform> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAuthPlatform;
-        });
+            });
     }
 }

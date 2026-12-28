@@ -13,25 +13,25 @@ public final class ElasticSnapshotPolicyMonthlyScheduleTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ElasticSnapshotPolicyMonthlySchedule model = BinaryData.fromString(
-            "{\"snapshotsToKeep\":524198668,\"daysOfMonth\":[1276799323,1889253771,1463060952,1916069806],\"hour\":1060245922,\"minute\":1273234897}")
+            "{\"snapshotsToKeep\":1887949481,\"daysOfMonth\":[923687836],\"hour\":1303035802,\"minute\":1202963506}")
             .toObject(ElasticSnapshotPolicyMonthlySchedule.class);
-        Assertions.assertEquals(524198668, model.snapshotsToKeep());
-        Assertions.assertEquals(1276799323, model.daysOfMonth().get(0));
-        Assertions.assertEquals(1060245922, model.hour());
-        Assertions.assertEquals(1273234897, model.minute());
+        Assertions.assertEquals(1887949481, model.snapshotsToKeep());
+        Assertions.assertEquals(923687836, model.daysOfMonth().get(0));
+        Assertions.assertEquals(1303035802, model.hour());
+        Assertions.assertEquals(1202963506, model.minute());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ElasticSnapshotPolicyMonthlySchedule model
-            = new ElasticSnapshotPolicyMonthlySchedule().withSnapshotsToKeep(524198668)
-                .withDaysOfMonth(Arrays.asList(1276799323, 1889253771, 1463060952, 1916069806))
-                .withHour(1060245922)
-                .withMinute(1273234897);
+            = new ElasticSnapshotPolicyMonthlySchedule().withSnapshotsToKeep(1887949481)
+                .withDaysOfMonth(Arrays.asList(923687836))
+                .withHour(1303035802)
+                .withMinute(1202963506);
         model = BinaryData.fromObject(model).toObject(ElasticSnapshotPolicyMonthlySchedule.class);
-        Assertions.assertEquals(524198668, model.snapshotsToKeep());
-        Assertions.assertEquals(1276799323, model.daysOfMonth().get(0));
-        Assertions.assertEquals(1060245922, model.hour());
-        Assertions.assertEquals(1273234897, model.minute());
+        Assertions.assertEquals(1887949481, model.snapshotsToKeep());
+        Assertions.assertEquals(923687836, model.daysOfMonth().get(0));
+        Assertions.assertEquals(1303035802, model.hour());
+        Assertions.assertEquals(1202963506, model.minute());
     }
 }

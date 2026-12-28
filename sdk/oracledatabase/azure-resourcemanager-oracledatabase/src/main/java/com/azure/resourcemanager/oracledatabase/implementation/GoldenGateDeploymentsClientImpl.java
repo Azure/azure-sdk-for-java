@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.oracledatabase.implementation;
 
+import static com.azure.resourcemanager.oracledatabase.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.oracledatabase.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,14 +27,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.oracledatabase.fluent.GoldenGateDeploymentsClient;
@@ -320,6 +321,8 @@ public final class GoldenGateDeploymentsClientImpl implements GoldenGateDeployme
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * List GoldenGateDeployment resources by subscription ID.
      * 
@@ -330,13 +333,12 @@ public final class GoldenGateDeploymentsClientImpl implements GoldenGateDeployme
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<GoldenGateDeploymentInner>> listSinglePageAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), accept, context))
-            .<PagedResponse<GoldenGateDeploymentInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -355,22 +357,6 @@ public final class GoldenGateDeploymentsClientImpl implements GoldenGateDeployme
     /**
      * List GoldenGateDeployment resources by subscription ID.
      * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a GoldenGateDeployment list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<GoldenGateDeploymentInner> listSinglePage() {
-        final String accept = "application/json";
-        Response<GoldenGateDeploymentListResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List GoldenGateDeployment resources by subscription ID.
-     * 
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -379,34 +365,18 @@ public final class GoldenGateDeploymentsClientImpl implements GoldenGateDeployme
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<GoldenGateDeploymentInner> listSinglePage(Context context) {
-        final String accept = "application/json";
         Response<GoldenGateDeploymentListResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List GoldenGateDeployment resources by subscription ID.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a GoldenGateDeployment list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<GoldenGateDeploymentInner> list() {
-        return new PagedIterable<>(() -> listSinglePage(), nextLink -> listBySubscriptionNextSinglePage(nextLink));
+        return list(Context.NONE);
     }
 
-    /**
-     * List GoldenGateDeployment resources by subscription ID.
-     * 
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a GoldenGateDeployment list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<GoldenGateDeploymentInner> list(Context context) {
         return new PagedIterable<>(() -> listSinglePage(context),
@@ -428,13 +398,9 @@ public final class GoldenGateDeploymentsClientImpl implements GoldenGateDeployme
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String goldenGateDeploymentName, GoldenGateDeploymentInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, goldenGateDeploymentName, contentType, accept,
-                resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, goldenGateDeploymentName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -451,11 +417,7 @@ public final class GoldenGateDeploymentsClientImpl implements GoldenGateDeployme
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String goldenGateDeploymentName,
         GoldenGateDeploymentInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, goldenGateDeploymentName, contentType, accept, resource,
-            Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, goldenGateDeploymentName, resource, Context.NONE);
     }
 
     /**
@@ -473,11 +435,9 @@ public final class GoldenGateDeploymentsClientImpl implements GoldenGateDeployme
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String goldenGateDeploymentName,
         GoldenGateDeploymentInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, goldenGateDeploymentName, contentType, accept, resource,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, goldenGateDeploymentName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -501,38 +461,14 @@ public final class GoldenGateDeploymentsClientImpl implements GoldenGateDeployme
             this.client.getContext());
     }
 
-    /**
-     * Create a GoldenGateDeployment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param goldenGateDeploymentName The name of the GoldenGateDeployment.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of goldenGate Deployment resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<GoldenGateDeploymentInner>, GoldenGateDeploymentInner> beginCreateOrUpdate(
         String resourceGroupName, String goldenGateDeploymentName, GoldenGateDeploymentInner resource) {
-        Response<BinaryData> response
-            = createOrUpdateWithResponse(resourceGroupName, goldenGateDeploymentName, resource);
-        return this.client.<GoldenGateDeploymentInner, GoldenGateDeploymentInner>getLroResult(response,
-            GoldenGateDeploymentInner.class, GoldenGateDeploymentInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, goldenGateDeploymentName, resource, Context.NONE);
     }
 
-    /**
-     * Create a GoldenGateDeployment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param goldenGateDeploymentName The name of the GoldenGateDeployment.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of goldenGate Deployment resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<GoldenGateDeploymentInner>, GoldenGateDeploymentInner> beginCreateOrUpdate(
         String resourceGroupName, String goldenGateDeploymentName, GoldenGateDeploymentInner resource,
@@ -561,39 +497,19 @@ public final class GoldenGateDeploymentsClientImpl implements GoldenGateDeployme
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create a GoldenGateDeployment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param goldenGateDeploymentName The name of the GoldenGateDeployment.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return goldenGate Deployment resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public GoldenGateDeploymentInner createOrUpdate(String resourceGroupName, String goldenGateDeploymentName,
         GoldenGateDeploymentInner resource) {
-        return beginCreateOrUpdate(resourceGroupName, goldenGateDeploymentName, resource).getFinalResult();
+        return createOrUpdate(resourceGroupName, goldenGateDeploymentName, resource, Context.NONE);
     }
 
-    /**
-     * Create a GoldenGateDeployment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param goldenGateDeploymentName The name of the GoldenGateDeployment.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return goldenGate Deployment resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public GoldenGateDeploymentInner createOrUpdate(String resourceGroupName, String goldenGateDeploymentName,
         GoldenGateDeploymentInner resource, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, goldenGateDeploymentName, resource, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginCreateOrUpdate(resourceGroupName, goldenGateDeploymentName, resource, context));
     }
 
     /**
@@ -609,11 +525,9 @@ public final class GoldenGateDeploymentsClientImpl implements GoldenGateDeployme
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<GoldenGateDeploymentInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String goldenGateDeploymentName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, goldenGateDeploymentName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, goldenGateDeploymentName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -633,35 +547,15 @@ public final class GoldenGateDeploymentsClientImpl implements GoldenGateDeployme
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a GoldenGateDeployment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param goldenGateDeploymentName The name of the GoldenGateDeployment.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a GoldenGateDeployment along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<GoldenGateDeploymentInner> getByResourceGroupWithResponse(String resourceGroupName,
         String goldenGateDeploymentName, Context context) {
-        final String accept = "application/json";
         return service.getByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, goldenGateDeploymentName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, goldenGateDeploymentName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a GoldenGateDeployment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param goldenGateDeploymentName The name of the GoldenGateDeployment.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a GoldenGateDeployment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public GoldenGateDeploymentInner getByResourceGroup(String resourceGroupName, String goldenGateDeploymentName) {
         return getByResourceGroupWithResponse(resourceGroupName, goldenGateDeploymentName, Context.NONE).getValue();
@@ -682,13 +576,9 @@ public final class GoldenGateDeploymentsClientImpl implements GoldenGateDeployme
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName,
         String goldenGateDeploymentName, GoldenGateDeploymentUpdate properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, goldenGateDeploymentName, contentType, accept,
-                properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, goldenGateDeploymentName, APPLICATION_JSON,
+            APPLICATION_JSON, properties, context), () -> this.client.getContext());
     }
 
     /**
@@ -705,11 +595,7 @@ public final class GoldenGateDeploymentsClientImpl implements GoldenGateDeployme
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String goldenGateDeploymentName,
         GoldenGateDeploymentUpdate properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, goldenGateDeploymentName, contentType, accept,
-            properties, Context.NONE);
+        return updateWithResponse(resourceGroupName, goldenGateDeploymentName, properties, Context.NONE);
     }
 
     /**
@@ -727,11 +613,9 @@ public final class GoldenGateDeploymentsClientImpl implements GoldenGateDeployme
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String goldenGateDeploymentName,
         GoldenGateDeploymentUpdate properties, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, goldenGateDeploymentName, contentType, accept,
-            properties, context);
+            this.client.getSubscriptionId(), resourceGroupName, goldenGateDeploymentName, APPLICATION_JSON,
+            APPLICATION_JSON, properties, context);
     }
 
     /**
@@ -755,37 +639,14 @@ public final class GoldenGateDeploymentsClientImpl implements GoldenGateDeployme
             this.client.getContext());
     }
 
-    /**
-     * Update a GoldenGateDeployment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param goldenGateDeploymentName The name of the GoldenGateDeployment.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of goldenGate Deployment resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<GoldenGateDeploymentInner>, GoldenGateDeploymentInner>
         beginUpdate(String resourceGroupName, String goldenGateDeploymentName, GoldenGateDeploymentUpdate properties) {
-        Response<BinaryData> response = updateWithResponse(resourceGroupName, goldenGateDeploymentName, properties);
-        return this.client.<GoldenGateDeploymentInner, GoldenGateDeploymentInner>getLroResult(response,
-            GoldenGateDeploymentInner.class, GoldenGateDeploymentInner.class, Context.NONE);
+        return beginUpdate(resourceGroupName, goldenGateDeploymentName, properties, Context.NONE);
     }
 
-    /**
-     * Update a GoldenGateDeployment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param goldenGateDeploymentName The name of the GoldenGateDeployment.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of goldenGate Deployment resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<GoldenGateDeploymentInner>, GoldenGateDeploymentInner> beginUpdate(
         String resourceGroupName, String goldenGateDeploymentName, GoldenGateDeploymentUpdate properties,
@@ -814,39 +675,19 @@ public final class GoldenGateDeploymentsClientImpl implements GoldenGateDeployme
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Update a GoldenGateDeployment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param goldenGateDeploymentName The name of the GoldenGateDeployment.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return goldenGate Deployment resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public GoldenGateDeploymentInner update(String resourceGroupName, String goldenGateDeploymentName,
         GoldenGateDeploymentUpdate properties) {
-        return beginUpdate(resourceGroupName, goldenGateDeploymentName, properties).getFinalResult();
+        return update(resourceGroupName, goldenGateDeploymentName, properties, Context.NONE);
     }
 
-    /**
-     * Update a GoldenGateDeployment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param goldenGateDeploymentName The name of the GoldenGateDeployment.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return goldenGate Deployment resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public GoldenGateDeploymentInner update(String resourceGroupName, String goldenGateDeploymentName,
         GoldenGateDeploymentUpdate properties, Context context) {
-        return beginUpdate(resourceGroupName, goldenGateDeploymentName, properties, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginUpdate(resourceGroupName, goldenGateDeploymentName, properties, context));
     }
 
     /**
@@ -862,10 +703,10 @@ public final class GoldenGateDeploymentsClientImpl implements GoldenGateDeployme
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String goldenGateDeploymentName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, goldenGateDeploymentName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, goldenGateDeploymentName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -880,8 +721,7 @@ public final class GoldenGateDeploymentsClientImpl implements GoldenGateDeployme
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String goldenGateDeploymentName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, goldenGateDeploymentName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, goldenGateDeploymentName, Context.NONE);
     }
 
     /**
@@ -920,33 +760,13 @@ public final class GoldenGateDeploymentsClientImpl implements GoldenGateDeployme
             this.client.getContext());
     }
 
-    /**
-     * Delete a GoldenGateDeployment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param goldenGateDeploymentName The name of the GoldenGateDeployment.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String goldenGateDeploymentName) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, goldenGateDeploymentName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, goldenGateDeploymentName, Context.NONE);
     }
 
-    /**
-     * Delete a GoldenGateDeployment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param goldenGateDeploymentName The name of the GoldenGateDeployment.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String goldenGateDeploymentName,
         Context context) {
@@ -970,33 +790,16 @@ public final class GoldenGateDeploymentsClientImpl implements GoldenGateDeployme
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete a GoldenGateDeployment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param goldenGateDeploymentName The name of the GoldenGateDeployment.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String goldenGateDeploymentName) {
-        beginDelete(resourceGroupName, goldenGateDeploymentName).getFinalResult();
+        delete(resourceGroupName, goldenGateDeploymentName, Context.NONE);
     }
 
-    /**
-     * Delete a GoldenGateDeployment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param goldenGateDeploymentName The name of the GoldenGateDeployment.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String goldenGateDeploymentName, Context context) {
-        beginDelete(resourceGroupName, goldenGateDeploymentName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(resourceGroupName, goldenGateDeploymentName, context));
     }
 
     /**
@@ -1012,13 +815,12 @@ public final class GoldenGateDeploymentsClientImpl implements GoldenGateDeployme
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<GoldenGateDeploymentInner>>
         listByResourceGroupSinglePageAsync(String resourceGroupName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accept, context))
-            .<PagedResponse<GoldenGateDeploymentInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1040,24 +842,6 @@ public final class GoldenGateDeploymentsClientImpl implements GoldenGateDeployme
      * List GoldenGateDeployment resources by resource group.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a GoldenGateDeployment list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<GoldenGateDeploymentInner> listByResourceGroupSinglePage(String resourceGroupName) {
-        final String accept = "application/json";
-        Response<GoldenGateDeploymentListResult> res = service.listByResourceGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List GoldenGateDeployment resources by resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1067,38 +851,18 @@ public final class GoldenGateDeploymentsClientImpl implements GoldenGateDeployme
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<GoldenGateDeploymentInner> listByResourceGroupSinglePage(String resourceGroupName,
         Context context) {
-        final String accept = "application/json";
         Response<GoldenGateDeploymentListResult> res = service.listByResourceGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List GoldenGateDeployment resources by resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a GoldenGateDeployment list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<GoldenGateDeploymentInner> listByResourceGroup(String resourceGroupName) {
-        return new PagedIterable<>(() -> listByResourceGroupSinglePage(resourceGroupName),
-            nextLink -> listByResourceGroupNextSinglePage(nextLink));
+        return listByResourceGroup(resourceGroupName, Context.NONE);
     }
 
-    /**
-     * List GoldenGateDeployment resources by resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a GoldenGateDeployment list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<GoldenGateDeploymentInner> listByResourceGroup(String resourceGroupName, Context context) {
         return new PagedIterable<>(() -> listByResourceGroupSinglePage(resourceGroupName, context),
@@ -1120,13 +884,9 @@ public final class GoldenGateDeploymentsClientImpl implements GoldenGateDeployme
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> assignConnectionWithResponseAsync(String resourceGroupName,
         String goldenGateDeploymentName, AssignUnassignConnection body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.assignConnection(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, goldenGateDeploymentName, contentType, accept, body,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.assignConnection(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, goldenGateDeploymentName, APPLICATION_JSON,
+            APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -1143,11 +903,7 @@ public final class GoldenGateDeploymentsClientImpl implements GoldenGateDeployme
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> assignConnectionWithResponse(String resourceGroupName, String goldenGateDeploymentName,
         AssignUnassignConnection body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.assignConnectionSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, goldenGateDeploymentName, contentType, accept, body,
-            Context.NONE);
+        return assignConnectionWithResponse(resourceGroupName, goldenGateDeploymentName, body, Context.NONE);
     }
 
     /**
@@ -1165,11 +921,9 @@ public final class GoldenGateDeploymentsClientImpl implements GoldenGateDeployme
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> assignConnectionWithResponse(String resourceGroupName, String goldenGateDeploymentName,
         AssignUnassignConnection body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.assignConnectionSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, goldenGateDeploymentName, contentType, accept, body,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, goldenGateDeploymentName, APPLICATION_JSON,
+            APPLICATION_JSON, body, context);
     }
 
     /**
@@ -1193,37 +947,14 @@ public final class GoldenGateDeploymentsClientImpl implements GoldenGateDeployme
             this.client.getContext());
     }
 
-    /**
-     * Assign a GoldenGate connection to a deployment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param goldenGateDeploymentName The name of the GoldenGateDeployment.
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of assigned Connection resource belonging to GoldenGate Deployment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<AssignedConnectionInner>, AssignedConnectionInner> beginAssignConnection(
         String resourceGroupName, String goldenGateDeploymentName, AssignUnassignConnection body) {
-        Response<BinaryData> response = assignConnectionWithResponse(resourceGroupName, goldenGateDeploymentName, body);
-        return this.client.<AssignedConnectionInner, AssignedConnectionInner>getLroResult(response,
-            AssignedConnectionInner.class, AssignedConnectionInner.class, Context.NONE);
+        return beginAssignConnection(resourceGroupName, goldenGateDeploymentName, body, Context.NONE);
     }
 
-    /**
-     * Assign a GoldenGate connection to a deployment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param goldenGateDeploymentName The name of the GoldenGateDeployment.
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of assigned Connection resource belonging to GoldenGate Deployment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<AssignedConnectionInner>, AssignedConnectionInner> beginAssignConnection(
         String resourceGroupName, String goldenGateDeploymentName, AssignUnassignConnection body, Context context) {
@@ -1251,39 +982,19 @@ public final class GoldenGateDeploymentsClientImpl implements GoldenGateDeployme
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Assign a GoldenGate connection to a deployment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param goldenGateDeploymentName The name of the GoldenGateDeployment.
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return assigned Connection resource belonging to GoldenGate Deployment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AssignedConnectionInner assignConnection(String resourceGroupName, String goldenGateDeploymentName,
         AssignUnassignConnection body) {
-        return beginAssignConnection(resourceGroupName, goldenGateDeploymentName, body).getFinalResult();
+        return assignConnection(resourceGroupName, goldenGateDeploymentName, body, Context.NONE);
     }
 
-    /**
-     * Assign a GoldenGate connection to a deployment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param goldenGateDeploymentName The name of the GoldenGateDeployment.
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return assigned Connection resource belonging to GoldenGate Deployment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AssignedConnectionInner assignConnection(String resourceGroupName, String goldenGateDeploymentName,
         AssignUnassignConnection body, Context context) {
-        return beginAssignConnection(resourceGroupName, goldenGateDeploymentName, body, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginAssignConnection(resourceGroupName, goldenGateDeploymentName, body, context));
     }
 
     /**
@@ -1301,13 +1012,9 @@ public final class GoldenGateDeploymentsClientImpl implements GoldenGateDeployme
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> unassignConnectionWithResponseAsync(String resourceGroupName,
         String goldenGateDeploymentName, AssignUnassignConnection body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.unassignConnection(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, goldenGateDeploymentName, contentType, accept, body,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.unassignConnection(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, goldenGateDeploymentName, APPLICATION_JSON,
+            APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -1324,11 +1031,7 @@ public final class GoldenGateDeploymentsClientImpl implements GoldenGateDeployme
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> unassignConnectionWithResponse(String resourceGroupName,
         String goldenGateDeploymentName, AssignUnassignConnection body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.unassignConnectionSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, goldenGateDeploymentName, contentType, accept, body,
-            Context.NONE);
+        return unassignConnectionWithResponse(resourceGroupName, goldenGateDeploymentName, body, Context.NONE);
     }
 
     /**
@@ -1346,11 +1049,9 @@ public final class GoldenGateDeploymentsClientImpl implements GoldenGateDeployme
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> unassignConnectionWithResponse(String resourceGroupName,
         String goldenGateDeploymentName, AssignUnassignConnection body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.unassignConnectionSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, goldenGateDeploymentName, contentType, accept, body,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, goldenGateDeploymentName, APPLICATION_JSON,
+            APPLICATION_JSON, body, context);
     }
 
     /**
@@ -1374,38 +1075,14 @@ public final class GoldenGateDeploymentsClientImpl implements GoldenGateDeployme
             this.client.getContext());
     }
 
-    /**
-     * Unassign a GoldenGate connection from a deployment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param goldenGateDeploymentName The name of the GoldenGateDeployment.
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of assigned Connection resource belonging to GoldenGate Deployment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<AssignedConnectionInner>, AssignedConnectionInner> beginUnassignConnection(
         String resourceGroupName, String goldenGateDeploymentName, AssignUnassignConnection body) {
-        Response<BinaryData> response
-            = unassignConnectionWithResponse(resourceGroupName, goldenGateDeploymentName, body);
-        return this.client.<AssignedConnectionInner, AssignedConnectionInner>getLroResult(response,
-            AssignedConnectionInner.class, AssignedConnectionInner.class, Context.NONE);
+        return beginUnassignConnection(resourceGroupName, goldenGateDeploymentName, body, Context.NONE);
     }
 
-    /**
-     * Unassign a GoldenGate connection from a deployment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param goldenGateDeploymentName The name of the GoldenGateDeployment.
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of assigned Connection resource belonging to GoldenGate Deployment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<AssignedConnectionInner>, AssignedConnectionInner> beginUnassignConnection(
         String resourceGroupName, String goldenGateDeploymentName, AssignUnassignConnection body, Context context) {
@@ -1433,39 +1110,19 @@ public final class GoldenGateDeploymentsClientImpl implements GoldenGateDeployme
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Unassign a GoldenGate connection from a deployment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param goldenGateDeploymentName The name of the GoldenGateDeployment.
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return assigned Connection resource belonging to GoldenGate Deployment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AssignedConnectionInner unassignConnection(String resourceGroupName, String goldenGateDeploymentName,
         AssignUnassignConnection body) {
-        return beginUnassignConnection(resourceGroupName, goldenGateDeploymentName, body).getFinalResult();
+        return unassignConnection(resourceGroupName, goldenGateDeploymentName, body, Context.NONE);
     }
 
-    /**
-     * Unassign a GoldenGate connection from a deployment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param goldenGateDeploymentName The name of the GoldenGateDeployment.
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return assigned Connection resource belonging to GoldenGate Deployment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AssignedConnectionInner unassignConnection(String resourceGroupName, String goldenGateDeploymentName,
         AssignUnassignConnection body, Context context) {
-        return beginUnassignConnection(resourceGroupName, goldenGateDeploymentName, body, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginUnassignConnection(resourceGroupName, goldenGateDeploymentName, body, context));
     }
 
     /**
@@ -1482,14 +1139,11 @@ public final class GoldenGateDeploymentsClientImpl implements GoldenGateDeployme
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AssignedConnectionInner>>
         listAssignedConnectionsByParentSinglePageAsync(String resourceGroupName, String goldenGateDeploymentName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listAssignedConnectionsByParent(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName,
-                goldenGateDeploymentName, accept, context))
-            .<PagedResponse<AssignedConnectionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listAssignedConnectionsByParent(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, goldenGateDeploymentName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1515,27 +1169,6 @@ public final class GoldenGateDeploymentsClientImpl implements GoldenGateDeployme
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param goldenGateDeploymentName The name of the GoldenGateDeployment.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a AssignedConnection list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<AssignedConnectionInner> listAssignedConnectionsByParentSinglePage(String resourceGroupName,
-        String goldenGateDeploymentName) {
-        final String accept = "application/json";
-        Response<AssignedConnectionListResult> res
-            = service.listAssignedConnectionsByParentSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, goldenGateDeploymentName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List assigned connections by GoldenGate deployment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param goldenGateDeploymentName The name of the GoldenGateDeployment.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1545,43 +1178,20 @@ public final class GoldenGateDeploymentsClientImpl implements GoldenGateDeployme
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AssignedConnectionInner> listAssignedConnectionsByParentSinglePage(String resourceGroupName,
         String goldenGateDeploymentName, Context context) {
-        final String accept = "application/json";
-        Response<AssignedConnectionListResult> res
-            = service.listAssignedConnectionsByParentSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, goldenGateDeploymentName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<AssignedConnectionListResult> res = service.listAssignedConnectionsByParentSync(
+            this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName,
+            goldenGateDeploymentName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List assigned connections by GoldenGate deployment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param goldenGateDeploymentName The name of the GoldenGateDeployment.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a AssignedConnection list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AssignedConnectionInner> listAssignedConnectionsByParent(String resourceGroupName,
         String goldenGateDeploymentName) {
-        return new PagedIterable<>(
-            () -> listAssignedConnectionsByParentSinglePage(resourceGroupName, goldenGateDeploymentName),
-            nextLink -> listAssignedConnectionsByParentNextSinglePage(nextLink));
+        return listAssignedConnectionsByParent(resourceGroupName, goldenGateDeploymentName, Context.NONE);
     }
 
-    /**
-     * List assigned connections by GoldenGate deployment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param goldenGateDeploymentName The name of the GoldenGateDeployment.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a AssignedConnection list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AssignedConnectionInner> listAssignedConnectionsByParent(String resourceGroupName,
         String goldenGateDeploymentName, Context context) {
@@ -1605,12 +1215,9 @@ public final class GoldenGateDeploymentsClientImpl implements GoldenGateDeployme
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AssignedConnectionInner>> getAssignedConnectionWithResponseAsync(String resourceGroupName,
         String goldenGateDeploymentName, String assignmentId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getAssignedConnection(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName,
-                goldenGateDeploymentName, assignmentId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getAssignedConnection(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, goldenGateDeploymentName,
+            assignmentId, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -1631,38 +1238,16 @@ public final class GoldenGateDeploymentsClientImpl implements GoldenGateDeployme
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get assigned connection by GoldenGate deployment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param goldenGateDeploymentName The name of the GoldenGateDeployment.
-     * @param assignmentId Assigned Connection assignment OCID.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return assigned connection by GoldenGate deployment along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AssignedConnectionInner> getAssignedConnectionWithResponse(String resourceGroupName,
         String goldenGateDeploymentName, String assignmentId, Context context) {
-        final String accept = "application/json";
         return service.getAssignedConnectionSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, goldenGateDeploymentName, assignmentId, accept,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, goldenGateDeploymentName, assignmentId,
+            APPLICATION_JSON, context);
     }
 
-    /**
-     * Get assigned connection by GoldenGate deployment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param goldenGateDeploymentName The name of the GoldenGateDeployment.
-     * @param assignmentId Assigned Connection assignment OCID.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return assigned connection by GoldenGate deployment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AssignedConnectionInner getAssignedConnection(String resourceGroupName, String goldenGateDeploymentName,
         String assignmentId) {
@@ -1682,13 +1267,10 @@ public final class GoldenGateDeploymentsClientImpl implements GoldenGateDeployme
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<GoldenGateDeploymentInner>> listBySubscriptionNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<GoldenGateDeploymentInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1702,11 +1284,7 @@ public final class GoldenGateDeploymentsClientImpl implements GoldenGateDeployme
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<GoldenGateDeploymentInner> listBySubscriptionNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<GoldenGateDeploymentListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listBySubscriptionNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1722,11 +1300,9 @@ public final class GoldenGateDeploymentsClientImpl implements GoldenGateDeployme
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<GoldenGateDeploymentInner> listBySubscriptionNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<GoldenGateDeploymentListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -1741,13 +1317,10 @@ public final class GoldenGateDeploymentsClientImpl implements GoldenGateDeployme
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<GoldenGateDeploymentInner>> listByResourceGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<GoldenGateDeploymentInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1761,11 +1334,7 @@ public final class GoldenGateDeploymentsClientImpl implements GoldenGateDeployme
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<GoldenGateDeploymentInner> listByResourceGroupNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<GoldenGateDeploymentListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByResourceGroupNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1781,11 +1350,9 @@ public final class GoldenGateDeploymentsClientImpl implements GoldenGateDeployme
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<GoldenGateDeploymentInner> listByResourceGroupNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<GoldenGateDeploymentListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -1801,13 +1368,11 @@ public final class GoldenGateDeploymentsClientImpl implements GoldenGateDeployme
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AssignedConnectionInner>>
         listAssignedConnectionsByParentNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listAssignedConnectionsByParentNext(nextLink, this.client.getEndpoint(),
-                accept, context))
-            .<PagedResponse<AssignedConnectionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listAssignedConnectionsByParentNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1821,11 +1386,7 @@ public final class GoldenGateDeploymentsClientImpl implements GoldenGateDeployme
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AssignedConnectionInner> listAssignedConnectionsByParentNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<AssignedConnectionListResult> res = service.listAssignedConnectionsByParentNextSync(nextLink,
-            this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listAssignedConnectionsByParentNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1841,10 +1402,8 @@ public final class GoldenGateDeploymentsClientImpl implements GoldenGateDeployme
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AssignedConnectionInner> listAssignedConnectionsByParentNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
-        Response<AssignedConnectionListResult> res
-            = service.listAssignedConnectionsByParentNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<AssignedConnectionListResult> res = service.listAssignedConnectionsByParentNextSync(nextLink,
+            this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

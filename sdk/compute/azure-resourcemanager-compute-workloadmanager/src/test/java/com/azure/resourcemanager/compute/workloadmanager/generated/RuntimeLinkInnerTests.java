@@ -9,52 +9,36 @@ import com.azure.resourcemanager.compute.workloadmanager.fluent.models.RuntimeLi
 import com.azure.resourcemanager.compute.workloadmanager.models.CapacityProfile;
 import com.azure.resourcemanager.compute.workloadmanager.models.RuntimeLinkIntegrationProfile;
 import com.azure.resourcemanager.compute.workloadmanager.models.RuntimeLinkProperties;
-import java.util.HashMap;
-import java.util.Map;
 import org.junit.jupiter.api.Assertions;
 
 public final class RuntimeLinkInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RuntimeLinkInner model = BinaryData.fromString(
-            "{\"properties\":{\"orchestratorBindingResourceId\":\"tnwu\",\"executionBindingResourceId\":\"gazxuf\",\"integrationProfile\":{\"managedIdentityResourceId\":\"ckyfih\"},\"capacityProfile\":{\"minimumNodes\":689215499,\"maximumNodes\":778150976},\"provisioningState\":\"Canceled\",\"providerResourceId\":\"wdzuhtymwisd\"},\"location\":\"thwxmnteiwaopvkm\",\"tags\":{\"uf\":\"mmxdcu\"},\"id\":\"rpymzidnsez\",\"name\":\"xtbzsgfyccsne\",\"type\":\"mdwzjeiachboo\"}")
+            "{\"properties\":{\"orchestratorBindingResourceId\":\"zj\",\"executionBindingResourceId\":\"ggd\",\"subnetResourceId\":\"ixhbkuofqweykhm\",\"integrationProfile\":{\"managedIdentityResourceId\":\"vfyexfw\"},\"capacityProfile\":{\"minimumNodes\":1870427389,\"maximumNodes\":1506978127},\"provisioningState\":\"Updating\",\"providerResourceId\":\"yvdcsitynnaa\",\"state\":\"Provisioning\",\"message\":\"tehfiqscjeypvh\"},\"id\":\"rkgqhcjrefo\",\"name\":\"gm\",\"type\":\"qsl\"}")
             .toObject(RuntimeLinkInner.class);
-        Assertions.assertEquals("thwxmnteiwaopvkm", model.location());
-        Assertions.assertEquals("mmxdcu", model.tags().get("uf"));
-        Assertions.assertEquals("tnwu", model.properties().orchestratorBindingResourceId());
-        Assertions.assertEquals("gazxuf", model.properties().executionBindingResourceId());
-        Assertions.assertEquals("ckyfih", model.properties().integrationProfile().managedIdentityResourceId());
-        Assertions.assertEquals(689215499, model.properties().capacityProfile().minimumNodes());
-        Assertions.assertEquals(778150976, model.properties().capacityProfile().maximumNodes());
+        Assertions.assertEquals("zj", model.properties().orchestratorBindingResourceId());
+        Assertions.assertEquals("ggd", model.properties().executionBindingResourceId());
+        Assertions.assertEquals("ixhbkuofqweykhm", model.properties().subnetResourceId());
+        Assertions.assertEquals("vfyexfw", model.properties().integrationProfile().managedIdentityResourceId());
+        Assertions.assertEquals(1870427389, model.properties().capacityProfile().minimumNodes());
+        Assertions.assertEquals(1506978127, model.properties().capacityProfile().maximumNodes());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        RuntimeLinkInner model = new RuntimeLinkInner().withLocation("thwxmnteiwaopvkm")
-            .withTags(mapOf("uf", "mmxdcu"))
-            .withProperties(new RuntimeLinkProperties().withOrchestratorBindingResourceId("tnwu")
-                .withExecutionBindingResourceId("gazxuf")
-                .withIntegrationProfile(new RuntimeLinkIntegrationProfile().withManagedIdentityResourceId("ckyfih"))
-                .withCapacityProfile(new CapacityProfile().withMinimumNodes(689215499).withMaximumNodes(778150976)));
+        RuntimeLinkInner model
+            = new RuntimeLinkInner().withProperties(new RuntimeLinkProperties().withOrchestratorBindingResourceId("zj")
+                .withExecutionBindingResourceId("ggd")
+                .withSubnetResourceId("ixhbkuofqweykhm")
+                .withIntegrationProfile(new RuntimeLinkIntegrationProfile().withManagedIdentityResourceId("vfyexfw"))
+                .withCapacityProfile(new CapacityProfile().withMinimumNodes(1870427389).withMaximumNodes(1506978127)));
         model = BinaryData.fromObject(model).toObject(RuntimeLinkInner.class);
-        Assertions.assertEquals("thwxmnteiwaopvkm", model.location());
-        Assertions.assertEquals("mmxdcu", model.tags().get("uf"));
-        Assertions.assertEquals("tnwu", model.properties().orchestratorBindingResourceId());
-        Assertions.assertEquals("gazxuf", model.properties().executionBindingResourceId());
-        Assertions.assertEquals("ckyfih", model.properties().integrationProfile().managedIdentityResourceId());
-        Assertions.assertEquals(689215499, model.properties().capacityProfile().minimumNodes());
-        Assertions.assertEquals(778150976, model.properties().capacityProfile().maximumNodes());
-    }
-
-    // Use "Map.of" if available
-    @SuppressWarnings("unchecked")
-    private static <T> Map<String, T> mapOf(Object... inputs) {
-        Map<String, T> map = new HashMap<>();
-        for (int i = 0; i < inputs.length; i += 2) {
-            String key = (String) inputs[i];
-            T value = (T) inputs[i + 1];
-            map.put(key, value);
-        }
-        return map;
+        Assertions.assertEquals("zj", model.properties().orchestratorBindingResourceId());
+        Assertions.assertEquals("ggd", model.properties().executionBindingResourceId());
+        Assertions.assertEquals("ixhbkuofqweykhm", model.properties().subnetResourceId());
+        Assertions.assertEquals("vfyexfw", model.properties().integrationProfile().managedIdentityResourceId());
+        Assertions.assertEquals(1870427389, model.properties().capacityProfile().minimumNodes());
+        Assertions.assertEquals(1506978127, model.properties().capacityProfile().maximumNodes());
     }
 }

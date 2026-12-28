@@ -13,24 +13,24 @@ public final class TargetDetailsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         TargetDetails model = BinaryData.fromString(
-            "{\"filePrefix\":\"melmqkrha\",\"restoreTargetLocationType\":\"Invalid\",\"url\":\"ljuahaquhcdh\",\"targetResourceArmId\":\"ualaexqpvfadmw\"}")
+            "{\"filePrefix\":\"abikns\",\"restoreTargetLocationType\":\"Invalid\",\"url\":\"gj\",\"targetResourceArmId\":\"bldtlww\"}")
             .toObject(TargetDetails.class);
-        Assertions.assertEquals("melmqkrha", model.filePrefix());
+        Assertions.assertEquals("abikns", model.filePrefix());
         Assertions.assertEquals(RestoreTargetLocationType.INVALID, model.restoreTargetLocationType());
-        Assertions.assertEquals("ljuahaquhcdh", model.url());
-        Assertions.assertEquals("ualaexqpvfadmw", model.targetResourceArmId());
+        Assertions.assertEquals("gj", model.url());
+        Assertions.assertEquals("bldtlww", model.targetResourceArmId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        TargetDetails model = new TargetDetails().withFilePrefix("melmqkrha")
+        TargetDetails model = new TargetDetails().withFilePrefix("abikns")
             .withRestoreTargetLocationType(RestoreTargetLocationType.INVALID)
-            .withUrl("ljuahaquhcdh")
-            .withTargetResourceArmId("ualaexqpvfadmw");
+            .withUrl("gj")
+            .withTargetResourceArmId("bldtlww");
         model = BinaryData.fromObject(model).toObject(TargetDetails.class);
-        Assertions.assertEquals("melmqkrha", model.filePrefix());
+        Assertions.assertEquals("abikns", model.filePrefix());
         Assertions.assertEquals(RestoreTargetLocationType.INVALID, model.restoreTargetLocationType());
-        Assertions.assertEquals("ljuahaquhcdh", model.url());
-        Assertions.assertEquals("ualaexqpvfadmw", model.targetResourceArmId());
+        Assertions.assertEquals("gj", model.url());
+        Assertions.assertEquals("bldtlww", model.targetResourceArmId());
     }
 }

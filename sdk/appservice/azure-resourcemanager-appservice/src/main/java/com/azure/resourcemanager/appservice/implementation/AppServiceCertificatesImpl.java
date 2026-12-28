@@ -19,8 +19,11 @@ public class AppServiceCertificatesImpl extends
     GroupableResourcesImpl<AppServiceCertificate, AppServiceCertificateImpl, CertificateInner, CertificatesClient, AppServiceManager>
     implements AppServiceCertificates {
 
+    private final Utils.FileDownloader fileDownloader;
+
     public AppServiceCertificatesImpl(AppServiceManager manager) {
         super(manager.serviceClient().getCertificates(), manager);
+        fileDownloader = new Utils.FileDownloader(manager.httpPipeline().getHttpClient());
     }
 
     @Override
@@ -49,7 +52,7 @@ public class AppServiceCertificatesImpl extends
 
     @Override
     protected AppServiceCertificateImpl wrapModel(String name) {
-        return new AppServiceCertificateImpl(name, new CertificateInner(), this.manager());
+        return new AppServiceCertificateImpl(name, new CertificateInner(), this.manager(), fileDownloader);
     }
 
     @Override
@@ -57,7 +60,7 @@ public class AppServiceCertificatesImpl extends
         if (inner == null) {
             return null;
         }
-        return new AppServiceCertificateImpl(inner.name(), inner, this.manager());
+        return new AppServiceCertificateImpl(inner.name(), inner, this.manager(), fileDownloader);
     }
 
     @Override

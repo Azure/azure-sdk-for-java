@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -210,12 +209,8 @@ public final class SaasSubscriptionDetailsInner implements JsonSerializable<Saas
      * @throws IOException If an error occurs while reading the SaasSubscriptionDetailsInner.
      */
     public static SaasSubscriptionDetailsInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SaasSubscriptionDetailsInner deserializedSaasSubscriptionDetailsInner = new SaasSubscriptionDetailsInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.oracledatabase.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SaasSubscriptionDetailsInner::new, (deserializedSaasSubscriptionDetailsInner, fieldName, reader) -> {
                 if ("id".equals(fieldName)) {
                     deserializedSaasSubscriptionDetailsInner.id = reader.getString();
                 } else if ("subscriptionName".equals(fieldName)) {
@@ -244,9 +239,6 @@ public final class SaasSubscriptionDetailsInner implements JsonSerializable<Saas
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSaasSubscriptionDetailsInner;
-        });
+            });
     }
 }

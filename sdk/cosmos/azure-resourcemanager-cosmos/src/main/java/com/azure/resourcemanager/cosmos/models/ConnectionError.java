@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cosmos.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -124,12 +123,8 @@ public final class ConnectionError implements JsonSerializable<ConnectionError> 
      * @throws IOException If an error occurs while reading the ConnectionError.
      */
     public static ConnectionError fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ConnectionError deserializedConnectionError = new ConnectionError();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ConnectionError::new, (deserializedConnectionError, fieldName, reader) -> {
                 if ("connectionState".equals(fieldName)) {
                     deserializedConnectionError.connectionState = ConnectionState.fromString(reader.getString());
                 } else if ("iPFrom".equals(fieldName)) {
@@ -143,9 +138,6 @@ public final class ConnectionError implements JsonSerializable<ConnectionError> 
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedConnectionError;
-        });
+            });
     }
 }

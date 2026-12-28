@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -131,12 +130,8 @@ public final class AtlasEnumElementDef implements JsonSerializable<AtlasEnumElem
      */
     @Generated
     public static AtlasEnumElementDef fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AtlasEnumElementDef deserializedAtlasEnumElementDef = new AtlasEnumElementDef();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.analytics.purview.datamap.implementation.ClientUtils.readObject(jsonReader,
+            AtlasEnumElementDef::new, (deserializedAtlasEnumElementDef, fieldName, reader) -> {
                 if ("description".equals(fieldName)) {
                     deserializedAtlasEnumElementDef.description = reader.getString();
                 } else if ("ordinal".equals(fieldName)) {
@@ -146,9 +141,6 @@ public final class AtlasEnumElementDef implements JsonSerializable<AtlasEnumElem
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAtlasEnumElementDef;
-        });
+            });
     }
 }

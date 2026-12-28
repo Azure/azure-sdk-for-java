@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.appconfiguration.models.AzureFrontDoorProperties;
 import com.azure.resourcemanager.appconfiguration.models.CreateMode;
@@ -402,12 +401,8 @@ public final class ConfigurationStoreProperties implements JsonSerializable<Conf
      * @throws IOException If an error occurs while reading the ConfigurationStoreProperties.
      */
     public static ConfigurationStoreProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ConfigurationStoreProperties deserializedConfigurationStoreProperties = new ConfigurationStoreProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appconfiguration.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ConfigurationStoreProperties::new, (deserializedConfigurationStoreProperties, fieldName, reader) -> {
                 if ("provisioningState".equals(fieldName)) {
                     deserializedConfigurationStoreProperties.provisioningState
                         = ProvisioningState.fromString(reader.getString());
@@ -451,9 +446,6 @@ public final class ConfigurationStoreProperties implements JsonSerializable<Conf
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedConfigurationStoreProperties;
-        });
+            });
     }
 }

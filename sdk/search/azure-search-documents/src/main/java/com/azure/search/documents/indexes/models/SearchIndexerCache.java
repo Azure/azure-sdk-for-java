@@ -7,7 +7,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -171,11 +170,8 @@ public final class SearchIndexerCache implements JsonSerializable<SearchIndexerC
      */
     @Generated
     public static SearchIndexerCache fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SearchIndexerCache deserializedSearchIndexerCache = new SearchIndexerCache();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.search.documents.implementation.ClientUtils.readObject(jsonReader, SearchIndexerCache::new,
+            (deserializedSearchIndexerCache, fieldName, reader) -> {
                 if ("id".equals(fieldName)) {
                     deserializedSearchIndexerCache.id = reader.getString();
                 } else if ("storageConnectionString".equals(fieldName)) {
@@ -187,8 +183,6 @@ public final class SearchIndexerCache implements JsonSerializable<SearchIndexerC
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedSearchIndexerCache;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.iotoperations.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -54,20 +53,13 @@ public final class DataflowGraphStatus implements JsonSerializable<DataflowGraph
      * @throws IOException If an error occurs while reading the DataflowGraphStatus.
      */
     public static DataflowGraphStatus fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DataflowGraphStatus deserializedDataflowGraphStatus = new DataflowGraphStatus();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.iotoperations.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DataflowGraphStatus::new, (deserializedDataflowGraphStatus, fieldName, reader) -> {
                 if ("healthState".equals(fieldName)) {
                     deserializedDataflowGraphStatus.healthState = ResourceHealthStatus.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDataflowGraphStatus;
-        });
+            });
     }
 }

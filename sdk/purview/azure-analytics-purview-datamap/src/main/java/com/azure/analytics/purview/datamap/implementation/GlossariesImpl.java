@@ -661,6 +661,8 @@ public final class GlossariesImpl {
             RequestOptions requestOptions, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get all glossaries. Recommend using limit/offset to get pagination result.
      * Recommend using 'ignoreTermsAndCategories=true' and fetch terms/categories
@@ -747,9 +749,8 @@ public final class GlossariesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> batchGetWithResponseAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.batchGet(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), accept, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -838,9 +839,8 @@ public final class GlossariesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> batchGetWithResponse(RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.batchGetSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(), accept,
-            requestOptions, Context.NONE);
+        return service.batchGetSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -975,10 +975,8 @@ public final class GlossariesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> createWithResponseAsync(BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.create(this.client.getEndpoint(), contentType, accept, body, requestOptions, context));
+        return FluxUtil.withContext(context -> service.create(this.client.getEndpoint(), APPLICATION_JSON,
+            APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -1113,9 +1111,8 @@ public final class GlossariesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> createWithResponse(BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createSync(this.client.getEndpoint(), contentType, accept, body, requestOptions, Context.NONE);
+        return service.createSync(this.client.getEndpoint(), APPLICATION_JSON, APPLICATION_JSON, body, requestOptions,
+            Context.NONE);
     }
 
     /**
@@ -1263,10 +1260,8 @@ public final class GlossariesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> createCategoriesWithResponseAsync(BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.createCategories(this.client.getEndpoint(), contentType, accept,
-            body, requestOptions, context));
+        return FluxUtil.withContext(context -> service.createCategories(this.client.getEndpoint(), APPLICATION_JSON,
+            APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -1413,10 +1408,8 @@ public final class GlossariesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> createCategoriesWithResponse(BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createCategoriesSync(this.client.getEndpoint(), contentType, accept, body, requestOptions,
-            Context.NONE);
+        return service.createCategoriesSync(this.client.getEndpoint(), APPLICATION_JSON, APPLICATION_JSON, body,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -1559,10 +1552,8 @@ public final class GlossariesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> createCategoryWithResponseAsync(BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.createCategory(this.client.getEndpoint(), contentType, accept,
-            body, requestOptions, context));
+        return FluxUtil.withContext(context -> service.createCategory(this.client.getEndpoint(), APPLICATION_JSON,
+            APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -1705,10 +1696,8 @@ public final class GlossariesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> createCategoryWithResponse(BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createCategorySync(this.client.getEndpoint(), contentType, accept, body, requestOptions,
-            Context.NONE);
+        return service.createCategorySync(this.client.getEndpoint(), APPLICATION_JSON, APPLICATION_JSON, body,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -1788,9 +1777,8 @@ public final class GlossariesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getCategoryWithResponseAsync(String categoryId, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.getCategory(this.client.getEndpoint(), categoryId, accept, requestOptions, context));
+        return FluxUtil.withContext(context -> service.getCategory(this.client.getEndpoint(), categoryId,
+            APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -1869,8 +1857,8 @@ public final class GlossariesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getCategoryWithResponse(String categoryId, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getCategorySync(this.client.getEndpoint(), categoryId, accept, requestOptions, Context.NONE);
+        return service.getCategorySync(this.client.getEndpoint(), categoryId, APPLICATION_JSON, requestOptions,
+            Context.NONE);
     }
 
     /**
@@ -2015,10 +2003,8 @@ public final class GlossariesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> updateCategoryWithResponseAsync(String categoryId, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.updateCategory(this.client.getEndpoint(), categoryId,
-            contentType, accept, body, requestOptions, context));
+            APPLICATION_JSON, APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -2163,10 +2149,8 @@ public final class GlossariesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> updateCategoryWithResponse(String categoryId, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateCategorySync(this.client.getEndpoint(), categoryId, contentType, accept, body,
-            requestOptions, Context.NONE);
+        return service.updateCategorySync(this.client.getEndpoint(), categoryId, APPLICATION_JSON, APPLICATION_JSON,
+            body, requestOptions, Context.NONE);
     }
 
     /**
@@ -2292,10 +2276,8 @@ public final class GlossariesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> partialUpdateCategoryWithResponseAsync(String categoryId, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.partialUpdateCategory(this.client.getEndpoint(), categoryId,
-            contentType, accept, body, requestOptions, context));
+            APPLICATION_JSON, APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -2388,10 +2370,8 @@ public final class GlossariesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> partialUpdateCategoryWithResponse(String categoryId, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.partialUpdateCategorySync(this.client.getEndpoint(), categoryId, contentType, accept, body,
-            requestOptions, Context.NONE);
+        return service.partialUpdateCategorySync(this.client.getEndpoint(), categoryId, APPLICATION_JSON,
+            APPLICATION_JSON, body, requestOptions, Context.NONE);
     }
 
     /**
@@ -2436,9 +2416,8 @@ public final class GlossariesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getRelatedCategoriesWithResponseAsync(String categoryId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getRelatedCategories(this.client.getEndpoint(), categoryId,
-            accept, requestOptions, context));
+            APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -2481,8 +2460,7 @@ public final class GlossariesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getRelatedCategoriesWithResponse(String categoryId, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getRelatedCategoriesSync(this.client.getEndpoint(), categoryId, accept, requestOptions,
+        return service.getRelatedCategoriesSync(this.client.getEndpoint(), categoryId, APPLICATION_JSON, requestOptions,
             Context.NONE);
     }
 
@@ -2527,9 +2505,8 @@ public final class GlossariesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getCategoryTermsWithResponseAsync(String categoryId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.getCategoryTerms(this.client.getEndpoint(), categoryId, accept,
-            requestOptions, context));
+        return FluxUtil.withContext(context -> service.getCategoryTerms(this.client.getEndpoint(), categoryId,
+            APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -2571,8 +2548,7 @@ public final class GlossariesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getCategoryTermsWithResponse(String categoryId, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getCategoryTermsSync(this.client.getEndpoint(), categoryId, accept, requestOptions,
+        return service.getCategoryTermsSync(this.client.getEndpoint(), categoryId, APPLICATION_JSON, requestOptions,
             Context.NONE);
     }
 
@@ -2925,10 +2901,8 @@ public final class GlossariesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> createTermWithResponseAsync(BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.createTerm(this.client.getEndpoint(), contentType, accept, body,
-            requestOptions, context));
+        return FluxUtil.withContext(context -> service.createTerm(this.client.getEndpoint(), APPLICATION_JSON,
+            APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -3280,10 +3254,8 @@ public final class GlossariesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> createTermWithResponse(BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createTermSync(this.client.getEndpoint(), contentType, accept, body, requestOptions,
-            Context.NONE);
+        return service.createTermSync(this.client.getEndpoint(), APPLICATION_JSON, APPLICATION_JSON, body,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -3464,9 +3436,8 @@ public final class GlossariesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getTermWithResponseAsync(String termId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getTerm(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), termId, accept, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), termId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -3646,9 +3617,8 @@ public final class GlossariesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getTermWithResponse(String termId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getTermSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(), termId,
-            accept, requestOptions, Context.NONE);
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -4002,10 +3972,9 @@ public final class GlossariesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> updateTermWithResponseAsync(String termId, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.updateTerm(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), termId, contentType, accept, body, requestOptions, context));
+        return FluxUtil.withContext(
+            context -> service.updateTerm(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
+                termId, APPLICATION_JSON, APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -4358,10 +4327,8 @@ public final class GlossariesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> updateTermWithResponse(String termId, BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateTermSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(), termId,
-            contentType, accept, body, requestOptions, Context.NONE);
+            APPLICATION_JSON, APPLICATION_JSON, body, requestOptions, Context.NONE);
     }
 
     /**
@@ -4595,10 +4562,9 @@ public final class GlossariesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> partialUpdateTermWithResponseAsync(String termId, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.partialUpdateTerm(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), termId, contentType, accept, body, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), termId, APPLICATION_JSON, APPLICATION_JSON, body,
+            requestOptions, context));
     }
 
     /**
@@ -4799,10 +4765,8 @@ public final class GlossariesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> partialUpdateTermWithResponse(String termId, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.partialUpdateTermSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            termId, contentType, accept, body, requestOptions, Context.NONE);
+            termId, APPLICATION_JSON, APPLICATION_JSON, body, requestOptions, Context.NONE);
     }
 
     /**
@@ -5158,10 +5122,9 @@ public final class GlossariesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> createTermsWithResponseAsync(BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.createTerms(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), contentType, accept, body, requestOptions, context));
+        return FluxUtil.withContext(
+            context -> service.createTerms(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
+                APPLICATION_JSON, APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -5517,10 +5480,8 @@ public final class GlossariesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> createTermsWithResponse(BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createTermsSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            contentType, accept, body, requestOptions, Context.NONE);
+            APPLICATION_JSON, APPLICATION_JSON, body, requestOptions, Context.NONE);
     }
 
     /**
@@ -5574,9 +5535,8 @@ public final class GlossariesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getEntitiesAssignedWithTermWithResponseAsync(String termId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getEntitiesAssignedWithTerm(this.client.getEndpoint(), termId,
-            accept, requestOptions, context));
+            APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -5629,9 +5589,8 @@ public final class GlossariesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getEntitiesAssignedWithTermWithResponse(String termId, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getEntitiesAssignedWithTermSync(this.client.getEndpoint(), termId, accept, requestOptions,
-            Context.NONE);
+        return service.getEntitiesAssignedWithTermSync(this.client.getEndpoint(), termId, APPLICATION_JSON,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -5681,9 +5640,8 @@ public final class GlossariesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> assignTermToEntitiesWithResponseAsync(String termId, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
         return FluxUtil.withContext(context -> service.assignTermToEntities(this.client.getEndpoint(), termId,
-            contentType, body, requestOptions, context));
+            APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -5733,9 +5691,8 @@ public final class GlossariesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> assignTermToEntitiesWithResponse(String termId, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        return service.assignTermToEntitiesSync(this.client.getEndpoint(), termId, contentType, body, requestOptions,
-            Context.NONE);
+        return service.assignTermToEntitiesSync(this.client.getEndpoint(), termId, APPLICATION_JSON, body,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -5780,9 +5737,8 @@ public final class GlossariesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> deleteTermAssignmentFromEntitiesWithResponseAsync(String termId, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
         return FluxUtil.withContext(context -> service.deleteTermAssignmentFromEntities(this.client.getEndpoint(),
-            termId, contentType, body, requestOptions, context));
+            termId, APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -5827,8 +5783,7 @@ public final class GlossariesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteTermAssignmentFromEntitiesWithResponse(String termId, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        return service.deleteTermAssignmentFromEntitiesSync(this.client.getEndpoint(), termId, contentType, body,
+        return service.deleteTermAssignmentFromEntitiesSync(this.client.getEndpoint(), termId, APPLICATION_JSON, body,
             requestOptions, Context.NONE);
     }
 
@@ -5875,9 +5830,8 @@ public final class GlossariesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getRelatedTermsWithResponseAsync(String termId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getRelatedTerms(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), termId, accept, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), termId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -5922,9 +5876,8 @@ public final class GlossariesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getRelatedTermsWithResponse(String termId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getRelatedTermsSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            termId, accept, requestOptions, Context.NONE);
+            termId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -5999,9 +5952,8 @@ public final class GlossariesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getWithResponseAsync(String glossaryId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(
-            context -> service.get(this.client.getEndpoint(), glossaryId, accept, requestOptions, context));
+            context -> service.get(this.client.getEndpoint(), glossaryId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -6076,8 +6028,7 @@ public final class GlossariesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getWithResponse(String glossaryId, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getSync(this.client.getEndpoint(), glossaryId, accept, requestOptions, Context.NONE);
+        return service.getSync(this.client.getEndpoint(), glossaryId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -6221,11 +6172,9 @@ public final class GlossariesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> updateWithResponseAsync(String glossaryId, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil.withContext(
             context -> service.update(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-                glossaryId, contentType, accept, body, requestOptions, context));
+                glossaryId, APPLICATION_JSON, APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -6368,10 +6317,8 @@ public final class GlossariesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> updateWithResponse(String glossaryId, BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(), glossaryId,
-            contentType, accept, body, requestOptions, Context.NONE);
+            APPLICATION_JSON, APPLICATION_JSON, body, requestOptions, Context.NONE);
     }
 
     /**
@@ -6498,9 +6445,8 @@ public final class GlossariesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getCategoriesWithResponseAsync(String glossaryId, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.getCategories(this.client.getEndpoint(), glossaryId, accept, requestOptions, context));
+        return FluxUtil.withContext(context -> service.getCategories(this.client.getEndpoint(), glossaryId,
+            APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -6591,8 +6537,8 @@ public final class GlossariesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getCategoriesWithResponse(String glossaryId, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getCategoriesSync(this.client.getEndpoint(), glossaryId, accept, requestOptions, Context.NONE);
+        return service.getCategoriesSync(this.client.getEndpoint(), glossaryId, APPLICATION_JSON, requestOptions,
+            Context.NONE);
     }
 
     /**
@@ -6635,9 +6581,8 @@ public final class GlossariesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getCategoriesHeadersWithResponseAsync(String glossaryId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getCategoriesHeaders(this.client.getEndpoint(), glossaryId,
-            accept, requestOptions, context));
+            APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -6678,8 +6623,7 @@ public final class GlossariesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getCategoriesHeadersWithResponse(String glossaryId, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getCategoriesHeadersSync(this.client.getEndpoint(), glossaryId, accept, requestOptions,
+        return service.getCategoriesHeadersSync(this.client.getEndpoint(), glossaryId, APPLICATION_JSON, requestOptions,
             Context.NONE);
     }
 
@@ -6924,9 +6868,8 @@ public final class GlossariesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getDetailedWithResponseAsync(String glossaryId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getDetailed(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), glossaryId, accept, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), glossaryId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -7169,9 +7112,8 @@ public final class GlossariesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getDetailedWithResponse(String glossaryId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getDetailedSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            glossaryId, accept, requestOptions, Context.NONE);
+            glossaryId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -7273,11 +7215,9 @@ public final class GlossariesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> partialUpdateWithResponseAsync(String glossaryId, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil.withContext(
             context -> service.partialUpdate(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-                glossaryId, contentType, accept, body, requestOptions, context));
+                glossaryId, APPLICATION_JSON, APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -7379,10 +7319,8 @@ public final class GlossariesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> partialUpdateWithResponse(String glossaryId, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.partialUpdateSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            glossaryId, contentType, accept, body, requestOptions, Context.NONE);
+            glossaryId, APPLICATION_JSON, APPLICATION_JSON, body, requestOptions, Context.NONE);
     }
 
     /**
@@ -7575,9 +7513,8 @@ public final class GlossariesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getTermsWithResponseAsync(String glossaryId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getTerms(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), glossaryId, accept, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), glossaryId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -7769,9 +7706,8 @@ public final class GlossariesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getTermsWithResponse(String glossaryId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getTermsSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(), glossaryId,
-            accept, requestOptions, Context.NONE);
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -7816,9 +7752,8 @@ public final class GlossariesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getTermHeadersWithResponseAsync(String glossaryId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.getTermHeaders(this.client.getEndpoint(), glossaryId, accept, requestOptions, context));
+        return FluxUtil.withContext(context -> service.getTermHeaders(this.client.getEndpoint(), glossaryId,
+            APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -7861,7 +7796,7 @@ public final class GlossariesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getTermHeadersWithResponse(String glossaryId, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getTermHeadersSync(this.client.getEndpoint(), glossaryId, accept, requestOptions, Context.NONE);
+        return service.getTermHeadersSync(this.client.getEndpoint(), glossaryId, APPLICATION_JSON, requestOptions,
+            Context.NONE);
     }
 }

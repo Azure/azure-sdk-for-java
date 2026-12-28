@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.nginx.implementation;
 
+import static com.azure.resourcemanager.nginx.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
 import com.azure.core.annotation.Headers;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.nginx.fluent.DefaultWafPoliciesClient;
 import com.azure.resourcemanager.nginx.fluent.models.NginxDeploymentDefaultWafPolicyListResponseInner;
 import reactor.core.publisher.Mono;
@@ -76,6 +77,8 @@ public final class DefaultWafPoliciesClientImpl implements DefaultWafPoliciesCli
             @PathParam("deploymentName") String deploymentName, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get the Nginx Waf Policy of given Nginx deployment.
      * 
@@ -90,11 +93,10 @@ public final class DefaultWafPoliciesClientImpl implements DefaultWafPoliciesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<NginxDeploymentDefaultWafPolicyListResponseInner>>
         listWithResponseAsync(String resourceGroupName, String deploymentName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, deploymentName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, deploymentName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -114,35 +116,15 @@ public final class DefaultWafPoliciesClientImpl implements DefaultWafPoliciesCli
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get the Nginx Waf Policy of given Nginx deployment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param deploymentName The name of targeted NGINX deployment.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the Nginx Waf Policy of given Nginx deployment along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<NginxDeploymentDefaultWafPolicyListResponseInner> listWithResponse(String resourceGroupName,
         String deploymentName, Context context) {
-        final String accept = "application/json";
         return service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, deploymentName, accept, context);
+            resourceGroupName, deploymentName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get the Nginx Waf Policy of given Nginx deployment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param deploymentName The name of targeted NGINX deployment.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the Nginx Waf Policy of given Nginx deployment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public NginxDeploymentDefaultWafPolicyListResponseInner list(String resourceGroupName, String deploymentName) {
         return listWithResponse(resourceGroupName, deploymentName, Context.NONE).getValue();

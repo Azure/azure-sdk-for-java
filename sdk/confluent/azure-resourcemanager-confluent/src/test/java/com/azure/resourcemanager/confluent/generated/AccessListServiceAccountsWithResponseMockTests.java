@@ -24,7 +24,7 @@ public final class AccessListServiceAccountsWithResponseMockTests {
     @Test
     public void testListServiceAccountsWithResponse() throws Exception {
         String responseStr
-            = "{\"kind\":\"bsoqeqala\",\"metadata\":{\"first\":\"agunbtgfebw\",\"last\":\"bmhyreeudz\",\"prev\":\"vbpdqmjxlyyzglgo\",\"next\":\"tlmj\",\"total_size\":1206140205},\"data\":[{\"kind\":\"tob\",\"id\":\"kjeytunl\",\"metadata\":{\"self\":\"kwr\",\"resource_name\":\"nkqbhsyrq\",\"created_at\":\"jqhden\",\"updated_at\":\"ulkpakd\",\"deleted_at\":\"fmjnnawtqa\"},\"display_name\":\"xuckpggqoweyir\",\"description\":\"lisn\"}]}";
+            = "{\"kind\":\"hu\",\"metadata\":{\"first\":\"rctat\",\"last\":\"intqpbrlcyr\",\"prev\":\"czkgofxyfsrucvcr\",\"next\":\"cjttbstvjeaqnrm\",\"total_size\":1848369035},\"data\":[{\"kind\":\"mlghktuidvrmazlp\",\"id\":\"wex\",\"metadata\":{\"self\":\"vlazipbhpwvqsgny\",\"resource_name\":\"uzivensrpmeyyvp\",\"created_at\":\"atlb\",\"updated_at\":\"pzgsk\",\"deleted_at\":\"fhfv\"},\"display_name\":\"mknbnxwcdommpv\",\"description\":\"awz\"},{\"kind\":\"brttuiacl\",\"id\":\"exhajlfn\",\"metadata\":{\"self\":\"qfyuttd\",\"resource_name\":\"gbpvnwswmtxkyct\",\"created_at\":\"gzwx\",\"updated_at\":\"mecvogygzyvneeza\",\"deleted_at\":\"gh\"},\"display_name\":\"oqqtl\",\"description\":\"hzbkrkjj\"},{\"kind\":\"vfqnvhnqoewdo\",\"id\":\"yetesy\",\"metadata\":{\"self\":\"dbztjhqtfbov\",\"resource_name\":\"nkbw\",\"created_at\":\"njuhpsprkzya\",\"updated_at\":\"ia\",\"deleted_at\":\"xnafbw\"},\"display_name\":\"oohtuovmaonurjtu\",\"description\":\"hihpvecmsl\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -34,27 +34,27 @@ public final class AccessListServiceAccountsWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         AccessListServiceAccountsSuccessResponse response = manager.access()
-            .listServiceAccountsWithResponse("ky", "cxcjxgry",
-                new ListAccessRequestModel().withSearchFilters(mapOf("noxuztrksx", "pcycilrmcaykg", "jtwkjaos",
-                    "pndfcpfnznt", "smgbzahgxqdl", "xuzvoamktcqi", "rltzkatbhjmz", "rtltla")),
+            .listServiceAccountsWithResponse("apucygvo", "vyuns",
+                new ListAccessRequestModel().withSearchFilters(
+                    mapOf("jlgvvpase", "ghiee", "xantuygdhg", "sgb", "iwrqofulopmjnl", "qipir", "hcbjpibk", "x")),
                 com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("bsoqeqala", response.kind());
-        Assertions.assertEquals("agunbtgfebw", response.metadata().first());
-        Assertions.assertEquals("bmhyreeudz", response.metadata().last());
-        Assertions.assertEquals("vbpdqmjxlyyzglgo", response.metadata().prev());
-        Assertions.assertEquals("tlmj", response.metadata().next());
-        Assertions.assertEquals(1206140205, response.metadata().totalSize());
-        Assertions.assertEquals("tob", response.data().get(0).kind());
-        Assertions.assertEquals("kjeytunl", response.data().get(0).id());
-        Assertions.assertEquals("kwr", response.data().get(0).metadata().self());
-        Assertions.assertEquals("nkqbhsyrq", response.data().get(0).metadata().resourceName());
-        Assertions.assertEquals("jqhden", response.data().get(0).metadata().createdAt());
-        Assertions.assertEquals("ulkpakd", response.data().get(0).metadata().updatedAt());
-        Assertions.assertEquals("fmjnnawtqa", response.data().get(0).metadata().deletedAt());
-        Assertions.assertEquals("xuckpggqoweyir", response.data().get(0).displayName());
-        Assertions.assertEquals("lisn", response.data().get(0).description());
+        Assertions.assertEquals("hu", response.kind());
+        Assertions.assertEquals("rctat", response.metadata().first());
+        Assertions.assertEquals("intqpbrlcyr", response.metadata().last());
+        Assertions.assertEquals("czkgofxyfsrucvcr", response.metadata().prev());
+        Assertions.assertEquals("cjttbstvjeaqnrm", response.metadata().next());
+        Assertions.assertEquals(1848369035, response.metadata().totalSize());
+        Assertions.assertEquals("mlghktuidvrmazlp", response.data().get(0).kind());
+        Assertions.assertEquals("wex", response.data().get(0).id());
+        Assertions.assertEquals("vlazipbhpwvqsgny", response.data().get(0).metadata().self());
+        Assertions.assertEquals("uzivensrpmeyyvp", response.data().get(0).metadata().resourceName());
+        Assertions.assertEquals("atlb", response.data().get(0).metadata().createdAt());
+        Assertions.assertEquals("pzgsk", response.data().get(0).metadata().updatedAt());
+        Assertions.assertEquals("fhfv", response.data().get(0).metadata().deletedAt());
+        Assertions.assertEquals("mknbnxwcdommpv", response.data().get(0).displayName());
+        Assertions.assertEquals("awz", response.data().get(0).description());
     }
 
     // Use "Map.of" if available

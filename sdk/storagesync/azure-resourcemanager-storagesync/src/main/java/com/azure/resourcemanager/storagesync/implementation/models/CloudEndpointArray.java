@@ -7,7 +7,6 @@ package com.azure.resourcemanager.storagesync.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.storagesync.fluent.models.CloudEndpointInner;
 import java.io.IOException;
@@ -72,12 +71,8 @@ public final class CloudEndpointArray implements JsonSerializable<CloudEndpointA
      * @throws IOException If an error occurs while reading the CloudEndpointArray.
      */
     public static CloudEndpointArray fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CloudEndpointArray deserializedCloudEndpointArray = new CloudEndpointArray();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storagesync.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CloudEndpointArray::new, (deserializedCloudEndpointArray, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<CloudEndpointInner> value = reader.readArray(reader1 -> CloudEndpointInner.fromJson(reader1));
                     deserializedCloudEndpointArray.value = value;
@@ -86,9 +81,6 @@ public final class CloudEndpointArray implements JsonSerializable<CloudEndpointA
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCloudEndpointArray;
-        });
+            });
     }
 }

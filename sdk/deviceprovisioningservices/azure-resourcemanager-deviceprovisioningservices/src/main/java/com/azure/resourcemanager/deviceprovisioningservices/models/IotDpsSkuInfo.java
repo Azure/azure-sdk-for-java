@@ -7,7 +7,6 @@ package com.azure.resourcemanager.deviceprovisioningservices.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -106,12 +105,8 @@ public final class IotDpsSkuInfo implements JsonSerializable<IotDpsSkuInfo> {
      * @throws IOException If an error occurs while reading the IotDpsSkuInfo.
      */
     public static IotDpsSkuInfo fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            IotDpsSkuInfo deserializedIotDpsSkuInfo = new IotDpsSkuInfo();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.deviceprovisioningservices.implementation.ResourceManagerUtils
+            .readObject(jsonReader, IotDpsSkuInfo::new, (deserializedIotDpsSkuInfo, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedIotDpsSkuInfo.name = IotDpsSku.fromString(reader.getString());
                 } else if ("tier".equals(fieldName)) {
@@ -121,9 +116,6 @@ public final class IotDpsSkuInfo implements JsonSerializable<IotDpsSkuInfo> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedIotDpsSkuInfo;
-        });
+            });
     }
 }

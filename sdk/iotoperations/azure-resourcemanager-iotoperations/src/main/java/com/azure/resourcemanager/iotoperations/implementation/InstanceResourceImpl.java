@@ -12,6 +12,7 @@ import com.azure.resourcemanager.iotoperations.models.ExtendedLocation;
 import com.azure.resourcemanager.iotoperations.models.InstancePatchModel;
 import com.azure.resourcemanager.iotoperations.models.InstanceProperties;
 import com.azure.resourcemanager.iotoperations.models.InstanceResource;
+import com.azure.resourcemanager.iotoperations.models.InstanceSku;
 import com.azure.resourcemanager.iotoperations.models.ManagedServiceIdentity;
 import java.util.Collections;
 import java.util.Map;
@@ -59,6 +60,10 @@ public final class InstanceResourceImpl
         return this.innerModel().identity();
     }
 
+    public InstanceSku sku() {
+        return this.innerModel().sku();
+    }
+
     public SystemData systemData() {
         return this.innerModel().systemData();
     }
@@ -95,10 +100,7 @@ public final class InstanceResourceImpl
     }
 
     public InstanceResource create() {
-        this.innerObject = serviceManager.serviceClient()
-            .getInstances()
-            .createOrUpdate(resourceGroupName, instanceName, this.innerModel(), Context.NONE);
-        return this;
+        return this.create(Context.NONE);
     }
 
     public InstanceResource create(Context context) {
@@ -120,11 +122,7 @@ public final class InstanceResourceImpl
     }
 
     public InstanceResource apply() {
-        this.innerObject = serviceManager.serviceClient()
-            .getInstances()
-            .updateWithResponse(resourceGroupName, instanceName, updateProperties, Context.NONE)
-            .getValue();
-        return this;
+        return this.apply(Context.NONE);
     }
 
     public InstanceResource apply(Context context) {
@@ -148,11 +146,7 @@ public final class InstanceResourceImpl
     }
 
     public InstanceResource refresh() {
-        this.innerObject = serviceManager.serviceClient()
-            .getInstances()
-            .getByResourceGroupWithResponse(resourceGroupName, instanceName, Context.NONE)
-            .getValue();
-        return this;
+        return this.refresh(Context.NONE);
     }
 
     public InstanceResource refresh(Context context) {
@@ -201,6 +195,11 @@ public final class InstanceResourceImpl
             this.updateProperties.withIdentity(identity);
             return this;
         }
+    }
+
+    public InstanceResourceImpl withSku(InstanceSku sku) {
+        this.innerModel().withSku(sku);
+        return this;
     }
 
     private boolean isInCreateMode() {

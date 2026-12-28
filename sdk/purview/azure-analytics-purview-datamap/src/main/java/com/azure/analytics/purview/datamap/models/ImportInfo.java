@@ -8,7 +8,6 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -112,12 +111,8 @@ public final class ImportInfo implements JsonSerializable<ImportInfo> {
      */
     @Generated
     public static ImportInfo fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ImportInfo deserializedImportInfo = new ImportInfo();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.analytics.purview.datamap.implementation.ClientUtils.readObject(jsonReader, ImportInfo::new,
+            (deserializedImportInfo, fieldName, reader) -> {
                 if ("childObjectName".equals(fieldName)) {
                     deserializedImportInfo.childObjectName = reader.getString();
                 } else if ("importStatus".equals(fieldName)) {
@@ -129,9 +124,6 @@ public final class ImportInfo implements JsonSerializable<ImportInfo> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedImportInfo;
-        });
+            });
     }
 }

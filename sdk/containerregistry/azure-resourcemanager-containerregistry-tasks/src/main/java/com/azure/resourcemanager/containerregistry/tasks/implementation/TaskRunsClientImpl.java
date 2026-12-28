@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.containerregistry.tasks.implementation;
 
+import static com.azure.resourcemanager.containerregistry.tasks.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.containerregistry.tasks.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,14 +27,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.containerregistry.tasks.fluent.TaskRunsClient;
@@ -198,6 +199,8 @@ public final class TaskRunsClientImpl implements TaskRunsClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets the detailed information for a given task run.
      * 
@@ -213,11 +216,9 @@ public final class TaskRunsClientImpl implements TaskRunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<TaskRunInner>> getWithResponseAsync(String resourceGroupName, String registryName,
         String taskRunName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, registryName, taskRunName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, registryName, taskRunName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -237,37 +238,15 @@ public final class TaskRunsClientImpl implements TaskRunsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets the detailed information for a given task run.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param registryName The name of the Registry.
-     * @param taskRunName The name of the task run.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the detailed information for a given task run along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<TaskRunInner> getWithResponse(String resourceGroupName, String registryName, String taskRunName,
         Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, registryName, taskRunName, accept, context);
+            resourceGroupName, registryName, taskRunName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets the detailed information for a given task run.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param registryName The name of the Registry.
-     * @param taskRunName The name of the task run.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the detailed information for a given task run.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public TaskRunInner get(String resourceGroupName, String registryName, String taskRunName) {
         return getWithResponse(resourceGroupName, registryName, taskRunName, Context.NONE).getValue();
@@ -290,13 +269,9 @@ public final class TaskRunsClientImpl implements TaskRunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createWithResponseAsync(String resourceGroupName, String registryName,
         String taskRunName, TaskRunInner taskRun) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, registryName, taskRunName, contentType, accept,
-                taskRun, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, registryName, taskRunName, APPLICATION_JSON,
+            APPLICATION_JSON, taskRun, context), () -> this.client.getContext());
     }
 
     /**
@@ -315,11 +290,7 @@ public final class TaskRunsClientImpl implements TaskRunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createWithResponse(String resourceGroupName, String registryName, String taskRunName,
         TaskRunInner taskRun) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, registryName, taskRunName, contentType, accept, taskRun,
-            Context.NONE);
+        return createWithResponse(resourceGroupName, registryName, taskRunName, taskRun, Context.NONE);
     }
 
     /**
@@ -339,11 +310,9 @@ public final class TaskRunsClientImpl implements TaskRunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createWithResponse(String resourceGroupName, String registryName, String taskRunName,
         TaskRunInner taskRun, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, registryName, taskRunName, contentType, accept, taskRun,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, registryName, taskRunName, APPLICATION_JSON,
+            APPLICATION_JSON, taskRun, context);
     }
 
     /**
@@ -368,41 +337,14 @@ public final class TaskRunsClientImpl implements TaskRunsClient {
             TaskRunInner.class, TaskRunInner.class, this.client.getContext());
     }
 
-    /**
-     * Creates a task run for a container registry with the specified parameters.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param registryName The name of the Registry.
-     * @param taskRunName The name of the task run.
-     * @param taskRun The parameters of a run that needs to scheduled.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the task run that has the ARM resource and properties.
-     * The task run will have the information of request and result of a run.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<TaskRunInner>, TaskRunInner> beginCreate(String resourceGroupName, String registryName,
         String taskRunName, TaskRunInner taskRun) {
-        Response<BinaryData> response = createWithResponse(resourceGroupName, registryName, taskRunName, taskRun);
-        return this.client.<TaskRunInner, TaskRunInner>getLroResult(response, TaskRunInner.class, TaskRunInner.class,
-            Context.NONE);
+        return beginCreate(resourceGroupName, registryName, taskRunName, taskRun, Context.NONE);
     }
 
-    /**
-     * Creates a task run for a container registry with the specified parameters.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param registryName The name of the Registry.
-     * @param taskRunName The name of the task run.
-     * @param taskRun The parameters of a run that needs to scheduled.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the task run that has the ARM resource and properties.
-     * The task run will have the information of request and result of a run.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<TaskRunInner>, TaskRunInner> beginCreate(String resourceGroupName, String registryName,
         String taskRunName, TaskRunInner taskRun, Context context) {
@@ -432,43 +374,19 @@ public final class TaskRunsClientImpl implements TaskRunsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Creates a task run for a container registry with the specified parameters.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param registryName The name of the Registry.
-     * @param taskRunName The name of the task run.
-     * @param taskRun The parameters of a run that needs to scheduled.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the task run that has the ARM resource and properties.
-     * The task run will have the information of request and result of a run.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public TaskRunInner create(String resourceGroupName, String registryName, String taskRunName,
         TaskRunInner taskRun) {
-        return beginCreate(resourceGroupName, registryName, taskRunName, taskRun).getFinalResult();
+        return create(resourceGroupName, registryName, taskRunName, taskRun, Context.NONE);
     }
 
-    /**
-     * Creates a task run for a container registry with the specified parameters.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param registryName The name of the Registry.
-     * @param taskRunName The name of the task run.
-     * @param taskRun The parameters of a run that needs to scheduled.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the task run that has the ARM resource and properties.
-     * The task run will have the information of request and result of a run.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public TaskRunInner create(String resourceGroupName, String registryName, String taskRunName, TaskRunInner taskRun,
         Context context) {
-        return beginCreate(resourceGroupName, registryName, taskRunName, taskRun, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginCreate(resourceGroupName, registryName, taskRunName, taskRun, context));
     }
 
     /**
@@ -488,13 +406,9 @@ public final class TaskRunsClientImpl implements TaskRunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String registryName,
         String taskRunName, TaskRunUpdateParameters updateParameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, registryName, taskRunName, contentType, accept,
-                updateParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, registryName, taskRunName, APPLICATION_JSON,
+            APPLICATION_JSON, updateParameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -513,11 +427,7 @@ public final class TaskRunsClientImpl implements TaskRunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String registryName, String taskRunName,
         TaskRunUpdateParameters updateParameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, registryName, taskRunName, contentType, accept,
-            updateParameters, Context.NONE);
+        return updateWithResponse(resourceGroupName, registryName, taskRunName, updateParameters, Context.NONE);
     }
 
     /**
@@ -537,11 +447,9 @@ public final class TaskRunsClientImpl implements TaskRunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String registryName, String taskRunName,
         TaskRunUpdateParameters updateParameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, registryName, taskRunName, contentType, accept,
-            updateParameters, context);
+            this.client.getSubscriptionId(), resourceGroupName, registryName, taskRunName, APPLICATION_JSON,
+            APPLICATION_JSON, updateParameters, context);
     }
 
     /**
@@ -566,42 +474,14 @@ public final class TaskRunsClientImpl implements TaskRunsClient {
             TaskRunInner.class, TaskRunInner.class, this.client.getContext());
     }
 
-    /**
-     * Updates a task run with the specified parameters.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param registryName The name of the Registry.
-     * @param taskRunName The name of the task run.
-     * @param updateParameters The parameters for updating a task run.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the task run that has the ARM resource and properties.
-     * The task run will have the information of request and result of a run.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<TaskRunInner>, TaskRunInner> beginUpdate(String resourceGroupName, String registryName,
         String taskRunName, TaskRunUpdateParameters updateParameters) {
-        Response<BinaryData> response
-            = updateWithResponse(resourceGroupName, registryName, taskRunName, updateParameters);
-        return this.client.<TaskRunInner, TaskRunInner>getLroResult(response, TaskRunInner.class, TaskRunInner.class,
-            Context.NONE);
+        return beginUpdate(resourceGroupName, registryName, taskRunName, updateParameters, Context.NONE);
     }
 
-    /**
-     * Updates a task run with the specified parameters.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param registryName The name of the Registry.
-     * @param taskRunName The name of the task run.
-     * @param updateParameters The parameters for updating a task run.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the task run that has the ARM resource and properties.
-     * The task run will have the information of request and result of a run.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<TaskRunInner>, TaskRunInner> beginUpdate(String resourceGroupName, String registryName,
         String taskRunName, TaskRunUpdateParameters updateParameters, Context context) {
@@ -631,43 +511,19 @@ public final class TaskRunsClientImpl implements TaskRunsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Updates a task run with the specified parameters.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param registryName The name of the Registry.
-     * @param taskRunName The name of the task run.
-     * @param updateParameters The parameters for updating a task run.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the task run that has the ARM resource and properties.
-     * The task run will have the information of request and result of a run.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public TaskRunInner update(String resourceGroupName, String registryName, String taskRunName,
         TaskRunUpdateParameters updateParameters) {
-        return beginUpdate(resourceGroupName, registryName, taskRunName, updateParameters).getFinalResult();
+        return update(resourceGroupName, registryName, taskRunName, updateParameters, Context.NONE);
     }
 
-    /**
-     * Updates a task run with the specified parameters.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param registryName The name of the Registry.
-     * @param taskRunName The name of the task run.
-     * @param updateParameters The parameters for updating a task run.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the task run that has the ARM resource and properties.
-     * The task run will have the information of request and result of a run.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public TaskRunInner update(String resourceGroupName, String registryName, String taskRunName,
         TaskRunUpdateParameters updateParameters, Context context) {
-        return beginUpdate(resourceGroupName, registryName, taskRunName, updateParameters, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginUpdate(resourceGroupName, registryName, taskRunName, updateParameters, context));
     }
 
     /**
@@ -684,10 +540,10 @@ public final class TaskRunsClientImpl implements TaskRunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String registryName,
         String taskRunName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, registryName, taskRunName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, registryName, taskRunName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -706,18 +562,7 @@ public final class TaskRunsClientImpl implements TaskRunsClient {
         return deleteWithResponseAsync(resourceGroupName, registryName, taskRunName).flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Deletes a specified task run resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param registryName The name of the Registry.
-     * @param taskRunName The name of the task run.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String resourceGroupName, String registryName, String taskRunName,
         Context context) {
@@ -725,16 +570,7 @@ public final class TaskRunsClientImpl implements TaskRunsClient {
             this.client.getSubscriptionId(), resourceGroupName, registryName, taskRunName, context);
     }
 
-    /**
-     * Deletes a specified task run resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param registryName The name of the Registry.
-     * @param taskRunName The name of the task run.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String registryName, String taskRunName) {
         deleteWithResponse(resourceGroupName, registryName, taskRunName, Context.NONE);
@@ -752,13 +588,12 @@ public final class TaskRunsClientImpl implements TaskRunsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<TaskRunInner>> listSinglePageAsync(String resourceGroupName, String registryName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, registryName, accept, context))
-            .<PagedResponse<TaskRunInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, registryName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -782,25 +617,6 @@ public final class TaskRunsClientImpl implements TaskRunsClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param registryName The name of the Registry.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the collection of task runs along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<TaskRunInner> listSinglePage(String resourceGroupName, String registryName) {
-        final String accept = "application/json";
-        Response<TaskRunListResult> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, registryName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Lists all the task runs for a specified container registry.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param registryName The name of the Registry.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -809,40 +625,18 @@ public final class TaskRunsClientImpl implements TaskRunsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<TaskRunInner> listSinglePage(String resourceGroupName, String registryName, Context context) {
-        final String accept = "application/json";
         Response<TaskRunListResult> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, registryName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getSubscriptionId(), resourceGroupName, registryName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Lists all the task runs for a specified container registry.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param registryName The name of the Registry.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the collection of task runs as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<TaskRunInner> list(String resourceGroupName, String registryName) {
-        return new PagedIterable<>(() -> listSinglePage(resourceGroupName, registryName),
-            nextLink -> listNextSinglePage(nextLink));
+        return list(resourceGroupName, registryName, Context.NONE);
     }
 
-    /**
-     * Lists all the task runs for a specified container registry.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param registryName The name of the Registry.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the collection of task runs as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<TaskRunInner> list(String resourceGroupName, String registryName, Context context) {
         return new PagedIterable<>(() -> listSinglePage(resourceGroupName, registryName, context),
@@ -864,11 +658,9 @@ public final class TaskRunsClientImpl implements TaskRunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<TaskRunInner>> getDetailsWithResponseAsync(String resourceGroupName, String registryName,
         String taskRunName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getDetails(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, registryName, taskRunName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getDetails(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, registryName, taskRunName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -889,37 +681,15 @@ public final class TaskRunsClientImpl implements TaskRunsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets the detailed information for a given task run that includes all secrets.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param registryName The name of the Registry.
-     * @param taskRunName The name of the task run.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the detailed information for a given task run that includes all secrets along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<TaskRunInner> getDetailsWithResponse(String resourceGroupName, String registryName,
         String taskRunName, Context context) {
-        final String accept = "application/json";
         return service.getDetailsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, registryName, taskRunName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, registryName, taskRunName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets the detailed information for a given task run that includes all secrets.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param registryName The name of the Registry.
-     * @param taskRunName The name of the task run.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the detailed information for a given task run that includes all secrets.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public TaskRunInner getDetails(String resourceGroupName, String registryName, String taskRunName) {
         return getDetailsWithResponse(resourceGroupName, registryName, taskRunName, Context.NONE).getValue();
@@ -936,11 +706,10 @@ public final class TaskRunsClientImpl implements TaskRunsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<TaskRunInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<TaskRunInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -954,11 +723,7 @@ public final class TaskRunsClientImpl implements TaskRunsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<TaskRunInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<TaskRunListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -973,9 +738,8 @@ public final class TaskRunsClientImpl implements TaskRunsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<TaskRunInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
-        Response<TaskRunListResult> res = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<TaskRunListResult> res
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

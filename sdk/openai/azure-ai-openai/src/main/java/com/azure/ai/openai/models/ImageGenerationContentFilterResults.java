@@ -7,7 +7,6 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -131,12 +130,9 @@ public final class ImageGenerationContentFilterResults
      */
     @Generated
     public static ImageGenerationContentFilterResults fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ImageGenerationContentFilterResults deserializedImageGenerationContentFilterResults
-                = new ImageGenerationContentFilterResults();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.ai.openai.implementation.ClientUtils.readObject(jsonReader,
+            ImageGenerationContentFilterResults::new,
+            (deserializedImageGenerationContentFilterResults, fieldName, reader) -> {
                 if ("sexual".equals(fieldName)) {
                     deserializedImageGenerationContentFilterResults.sexual = ContentFilterResult.fromJson(reader);
                 } else if ("violence".equals(fieldName)) {
@@ -148,8 +144,6 @@ public final class ImageGenerationContentFilterResults
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedImageGenerationContentFilterResults;
-        });
+            });
     }
 }

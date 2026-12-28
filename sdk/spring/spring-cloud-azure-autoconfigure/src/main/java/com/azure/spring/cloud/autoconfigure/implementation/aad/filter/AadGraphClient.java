@@ -3,6 +3,7 @@
 
 package com.azure.spring.cloud.autoconfigure.implementation.aad.filter;
 
+import com.azure.spring.cloud.autoconfigure.implementation.aad.security.graph.GraphMembershipRequest;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.security.graph.Membership;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.security.graph.Memberships;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.security.constants.AuthorityPrefix;
@@ -18,15 +19,11 @@ import com.microsoft.aad.msal4j.OnBehalfOfParameters;
 import com.microsoft.aad.msal4j.UserAssertion;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.boot.restclient.RestTemplateBuilder;
-import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.web.client.RestOperations;
 import tools.jackson.databind.ObjectMapper;
 
 import javax.naming.ServiceUnavailableException;
@@ -40,7 +37,6 @@ import java.util.UUID;
 import java.util.concurrent.ExecutionException;
 import java.util.stream.Collectors;
 
-import static com.azure.spring.cloud.autoconfigure.implementation.aad.utils.AadRestTemplateCreator.createRestTemplate;
 import static com.azure.spring.cloud.autoconfigure.implementation.aad.security.constants.Constants.DEFAULT_AUTHORITY_SET;
 
 
@@ -58,30 +54,15 @@ class AadGraphClient {
     private final String clientSecret;
     private final AadAuthorizationServerEndpoints endpoints;
     private final AadAuthenticationProperties aadAuthenticationProperties;
-    private RestOperations operations;
+    private final GraphMembershipRequest<String> membershipRequest;
 
-    /**
-     * Creates a new instance of {@link AadGraphClient}.
-     *
-     * @param clientId the client ID
-     * @param clientSecret the client secret
-     * @param aadAuthenticationProperties the AAD authentication properties
-     * @param endpoints the AAF authorization server endpoints
-     */
-    AadGraphClient(String clientId,
-                          String clientSecret,
-                          AadAuthenticationProperties aadAuthenticationProperties,
-                          AadAuthorizationServerEndpoints endpoints,
-                          RestTemplateBuilder restTemplateBuilder) {
-        this.clientId = clientId;
-        this.clientSecret = clientSecret;
+    AadGraphClient(AadAuthenticationProperties aadAuthenticationProperties, AadAuthorizationServerEndpoints endpoints,
+        GraphMembershipRequest<String> membershipRequest) {
+        this.clientId = aadAuthenticationProperties.getCredential().getClientId();
+        this.clientSecret = aadAuthenticationProperties.getCredential().getClientSecret();
         this.aadAuthenticationProperties = aadAuthenticationProperties;
         this.endpoints = endpoints;
-        this.operations = createRestTemplate(restTemplateBuilder);
-    }
-
-    void setRestOperations(RestOperations operations) {
-        this.operations = operations;
+        this.membershipRequest = membershipRequest;
     }
 
     private String getUserMemberships(String accessToken, String urlString) throws IOException {
@@ -89,8 +70,7 @@ class AadGraphClient {
         headers.set(HttpHeaders.AUTHORIZATION, String.format("Bearer %s", accessToken));
         headers.set(HttpHeaders.ACCEPT, MediaType.APPLICATION_JSON_VALUE);
         headers.set(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_FORM_URLENCODED_VALUE);
-        HttpEntity<String> entity = new HttpEntity<>(headers);
-        ResponseEntity<String> response = operations.exchange(urlString, HttpMethod.GET, entity, String.class);
+        ResponseEntity<String> response = membershipRequest.get(urlString, headers);
         String responseInJson = response.getBody();
         if (response.getStatusCode() == HttpStatus.OK) {
             return response.getBody();

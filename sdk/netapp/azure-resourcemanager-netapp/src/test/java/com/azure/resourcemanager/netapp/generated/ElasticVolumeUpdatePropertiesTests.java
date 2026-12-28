@@ -26,55 +26,66 @@ public final class ElasticVolumeUpdatePropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ElasticVolumeUpdateProperties model = BinaryData.fromString(
-            "{\"size\":4402705015861648592,\"exportPolicy\":{\"rules\":[{\"ruleIndex\":706473167,\"unixAccessRule\":\"ReadWrite\",\"nfsv3\":\"Enabled\",\"nfsv4\":\"Disabled\",\"allowedClients\":[\"hxkizvytnrzv\"],\"rootAccess\":\"Disabled\"}]},\"dataProtection\":{\"snapshot\":{\"snapshotPolicyResourceId\":\"eranokqgukkjqnv\"},\"backup\":{\"elasticBackupPolicyResourceId\":\"ylaxxulcdi\",\"policyEnforcement\":\"Enforced\",\"elasticBackupVaultResourceId\":\"fj\"}},\"snapshotDirectoryVisibility\":\"Visible\",\"smbProperties\":{\"smbEncryption\":\"Enabled\"}}")
+            "{\"size\":3379003189682374936,\"exportPolicy\":{\"rules\":[{\"ruleIndex\":1816331305,\"unixAccessRule\":\"NoAccess\",\"nfsv3\":\"Disabled\",\"nfsv4\":\"Disabled\",\"allowedClients\":[\"lcgqlsismj\",\"frddgamquhiosrsj\",\"ivfcdisyirnx\",\"hcz\"],\"rootAccess\":\"Enabled\"},{\"ruleIndex\":1436327406,\"unixAccessRule\":\"ReadWrite\",\"nfsv3\":\"Disabled\",\"nfsv4\":\"Disabled\",\"allowedClients\":[\"vwrevkhgnlnzon\",\"lrpiqywnc\"],\"rootAccess\":\"Disabled\"}]},\"dataProtection\":{\"snapshot\":{\"snapshotPolicyResourceId\":\"ofizehtdhgbj\"},\"backup\":{\"elasticBackupPolicyResourceId\":\"eljeamurvzmlovua\",\"policyEnforcement\":\"NotEnforced\",\"elasticBackupVaultResourceId\":\"cxlpmjerb\"}},\"snapshotDirectoryVisibility\":\"Visible\",\"smbProperties\":{\"smbEncryption\":\"Disabled\"}}")
             .toObject(ElasticVolumeUpdateProperties.class);
-        Assertions.assertEquals(4402705015861648592L, model.size());
-        Assertions.assertEquals(706473167, model.exportPolicy().rules().get(0).ruleIndex());
-        Assertions.assertEquals(ElasticUnixAccessRule.READ_WRITE, model.exportPolicy().rules().get(0).unixAccessRule());
-        Assertions.assertEquals(ElasticNfsv3Access.ENABLED, model.exportPolicy().rules().get(0).nfsv3());
+        Assertions.assertEquals(3379003189682374936L, model.size());
+        Assertions.assertEquals(1816331305, model.exportPolicy().rules().get(0).ruleIndex());
+        Assertions.assertEquals(ElasticUnixAccessRule.NO_ACCESS, model.exportPolicy().rules().get(0).unixAccessRule());
+        Assertions.assertEquals(ElasticNfsv3Access.DISABLED, model.exportPolicy().rules().get(0).nfsv3());
         Assertions.assertEquals(ElasticNfsv4Access.DISABLED, model.exportPolicy().rules().get(0).nfsv4());
-        Assertions.assertEquals("hxkizvytnrzv", model.exportPolicy().rules().get(0).allowedClients().get(0));
-        Assertions.assertEquals(ElasticRootAccess.DISABLED, model.exportPolicy().rules().get(0).rootAccess());
-        Assertions.assertEquals("eranokqgukkjqnv", model.dataProtection().snapshot().snapshotPolicyResourceId());
-        Assertions.assertEquals("ylaxxulcdi", model.dataProtection().backup().elasticBackupPolicyResourceId());
-        Assertions.assertEquals(ElasticVolumePolicyEnforcement.ENFORCED,
+        Assertions.assertEquals("lcgqlsismj", model.exportPolicy().rules().get(0).allowedClients().get(0));
+        Assertions.assertEquals(ElasticRootAccess.ENABLED, model.exportPolicy().rules().get(0).rootAccess());
+        Assertions.assertEquals("ofizehtdhgbj", model.dataProtection().snapshot().snapshotPolicyResourceId());
+        Assertions.assertEquals("eljeamurvzmlovua", model.dataProtection().backup().elasticBackupPolicyResourceId());
+        Assertions.assertEquals(ElasticVolumePolicyEnforcement.NOT_ENFORCED,
             model.dataProtection().backup().policyEnforcement());
-        Assertions.assertEquals("fj", model.dataProtection().backup().elasticBackupVaultResourceId());
+        Assertions.assertEquals("cxlpmjerb", model.dataProtection().backup().elasticBackupVaultResourceId());
         Assertions.assertEquals(SnapshotDirectoryVisibility.VISIBLE, model.snapshotDirectoryVisibility());
-        Assertions.assertEquals(ElasticSmbEncryption.ENABLED, model.smbProperties().smbEncryption());
+        Assertions.assertEquals(ElasticSmbEncryption.DISABLED, model.smbProperties().smbEncryption());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ElasticVolumeUpdateProperties model = new ElasticVolumeUpdateProperties().withSize(4402705015861648592L)
-            .withExportPolicy(
-                new ElasticExportPolicy().withRules(Arrays.asList(new ElasticExportPolicyRule().withRuleIndex(706473167)
-                    .withUnixAccessRule(ElasticUnixAccessRule.READ_WRITE)
-                    .withNfsv3(ElasticNfsv3Access.ENABLED)
-                    .withNfsv4(ElasticNfsv4Access.DISABLED)
-                    .withAllowedClients(Arrays.asList("hxkizvytnrzv"))
-                    .withRootAccess(ElasticRootAccess.DISABLED))))
-            .withDataProtection(new ElasticVolumeDataProtectionPatchProperties()
-                .withSnapshot(new ElasticVolumeSnapshotProperties().withSnapshotPolicyResourceId("eranokqgukkjqnv"))
-                .withBackup(new ElasticVolumeBackupProperties().withElasticBackupPolicyResourceId("ylaxxulcdi")
-                    .withPolicyEnforcement(ElasticVolumePolicyEnforcement.ENFORCED)
-                    .withElasticBackupVaultResourceId("fj")))
-            .withSnapshotDirectoryVisibility(SnapshotDirectoryVisibility.VISIBLE)
-            .withSmbProperties(new ElasticSmbPatchProperties().withSmbEncryption(ElasticSmbEncryption.ENABLED));
+        ElasticVolumeUpdateProperties model
+            = new ElasticVolumeUpdateProperties().withSize(3379003189682374936L)
+                .withExportPolicy(
+                    new ElasticExportPolicy()
+                        .withRules(Arrays.asList(
+                            new ElasticExportPolicyRule().withRuleIndex(1816331305)
+                                .withUnixAccessRule(ElasticUnixAccessRule.NO_ACCESS)
+                                .withNfsv3(ElasticNfsv3Access.DISABLED)
+                                .withNfsv4(ElasticNfsv4Access.DISABLED)
+                                .withAllowedClients(
+                                    Arrays.asList("lcgqlsismj", "frddgamquhiosrsj", "ivfcdisyirnx", "hcz"))
+                                .withRootAccess(ElasticRootAccess.ENABLED),
+                            new ElasticExportPolicyRule().withRuleIndex(1436327406)
+                                .withUnixAccessRule(ElasticUnixAccessRule.READ_WRITE)
+                                .withNfsv3(ElasticNfsv3Access.DISABLED)
+                                .withNfsv4(ElasticNfsv4Access.DISABLED)
+                                .withAllowedClients(Arrays.asList("vwrevkhgnlnzon", "lrpiqywnc"))
+                                .withRootAccess(ElasticRootAccess.DISABLED))))
+                .withDataProtection(new ElasticVolumeDataProtectionPatchProperties()
+                    .withSnapshot(new ElasticVolumeSnapshotProperties().withSnapshotPolicyResourceId("ofizehtdhgbj"))
+                    .withBackup(
+                        new ElasticVolumeBackupProperties().withElasticBackupPolicyResourceId("eljeamurvzmlovua")
+                            .withPolicyEnforcement(ElasticVolumePolicyEnforcement.NOT_ENFORCED)
+                            .withElasticBackupVaultResourceId("cxlpmjerb")))
+                .withSnapshotDirectoryVisibility(SnapshotDirectoryVisibility.VISIBLE)
+                .withSmbProperties(new ElasticSmbPatchProperties().withSmbEncryption(ElasticSmbEncryption.DISABLED));
         model = BinaryData.fromObject(model).toObject(ElasticVolumeUpdateProperties.class);
-        Assertions.assertEquals(4402705015861648592L, model.size());
-        Assertions.assertEquals(706473167, model.exportPolicy().rules().get(0).ruleIndex());
-        Assertions.assertEquals(ElasticUnixAccessRule.READ_WRITE, model.exportPolicy().rules().get(0).unixAccessRule());
-        Assertions.assertEquals(ElasticNfsv3Access.ENABLED, model.exportPolicy().rules().get(0).nfsv3());
+        Assertions.assertEquals(3379003189682374936L, model.size());
+        Assertions.assertEquals(1816331305, model.exportPolicy().rules().get(0).ruleIndex());
+        Assertions.assertEquals(ElasticUnixAccessRule.NO_ACCESS, model.exportPolicy().rules().get(0).unixAccessRule());
+        Assertions.assertEquals(ElasticNfsv3Access.DISABLED, model.exportPolicy().rules().get(0).nfsv3());
         Assertions.assertEquals(ElasticNfsv4Access.DISABLED, model.exportPolicy().rules().get(0).nfsv4());
-        Assertions.assertEquals("hxkizvytnrzv", model.exportPolicy().rules().get(0).allowedClients().get(0));
-        Assertions.assertEquals(ElasticRootAccess.DISABLED, model.exportPolicy().rules().get(0).rootAccess());
-        Assertions.assertEquals("eranokqgukkjqnv", model.dataProtection().snapshot().snapshotPolicyResourceId());
-        Assertions.assertEquals("ylaxxulcdi", model.dataProtection().backup().elasticBackupPolicyResourceId());
-        Assertions.assertEquals(ElasticVolumePolicyEnforcement.ENFORCED,
+        Assertions.assertEquals("lcgqlsismj", model.exportPolicy().rules().get(0).allowedClients().get(0));
+        Assertions.assertEquals(ElasticRootAccess.ENABLED, model.exportPolicy().rules().get(0).rootAccess());
+        Assertions.assertEquals("ofizehtdhgbj", model.dataProtection().snapshot().snapshotPolicyResourceId());
+        Assertions.assertEquals("eljeamurvzmlovua", model.dataProtection().backup().elasticBackupPolicyResourceId());
+        Assertions.assertEquals(ElasticVolumePolicyEnforcement.NOT_ENFORCED,
             model.dataProtection().backup().policyEnforcement());
-        Assertions.assertEquals("fj", model.dataProtection().backup().elasticBackupVaultResourceId());
+        Assertions.assertEquals("cxlpmjerb", model.dataProtection().backup().elasticBackupVaultResourceId());
         Assertions.assertEquals(SnapshotDirectoryVisibility.VISIBLE, model.snapshotDirectoryVisibility());
-        Assertions.assertEquals(ElasticSmbEncryption.ENABLED, model.smbProperties().smbEncryption());
+        Assertions.assertEquals(ElasticSmbEncryption.DISABLED, model.smbProperties().smbEncryption());
     }
 }

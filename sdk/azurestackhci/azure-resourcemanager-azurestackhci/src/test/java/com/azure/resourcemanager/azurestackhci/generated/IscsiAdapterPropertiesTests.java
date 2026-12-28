@@ -12,21 +12,21 @@ public final class IscsiAdapterPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         IscsiAdapterProperties model = BinaryData.fromString(
-            "{\"priorityValue8021ActionIscsi\":230803509,\"bandwidthPercentageIscsi\":593185294,\"jumboPacket\":225410271}")
+            "{\"priorityValue8021ActionIscsi\":223166388,\"bandwidthPercentageIscsi\":1641553487,\"jumboPacket\":1166369954}")
             .toObject(IscsiAdapterProperties.class);
-        Assertions.assertEquals(230803509, model.priorityValue8021ActionIscsi());
-        Assertions.assertEquals(593185294, model.bandwidthPercentageIscsi());
-        Assertions.assertEquals(225410271, model.jumboPacket());
+        Assertions.assertEquals(223166388, model.priorityValue8021ActionIscsi());
+        Assertions.assertEquals(1641553487, model.bandwidthPercentageIscsi());
+        Assertions.assertEquals(1166369954, model.jumboPacket());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        IscsiAdapterProperties model = new IscsiAdapterProperties().withPriorityValue8021ActionIscsi(230803509)
-            .withBandwidthPercentageIscsi(593185294)
-            .withJumboPacket(225410271);
+        IscsiAdapterProperties model = new IscsiAdapterProperties().withPriorityValue8021ActionIscsi(223166388)
+            .withBandwidthPercentageIscsi(1641553487)
+            .withJumboPacket(1166369954);
         model = BinaryData.fromObject(model).toObject(IscsiAdapterProperties.class);
-        Assertions.assertEquals(230803509, model.priorityValue8021ActionIscsi());
-        Assertions.assertEquals(593185294, model.bandwidthPercentageIscsi());
-        Assertions.assertEquals(225410271, model.jumboPacket());
+        Assertions.assertEquals(223166388, model.priorityValue8021ActionIscsi());
+        Assertions.assertEquals(1641553487, model.bandwidthPercentageIscsi());
+        Assertions.assertEquals(1166369954, model.jumboPacket());
     }
 }

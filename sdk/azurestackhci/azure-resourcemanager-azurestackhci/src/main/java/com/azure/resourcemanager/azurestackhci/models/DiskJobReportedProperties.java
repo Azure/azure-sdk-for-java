@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -82,12 +81,8 @@ public final class DiskJobReportedProperties implements JsonSerializable<DiskJob
      * @throws IOException If an error occurs while reading the DiskJobReportedProperties.
      */
     public static DiskJobReportedProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DiskJobReportedProperties deserializedDiskJobReportedProperties = new DiskJobReportedProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DiskJobReportedProperties::new, (deserializedDiskJobReportedProperties, fieldName, reader) -> {
                 if ("percentComplete".equals(fieldName)) {
                     deserializedDiskJobReportedProperties.percentComplete = reader.getNullable(JsonReader::getInt);
                 } else if ("validationStatus".equals(fieldName)) {
@@ -97,9 +92,6 @@ public final class DiskJobReportedProperties implements JsonSerializable<DiskJob
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDiskJobReportedProperties;
-        });
+            });
     }
 }

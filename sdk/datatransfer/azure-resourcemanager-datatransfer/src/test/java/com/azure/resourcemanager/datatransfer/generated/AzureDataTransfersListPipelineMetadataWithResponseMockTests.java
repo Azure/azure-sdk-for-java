@@ -26,7 +26,7 @@ public final class AzureDataTransfersListPipelineMetadataWithResponseMockTests {
     @Test
     public void testListPipelineMetadataWithResponse() throws Exception {
         String responseStr
-            = "{\"send\":{\"completeLinking\":\"Disabled\",\"connectionApprovals\":\"Disabled\",\"flowApprovals\":\"Enabled\",\"flowTypesAvailable\":[\"Standard\",\"Unknown\",\"BasicFiles\",\"MicrosoftInternal\"],\"messagingFlowTypeSchemaValidation\":\"Enabled\",\"flowProfileDataClassesAvailable\":[\"API\",\"Files\"],\"messagingFlowsPricingOptions\":[\"Standard\"]},\"receive\":{\"completeLinking\":\"Disabled\",\"connectionApprovals\":\"Disabled\",\"flowApprovals\":\"Enabled\",\"flowTypesAvailable\":[\"Opaque\",\"Messaging\",\"StreamingVideo\",\"API\"],\"messagingFlowTypeSchemaValidation\":\"Enabled\",\"flowProfileDataClassesAvailable\":[\"API\",\"Stream\",\"SoftwareArtifacts\"],\"messagingFlowsPricingOptions\":[\"BlobTransport\",\"BlobTransport\",\"Standard\"]}}";
+            = "{\"send\":{\"completeLinking\":\"Enabled\",\"connectionApprovals\":\"Enabled\",\"flowApprovals\":\"Enabled\",\"flowTypesAvailable\":[\"Standard\",\"API\",\"MissionOpaqueXML\",\"DiskImages\"],\"messagingFlowTypeSchemaValidation\":\"Enabled\",\"flowProfileDataClassesAvailable\":[\"API\",\"SoftwareArtifacts\",\"API\",\"Stream\"],\"messagingFlowsPricingOptions\":[\"Premium\",\"Premium\"],\"storageLocationMappings\":[{\"location\":\"cdbkpdjtaq\",\"pairedLocation\":\"smqaz\"},{\"location\":\"dgonjhxshthmgp\",\"pairedLocation\":\"zqulptkbv\"}],\"messagingLocationMappings\":[{\"location\":\"tzhigqqbtim\",\"pairedLocation\":\"kjblornsihqh\"}]},\"receive\":{\"completeLinking\":\"Disabled\",\"connectionApprovals\":\"Disabled\",\"flowApprovals\":\"Enabled\",\"flowTypesAvailable\":[\"Standard\",\"Unknown\"],\"messagingFlowTypeSchemaValidation\":\"Enabled\",\"flowProfileDataClassesAvailable\":[\"Complex\",\"Messaging\"],\"messagingFlowsPricingOptions\":[\"Standard\",\"Standard\"],\"storageLocationMappings\":[{\"location\":\"nii\",\"pairedLocation\":\"yxvqbanosj\"},{\"location\":\"gir\",\"pairedLocation\":\"bgmgm\"},{\"location\":\"dorgmynltw\",\"pairedLocation\":\"p\"}],\"messagingLocationMappings\":[{\"location\":\"foeajogsy\",\"pairedLocation\":\"wetamfddrvlk\"},{\"location\":\"zwbhnrecc\",\"pairedLocation\":\"d\"},{\"location\":\"drmuhka\",\"pairedLocation\":\"mjedbiu\"}]}}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -36,24 +36,31 @@ public final class AzureDataTransfersListPipelineMetadataWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         ListPipelineMetadataResult response = manager.azureDataTransfers()
-            .listPipelineMetadataWithResponse(new ListPipelineMetadataRequest().withPipeline("aiossscyvaifp"),
+            .listPipelineMetadataWithResponse(new ListPipelineMetadataRequest().withPipeline("dxze"),
                 com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals(EnablementStatus.DISABLED, response.send().completeLinking());
-        Assertions.assertEquals(EnablementStatus.DISABLED, response.send().connectionApprovals());
+        Assertions.assertEquals(EnablementStatus.ENABLED, response.send().completeLinking());
+        Assertions.assertEquals(EnablementStatus.ENABLED, response.send().connectionApprovals());
         Assertions.assertEquals(EnablementStatus.ENABLED, response.send().flowApprovals());
         Assertions.assertEquals(FlowType.STANDARD, response.send().flowTypesAvailable().get(0));
         Assertions.assertEquals(EnablementStatus.ENABLED, response.send().messagingFlowTypeSchemaValidation());
         Assertions.assertEquals(DataClassType.API, response.send().flowProfileDataClassesAvailable().get(0));
-        Assertions.assertEquals(FlowBillingTier.STANDARD, response.send().messagingFlowsPricingOptions().get(0));
+        Assertions.assertEquals(FlowBillingTier.PREMIUM, response.send().messagingFlowsPricingOptions().get(0));
+        Assertions.assertEquals("cdbkpdjtaq", response.send().storageLocationMappings().get(0).location());
+        Assertions.assertEquals("smqaz", response.send().storageLocationMappings().get(0).pairedLocation());
+        Assertions.assertEquals("tzhigqqbtim", response.send().messagingLocationMappings().get(0).location());
+        Assertions.assertEquals("kjblornsihqh", response.send().messagingLocationMappings().get(0).pairedLocation());
         Assertions.assertEquals(EnablementStatus.DISABLED, response.receive().completeLinking());
         Assertions.assertEquals(EnablementStatus.DISABLED, response.receive().connectionApprovals());
         Assertions.assertEquals(EnablementStatus.ENABLED, response.receive().flowApprovals());
-        Assertions.assertEquals(FlowType.OPAQUE, response.receive().flowTypesAvailable().get(0));
+        Assertions.assertEquals(FlowType.STANDARD, response.receive().flowTypesAvailable().get(0));
         Assertions.assertEquals(EnablementStatus.ENABLED, response.receive().messagingFlowTypeSchemaValidation());
-        Assertions.assertEquals(DataClassType.API, response.receive().flowProfileDataClassesAvailable().get(0));
-        Assertions.assertEquals(FlowBillingTier.BLOB_TRANSPORT,
-            response.receive().messagingFlowsPricingOptions().get(0));
+        Assertions.assertEquals(DataClassType.COMPLEX, response.receive().flowProfileDataClassesAvailable().get(0));
+        Assertions.assertEquals(FlowBillingTier.STANDARD, response.receive().messagingFlowsPricingOptions().get(0));
+        Assertions.assertEquals("nii", response.receive().storageLocationMappings().get(0).location());
+        Assertions.assertEquals("yxvqbanosj", response.receive().storageLocationMappings().get(0).pairedLocation());
+        Assertions.assertEquals("foeajogsy", response.receive().messagingLocationMappings().get(0).location());
+        Assertions.assertEquals("wetamfddrvlk", response.receive().messagingLocationMappings().get(0).pairedLocation());
     }
 }

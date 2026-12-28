@@ -24,7 +24,7 @@ public final class ElasticSnapshotPoliciesListByElasticAccountMockTests {
     @Test
     public void testListByElasticAccount() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"hourlySchedule\":{\"snapshotsToKeep\":822604862,\"minute\":2138196355},\"dailySchedule\":{\"snapshotsToKeep\":1073421759,\"hour\":528824343,\"minute\":536559795},\"weeklySchedule\":{\"snapshotsToKeep\":1651304762,\"days\":[\"Saturday\",\"Thursday\",\"Friday\"],\"hour\":964220710,\"minute\":1384162220},\"monthlySchedule\":{\"snapshotsToKeep\":1745411663,\"daysOfMonth\":[1475482098,1067818020,1872404562],\"hour\":1411064974,\"minute\":1748976906},\"policyStatus\":\"Enabled\",\"provisioningState\":\"Accepted\"},\"eTag\":\"ncclabvoyngsuxxc\",\"location\":\"myqjog\",\"tags\":{\"djanormo\":\"a\",\"ujmoi\":\"dxxurn\"},\"id\":\"unwemhd\",\"name\":\"e\",\"type\":\"jslkyozdsfzjue\"}]}";
+            = "{\"value\":[{\"properties\":{\"hourlySchedule\":{\"snapshotsToKeep\":394502789,\"minute\":761341303},\"dailySchedule\":{\"snapshotsToKeep\":1190994548,\"hour\":121623093,\"minute\":1474020309},\"weeklySchedule\":{\"snapshotsToKeep\":1036145646,\"days\":[\"Saturday\",\"Tuesday\"],\"hour\":1227333101,\"minute\":396625610},\"monthlySchedule\":{\"snapshotsToKeep\":1795977660,\"daysOfMonth\":[720463808,1874096637],\"hour\":1667611376,\"minute\":883857471},\"policyStatus\":\"Disabled\",\"provisioningState\":\"Deleting\"},\"eTag\":\"xmjbxcbccwkqmtxa\",\"location\":\"qis\",\"tags\":{\"trqrejda\":\"ilg\"},\"id\":\"huqimlda\",\"name\":\"lfxlmuifmuadj\",\"type\":\"fsn\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -34,26 +34,26 @@ public final class ElasticSnapshotPoliciesListByElasticAccountMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<ElasticSnapshotPolicy> response = manager.elasticSnapshotPolicies()
-            .listByElasticAccount("cqoccq", "qxwetjtd", com.azure.core.util.Context.NONE);
+            .listByElasticAccount("jmwvvbtuqkxxi", "wgxql", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("myqjog", response.iterator().next().location());
-        Assertions.assertEquals("a", response.iterator().next().tags().get("djanormo"));
-        Assertions.assertEquals(822604862, response.iterator().next().properties().hourlySchedule().snapshotsToKeep());
-        Assertions.assertEquals(2138196355, response.iterator().next().properties().hourlySchedule().minute());
-        Assertions.assertEquals(1073421759, response.iterator().next().properties().dailySchedule().snapshotsToKeep());
-        Assertions.assertEquals(528824343, response.iterator().next().properties().dailySchedule().hour());
-        Assertions.assertEquals(536559795, response.iterator().next().properties().dailySchedule().minute());
-        Assertions.assertEquals(1651304762, response.iterator().next().properties().weeklySchedule().snapshotsToKeep());
+        Assertions.assertEquals("qis", response.iterator().next().location());
+        Assertions.assertEquals("ilg", response.iterator().next().tags().get("trqrejda"));
+        Assertions.assertEquals(394502789, response.iterator().next().properties().hourlySchedule().snapshotsToKeep());
+        Assertions.assertEquals(761341303, response.iterator().next().properties().hourlySchedule().minute());
+        Assertions.assertEquals(1190994548, response.iterator().next().properties().dailySchedule().snapshotsToKeep());
+        Assertions.assertEquals(121623093, response.iterator().next().properties().dailySchedule().hour());
+        Assertions.assertEquals(1474020309, response.iterator().next().properties().dailySchedule().minute());
+        Assertions.assertEquals(1036145646, response.iterator().next().properties().weeklySchedule().snapshotsToKeep());
         Assertions.assertEquals(DayOfWeek.SATURDAY,
             response.iterator().next().properties().weeklySchedule().days().get(0));
-        Assertions.assertEquals(964220710, response.iterator().next().properties().weeklySchedule().hour());
-        Assertions.assertEquals(1384162220, response.iterator().next().properties().weeklySchedule().minute());
-        Assertions.assertEquals(1745411663,
+        Assertions.assertEquals(1227333101, response.iterator().next().properties().weeklySchedule().hour());
+        Assertions.assertEquals(396625610, response.iterator().next().properties().weeklySchedule().minute());
+        Assertions.assertEquals(1795977660,
             response.iterator().next().properties().monthlySchedule().snapshotsToKeep());
-        Assertions.assertEquals(1475482098,
+        Assertions.assertEquals(720463808,
             response.iterator().next().properties().monthlySchedule().daysOfMonth().get(0));
-        Assertions.assertEquals(1411064974, response.iterator().next().properties().monthlySchedule().hour());
-        Assertions.assertEquals(1748976906, response.iterator().next().properties().monthlySchedule().minute());
-        Assertions.assertEquals(PolicyStatus.ENABLED, response.iterator().next().properties().policyStatus());
+        Assertions.assertEquals(1667611376, response.iterator().next().properties().monthlySchedule().hour());
+        Assertions.assertEquals(883857471, response.iterator().next().properties().monthlySchedule().minute());
+        Assertions.assertEquals(PolicyStatus.DISABLED, response.iterator().next().properties().policyStatus());
     }
 }
