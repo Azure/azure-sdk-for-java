@@ -7,7 +7,6 @@ package com.azure.resourcemanager.postgresqlflexibleserver.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.postgresqlflexibleserver.models.NameProperty;
 import java.io.IOException;
@@ -116,12 +115,8 @@ public final class QuotaUsageInner implements JsonSerializable<QuotaUsageInner> 
      * @throws IOException If an error occurs while reading the QuotaUsageInner.
      */
     public static QuotaUsageInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            QuotaUsageInner deserializedQuotaUsageInner = new QuotaUsageInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.postgresqlflexibleserver.implementation.ResourceManagerUtils
+            .readObject(jsonReader, QuotaUsageInner::new, (deserializedQuotaUsageInner, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedQuotaUsageInner.name = NameProperty.fromJson(reader);
                 } else if ("limit".equals(fieldName)) {
@@ -135,9 +130,6 @@ public final class QuotaUsageInner implements JsonSerializable<QuotaUsageInner> 
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedQuotaUsageInner;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.vm.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -30,6 +29,11 @@ public final class LogicalNetworkStatus implements JsonSerializable<LogicalNetwo
      * Logical network provisioning status
      */
     private LogicalNetworkStatusProvisioningStatus provisioningStatus;
+
+    /*
+     * Enhanced fabric integration status with detailed health monitoring and connectivity state.
+     */
+    private FabricIntegrationStatus fabricIntegration;
 
     /**
      * Creates an instance of LogicalNetworkStatus class.
@@ -65,6 +69,16 @@ public final class LogicalNetworkStatus implements JsonSerializable<LogicalNetwo
     }
 
     /**
+     * Get the fabricIntegration property: Enhanced fabric integration status with detailed health monitoring and
+     * connectivity state.
+     * 
+     * @return the fabricIntegration value.
+     */
+    public FabricIntegrationStatus fabricIntegration() {
+        return this.fabricIntegration;
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override
@@ -73,6 +87,7 @@ public final class LogicalNetworkStatus implements JsonSerializable<LogicalNetwo
         jsonWriter.writeStringField("errorCode", this.errorCode);
         jsonWriter.writeStringField("errorMessage", this.errorMessage);
         jsonWriter.writeJsonField("provisioningStatus", this.provisioningStatus);
+        jsonWriter.writeJsonField("fabricIntegration", this.fabricIntegration);
         return jsonWriter.writeEndObject();
     }
 
@@ -85,12 +100,8 @@ public final class LogicalNetworkStatus implements JsonSerializable<LogicalNetwo
      * @throws IOException If an error occurs while reading the LogicalNetworkStatus.
      */
     public static LogicalNetworkStatus fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            LogicalNetworkStatus deserializedLogicalNetworkStatus = new LogicalNetworkStatus();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.vm.implementation.ResourceManagerUtils.readObject(jsonReader,
+            LogicalNetworkStatus::new, (deserializedLogicalNetworkStatus, fieldName, reader) -> {
                 if ("errorCode".equals(fieldName)) {
                     deserializedLogicalNetworkStatus.errorCode = reader.getString();
                 } else if ("errorMessage".equals(fieldName)) {
@@ -98,12 +109,11 @@ public final class LogicalNetworkStatus implements JsonSerializable<LogicalNetwo
                 } else if ("provisioningStatus".equals(fieldName)) {
                     deserializedLogicalNetworkStatus.provisioningStatus
                         = LogicalNetworkStatusProvisioningStatus.fromJson(reader);
+                } else if ("fabricIntegration".equals(fieldName)) {
+                    deserializedLogicalNetworkStatus.fabricIntegration = FabricIntegrationStatus.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedLogicalNetworkStatus;
-        });
+            });
     }
 }

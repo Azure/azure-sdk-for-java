@@ -7,7 +7,6 @@ package com.azure.resourcemanager.hybridcompute.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -160,13 +159,8 @@ public final class MachineRunCommandScriptSource implements JsonSerializable<Mac
      * @throws IOException If an error occurs while reading the MachineRunCommandScriptSource.
      */
     public static MachineRunCommandScriptSource fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MachineRunCommandScriptSource deserializedMachineRunCommandScriptSource
-                = new MachineRunCommandScriptSource();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.hybridcompute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            MachineRunCommandScriptSource::new, (deserializedMachineRunCommandScriptSource, fieldName, reader) -> {
                 if ("script".equals(fieldName)) {
                     deserializedMachineRunCommandScriptSource.script = reader.getString();
                 } else if ("scriptUri".equals(fieldName)) {
@@ -179,9 +173,6 @@ public final class MachineRunCommandScriptSource implements JsonSerializable<Mac
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMachineRunCommandScriptSource;
-        });
+            });
     }
 }

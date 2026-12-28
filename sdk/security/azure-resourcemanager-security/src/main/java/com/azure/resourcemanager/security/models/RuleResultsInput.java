@@ -7,7 +7,6 @@ package com.azure.resourcemanager.security.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -105,12 +104,8 @@ public final class RuleResultsInput implements JsonSerializable<RuleResultsInput
      * @throws IOException If an error occurs while reading the RuleResultsInput.
      */
     public static RuleResultsInput fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RuleResultsInput deserializedRuleResultsInput = new RuleResultsInput();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.security.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RuleResultsInput::new, (deserializedRuleResultsInput, fieldName, reader) -> {
                 if ("latestScan".equals(fieldName)) {
                     deserializedRuleResultsInput.latestScan = reader.getNullable(JsonReader::getBoolean);
                 } else if ("results".equals(fieldName)) {
@@ -120,9 +115,6 @@ public final class RuleResultsInput implements JsonSerializable<RuleResultsInput
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRuleResultsInput;
-        });
+            });
     }
 }

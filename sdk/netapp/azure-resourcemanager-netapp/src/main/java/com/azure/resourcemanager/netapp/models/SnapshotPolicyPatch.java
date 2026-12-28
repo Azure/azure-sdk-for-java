@@ -7,7 +7,6 @@ package com.azure.resourcemanager.netapp.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.netapp.fluent.models.SnapshotPolicyProperties;
 import java.io.IOException;
@@ -286,12 +285,8 @@ public final class SnapshotPolicyPatch implements JsonSerializable<SnapshotPolic
      * @throws IOException If an error occurs while reading the SnapshotPolicyPatch.
      */
     public static SnapshotPolicyPatch fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SnapshotPolicyPatch deserializedSnapshotPolicyPatch = new SnapshotPolicyPatch();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.netapp.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SnapshotPolicyPatch::new, (deserializedSnapshotPolicyPatch, fieldName, reader) -> {
                 if ("location".equals(fieldName)) {
                     deserializedSnapshotPolicyPatch.location = reader.getString();
                 } else if ("id".equals(fieldName)) {
@@ -308,9 +303,6 @@ public final class SnapshotPolicyPatch implements JsonSerializable<SnapshotPolic
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSnapshotPolicyPatch;
-        });
+            });
     }
 }

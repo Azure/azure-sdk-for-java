@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -75,22 +74,15 @@ public final class ManagedClusterStorageProfileSnapshotController
      * @throws IOException If an error occurs while reading the ManagedClusterStorageProfileSnapshotController.
      */
     public static ManagedClusterStorageProfileSnapshotController fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ManagedClusterStorageProfileSnapshotController deserializedManagedClusterStorageProfileSnapshotController
-                = new ManagedClusterStorageProfileSnapshotController();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ManagedClusterStorageProfileSnapshotController::new,
+            (deserializedManagedClusterStorageProfileSnapshotController, fieldName, reader) -> {
                 if ("enabled".equals(fieldName)) {
                     deserializedManagedClusterStorageProfileSnapshotController.enabled
                         = reader.getNullable(JsonReader::getBoolean);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedManagedClusterStorageProfileSnapshotController;
-        });
+            });
     }
 }

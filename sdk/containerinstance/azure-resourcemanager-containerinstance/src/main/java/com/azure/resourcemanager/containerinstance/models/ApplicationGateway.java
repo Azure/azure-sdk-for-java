@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerinstance.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -105,12 +104,8 @@ public final class ApplicationGateway implements JsonSerializable<ApplicationGat
      * @throws IOException If an error occurs while reading the ApplicationGateway.
      */
     public static ApplicationGateway fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ApplicationGateway deserializedApplicationGateway = new ApplicationGateway();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerinstance.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ApplicationGateway::new, (deserializedApplicationGateway, fieldName, reader) -> {
                 if ("resource".equals(fieldName)) {
                     deserializedApplicationGateway.resource = reader.getString();
                 } else if ("backendAddressPools".equals(fieldName)) {
@@ -120,9 +115,6 @@ public final class ApplicationGateway implements JsonSerializable<ApplicationGat
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedApplicationGateway;
-        });
+            });
     }
 }

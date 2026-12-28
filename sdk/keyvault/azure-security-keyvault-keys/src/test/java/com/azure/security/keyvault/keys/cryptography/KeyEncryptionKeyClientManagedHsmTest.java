@@ -4,7 +4,6 @@ package com.azure.security.keyvault.keys.cryptography;
 
 import com.azure.core.http.HttpClient;
 import com.azure.core.test.TestMode;
-import com.azure.core.util.Configuration;
 import com.azure.security.keyvault.keys.KeyClient;
 import com.azure.security.keyvault.keys.KeyServiceVersion;
 import com.azure.security.keyvault.keys.models.JsonWebKey;
@@ -20,6 +19,7 @@ import java.util.Arrays;
 
 import static com.azure.security.keyvault.keys.KeyClientTestBase.TEST_MODE;
 import static com.azure.security.keyvault.keys.TestUtils.buildSyncAssertingClient;
+import static com.azure.security.keyvault.keys.TestUtils.getOptionalFixtureEndpoint;
 import static com.azure.security.keyvault.keys.cryptography.TestHelper.DISPLAY_NAME_WITH_ARGUMENTS;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 
@@ -28,13 +28,12 @@ public class KeyEncryptionKeyClientManagedHsmTest extends KeyEncryptionKeyClient
     private KeyVaultKey keyVaultKey;
 
     public KeyEncryptionKeyClientManagedHsmTest() {
-        this.isHsmEnabled = Configuration.getGlobalConfiguration().get("AZURE_MANAGEDHSM_ENDPOINT") != null;
+        this.isHsmEnabled = getOptionalFixtureEndpoint("AZURE_MANAGEDHSM_ENDPOINT", null) != null;
         this.runManagedHsmTest = shouldRunHsmTest();
     }
 
     public static boolean shouldRunHsmTest() {
-        return Configuration.getGlobalConfiguration().get("AZURE_MANAGEDHSM_ENDPOINT") != null
-            || TEST_MODE == TestMode.PLAYBACK;
+        return getOptionalFixtureEndpoint("AZURE_MANAGEDHSM_ENDPOINT", null) != null || TEST_MODE == TestMode.PLAYBACK;
     }
 
     private void setupKeyAndClient(JsonWebKey jsonWebKey, HttpClient httpClient,

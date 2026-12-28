@@ -8,7 +8,6 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -78,12 +77,8 @@ public final class AcsMessageButtonContent implements JsonSerializable<AcsMessag
      */
     @Generated
     public static AcsMessageButtonContent fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AcsMessageButtonContent deserializedAcsMessageButtonContent = new AcsMessageButtonContent();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.messaging.eventgrid.systemevents.implementation.ClientUtils.readObject(jsonReader,
+            AcsMessageButtonContent::new, (deserializedAcsMessageButtonContent, fieldName, reader) -> {
                 if ("text".equals(fieldName)) {
                     deserializedAcsMessageButtonContent.text = reader.getString();
                 } else if ("payload".equals(fieldName)) {
@@ -91,9 +86,6 @@ public final class AcsMessageButtonContent implements JsonSerializable<AcsMessag
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAcsMessageButtonContent;
-        });
+            });
     }
 }

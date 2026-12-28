@@ -7,7 +7,6 @@ package com.azure.resourcemanager.platformvalidation.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -140,13 +139,9 @@ public final class ValidationExecutionPlanUpdateProperties
      * @throws IOException If an error occurs while reading the ValidationExecutionPlanUpdateProperties.
      */
     public static ValidationExecutionPlanUpdateProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ValidationExecutionPlanUpdateProperties deserializedValidationExecutionPlanUpdateProperties
-                = new ValidationExecutionPlanUpdateProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.platformvalidation.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ValidationExecutionPlanUpdateProperties::new,
+            (deserializedValidationExecutionPlanUpdateProperties, fieldName, reader) -> {
                 if ("description".equals(fieldName)) {
                     deserializedValidationExecutionPlanUpdateProperties.description = reader.getString();
                 } else if ("planConfigurationUri".equals(fieldName)) {
@@ -156,9 +151,6 @@ public final class ValidationExecutionPlanUpdateProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedValidationExecutionPlanUpdateProperties;
-        });
+            });
     }
 }

@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.commvaultcontentstore.implementation;
 
+import static com.azure.resourcemanager.commvaultcontentstore.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -19,7 +21,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.commvaultcontentstore.fluent.ProtectedItemsOperationGroupsClient;
 import com.azure.resourcemanager.commvaultcontentstore.fluent.models.CountProtectedItemsResponseInner;
 import com.azure.resourcemanager.commvaultcontentstore.models.CountProtectedItemsRequest;
@@ -74,6 +75,8 @@ public final class ProtectedItemsOperationGroupsClientImpl implements ProtectedI
             Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets the count of protected items for provided CCA resource IDs across subscriptions.
      * 
@@ -87,12 +90,9 @@ public final class ProtectedItemsOperationGroupsClientImpl implements ProtectedI
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CountProtectedItemsResponseInner>>
         countByProtectionGroupsWithResponseAsync(CountProtectedItemsRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.countByProtectionGroups(this.client.getEndpoint(),
-                this.client.getApiVersion(), contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.countByProtectionGroups(this.client.getEndpoint(),
+            this.client.getApiVersion(), APPLICATION_JSON, APPLICATION_JSON, body, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -110,35 +110,15 @@ public final class ProtectedItemsOperationGroupsClientImpl implements ProtectedI
         return countByProtectionGroupsWithResponseAsync(body).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets the count of protected items for provided CCA resource IDs across subscriptions.
-     * 
-     * @param body The request body.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the count of protected items for provided CCA resource IDs across subscriptions along with
-     * {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CountProtectedItemsResponseInner>
         countByProtectionGroupsWithResponse(CountProtectedItemsRequest body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.countByProtectionGroupsSync(this.client.getEndpoint(), this.client.getApiVersion(), contentType,
-            accept, body, context);
+        return service.countByProtectionGroupsSync(this.client.getEndpoint(), this.client.getApiVersion(),
+            APPLICATION_JSON, APPLICATION_JSON, body, context);
     }
 
-    /**
-     * Gets the count of protected items for provided CCA resource IDs across subscriptions.
-     * 
-     * @param body The request body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the count of protected items for provided CCA resource IDs across subscriptions.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CountProtectedItemsResponseInner countByProtectionGroups(CountProtectedItemsRequest body) {
         return countByProtectionGroupsWithResponse(body, Context.NONE).getValue();

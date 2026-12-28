@@ -7,7 +7,6 @@ package com.azure.resourcemanager.security.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.security.fluent.models.AlertInner;
 import java.io.IOException;
@@ -83,12 +82,8 @@ public final class AlertList implements JsonSerializable<AlertList> {
      * @throws IOException If an error occurs while reading the AlertList.
      */
     public static AlertList fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AlertList deserializedAlertList = new AlertList();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.security.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AlertList::new, (deserializedAlertList, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<AlertInner> value = reader.readArray(reader1 -> AlertInner.fromJson(reader1));
                     deserializedAlertList.value = value;
@@ -97,9 +92,6 @@ public final class AlertList implements JsonSerializable<AlertList> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAlertList;
-        });
+            });
     }
 }

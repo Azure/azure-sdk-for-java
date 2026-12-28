@@ -7,7 +7,6 @@ package com.azure.resourcemanager.avs.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.avs.fluent.models.ClusterUpdateProperties;
 import java.io.IOException;
@@ -143,12 +142,8 @@ public final class ClusterUpdate implements JsonSerializable<ClusterUpdate> {
      * @throws IOException If an error occurs while reading the ClusterUpdate.
      */
     public static ClusterUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ClusterUpdate deserializedClusterUpdate = new ClusterUpdate();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.avs.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ClusterUpdate::new, (deserializedClusterUpdate, fieldName, reader) -> {
                 if ("sku".equals(fieldName)) {
                     deserializedClusterUpdate.sku = Sku.fromJson(reader);
                 } else if ("properties".equals(fieldName)) {
@@ -156,9 +151,6 @@ public final class ClusterUpdate implements JsonSerializable<ClusterUpdate> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedClusterUpdate;
-        });
+            });
     }
 }

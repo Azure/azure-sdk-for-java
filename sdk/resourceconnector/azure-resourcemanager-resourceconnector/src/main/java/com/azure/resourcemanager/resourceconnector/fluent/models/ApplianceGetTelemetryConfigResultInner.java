@@ -7,7 +7,6 @@ package com.azure.resourcemanager.resourceconnector.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -55,21 +54,14 @@ public final class ApplianceGetTelemetryConfigResultInner
      * @throws IOException If an error occurs while reading the ApplianceGetTelemetryConfigResultInner.
      */
     public static ApplianceGetTelemetryConfigResultInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ApplianceGetTelemetryConfigResultInner deserializedApplianceGetTelemetryConfigResultInner
-                = new ApplianceGetTelemetryConfigResultInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.resourceconnector.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ApplianceGetTelemetryConfigResultInner::new,
+            (deserializedApplianceGetTelemetryConfigResultInner, fieldName, reader) -> {
                 if ("telemetryInstrumentationKey".equals(fieldName)) {
                     deserializedApplianceGetTelemetryConfigResultInner.telemetryInstrumentationKey = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedApplianceGetTelemetryConfigResultInner;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appcomplianceautomation.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -57,21 +56,14 @@ public final class OnboardResponseInner implements JsonSerializable<OnboardRespo
      * @throws IOException If an error occurs while reading the OnboardResponseInner.
      */
     public static OnboardResponseInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            OnboardResponseInner deserializedOnboardResponseInner = new OnboardResponseInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appcomplianceautomation.implementation.ResourceManagerUtils.readObject(
+            jsonReader, OnboardResponseInner::new, (deserializedOnboardResponseInner, fieldName, reader) -> {
                 if ("subscriptionIds".equals(fieldName)) {
                     List<String> subscriptionIds = reader.readArray(reader1 -> reader1.getString());
                     deserializedOnboardResponseInner.subscriptionIds = subscriptionIds;
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedOnboardResponseInner;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerregistry.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.containerregistry.fluent.models.RegistryPropertiesUpdateParameters;
 import java.io.IOException;
@@ -373,54 +372,6 @@ public final class RegistryUpdateParameters implements JsonSerializable<Registry
     }
 
     /**
-     * Get the metadataSearch property: Determines whether registry artifacts are indexed for metadata search.
-     * 
-     * @return the metadataSearch value.
-     */
-    public MetadataSearch metadataSearch() {
-        return this.innerProperties() == null ? null : this.innerProperties().metadataSearch();
-    }
-
-    /**
-     * Set the metadataSearch property: Determines whether registry artifacts are indexed for metadata search.
-     * 
-     * @param metadataSearch the metadataSearch value to set.
-     * @return the RegistryUpdateParameters object itself.
-     */
-    public RegistryUpdateParameters withMetadataSearch(MetadataSearch metadataSearch) {
-        if (this.innerProperties() == null) {
-            this.innerProperties = new RegistryPropertiesUpdateParameters();
-        }
-        this.innerProperties().withMetadataSearch(metadataSearch);
-        return this;
-    }
-
-    /**
-     * Get the writableCacheRepos property: Whether to allow cache operations that write to repositories in this
-     * registry.
-     * 
-     * @return the writableCacheRepos value.
-     */
-    public WritableCacheRepos writableCacheRepos() {
-        return this.innerProperties() == null ? null : this.innerProperties().writableCacheRepos();
-    }
-
-    /**
-     * Set the writableCacheRepos property: Whether to allow cache operations that write to repositories in this
-     * registry.
-     * 
-     * @param writableCacheRepos the writableCacheRepos value to set.
-     * @return the RegistryUpdateParameters object itself.
-     */
-    public RegistryUpdateParameters withWritableCacheRepos(WritableCacheRepos writableCacheRepos) {
-        if (this.innerProperties() == null) {
-            this.innerProperties = new RegistryPropertiesUpdateParameters();
-        }
-        this.innerProperties().withWritableCacheRepos(writableCacheRepos);
-        return this;
-    }
-
-    /**
      * Get the roleAssignmentMode property: Determines registry role assignment mode.
      * 
      * @return the roleAssignmentMode value.
@@ -482,12 +433,8 @@ public final class RegistryUpdateParameters implements JsonSerializable<Registry
      * @throws IOException If an error occurs while reading the RegistryUpdateParameters.
      */
     public static RegistryUpdateParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RegistryUpdateParameters deserializedRegistryUpdateParameters = new RegistryUpdateParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerregistry.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RegistryUpdateParameters::new, (deserializedRegistryUpdateParameters, fieldName, reader) -> {
                 if ("identity".equals(fieldName)) {
                     deserializedRegistryUpdateParameters.identity = IdentityProperties.fromJson(reader);
                 } else if ("tags".equals(fieldName)) {
@@ -501,9 +448,6 @@ public final class RegistryUpdateParameters implements JsonSerializable<Registry
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRegistryUpdateParameters;
-        });
+            });
     }
 }

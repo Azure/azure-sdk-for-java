@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.search.implementation;
 
+import static com.azure.resourcemanager.search.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.search.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -23,12 +26,10 @@ import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.AzureEnvironment;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.serializer.SerializerAdapter;
 import com.azure.resourcemanager.resources.fluentcore.AzureServiceClient;
 import com.azure.resourcemanager.search.fluent.AdminKeysClient;
 import com.azure.resourcemanager.search.fluent.NetworkSecurityPerimeterConfigurationsClient;
-import com.azure.resourcemanager.search.fluent.OfferingsClient;
 import com.azure.resourcemanager.search.fluent.OperationsClient;
 import com.azure.resourcemanager.search.fluent.PrivateEndpointConnectionsClient;
 import com.azure.resourcemanager.search.fluent.PrivateLinkResourcesClient;
@@ -133,20 +134,6 @@ public final class SearchManagementClientImpl extends AzureServiceClient impleme
      */
     public Duration getDefaultPollInterval() {
         return this.defaultPollInterval;
-    }
-
-    /**
-     * The OfferingsClient object to access its operations.
-     */
-    private final OfferingsClient offerings;
-
-    /**
-     * Gets the OfferingsClient object to access its operations.
-     * 
-     * @return the OfferingsClient object.
-     */
-    public OfferingsClient getOfferings() {
-        return this.offerings;
     }
 
     /**
@@ -293,8 +280,7 @@ public final class SearchManagementClientImpl extends AzureServiceClient impleme
         this.defaultPollInterval = defaultPollInterval;
         this.endpoint = endpoint;
         this.subscriptionId = subscriptionId;
-        this.apiVersion = "2026-09-01-preview";
-        this.offerings = new OfferingsClientImpl(this);
+        this.apiVersion = "2026-11-01";
         this.operations = new OperationsClientImpl(this);
         this.privateEndpointConnections = new PrivateEndpointConnectionsClientImpl(this);
         this.sharedPrivateLinkResources = new SharedPrivateLinkResourcesClientImpl(this);
@@ -325,39 +311,35 @@ public final class SearchManagementClientImpl extends AzureServiceClient impleme
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    /**
-     * Gets the quota usage for a search SKU in the given subscription.
-     * 
-     * @param location The name of the Azure region.
-     * @param skuName The unique SKU name that identifies a billable tier.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the quota usage for a search SKU in the given subscription along with {@link Response} on successful
-     * completion of {@link Mono}.
-     */
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        return validateNotNull(this.getEndpoint(), "this.getEndpoint()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.getSubscriptionId(), "this.getSubscriptionId()");
+    }
+
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<QuotaUsageResultInner>> usageBySubscriptionSkuWithResponseAsync(String location,
         String skuName) {
-        if (this.getEndpoint() == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter this.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (location == null) {
-            return Mono.error(new IllegalArgumentException("Parameter location is required and cannot be null."));
+        if ((validationError = validateNotNull(location, "location")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.getSubscriptionId() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        if (skuName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter skuName is required and cannot be null."));
+        if ((validationError = validateNotNull(skuName, "skuName")) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.usageBySubscriptionSku(this.getEndpoint(), this.getApiVersion(), location,
-                this.getSubscriptionId(), skuName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.getContext()).readOnly()));
+        return withContext(context -> service.usageBySubscriptionSku(this.getEndpoint(), this.getApiVersion(), location,
+            this.getSubscriptionId(), skuName, APPLICATION_JSON, context), () -> this.getContext());
     }
 
     /**
@@ -375,69 +357,39 @@ public final class SearchManagementClientImpl extends AzureServiceClient impleme
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<QuotaUsageResultInner>> usageBySubscriptionSkuWithResponseAsync(String location,
         String skuName, Context context) {
-        if (this.getEndpoint() == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter this.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (location == null) {
-            return Mono.error(new IllegalArgumentException("Parameter location is required and cannot be null."));
+        if ((validationError = validateNotNull(location, "location")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.getSubscriptionId() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        if (skuName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter skuName is required and cannot be null."));
+        if ((validationError = validateNotNull(skuName, "skuName")) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.mergeContext(context);
         return service.usageBySubscriptionSku(this.getEndpoint(), this.getApiVersion(), location,
-            this.getSubscriptionId(), skuName, accept, context);
+            this.getSubscriptionId(), skuName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets the quota usage for a search SKU in the given subscription.
-     * 
-     * @param location The name of the Azure region.
-     * @param skuName The unique SKU name that identifies a billable tier.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the quota usage for a search SKU in the given subscription on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<QuotaUsageResultInner> usageBySubscriptionSkuAsync(String location, String skuName) {
         return usageBySubscriptionSkuWithResponseAsync(location, skuName)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets the quota usage for a search SKU in the given subscription.
-     * 
-     * @param location The name of the Azure region.
-     * @param skuName The unique SKU name that identifies a billable tier.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the quota usage for a search SKU in the given subscription along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<QuotaUsageResultInner> usageBySubscriptionSkuWithResponse(String location, String skuName,
         Context context) {
         return usageBySubscriptionSkuWithResponseAsync(location, skuName, context).block();
     }
 
-    /**
-     * Gets the quota usage for a search SKU in the given subscription.
-     * 
-     * @param location The name of the Azure region.
-     * @param skuName The unique SKU name that identifies a billable tier.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the quota usage for a search SKU in the given subscription.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public QuotaUsageResultInner usageBySubscriptionSku(String location, String skuName) {
         return usageBySubscriptionSkuWithResponse(location, skuName, Context.NONE).getValue();

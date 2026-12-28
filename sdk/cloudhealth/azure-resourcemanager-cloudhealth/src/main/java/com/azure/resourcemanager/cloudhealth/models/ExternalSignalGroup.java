@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cloudhealth.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -55,21 +54,14 @@ public final class ExternalSignalGroup implements JsonSerializable<ExternalSigna
      * @throws IOException If an error occurs while reading the ExternalSignalGroup.
      */
     public static ExternalSignalGroup fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ExternalSignalGroup deserializedExternalSignalGroup = new ExternalSignalGroup();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cloudhealth.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ExternalSignalGroup::new, (deserializedExternalSignalGroup, fieldName, reader) -> {
                 if ("signals".equals(fieldName)) {
                     List<ExternalSignal> signals = reader.readArray(reader1 -> ExternalSignal.fromJson(reader1));
                     deserializedExternalSignalGroup.signals = signals;
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedExternalSignalGroup;
-        });
+            });
     }
 }

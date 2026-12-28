@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appcomplianceautomation.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.appcomplianceautomation.models.Result;
 import java.io.IOException;
@@ -69,12 +68,8 @@ public final class ReportFixResultInner implements JsonSerializable<ReportFixRes
      * @throws IOException If an error occurs while reading the ReportFixResultInner.
      */
     public static ReportFixResultInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ReportFixResultInner deserializedReportFixResultInner = new ReportFixResultInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appcomplianceautomation.implementation.ResourceManagerUtils.readObject(
+            jsonReader, ReportFixResultInner::new, (deserializedReportFixResultInner, fieldName, reader) -> {
                 if ("result".equals(fieldName)) {
                     deserializedReportFixResultInner.result = Result.fromString(reader.getString());
                 } else if ("reason".equals(fieldName)) {
@@ -82,9 +77,6 @@ public final class ReportFixResultInner implements JsonSerializable<ReportFixRes
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedReportFixResultInner;
-        });
+            });
     }
 }

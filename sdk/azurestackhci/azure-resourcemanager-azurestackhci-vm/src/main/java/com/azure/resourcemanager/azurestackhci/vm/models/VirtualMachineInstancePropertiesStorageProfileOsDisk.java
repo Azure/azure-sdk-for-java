@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.vm.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -18,7 +17,7 @@ import java.io.IOException;
 public final class VirtualMachineInstancePropertiesStorageProfileOsDisk
     implements JsonSerializable<VirtualMachineInstancePropertiesStorageProfileOsDisk> {
     /*
-     * The ARM ID for a Virtual Hard Disk.
+     * The Azure Resource ID for a Virtual Hard Disk.
      */
     private String id;
 
@@ -40,7 +39,7 @@ public final class VirtualMachineInstancePropertiesStorageProfileOsDisk
     }
 
     /**
-     * Get the id property: The ARM ID for a Virtual Hard Disk.
+     * Get the id property: The Azure Resource ID for a Virtual Hard Disk.
      * 
      * @return the id value.
      */
@@ -49,7 +48,7 @@ public final class VirtualMachineInstancePropertiesStorageProfileOsDisk
     }
 
     /**
-     * Set the id property: The ARM ID for a Virtual Hard Disk.
+     * Set the id property: The Azure Resource ID for a Virtual Hard Disk.
      * 
      * @param id the id value to set.
      * @return the VirtualMachineInstancePropertiesStorageProfileOsDisk object itself.
@@ -124,13 +123,9 @@ public final class VirtualMachineInstancePropertiesStorageProfileOsDisk
      */
     public static VirtualMachineInstancePropertiesStorageProfileOsDisk fromJson(JsonReader jsonReader)
         throws IOException {
-        return jsonReader.readObject(reader -> {
-            VirtualMachineInstancePropertiesStorageProfileOsDisk deserializedVirtualMachineInstancePropertiesStorageProfileOsDisk
-                = new VirtualMachineInstancePropertiesStorageProfileOsDisk();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.vm.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VirtualMachineInstancePropertiesStorageProfileOsDisk::new,
+            (deserializedVirtualMachineInstancePropertiesStorageProfileOsDisk, fieldName, reader) -> {
                 if ("id".equals(fieldName)) {
                     deserializedVirtualMachineInstancePropertiesStorageProfileOsDisk.id = reader.getString();
                 } else if ("osType".equals(fieldName)) {
@@ -142,9 +137,6 @@ public final class VirtualMachineInstancePropertiesStorageProfileOsDisk
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVirtualMachineInstancePropertiesStorageProfileOsDisk;
-        });
+            });
     }
 }

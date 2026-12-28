@@ -7,7 +7,6 @@ package com.azure.resourcemanager.oracledatabase.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,12 +91,8 @@ public final class AllConnectionStringType implements JsonSerializable<AllConnec
      * @throws IOException If an error occurs while reading the AllConnectionStringType.
      */
     public static AllConnectionStringType fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AllConnectionStringType deserializedAllConnectionStringType = new AllConnectionStringType();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.oracledatabase.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AllConnectionStringType::new, (deserializedAllConnectionStringType, fieldName, reader) -> {
                 if ("high".equals(fieldName)) {
                     deserializedAllConnectionStringType.high = reader.getString();
                 } else if ("low".equals(fieldName)) {
@@ -107,9 +102,6 @@ public final class AllConnectionStringType implements JsonSerializable<AllConnec
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAllConnectionStringType;
-        });
+            });
     }
 }

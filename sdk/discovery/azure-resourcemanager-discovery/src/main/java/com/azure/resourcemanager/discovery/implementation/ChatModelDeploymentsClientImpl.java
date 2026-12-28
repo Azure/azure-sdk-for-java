@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.discovery.implementation;
 
+import static com.azure.resourcemanager.discovery.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.discovery.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.discovery.fluent.ChatModelDeploymentsClient;
@@ -185,6 +186,8 @@ public final class ChatModelDeploymentsClientImpl implements ChatModelDeployment
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a ChatModelDeployment.
      * 
@@ -199,12 +202,9 @@ public final class ChatModelDeploymentsClientImpl implements ChatModelDeployment
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ChatModelDeploymentInner>> getWithResponseAsync(String resourceGroupName,
         String workspaceName, String chatModelDeploymentName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, chatModelDeploymentName, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, chatModelDeploymentName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -225,37 +225,15 @@ public final class ChatModelDeploymentsClientImpl implements ChatModelDeployment
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a ChatModelDeployment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the Workspace.
-     * @param chatModelDeploymentName The name of the ChatModelDeployment.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a ChatModelDeployment along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ChatModelDeploymentInner> getWithResponse(String resourceGroupName, String workspaceName,
         String chatModelDeploymentName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, workspaceName, chatModelDeploymentName, accept, context);
+            resourceGroupName, workspaceName, chatModelDeploymentName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a ChatModelDeployment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the Workspace.
-     * @param chatModelDeploymentName The name of the ChatModelDeployment.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a ChatModelDeployment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ChatModelDeploymentInner get(String resourceGroupName, String workspaceName,
         String chatModelDeploymentName) {
@@ -278,13 +256,9 @@ public final class ChatModelDeploymentsClientImpl implements ChatModelDeployment
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String workspaceName, String chatModelDeploymentName, ChatModelDeploymentInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, chatModelDeploymentName, contentType,
-                accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, chatModelDeploymentName,
+            APPLICATION_JSON, APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -303,11 +277,8 @@ public final class ChatModelDeploymentsClientImpl implements ChatModelDeployment
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String workspaceName,
         String chatModelDeploymentName, ChatModelDeploymentInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, chatModelDeploymentName, contentType,
-            accept, resource, Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, workspaceName, chatModelDeploymentName, resource,
+            Context.NONE);
     }
 
     /**
@@ -327,11 +298,9 @@ public final class ChatModelDeploymentsClientImpl implements ChatModelDeployment
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String workspaceName,
         String chatModelDeploymentName, ChatModelDeploymentInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, chatModelDeploymentName, contentType,
-            accept, resource, context);
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, chatModelDeploymentName,
+            APPLICATION_JSON, APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -358,43 +327,15 @@ public final class ChatModelDeploymentsClientImpl implements ChatModelDeployment
             this.client.getContext());
     }
 
-    /**
-     * Create a ChatModelDeployment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the Workspace.
-     * @param chatModelDeploymentName The name of the ChatModelDeployment.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of represents a deployment that ties a specific model family to a user
-     * defined deployment name used when invoking the chat model.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ChatModelDeploymentInner>, ChatModelDeploymentInner> beginCreateOrUpdate(
         String resourceGroupName, String workspaceName, String chatModelDeploymentName,
         ChatModelDeploymentInner resource) {
-        Response<BinaryData> response
-            = createOrUpdateWithResponse(resourceGroupName, workspaceName, chatModelDeploymentName, resource);
-        return this.client.<ChatModelDeploymentInner, ChatModelDeploymentInner>getLroResult(response,
-            ChatModelDeploymentInner.class, ChatModelDeploymentInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, workspaceName, chatModelDeploymentName, resource, Context.NONE);
     }
 
-    /**
-     * Create a ChatModelDeployment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the Workspace.
-     * @param chatModelDeploymentName The name of the ChatModelDeployment.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of represents a deployment that ties a specific model family to a user
-     * defined deployment name used when invoking the chat model.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ChatModelDeploymentInner>, ChatModelDeploymentInner> beginCreateOrUpdate(
         String resourceGroupName, String workspaceName, String chatModelDeploymentName,
@@ -425,45 +366,19 @@ public final class ChatModelDeploymentsClientImpl implements ChatModelDeployment
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create a ChatModelDeployment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the Workspace.
-     * @param chatModelDeploymentName The name of the ChatModelDeployment.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return represents a deployment that ties a specific model family to a user defined deployment name used when
-     * invoking the chat model.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ChatModelDeploymentInner createOrUpdate(String resourceGroupName, String workspaceName,
         String chatModelDeploymentName, ChatModelDeploymentInner resource) {
-        return beginCreateOrUpdate(resourceGroupName, workspaceName, chatModelDeploymentName, resource)
-            .getFinalResult();
+        return createOrUpdate(resourceGroupName, workspaceName, chatModelDeploymentName, resource, Context.NONE);
     }
 
-    /**
-     * Create a ChatModelDeployment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the Workspace.
-     * @param chatModelDeploymentName The name of the ChatModelDeployment.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return represents a deployment that ties a specific model family to a user defined deployment name used when
-     * invoking the chat model.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ChatModelDeploymentInner createOrUpdate(String resourceGroupName, String workspaceName,
         String chatModelDeploymentName, ChatModelDeploymentInner resource, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, workspaceName, chatModelDeploymentName, resource, context)
-            .getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginCreateOrUpdate(resourceGroupName, workspaceName, chatModelDeploymentName, resource, context));
     }
 
     /**
@@ -482,13 +397,9 @@ public final class ChatModelDeploymentsClientImpl implements ChatModelDeployment
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String workspaceName,
         String chatModelDeploymentName, ChatModelDeploymentInner properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, chatModelDeploymentName, contentType,
-                accept, properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, chatModelDeploymentName,
+            APPLICATION_JSON, APPLICATION_JSON, properties, context), () -> this.client.getContext());
     }
 
     /**
@@ -507,11 +418,7 @@ public final class ChatModelDeploymentsClientImpl implements ChatModelDeployment
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String workspaceName,
         String chatModelDeploymentName, ChatModelDeploymentInner properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, chatModelDeploymentName, contentType,
-            accept, properties, Context.NONE);
+        return updateWithResponse(resourceGroupName, workspaceName, chatModelDeploymentName, properties, Context.NONE);
     }
 
     /**
@@ -531,11 +438,9 @@ public final class ChatModelDeploymentsClientImpl implements ChatModelDeployment
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String workspaceName,
         String chatModelDeploymentName, ChatModelDeploymentInner properties, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, chatModelDeploymentName, contentType,
-            accept, properties, context);
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, chatModelDeploymentName,
+            APPLICATION_JSON, APPLICATION_JSON, properties, context);
     }
 
     /**
@@ -562,43 +467,15 @@ public final class ChatModelDeploymentsClientImpl implements ChatModelDeployment
             this.client.getContext());
     }
 
-    /**
-     * Update a ChatModelDeployment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the Workspace.
-     * @param chatModelDeploymentName The name of the ChatModelDeployment.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of represents a deployment that ties a specific model family to a user
-     * defined deployment name used when invoking the chat model.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ChatModelDeploymentInner>, ChatModelDeploymentInner> beginUpdate(
         String resourceGroupName, String workspaceName, String chatModelDeploymentName,
         ChatModelDeploymentInner properties) {
-        Response<BinaryData> response
-            = updateWithResponse(resourceGroupName, workspaceName, chatModelDeploymentName, properties);
-        return this.client.<ChatModelDeploymentInner, ChatModelDeploymentInner>getLroResult(response,
-            ChatModelDeploymentInner.class, ChatModelDeploymentInner.class, Context.NONE);
+        return beginUpdate(resourceGroupName, workspaceName, chatModelDeploymentName, properties, Context.NONE);
     }
 
-    /**
-     * Update a ChatModelDeployment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the Workspace.
-     * @param chatModelDeploymentName The name of the ChatModelDeployment.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of represents a deployment that ties a specific model family to a user
-     * defined deployment name used when invoking the chat model.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ChatModelDeploymentInner>, ChatModelDeploymentInner> beginUpdate(
         String resourceGroupName, String workspaceName, String chatModelDeploymentName,
@@ -629,44 +506,19 @@ public final class ChatModelDeploymentsClientImpl implements ChatModelDeployment
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Update a ChatModelDeployment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the Workspace.
-     * @param chatModelDeploymentName The name of the ChatModelDeployment.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return represents a deployment that ties a specific model family to a user defined deployment name used when
-     * invoking the chat model.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ChatModelDeploymentInner update(String resourceGroupName, String workspaceName,
         String chatModelDeploymentName, ChatModelDeploymentInner properties) {
-        return beginUpdate(resourceGroupName, workspaceName, chatModelDeploymentName, properties).getFinalResult();
+        return update(resourceGroupName, workspaceName, chatModelDeploymentName, properties, Context.NONE);
     }
 
-    /**
-     * Update a ChatModelDeployment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the Workspace.
-     * @param chatModelDeploymentName The name of the ChatModelDeployment.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return represents a deployment that ties a specific model family to a user defined deployment name used when
-     * invoking the chat model.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ChatModelDeploymentInner update(String resourceGroupName, String workspaceName,
         String chatModelDeploymentName, ChatModelDeploymentInner properties, Context context) {
-        return beginUpdate(resourceGroupName, workspaceName, chatModelDeploymentName, properties, context)
-            .getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginUpdate(resourceGroupName, workspaceName, chatModelDeploymentName, properties, context));
     }
 
     /**
@@ -683,10 +535,10 @@ public final class ChatModelDeploymentsClientImpl implements ChatModelDeployment
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String workspaceName,
         String chatModelDeploymentName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, chatModelDeploymentName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, workspaceName, chatModelDeploymentName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -703,8 +555,7 @@ public final class ChatModelDeploymentsClientImpl implements ChatModelDeployment
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String workspaceName,
         String chatModelDeploymentName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, chatModelDeploymentName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, workspaceName, chatModelDeploymentName, Context.NONE);
     }
 
     /**
@@ -746,36 +597,14 @@ public final class ChatModelDeploymentsClientImpl implements ChatModelDeployment
             this.client.getContext());
     }
 
-    /**
-     * Delete a ChatModelDeployment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the Workspace.
-     * @param chatModelDeploymentName The name of the ChatModelDeployment.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String workspaceName,
         String chatModelDeploymentName) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, workspaceName, chatModelDeploymentName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, workspaceName, chatModelDeploymentName, Context.NONE);
     }
 
-    /**
-     * Delete a ChatModelDeployment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the Workspace.
-     * @param chatModelDeploymentName The name of the ChatModelDeployment.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String workspaceName,
         String chatModelDeploymentName, Context context) {
@@ -801,36 +630,18 @@ public final class ChatModelDeploymentsClientImpl implements ChatModelDeployment
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete a ChatModelDeployment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the Workspace.
-     * @param chatModelDeploymentName The name of the ChatModelDeployment.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String workspaceName, String chatModelDeploymentName) {
-        beginDelete(resourceGroupName, workspaceName, chatModelDeploymentName).getFinalResult();
+        delete(resourceGroupName, workspaceName, chatModelDeploymentName, Context.NONE);
     }
 
-    /**
-     * Delete a ChatModelDeployment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the Workspace.
-     * @param chatModelDeploymentName The name of the ChatModelDeployment.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String workspaceName, String chatModelDeploymentName,
         Context context) {
-        beginDelete(resourceGroupName, workspaceName, chatModelDeploymentName, context).getFinalResult();
+        this.client
+            .getLroFinalResultOrError(beginDelete(resourceGroupName, workspaceName, chatModelDeploymentName, context));
     }
 
     /**
@@ -847,13 +658,12 @@ public final class ChatModelDeploymentsClientImpl implements ChatModelDeployment
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ChatModelDeploymentInner>> listByWorkspaceSinglePageAsync(String resourceGroupName,
         String workspaceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByWorkspace(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, accept, context))
-            .<PagedResponse<ChatModelDeploymentInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByWorkspace(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, workspaceName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -877,27 +687,6 @@ public final class ChatModelDeploymentsClientImpl implements ChatModelDeployment
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param workspaceName The name of the Workspace.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ChatModelDeployment list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ChatModelDeploymentInner> listByWorkspaceSinglePage(String resourceGroupName,
-        String workspaceName) {
-        final String accept = "application/json";
-        Response<ChatModelDeploymentListResult> res
-            = service.listByWorkspaceSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List ChatModelDeployment resources by Workspace.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the Workspace.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -907,41 +696,19 @@ public final class ChatModelDeploymentsClientImpl implements ChatModelDeployment
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ChatModelDeploymentInner> listByWorkspaceSinglePage(String resourceGroupName,
         String workspaceName, Context context) {
-        final String accept = "application/json";
         Response<ChatModelDeploymentListResult> res
             = service.listByWorkspaceSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, workspaceName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List ChatModelDeployment resources by Workspace.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the Workspace.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ChatModelDeployment list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ChatModelDeploymentInner> listByWorkspace(String resourceGroupName, String workspaceName) {
-        return new PagedIterable<>(() -> listByWorkspaceSinglePage(resourceGroupName, workspaceName),
-            nextLink -> listByWorkspaceNextSinglePage(nextLink));
+        return listByWorkspace(resourceGroupName, workspaceName, Context.NONE);
     }
 
-    /**
-     * List ChatModelDeployment resources by Workspace.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the Workspace.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ChatModelDeployment list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ChatModelDeploymentInner> listByWorkspace(String resourceGroupName, String workspaceName,
         Context context) {
@@ -961,12 +728,10 @@ public final class ChatModelDeploymentsClientImpl implements ChatModelDeployment
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ChatModelDeploymentInner>> listByWorkspaceNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByWorkspaceNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ChatModelDeploymentInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByWorkspaceNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -980,11 +745,7 @@ public final class ChatModelDeploymentsClientImpl implements ChatModelDeployment
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ChatModelDeploymentInner> listByWorkspaceNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<ChatModelDeploymentListResult> res
-            = service.listByWorkspaceNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByWorkspaceNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -999,10 +760,8 @@ public final class ChatModelDeploymentsClientImpl implements ChatModelDeployment
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ChatModelDeploymentInner> listByWorkspaceNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ChatModelDeploymentListResult> res
-            = service.listByWorkspaceNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByWorkspaceNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

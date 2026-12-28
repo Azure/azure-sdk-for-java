@@ -7,7 +7,6 @@ package com.azure.resourcemanager.relay.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.relay.models.DefaultAction;
 import com.azure.resourcemanager.relay.models.NWRuleSetIpRules;
@@ -153,12 +152,8 @@ public final class NetworkRuleSetProperties implements JsonSerializable<NetworkR
      * @throws IOException If an error occurs while reading the NetworkRuleSetProperties.
      */
     public static NetworkRuleSetProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NetworkRuleSetProperties deserializedNetworkRuleSetProperties = new NetworkRuleSetProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.relay.implementation.ResourceManagerUtils.readObject(jsonReader,
+            NetworkRuleSetProperties::new, (deserializedNetworkRuleSetProperties, fieldName, reader) -> {
                 if ("trustedServiceAccessEnabled".equals(fieldName)) {
                     deserializedNetworkRuleSetProperties.trustedServiceAccessEnabled
                         = reader.getNullable(JsonReader::getBoolean);
@@ -173,9 +168,6 @@ public final class NetworkRuleSetProperties implements JsonSerializable<NetworkR
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNetworkRuleSetProperties;
-        });
+            });
     }
 }

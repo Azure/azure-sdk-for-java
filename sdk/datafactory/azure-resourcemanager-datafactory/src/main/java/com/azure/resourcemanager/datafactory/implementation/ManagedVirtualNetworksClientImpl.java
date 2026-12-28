@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.datafactory.implementation;
 
+import static com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -21,12 +24,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.datafactory.fluent.ManagedVirtualNetworksClient;
 import com.azure.resourcemanager.datafactory.fluent.models.ManagedVirtualNetworkResourceInner;
 import com.azure.resourcemanager.datafactory.implementation.models.ManagedVirtualNetworkListResponse;
@@ -141,6 +142,8 @@ public final class ManagedVirtualNetworksClientImpl implements ManagedVirtualNet
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets a managed Virtual Network.
      * 
@@ -157,12 +160,9 @@ public final class ManagedVirtualNetworksClientImpl implements ManagedVirtualNet
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ManagedVirtualNetworkResourceInner>> getWithResponseAsync(String resourceGroupName,
         String factoryName, String managedVirtualNetworkName, String ifNoneMatch) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, factoryName, managedVirtualNetworkName, ifNoneMatch,
-                accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, factoryName, managedVirtualNetworkName, ifNoneMatch,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -184,39 +184,15 @@ public final class ManagedVirtualNetworksClientImpl implements ManagedVirtualNet
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets a managed Virtual Network.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param factoryName The factory name.
-     * @param managedVirtualNetworkName Managed virtual network name.
-     * @param ifNoneMatch ETag of the managed Virtual Network entity. Should only be specified for get. If the ETag
-     * matches the existing entity tag, or if * was provided, then no content will be returned.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a managed Virtual Network along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ManagedVirtualNetworkResourceInner> getWithResponse(String resourceGroupName, String factoryName,
         String managedVirtualNetworkName, String ifNoneMatch, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, factoryName, managedVirtualNetworkName, ifNoneMatch, accept, context);
+            resourceGroupName, factoryName, managedVirtualNetworkName, ifNoneMatch, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets a managed Virtual Network.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param factoryName The factory name.
-     * @param managedVirtualNetworkName Managed virtual network name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a managed Virtual Network.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ManagedVirtualNetworkResourceInner get(String resourceGroupName, String factoryName,
         String managedVirtualNetworkName) {
@@ -244,13 +220,9 @@ public final class ManagedVirtualNetworksClientImpl implements ManagedVirtualNet
     private Mono<Response<ManagedVirtualNetworkResourceInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String factoryName, String managedVirtualNetworkName, ManagedVirtualNetworkResourceInner managedVirtualNetwork,
         String ifMatch) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, factoryName, managedVirtualNetworkName, ifMatch,
-                contentType, accept, managedVirtualNetwork, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, factoryName, managedVirtualNetworkName, ifMatch,
+            APPLICATION_JSON, APPLICATION_JSON, managedVirtualNetwork, context), () -> this.client.getContext());
     }
 
     /**
@@ -273,44 +245,17 @@ public final class ManagedVirtualNetworksClientImpl implements ManagedVirtualNet
             managedVirtualNetwork, ifMatch).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Creates or updates a managed Virtual Network.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param factoryName The factory name.
-     * @param managedVirtualNetworkName Managed virtual network name.
-     * @param managedVirtualNetwork Managed Virtual Network resource definition.
-     * @param ifMatch ETag of the managed Virtual Network entity. Should only be specified for update, for which it
-     * should match existing entity or can be * for unconditional update.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return managed Virtual Network resource type along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ManagedVirtualNetworkResourceInner> createOrUpdateWithResponse(String resourceGroupName,
         String factoryName, String managedVirtualNetworkName, ManagedVirtualNetworkResourceInner managedVirtualNetwork,
         String ifMatch, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, factoryName, managedVirtualNetworkName, ifMatch,
-            contentType, accept, managedVirtualNetwork, context);
+            APPLICATION_JSON, APPLICATION_JSON, managedVirtualNetwork, context);
     }
 
-    /**
-     * Creates or updates a managed Virtual Network.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param factoryName The factory name.
-     * @param managedVirtualNetworkName Managed virtual network name.
-     * @param managedVirtualNetwork Managed Virtual Network resource definition.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return managed Virtual Network resource type.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ManagedVirtualNetworkResourceInner createOrUpdate(String resourceGroupName, String factoryName,
         String managedVirtualNetworkName, ManagedVirtualNetworkResourceInner managedVirtualNetwork) {
@@ -333,13 +278,12 @@ public final class ManagedVirtualNetworksClientImpl implements ManagedVirtualNet
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ManagedVirtualNetworkResourceInner>>
         listByFactorySinglePageAsync(String resourceGroupName, String factoryName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByFactory(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, factoryName, accept, context))
-            .<PagedResponse<ManagedVirtualNetworkResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByFactory(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, factoryName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -364,27 +308,6 @@ public final class ManagedVirtualNetworksClientImpl implements ManagedVirtualNet
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param factoryName The factory name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of managed Virtual Network resources along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ManagedVirtualNetworkResourceInner> listByFactorySinglePage(String resourceGroupName,
-        String factoryName) {
-        final String accept = "application/json";
-        Response<ManagedVirtualNetworkListResponse> res
-            = service.listByFactorySync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, factoryName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Lists managed Virtual Networks.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param factoryName The factory name.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -394,42 +317,20 @@ public final class ManagedVirtualNetworksClientImpl implements ManagedVirtualNet
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ManagedVirtualNetworkResourceInner> listByFactorySinglePage(String resourceGroupName,
         String factoryName, Context context) {
-        final String accept = "application/json";
         Response<ManagedVirtualNetworkListResponse> res
             = service.listByFactorySync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, factoryName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, factoryName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Lists managed Virtual Networks.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param factoryName The factory name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of managed Virtual Network resources as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ManagedVirtualNetworkResourceInner> listByFactory(String resourceGroupName,
         String factoryName) {
-        return new PagedIterable<>(() -> listByFactorySinglePage(resourceGroupName, factoryName),
-            nextLink -> listByFactoryNextSinglePage(nextLink));
+        return listByFactory(resourceGroupName, factoryName, Context.NONE);
     }
 
-    /**
-     * Lists managed Virtual Networks.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param factoryName The factory name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of managed Virtual Network resources as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ManagedVirtualNetworkResourceInner> listByFactory(String resourceGroupName, String factoryName,
         Context context) {
@@ -449,12 +350,10 @@ public final class ManagedVirtualNetworksClientImpl implements ManagedVirtualNet
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ManagedVirtualNetworkResourceInner>> listByFactoryNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByFactoryNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ManagedVirtualNetworkResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByFactoryNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -468,11 +367,7 @@ public final class ManagedVirtualNetworksClientImpl implements ManagedVirtualNet
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ManagedVirtualNetworkResourceInner> listByFactoryNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<ManagedVirtualNetworkListResponse> res
-            = service.listByFactoryNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByFactoryNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -488,10 +383,8 @@ public final class ManagedVirtualNetworksClientImpl implements ManagedVirtualNet
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ManagedVirtualNetworkResourceInner> listByFactoryNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<ManagedVirtualNetworkListResponse> res
-            = service.listByFactoryNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByFactoryNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

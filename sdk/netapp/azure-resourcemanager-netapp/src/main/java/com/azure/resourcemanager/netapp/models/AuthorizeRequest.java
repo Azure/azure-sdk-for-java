@@ -7,7 +7,6 @@ package com.azure.resourcemanager.netapp.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -74,20 +73,13 @@ public final class AuthorizeRequest implements JsonSerializable<AuthorizeRequest
      * @throws IOException If an error occurs while reading the AuthorizeRequest.
      */
     public static AuthorizeRequest fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AuthorizeRequest deserializedAuthorizeRequest = new AuthorizeRequest();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.netapp.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AuthorizeRequest::new, (deserializedAuthorizeRequest, fieldName, reader) -> {
                 if ("remoteVolumeResourceId".equals(fieldName)) {
                     deserializedAuthorizeRequest.remoteVolumeResourceId = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAuthorizeRequest;
-        });
+            });
     }
 }

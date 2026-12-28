@@ -12,10 +12,10 @@ public final class PeeringPassphrasesInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         PeeringPassphrasesInner model = BinaryData.fromString(
-            "{\"clusterPeeringCommand\":\"brn\",\"clusterPeeringPassphrase\":\"suxmpraf\",\"vserverPeeringCommand\":\"g\",\"criticalWarning\":\"hocxvdfffwafqrou\"}")
+            "{\"clusterPeeringCommand\":\"rtalmet\",\"clusterPeeringPassphrase\":\"t\",\"vserverPeeringCommand\":\"gdslqxihhrmoo\",\"criticalWarning\":\"qseypxiutcxa\"}")
             .toObject(PeeringPassphrasesInner.class);
-        Assertions.assertEquals("brn", model.clusterPeeringCommand());
-        Assertions.assertEquals("suxmpraf", model.clusterPeeringPassphrase());
-        Assertions.assertEquals("g", model.vserverPeeringCommand());
+        Assertions.assertEquals("rtalmet", model.clusterPeeringCommand());
+        Assertions.assertEquals("t", model.clusterPeeringPassphrase());
+        Assertions.assertEquals("gdslqxihhrmoo", model.vserverPeeringCommand());
     }
 }

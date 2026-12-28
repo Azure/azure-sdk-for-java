@@ -7,7 +7,6 @@ package com.azure.resourcemanager.hybridcompute.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -68,12 +67,8 @@ public final class Processor implements JsonSerializable<Processor> {
      * @throws IOException If an error occurs while reading the Processor.
      */
     public static Processor fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            Processor deserializedProcessor = new Processor();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.hybridcompute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            Processor::new, (deserializedProcessor, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedProcessor.name = reader.getString();
                 } else if ("numberOfCores".equals(fieldName)) {
@@ -81,9 +76,6 @@ public final class Processor implements JsonSerializable<Processor> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedProcessor;
-        });
+            });
     }
 }

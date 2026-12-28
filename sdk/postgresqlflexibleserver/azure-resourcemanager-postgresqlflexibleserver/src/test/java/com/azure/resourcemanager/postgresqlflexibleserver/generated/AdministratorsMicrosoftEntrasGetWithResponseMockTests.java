@@ -22,7 +22,7 @@ public final class AdministratorsMicrosoftEntrasGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"principalType\":\"ServicePrincipal\",\"principalName\":\"aoaf\",\"objectId\":\"uqvoxmycjimryv\",\"tenantId\":\"cwwp\"},\"id\":\"zgwe\",\"name\":\"ydsx\",\"type\":\"efoh\"}";
+            = "{\"properties\":{\"principalType\":\"Group\",\"principalName\":\"fyiaseqch\",\"objectId\":\"ttzrazisgyki\",\"tenantId\":\"mvanbwzo\"},\"id\":\"nrxxbsojklin\",\"name\":\"mdptys\",\"type\":\"rqsgnzx\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,12 +32,12 @@ public final class AdministratorsMicrosoftEntrasGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         AdministratorMicrosoftEntra response = manager.administratorsMicrosoftEntras()
-            .getWithResponse("owlkjxnqpv", "gf", "tmhqykiz", com.azure.core.util.Context.NONE)
+            .getWithResponse("z", "jopwbeonrlkwz", "qybxceakxcp", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals(PrincipalType.SERVICE_PRINCIPAL, response.principalType());
-        Assertions.assertEquals("aoaf", response.principalName());
-        Assertions.assertEquals("uqvoxmycjimryv", response.objectId());
-        Assertions.assertEquals("cwwp", response.tenantId());
+        Assertions.assertEquals(PrincipalType.GROUP, response.principalType());
+        Assertions.assertEquals("fyiaseqch", response.principalName());
+        Assertions.assertEquals("ttzrazisgyki", response.objectId());
+        Assertions.assertEquals("mvanbwzo", response.tenantId());
     }
 }

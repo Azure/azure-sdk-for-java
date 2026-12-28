@@ -21,7 +21,7 @@ public final class SvmPeersListByParentMockTests {
     @Test
     public void testListByParent() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"provisioningState\":\"Creating\",\"acceptCommand\":\"mugpyvao\",\"anfSvmName\":\"kluwz\",\"externalSvmResourceId\":\"ygz\",\"status\":\"Pending\",\"peerTypes\":[\"Replication\",\"Replication\",\"Replication\",\"Replication\"],\"hybridReplicationResourceIds\":[\"bg\",\"qisqsqkp\",\"mioyjpn\"],\"externalCacheConnectionResourceIds\":[\"iqcpszpmcvq\",\"vrdmvxyrxdh\"]},\"id\":\"qojbxao\",\"name\":\"cgbzxm\",\"type\":\"t\"}]}";
+            = "{\"value\":[{\"properties\":{\"provisioningState\":\"Creating\",\"acceptCommand\":\"ywlunpipcwybs\",\"anfSvmName\":\"ncnpat\",\"externalSvmResourceId\":\"tsaebwfwhxorpwa\",\"status\":\"Error\",\"peerTypes\":[\"Cache\",\"Replication\",\"Replication\",\"Cache\"],\"hybridReplicationResourceIds\":[\"ccylhtrh\",\"hvazjpwexcdr\",\"probzzxezmnrkjgp\"],\"externalCacheConnectionResourceIds\":[\"xsphlokfpmijpdv\",\"vfbhwb\",\"qufv\"]},\"id\":\"nrglaqrwyambhb\",\"name\":\"febzxf\",\"type\":\"jqut\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -30,8 +30,8 @@ public final class SvmPeersListByParentMockTests {
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        PagedIterable<SvmPeer> response
-            = manager.svmPeers().listByParent("bpbokhmml", "dyarnggcjfwblq", "xka", com.azure.core.util.Context.NONE);
+        PagedIterable<SvmPeer> response = manager.svmPeers()
+            .listByParent("eyyjshcybwfuppox", "rcmvouujx", "iikmoxrezsvavlrx", com.azure.core.util.Context.NONE);
 
     }
 }

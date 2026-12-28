@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.datafactory.models.IntegrationRuntimeAutoUpdate;
 import com.azure.resourcemanager.datafactory.models.IntegrationRuntimeInternalChannelEncryptionMode;
@@ -295,13 +294,9 @@ public final class SelfHostedIntegrationRuntimeStatusTypeProperties
      * @throws IOException If an error occurs while reading the SelfHostedIntegrationRuntimeStatusTypeProperties.
      */
     public static SelfHostedIntegrationRuntimeStatusTypeProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SelfHostedIntegrationRuntimeStatusTypeProperties deserializedSelfHostedIntegrationRuntimeStatusTypeProperties
-                = new SelfHostedIntegrationRuntimeStatusTypeProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SelfHostedIntegrationRuntimeStatusTypeProperties::new,
+            (deserializedSelfHostedIntegrationRuntimeStatusTypeProperties, fieldName, reader) -> {
                 if ("createTime".equals(fieldName)) {
                     deserializedSelfHostedIntegrationRuntimeStatusTypeProperties.createTime = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
@@ -352,9 +347,6 @@ public final class SelfHostedIntegrationRuntimeStatusTypeProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSelfHostedIntegrationRuntimeStatusTypeProperties;
-        });
+            });
     }
 }

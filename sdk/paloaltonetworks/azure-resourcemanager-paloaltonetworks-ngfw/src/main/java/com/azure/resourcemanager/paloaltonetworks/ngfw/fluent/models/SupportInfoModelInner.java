@@ -7,7 +7,6 @@ package com.azure.resourcemanager.paloaltonetworks.ngfw.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.EnableStatus;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.RegistrationStatus;
@@ -268,12 +267,8 @@ public final class SupportInfoModelInner implements JsonSerializable<SupportInfo
      * @throws IOException If an error occurs while reading the SupportInfoModelInner.
      */
     public static SupportInfoModelInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SupportInfoModelInner deserializedSupportInfoModelInner = new SupportInfoModelInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.paloaltonetworks.ngfw.implementation.ResourceManagerUtils.readObject(
+            jsonReader, SupportInfoModelInner::new, (deserializedSupportInfoModelInner, fieldName, reader) -> {
                 if ("productSku".equals(fieldName)) {
                     deserializedSupportInfoModelInner.productSku = reader.getString();
                 } else if ("productSerial".equals(fieldName)) {
@@ -308,9 +303,6 @@ public final class SupportInfoModelInner implements JsonSerializable<SupportInfo
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSupportInfoModelInner;
-        });
+            });
     }
 }

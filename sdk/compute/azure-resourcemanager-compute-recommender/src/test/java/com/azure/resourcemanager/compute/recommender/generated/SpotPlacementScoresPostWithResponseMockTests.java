@@ -10,7 +10,9 @@ import com.azure.core.management.profile.AzureProfile;
 import com.azure.core.models.AzureCloud;
 import com.azure.core.test.http.MockHttpResponse;
 import com.azure.resourcemanager.compute.recommender.ComputeRecommenderManager;
+import com.azure.resourcemanager.compute.recommender.models.PlacementScoreValue;
 import com.azure.resourcemanager.compute.recommender.models.ResourceSize;
+import com.azure.resourcemanager.compute.recommender.models.SpotPlacementPriority;
 import com.azure.resourcemanager.compute.recommender.models.SpotPlacementScoresInput;
 import com.azure.resourcemanager.compute.recommender.models.SpotPlacementScoresResponse;
 import java.nio.charset.StandardCharsets;
@@ -24,7 +26,7 @@ public final class SpotPlacementScoresPostWithResponseMockTests {
     @Test
     public void testPostWithResponse() throws Exception {
         String responseStr
-            = "{\"desiredLocations\":[\"wtgrhpdjpj\",\"masxazjpqyegu\",\"lhbxxhejjzzvdud\"],\"desiredSizes\":[{\"sku\":\"lfh\"},{\"sku\":\"wmc\"},{\"sku\":\"pwlbjnpg\"}],\"desiredCount\":1146215181,\"availabilityZones\":true,\"placementScores\":[{\"sku\":\"xnltyfsoppu\",\"region\":\"esnzwde\",\"availabilityZone\":\"avo\",\"score\":\"zdmohctbqvu\",\"isQuotaAvailable\":false},{\"sku\":\"ndnvo\",\"region\":\"ujjugwdkcglh\",\"availabilityZone\":\"azjdyggd\",\"score\":\"ixhbkuofqweykhm\",\"isQuotaAvailable\":true},{\"sku\":\"fyexfwhy\",\"region\":\"i\",\"availabilityZone\":\"yvdcsitynnaa\",\"score\":\"ectehf\",\"isQuotaAvailable\":false}]}";
+            = "{\"desiredLocations\":[\"mbmbexppbh\",\"q\",\"rolfpfp\"],\"desiredSizes\":[{\"sku\":\"bquxigjy\"},{\"sku\":\"zjaoyfhrtxil\"}],\"desiredCount\":1167970761,\"availabilityZones\":false,\"placementScores\":[{\"sku\":\"vlejuvfqa\",\"region\":\"lyxwjkcprbnwbx\",\"availabilityZone\":\"vtb\",\"score\":\"RestrictedSkuNotAvailable\",\"placementPreference\":1314012997},{\"sku\":\"dnrujqguhmuouqfp\",\"region\":\"zw\",\"availabilityZone\":\"g\",\"score\":\"High\",\"placementPreference\":443488526},{\"sku\":\"izgazxu\",\"region\":\"zuckyfi\",\"availabilityZone\":\"fidfvzw\",\"score\":\"RestrictedSkuNotAvailable\",\"placementPreference\":881303294}],\"priority\":\"SpotPlus\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -34,24 +36,26 @@ public final class SpotPlacementScoresPostWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         SpotPlacementScoresResponse response = manager.spotPlacementScores()
-            .postWithResponse("bqqwxrj",
-                new SpotPlacementScoresInput().withDesiredLocations(Arrays.asList("llnwsubi"))
-                    .withDesiredSizes(Arrays.asList(new ResourceSize().withSku("mpmngnzscxaqwoo"),
-                        new ResourceSize().withSku("cbonqvpk"), new ResourceSize().withSku("rxnjeaseipheofl"),
-                        new ResourceSize().withSku("eyy")))
-                    .withDesiredCount(354708232)
-                    .withAvailabilityZones(true),
+            .postWithResponse("ytb",
+                new SpotPlacementScoresInput().withDesiredLocations(Arrays.asList("fouflmmnkzsmo"))
+                    .withDesiredSizes(Arrays.asList(new ResourceSize().withSku("lougpbkw"),
+                        new ResourceSize().withSku("utduqktapspwgcu"), new ResourceSize().withSku("tumkdosvqwhbm")))
+                    .withDesiredCount(1497620633)
+                    .withAvailabilityZones(true)
+                    .withPriority(SpotPlacementPriority.SPOT),
                 com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("wtgrhpdjpj", response.desiredLocations().get(0));
-        Assertions.assertEquals("lfh", response.desiredSizes().get(0).sku());
-        Assertions.assertEquals(1146215181, response.desiredCount());
-        Assertions.assertTrue(response.availabilityZones());
-        Assertions.assertEquals("xnltyfsoppu", response.placementScores().get(0).sku());
-        Assertions.assertEquals("esnzwde", response.placementScores().get(0).region());
-        Assertions.assertEquals("avo", response.placementScores().get(0).availabilityZone());
-        Assertions.assertEquals("zdmohctbqvu", response.placementScores().get(0).score());
-        Assertions.assertFalse(response.placementScores().get(0).isQuotaAvailable());
+        Assertions.assertEquals("mbmbexppbh", response.desiredLocations().get(0));
+        Assertions.assertEquals("bquxigjy", response.desiredSizes().get(0).sku());
+        Assertions.assertEquals(1167970761, response.desiredCount());
+        Assertions.assertFalse(response.availabilityZones());
+        Assertions.assertEquals("vlejuvfqa", response.placementScores().get(0).sku());
+        Assertions.assertEquals("lyxwjkcprbnwbx", response.placementScores().get(0).region());
+        Assertions.assertEquals("vtb", response.placementScores().get(0).availabilityZone());
+        Assertions.assertEquals(PlacementScoreValue.RESTRICTED_SKU_NOT_AVAILABLE,
+            response.placementScores().get(0).score());
+        Assertions.assertEquals(1314012997, response.placementScores().get(0).placementPreference());
+        Assertions.assertEquals(SpotPlacementPriority.SPOT_PLUS, response.priority());
     }
 }

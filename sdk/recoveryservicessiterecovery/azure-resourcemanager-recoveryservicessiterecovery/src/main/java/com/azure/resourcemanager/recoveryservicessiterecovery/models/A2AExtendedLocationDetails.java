@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicessiterecovery.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -84,12 +83,9 @@ public final class A2AExtendedLocationDetails implements JsonSerializable<A2AExt
      * @throws IOException If an error occurs while reading the A2AExtendedLocationDetails.
      */
     public static A2AExtendedLocationDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            A2AExtendedLocationDetails deserializedA2AExtendedLocationDetails = new A2AExtendedLocationDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicessiterecovery.implementation.ResourceManagerUtils.readObject(
+            jsonReader, A2AExtendedLocationDetails::new,
+            (deserializedA2AExtendedLocationDetails, fieldName, reader) -> {
                 if ("primaryExtendedLocation".equals(fieldName)) {
                     deserializedA2AExtendedLocationDetails.primaryExtendedLocation = ExtendedLocation.fromJson(reader);
                 } else if ("recoveryExtendedLocation".equals(fieldName)) {
@@ -97,9 +93,6 @@ public final class A2AExtendedLocationDetails implements JsonSerializable<A2AExt
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedA2AExtendedLocationDetails;
-        });
+            });
     }
 }

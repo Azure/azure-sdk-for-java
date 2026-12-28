@@ -27,6 +27,8 @@ import com.azure.core.implementation.TypeUtil;
 import com.azure.core.implementation.http.UnexpectedExceptionInformation;
 import com.azure.core.implementation.serializer.HttpResponseDecoder;
 import com.azure.core.implementation.serializer.MalformedValueException;
+import com.azure.core.implementation.util.BinaryDataHelper;
+import com.azure.core.implementation.util.FluxByteBufferContent;
 import com.azure.core.implementation.util.HttpUtils;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
@@ -217,6 +219,24 @@ public abstract class RestProxyBase {
         return RESPONSE_CONSTRUCTORS_CACHE.invoke(constructorReflectiveInvoker, response, bodyAsObject);
     }
 
+    /**
+     * Gets the response body as {@link BinaryData} without buffering it. A non-replayable body is tied to the response
+     * so the response is closed when the body terminates.
+     *
+     * @param response The HTTP response.
+     * @return The response body.
+     */
+    static BinaryData getOwnedResponseBody(HttpResponse response) {
+        BinaryData responseBody = response.getBodyAsBinaryData();
+        if (responseBody == null || responseBody.isReplayable()) {
+            return responseBody;
+        }
+
+        ResponseBodyOwner responseBodyOwner = new ResponseBodyOwner(response);
+        return BinaryDataHelper.createBinaryData(new FluxByteBufferContent(
+            responseBodyOwner.getBody(responseBody.toFluxByteBuffer()), responseBody.getLength(), false));
+    }
+
     static final class ResponseBodyOwner implements Closeable {
         private final AtomicBoolean closed = new AtomicBoolean();
         private final HttpResponse response;
@@ -297,18 +317,24 @@ public abstract class RestProxyBase {
 
             methodParser.setSchemeAndHost(args, urlBuilder, serializer);
 
-            // Set the path after host, concatenating the path
-            // segment in the host.
-            if (path != null && !path.isEmpty() && !"/".equals(path)) {
-                String hostPath = urlBuilder.getPath();
-                if (hostPath == null || hostPath.isEmpty() || "/".equals(hostPath) || path.contains("://")) {
-                    urlBuilder.setPath(path);
-                } else {
-                    if (path.startsWith("/")) {
-                        urlBuilder.setPath(hostPath + path);
+            if (path != null && !path.isEmpty()) {
+                // UrlBuilder.parse treats the first segment of a relative path without a leading slash as a host.
+                // Split the original value so that segment is preserved and a query-only value adds no path.
+                int queryStart = path.indexOf('?');
+                String relativePath = queryStart < 0 ? path : path.substring(0, queryStart);
+                if (!relativePath.isEmpty() && !"/".equals(path)) {
+                    String hostPath = urlBuilder.getPath();
+                    if (hostPath == null || hostPath.isEmpty() || "/".equals(hostPath) || path.contains("://")) {
+                        urlBuilder.setPath(relativePath);
+                    } else if (relativePath.startsWith("/")) {
+                        urlBuilder.setPath(hostPath + relativePath);
                     } else {
-                        urlBuilder.setPath(hostPath + "/" + path);
+                        urlBuilder.setPath(hostPath + "/" + relativePath);
                     }
+                }
+
+                if (queryStart >= 0) {
+                    urlBuilder.setQuery(path.substring(queryStart));
                 }
             }
         }

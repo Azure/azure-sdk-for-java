@@ -13,22 +13,22 @@ public final class ElasticVolumeBackupPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ElasticVolumeBackupProperties model = BinaryData.fromString(
-            "{\"elasticBackupPolicyResourceId\":\"uaulxunsm\",\"policyEnforcement\":\"NotEnforced\",\"elasticBackupVaultResourceId\":\"ppxynenls\"}")
+            "{\"elasticBackupPolicyResourceId\":\"zmizakakan\",\"policyEnforcement\":\"Enforced\",\"elasticBackupVaultResourceId\":\"n\"}")
             .toObject(ElasticVolumeBackupProperties.class);
-        Assertions.assertEquals("uaulxunsm", model.elasticBackupPolicyResourceId());
-        Assertions.assertEquals(ElasticVolumePolicyEnforcement.NOT_ENFORCED, model.policyEnforcement());
-        Assertions.assertEquals("ppxynenls", model.elasticBackupVaultResourceId());
+        Assertions.assertEquals("zmizakakan", model.elasticBackupPolicyResourceId());
+        Assertions.assertEquals(ElasticVolumePolicyEnforcement.ENFORCED, model.policyEnforcement());
+        Assertions.assertEquals("n", model.elasticBackupVaultResourceId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ElasticVolumeBackupProperties model
-            = new ElasticVolumeBackupProperties().withElasticBackupPolicyResourceId("uaulxunsm")
-                .withPolicyEnforcement(ElasticVolumePolicyEnforcement.NOT_ENFORCED)
-                .withElasticBackupVaultResourceId("ppxynenls");
+            = new ElasticVolumeBackupProperties().withElasticBackupPolicyResourceId("zmizakakan")
+                .withPolicyEnforcement(ElasticVolumePolicyEnforcement.ENFORCED)
+                .withElasticBackupVaultResourceId("n");
         model = BinaryData.fromObject(model).toObject(ElasticVolumeBackupProperties.class);
-        Assertions.assertEquals("uaulxunsm", model.elasticBackupPolicyResourceId());
-        Assertions.assertEquals(ElasticVolumePolicyEnforcement.NOT_ENFORCED, model.policyEnforcement());
-        Assertions.assertEquals("ppxynenls", model.elasticBackupVaultResourceId());
+        Assertions.assertEquals("zmizakakan", model.elasticBackupPolicyResourceId());
+        Assertions.assertEquals(ElasticVolumePolicyEnforcement.ENFORCED, model.policyEnforcement());
+        Assertions.assertEquals("n", model.elasticBackupVaultResourceId());
     }
 }

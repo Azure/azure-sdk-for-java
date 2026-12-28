@@ -12,11 +12,11 @@ public final class RegionSpecEntityTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RegionSpecEntity model = BinaryData.fromString(
-            "{\"name\":\"jjugwdkcglhslaz\",\"cloud\":\"yggdtjixh\",\"regionName\":\"uofqwe\",\"packages\":[\"menevfyexfwh\",\"bcibvyvdcsitynn\",\"amdecte\",\"f\"]}")
+            "{\"name\":\"ukkfplgmgs\",\"cloud\":\"kjz\",\"regionName\":\"es\",\"packages\":[\"lopwiyig\",\"xpkd\",\"zb\"]}")
             .toObject(RegionSpecEntity.class);
-        Assertions.assertEquals("jjugwdkcglhslaz", model.name());
-        Assertions.assertEquals("yggdtjixh", model.cloud());
-        Assertions.assertEquals("uofqwe", model.regionName());
-        Assertions.assertEquals("menevfyexfwh", model.packages().get(0));
+        Assertions.assertEquals("ukkfplgmgs", model.name());
+        Assertions.assertEquals("kjz", model.cloud());
+        Assertions.assertEquals("es", model.regionName());
+        Assertions.assertEquals("lopwiyig", model.packages().get(0));
     }
 }

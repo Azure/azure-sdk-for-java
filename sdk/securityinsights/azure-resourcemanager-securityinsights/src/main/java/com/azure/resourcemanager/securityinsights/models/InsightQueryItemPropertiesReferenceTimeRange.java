@@ -7,7 +7,6 @@ package com.azure.resourcemanager.securityinsights.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -56,21 +55,14 @@ public final class InsightQueryItemPropertiesReferenceTimeRange
      * @throws IOException If an error occurs while reading the InsightQueryItemPropertiesReferenceTimeRange.
      */
     public static InsightQueryItemPropertiesReferenceTimeRange fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            InsightQueryItemPropertiesReferenceTimeRange deserializedInsightQueryItemPropertiesReferenceTimeRange
-                = new InsightQueryItemPropertiesReferenceTimeRange();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.readObject(jsonReader,
+            InsightQueryItemPropertiesReferenceTimeRange::new,
+            (deserializedInsightQueryItemPropertiesReferenceTimeRange, fieldName, reader) -> {
                 if ("beforeRange".equals(fieldName)) {
                     deserializedInsightQueryItemPropertiesReferenceTimeRange.beforeRange = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedInsightQueryItemPropertiesReferenceTimeRange;
-        });
+            });
     }
 }

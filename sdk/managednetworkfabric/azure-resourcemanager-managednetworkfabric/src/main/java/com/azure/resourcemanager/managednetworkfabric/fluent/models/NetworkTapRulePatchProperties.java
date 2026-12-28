@@ -7,7 +7,6 @@ package com.azure.resourcemanager.managednetworkfabric.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.managednetworkfabric.models.CommonDynamicMatchConfigurationPatch;
 import com.azure.resourcemanager.managednetworkfabric.models.ConfigurationType;
@@ -237,13 +236,8 @@ public final class NetworkTapRulePatchProperties implements JsonSerializable<Net
      * @throws IOException If an error occurs while reading the NetworkTapRulePatchProperties.
      */
     public static NetworkTapRulePatchProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NetworkTapRulePatchProperties deserializedNetworkTapRulePatchProperties
-                = new NetworkTapRulePatchProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.managednetworkfabric.implementation.ResourceManagerUtils.readObject(jsonReader,
+            NetworkTapRulePatchProperties::new, (deserializedNetworkTapRulePatchProperties, fieldName, reader) -> {
                 if ("annotation".equals(fieldName)) {
                     deserializedNetworkTapRulePatchProperties.annotation = reader.getString();
                 } else if ("configurationType".equals(fieldName)) {
@@ -267,9 +261,6 @@ public final class NetworkTapRulePatchProperties implements JsonSerializable<Net
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNetworkTapRulePatchProperties;
-        });
+            });
     }
 }

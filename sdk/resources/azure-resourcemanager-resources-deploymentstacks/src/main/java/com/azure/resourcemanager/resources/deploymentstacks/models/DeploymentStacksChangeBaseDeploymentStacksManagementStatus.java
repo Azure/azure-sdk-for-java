@@ -7,7 +7,6 @@ package com.azure.resourcemanager.resources.deploymentstacks.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -73,13 +72,9 @@ public final class DeploymentStacksChangeBaseDeploymentStacksManagementStatus
      */
     public static DeploymentStacksChangeBaseDeploymentStacksManagementStatus fromJson(JsonReader jsonReader)
         throws IOException {
-        return jsonReader.readObject(reader -> {
-            DeploymentStacksChangeBaseDeploymentStacksManagementStatus deserializedDeploymentStacksChangeBaseDeploymentStacksManagementStatus
-                = new DeploymentStacksChangeBaseDeploymentStacksManagementStatus();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.resources.deploymentstacks.implementation.ResourceManagerUtils.readObject(
+            jsonReader, DeploymentStacksChangeBaseDeploymentStacksManagementStatus::new,
+            (deserializedDeploymentStacksChangeBaseDeploymentStacksManagementStatus, fieldName, reader) -> {
                 if ("before".equals(fieldName)) {
                     deserializedDeploymentStacksChangeBaseDeploymentStacksManagementStatus.before
                         = DeploymentStacksManagementStatus.fromString(reader.getString());
@@ -89,9 +84,6 @@ public final class DeploymentStacksChangeBaseDeploymentStacksManagementStatus
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDeploymentStacksChangeBaseDeploymentStacksManagementStatus;
-        });
+            });
     }
 }

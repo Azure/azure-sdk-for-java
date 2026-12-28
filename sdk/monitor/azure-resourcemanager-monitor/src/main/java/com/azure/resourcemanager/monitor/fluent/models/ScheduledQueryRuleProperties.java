@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.monitor.models.Actions;
 import com.azure.resourcemanager.monitor.models.AlertSeverity;
@@ -570,12 +569,8 @@ public final class ScheduledQueryRuleProperties implements JsonSerializable<Sche
      * @throws IOException If an error occurs while reading the ScheduledQueryRuleProperties.
      */
     public static ScheduledQueryRuleProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ScheduledQueryRuleProperties deserializedScheduledQueryRuleProperties = new ScheduledQueryRuleProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.monitor.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ScheduledQueryRuleProperties::new, (deserializedScheduledQueryRuleProperties, fieldName, reader) -> {
                 if ("createdWithApiVersion".equals(fieldName)) {
                     deserializedScheduledQueryRuleProperties.createdWithApiVersion = reader.getString();
                 } else if ("isLegacyLogAnalyticsRule".equals(fieldName)) {
@@ -628,9 +623,6 @@ public final class ScheduledQueryRuleProperties implements JsonSerializable<Sche
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedScheduledQueryRuleProperties;
-        });
+            });
     }
 }

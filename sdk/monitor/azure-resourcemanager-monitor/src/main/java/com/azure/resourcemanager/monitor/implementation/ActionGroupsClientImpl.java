@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.monitor.implementation;
 
+import static com.azure.resourcemanager.monitor.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.monitor.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.monitor.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,13 +28,11 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.monitor.fluent.ActionGroupsClient;
@@ -228,41 +230,41 @@ public final class ActionGroupsClientImpl implements InnerSupportsGet<ActionGrou
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    /**
-     * Get an action group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param actionGroupName The name of the action group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an action group along with {@link Response} on successful completion of {@link Mono}.
-     */
+    private static final String TWO_ZERO_TWO_FOUR_ONE_ZERO_ZERO_ONE_PREVIEW = "2024-10-01-preview";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private static final String TWO_ZERO_TWO_ONE_ONE_ZERO_ZERO_ONE = "2021-10-01";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ActionGroupResourceInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String actionGroupName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(actionGroupName, "actionGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (actionGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter actionGroupName is required and cannot be null."));
-        }
-        final String apiVersion = "2024-10-01-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, actionGroupName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getByResourceGroup(this.client.getEndpoint(),
+            TWO_ZERO_TWO_FOUR_ONE_ZERO_ZERO_ONE_PREVIEW, this.client.getSubscriptionId(), resourceGroupName,
+            actionGroupName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -279,120 +281,63 @@ public final class ActionGroupsClientImpl implements InnerSupportsGet<ActionGrou
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ActionGroupResourceInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String actionGroupName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(actionGroupName, "actionGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (actionGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter actionGroupName is required and cannot be null."));
-        }
-        final String apiVersion = "2024-10-01-preview";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.getByResourceGroup(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, actionGroupName, accept, context);
+        return service.getByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ONE_ZERO_ZERO_ONE_PREVIEW,
+            this.client.getSubscriptionId(), resourceGroupName, actionGroupName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get an action group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param actionGroupName The name of the action group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an action group on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<ActionGroupResourceInner> getByResourceGroupAsync(String resourceGroupName, String actionGroupName) {
         return getByResourceGroupWithResponseAsync(resourceGroupName, actionGroupName)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get an action group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param actionGroupName The name of the action group.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an action group along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ActionGroupResourceInner> getByResourceGroupWithResponse(String resourceGroupName,
         String actionGroupName, Context context) {
         return getByResourceGroupWithResponseAsync(resourceGroupName, actionGroupName, context).block();
     }
 
-    /**
-     * Get an action group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param actionGroupName The name of the action group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an action group.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ActionGroupResourceInner getByResourceGroup(String resourceGroupName, String actionGroupName) {
         return getByResourceGroupWithResponse(resourceGroupName, actionGroupName, Context.NONE).getValue();
     }
 
-    /**
-     * Create a new action group or update an existing one.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param actionGroupName The name of the action group.
-     * @param actionGroup The action group to create or use for the update.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an action group resource along with {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ActionGroupResourceInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String actionGroupName, ActionGroupResourceInner actionGroup) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(actionGroupName, "actionGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (actionGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter actionGroupName is required and cannot be null."));
-        }
-        if (actionGroup == null) {
-            return Mono.error(new IllegalArgumentException("Parameter actionGroup is required and cannot be null."));
+        if ((validationError = validateNotNull(actionGroup, "actionGroup")) != null) {
+            return Mono.error(validationError);
         } else {
             actionGroup.validate();
         }
-        final String apiVersion = "2024-10-01-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, actionGroupName, contentType, accept, actionGroup,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(),
+            TWO_ZERO_TWO_FOUR_ONE_ZERO_ZERO_ONE_PREVIEW, this.client.getSubscriptionId(), resourceGroupName,
+            actionGroupName, APPLICATION_JSON, APPLICATION_JSON, actionGroup, context), () -> this.client.getContext());
     }
 
     /**
@@ -410,46 +355,28 @@ public final class ActionGroupsClientImpl implements InnerSupportsGet<ActionGrou
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ActionGroupResourceInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String actionGroupName, ActionGroupResourceInner actionGroup, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(actionGroupName, "actionGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (actionGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter actionGroupName is required and cannot be null."));
-        }
-        if (actionGroup == null) {
-            return Mono.error(new IllegalArgumentException("Parameter actionGroup is required and cannot be null."));
+        if ((validationError = validateNotNull(actionGroup, "actionGroup")) != null) {
+            return Mono.error(validationError);
         } else {
             actionGroup.validate();
         }
-        final String apiVersion = "2024-10-01-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.createOrUpdate(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, actionGroupName, contentType, accept, actionGroup, context);
+        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ONE_ZERO_ZERO_ONE_PREVIEW,
+            this.client.getSubscriptionId(), resourceGroupName, actionGroupName, APPLICATION_JSON, APPLICATION_JSON,
+            actionGroup, context);
     }
 
-    /**
-     * Create a new action group or update an existing one.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param actionGroupName The name of the action group.
-     * @param actionGroup The action group to create or use for the update.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an action group resource on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<ActionGroupResourceInner> createOrUpdateAsync(String resourceGroupName, String actionGroupName,
         ActionGroupResourceInner actionGroup) {
@@ -457,85 +384,43 @@ public final class ActionGroupsClientImpl implements InnerSupportsGet<ActionGrou
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Create a new action group or update an existing one.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param actionGroupName The name of the action group.
-     * @param actionGroup The action group to create or use for the update.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an action group resource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ActionGroupResourceInner> createOrUpdateWithResponse(String resourceGroupName,
         String actionGroupName, ActionGroupResourceInner actionGroup, Context context) {
         return createOrUpdateWithResponseAsync(resourceGroupName, actionGroupName, actionGroup, context).block();
     }
 
-    /**
-     * Create a new action group or update an existing one.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param actionGroupName The name of the action group.
-     * @param actionGroup The action group to create or use for the update.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an action group resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ActionGroupResourceInner createOrUpdate(String resourceGroupName, String actionGroupName,
         ActionGroupResourceInner actionGroup) {
         return createOrUpdateWithResponse(resourceGroupName, actionGroupName, actionGroup, Context.NONE).getValue();
     }
 
-    /**
-     * Updates an existing action group's tags. To update other fields use the CreateOrUpdate method.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param actionGroupName The name of the action group.
-     * @param actionGroupPatch Parameters supplied to the operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an action group resource along with {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ActionGroupResourceInner>> updateWithResponseAsync(String resourceGroupName,
         String actionGroupName, ActionGroupPatchBody actionGroupPatch) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(actionGroupName, "actionGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (actionGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter actionGroupName is required and cannot be null."));
-        }
-        if (actionGroupPatch == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter actionGroupPatch is required and cannot be null."));
+        if ((validationError = validateNotNull(actionGroupPatch, "actionGroupPatch")) != null) {
+            return Mono.error(validationError);
         } else {
             actionGroupPatch.validate();
         }
-        final String apiVersion = "2024-10-01-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.update(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                    resourceGroupName, actionGroupName, contentType, accept, actionGroupPatch, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(),
+            TWO_ZERO_TWO_FOUR_ONE_ZERO_ZERO_ONE_PREVIEW, this.client.getSubscriptionId(), resourceGroupName,
+            actionGroupName, APPLICATION_JSON, APPLICATION_JSON, actionGroupPatch, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -553,47 +438,28 @@ public final class ActionGroupsClientImpl implements InnerSupportsGet<ActionGrou
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ActionGroupResourceInner>> updateWithResponseAsync(String resourceGroupName,
         String actionGroupName, ActionGroupPatchBody actionGroupPatch, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(actionGroupName, "actionGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (actionGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter actionGroupName is required and cannot be null."));
-        }
-        if (actionGroupPatch == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter actionGroupPatch is required and cannot be null."));
+        if ((validationError = validateNotNull(actionGroupPatch, "actionGroupPatch")) != null) {
+            return Mono.error(validationError);
         } else {
             actionGroupPatch.validate();
         }
-        final String apiVersion = "2024-10-01-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.update(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-            actionGroupName, contentType, accept, actionGroupPatch, context);
+        return service.update(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ONE_ZERO_ZERO_ONE_PREVIEW,
+            this.client.getSubscriptionId(), resourceGroupName, actionGroupName, APPLICATION_JSON, APPLICATION_JSON,
+            actionGroupPatch, context);
     }
 
-    /**
-     * Updates an existing action group's tags. To update other fields use the CreateOrUpdate method.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param actionGroupName The name of the action group.
-     * @param actionGroupPatch Parameters supplied to the operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an action group resource on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<ActionGroupResourceInner> updateAsync(String resourceGroupName, String actionGroupName,
         ActionGroupPatchBody actionGroupPatch) {
@@ -601,74 +467,37 @@ public final class ActionGroupsClientImpl implements InnerSupportsGet<ActionGrou
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Updates an existing action group's tags. To update other fields use the CreateOrUpdate method.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param actionGroupName The name of the action group.
-     * @param actionGroupPatch Parameters supplied to the operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an action group resource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ActionGroupResourceInner> updateWithResponse(String resourceGroupName, String actionGroupName,
         ActionGroupPatchBody actionGroupPatch, Context context) {
         return updateWithResponseAsync(resourceGroupName, actionGroupName, actionGroupPatch, context).block();
     }
 
-    /**
-     * Updates an existing action group's tags. To update other fields use the CreateOrUpdate method.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param actionGroupName The name of the action group.
-     * @param actionGroupPatch Parameters supplied to the operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an action group resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ActionGroupResourceInner update(String resourceGroupName, String actionGroupName,
         ActionGroupPatchBody actionGroupPatch) {
         return updateWithResponse(resourceGroupName, actionGroupName, actionGroupPatch, Context.NONE).getValue();
     }
 
-    /**
-     * Delete an action group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param actionGroupName The name of the action group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String actionGroupName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(actionGroupName, "actionGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (actionGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter actionGroupName is required and cannot be null."));
-        }
-        final String apiVersion = "2024-10-01-preview";
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, actionGroupName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ONE_ZERO_ZERO_ONE_PREVIEW,
+                this.client.getSubscriptionId(), resourceGroupName, actionGroupName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -685,68 +514,34 @@ public final class ActionGroupsClientImpl implements InnerSupportsGet<ActionGrou
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String actionGroupName,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(actionGroupName, "actionGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (actionGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter actionGroupName is required and cannot be null."));
-        }
-        final String apiVersion = "2024-10-01-preview";
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-            actionGroupName, context);
+        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ONE_ZERO_ZERO_ONE_PREVIEW,
+            this.client.getSubscriptionId(), resourceGroupName, actionGroupName, context);
     }
 
-    /**
-     * Delete an action group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param actionGroupName The name of the action group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> deleteAsync(String resourceGroupName, String actionGroupName) {
         return deleteWithResponseAsync(resourceGroupName, actionGroupName).flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Delete an action group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param actionGroupName The name of the action group.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String resourceGroupName, String actionGroupName, Context context) {
         return deleteWithResponseAsync(resourceGroupName, actionGroupName, context).block();
     }
 
-    /**
-     * Delete an action group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param actionGroupName The name of the action group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String actionGroupName) {
         deleteWithResponse(resourceGroupName, actionGroupName, Context.NONE);
@@ -764,26 +559,19 @@ public final class ActionGroupsClientImpl implements InnerSupportsGet<ActionGrou
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ActionGroupResourceInner>> listByResourceGroupSinglePageAsync(String resourceGroupName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        final String apiVersion = "2024-10-01-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, accept, context))
-            .<PagedResponse<ActionGroupResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ONE_ZERO_ZERO_ONE_PREVIEW,
+                    this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -800,37 +588,21 @@ public final class ActionGroupsClientImpl implements InnerSupportsGet<ActionGrou
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ActionGroupResourceInner>> listByResourceGroupSinglePageAsync(String resourceGroupName,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        final String apiVersion = "2024-10-01-preview";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
-            .listByResourceGroup(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+            .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ONE_ZERO_ZERO_ONE_PREVIEW,
+                this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    /**
-     * Get a list of all action groups in a resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of all action groups in a resource group as paginated response with {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<ActionGroupResourceInner> listByResourceGroupAsync(String resourceGroupName) {
         return new PagedFlux<>(() -> listByResourceGroupSinglePageAsync(resourceGroupName),
@@ -853,30 +625,13 @@ public final class ActionGroupsClientImpl implements InnerSupportsGet<ActionGrou
             nextLink -> listByResourceGroupNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * Get a list of all action groups in a resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of all action groups in a resource group as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ActionGroupResourceInner> listByResourceGroup(String resourceGroupName) {
         return new PagedIterable<>(listByResourceGroupAsync(resourceGroupName));
     }
 
-    /**
-     * Get a list of all action groups in a resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of all action groups in a resource group as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ActionGroupResourceInner> listByResourceGroup(String resourceGroupName, Context context) {
         return new PagedIterable<>(listByResourceGroupAsync(resourceGroupName, context));
@@ -892,22 +647,16 @@ public final class ActionGroupsClientImpl implements InnerSupportsGet<ActionGrou
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ActionGroupResourceInner>> listSinglePageAsync() {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        final String apiVersion = "2024-10-01-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                accept, context))
-            .<PagedResponse<ActionGroupResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ONE_ZERO_ZERO_ONE_PREVIEW,
+                    this.client.getSubscriptionId(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -922,29 +671,18 @@ public final class ActionGroupsClientImpl implements InnerSupportsGet<ActionGrou
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ActionGroupResourceInner>> listSinglePageAsync(Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        final String apiVersion = "2024-10-01-preview";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service
+            .list(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ONE_ZERO_ZERO_ONE_PREVIEW,
+                this.client.getSubscriptionId(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    /**
-     * Get a list of all action groups in a subscription.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of all action groups in a subscription as paginated response with {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<ActionGroupResourceInner> listAsync() {
         return new PagedFlux<>(() -> listSinglePageAsync(),
@@ -966,77 +704,42 @@ public final class ActionGroupsClientImpl implements InnerSupportsGet<ActionGrou
             nextLink -> listBySubscriptionIdNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * Get a list of all action groups in a subscription.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of all action groups in a subscription as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ActionGroupResourceInner> list() {
         return new PagedIterable<>(listAsync());
     }
 
-    /**
-     * Get a list of all action groups in a subscription.
-     * 
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of all action groups in a subscription as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ActionGroupResourceInner> list(Context context) {
         return new PagedIterable<>(listAsync(context));
     }
 
-    /**
-     * Send test notifications to a set of provided receivers.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param actionGroupName The name of the action group.
-     * @param notificationRequest The notification request body which includes the contact details.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the details of the test notification results along with {@link Response} on successful completion of
-     * {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> createNotificationsAtActionGroupResourceLevelWithResponseAsync(
         String resourceGroupName, String actionGroupName, NotificationRequestBody notificationRequest) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(actionGroupName, "actionGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (actionGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter actionGroupName is required and cannot be null."));
-        }
-        if (notificationRequest == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter notificationRequest is required and cannot be null."));
+        if ((validationError = validateNotNull(notificationRequest, "notificationRequest")) != null) {
+            return Mono.error(validationError);
         } else {
             notificationRequest.validate();
         }
-        final String apiVersion = "2024-10-01-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createNotificationsAtActionGroupResourceLevel(this.client.getEndpoint(),
-                apiVersion, this.client.getSubscriptionId(), resourceGroupName, actionGroupName, contentType, accept,
-                notificationRequest, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.createNotificationsAtActionGroupResourceLevel(this.client.getEndpoint(),
+                TWO_ZERO_TWO_FOUR_ONE_ZERO_ZERO_ONE_PREVIEW, this.client.getSubscriptionId(), resourceGroupName,
+                actionGroupName, APPLICATION_JSON, APPLICATION_JSON, notificationRequest, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1056,48 +759,28 @@ public final class ActionGroupsClientImpl implements InnerSupportsGet<ActionGrou
     private Mono<Response<Flux<ByteBuffer>>> createNotificationsAtActionGroupResourceLevelWithResponseAsync(
         String resourceGroupName, String actionGroupName, NotificationRequestBody notificationRequest,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(actionGroupName, "actionGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (actionGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter actionGroupName is required and cannot be null."));
-        }
-        if (notificationRequest == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter notificationRequest is required and cannot be null."));
+        if ((validationError = validateNotNull(notificationRequest, "notificationRequest")) != null) {
+            return Mono.error(validationError);
         } else {
             notificationRequest.validate();
         }
-        final String apiVersion = "2024-10-01-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.createNotificationsAtActionGroupResourceLevel(this.client.getEndpoint(), apiVersion,
-            this.client.getSubscriptionId(), resourceGroupName, actionGroupName, contentType, accept,
-            notificationRequest, context);
+        return service.createNotificationsAtActionGroupResourceLevel(this.client.getEndpoint(),
+            TWO_ZERO_TWO_FOUR_ONE_ZERO_ZERO_ONE_PREVIEW, this.client.getSubscriptionId(), resourceGroupName,
+            actionGroupName, APPLICATION_JSON, APPLICATION_JSON, notificationRequest, context);
     }
 
-    /**
-     * Send test notifications to a set of provided receivers.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param actionGroupName The name of the action group.
-     * @param notificationRequest The notification request body which includes the contact details.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of the details of the test notification results.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<TestNotificationDetailsResponseInner>, TestNotificationDetailsResponseInner>
         beginCreateNotificationsAtActionGroupResourceLevelAsync(String resourceGroupName, String actionGroupName,
@@ -1133,17 +816,7 @@ public final class ActionGroupsClientImpl implements InnerSupportsGet<ActionGrou
             TestNotificationDetailsResponseInner.class, context);
     }
 
-    /**
-     * Send test notifications to a set of provided receivers.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param actionGroupName The name of the action group.
-     * @param notificationRequest The notification request body which includes the contact details.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the details of the test notification results.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<TestNotificationDetailsResponseInner>, TestNotificationDetailsResponseInner>
         beginCreateNotificationsAtActionGroupResourceLevel(String resourceGroupName, String actionGroupName,
@@ -1154,18 +827,7 @@ public final class ActionGroupsClientImpl implements InnerSupportsGet<ActionGrou
             .getSyncPoller();
     }
 
-    /**
-     * Send test notifications to a set of provided receivers.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param actionGroupName The name of the action group.
-     * @param notificationRequest The notification request body which includes the contact details.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the details of the test notification results.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<TestNotificationDetailsResponseInner>, TestNotificationDetailsResponseInner>
         beginCreateNotificationsAtActionGroupResourceLevel(String resourceGroupName, String actionGroupName,
@@ -1176,17 +838,7 @@ public final class ActionGroupsClientImpl implements InnerSupportsGet<ActionGrou
             .getSyncPoller();
     }
 
-    /**
-     * Send test notifications to a set of provided receivers.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param actionGroupName The name of the action group.
-     * @param notificationRequest The notification request body which includes the contact details.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the details of the test notification results on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<TestNotificationDetailsResponseInner> createNotificationsAtActionGroupResourceLevelAsync(
         String resourceGroupName, String actionGroupName, NotificationRequestBody notificationRequest) {
@@ -1214,17 +866,7 @@ public final class ActionGroupsClientImpl implements InnerSupportsGet<ActionGrou
             notificationRequest, context).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Send test notifications to a set of provided receivers.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param actionGroupName The name of the action group.
-     * @param notificationRequest The notification request body which includes the contact details.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the details of the test notification results.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public TestNotificationDetailsResponseInner createNotificationsAtActionGroupResourceLevel(String resourceGroupName,
         String actionGroupName, NotificationRequestBody notificationRequest) {
@@ -1232,18 +874,7 @@ public final class ActionGroupsClientImpl implements InnerSupportsGet<ActionGrou
             notificationRequest).block();
     }
 
-    /**
-     * Send test notifications to a set of provided receivers.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param actionGroupName The name of the action group.
-     * @param notificationRequest The notification request body which includes the contact details.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the details of the test notification results.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public TestNotificationDetailsResponseInner createNotificationsAtActionGroupResourceLevel(String resourceGroupName,
         String actionGroupName, NotificationRequestBody notificationRequest, Context context) {
@@ -1251,48 +882,27 @@ public final class ActionGroupsClientImpl implements InnerSupportsGet<ActionGrou
             notificationRequest, context).block();
     }
 
-    /**
-     * Get the test notifications by the notification id.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param actionGroupName The name of the action group.
-     * @param notificationId The notification id.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the test notifications by the notification id along with {@link Response} on successful completion of
-     * {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<TestNotificationDetailsResponseInner>>
         getTestNotificationsAtActionGroupResourceLevelWithResponseAsync(String resourceGroupName,
             String actionGroupName, String notificationId) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(actionGroupName, "actionGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (actionGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter actionGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(notificationId, "notificationId")) != null) {
+            return Mono.error(validationError);
         }
-        if (notificationId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter notificationId is required and cannot be null."));
-        }
-        final String apiVersion = "2024-10-01-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getTestNotificationsAtActionGroupResourceLevel(this.client.getEndpoint(),
-                apiVersion, this.client.getSubscriptionId(), resourceGroupName, actionGroupName, notificationId, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getTestNotificationsAtActionGroupResourceLevel(this.client.getEndpoint(),
+            TWO_ZERO_TWO_FOUR_ONE_ZERO_ZERO_ONE_PREVIEW, this.client.getSubscriptionId(), resourceGroupName,
+            actionGroupName, notificationId, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -1312,43 +922,26 @@ public final class ActionGroupsClientImpl implements InnerSupportsGet<ActionGrou
     private Mono<Response<TestNotificationDetailsResponseInner>>
         getTestNotificationsAtActionGroupResourceLevelWithResponseAsync(String resourceGroupName,
             String actionGroupName, String notificationId, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(actionGroupName, "actionGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (actionGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter actionGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(notificationId, "notificationId")) != null) {
+            return Mono.error(validationError);
         }
-        if (notificationId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter notificationId is required and cannot be null."));
-        }
-        final String apiVersion = "2024-10-01-preview";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.getTestNotificationsAtActionGroupResourceLevel(this.client.getEndpoint(), apiVersion,
-            this.client.getSubscriptionId(), resourceGroupName, actionGroupName, notificationId, accept, context);
+        return service.getTestNotificationsAtActionGroupResourceLevel(this.client.getEndpoint(),
+            TWO_ZERO_TWO_FOUR_ONE_ZERO_ZERO_ONE_PREVIEW, this.client.getSubscriptionId(), resourceGroupName,
+            actionGroupName, notificationId, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get the test notifications by the notification id.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param actionGroupName The name of the action group.
-     * @param notificationId The notification id.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the test notifications by the notification id on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<TestNotificationDetailsResponseInner> getTestNotificationsAtActionGroupResourceLevelAsync(
         String resourceGroupName, String actionGroupName, String notificationId) {
@@ -1356,18 +949,7 @@ public final class ActionGroupsClientImpl implements InnerSupportsGet<ActionGrou
             notificationId).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get the test notifications by the notification id.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param actionGroupName The name of the action group.
-     * @param notificationId The notification id.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the test notifications by the notification id along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<TestNotificationDetailsResponseInner> getTestNotificationsAtActionGroupResourceLevelWithResponse(
         String resourceGroupName, String actionGroupName, String notificationId, Context context) {
@@ -1375,17 +957,7 @@ public final class ActionGroupsClientImpl implements InnerSupportsGet<ActionGrou
             notificationId, context).block();
     }
 
-    /**
-     * Get the test notifications by the notification id.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param actionGroupName The name of the action group.
-     * @param notificationId The notification id.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the test notifications by the notification id.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public TestNotificationDetailsResponseInner getTestNotificationsAtActionGroupResourceLevel(String resourceGroupName,
         String actionGroupName, String notificationId) {
@@ -1393,48 +965,28 @@ public final class ActionGroupsClientImpl implements InnerSupportsGet<ActionGrou
             notificationId, Context.NONE).getValue();
     }
 
-    /**
-     * Enable a receiver in an action group. This changes the receiver's status from Disabled to Enabled. This operation
-     * is only supported for Email or SMS receivers.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param actionGroupName The name of the action group.
-     * @param enableRequest The receiver to re-enable.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws ManagementException thrown if the request is rejected by server on status code 409.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> enableReceiverWithResponseAsync(String resourceGroupName, String actionGroupName,
         EnableRequest enableRequest) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(actionGroupName, "actionGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (actionGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter actionGroupName is required and cannot be null."));
-        }
-        if (enableRequest == null) {
-            return Mono.error(new IllegalArgumentException("Parameter enableRequest is required and cannot be null."));
+        if ((validationError = validateNotNull(enableRequest, "enableRequest")) != null) {
+            return Mono.error(validationError);
         } else {
             enableRequest.validate();
         }
-        final String apiVersion = "2024-10-01-preview";
-        final String contentType = "application/json";
-        return FluxUtil.withContext(context -> service.enableReceiver(this.client.getEndpoint(), apiVersion,
-            this.client.getSubscriptionId(), resourceGroupName, actionGroupName, contentType, enableRequest, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.enableReceiver(this.client.getEndpoint(),
+            TWO_ZERO_TWO_FOUR_ONE_ZERO_ZERO_ONE_PREVIEW, this.client.getSubscriptionId(), resourceGroupName,
+            actionGroupName, APPLICATION_JSON, enableRequest, context), () -> this.client.getContext());
     }
 
     /**
@@ -1454,47 +1006,28 @@ public final class ActionGroupsClientImpl implements InnerSupportsGet<ActionGrou
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> enableReceiverWithResponseAsync(String resourceGroupName, String actionGroupName,
         EnableRequest enableRequest, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(actionGroupName, "actionGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (actionGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter actionGroupName is required and cannot be null."));
-        }
-        if (enableRequest == null) {
-            return Mono.error(new IllegalArgumentException("Parameter enableRequest is required and cannot be null."));
+        if ((validationError = validateNotNull(enableRequest, "enableRequest")) != null) {
+            return Mono.error(validationError);
         } else {
             enableRequest.validate();
         }
-        final String apiVersion = "2024-10-01-preview";
-        final String contentType = "application/json";
         context = this.client.mergeContext(context);
-        return service.enableReceiver(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, actionGroupName, contentType, enableRequest, context);
+        return service.enableReceiver(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ONE_ZERO_ZERO_ONE_PREVIEW,
+            this.client.getSubscriptionId(), resourceGroupName, actionGroupName, APPLICATION_JSON, enableRequest,
+            context);
     }
 
-    /**
-     * Enable a receiver in an action group. This changes the receiver's status from Disabled to Enabled. This operation
-     * is only supported for Email or SMS receivers.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param actionGroupName The name of the action group.
-     * @param enableRequest The receiver to re-enable.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws ManagementException thrown if the request is rejected by server on status code 409.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> enableReceiverAsync(String resourceGroupName, String actionGroupName,
         EnableRequest enableRequest) {
@@ -1502,85 +1035,41 @@ public final class ActionGroupsClientImpl implements InnerSupportsGet<ActionGrou
             .flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Enable a receiver in an action group. This changes the receiver's status from Disabled to Enabled. This operation
-     * is only supported for Email or SMS receivers.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param actionGroupName The name of the action group.
-     * @param enableRequest The receiver to re-enable.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws ManagementException thrown if the request is rejected by server on status code 409.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> enableReceiverWithResponse(String resourceGroupName, String actionGroupName,
         EnableRequest enableRequest, Context context) {
         return enableReceiverWithResponseAsync(resourceGroupName, actionGroupName, enableRequest, context).block();
     }
 
-    /**
-     * Enable a receiver in an action group. This changes the receiver's status from Disabled to Enabled. This operation
-     * is only supported for Email or SMS receivers.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param actionGroupName The name of the action group.
-     * @param enableRequest The receiver to re-enable.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws ManagementException thrown if the request is rejected by server on status code 409.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void enableReceiver(String resourceGroupName, String actionGroupName, EnableRequest enableRequest) {
         enableReceiverWithResponse(resourceGroupName, actionGroupName, enableRequest, Context.NONE);
     }
 
-    /**
-     * Gets a specified NSP configuration for specified action group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param actionGroupName The name of the action group.
-     * @param networkSecurityPerimeterConfigurationName The name for a network security perimeter configuration.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a specified NSP configuration for specified action group along with {@link Response} on successful
-     * completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<NetworkSecurityPerimeterConfigurationInner>> getNSPWithResponseAsync(String resourceGroupName,
         String actionGroupName, String networkSecurityPerimeterConfigurationName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(actionGroupName, "actionGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (actionGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter actionGroupName is required and cannot be null."));
+        if ((validationError
+            = validateNotNull(networkSecurityPerimeterConfigurationName, "networkSecurityPerimeterConfigurationName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (networkSecurityPerimeterConfigurationName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter networkSecurityPerimeterConfigurationName is required and cannot be null."));
-        }
-        final String apiVersion = "2021-10-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.getNSP(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                    resourceGroupName, actionGroupName, networkSecurityPerimeterConfigurationName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getNSP(this.client.getEndpoint(), TWO_ZERO_TWO_ONE_ONE_ZERO_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, actionGroupName,
+            networkSecurityPerimeterConfigurationName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -1599,44 +1088,28 @@ public final class ActionGroupsClientImpl implements InnerSupportsGet<ActionGrou
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<NetworkSecurityPerimeterConfigurationInner>> getNSPWithResponseAsync(String resourceGroupName,
         String actionGroupName, String networkSecurityPerimeterConfigurationName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(actionGroupName, "actionGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (actionGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter actionGroupName is required and cannot be null."));
+        if ((validationError
+            = validateNotNull(networkSecurityPerimeterConfigurationName, "networkSecurityPerimeterConfigurationName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (networkSecurityPerimeterConfigurationName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter networkSecurityPerimeterConfigurationName is required and cannot be null."));
-        }
-        final String apiVersion = "2021-10-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.getNSP(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-            actionGroupName, networkSecurityPerimeterConfigurationName, accept, context);
+        return service.getNSP(this.client.getEndpoint(), TWO_ZERO_TWO_ONE_ONE_ZERO_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, actionGroupName,
+            networkSecurityPerimeterConfigurationName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets a specified NSP configuration for specified action group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param actionGroupName The name of the action group.
-     * @param networkSecurityPerimeterConfigurationName The name for a network security perimeter configuration.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a specified NSP configuration for specified action group on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<NetworkSecurityPerimeterConfigurationInner> getNSPAsync(String resourceGroupName,
         String actionGroupName, String networkSecurityPerimeterConfigurationName) {
@@ -1644,18 +1117,7 @@ public final class ActionGroupsClientImpl implements InnerSupportsGet<ActionGrou
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets a specified NSP configuration for specified action group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param actionGroupName The name of the action group.
-     * @param networkSecurityPerimeterConfigurationName The name for a network security perimeter configuration.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a specified NSP configuration for specified action group along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<NetworkSecurityPerimeterConfigurationInner> getNSPWithResponse(String resourceGroupName,
         String actionGroupName, String networkSecurityPerimeterConfigurationName, Context context) {
@@ -1663,17 +1125,7 @@ public final class ActionGroupsClientImpl implements InnerSupportsGet<ActionGrou
             context).block();
     }
 
-    /**
-     * Gets a specified NSP configuration for specified action group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param actionGroupName The name of the action group.
-     * @param networkSecurityPerimeterConfigurationName The name for a network security perimeter configuration.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a specified NSP configuration for specified action group.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public NetworkSecurityPerimeterConfigurationInner getNSP(String resourceGroupName, String actionGroupName,
         String networkSecurityPerimeterConfigurationName) {
@@ -1695,31 +1147,22 @@ public final class ActionGroupsClientImpl implements InnerSupportsGet<ActionGrou
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<NetworkSecurityPerimeterConfigurationInner>>
         listNSPSinglePageAsync(String resourceGroupName, String actionGroupName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(actionGroupName, "actionGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (actionGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter actionGroupName is required and cannot be null."));
-        }
-        final String apiVersion = "2021-10-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listNSP(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, actionGroupName, accept, context))
-            .<PagedResponse<NetworkSecurityPerimeterConfigurationInner>>map(
-                res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                    res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listNSP(this.client.getEndpoint(), TWO_ZERO_TWO_ONE_ONE_ZERO_ZERO_ONE, this.client.getSubscriptionId(),
+                    resourceGroupName, actionGroupName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1737,42 +1180,24 @@ public final class ActionGroupsClientImpl implements InnerSupportsGet<ActionGrou
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<NetworkSecurityPerimeterConfigurationInner>>
         listNSPSinglePageAsync(String resourceGroupName, String actionGroupName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(actionGroupName, "actionGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (actionGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter actionGroupName is required and cannot be null."));
-        }
-        final String apiVersion = "2021-10-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
-            .listNSP(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-                actionGroupName, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+            .listNSP(this.client.getEndpoint(), TWO_ZERO_TWO_ONE_ONE_ZERO_ZERO_ONE, this.client.getSubscriptionId(),
+                resourceGroupName, actionGroupName, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    /**
-     * Gets a list of NSP configurations for specified action group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param actionGroupName The name of the action group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of NSP configurations for specified action group as paginated response with {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<NetworkSecurityPerimeterConfigurationInner> listNSPAsync(String resourceGroupName,
         String actionGroupName) {
@@ -1798,79 +1223,42 @@ public final class ActionGroupsClientImpl implements InnerSupportsGet<ActionGrou
             nextLink -> listNSPNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * Gets a list of NSP configurations for specified action group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param actionGroupName The name of the action group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of NSP configurations for specified action group as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<NetworkSecurityPerimeterConfigurationInner> listNSP(String resourceGroupName,
         String actionGroupName) {
         return new PagedIterable<>(listNSPAsync(resourceGroupName, actionGroupName));
     }
 
-    /**
-     * Gets a list of NSP configurations for specified action group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param actionGroupName The name of the action group.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of NSP configurations for specified action group as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<NetworkSecurityPerimeterConfigurationInner> listNSP(String resourceGroupName,
         String actionGroupName, Context context) {
         return new PagedIterable<>(listNSPAsync(resourceGroupName, actionGroupName, context));
     }
 
-    /**
-     * Reconciles a specified NSP configuration for specified action group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param actionGroupName The name of the action group.
-     * @param networkSecurityPerimeterConfigurationName The name for a network security perimeter configuration.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> reconcileNSPWithResponseAsync(String resourceGroupName,
         String actionGroupName, String networkSecurityPerimeterConfigurationName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(actionGroupName, "actionGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (actionGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter actionGroupName is required and cannot be null."));
+        if ((validationError
+            = validateNotNull(networkSecurityPerimeterConfigurationName, "networkSecurityPerimeterConfigurationName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (networkSecurityPerimeterConfigurationName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter networkSecurityPerimeterConfigurationName is required and cannot be null."));
-        }
-        final String apiVersion = "2021-10-01";
-        return FluxUtil
-            .withContext(
-                context -> service.reconcileNSP(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                    resourceGroupName, actionGroupName, networkSecurityPerimeterConfigurationName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.reconcileNSP(this.client.getEndpoint(),
+            TWO_ZERO_TWO_ONE_ONE_ZERO_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, actionGroupName,
+            networkSecurityPerimeterConfigurationName, context), () -> this.client.getContext());
     }
 
     /**
@@ -1888,43 +1276,28 @@ public final class ActionGroupsClientImpl implements InnerSupportsGet<ActionGrou
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> reconcileNSPWithResponseAsync(String resourceGroupName,
         String actionGroupName, String networkSecurityPerimeterConfigurationName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(actionGroupName, "actionGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (actionGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter actionGroupName is required and cannot be null."));
+        if ((validationError
+            = validateNotNull(networkSecurityPerimeterConfigurationName, "networkSecurityPerimeterConfigurationName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (networkSecurityPerimeterConfigurationName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter networkSecurityPerimeterConfigurationName is required and cannot be null."));
-        }
-        final String apiVersion = "2021-10-01";
         context = this.client.mergeContext(context);
-        return service.reconcileNSP(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, actionGroupName, networkSecurityPerimeterConfigurationName, context);
+        return service.reconcileNSP(this.client.getEndpoint(), TWO_ZERO_TWO_ONE_ONE_ZERO_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, actionGroupName,
+            networkSecurityPerimeterConfigurationName, context);
     }
 
-    /**
-     * Reconciles a specified NSP configuration for specified action group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param actionGroupName The name of the action group.
-     * @param networkSecurityPerimeterConfigurationName The name for a network security perimeter configuration.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginReconcileNSPAsync(String resourceGroupName, String actionGroupName,
         String networkSecurityPerimeterConfigurationName) {
@@ -1956,17 +1329,7 @@ public final class ActionGroupsClientImpl implements InnerSupportsGet<ActionGrou
             context);
     }
 
-    /**
-     * Reconciles a specified NSP configuration for specified action group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param actionGroupName The name of the action group.
-     * @param networkSecurityPerimeterConfigurationName The name for a network security perimeter configuration.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginReconcileNSP(String resourceGroupName, String actionGroupName,
         String networkSecurityPerimeterConfigurationName) {
@@ -1975,18 +1338,7 @@ public final class ActionGroupsClientImpl implements InnerSupportsGet<ActionGrou
             .getSyncPoller();
     }
 
-    /**
-     * Reconciles a specified NSP configuration for specified action group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param actionGroupName The name of the action group.
-     * @param networkSecurityPerimeterConfigurationName The name for a network security perimeter configuration.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginReconcileNSP(String resourceGroupName, String actionGroupName,
         String networkSecurityPerimeterConfigurationName, Context context) {
@@ -1996,17 +1348,7 @@ public final class ActionGroupsClientImpl implements InnerSupportsGet<ActionGrou
             .getSyncPoller();
     }
 
-    /**
-     * Reconciles a specified NSP configuration for specified action group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param actionGroupName The name of the action group.
-     * @param networkSecurityPerimeterConfigurationName The name for a network security perimeter configuration.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> reconcileNSPAsync(String resourceGroupName, String actionGroupName,
         String networkSecurityPerimeterConfigurationName) {
@@ -2034,33 +1376,14 @@ public final class ActionGroupsClientImpl implements InnerSupportsGet<ActionGrou
             context).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Reconciles a specified NSP configuration for specified action group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param actionGroupName The name of the action group.
-     * @param networkSecurityPerimeterConfigurationName The name for a network security perimeter configuration.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void reconcileNSP(String resourceGroupName, String actionGroupName,
         String networkSecurityPerimeterConfigurationName) {
         reconcileNSPAsync(resourceGroupName, actionGroupName, networkSecurityPerimeterConfigurationName).block();
     }
 
-    /**
-     * Reconciles a specified NSP configuration for specified action group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param actionGroupName The name of the action group.
-     * @param networkSecurityPerimeterConfigurationName The name for a network security perimeter configuration.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void reconcileNSP(String resourceGroupName, String actionGroupName,
         String networkSecurityPerimeterConfigurationName, Context context) {
@@ -2080,20 +1403,17 @@ public final class ActionGroupsClientImpl implements InnerSupportsGet<ActionGrou
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ActionGroupResourceInner>> listByResourceGroupNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ActionGroupResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2110,18 +1430,16 @@ public final class ActionGroupsClientImpl implements InnerSupportsGet<ActionGrou
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ActionGroupResourceInner>> listByResourceGroupNextSinglePageAsync(String nextLink,
         Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     /**
@@ -2136,20 +1454,17 @@ public final class ActionGroupsClientImpl implements InnerSupportsGet<ActionGrou
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ActionGroupResourceInner>> listBySubscriptionIdNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listBySubscriptionIdNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ActionGroupResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listBySubscriptionIdNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2166,18 +1481,16 @@ public final class ActionGroupsClientImpl implements InnerSupportsGet<ActionGrou
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ActionGroupResourceInner>> listBySubscriptionIdNextSinglePageAsync(String nextLink,
         Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listBySubscriptionIdNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listBySubscriptionIdNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     /**
@@ -2193,20 +1506,17 @@ public final class ActionGroupsClientImpl implements InnerSupportsGet<ActionGrou
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<NetworkSecurityPerimeterConfigurationInner>>
         listNSPNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listNSPNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<NetworkSecurityPerimeterConfigurationInner>>map(
-                res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                    res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNSPNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2223,17 +1533,15 @@ public final class ActionGroupsClientImpl implements InnerSupportsGet<ActionGrou
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<NetworkSecurityPerimeterConfigurationInner>> listNSPNextSinglePageAsync(String nextLink,
         Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listNSPNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listNSPNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

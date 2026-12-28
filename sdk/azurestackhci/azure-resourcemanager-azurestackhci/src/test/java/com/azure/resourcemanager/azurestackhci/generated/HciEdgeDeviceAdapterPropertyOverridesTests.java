@@ -10,8 +10,8 @@ import com.azure.resourcemanager.azurestackhci.models.HciEdgeDeviceAdapterProper
 public final class HciEdgeDeviceAdapterPropertyOverridesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        HciEdgeDeviceAdapterPropertyOverrides model = BinaryData
-            .fromString("{\"jumboPacket\":\"w\",\"networkDirect\":\"ilkmk\",\"networkDirectTechnology\":\"olvdnd\"}")
+        HciEdgeDeviceAdapterPropertyOverrides model = BinaryData.fromString(
+            "{\"jumboPacket\":\"occsr\",\"networkDirect\":\"zihmipgawtxxpky\",\"networkDirectTechnology\":\"xcjxgrytfmpcy\"}")
             .toObject(HciEdgeDeviceAdapterPropertyOverrides.class);
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.loganalytics.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.loganalytics.models.LinkedServiceEntityStatus;
 import java.io.IOException;
@@ -126,12 +125,8 @@ public final class LinkedServiceProperties implements JsonSerializable<LinkedSer
      * @throws IOException If an error occurs while reading the LinkedServiceProperties.
      */
     public static LinkedServiceProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            LinkedServiceProperties deserializedLinkedServiceProperties = new LinkedServiceProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.loganalytics.implementation.ResourceManagerUtils.readObject(jsonReader,
+            LinkedServiceProperties::new, (deserializedLinkedServiceProperties, fieldName, reader) -> {
                 if ("resourceId".equals(fieldName)) {
                     deserializedLinkedServiceProperties.resourceId = reader.getString();
                 } else if ("writeAccessResourceId".equals(fieldName)) {
@@ -142,9 +137,6 @@ public final class LinkedServiceProperties implements JsonSerializable<LinkedSer
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedLinkedServiceProperties;
-        });
+            });
     }
 }

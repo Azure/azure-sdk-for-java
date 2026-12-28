@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.storage.implementation;
 
+import static com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,13 +28,11 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.storage.fluent.StorageTaskAssignmentsClient;
@@ -139,49 +141,40 @@ public final class StorageTaskAssignmentsClientImpl implements StorageTaskAssign
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    /**
-     * Get the storage task assignment properties.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the storage account within the specified resource group. Storage account names
-     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
-     * @param storageTaskAssignmentName The name of the storage task assignment within the specified resource group.
-     * Storage task assignment names must be between 3 and 24 characters in length and use numbers and lower-case
-     * letters only.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the storage task assignment properties along with {@link Response} on successful completion of
-     * {@link Mono}.
-     */
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<StorageTaskAssignmentInner>> getWithResponseAsync(String resourceGroupName, String accountName,
         String storageTaskAssignmentName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(storageTaskAssignmentName, "storageTaskAssignmentName")) != null) {
+            return Mono.error(validationError);
         }
-        if (storageTaskAssignmentName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter storageTaskAssignmentName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, storageTaskAssignmentName, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, accountName, storageTaskAssignmentName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -203,45 +196,25 @@ public final class StorageTaskAssignmentsClientImpl implements StorageTaskAssign
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<StorageTaskAssignmentInner>> getWithResponseAsync(String resourceGroupName,
         String accountName, String storageTaskAssignmentName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(storageTaskAssignmentName, "storageTaskAssignmentName")) != null) {
+            return Mono.error(validationError);
         }
-        if (storageTaskAssignmentName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter storageTaskAssignmentName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.get(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, accountName, storageTaskAssignmentName, accept, context);
+            resourceGroupName, accountName, storageTaskAssignmentName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get the storage task assignment properties.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the storage account within the specified resource group. Storage account names
-     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
-     * @param storageTaskAssignmentName The name of the storage task assignment within the specified resource group.
-     * Storage task assignment names must be between 3 and 24 characters in length and use numbers and lower-case
-     * letters only.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the storage task assignment properties on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<StorageTaskAssignmentInner> getAsync(String resourceGroupName, String accountName,
         String storageTaskAssignmentName) {
@@ -249,99 +222,45 @@ public final class StorageTaskAssignmentsClientImpl implements StorageTaskAssign
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get the storage task assignment properties.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the storage account within the specified resource group. Storage account names
-     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
-     * @param storageTaskAssignmentName The name of the storage task assignment within the specified resource group.
-     * Storage task assignment names must be between 3 and 24 characters in length and use numbers and lower-case
-     * letters only.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the storage task assignment properties along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<StorageTaskAssignmentInner> getWithResponse(String resourceGroupName, String accountName,
         String storageTaskAssignmentName, Context context) {
         return getWithResponseAsync(resourceGroupName, accountName, storageTaskAssignmentName, context).block();
     }
 
-    /**
-     * Get the storage task assignment properties.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the storage account within the specified resource group. Storage account names
-     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
-     * @param storageTaskAssignmentName The name of the storage task assignment within the specified resource group.
-     * Storage task assignment names must be between 3 and 24 characters in length and use numbers and lower-case
-     * letters only.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the storage task assignment properties.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public StorageTaskAssignmentInner get(String resourceGroupName, String accountName,
         String storageTaskAssignmentName) {
         return getWithResponse(resourceGroupName, accountName, storageTaskAssignmentName, Context.NONE).getValue();
     }
 
-    /**
-     * Asynchronously creates a new storage task assignment sub-resource with the specified parameters. If a storage
-     * task assignment is already created and a subsequent create request is issued with different properties, the
-     * storage task assignment properties will be updated. If a storage task assignment is already created and a
-     * subsequent create or update request is issued with the exact same set of properties, the request will succeed.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the storage account within the specified resource group. Storage account names
-     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
-     * @param storageTaskAssignmentName The name of the storage task assignment within the specified resource group.
-     * Storage task assignment names must be between 3 and 24 characters in length and use numbers and lower-case
-     * letters only.
-     * @param parameters The parameters to create a Storage Task Assignment.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the storage task assignment along with {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> createWithResponseAsync(String resourceGroupName, String accountName,
         String storageTaskAssignmentName, StorageTaskAssignmentInner parameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(storageTaskAssignmentName, "storageTaskAssignmentName")) != null) {
+            return Mono.error(validationError);
         }
-        if (storageTaskAssignmentName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter storageTaskAssignmentName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, storageTaskAssignmentName, contentType,
-                accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, accountName, storageTaskAssignmentName,
+            APPLICATION_JSON, APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -366,55 +285,31 @@ public final class StorageTaskAssignmentsClientImpl implements StorageTaskAssign
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createWithResponseAsync(String resourceGroupName, String accountName,
         String storageTaskAssignmentName, StorageTaskAssignmentInner parameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(storageTaskAssignmentName, "storageTaskAssignmentName")) != null) {
+            return Mono.error(validationError);
         }
-        if (storageTaskAssignmentName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter storageTaskAssignmentName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.create(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, accountName, storageTaskAssignmentName, contentType, accept, parameters, context);
+            resourceGroupName, accountName, storageTaskAssignmentName, APPLICATION_JSON, APPLICATION_JSON, parameters,
+            context);
     }
 
-    /**
-     * Asynchronously creates a new storage task assignment sub-resource with the specified parameters. If a storage
-     * task assignment is already created and a subsequent create request is issued with different properties, the
-     * storage task assignment properties will be updated. If a storage task assignment is already created and a
-     * subsequent create or update request is issued with the exact same set of properties, the request will succeed.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the storage account within the specified resource group. Storage account names
-     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
-     * @param storageTaskAssignmentName The name of the storage task assignment within the specified resource group.
-     * Storage task assignment names must be between 3 and 24 characters in length and use numbers and lower-case
-     * letters only.
-     * @param parameters The parameters to create a Storage Task Assignment.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of the storage task assignment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<StorageTaskAssignmentInner>, StorageTaskAssignmentInner> beginCreateAsync(
         String resourceGroupName, String accountName, String storageTaskAssignmentName,
@@ -456,24 +351,7 @@ public final class StorageTaskAssignmentsClientImpl implements StorageTaskAssign
             this.client.getHttpPipeline(), StorageTaskAssignmentInner.class, StorageTaskAssignmentInner.class, context);
     }
 
-    /**
-     * Asynchronously creates a new storage task assignment sub-resource with the specified parameters. If a storage
-     * task assignment is already created and a subsequent create request is issued with different properties, the
-     * storage task assignment properties will be updated. If a storage task assignment is already created and a
-     * subsequent create or update request is issued with the exact same set of properties, the request will succeed.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the storage account within the specified resource group. Storage account names
-     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
-     * @param storageTaskAssignmentName The name of the storage task assignment within the specified resource group.
-     * Storage task assignment names must be between 3 and 24 characters in length and use numbers and lower-case
-     * letters only.
-     * @param parameters The parameters to create a Storage Task Assignment.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the storage task assignment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<StorageTaskAssignmentInner>, StorageTaskAssignmentInner> beginCreate(
         String resourceGroupName, String accountName, String storageTaskAssignmentName,
@@ -482,25 +360,7 @@ public final class StorageTaskAssignmentsClientImpl implements StorageTaskAssign
             .getSyncPoller();
     }
 
-    /**
-     * Asynchronously creates a new storage task assignment sub-resource with the specified parameters. If a storage
-     * task assignment is already created and a subsequent create request is issued with different properties, the
-     * storage task assignment properties will be updated. If a storage task assignment is already created and a
-     * subsequent create or update request is issued with the exact same set of properties, the request will succeed.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the storage account within the specified resource group. Storage account names
-     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
-     * @param storageTaskAssignmentName The name of the storage task assignment within the specified resource group.
-     * Storage task assignment names must be between 3 and 24 characters in length and use numbers and lower-case
-     * letters only.
-     * @param parameters The parameters to create a Storage Task Assignment.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the storage task assignment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<StorageTaskAssignmentInner>, StorageTaskAssignmentInner> beginCreate(
         String resourceGroupName, String accountName, String storageTaskAssignmentName,
@@ -509,24 +369,7 @@ public final class StorageTaskAssignmentsClientImpl implements StorageTaskAssign
             .getSyncPoller();
     }
 
-    /**
-     * Asynchronously creates a new storage task assignment sub-resource with the specified parameters. If a storage
-     * task assignment is already created and a subsequent create request is issued with different properties, the
-     * storage task assignment properties will be updated. If a storage task assignment is already created and a
-     * subsequent create or update request is issued with the exact same set of properties, the request will succeed.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the storage account within the specified resource group. Storage account names
-     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
-     * @param storageTaskAssignmentName The name of the storage task assignment within the specified resource group.
-     * Storage task assignment names must be between 3 and 24 characters in length and use numbers and lower-case
-     * letters only.
-     * @param parameters The parameters to create a Storage Task Assignment.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the storage task assignment on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<StorageTaskAssignmentInner> createAsync(String resourceGroupName, String accountName,
         String storageTaskAssignmentName, StorageTaskAssignmentInner parameters) {
@@ -560,104 +403,45 @@ public final class StorageTaskAssignmentsClientImpl implements StorageTaskAssign
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Asynchronously creates a new storage task assignment sub-resource with the specified parameters. If a storage
-     * task assignment is already created and a subsequent create request is issued with different properties, the
-     * storage task assignment properties will be updated. If a storage task assignment is already created and a
-     * subsequent create or update request is issued with the exact same set of properties, the request will succeed.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the storage account within the specified resource group. Storage account names
-     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
-     * @param storageTaskAssignmentName The name of the storage task assignment within the specified resource group.
-     * Storage task assignment names must be between 3 and 24 characters in length and use numbers and lower-case
-     * letters only.
-     * @param parameters The parameters to create a Storage Task Assignment.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the storage task assignment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public StorageTaskAssignmentInner create(String resourceGroupName, String accountName,
         String storageTaskAssignmentName, StorageTaskAssignmentInner parameters) {
         return createAsync(resourceGroupName, accountName, storageTaskAssignmentName, parameters).block();
     }
 
-    /**
-     * Asynchronously creates a new storage task assignment sub-resource with the specified parameters. If a storage
-     * task assignment is already created and a subsequent create request is issued with different properties, the
-     * storage task assignment properties will be updated. If a storage task assignment is already created and a
-     * subsequent create or update request is issued with the exact same set of properties, the request will succeed.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the storage account within the specified resource group. Storage account names
-     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
-     * @param storageTaskAssignmentName The name of the storage task assignment within the specified resource group.
-     * Storage task assignment names must be between 3 and 24 characters in length and use numbers and lower-case
-     * letters only.
-     * @param parameters The parameters to create a Storage Task Assignment.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the storage task assignment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public StorageTaskAssignmentInner create(String resourceGroupName, String accountName,
         String storageTaskAssignmentName, StorageTaskAssignmentInner parameters, Context context) {
         return createAsync(resourceGroupName, accountName, storageTaskAssignmentName, parameters, context).block();
     }
 
-    /**
-     * Update storage task assignment properties.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the storage account within the specified resource group. Storage account names
-     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
-     * @param storageTaskAssignmentName The name of the storage task assignment within the specified resource group.
-     * Storage task assignment names must be between 3 and 24 characters in length and use numbers and lower-case
-     * letters only.
-     * @param parameters The parameters to update a Storage Task Assignment.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the storage task assignment along with {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String accountName,
         String storageTaskAssignmentName, StorageTaskAssignmentUpdateParameters parameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(storageTaskAssignmentName, "storageTaskAssignmentName")) != null) {
+            return Mono.error(validationError);
         }
-        if (storageTaskAssignmentName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter storageTaskAssignmentName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, storageTaskAssignmentName, contentType,
-                accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, accountName, storageTaskAssignmentName,
+            APPLICATION_JSON, APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -679,52 +463,31 @@ public final class StorageTaskAssignmentsClientImpl implements StorageTaskAssign
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String accountName,
         String storageTaskAssignmentName, StorageTaskAssignmentUpdateParameters parameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(storageTaskAssignmentName, "storageTaskAssignmentName")) != null) {
+            return Mono.error(validationError);
         }
-        if (storageTaskAssignmentName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter storageTaskAssignmentName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.update(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, accountName, storageTaskAssignmentName, contentType, accept, parameters, context);
+            resourceGroupName, accountName, storageTaskAssignmentName, APPLICATION_JSON, APPLICATION_JSON, parameters,
+            context);
     }
 
-    /**
-     * Update storage task assignment properties.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the storage account within the specified resource group. Storage account names
-     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
-     * @param storageTaskAssignmentName The name of the storage task assignment within the specified resource group.
-     * Storage task assignment names must be between 3 and 24 characters in length and use numbers and lower-case
-     * letters only.
-     * @param parameters The parameters to update a Storage Task Assignment.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of the storage task assignment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<StorageTaskAssignmentInner>, StorageTaskAssignmentInner> beginUpdateAsync(
         String resourceGroupName, String accountName, String storageTaskAssignmentName,
@@ -763,21 +526,7 @@ public final class StorageTaskAssignmentsClientImpl implements StorageTaskAssign
             this.client.getHttpPipeline(), StorageTaskAssignmentInner.class, StorageTaskAssignmentInner.class, context);
     }
 
-    /**
-     * Update storage task assignment properties.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the storage account within the specified resource group. Storage account names
-     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
-     * @param storageTaskAssignmentName The name of the storage task assignment within the specified resource group.
-     * Storage task assignment names must be between 3 and 24 characters in length and use numbers and lower-case
-     * letters only.
-     * @param parameters The parameters to update a Storage Task Assignment.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the storage task assignment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<StorageTaskAssignmentInner>, StorageTaskAssignmentInner> beginUpdate(
         String resourceGroupName, String accountName, String storageTaskAssignmentName,
@@ -786,22 +535,7 @@ public final class StorageTaskAssignmentsClientImpl implements StorageTaskAssign
             .getSyncPoller();
     }
 
-    /**
-     * Update storage task assignment properties.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the storage account within the specified resource group. Storage account names
-     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
-     * @param storageTaskAssignmentName The name of the storage task assignment within the specified resource group.
-     * Storage task assignment names must be between 3 and 24 characters in length and use numbers and lower-case
-     * letters only.
-     * @param parameters The parameters to update a Storage Task Assignment.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the storage task assignment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<StorageTaskAssignmentInner>, StorageTaskAssignmentInner> beginUpdate(
         String resourceGroupName, String accountName, String storageTaskAssignmentName,
@@ -810,21 +544,7 @@ public final class StorageTaskAssignmentsClientImpl implements StorageTaskAssign
             .getSyncPoller();
     }
 
-    /**
-     * Update storage task assignment properties.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the storage account within the specified resource group. Storage account names
-     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
-     * @param storageTaskAssignmentName The name of the storage task assignment within the specified resource group.
-     * Storage task assignment names must be between 3 and 24 characters in length and use numbers and lower-case
-     * letters only.
-     * @param parameters The parameters to update a Storage Task Assignment.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the storage task assignment on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<StorageTaskAssignmentInner> updateAsync(String resourceGroupName, String accountName,
         String storageTaskAssignmentName, StorageTaskAssignmentUpdateParameters parameters) {
@@ -855,89 +575,41 @@ public final class StorageTaskAssignmentsClientImpl implements StorageTaskAssign
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Update storage task assignment properties.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the storage account within the specified resource group. Storage account names
-     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
-     * @param storageTaskAssignmentName The name of the storage task assignment within the specified resource group.
-     * Storage task assignment names must be between 3 and 24 characters in length and use numbers and lower-case
-     * letters only.
-     * @param parameters The parameters to update a Storage Task Assignment.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the storage task assignment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public StorageTaskAssignmentInner update(String resourceGroupName, String accountName,
         String storageTaskAssignmentName, StorageTaskAssignmentUpdateParameters parameters) {
         return updateAsync(resourceGroupName, accountName, storageTaskAssignmentName, parameters).block();
     }
 
-    /**
-     * Update storage task assignment properties.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the storage account within the specified resource group. Storage account names
-     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
-     * @param storageTaskAssignmentName The name of the storage task assignment within the specified resource group.
-     * Storage task assignment names must be between 3 and 24 characters in length and use numbers and lower-case
-     * letters only.
-     * @param parameters The parameters to update a Storage Task Assignment.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the storage task assignment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public StorageTaskAssignmentInner update(String resourceGroupName, String accountName,
         String storageTaskAssignmentName, StorageTaskAssignmentUpdateParameters parameters, Context context) {
         return updateAsync(resourceGroupName, accountName, storageTaskAssignmentName, parameters, context).block();
     }
 
-    /**
-     * Delete the storage task assignment sub-resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the storage account within the specified resource group. Storage account names
-     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
-     * @param storageTaskAssignmentName The name of the storage task assignment within the specified resource group.
-     * Storage task assignment names must be between 3 and 24 characters in length and use numbers and lower-case
-     * letters only.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String accountName,
         String storageTaskAssignmentName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(storageTaskAssignmentName, "storageTaskAssignmentName")) != null) {
+            return Mono.error(validationError);
         }
-        if (storageTaskAssignmentName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter storageTaskAssignmentName is required and cannot be null."));
-        }
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, storageTaskAssignmentName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, accountName, storageTaskAssignmentName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -958,44 +630,25 @@ public final class StorageTaskAssignmentsClientImpl implements StorageTaskAssign
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String accountName,
         String storageTaskAssignmentName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
-        }
-        if (storageTaskAssignmentName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter storageTaskAssignmentName is required and cannot be null."));
+        if ((validationError = validateNotNull(storageTaskAssignmentName, "storageTaskAssignmentName")) != null) {
+            return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
         return service.delete(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
             resourceGroupName, accountName, storageTaskAssignmentName, context);
     }
 
-    /**
-     * Delete the storage task assignment sub-resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the storage account within the specified resource group. Storage account names
-     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
-     * @param storageTaskAssignmentName The name of the storage task assignment within the specified resource group.
-     * Storage task assignment names must be between 3 and 24 characters in length and use numbers and lower-case
-     * letters only.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginDeleteAsync(String resourceGroupName, String accountName,
         String storageTaskAssignmentName) {
@@ -1030,41 +683,14 @@ public final class StorageTaskAssignmentsClientImpl implements StorageTaskAssign
             context);
     }
 
-    /**
-     * Delete the storage task assignment sub-resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the storage account within the specified resource group. Storage account names
-     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
-     * @param storageTaskAssignmentName The name of the storage task assignment within the specified resource group.
-     * Storage task assignment names must be between 3 and 24 characters in length and use numbers and lower-case
-     * letters only.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String accountName,
         String storageTaskAssignmentName) {
         return this.beginDeleteAsync(resourceGroupName, accountName, storageTaskAssignmentName).getSyncPoller();
     }
 
-    /**
-     * Delete the storage task assignment sub-resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the storage account within the specified resource group. Storage account names
-     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
-     * @param storageTaskAssignmentName The name of the storage task assignment within the specified resource group.
-     * Storage task assignment names must be between 3 and 24 characters in length and use numbers and lower-case
-     * letters only.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String accountName,
         String storageTaskAssignmentName, Context context) {
@@ -1072,20 +698,7 @@ public final class StorageTaskAssignmentsClientImpl implements StorageTaskAssign
             .getSyncPoller();
     }
 
-    /**
-     * Delete the storage task assignment sub-resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the storage account within the specified resource group. Storage account names
-     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
-     * @param storageTaskAssignmentName The name of the storage task assignment within the specified resource group.
-     * Storage task assignment names must be between 3 and 24 characters in length and use numbers and lower-case
-     * letters only.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> deleteAsync(String resourceGroupName, String accountName, String storageTaskAssignmentName) {
         return beginDeleteAsync(resourceGroupName, accountName, storageTaskAssignmentName).last()
@@ -1114,38 +727,13 @@ public final class StorageTaskAssignmentsClientImpl implements StorageTaskAssign
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete the storage task assignment sub-resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the storage account within the specified resource group. Storage account names
-     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
-     * @param storageTaskAssignmentName The name of the storage task assignment within the specified resource group.
-     * Storage task assignment names must be between 3 and 24 characters in length and use numbers and lower-case
-     * letters only.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String accountName, String storageTaskAssignmentName) {
         deleteAsync(resourceGroupName, accountName, storageTaskAssignmentName).block();
     }
 
-    /**
-     * Delete the storage task assignment sub-resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the storage account within the specified resource group. Storage account names
-     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
-     * @param storageTaskAssignmentName The name of the storage task assignment within the specified resource group.
-     * Storage task assignment names must be between 3 and 24 characters in length and use numbers and lower-case
-     * letters only.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String accountName, String storageTaskAssignmentName,
         Context context) {
@@ -1169,28 +757,22 @@ public final class StorageTaskAssignmentsClientImpl implements StorageTaskAssign
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<StorageTaskAssignmentInner>> listSinglePageAsync(String resourceGroupName,
         String accountName, Integer top) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, top, accept, context))
-            .<PagedResponse<StorageTaskAssignmentInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, accountName, top, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1211,60 +793,31 @@ public final class StorageTaskAssignmentsClientImpl implements StorageTaskAssign
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<StorageTaskAssignmentInner>> listSinglePageAsync(String resourceGroupName,
         String accountName, Integer top, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
             .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, accountName, top, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+                resourceGroupName, accountName, top, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    /**
-     * List all the storage task assignments in an account.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the storage account within the specified resource group. Storage account names
-     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
-     * @param top Optional, specifies the maximum number of storage task assignment Ids to be included in the list
-     * response.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of storage task assignments for the storage account as paginated response with {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<StorageTaskAssignmentInner> listAsync(String resourceGroupName, String accountName, Integer top) {
         return new PagedFlux<>(() -> listSinglePageAsync(resourceGroupName, accountName, top),
             nextLink -> listNextSinglePageAsync(nextLink));
     }
 
-    /**
-     * List all the storage task assignments in an account.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the storage account within the specified resource group. Storage account names
-     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of storage task assignments for the storage account as paginated response with {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<StorageTaskAssignmentInner> listAsync(String resourceGroupName, String accountName) {
         final Integer top = null;
@@ -1293,85 +846,41 @@ public final class StorageTaskAssignmentsClientImpl implements StorageTaskAssign
             nextLink -> listNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * List all the storage task assignments in an account.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the storage account within the specified resource group. Storage account names
-     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of storage task assignments for the storage account as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<StorageTaskAssignmentInner> list(String resourceGroupName, String accountName) {
         final Integer top = null;
         return new PagedIterable<>(listAsync(resourceGroupName, accountName, top));
     }
 
-    /**
-     * List all the storage task assignments in an account.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the storage account within the specified resource group. Storage account names
-     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
-     * @param top Optional, specifies the maximum number of storage task assignment Ids to be included in the list
-     * response.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of storage task assignments for the storage account as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<StorageTaskAssignmentInner> list(String resourceGroupName, String accountName, Integer top,
         Context context) {
         return new PagedIterable<>(listAsync(resourceGroupName, accountName, top, context));
     }
 
-    /**
-     * Stops any active running storage action for the storage task assignment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the storage account within the specified resource group. Storage account names
-     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
-     * @param storageTaskAssignmentName The name of the storage task assignment within the specified resource group.
-     * Storage task assignment names must be between 3 and 24 characters in length and use numbers and lower-case
-     * letters only.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> stopAssignmentWithResponseAsync(String resourceGroupName,
         String accountName, String storageTaskAssignmentName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(storageTaskAssignmentName, "storageTaskAssignmentName")) != null) {
+            return Mono.error(validationError);
         }
-        if (storageTaskAssignmentName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter storageTaskAssignmentName is required and cannot be null."));
-        }
-        return FluxUtil
-            .withContext(context -> service.stopAssignment(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, storageTaskAssignmentName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.stopAssignment(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, accountName, storageTaskAssignmentName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1392,44 +901,25 @@ public final class StorageTaskAssignmentsClientImpl implements StorageTaskAssign
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> stopAssignmentWithResponseAsync(String resourceGroupName,
         String accountName, String storageTaskAssignmentName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
-        }
-        if (storageTaskAssignmentName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter storageTaskAssignmentName is required and cannot be null."));
+        if ((validationError = validateNotNull(storageTaskAssignmentName, "storageTaskAssignmentName")) != null) {
+            return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
         return service.stopAssignment(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, accountName, storageTaskAssignmentName, context);
     }
 
-    /**
-     * Stops any active running storage action for the storage task assignment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the storage account within the specified resource group. Storage account names
-     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
-     * @param storageTaskAssignmentName The name of the storage task assignment within the specified resource group.
-     * Storage task assignment names must be between 3 and 24 characters in length and use numbers and lower-case
-     * letters only.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginStopAssignmentAsync(String resourceGroupName, String accountName,
         String storageTaskAssignmentName) {
@@ -1464,41 +954,14 @@ public final class StorageTaskAssignmentsClientImpl implements StorageTaskAssign
             context);
     }
 
-    /**
-     * Stops any active running storage action for the storage task assignment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the storage account within the specified resource group. Storage account names
-     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
-     * @param storageTaskAssignmentName The name of the storage task assignment within the specified resource group.
-     * Storage task assignment names must be between 3 and 24 characters in length and use numbers and lower-case
-     * letters only.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginStopAssignment(String resourceGroupName, String accountName,
         String storageTaskAssignmentName) {
         return this.beginStopAssignmentAsync(resourceGroupName, accountName, storageTaskAssignmentName).getSyncPoller();
     }
 
-    /**
-     * Stops any active running storage action for the storage task assignment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the storage account within the specified resource group. Storage account names
-     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
-     * @param storageTaskAssignmentName The name of the storage task assignment within the specified resource group.
-     * Storage task assignment names must be between 3 and 24 characters in length and use numbers and lower-case
-     * letters only.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginStopAssignment(String resourceGroupName, String accountName,
         String storageTaskAssignmentName, Context context) {
@@ -1506,20 +969,7 @@ public final class StorageTaskAssignmentsClientImpl implements StorageTaskAssign
             .getSyncPoller();
     }
 
-    /**
-     * Stops any active running storage action for the storage task assignment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the storage account within the specified resource group. Storage account names
-     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
-     * @param storageTaskAssignmentName The name of the storage task assignment within the specified resource group.
-     * Storage task assignment names must be between 3 and 24 characters in length and use numbers and lower-case
-     * letters only.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> stopAssignmentAsync(String resourceGroupName, String accountName,
         String storageTaskAssignmentName) {
@@ -1549,38 +999,13 @@ public final class StorageTaskAssignmentsClientImpl implements StorageTaskAssign
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Stops any active running storage action for the storage task assignment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the storage account within the specified resource group. Storage account names
-     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
-     * @param storageTaskAssignmentName The name of the storage task assignment within the specified resource group.
-     * Storage task assignment names must be between 3 and 24 characters in length and use numbers and lower-case
-     * letters only.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void stopAssignment(String resourceGroupName, String accountName, String storageTaskAssignmentName) {
         stopAssignmentAsync(resourceGroupName, accountName, storageTaskAssignmentName).block();
     }
 
-    /**
-     * Stops any active running storage action for the storage task assignment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the storage account within the specified resource group. Storage account names
-     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
-     * @param storageTaskAssignmentName The name of the storage task assignment within the specified resource group.
-     * Storage task assignment names must be between 3 and 24 characters in length and use numbers and lower-case
-     * letters only.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void stopAssignment(String resourceGroupName, String accountName, String storageTaskAssignmentName,
         Context context) {
@@ -1599,18 +1024,17 @@ public final class StorageTaskAssignmentsClientImpl implements StorageTaskAssign
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<StorageTaskAssignmentInner>> listNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<StorageTaskAssignmentInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1626,17 +1050,15 @@ public final class StorageTaskAssignmentsClientImpl implements StorageTaskAssign
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<StorageTaskAssignmentInner>> listNextSinglePageAsync(String nextLink, Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.resources.deploymentstacks.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.LinkedHashMap;
@@ -77,22 +76,14 @@ public final class DeploymentExtensionConfig implements JsonSerializable<Deploym
      * @throws IOException If an error occurs while reading the DeploymentExtensionConfig.
      */
     public static DeploymentExtensionConfig fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DeploymentExtensionConfig deserializedDeploymentExtensionConfig = new DeploymentExtensionConfig();
-            Map<String, DeploymentExtensionConfigItem> additionalProperties = null;
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
-                if (additionalProperties == null) {
-                    additionalProperties = new LinkedHashMap<>();
+        return com.azure.resourcemanager.resources.deploymentstacks.implementation.ResourceManagerUtils.readObject(
+            jsonReader, DeploymentExtensionConfig::new, (deserializedDeploymentExtensionConfig, fieldName, reader) -> {
+                if (deserializedDeploymentExtensionConfig.additionalProperties == null) {
+                    deserializedDeploymentExtensionConfig.additionalProperties = new LinkedHashMap<>();
                 }
 
-                additionalProperties.put(fieldName, DeploymentExtensionConfigItem.fromJson(reader));
-            }
-            deserializedDeploymentExtensionConfig.additionalProperties = additionalProperties;
-
-            return deserializedDeploymentExtensionConfig;
-        });
+                deserializedDeploymentExtensionConfig.additionalProperties.put(fieldName,
+                    DeploymentExtensionConfigItem.fromJson(reader));
+            });
     }
 }

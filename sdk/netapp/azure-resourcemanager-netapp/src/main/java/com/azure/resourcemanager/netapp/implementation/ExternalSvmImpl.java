@@ -87,10 +87,7 @@ public final class ExternalSvmImpl implements ExternalSvm, ExternalSvm.Definitio
     }
 
     public ExternalSvm create() {
-        this.innerObject = serviceManager.serviceClient()
-            .getExternalSvms()
-            .createOrUpdate(resourceGroupName, externalClusterName, externalSvmName, this.innerModel(), Context.NONE);
-        return this;
+        return this.create(Context.NONE);
     }
 
     public ExternalSvm create(Context context) {
@@ -112,10 +109,7 @@ public final class ExternalSvmImpl implements ExternalSvm, ExternalSvm.Definitio
     }
 
     public ExternalSvm apply() {
-        this.innerObject = serviceManager.serviceClient()
-            .getExternalSvms()
-            .update(resourceGroupName, externalClusterName, externalSvmName, updateProperties, Context.NONE);
-        return this;
+        return this.apply(Context.NONE);
     }
 
     public ExternalSvm apply(Context context) {
@@ -140,11 +134,7 @@ public final class ExternalSvmImpl implements ExternalSvm, ExternalSvm.Definitio
     }
 
     public ExternalSvm refresh() {
-        this.innerObject = serviceManager.serviceClient()
-            .getExternalSvms()
-            .getWithResponse(resourceGroupName, externalClusterName, externalSvmName, Context.NONE)
-            .getValue();
-        return this;
+        return this.refresh(Context.NONE);
     }
 
     public ExternalSvm refresh(Context context) {

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.postgresqlflexibleserver.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -115,12 +114,8 @@ public final class PolicyDetail implements JsonSerializable<PolicyDetail> {
      * @throws IOException If an error occurs while reading the PolicyDetail.
      */
     public static PolicyDetail fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PolicyDetail deserializedPolicyDetail = new PolicyDetail();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.postgresqlflexibleserver.implementation.ResourceManagerUtils
+            .readObject(jsonReader, PolicyDetail::new, (deserializedPolicyDetail, fieldName, reader) -> {
                 if ("policyName".equals(fieldName)) {
                     deserializedPolicyDetail.policyName = reader.getString();
                 } else if ("passed".equals(fieldName)) {
@@ -134,9 +129,6 @@ public final class PolicyDetail implements JsonSerializable<PolicyDetail> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPolicyDetail;
-        });
+            });
     }
 }

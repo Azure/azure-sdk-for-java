@@ -7,7 +7,6 @@ package com.azure.resourcemanager.storagecache.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.storagecache.models.UsageModelDisplay;
 import java.io.IOException;
@@ -87,12 +86,8 @@ public final class UsageModelInner implements JsonSerializable<UsageModelInner> 
      * @throws IOException If an error occurs while reading the UsageModelInner.
      */
     public static UsageModelInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            UsageModelInner deserializedUsageModelInner = new UsageModelInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storagecache.implementation.ResourceManagerUtils.readObject(jsonReader,
+            UsageModelInner::new, (deserializedUsageModelInner, fieldName, reader) -> {
                 if ("display".equals(fieldName)) {
                     deserializedUsageModelInner.display = UsageModelDisplay.fromJson(reader);
                 } else if ("modelName".equals(fieldName)) {
@@ -102,9 +97,6 @@ public final class UsageModelInner implements JsonSerializable<UsageModelInner> 
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedUsageModelInner;
-        });
+            });
     }
 }

@@ -13,27 +13,27 @@ public final class SbeDeploymentInfoTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SbeDeploymentInfo model = BinaryData.fromString(
-            "{\"version\":\"gofel\",\"family\":\"grqmqhldvrii\",\"publisher\":\"jnalghf\",\"sbeManifestSource\":\"tvsexsowuel\",\"sbeManifestCreationDate\":\"2021-11-06T19:32:24Z\"}")
+            "{\"version\":\"xicslfao\",\"family\":\"piyylhalnswhccsp\",\"publisher\":\"aivwitqscywu\",\"sbeManifestSource\":\"woluhczbwemhair\",\"sbeManifestCreationDate\":\"2021-08-12T10:49:45Z\"}")
             .toObject(SbeDeploymentInfo.class);
-        Assertions.assertEquals("gofel", model.version());
-        Assertions.assertEquals("grqmqhldvrii", model.family());
-        Assertions.assertEquals("jnalghf", model.publisher());
-        Assertions.assertEquals("tvsexsowuel", model.sbeManifestSource());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-11-06T19:32:24Z"), model.sbeManifestCreationDate());
+        Assertions.assertEquals("xicslfao", model.version());
+        Assertions.assertEquals("piyylhalnswhccsp", model.family());
+        Assertions.assertEquals("aivwitqscywu", model.publisher());
+        Assertions.assertEquals("woluhczbwemhair", model.sbeManifestSource());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-08-12T10:49:45Z"), model.sbeManifestCreationDate());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        SbeDeploymentInfo model = new SbeDeploymentInfo().withVersion("gofel")
-            .withFamily("grqmqhldvrii")
-            .withPublisher("jnalghf")
-            .withSbeManifestSource("tvsexsowuel")
-            .withSbeManifestCreationDate(OffsetDateTime.parse("2021-11-06T19:32:24Z"));
+        SbeDeploymentInfo model = new SbeDeploymentInfo().withVersion("xicslfao")
+            .withFamily("piyylhalnswhccsp")
+            .withPublisher("aivwitqscywu")
+            .withSbeManifestSource("woluhczbwemhair")
+            .withSbeManifestCreationDate(OffsetDateTime.parse("2021-08-12T10:49:45Z"));
         model = BinaryData.fromObject(model).toObject(SbeDeploymentInfo.class);
-        Assertions.assertEquals("gofel", model.version());
-        Assertions.assertEquals("grqmqhldvrii", model.family());
-        Assertions.assertEquals("jnalghf", model.publisher());
-        Assertions.assertEquals("tvsexsowuel", model.sbeManifestSource());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-11-06T19:32:24Z"), model.sbeManifestCreationDate());
+        Assertions.assertEquals("xicslfao", model.version());
+        Assertions.assertEquals("piyylhalnswhccsp", model.family());
+        Assertions.assertEquals("aivwitqscywu", model.publisher());
+        Assertions.assertEquals("woluhczbwemhair", model.sbeManifestSource());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-08-12T10:49:45Z"), model.sbeManifestCreationDate());
     }
 }

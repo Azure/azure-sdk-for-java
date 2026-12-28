@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -75,12 +74,8 @@ public final class PointInTimeRange implements JsonSerializable<PointInTimeRange
      * @throws IOException If an error occurs while reading the PointInTimeRange.
      */
     public static PointInTimeRange fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PointInTimeRange deserializedPointInTimeRange = new PointInTimeRange();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicesbackup.implementation.ResourceManagerUtils
+            .readObject(jsonReader, PointInTimeRange::new, (deserializedPointInTimeRange, fieldName, reader) -> {
                 if ("startTime".equals(fieldName)) {
                     deserializedPointInTimeRange.startTime = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
@@ -90,9 +85,6 @@ public final class PointInTimeRange implements JsonSerializable<PointInTimeRange
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPointInTimeRange;
-        });
+            });
     }
 }

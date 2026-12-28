@@ -20,7 +20,7 @@ public final class EdgeMachineSecuritySettingsOperationsGetWithResponseMockTests
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"provisioningState\":\"PartiallyConnected\",\"securityComplianceStatus\":{\"fipsStatus\":\"NonCompliant\",\"secureBootStatus\":\"Pending\",\"encryptionAtRestStatus\":\"Pending\",\"seLinuxPolicyStatus\":\"NonCompliant\",\"securityBaselineStatus\":\"Compliant\"},\"registrationTimestamp\":\"2021-05-17T08:52:10Z\",\"lastSyncTimestamp\":\"2021-06-24T02:24:51Z\"},\"id\":\"vcntpoeeytrs\",\"name\":\"jzmzuicsgg\",\"type\":\"xzn\"}";
+            = "{\"properties\":{\"provisioningState\":\"Error\",\"securityComplianceStatus\":{\"fipsStatus\":\"NonCompliant\",\"secureBootStatus\":\"NonCompliant\",\"encryptionAtRestStatus\":\"Pending\",\"seLinuxPolicyStatus\":\"Compliant\",\"securityBaselineStatus\":\"Compliant\"},\"registrationTimestamp\":\"2021-10-19T21:10:31Z\",\"lastSyncTimestamp\":\"2021-07-01T23:20:22Z\"},\"id\":\"s\",\"name\":\"myaemkrhbsd\",\"type\":\"ktluifiqgpqcpen\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -30,7 +30,7 @@ public final class EdgeMachineSecuritySettingsOperationsGetWithResponseMockTests
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         EdgeMachineSecuritySettings response = manager.edgeMachineSecuritySettingsOperations()
-            .getWithResponse("izchmb", "zgi", "rkjkn", com.azure.core.util.Context.NONE)
+            .getWithResponse("bthutctcabc", "wabzf", "hszfkpoidfzwegv", com.azure.core.util.Context.NONE)
             .getValue();
 
     }

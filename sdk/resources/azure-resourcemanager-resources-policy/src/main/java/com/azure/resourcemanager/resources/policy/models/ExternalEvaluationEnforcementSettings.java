@@ -7,7 +7,6 @@ package com.azure.resourcemanager.resources.policy.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -156,13 +155,9 @@ public final class ExternalEvaluationEnforcementSettings
      * @throws IOException If an error occurs while reading the ExternalEvaluationEnforcementSettings.
      */
     public static ExternalEvaluationEnforcementSettings fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ExternalEvaluationEnforcementSettings deserializedExternalEvaluationEnforcementSettings
-                = new ExternalEvaluationEnforcementSettings();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.resources.policy.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ExternalEvaluationEnforcementSettings::new,
+            (deserializedExternalEvaluationEnforcementSettings, fieldName, reader) -> {
                 if ("missingTokenAction".equals(fieldName)) {
                     deserializedExternalEvaluationEnforcementSettings.missingTokenAction = reader.getString();
                 } else if ("resultLifespan".equals(fieldName)) {
@@ -176,9 +171,6 @@ public final class ExternalEvaluationEnforcementSettings
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedExternalEvaluationEnforcementSettings;
-        });
+            });
     }
 }

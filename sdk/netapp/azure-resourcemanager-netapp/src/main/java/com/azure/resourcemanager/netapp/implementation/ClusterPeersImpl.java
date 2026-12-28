@@ -45,9 +45,7 @@ public final class ClusterPeersImpl implements ClusterPeers {
     }
 
     public PagedIterable<ClusterPeer> listByParent(String resourceGroupName, String externalClusterName) {
-        PagedIterable<ClusterPeerInner> inner
-            = this.serviceClient().listByParent(resourceGroupName, externalClusterName);
-        return ResourceManagerUtils.mapPage(inner, inner1 -> new ClusterPeerImpl(inner1, this.manager()));
+        return this.listByParent(resourceGroupName, externalClusterName, Context.NONE);
     }
 
     public PagedIterable<ClusterPeer> listByParent(String resourceGroupName, String externalClusterName,

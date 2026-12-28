@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.loganalytics.models.PrivateLinkScopedResource;
 import com.azure.resourcemanager.loganalytics.models.PublicNetworkAccessType;
@@ -393,12 +392,8 @@ public final class WorkspaceProperties implements JsonSerializable<WorkspaceProp
      * @throws IOException If an error occurs while reading the WorkspaceProperties.
      */
     public static WorkspaceProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            WorkspaceProperties deserializedWorkspaceProperties = new WorkspaceProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.loganalytics.implementation.ResourceManagerUtils.readObject(jsonReader,
+            WorkspaceProperties::new, (deserializedWorkspaceProperties, fieldName, reader) -> {
                 if ("provisioningState".equals(fieldName)) {
                     deserializedWorkspaceProperties.provisioningState
                         = WorkspaceEntityStatus.fromString(reader.getString());
@@ -439,9 +434,6 @@ public final class WorkspaceProperties implements JsonSerializable<WorkspaceProp
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedWorkspaceProperties;
-        });
+            });
     }
 }

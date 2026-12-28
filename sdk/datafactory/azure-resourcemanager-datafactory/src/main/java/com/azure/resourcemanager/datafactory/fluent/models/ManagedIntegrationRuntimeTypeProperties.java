@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datafactory.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.datafactory.models.IntegrationRuntimeComputeProperties;
 import com.azure.resourcemanager.datafactory.models.IntegrationRuntimeCustomerVirtualNetwork;
@@ -153,13 +152,9 @@ public final class ManagedIntegrationRuntimeTypeProperties
      * @throws IOException If an error occurs while reading the ManagedIntegrationRuntimeTypeProperties.
      */
     public static ManagedIntegrationRuntimeTypeProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ManagedIntegrationRuntimeTypeProperties deserializedManagedIntegrationRuntimeTypeProperties
-                = new ManagedIntegrationRuntimeTypeProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ManagedIntegrationRuntimeTypeProperties::new,
+            (deserializedManagedIntegrationRuntimeTypeProperties, fieldName, reader) -> {
                 if ("computeProperties".equals(fieldName)) {
                     deserializedManagedIntegrationRuntimeTypeProperties.computeProperties
                         = IntegrationRuntimeComputeProperties.fromJson(reader);
@@ -175,9 +170,6 @@ public final class ManagedIntegrationRuntimeTypeProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedManagedIntegrationRuntimeTypeProperties;
-        });
+            });
     }
 }

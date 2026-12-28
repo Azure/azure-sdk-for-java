@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.paloaltonetworks.ngfw.implementation;
 
+import static com.azure.resourcemanager.paloaltonetworks.ngfw.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.paloaltonetworks.ngfw.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.fluent.PreRulesClient;
@@ -208,6 +209,8 @@ public final class PreRulesClientImpl implements PreRulesClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a PreRulesResource.
      * 
@@ -220,11 +223,8 @@ public final class PreRulesClientImpl implements PreRulesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<PreRulesResourceInner>> getWithResponseAsync(String globalRulestackName, String priority) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                globalRulestackName, priority, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            globalRulestackName, priority, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -242,35 +242,15 @@ public final class PreRulesClientImpl implements PreRulesClient {
         return getWithResponseAsync(globalRulestackName, priority).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a PreRulesResource.
-     * 
-     * @param globalRulestackName GlobalRulestack resource name.
-     * @param priority Pre Rule priority.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a PreRulesResource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<PreRulesResourceInner> getWithResponse(String globalRulestackName, String priority,
         Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), globalRulestackName, priority,
-            accept, context);
+            APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a PreRulesResource.
-     * 
-     * @param globalRulestackName GlobalRulestack resource name.
-     * @param priority Pre Rule priority.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a PreRulesResource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public PreRulesResourceInner get(String globalRulestackName, String priority) {
         return getWithResponse(globalRulestackName, priority, Context.NONE).getValue();
@@ -290,12 +270,10 @@ public final class PreRulesClientImpl implements PreRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String globalRulestackName,
         String priority, PreRulesResourceInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                globalRulestackName, priority, contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+                globalRulestackName, priority, APPLICATION_JSON, APPLICATION_JSON, resource, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -312,10 +290,7 @@ public final class PreRulesClientImpl implements PreRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String globalRulestackName, String priority,
         PreRulesResourceInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(), globalRulestackName,
-            priority, contentType, accept, resource, Context.NONE);
+        return createOrUpdateWithResponse(globalRulestackName, priority, resource, Context.NONE);
     }
 
     /**
@@ -333,10 +308,8 @@ public final class PreRulesClientImpl implements PreRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String globalRulestackName, String priority,
         PreRulesResourceInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(), globalRulestackName,
-            priority, contentType, accept, resource, context);
+            priority, APPLICATION_JSON, APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -360,37 +333,14 @@ public final class PreRulesClientImpl implements PreRulesClient {
             this.client.getContext());
     }
 
-    /**
-     * Create a PreRulesResource.
-     * 
-     * @param globalRulestackName GlobalRulestack resource name.
-     * @param priority Pre Rule priority.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of preRulestack rule list.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<PreRulesResourceInner>, PreRulesResourceInner>
         beginCreateOrUpdate(String globalRulestackName, String priority, PreRulesResourceInner resource) {
-        Response<BinaryData> response = createOrUpdateWithResponse(globalRulestackName, priority, resource);
-        return this.client.<PreRulesResourceInner, PreRulesResourceInner>getLroResult(response,
-            PreRulesResourceInner.class, PreRulesResourceInner.class, Context.NONE);
+        return beginCreateOrUpdate(globalRulestackName, priority, resource, Context.NONE);
     }
 
-    /**
-     * Create a PreRulesResource.
-     * 
-     * @param globalRulestackName GlobalRulestack resource name.
-     * @param priority Pre Rule priority.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of preRulestack rule list.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<PreRulesResourceInner>, PreRulesResourceInner> beginCreateOrUpdate(
         String globalRulestackName, String priority, PreRulesResourceInner resource, Context context) {
@@ -417,39 +367,19 @@ public final class PreRulesClientImpl implements PreRulesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create a PreRulesResource.
-     * 
-     * @param globalRulestackName GlobalRulestack resource name.
-     * @param priority Pre Rule priority.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return preRulestack rule list.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public PreRulesResourceInner createOrUpdate(String globalRulestackName, String priority,
         PreRulesResourceInner resource) {
-        return beginCreateOrUpdate(globalRulestackName, priority, resource).getFinalResult();
+        return createOrUpdate(globalRulestackName, priority, resource, Context.NONE);
     }
 
-    /**
-     * Create a PreRulesResource.
-     * 
-     * @param globalRulestackName GlobalRulestack resource name.
-     * @param priority Pre Rule priority.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return preRulestack rule list.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public PreRulesResourceInner createOrUpdate(String globalRulestackName, String priority,
         PreRulesResourceInner resource, Context context) {
-        return beginCreateOrUpdate(globalRulestackName, priority, resource, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginCreateOrUpdate(globalRulestackName, priority, resource, context));
     }
 
     /**
@@ -464,10 +394,8 @@ public final class PreRulesClientImpl implements PreRulesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String globalRulestackName, String priority) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                globalRulestackName, priority, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            globalRulestackName, priority, context), () -> this.client.getContext());
     }
 
     /**
@@ -482,8 +410,7 @@ public final class PreRulesClientImpl implements PreRulesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String globalRulestackName, String priority) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(), globalRulestackName, priority,
-            Context.NONE);
+        return deleteWithResponse(globalRulestackName, priority, Context.NONE);
     }
 
     /**
@@ -520,33 +447,13 @@ public final class PreRulesClientImpl implements PreRulesClient {
             this.client.getContext());
     }
 
-    /**
-     * Delete a PreRulesResource.
-     * 
-     * @param globalRulestackName GlobalRulestack resource name.
-     * @param priority Pre Rule priority.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String globalRulestackName, String priority) {
-        Response<BinaryData> response = deleteWithResponse(globalRulestackName, priority);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(globalRulestackName, priority, Context.NONE);
     }
 
-    /**
-     * Delete a PreRulesResource.
-     * 
-     * @param globalRulestackName GlobalRulestack resource name.
-     * @param priority Pre Rule priority.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String globalRulestackName, String priority,
         Context context) {
@@ -569,33 +476,16 @@ public final class PreRulesClientImpl implements PreRulesClient {
         return beginDeleteAsync(globalRulestackName, priority).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete a PreRulesResource.
-     * 
-     * @param globalRulestackName GlobalRulestack resource name.
-     * @param priority Pre Rule priority.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String globalRulestackName, String priority) {
-        beginDelete(globalRulestackName, priority).getFinalResult();
+        delete(globalRulestackName, priority, Context.NONE);
     }
 
-    /**
-     * Delete a PreRulesResource.
-     * 
-     * @param globalRulestackName GlobalRulestack resource name.
-     * @param priority Pre Rule priority.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String globalRulestackName, String priority, Context context) {
-        beginDelete(globalRulestackName, priority, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(globalRulestackName, priority, context));
     }
 
     /**
@@ -610,13 +500,12 @@ public final class PreRulesClientImpl implements PreRulesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<PreRulesResourceInner>> listSinglePageAsync(String globalRulestackName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                globalRulestackName, accept, context))
-            .<PagedResponse<PreRulesResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), globalRulestackName, APPLICATION_JSON,
+                    context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -638,24 +527,6 @@ public final class PreRulesClientImpl implements PreRulesClient {
      * List PreRulesResource resources by Tenant.
      * 
      * @param globalRulestackName GlobalRulestack resource name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a PreRulesResource list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<PreRulesResourceInner> listSinglePage(String globalRulestackName) {
-        final String accept = "application/json";
-        Response<PreRulesResourceListResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), globalRulestackName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List PreRulesResource resources by Tenant.
-     * 
-     * @param globalRulestackName GlobalRulestack resource name.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -664,37 +535,18 @@ public final class PreRulesClientImpl implements PreRulesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<PreRulesResourceInner> listSinglePage(String globalRulestackName, Context context) {
-        final String accept = "application/json";
         Response<PreRulesResourceListResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), globalRulestackName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), globalRulestackName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List PreRulesResource resources by Tenant.
-     * 
-     * @param globalRulestackName GlobalRulestack resource name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a PreRulesResource list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<PreRulesResourceInner> list(String globalRulestackName) {
-        return new PagedIterable<>(() -> listSinglePage(globalRulestackName), nextLink -> listNextSinglePage(nextLink));
+        return list(globalRulestackName, Context.NONE);
     }
 
-    /**
-     * List PreRulesResource resources by Tenant.
-     * 
-     * @param globalRulestackName GlobalRulestack resource name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a PreRulesResource list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<PreRulesResourceInner> list(String globalRulestackName, Context context) {
         return new PagedIterable<>(() -> listSinglePage(globalRulestackName, context),
@@ -715,11 +567,8 @@ public final class PreRulesClientImpl implements PreRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<RuleCounterInner>> getCountersWithResponseAsync(String globalRulestackName, String priority,
         String firewallName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getCounters(this.client.getEndpoint(), this.client.getApiVersion(),
-                globalRulestackName, priority, firewallName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getCounters(this.client.getEndpoint(), this.client.getApiVersion(),
+            globalRulestackName, priority, firewallName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -739,36 +588,15 @@ public final class PreRulesClientImpl implements PreRulesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get counters.
-     * 
-     * @param globalRulestackName GlobalRulestack resource name.
-     * @param priority Pre Rule priority.
-     * @param firewallName The firewallName parameter.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return counters along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<RuleCounterInner> getCountersWithResponse(String globalRulestackName, String priority,
         String firewallName, Context context) {
-        final String accept = "application/json";
         return service.getCountersSync(this.client.getEndpoint(), this.client.getApiVersion(), globalRulestackName,
-            priority, firewallName, accept, context);
+            priority, firewallName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get counters.
-     * 
-     * @param globalRulestackName GlobalRulestack resource name.
-     * @param priority Pre Rule priority.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return counters.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RuleCounterInner getCounters(String globalRulestackName, String priority) {
         final String firewallName = null;
@@ -789,10 +617,8 @@ public final class PreRulesClientImpl implements PreRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> refreshCountersWithResponseAsync(String globalRulestackName, String priority,
         String firewallName) {
-        return FluxUtil
-            .withContext(context -> service.refreshCounters(this.client.getEndpoint(), this.client.getApiVersion(),
-                globalRulestackName, priority, firewallName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.refreshCounters(this.client.getEndpoint(), this.client.getApiVersion(),
+            globalRulestackName, priority, firewallName, context), () -> this.client.getContext());
     }
 
     /**
@@ -812,18 +638,7 @@ public final class PreRulesClientImpl implements PreRulesClient {
             .flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Refresh counters.
-     * 
-     * @param globalRulestackName GlobalRulestack resource name.
-     * @param priority Pre Rule priority.
-     * @param firewallName The firewallName parameter.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> refreshCountersWithResponse(String globalRulestackName, String priority, String firewallName,
         Context context) {
@@ -831,15 +646,7 @@ public final class PreRulesClientImpl implements PreRulesClient {
             priority, firewallName, context);
     }
 
-    /**
-     * Refresh counters.
-     * 
-     * @param globalRulestackName GlobalRulestack resource name.
-     * @param priority Pre Rule priority.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void refreshCounters(String globalRulestackName, String priority) {
         final String firewallName = null;
@@ -860,11 +667,10 @@ public final class PreRulesClientImpl implements PreRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<RuleCounterResetInner>> resetCountersWithResponseAsync(String globalRulestackName,
         String priority, String firewallName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.resetCounters(this.client.getEndpoint(), this.client.getApiVersion(),
-                globalRulestackName, priority, firewallName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.resetCounters(this.client.getEndpoint(), this.client.getApiVersion(),
+                globalRulestackName, priority, firewallName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -884,36 +690,15 @@ public final class PreRulesClientImpl implements PreRulesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Reset counters.
-     * 
-     * @param globalRulestackName GlobalRulestack resource name.
-     * @param priority Pre Rule priority.
-     * @param firewallName The firewallName parameter.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return rule counter reset along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<RuleCounterResetInner> resetCountersWithResponse(String globalRulestackName, String priority,
         String firewallName, Context context) {
-        final String accept = "application/json";
         return service.resetCountersSync(this.client.getEndpoint(), this.client.getApiVersion(), globalRulestackName,
-            priority, firewallName, accept, context);
+            priority, firewallName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Reset counters.
-     * 
-     * @param globalRulestackName GlobalRulestack resource name.
-     * @param priority Pre Rule priority.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return rule counter reset.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RuleCounterResetInner resetCounters(String globalRulestackName, String priority) {
         final String firewallName = null;
@@ -932,11 +717,10 @@ public final class PreRulesClientImpl implements PreRulesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<PreRulesResourceInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<PreRulesResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -950,11 +734,7 @@ public final class PreRulesClientImpl implements PreRulesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<PreRulesResourceInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<PreRulesResourceListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -969,10 +749,8 @@ public final class PreRulesClientImpl implements PreRulesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<PreRulesResourceInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<PreRulesResourceListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

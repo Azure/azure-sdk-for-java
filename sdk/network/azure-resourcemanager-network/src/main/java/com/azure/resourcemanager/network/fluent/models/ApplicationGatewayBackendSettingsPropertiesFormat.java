@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.management.SubResource;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.ApplicationGatewayProtocol;
 import com.azure.resourcemanager.network.models.ProvisioningState;
@@ -62,6 +61,23 @@ public final class ApplicationGatewayBackendSettingsPropertiesFormat
      * Whether to send Proxy Protocol header to backend servers over TCP or TLS protocols. Default value is false.
      */
     private Boolean enableL4ClientIpPreservation;
+
+    /*
+     * Whether to pick server name indication from the backend server name for Tls protocol. Default value is false.
+     */
+    private Boolean pickServerNameIndicationFromBackendAddress;
+
+    /*
+     * Verify or skip both chain and expiry validations of the certificate on the backend server. Default is set to
+     * true.
+     */
+    private Boolean validateCertChainAndExpiry;
+
+    /*
+     * When enabled, verifies if the Common Name of the certificate provided by the backend server matches the Server
+     * Name Indication (SNI) value. Default value is true.
+     */
+    private Boolean validateSni;
 
     /*
      * The provisioning state of the backend HTTP settings resource.
@@ -244,6 +260,74 @@ public final class ApplicationGatewayBackendSettingsPropertiesFormat
     }
 
     /**
+     * Get the pickServerNameIndicationFromBackendAddress property: Whether to pick server name indication from the
+     * backend server name for Tls protocol. Default value is false.
+     * 
+     * @return the pickServerNameIndicationFromBackendAddress value.
+     */
+    public Boolean pickServerNameIndicationFromBackendAddress() {
+        return this.pickServerNameIndicationFromBackendAddress;
+    }
+
+    /**
+     * Set the pickServerNameIndicationFromBackendAddress property: Whether to pick server name indication from the
+     * backend server name for Tls protocol. Default value is false.
+     * 
+     * @param pickServerNameIndicationFromBackendAddress the pickServerNameIndicationFromBackendAddress value to set.
+     * @return the ApplicationGatewayBackendSettingsPropertiesFormat object itself.
+     */
+    public ApplicationGatewayBackendSettingsPropertiesFormat
+        withPickServerNameIndicationFromBackendAddress(Boolean pickServerNameIndicationFromBackendAddress) {
+        this.pickServerNameIndicationFromBackendAddress = pickServerNameIndicationFromBackendAddress;
+        return this;
+    }
+
+    /**
+     * Get the validateCertChainAndExpiry property: Verify or skip both chain and expiry validations of the certificate
+     * on the backend server. Default is set to true.
+     * 
+     * @return the validateCertChainAndExpiry value.
+     */
+    public Boolean validateCertChainAndExpiry() {
+        return this.validateCertChainAndExpiry;
+    }
+
+    /**
+     * Set the validateCertChainAndExpiry property: Verify or skip both chain and expiry validations of the certificate
+     * on the backend server. Default is set to true.
+     * 
+     * @param validateCertChainAndExpiry the validateCertChainAndExpiry value to set.
+     * @return the ApplicationGatewayBackendSettingsPropertiesFormat object itself.
+     */
+    public ApplicationGatewayBackendSettingsPropertiesFormat
+        withValidateCertChainAndExpiry(Boolean validateCertChainAndExpiry) {
+        this.validateCertChainAndExpiry = validateCertChainAndExpiry;
+        return this;
+    }
+
+    /**
+     * Get the validateSni property: When enabled, verifies if the Common Name of the certificate provided by the
+     * backend server matches the Server Name Indication (SNI) value. Default value is true.
+     * 
+     * @return the validateSni value.
+     */
+    public Boolean validateSni() {
+        return this.validateSni;
+    }
+
+    /**
+     * Set the validateSni property: When enabled, verifies if the Common Name of the certificate provided by the
+     * backend server matches the Server Name Indication (SNI) value. Default value is true.
+     * 
+     * @param validateSni the validateSni value to set.
+     * @return the ApplicationGatewayBackendSettingsPropertiesFormat object itself.
+     */
+    public ApplicationGatewayBackendSettingsPropertiesFormat withValidateSni(Boolean validateSni) {
+        this.validateSni = validateSni;
+        return this;
+    }
+
+    /**
      * Get the provisioningState property: The provisioning state of the backend HTTP settings resource.
      * 
      * @return the provisioningState value.
@@ -275,6 +359,10 @@ public final class ApplicationGatewayBackendSettingsPropertiesFormat
         jsonWriter.writeStringField("hostName", this.hostname);
         jsonWriter.writeBooleanField("pickHostNameFromBackendAddress", this.pickHostnameFromBackendAddress);
         jsonWriter.writeBooleanField("enableL4ClientIpPreservation", this.enableL4ClientIpPreservation);
+        jsonWriter.writeBooleanField("pickServerNameIndicationFromBackendAddress",
+            this.pickServerNameIndicationFromBackendAddress);
+        jsonWriter.writeBooleanField("validateCertChainAndExpiry", this.validateCertChainAndExpiry);
+        jsonWriter.writeBooleanField("validateSNI", this.validateSni);
         return jsonWriter.writeEndObject();
     }
 
@@ -287,13 +375,9 @@ public final class ApplicationGatewayBackendSettingsPropertiesFormat
      * @throws IOException If an error occurs while reading the ApplicationGatewayBackendSettingsPropertiesFormat.
      */
     public static ApplicationGatewayBackendSettingsPropertiesFormat fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ApplicationGatewayBackendSettingsPropertiesFormat deserializedApplicationGatewayBackendSettingsPropertiesFormat
-                = new ApplicationGatewayBackendSettingsPropertiesFormat();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ApplicationGatewayBackendSettingsPropertiesFormat::new,
+            (deserializedApplicationGatewayBackendSettingsPropertiesFormat, fieldName, reader) -> {
                 if ("port".equals(fieldName)) {
                     deserializedApplicationGatewayBackendSettingsPropertiesFormat.port
                         = reader.getNullable(JsonReader::getInt);
@@ -318,15 +402,21 @@ public final class ApplicationGatewayBackendSettingsPropertiesFormat
                 } else if ("enableL4ClientIpPreservation".equals(fieldName)) {
                     deserializedApplicationGatewayBackendSettingsPropertiesFormat.enableL4ClientIpPreservation
                         = reader.getNullable(JsonReader::getBoolean);
+                } else if ("pickServerNameIndicationFromBackendAddress".equals(fieldName)) {
+                    deserializedApplicationGatewayBackendSettingsPropertiesFormat.pickServerNameIndicationFromBackendAddress
+                        = reader.getNullable(JsonReader::getBoolean);
+                } else if ("validateCertChainAndExpiry".equals(fieldName)) {
+                    deserializedApplicationGatewayBackendSettingsPropertiesFormat.validateCertChainAndExpiry
+                        = reader.getNullable(JsonReader::getBoolean);
+                } else if ("validateSNI".equals(fieldName)) {
+                    deserializedApplicationGatewayBackendSettingsPropertiesFormat.validateSni
+                        = reader.getNullable(JsonReader::getBoolean);
                 } else if ("provisioningState".equals(fieldName)) {
                     deserializedApplicationGatewayBackendSettingsPropertiesFormat.provisioningState
                         = ProvisioningState.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedApplicationGatewayBackendSettingsPropertiesFormat;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.durabletask.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -80,12 +79,8 @@ public final class TaskQueueProperties implements JsonSerializable<TaskQueueProp
      * @throws IOException If an error occurs while reading the TaskQueueProperties.
      */
     public static TaskQueueProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            TaskQueueProperties deserializedTaskQueueProperties = new TaskQueueProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.durabletask.implementation.ResourceManagerUtils.readObject(jsonReader,
+            TaskQueueProperties::new, (deserializedTaskQueueProperties, fieldName, reader) -> {
                 if ("provisioningState".equals(fieldName)) {
                     deserializedTaskQueueProperties.provisioningState
                         = ProvisioningState.fromString(reader.getString());
@@ -94,9 +89,6 @@ public final class TaskQueueProperties implements JsonSerializable<TaskQueueProp
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedTaskQueueProperties;
-        });
+            });
     }
 }

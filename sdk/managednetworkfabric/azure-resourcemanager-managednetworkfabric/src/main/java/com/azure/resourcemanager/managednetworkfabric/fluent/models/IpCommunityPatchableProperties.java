@@ -7,7 +7,6 @@ package com.azure.resourcemanager.managednetworkfabric.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.managednetworkfabric.models.IpCommunityRule;
 import java.io.IOException;
@@ -69,13 +68,8 @@ public final class IpCommunityPatchableProperties implements JsonSerializable<Ip
      * @throws IOException If an error occurs while reading the IpCommunityPatchableProperties.
      */
     public static IpCommunityPatchableProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            IpCommunityPatchableProperties deserializedIpCommunityPatchableProperties
-                = new IpCommunityPatchableProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.managednetworkfabric.implementation.ResourceManagerUtils.readObject(jsonReader,
+            IpCommunityPatchableProperties::new, (deserializedIpCommunityPatchableProperties, fieldName, reader) -> {
                 if ("ipCommunityRules".equals(fieldName)) {
                     List<IpCommunityRule> ipCommunityRules
                         = reader.readArray(reader1 -> IpCommunityRule.fromJson(reader1));
@@ -83,9 +77,6 @@ public final class IpCommunityPatchableProperties implements JsonSerializable<Ip
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedIpCommunityPatchableProperties;
-        });
+            });
     }
 }

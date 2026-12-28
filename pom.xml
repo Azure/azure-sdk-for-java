@@ -102,6 +102,7 @@
     <module>sdk/deviceupdate</module>
     <module>sdk/devopsinfrastructure</module>
     <module>sdk/devtestlabs</module>
+    <module>sdk/digitalassets</module>
     <module>sdk/digitaltwins</module>
     <module>sdk/disconnectedoperations</module>
     <module>sdk/discovery</module>
@@ -168,9 +169,11 @@
     <module>sdk/managementgroups</module>
     <module>sdk/maps</module>
     <module>sdk/mariadb</module>
+    <module>sdk/marketplace</module>
     <module>sdk/marketplaceordering</module>
     <module>sdk/mediaservices</module>
     <module>sdk/metricsadvisor</module>
+    <module>sdk/migrate</module>
     <module>sdk/migration</module>
     <module>sdk/migrationdiscoverysap</module>
     <module>sdk/mongocluster</module>
@@ -209,7 +212,6 @@
     <module>sdk/postgresqlflexibleserver</module>
     <module>sdk/powerbidedicated</module>
     <module>sdk/privatedns</module>
-    <module>sdk/privatetrafficmanager</module>
     <module>sdk/programenrollment</module>
     <module>sdk/programmableconnectivity</module>
     <module>sdk/providerhub</module>
@@ -253,6 +255,7 @@
     <module>sdk/servicenetworking</module>
     <module>sdk/signalr</module>
     <module>sdk/sitemanager</module>
+    <module>sdk/sovereign</module>
     <module>sdk/sphere</module>
     <module>sdk/spring</module>
     <module>sdk/spring-experimental</module>

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.network.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.ApplicationGatewayManagedHsm;
 import com.azure.resourcemanager.network.models.ProvisioningState;
@@ -189,13 +188,9 @@ public final class ApplicationGatewaySslCertificatePropertiesFormat
      * @throws IOException If an error occurs while reading the ApplicationGatewaySslCertificatePropertiesFormat.
      */
     public static ApplicationGatewaySslCertificatePropertiesFormat fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ApplicationGatewaySslCertificatePropertiesFormat deserializedApplicationGatewaySslCertificatePropertiesFormat
-                = new ApplicationGatewaySslCertificatePropertiesFormat();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ApplicationGatewaySslCertificatePropertiesFormat::new,
+            (deserializedApplicationGatewaySslCertificatePropertiesFormat, fieldName, reader) -> {
                 if ("data".equals(fieldName)) {
                     deserializedApplicationGatewaySslCertificatePropertiesFormat.data = reader.getString();
                 } else if ("password".equals(fieldName)) {
@@ -213,9 +208,6 @@ public final class ApplicationGatewaySslCertificatePropertiesFormat
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedApplicationGatewaySslCertificatePropertiesFormat;
-        });
+            });
     }
 }

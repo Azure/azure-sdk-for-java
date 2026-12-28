@@ -7,7 +7,6 @@ package com.azure.resourcemanager.providerhub.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -140,13 +139,9 @@ public final class ResourceProviderAuthorizationManagedByAuthorization
      */
     public static ResourceProviderAuthorizationManagedByAuthorization fromJson(JsonReader jsonReader)
         throws IOException {
-        return jsonReader.readObject(reader -> {
-            ResourceProviderAuthorizationManagedByAuthorization deserializedResourceProviderAuthorizationManagedByAuthorization
-                = new ResourceProviderAuthorizationManagedByAuthorization();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.providerhub.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ResourceProviderAuthorizationManagedByAuthorization::new,
+            (deserializedResourceProviderAuthorizationManagedByAuthorization, fieldName, reader) -> {
                 if ("additionalAuthorizations".equals(fieldName)) {
                     List<AdditionalAuthorization> additionalAuthorizations
                         = reader.readArray(reader1 -> AdditionalAuthorization.fromJson(reader1));
@@ -161,9 +156,6 @@ public final class ResourceProviderAuthorizationManagedByAuthorization
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedResourceProviderAuthorizationManagedByAuthorization;
-        });
+            });
     }
 }

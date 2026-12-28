@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appcontainers.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,12 +91,8 @@ public final class SessionContainerResources implements JsonSerializable<Session
      * @throws IOException If an error occurs while reading the SessionContainerResources.
      */
     public static SessionContainerResources fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SessionContainerResources deserializedSessionContainerResources = new SessionContainerResources();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SessionContainerResources::new, (deserializedSessionContainerResources, fieldName, reader) -> {
                 if ("cpu".equals(fieldName)) {
                     deserializedSessionContainerResources.cpu = reader.getNullable(JsonReader::getDouble);
                 } else if ("memory".equals(fieldName)) {
@@ -105,9 +100,6 @@ public final class SessionContainerResources implements JsonSerializable<Session
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSessionContainerResources;
-        });
+            });
     }
 }

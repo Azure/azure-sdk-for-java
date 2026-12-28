@@ -11,18 +11,18 @@ import org.junit.jupiter.api.Assertions;
 public final class CheckNameAvailabilityRequestTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        CheckNameAvailabilityRequest model = BinaryData.fromString("{\"name\":\"iirqtd\",\"type\":\"axoruzfgsquy\"}")
+        CheckNameAvailabilityRequest model = BinaryData.fromString("{\"name\":\"zjb\",\"type\":\"zsxjrkambtrneg\"}")
             .toObject(CheckNameAvailabilityRequest.class);
-        Assertions.assertEquals("iirqtd", model.name());
-        Assertions.assertEquals("axoruzfgsquy", model.type());
+        Assertions.assertEquals("zjb", model.name());
+        Assertions.assertEquals("zsxjrkambtrneg", model.type());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         CheckNameAvailabilityRequest model
-            = new CheckNameAvailabilityRequest().withName("iirqtd").withType("axoruzfgsquy");
+            = new CheckNameAvailabilityRequest().withName("zjb").withType("zsxjrkambtrneg");
         model = BinaryData.fromObject(model).toObject(CheckNameAvailabilityRequest.class);
-        Assertions.assertEquals("iirqtd", model.name());
-        Assertions.assertEquals("axoruzfgsquy", model.type());
+        Assertions.assertEquals("zjb", model.name());
+        Assertions.assertEquals("zsxjrkambtrneg", model.type());
     }
 }

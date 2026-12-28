@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datafactory.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.datafactory.models.CosmosDbConnectionMode;
 import com.azure.resourcemanager.datafactory.models.CredentialReference;
@@ -405,13 +404,9 @@ public final class CosmosDbLinkedServiceTypeProperties
      * @throws IOException If an error occurs while reading the CosmosDbLinkedServiceTypeProperties.
      */
     public static CosmosDbLinkedServiceTypeProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CosmosDbLinkedServiceTypeProperties deserializedCosmosDbLinkedServiceTypeProperties
-                = new CosmosDbLinkedServiceTypeProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CosmosDbLinkedServiceTypeProperties::new,
+            (deserializedCosmosDbLinkedServiceTypeProperties, fieldName, reader) -> {
                 if ("connectionString".equals(fieldName)) {
                     deserializedCosmosDbLinkedServiceTypeProperties.connectionString = reader.readUntyped();
                 } else if ("accountEndpoint".equals(fieldName)) {
@@ -442,9 +437,6 @@ public final class CosmosDbLinkedServiceTypeProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCosmosDbLinkedServiceTypeProperties;
-        });
+            });
     }
 }

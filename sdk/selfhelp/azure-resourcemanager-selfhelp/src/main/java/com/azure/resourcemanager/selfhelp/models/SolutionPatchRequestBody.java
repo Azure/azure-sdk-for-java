@@ -7,7 +7,6 @@ package com.azure.resourcemanager.selfhelp.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.selfhelp.fluent.models.SolutionResourceProperties;
 import java.io.IOException;
@@ -158,20 +157,13 @@ public final class SolutionPatchRequestBody implements JsonSerializable<Solution
      * @throws IOException If an error occurs while reading the SolutionPatchRequestBody.
      */
     public static SolutionPatchRequestBody fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SolutionPatchRequestBody deserializedSolutionPatchRequestBody = new SolutionPatchRequestBody();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.selfhelp.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SolutionPatchRequestBody::new, (deserializedSolutionPatchRequestBody, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     deserializedSolutionPatchRequestBody.innerProperties = SolutionResourceProperties.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSolutionPatchRequestBody;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.chaos.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -69,13 +68,9 @@ public final class ExperimentExecutionActionTargetDetailsError
      * @throws IOException If an error occurs while reading the ExperimentExecutionActionTargetDetailsError.
      */
     public static ExperimentExecutionActionTargetDetailsError fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ExperimentExecutionActionTargetDetailsError deserializedExperimentExecutionActionTargetDetailsError
-                = new ExperimentExecutionActionTargetDetailsError();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.chaos.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ExperimentExecutionActionTargetDetailsError::new,
+            (deserializedExperimentExecutionActionTargetDetailsError, fieldName, reader) -> {
                 if ("code".equals(fieldName)) {
                     deserializedExperimentExecutionActionTargetDetailsError.code = reader.getString();
                 } else if ("message".equals(fieldName)) {
@@ -83,9 +78,6 @@ public final class ExperimentExecutionActionTargetDetailsError
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedExperimentExecutionActionTargetDetailsError;
-        });
+            });
     }
 }

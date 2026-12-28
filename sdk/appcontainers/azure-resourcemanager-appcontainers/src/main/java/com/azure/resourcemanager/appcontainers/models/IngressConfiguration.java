@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appcontainers.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -152,12 +151,8 @@ public final class IngressConfiguration implements JsonSerializable<IngressConfi
      * @throws IOException If an error occurs while reading the IngressConfiguration.
      */
     public static IngressConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            IngressConfiguration deserializedIngressConfiguration = new IngressConfiguration();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.readObject(jsonReader,
+            IngressConfiguration::new, (deserializedIngressConfiguration, fieldName, reader) -> {
                 if ("workloadProfileName".equals(fieldName)) {
                     deserializedIngressConfiguration.workloadProfileName = reader.getString();
                 } else if ("terminationGracePeriodSeconds".equals(fieldName)) {
@@ -170,9 +165,6 @@ public final class IngressConfiguration implements JsonSerializable<IngressConfi
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedIngressConfiguration;
-        });
+            });
     }
 }

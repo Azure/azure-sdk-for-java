@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.security.implementation;
 
+import static com.azure.resourcemanager.security.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.security.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.security.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,12 +26,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.security.fluent.GovernanceAssignmentsClient;
 import com.azure.resourcemanager.security.fluent.models.GovernanceAssignmentInner;
 import com.azure.resourcemanager.security.implementation.models.GovernanceAssignmentsList;
@@ -109,6 +111,14 @@ public final class GovernanceAssignmentsClientImpl implements GovernanceAssignme
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String TWO_ZERO_TWO_TWO_ZERO_ONE_ZERO_ONE_PREVIEW = "2022-01-01-preview";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
     /**
      * Get a specific governanceAssignment for the requested scope by AssignmentKey.
      * 
@@ -124,25 +134,21 @@ public final class GovernanceAssignmentsClientImpl implements GovernanceAssignme
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<GovernanceAssignmentInner>> getWithResponseAsync(String scope, String assessmentName,
         String assignmentKey) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (assessmentName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter assessmentName is required and cannot be null."));
+        if ((validationError = validateNotNull(assessmentName, "assessmentName")) != null) {
+            return Mono.error(validationError);
         }
-        if (assignmentKey == null) {
-            return Mono.error(new IllegalArgumentException("Parameter assignmentKey is required and cannot be null."));
+        if ((validationError = validateNotNull(assignmentKey, "assignmentKey")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2022-01-01-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), apiVersion, scope, assessmentName,
-                assignmentKey, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_TWO_ZERO_ONE_ZERO_ONE_PREVIEW,
+            scope, assessmentName, assignmentKey, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -161,24 +167,22 @@ public final class GovernanceAssignmentsClientImpl implements GovernanceAssignme
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<GovernanceAssignmentInner>> getWithResponseAsync(String scope, String assessmentName,
         String assignmentKey, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (assessmentName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter assessmentName is required and cannot be null."));
+        if ((validationError = validateNotNull(assessmentName, "assessmentName")) != null) {
+            return Mono.error(validationError);
         }
-        if (assignmentKey == null) {
-            return Mono.error(new IllegalArgumentException("Parameter assignmentKey is required and cannot be null."));
+        if ((validationError = validateNotNull(assignmentKey, "assignmentKey")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2022-01-01-preview";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), apiVersion, scope, assessmentName, assignmentKey, accept,
-            context);
+        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_TWO_ZERO_ONE_ZERO_ONE_PREVIEW, scope, assessmentName,
+            assignmentKey, APPLICATION_JSON, context);
     }
 
     /**
@@ -199,35 +203,14 @@ public final class GovernanceAssignmentsClientImpl implements GovernanceAssignme
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a specific governanceAssignment for the requested scope by AssignmentKey.
-     * 
-     * @param scope The scope of the governance assignment.
-     * @param assessmentName The assessment key of the governance assignment.
-     * @param assignmentKey The governance assignment key.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a specific governanceAssignment for the requested scope by AssignmentKey along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<GovernanceAssignmentInner> getWithResponse(String scope, String assessmentName,
         String assignmentKey, Context context) {
         return getWithResponseAsync(scope, assessmentName, assignmentKey, context).block();
     }
 
-    /**
-     * Get a specific governanceAssignment for the requested scope by AssignmentKey.
-     * 
-     * @param scope The scope of the governance assignment.
-     * @param assessmentName The assessment key of the governance assignment.
-     * @param assignmentKey The governance assignment key.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a specific governanceAssignment for the requested scope by AssignmentKey.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public GovernanceAssignmentInner get(String scope, String assessmentName, String assignmentKey) {
         return getWithResponse(scope, assessmentName, assignmentKey, Context.NONE).getValue();
@@ -249,32 +232,27 @@ public final class GovernanceAssignmentsClientImpl implements GovernanceAssignme
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<GovernanceAssignmentInner>> createOrUpdateWithResponseAsync(String scope,
         String assessmentName, String assignmentKey, GovernanceAssignmentInner governanceAssignment) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (assessmentName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter assessmentName is required and cannot be null."));
+        if ((validationError = validateNotNull(assessmentName, "assessmentName")) != null) {
+            return Mono.error(validationError);
         }
-        if (assignmentKey == null) {
-            return Mono.error(new IllegalArgumentException("Parameter assignmentKey is required and cannot be null."));
+        if ((validationError = validateNotNull(assignmentKey, "assignmentKey")) != null) {
+            return Mono.error(validationError);
         }
-        if (governanceAssignment == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter governanceAssignment is required and cannot be null."));
+        if ((validationError = validateNotNull(governanceAssignment, "governanceAssignment")) != null) {
+            return Mono.error(validationError);
         } else {
             governanceAssignment.validate();
         }
-        final String apiVersion = "2022-01-01-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), apiVersion, scope, assessmentName,
-                assignmentKey, contentType, accept, governanceAssignment, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(),
+            TWO_ZERO_TWO_TWO_ZERO_ONE_ZERO_ONE_PREVIEW, scope, assessmentName, assignmentKey, APPLICATION_JSON,
+            APPLICATION_JSON, governanceAssignment, context), () -> this.client.getContext());
     }
 
     /**
@@ -294,31 +272,27 @@ public final class GovernanceAssignmentsClientImpl implements GovernanceAssignme
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<GovernanceAssignmentInner>> createOrUpdateWithResponseAsync(String scope,
         String assessmentName, String assignmentKey, GovernanceAssignmentInner governanceAssignment, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (assessmentName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter assessmentName is required and cannot be null."));
+        if ((validationError = validateNotNull(assessmentName, "assessmentName")) != null) {
+            return Mono.error(validationError);
         }
-        if (assignmentKey == null) {
-            return Mono.error(new IllegalArgumentException("Parameter assignmentKey is required and cannot be null."));
+        if ((validationError = validateNotNull(assignmentKey, "assignmentKey")) != null) {
+            return Mono.error(validationError);
         }
-        if (governanceAssignment == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter governanceAssignment is required and cannot be null."));
+        if ((validationError = validateNotNull(governanceAssignment, "governanceAssignment")) != null) {
+            return Mono.error(validationError);
         } else {
             governanceAssignment.validate();
         }
-        final String apiVersion = "2022-01-01-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.createOrUpdate(this.client.getEndpoint(), apiVersion, scope, assessmentName, assignmentKey,
-            contentType, accept, governanceAssignment, context);
+        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_TWO_ZERO_ONE_ZERO_ONE_PREVIEW, scope,
+            assessmentName, assignmentKey, APPLICATION_JSON, APPLICATION_JSON, governanceAssignment, context);
     }
 
     /**
@@ -340,19 +314,7 @@ public final class GovernanceAssignmentsClientImpl implements GovernanceAssignme
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Creates or updates a governance assignment on the given subscription.
-     * 
-     * @param scope The scope of the governance assignment.
-     * @param assessmentName The assessment key of the governance assignment.
-     * @param assignmentKey The governance assignment key.
-     * @param governanceAssignment Governance assignment over a subscription scope.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return governance assignment over a given scope along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<GovernanceAssignmentInner> createOrUpdateWithResponse(String scope, String assessmentName,
         String assignmentKey, GovernanceAssignmentInner governanceAssignment, Context context) {
@@ -360,18 +322,7 @@ public final class GovernanceAssignmentsClientImpl implements GovernanceAssignme
             .block();
     }
 
-    /**
-     * Creates or updates a governance assignment on the given subscription.
-     * 
-     * @param scope The scope of the governance assignment.
-     * @param assessmentName The assessment key of the governance assignment.
-     * @param assignmentKey The governance assignment key.
-     * @param governanceAssignment Governance assignment over a subscription scope.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return governance assignment over a given scope.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public GovernanceAssignmentInner createOrUpdate(String scope, String assessmentName, String assignmentKey,
         GovernanceAssignmentInner governanceAssignment) {
@@ -392,24 +343,22 @@ public final class GovernanceAssignmentsClientImpl implements GovernanceAssignme
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String scope, String assessmentName, String assignmentKey) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (assessmentName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter assessmentName is required and cannot be null."));
+        if ((validationError = validateNotNull(assessmentName, "assessmentName")) != null) {
+            return Mono.error(validationError);
         }
-        if (assignmentKey == null) {
-            return Mono.error(new IllegalArgumentException("Parameter assignmentKey is required and cannot be null."));
+        if ((validationError = validateNotNull(assignmentKey, "assignmentKey")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2022-01-01-preview";
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), apiVersion, scope, assessmentName,
-                assignmentKey, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(),
+            TWO_ZERO_TWO_TWO_ZERO_ONE_ZERO_ONE_PREVIEW, scope, assessmentName, assignmentKey, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -427,22 +376,22 @@ public final class GovernanceAssignmentsClientImpl implements GovernanceAssignme
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String scope, String assessmentName, String assignmentKey,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (assessmentName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter assessmentName is required and cannot be null."));
+        if ((validationError = validateNotNull(assessmentName, "assessmentName")) != null) {
+            return Mono.error(validationError);
         }
-        if (assignmentKey == null) {
-            return Mono.error(new IllegalArgumentException("Parameter assignmentKey is required and cannot be null."));
+        if ((validationError = validateNotNull(assignmentKey, "assignmentKey")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2022-01-01-preview";
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), apiVersion, scope, assessmentName, assignmentKey, context);
+        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_TWO_ZERO_ONE_ZERO_ONE_PREVIEW, scope,
+            assessmentName, assignmentKey, context);
     }
 
     /**
@@ -461,34 +410,14 @@ public final class GovernanceAssignmentsClientImpl implements GovernanceAssignme
         return deleteWithResponseAsync(scope, assessmentName, assignmentKey).flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Delete a GovernanceAssignment over a given scope.
-     * 
-     * @param scope The scope of the governance assignment.
-     * @param assessmentName The assessment key of the governance assignment.
-     * @param assignmentKey The governance assignment key.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String scope, String assessmentName, String assignmentKey,
         Context context) {
         return deleteWithResponseAsync(scope, assessmentName, assignmentKey, context).block();
     }
 
-    /**
-     * Delete a GovernanceAssignment over a given scope.
-     * 
-     * @param scope The scope of the governance assignment.
-     * @param assessmentName The assessment key of the governance assignment.
-     * @param assignmentKey The governance assignment key.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String scope, String assessmentName, String assignmentKey) {
         deleteWithResponse(scope, assessmentName, assignmentKey, Context.NONE);
@@ -507,24 +436,22 @@ public final class GovernanceAssignmentsClientImpl implements GovernanceAssignme
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<GovernanceAssignmentInner>> listSinglePageAsync(String scope, String assessmentName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (assessmentName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter assessmentName is required and cannot be null."));
+        if ((validationError = validateNotNull(assessmentName, "assessmentName")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2022-01-01-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.list(this.client.getEndpoint(), apiVersion, scope, assessmentName, accept, context))
-            .<PagedResponse<GovernanceAssignmentInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), TWO_ZERO_TWO_TWO_ZERO_ONE_ZERO_ONE_PREVIEW, scope, assessmentName,
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -542,22 +469,21 @@ public final class GovernanceAssignmentsClientImpl implements GovernanceAssignme
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<GovernanceAssignmentInner>> listSinglePageAsync(String scope, String assessmentName,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (assessmentName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter assessmentName is required and cannot be null."));
+        if ((validationError = validateNotNull(assessmentName, "assessmentName")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2022-01-01-preview";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.list(this.client.getEndpoint(), apiVersion, scope, assessmentName, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service
+            .list(this.client.getEndpoint(), TWO_ZERO_TWO_TWO_ZERO_ONE_ZERO_ONE_PREVIEW, scope, assessmentName,
+                APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     /**
@@ -595,34 +521,13 @@ public final class GovernanceAssignmentsClientImpl implements GovernanceAssignme
             nextLink -> listNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * Get governance assignments on all of your resources inside a scope.
-     * 
-     * @param scope The scope of the governance assignment.
-     * @param assessmentName The assessment key of the governance assignment.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return governance assignments on all of your resources inside a scope as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<GovernanceAssignmentInner> list(String scope, String assessmentName) {
         return new PagedIterable<>(listAsync(scope, assessmentName));
     }
 
-    /**
-     * Get governance assignments on all of your resources inside a scope.
-     * 
-     * @param scope The scope of the governance assignment.
-     * @param assessmentName The assessment key of the governance assignment.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return governance assignments on all of your resources inside a scope as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<GovernanceAssignmentInner> list(String scope, String assessmentName, Context context) {
         return new PagedIterable<>(listAsync(scope, assessmentName, context));
@@ -640,18 +545,17 @@ public final class GovernanceAssignmentsClientImpl implements GovernanceAssignme
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<GovernanceAssignmentInner>> listNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<GovernanceAssignmentInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -667,17 +571,15 @@ public final class GovernanceAssignmentsClientImpl implements GovernanceAssignme
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<GovernanceAssignmentInner>> listNextSinglePageAsync(String nextLink, Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

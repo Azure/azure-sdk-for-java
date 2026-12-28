@@ -7,7 +7,6 @@ package com.azure.resourcemanager.monitor.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.monitor.fluent.models.MetricAlertPropertiesPatch;
 import java.io.IOException;
@@ -480,12 +479,8 @@ public final class MetricAlertResourcePatch implements JsonSerializable<MetricAl
      * @throws IOException If an error occurs while reading the MetricAlertResourcePatch.
      */
     public static MetricAlertResourcePatch fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MetricAlertResourcePatch deserializedMetricAlertResourcePatch = new MetricAlertResourcePatch();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.monitor.implementation.ResourceManagerUtils.readObject(jsonReader,
+            MetricAlertResourcePatch::new, (deserializedMetricAlertResourcePatch, fieldName, reader) -> {
                 if ("tags".equals(fieldName)) {
                     Map<String, String> tags = reader.readMap(reader1 -> reader1.getString());
                     deserializedMetricAlertResourcePatch.tags = tags;
@@ -496,9 +491,6 @@ public final class MetricAlertResourcePatch implements JsonSerializable<MetricAl
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMetricAlertResourcePatch;
-        });
+            });
     }
 }

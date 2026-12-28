@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.containerserviceaimanager.implementation;
 
+import static com.azure.resourcemanager.containerserviceaimanager.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.containerserviceaimanager.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -20,12 +23,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.containerserviceaimanager.fluent.AIModelsClient;
 import com.azure.resourcemanager.containerserviceaimanager.fluent.models.AIModelInner;
 import com.azure.resourcemanager.containerserviceaimanager.fluent.models.CalculateCostResponseInner;
@@ -130,6 +131,8 @@ public final class AIModelsClientImpl implements AIModelsClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a AIModel.
      * 
@@ -146,11 +149,10 @@ public final class AIModelsClientImpl implements AIModelsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AIModelInner>> getWithResponseAsync(String location, String aiModelName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, aiModelName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), location, aiModelName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -172,42 +174,14 @@ public final class AIModelsClientImpl implements AIModelsClient {
         return getWithResponseAsync(location, aiModelName).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a AIModel.
-     * 
-     * @param location The name of the Azure region.
-     * @param aiModelName The name of the AI model resource. A stable, format-defined identifier derived from `modelId`
-     * as the lowercase hex of the first 8 bytes (16 characters) of `SHA-256(modelId)` (e.g. upstream
-     * `microsoft/Phi-4-mini-instruct` produces `9806f0c862fdd920`). Callers should treat the name as opaque and use the
-     * `modelId` property as the human-readable reference. The encoding is a permanent contract of this resource
-     * provider and does not depend on any upstream naming policy.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a AIModel along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AIModelInner> getWithResponse(String location, String aiModelName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            location, aiModelName, accept, context);
+            location, aiModelName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a AIModel.
-     * 
-     * @param location The name of the Azure region.
-     * @param aiModelName The name of the AI model resource. A stable, format-defined identifier derived from `modelId`
-     * as the lowercase hex of the first 8 bytes (16 characters) of `SHA-256(modelId)` (e.g. upstream
-     * `microsoft/Phi-4-mini-instruct` produces `9806f0c862fdd920`). Callers should treat the name as opaque and use the
-     * `modelId` property as the human-readable reference. The encoding is a permanent contract of this resource
-     * provider and does not depend on any upstream naming policy.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a AIModel.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AIModelInner get(String location, String aiModelName) {
         return getWithResponse(location, aiModelName, Context.NONE).getValue();
@@ -225,13 +199,12 @@ public final class AIModelsClientImpl implements AIModelsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AIModelInner>> listSinglePageAsync(String location) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, accept, context))
-            .<PagedResponse<AIModelInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(), location,
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -252,24 +225,6 @@ public final class AIModelsClientImpl implements AIModelsClient {
      * List AIModel resources by SubscriptionLocationResource.
      * 
      * @param location The name of the Azure region.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a AIModel list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<AIModelInner> listSinglePage(String location) {
-        final String accept = "application/json";
-        Response<AIModelListResult> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), location, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List AIModel resources by SubscriptionLocationResource.
-     * 
-     * @param location The name of the Azure region.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -278,37 +233,18 @@ public final class AIModelsClientImpl implements AIModelsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AIModelInner> listSinglePage(String location, Context context) {
-        final String accept = "application/json";
         Response<AIModelListResult> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), location, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getSubscriptionId(), location, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List AIModel resources by SubscriptionLocationResource.
-     * 
-     * @param location The name of the Azure region.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a AIModel list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AIModelInner> list(String location) {
-        return new PagedIterable<>(() -> listSinglePage(location), nextLink -> listNextSinglePage(nextLink));
+        return list(location, Context.NONE);
     }
 
-    /**
-     * List AIModel resources by SubscriptionLocationResource.
-     * 
-     * @param location The name of the Azure region.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a AIModel list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AIModelInner> list(String location, Context context) {
         return new PagedIterable<>(() -> listSinglePage(location, context),
@@ -335,11 +271,10 @@ public final class AIModelsClientImpl implements AIModelsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CalculateCostResponseInner>> calculateCostWithResponseAsync(String location,
         String aiModelName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.calculateCost(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, aiModelName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.calculateCost(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), location, aiModelName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -363,47 +298,15 @@ public final class AIModelsClientImpl implements AIModelsClient {
         return calculateCostWithResponseAsync(location, aiModelName).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Returns a ranked list of GPU SKU pricing plans for deploying this model in the target region, each annotated with
-     * feasibility, per-replica hourly cost, and estimated relative performance. No Azure or Kubernetes resources are
-     * provisioned.
-     * 
-     * @param location The name of the Azure region.
-     * @param aiModelName The name of the AI model resource. A stable, format-defined identifier derived from `modelId`
-     * as the lowercase hex of the first 8 bytes (16 characters) of `SHA-256(modelId)` (e.g. upstream
-     * `microsoft/Phi-4-mini-instruct` produces `9806f0c862fdd920`). Callers should treat the name as opaque and use the
-     * `modelId` property as the human-readable reference. The encoding is a permanent contract of this resource
-     * provider and does not depend on any upstream naming policy.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return response body for the AI model `calculateCost` action along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CalculateCostResponseInner> calculateCostWithResponse(String location, String aiModelName,
         Context context) {
-        final String accept = "application/json";
         return service.calculateCostSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), location, aiModelName, accept, context);
+            this.client.getSubscriptionId(), location, aiModelName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Returns a ranked list of GPU SKU pricing plans for deploying this model in the target region, each annotated with
-     * feasibility, per-replica hourly cost, and estimated relative performance. No Azure or Kubernetes resources are
-     * provisioned.
-     * 
-     * @param location The name of the Azure region.
-     * @param aiModelName The name of the AI model resource. A stable, format-defined identifier derived from `modelId`
-     * as the lowercase hex of the first 8 bytes (16 characters) of `SHA-256(modelId)` (e.g. upstream
-     * `microsoft/Phi-4-mini-instruct` produces `9806f0c862fdd920`). Callers should treat the name as opaque and use the
-     * `modelId` property as the human-readable reference. The encoding is a permanent contract of this resource
-     * provider and does not depend on any upstream naming policy.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return response body for the AI model `calculateCost` action.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CalculateCostResponseInner calculateCost(String location, String aiModelName) {
         return calculateCostWithResponse(location, aiModelName, Context.NONE).getValue();
@@ -421,11 +324,10 @@ public final class AIModelsClientImpl implements AIModelsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AIModelInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<AIModelInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -439,11 +341,7 @@ public final class AIModelsClientImpl implements AIModelsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AIModelInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<AIModelListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -458,9 +356,8 @@ public final class AIModelsClientImpl implements AIModelsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AIModelInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
-        Response<AIModelListResult> res = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<AIModelListResult> res
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

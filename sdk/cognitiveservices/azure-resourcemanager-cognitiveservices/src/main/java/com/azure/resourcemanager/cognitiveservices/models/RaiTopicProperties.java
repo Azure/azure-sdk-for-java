@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -253,12 +252,8 @@ public final class RaiTopicProperties implements JsonSerializable<RaiTopicProper
      * @throws IOException If an error occurs while reading the RaiTopicProperties.
      */
     public static RaiTopicProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RaiTopicProperties deserializedRaiTopicProperties = new RaiTopicProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RaiTopicProperties::new, (deserializedRaiTopicProperties, fieldName, reader) -> {
                 if ("topicId".equals(fieldName)) {
                     deserializedRaiTopicProperties.topicId = reader.getString();
                 } else if ("topicName".equals(fieldName)) {
@@ -280,9 +275,6 @@ public final class RaiTopicProperties implements JsonSerializable<RaiTopicProper
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRaiTopicProperties;
-        });
+            });
     }
 }

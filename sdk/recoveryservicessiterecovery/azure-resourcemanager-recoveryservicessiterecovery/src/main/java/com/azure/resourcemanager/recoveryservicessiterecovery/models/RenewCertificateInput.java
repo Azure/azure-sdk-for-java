@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicessiterecovery.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -77,20 +76,13 @@ public final class RenewCertificateInput implements JsonSerializable<RenewCertif
      * @throws IOException If an error occurs while reading the RenewCertificateInput.
      */
     public static RenewCertificateInput fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RenewCertificateInput deserializedRenewCertificateInput = new RenewCertificateInput();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicessiterecovery.implementation.ResourceManagerUtils.readObject(
+            jsonReader, RenewCertificateInput::new, (deserializedRenewCertificateInput, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     deserializedRenewCertificateInput.properties = RenewCertificateInputProperties.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRenewCertificateInput;
-        });
+            });
     }
 }

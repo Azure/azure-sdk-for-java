@@ -23,7 +23,7 @@ public final class MaintenanceEventsRescheduleMockTests {
     @Test
     public void testReschedule() throws Exception {
         String responseStr
-            = "{\"maintenanceEventId\":\"xc\",\"serverId\":\"tprwnw\",\"status\":\"InProgress\",\"plannedStartTime\":\"2021-07-23T15:37:34Z\",\"plannedEndTime\":\"2021-06-23T16:27:42Z\",\"appliedNow\":false,\"lastUpdatedTime\":\"2021-03-19T09:46:34Z\"}";
+            = "{\"maintenanceEventId\":\"qltgrd\",\"serverId\":\"ypxrx\",\"status\":\"Planned\",\"plannedStartTime\":\"2021-08-16T19:10:42Z\",\"plannedEndTime\":\"2021-08-20T04:37:56Z\",\"appliedNow\":false,\"lastUpdatedTime\":\"2021-04-22T23:18:02Z\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,16 +33,16 @@ public final class MaintenanceEventsRescheduleMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         MaintenanceEventActionResponse response = manager.maintenanceEvents()
-            .reschedule("qct", "xxdtddmflh", "ytxzvtznapxbanno", new MaintenanceEventRescheduleRequest()
-                .withPostponeToDateTime(OffsetDateTime.parse("2021-07-27T02:09:27Z")),
+            .reschedule("hci", "ldefxrdcoxn", "kkjanurnnqbnqbp", new MaintenanceEventRescheduleRequest()
+                .withPostponeToDateTime(OffsetDateTime.parse("2021-01-05T15:01:08Z")),
                 com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("xc", response.maintenanceEventId());
-        Assertions.assertEquals("tprwnw", response.serverId());
-        Assertions.assertEquals(MaintenanceEventStatus.IN_PROGRESS, response.status());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-07-23T15:37:34Z"), response.plannedStartTime());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-06-23T16:27:42Z"), response.plannedEndTime());
+        Assertions.assertEquals("qltgrd", response.maintenanceEventId());
+        Assertions.assertEquals("ypxrx", response.serverId());
+        Assertions.assertEquals(MaintenanceEventStatus.PLANNED, response.status());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-08-16T19:10:42Z"), response.plannedStartTime());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-08-20T04:37:56Z"), response.plannedEndTime());
         Assertions.assertFalse(response.appliedNow());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-03-19T09:46:34Z"), response.lastUpdatedTime());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-04-22T23:18:02Z"), response.lastUpdatedTime());
     }
 }

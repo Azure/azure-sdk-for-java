@@ -183,6 +183,8 @@ public final class RadiologyInsightsClientImpl {
             @BodyParam("application/json") BinaryData resource, RequestOptions requestOptions, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Create Radiology Insights job
      * 
@@ -698,10 +700,9 @@ public final class RadiologyInsightsClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<BinaryData>> inferRadiologyInsightsWithResponseAsync(String id, BinaryData resource,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.inferRadiologyInsights(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), id, contentType, accept, resource, requestOptions, context));
+        return FluxUtil.withContext(
+            context -> service.inferRadiologyInsights(this.getEndpoint(), this.getServiceVersion().getVersion(), id,
+                APPLICATION_JSON, APPLICATION_JSON, resource, requestOptions, context));
     }
 
     /**
@@ -1218,10 +1219,8 @@ public final class RadiologyInsightsClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> inferRadiologyInsightsWithResponse(String id, BinaryData resource,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.inferRadiologyInsightsSync(this.getEndpoint(), this.getServiceVersion().getVersion(), id,
-            contentType, accept, resource, requestOptions, Context.NONE);
+            APPLICATION_JSON, APPLICATION_JSON, resource, requestOptions, Context.NONE);
     }
 
     /**

@@ -21,7 +21,7 @@ public final class EdgeMachineSecuritySettingsOperationsCreateOrUpdateMockTests 
     @Test
     public void testCreateOrUpdate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"provisioningState\":\"Succeeded\",\"securityComplianceStatus\":{\"fipsStatus\":\"Compliant\",\"secureBootStatus\":\"Compliant\",\"encryptionAtRestStatus\":\"Pending\",\"seLinuxPolicyStatus\":\"Pending\",\"securityBaselineStatus\":\"Compliant\"},\"registrationTimestamp\":\"2021-04-18T16:18:57Z\",\"lastSyncTimestamp\":\"2021-12-03T12:32:39Z\"},\"id\":\"nvq\",\"name\":\"cbyfi\",\"type\":\"blnlmpuyypaggpai\"}";
+            = "{\"properties\":{\"provisioningState\":\"Succeeded\",\"securityComplianceStatus\":{\"fipsStatus\":\"Pending\",\"secureBootStatus\":\"Pending\",\"encryptionAtRestStatus\":\"Pending\",\"seLinuxPolicyStatus\":\"Pending\",\"securityBaselineStatus\":\"Pending\"},\"registrationTimestamp\":\"2021-01-24T12:50:02Z\",\"lastSyncTimestamp\":\"2021-10-27T11:24:19Z\"},\"id\":\"fjbpn\",\"name\":\"dhfrvsi\",\"type\":\"fwgnpcjniaf\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,8 +31,8 @@ public final class EdgeMachineSecuritySettingsOperationsCreateOrUpdateMockTests 
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         EdgeMachineSecuritySettings response = manager.edgeMachineSecuritySettingsOperations()
-            .define("rjriybfbydrlqllb")
-            .withExistingEdgeMachine("yvqbeqp", "cnusnylfhi")
+            .define("wjsyutezlghkvo")
+            .withExistingEdgeMachine("incbesfvijnubx", "iiytqx")
             .withProperties(new EdgeMachineSecurityProperties())
             .create();
 

@@ -22,6 +22,7 @@ import com.azure.core.util.CoreUtils;
 import com.azure.core.util.logging.ClientLogger;
 import com.azure.core.util.polling.AsyncPollResponse;
 import com.azure.core.util.polling.LongRunningOperationStatus;
+import com.azure.core.util.polling.PollResponse;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.core.util.serializer.SerializerAdapter;
@@ -36,6 +37,7 @@ import com.azure.resourcemanager.iotfirmwaredefense.fluent.OperationsClient;
 import com.azure.resourcemanager.iotfirmwaredefense.fluent.PasswordHashesClient;
 import com.azure.resourcemanager.iotfirmwaredefense.fluent.SbomComponentsClient;
 import com.azure.resourcemanager.iotfirmwaredefense.fluent.SummariesClient;
+import com.azure.resourcemanager.iotfirmwaredefense.fluent.UnsafeFunctionCallsClient;
 import com.azure.resourcemanager.iotfirmwaredefense.fluent.UsageMetricsClient;
 import com.azure.resourcemanager.iotfirmwaredefense.fluent.WorkspacesClient;
 import java.io.IOException;
@@ -291,6 +293,20 @@ public final class IoTFirmwareDefenseMgmtClientImpl implements IoTFirmwareDefens
     }
 
     /**
+     * The UnsafeFunctionCallsClient object to access its operations.
+     */
+    private final UnsafeFunctionCallsClient unsafeFunctionCalls;
+
+    /**
+     * Gets the UnsafeFunctionCallsClient object to access its operations.
+     * 
+     * @return the UnsafeFunctionCallsClient object.
+     */
+    public UnsafeFunctionCallsClient getUnsafeFunctionCalls() {
+        return this.unsafeFunctionCalls;
+    }
+
+    /**
      * Initializes an instance of IoTFirmwareDefenseMgmtClient client.
      * 
      * @param httpPipeline The HTTP pipeline to send requests through.
@@ -307,7 +323,7 @@ public final class IoTFirmwareDefenseMgmtClientImpl implements IoTFirmwareDefens
         this.defaultPollInterval = defaultPollInterval;
         this.endpoint = endpoint;
         this.subscriptionId = subscriptionId;
-        this.apiVersion = "2025-08-02";
+        this.apiVersion = "2026-06-01-preview";
         this.operations = new OperationsClientImpl(this);
         this.firmwares = new FirmwaresClientImpl(this);
         this.workspaces = new WorkspacesClientImpl(this);
@@ -319,6 +335,7 @@ public final class IoTFirmwareDefenseMgmtClientImpl implements IoTFirmwareDefens
         this.sbomComponents = new SbomComponentsClientImpl(this);
         this.summaries = new SummariesClientImpl(this);
         this.usageMetrics = new UsageMetricsClientImpl(this);
+        this.unsafeFunctionCalls = new UnsafeFunctionCallsClientImpl(this);
     }
 
     /**
@@ -376,6 +393,24 @@ public final class IoTFirmwareDefenseMgmtClientImpl implements IoTFirmwareDefens
     }
 
     /**
+     * Waits for completion and gets the final result, or throws an error.
+     * 
+     * @param poller the synchronous poller.
+     * @param <T> type of poll result.
+     * @param <U> type of final result.
+     * @return the final result.
+     * @throws ManagementException if the long running operation fails.
+     */
+    public <T, U> U getLroFinalResultOrError(SyncPoller<PollResult<T>, U> poller) {
+        PollResponse<PollResult<T>> response = poller.waitForCompletion();
+        ManagementException exception = getLroException(response.getStatus(), response.getValue());
+        if (exception != null) {
+            throw exception;
+        }
+        return poller.getFinalResult();
+    }
+
+    /**
      * Gets the final result, or an error, based on last async poll response.
      * 
      * @param response the last async poll response.
@@ -384,17 +419,25 @@ public final class IoTFirmwareDefenseMgmtClientImpl implements IoTFirmwareDefens
      * @return the final result, or an error.
      */
     public <T, U> Mono<U> getLroFinalResultOrError(AsyncPollResponse<PollResult<T>, U> response) {
-        if (response.getStatus() != LongRunningOperationStatus.SUCCESSFULLY_COMPLETED) {
+        ManagementException exception = getLroException(response.getStatus(), response.getValue());
+        if (exception != null) {
+            return Mono.error(exception);
+        }
+        return response.getFinalResult();
+    }
+
+    private ManagementException getLroException(LongRunningOperationStatus status, PollResult<?> result) {
+        PollResult.Error lroError = result == null ? null : result.getError();
+        if (status != LongRunningOperationStatus.SUCCESSFULLY_COMPLETED || lroError != null) {
             String errorMessage;
             ManagementError managementError = null;
             HttpResponse errorResponse = null;
-            PollResult.Error lroError = response.getValue().getError();
             if (lroError != null) {
                 errorResponse = new HttpResponseImpl(lroError.getResponseStatusCode(), lroError.getResponseHeaders(),
                     lroError.getResponseBody());
 
-                errorMessage = response.getValue().getError().getMessage();
-                String errorBody = response.getValue().getError().getResponseBody();
+                errorMessage = lroError.getMessage();
+                String errorBody = lroError.getResponseBody();
                 if (errorBody != null) {
                     // try to deserialize error body to ManagementError
                     try {
@@ -413,12 +456,11 @@ public final class IoTFirmwareDefenseMgmtClientImpl implements IoTFirmwareDefens
             }
             if (managementError == null) {
                 // fallback to default ManagementError
-                managementError = new ManagementError(response.getStatus().toString(), errorMessage);
+                managementError = new ManagementError(status.toString(), errorMessage);
             }
-            return Mono.error(new ManagementException(errorMessage, errorResponse, managementError));
-        } else {
-            return response.getFinalResult();
+            return new ManagementException(errorMessage, errorResponse, managementError);
         }
+        return null;
     }
 
     private static final class HttpResponseImpl extends HttpResponse {

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.securityinsights.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.securityinsights.models.EntityInsightItem;
 import com.azure.resourcemanager.securityinsights.models.GetInsightsResultsMetadata;
@@ -73,13 +72,8 @@ public final class EntityGetInsightsResponseInner implements JsonSerializable<En
      * @throws IOException If an error occurs while reading the EntityGetInsightsResponseInner.
      */
     public static EntityGetInsightsResponseInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            EntityGetInsightsResponseInner deserializedEntityGetInsightsResponseInner
-                = new EntityGetInsightsResponseInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.readObject(jsonReader,
+            EntityGetInsightsResponseInner::new, (deserializedEntityGetInsightsResponseInner, fieldName, reader) -> {
                 if ("metaData".equals(fieldName)) {
                     deserializedEntityGetInsightsResponseInner.metaData = GetInsightsResultsMetadata.fromJson(reader);
                 } else if ("value".equals(fieldName)) {
@@ -88,9 +82,6 @@ public final class EntityGetInsightsResponseInner implements JsonSerializable<En
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedEntityGetInsightsResponseInner;
-        });
+            });
     }
 }

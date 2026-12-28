@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerregistry.tasks.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -120,12 +119,8 @@ public final class TriggerUpdateParameters implements JsonSerializable<TriggerUp
      * @throws IOException If an error occurs while reading the TriggerUpdateParameters.
      */
     public static TriggerUpdateParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            TriggerUpdateParameters deserializedTriggerUpdateParameters = new TriggerUpdateParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerregistry.tasks.implementation.ResourceManagerUtils.readObject(
+            jsonReader, TriggerUpdateParameters::new, (deserializedTriggerUpdateParameters, fieldName, reader) -> {
                 if ("timerTriggers".equals(fieldName)) {
                     List<TimerTriggerUpdateParameters> timerTriggers
                         = reader.readArray(reader1 -> TimerTriggerUpdateParameters.fromJson(reader1));
@@ -140,9 +135,6 @@ public final class TriggerUpdateParameters implements JsonSerializable<TriggerUp
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedTriggerUpdateParameters;
-        });
+            });
     }
 }

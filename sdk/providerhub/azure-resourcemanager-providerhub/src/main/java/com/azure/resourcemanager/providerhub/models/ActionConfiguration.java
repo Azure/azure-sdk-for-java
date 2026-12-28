@@ -7,7 +7,6 @@ package com.azure.resourcemanager.providerhub.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -100,12 +99,8 @@ public final class ActionConfiguration implements JsonSerializable<ActionConfigu
      * @throws IOException If an error occurs while reading the ActionConfiguration.
      */
     public static ActionConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ActionConfiguration deserializedActionConfiguration = new ActionConfiguration();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.providerhub.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ActionConfiguration::new, (deserializedActionConfiguration, fieldName, reader) -> {
                 if ("authorizationAction".equals(fieldName)) {
                     deserializedActionConfiguration.authorizationAction = reader.getString();
                 } else if ("maxBatchSize".equals(fieldName)) {
@@ -113,9 +108,6 @@ public final class ActionConfiguration implements JsonSerializable<ActionConfigu
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedActionConfiguration;
-        });
+            });
     }
 }

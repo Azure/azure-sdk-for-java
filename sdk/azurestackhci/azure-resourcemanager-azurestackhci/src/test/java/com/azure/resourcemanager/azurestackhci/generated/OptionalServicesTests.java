@@ -5,21 +5,40 @@
 package com.azure.resourcemanager.azurestackhci.generated;
 
 import com.azure.core.util.BinaryData;
+import com.azure.resourcemanager.azurestackhci.models.ConfidentialVmIntent;
+import com.azure.resourcemanager.azurestackhci.models.DeploymentCapacityPolicy;
 import com.azure.resourcemanager.azurestackhci.models.OptionalServices;
+import java.util.Arrays;
 import org.junit.jupiter.api.Assertions;
 
 public final class OptionalServicesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        OptionalServices model
-            = BinaryData.fromString("{\"customLocation\":\"cjabudurgkakmo\"}").toObject(OptionalServices.class);
-        Assertions.assertEquals("cjabudurgkakmo", model.customLocation());
+        OptionalServices model = BinaryData.fromString(
+            "{\"customLocation\":\"pfuvglsbjjca\",\"capacityPolicy\":{\"cpuOvercommitRatio\":87.04760186425912,\"systemReservationRatio\":53.53919924312882,\"failureDomainReservationCount\":1741162391,\"reservedNodes\":[\"cormr\",\"xqtvcofu\",\"f\",\"vkg\"]},\"confidentialVmIntent\":\"Enable\"}")
+            .toObject(OptionalServices.class);
+        Assertions.assertEquals("pfuvglsbjjca", model.customLocation());
+        Assertions.assertEquals(87.04760186425912D, model.capacityPolicy().cpuOvercommitRatio());
+        Assertions.assertEquals(53.53919924312882D, model.capacityPolicy().systemReservationRatio());
+        Assertions.assertEquals(1741162391, model.capacityPolicy().failureDomainReservationCount());
+        Assertions.assertEquals("cormr", model.capacityPolicy().reservedNodes().get(0));
+        Assertions.assertEquals(ConfidentialVmIntent.ENABLE, model.confidentialVmIntent());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        OptionalServices model = new OptionalServices().withCustomLocation("cjabudurgkakmo");
+        OptionalServices model = new OptionalServices().withCustomLocation("pfuvglsbjjca")
+            .withCapacityPolicy(new DeploymentCapacityPolicy().withCpuOvercommitRatio(87.04760186425912D)
+                .withSystemReservationRatio(53.53919924312882D)
+                .withFailureDomainReservationCount(1741162391)
+                .withReservedNodes(Arrays.asList("cormr", "xqtvcofu", "f", "vkg")))
+            .withConfidentialVmIntent(ConfidentialVmIntent.ENABLE);
         model = BinaryData.fromObject(model).toObject(OptionalServices.class);
-        Assertions.assertEquals("cjabudurgkakmo", model.customLocation());
+        Assertions.assertEquals("pfuvglsbjjca", model.customLocation());
+        Assertions.assertEquals(87.04760186425912D, model.capacityPolicy().cpuOvercommitRatio());
+        Assertions.assertEquals(53.53919924312882D, model.capacityPolicy().systemReservationRatio());
+        Assertions.assertEquals(1741162391, model.capacityPolicy().failureDomainReservationCount());
+        Assertions.assertEquals("cormr", model.capacityPolicy().reservedNodes().get(0));
+        Assertions.assertEquals(ConfidentialVmIntent.ENABLE, model.confidentialVmIntent());
     }
 }

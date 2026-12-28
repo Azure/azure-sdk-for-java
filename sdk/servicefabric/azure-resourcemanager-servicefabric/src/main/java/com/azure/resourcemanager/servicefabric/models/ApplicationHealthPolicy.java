@@ -7,7 +7,6 @@ package com.azure.resourcemanager.servicefabric.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -100,12 +99,8 @@ public final class ApplicationHealthPolicy implements JsonSerializable<Applicati
      * @throws IOException If an error occurs while reading the ApplicationHealthPolicy.
      */
     public static ApplicationHealthPolicy fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ApplicationHealthPolicy deserializedApplicationHealthPolicy = new ApplicationHealthPolicy();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.servicefabric.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ApplicationHealthPolicy::new, (deserializedApplicationHealthPolicy, fieldName, reader) -> {
                 if ("defaultServiceTypeHealthPolicy".equals(fieldName)) {
                     deserializedApplicationHealthPolicy.defaultServiceTypeHealthPolicy
                         = ServiceTypeHealthPolicy.fromJson(reader);
@@ -116,9 +111,6 @@ public final class ApplicationHealthPolicy implements JsonSerializable<Applicati
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedApplicationHealthPolicy;
-        });
+            });
     }
 }

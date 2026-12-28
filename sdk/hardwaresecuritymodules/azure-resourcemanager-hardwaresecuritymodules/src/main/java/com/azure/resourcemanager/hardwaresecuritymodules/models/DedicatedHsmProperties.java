@@ -7,7 +7,6 @@ package com.azure.resourcemanager.hardwaresecuritymodules.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -146,12 +145,8 @@ public final class DedicatedHsmProperties implements JsonSerializable<DedicatedH
      * @throws IOException If an error occurs while reading the DedicatedHsmProperties.
      */
     public static DedicatedHsmProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DedicatedHsmProperties deserializedDedicatedHsmProperties = new DedicatedHsmProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.hardwaresecuritymodules.implementation.ResourceManagerUtils.readObject(
+            jsonReader, DedicatedHsmProperties::new, (deserializedDedicatedHsmProperties, fieldName, reader) -> {
                 if ("networkProfile".equals(fieldName)) {
                     deserializedDedicatedHsmProperties.networkProfile = NetworkProfile.fromJson(reader);
                 } else if ("managementNetworkProfile".equals(fieldName)) {
@@ -166,9 +161,6 @@ public final class DedicatedHsmProperties implements JsonSerializable<DedicatedH
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDedicatedHsmProperties;
-        });
+            });
     }
 }

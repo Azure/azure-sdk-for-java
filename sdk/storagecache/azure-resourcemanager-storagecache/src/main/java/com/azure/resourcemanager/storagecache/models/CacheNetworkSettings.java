@@ -7,7 +7,6 @@ package com.azure.resourcemanager.storagecache.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -161,12 +160,8 @@ public final class CacheNetworkSettings implements JsonSerializable<CacheNetwork
      * @throws IOException If an error occurs while reading the CacheNetworkSettings.
      */
     public static CacheNetworkSettings fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CacheNetworkSettings deserializedCacheNetworkSettings = new CacheNetworkSettings();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storagecache.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CacheNetworkSettings::new, (deserializedCacheNetworkSettings, fieldName, reader) -> {
                 if ("mtu".equals(fieldName)) {
                     deserializedCacheNetworkSettings.mtu = reader.getNullable(JsonReader::getInt);
                 } else if ("utilityAddresses".equals(fieldName)) {
@@ -182,9 +177,6 @@ public final class CacheNetworkSettings implements JsonSerializable<CacheNetwork
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCacheNetworkSettings;
-        });
+            });
     }
 }

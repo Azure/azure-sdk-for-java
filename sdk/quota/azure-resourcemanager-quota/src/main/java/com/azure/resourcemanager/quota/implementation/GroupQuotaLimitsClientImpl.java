@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.quota.implementation;
 
+import static com.azure.resourcemanager.quota.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.quota.fluent.GroupQuotaLimitsClient;
 import com.azure.resourcemanager.quota.fluent.models.GroupQuotaLimitListInner;
 import reactor.core.publisher.Mono;
@@ -78,6 +79,8 @@ public final class GroupQuotaLimitsClientImpl implements GroupQuotaLimitsClient 
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets the GroupQuotaLimits for the specified resource provider and location for resource names passed in
      * $filter=resourceName eq {SKU}.
@@ -96,11 +99,10 @@ public final class GroupQuotaLimitsClientImpl implements GroupQuotaLimitsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<GroupQuotaLimitListInner>> listWithResponseAsync(String managementGroupId,
         String groupQuotaName, String resourceProviderName, String location) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                managementGroupId, groupQuotaName, resourceProviderName, location, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(), managementGroupId,
+                groupQuotaName, resourceProviderName, location, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -125,45 +127,15 @@ public final class GroupQuotaLimitsClientImpl implements GroupQuotaLimitsClient 
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets the GroupQuotaLimits for the specified resource provider and location for resource names passed in
-     * $filter=resourceName eq {SKU}.
-     * 
-     * @param managementGroupId The management group ID.
-     * @param groupQuotaName The GroupQuota name. The name should be unique for the provided context tenantId/MgId.
-     * @param resourceProviderName The resource provider name, such as - Microsoft.Compute. Currently only
-     * Microsoft.Compute resource provider supports this API.
-     * @param location The name of the Azure region.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the GroupQuotaLimits for the specified resource provider and location for resource names passed in
-     * $filter=resourceName eq {SKU} along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<GroupQuotaLimitListInner> listWithResponse(String managementGroupId, String groupQuotaName,
         String resourceProviderName, String location, Context context) {
-        final String accept = "application/json";
         return service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), managementGroupId,
-            groupQuotaName, resourceProviderName, location, accept, context);
+            groupQuotaName, resourceProviderName, location, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets the GroupQuotaLimits for the specified resource provider and location for resource names passed in
-     * $filter=resourceName eq {SKU}.
-     * 
-     * @param managementGroupId The management group ID.
-     * @param groupQuotaName The GroupQuota name. The name should be unique for the provided context tenantId/MgId.
-     * @param resourceProviderName The resource provider name, such as - Microsoft.Compute. Currently only
-     * Microsoft.Compute resource provider supports this API.
-     * @param location The name of the Azure region.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the GroupQuotaLimits for the specified resource provider and location for resource names passed in
-     * $filter=resourceName eq {SKU}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public GroupQuotaLimitListInner list(String managementGroupId, String groupQuotaName, String resourceProviderName,
         String location) {

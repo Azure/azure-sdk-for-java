@@ -25,7 +25,7 @@ import java.util.Arrays;
  */
 public final class EdgeMachineDeploymentSettingsCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineDeploymentSettings_CreateOrUpdate.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineDeploymentSettings_CreateOrUpdate.json
      */
     /**
      * Sample code: EdgeMachineDeploymentSettings_CreateOrUpdate.

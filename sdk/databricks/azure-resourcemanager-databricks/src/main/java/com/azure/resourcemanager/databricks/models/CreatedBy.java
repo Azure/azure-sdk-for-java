@@ -7,7 +7,6 @@ package com.azure.resourcemanager.databricks.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -83,12 +82,8 @@ public final class CreatedBy implements JsonSerializable<CreatedBy> {
      * @throws IOException If an error occurs while reading the CreatedBy.
      */
     public static CreatedBy fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CreatedBy deserializedCreatedBy = new CreatedBy();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.databricks.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CreatedBy::new, (deserializedCreatedBy, fieldName, reader) -> {
                 if ("oid".equals(fieldName)) {
                     deserializedCreatedBy.oid = reader.getString();
                 } else if ("puid".equals(fieldName)) {
@@ -98,9 +93,6 @@ public final class CreatedBy implements JsonSerializable<CreatedBy> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCreatedBy;
-        });
+            });
     }
 }

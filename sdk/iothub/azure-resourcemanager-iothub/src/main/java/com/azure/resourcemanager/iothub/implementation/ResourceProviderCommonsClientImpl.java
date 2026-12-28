@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.iothub.implementation;
 
+import static com.azure.resourcemanager.iothub.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,7 +21,6 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.iothub.fluent.ResourceProviderCommonsClient;
 import com.azure.resourcemanager.iothub.fluent.models.UserSubscriptionQuotaListResultInner;
 import com.azure.resourcemanager.iothub.models.ErrorDetailsException;
@@ -74,6 +75,8 @@ public final class ResourceProviderCommonsClientImpl implements ResourceProvider
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get the number of iot hubs in the subscription
      * 
@@ -88,11 +91,9 @@ public final class ResourceProviderCommonsClientImpl implements ResourceProvider
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<UserSubscriptionQuotaListResultInner>> getSubscriptionQuotaWithResponseAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getSubscriptionQuota(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getSubscriptionQuota(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -111,37 +112,14 @@ public final class ResourceProviderCommonsClientImpl implements ResourceProvider
         return getSubscriptionQuotaWithResponseAsync().flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get the number of iot hubs in the subscription
-     * 
-     * Get the number of free and paid iot hubs in the subscription.
-     * 
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the number of iot hubs in the subscription
-     * 
-     * Get the number of free and paid iot hubs in the subscription along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<UserSubscriptionQuotaListResultInner> getSubscriptionQuotaWithResponse(Context context) {
-        final String accept = "application/json";
         return service.getSubscriptionQuotaSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), accept, context);
+            this.client.getSubscriptionId(), APPLICATION_JSON, context);
     }
 
-    /**
-     * Get the number of iot hubs in the subscription
-     * 
-     * Get the number of free and paid iot hubs in the subscription.
-     * 
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the number of iot hubs in the subscription
-     * 
-     * Get the number of free and paid iot hubs in the subscription.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public UserSubscriptionQuotaListResultInner getSubscriptionQuota() {
         return getSubscriptionQuotaWithResponse(Context.NONE).getValue();

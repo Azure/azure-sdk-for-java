@@ -12,16 +12,17 @@ import org.junit.jupiter.api.Assertions;
 public final class IpRuleTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        IpRule model = BinaryData.fromString("{\"action\":\"Allow\",\"value\":\"fdosyg\"}").toObject(IpRule.class);
+        IpRule model
+            = BinaryData.fromString("{\"action\":\"Allow\",\"value\":\"akhmsbzjhcrz\"}").toObject(IpRule.class);
         Assertions.assertEquals(IpRuleAction.ALLOW, model.action());
-        Assertions.assertEquals("fdosyg", model.value());
+        Assertions.assertEquals("akhmsbzjhcrz", model.value());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        IpRule model = new IpRule().withAction(IpRuleAction.ALLOW).withValue("fdosyg");
+        IpRule model = new IpRule().withAction(IpRuleAction.ALLOW).withValue("akhmsbzjhcrz");
         model = BinaryData.fromObject(model).toObject(IpRule.class);
         Assertions.assertEquals(IpRuleAction.ALLOW, model.action());
-        Assertions.assertEquals("fdosyg", model.value());
+        Assertions.assertEquals("akhmsbzjhcrz", model.value());
     }
 }

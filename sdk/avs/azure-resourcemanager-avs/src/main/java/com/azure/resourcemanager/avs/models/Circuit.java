@@ -7,7 +7,6 @@ package com.azure.resourcemanager.avs.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -104,12 +103,8 @@ public final class Circuit implements JsonSerializable<Circuit> {
      * @throws IOException If an error occurs while reading the Circuit.
      */
     public static Circuit fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            Circuit deserializedCircuit = new Circuit();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.avs.implementation.ResourceManagerUtils.readObject(jsonReader, Circuit::new,
+            (deserializedCircuit, fieldName, reader) -> {
                 if ("primarySubnet".equals(fieldName)) {
                     deserializedCircuit.primarySubnet = reader.getString();
                 } else if ("secondarySubnet".equals(fieldName)) {
@@ -121,9 +116,6 @@ public final class Circuit implements JsonSerializable<Circuit> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCircuit;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.managednetworkfabric.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -95,13 +94,8 @@ public final class ControlPlaneAclPatchProperties implements JsonSerializable<Co
      * @throws IOException If an error occurs while reading the ControlPlaneAclPatchProperties.
      */
     public static ControlPlaneAclPatchProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ControlPlaneAclPatchProperties deserializedControlPlaneAclPatchProperties
-                = new ControlPlaneAclPatchProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.managednetworkfabric.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ControlPlaneAclPatchProperties::new, (deserializedControlPlaneAclPatchProperties, fieldName, reader) -> {
                 if ("ipAddressType".equals(fieldName)) {
                     deserializedControlPlaneAclPatchProperties.ipAddressType
                         = IpAddressType.fromString(reader.getString());
@@ -112,9 +106,6 @@ public final class ControlPlaneAclPatchProperties implements JsonSerializable<Co
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedControlPlaneAclPatchProperties;
-        });
+            });
     }
 }

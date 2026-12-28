@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cosmos.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -146,13 +145,9 @@ public final class RestorableTablePropertiesResource implements JsonSerializable
      * @throws IOException If an error occurs while reading the RestorableTablePropertiesResource.
      */
     public static RestorableTablePropertiesResource fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RestorableTablePropertiesResource deserializedRestorableTablePropertiesResource
-                = new RestorableTablePropertiesResource();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RestorableTablePropertiesResource::new,
+            (deserializedRestorableTablePropertiesResource, fieldName, reader) -> {
                 if ("_rid".equals(fieldName)) {
                     deserializedRestorableTablePropertiesResource.rid = reader.getString();
                 } else if ("operationType".equals(fieldName)) {
@@ -171,9 +166,6 @@ public final class RestorableTablePropertiesResource implements JsonSerializable
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRestorableTablePropertiesResource;
-        });
+            });
     }
 }

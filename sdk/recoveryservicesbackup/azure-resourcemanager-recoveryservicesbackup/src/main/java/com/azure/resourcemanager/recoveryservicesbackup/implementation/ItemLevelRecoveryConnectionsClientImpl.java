@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.recoveryservicesbackup.implementation;
 
+import static com.azure.resourcemanager.recoveryservicesbackup.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -21,7 +23,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.recoveryservicesbackup.fluent.ItemLevelRecoveryConnectionsClient;
 import com.azure.resourcemanager.recoveryservicesbackup.models.IlrRequestResource;
 import com.azure.resourcemanager.recoveryservicesbackup.models.InstantItemRecoveryOperationResultRequest;
@@ -133,6 +134,8 @@ public final class ItemLevelRecoveryConnectionsClientImpl implements ItemLevelRe
             @BodyParam("application/json") InstantItemRecoveryOperationResultRequest body, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Provisions a script which invokes an iSCSI connection to the backup data. Executing this script opens a file
      * explorer displaying all the recoverable files and folders. This is an asynchronous operation. To know the status
@@ -155,12 +158,11 @@ public final class ItemLevelRecoveryConnectionsClientImpl implements ItemLevelRe
     private Mono<Response<Void>> provisionWithResponseAsync(String vaultName, String resourceGroupName,
         String fabricName, String containerName, String protectedItemName, String recoveryPointId,
         IlrRequestResource parameters) {
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.provision(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.provision(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, vaultName, fabricName, containerName,
-                protectedItemName, recoveryPointId, contentType, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                protectedItemName, recoveryPointId, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -188,52 +190,17 @@ public final class ItemLevelRecoveryConnectionsClientImpl implements ItemLevelRe
             recoveryPointId, parameters).flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Provisions a script which invokes an iSCSI connection to the backup data. Executing this script opens a file
-     * explorer displaying all the recoverable files and folders. This is an asynchronous operation. To know the status
-     * of
-     * provisioning, call GetProtectedItemOperationResult API.
-     * 
-     * @param vaultName The name of the VaultResource.
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fabricName The name of the BackupFabricResource.
-     * @param containerName Name of the container whose details need to be fetched.
-     * @param protectedItemName Backed up item name whose details are to be fetched.
-     * @param recoveryPointId RecoveryPointID represents the backed up data to be fetched.
-     * @param parameters resource ILR request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> provisionWithResponse(String vaultName, String resourceGroupName, String fabricName,
         String containerName, String protectedItemName, String recoveryPointId, IlrRequestResource parameters,
         Context context) {
-        final String contentType = "application/json";
         return service.provisionSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, vaultName, fabricName, containerName, protectedItemName,
-            recoveryPointId, contentType, parameters, context);
+            recoveryPointId, APPLICATION_JSON, parameters, context);
     }
 
-    /**
-     * Provisions a script which invokes an iSCSI connection to the backup data. Executing this script opens a file
-     * explorer displaying all the recoverable files and folders. This is an asynchronous operation. To know the status
-     * of
-     * provisioning, call GetProtectedItemOperationResult API.
-     * 
-     * @param vaultName The name of the VaultResource.
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fabricName The name of the BackupFabricResource.
-     * @param containerName Name of the container whose details need to be fetched.
-     * @param protectedItemName Backed up item name whose details are to be fetched.
-     * @param recoveryPointId RecoveryPointID represents the backed up data to be fetched.
-     * @param parameters resource ILR request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void provision(String vaultName, String resourceGroupName, String fabricName, String containerName,
         String protectedItemName, String recoveryPointId, IlrRequestResource parameters) {
@@ -259,11 +226,9 @@ public final class ItemLevelRecoveryConnectionsClientImpl implements ItemLevelRe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> revokeWithResponseAsync(String vaultName, String resourceGroupName, String fabricName,
         String containerName, String protectedItemName, String recoveryPointId) {
-        return FluxUtil
-            .withContext(context -> service.revoke(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, vaultName, fabricName, containerName,
-                protectedItemName, recoveryPointId, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.revoke(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, vaultName, fabricName, containerName, protectedItemName,
+            recoveryPointId, context), () -> this.client.getContext());
     }
 
     /**
@@ -288,22 +253,7 @@ public final class ItemLevelRecoveryConnectionsClientImpl implements ItemLevelRe
             recoveryPointId).flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Revokes an iSCSI connection which can be used to download a script. Executing this script opens a file explorer
-     * displaying all recoverable files and folders. This is an asynchronous operation.
-     * 
-     * @param vaultName The name of the VaultResource.
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fabricName The name of the BackupFabricResource.
-     * @param containerName Name of the container whose details need to be fetched.
-     * @param protectedItemName Backed up item name whose details are to be fetched.
-     * @param recoveryPointId RecoveryPointID represents the backed up data to be fetched.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> revokeWithResponse(String vaultName, String resourceGroupName, String fabricName,
         String containerName, String protectedItemName, String recoveryPointId, Context context) {
@@ -312,20 +262,7 @@ public final class ItemLevelRecoveryConnectionsClientImpl implements ItemLevelRe
             recoveryPointId, context);
     }
 
-    /**
-     * Revokes an iSCSI connection which can be used to download a script. Executing this script opens a file explorer
-     * displaying all recoverable files and folders. This is an asynchronous operation.
-     * 
-     * @param vaultName The name of the VaultResource.
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fabricName The name of the BackupFabricResource.
-     * @param containerName Name of the container whose details need to be fetched.
-     * @param protectedItemName Backed up item name whose details are to be fetched.
-     * @param recoveryPointId RecoveryPointID represents the backed up data to be fetched.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void revoke(String vaultName, String resourceGroupName, String fabricName, String containerName,
         String protectedItemName, String recoveryPointId) {
@@ -355,13 +292,11 @@ public final class ItemLevelRecoveryConnectionsClientImpl implements ItemLevelRe
     private Mono<Response<InstantItemRecoveryTarget>> listInstantItemRecoveryOperationResultWithResponseAsync(
         String resourceGroupName, String vaultName, String fabricName, String containerName, String protectedItemName,
         String recoveryPointId, InstantItemRecoveryOperationResultRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listInstantItemRecoveryOperationResult(this.client.getEndpoint(),
+        return withContext(
+            context -> service.listInstantItemRecoveryOperationResult(this.client.getEndpoint(),
                 this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, vaultName, fabricName,
-                containerName, protectedItemName, recoveryPointId, contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                containerName, protectedItemName, recoveryPointId, APPLICATION_JSON, APPLICATION_JSON, body, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -389,52 +324,17 @@ public final class ItemLevelRecoveryConnectionsClientImpl implements ItemLevelRe
             containerName, protectedItemName, recoveryPointId, body).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Fetches the mount scripts (iSCSI connection details) for an active Instant Item Recovery (ILR) session on the
-     * recovery point. Required from API version 2026-08-01 onwards; replaces the scripts previously returned inline in
-     * the operationsStatus (ILR provision) response.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vaultName The name of the VaultResource.
-     * @param fabricName The name of the BackupFabricResource.
-     * @param containerName Name of the container whose details need to be fetched.
-     * @param protectedItemName Backed up item name whose details are to be fetched.
-     * @param recoveryPointId RecoveryPointID represents the backed up data to be fetched.
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return target details for file / folder restore along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<InstantItemRecoveryTarget> listInstantItemRecoveryOperationResultWithResponse(
         String resourceGroupName, String vaultName, String fabricName, String containerName, String protectedItemName,
         String recoveryPointId, InstantItemRecoveryOperationResultRequest body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.listInstantItemRecoveryOperationResultSync(this.client.getEndpoint(),
             this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, vaultName, fabricName,
-            containerName, protectedItemName, recoveryPointId, contentType, accept, body, context);
+            containerName, protectedItemName, recoveryPointId, APPLICATION_JSON, APPLICATION_JSON, body, context);
     }
 
-    /**
-     * Fetches the mount scripts (iSCSI connection details) for an active Instant Item Recovery (ILR) session on the
-     * recovery point. Required from API version 2026-08-01 onwards; replaces the scripts previously returned inline in
-     * the operationsStatus (ILR provision) response.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vaultName The name of the VaultResource.
-     * @param fabricName The name of the BackupFabricResource.
-     * @param containerName Name of the container whose details need to be fetched.
-     * @param protectedItemName Backed up item name whose details are to be fetched.
-     * @param recoveryPointId RecoveryPointID represents the backed up data to be fetched.
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return target details for file / folder restore.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public InstantItemRecoveryTarget listInstantItemRecoveryOperationResult(String resourceGroupName, String vaultName,
         String fabricName, String containerName, String protectedItemName, String recoveryPointId,

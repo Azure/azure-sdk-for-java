@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.BinaryData;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -96,13 +95,9 @@ public final class ExternalEvaluationEndpointSettings implements JsonSerializabl
      * @throws IOException If an error occurs while reading the ExternalEvaluationEndpointSettings.
      */
     public static ExternalEvaluationEndpointSettings fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ExternalEvaluationEndpointSettings deserializedExternalEvaluationEndpointSettings
-                = new ExternalEvaluationEndpointSettings();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.resources.policy.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ExternalEvaluationEndpointSettings::new,
+            (deserializedExternalEvaluationEndpointSettings, fieldName, reader) -> {
                 if ("kind".equals(fieldName)) {
                     deserializedExternalEvaluationEndpointSettings.kind = reader.getString();
                 } else if ("details".equals(fieldName)) {
@@ -111,9 +106,6 @@ public final class ExternalEvaluationEndpointSettings implements JsonSerializabl
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedExternalEvaluationEndpointSettings;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.securityinsights.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -191,12 +190,8 @@ public final class EnrichmentDomainWhoisContact implements JsonSerializable<Enri
      * @throws IOException If an error occurs while reading the EnrichmentDomainWhoisContact.
      */
     public static EnrichmentDomainWhoisContact fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            EnrichmentDomainWhoisContact deserializedEnrichmentDomainWhoisContact = new EnrichmentDomainWhoisContact();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.readObject(jsonReader,
+            EnrichmentDomainWhoisContact::new, (deserializedEnrichmentDomainWhoisContact, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedEnrichmentDomainWhoisContact.name = reader.getString();
                 } else if ("org".equals(fieldName)) {
@@ -221,9 +216,6 @@ public final class EnrichmentDomainWhoisContact implements JsonSerializable<Enri
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedEnrichmentDomainWhoisContact;
-        });
+            });
     }
 }

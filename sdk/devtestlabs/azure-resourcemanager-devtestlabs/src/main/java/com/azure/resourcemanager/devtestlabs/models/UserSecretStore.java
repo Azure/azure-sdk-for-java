@@ -7,7 +7,6 @@ package com.azure.resourcemanager.devtestlabs.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,12 +91,8 @@ public final class UserSecretStore implements JsonSerializable<UserSecretStore> 
      * @throws IOException If an error occurs while reading the UserSecretStore.
      */
     public static UserSecretStore fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            UserSecretStore deserializedUserSecretStore = new UserSecretStore();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.devtestlabs.implementation.ResourceManagerUtils.readObject(jsonReader,
+            UserSecretStore::new, (deserializedUserSecretStore, fieldName, reader) -> {
                 if ("keyVaultUri".equals(fieldName)) {
                     deserializedUserSecretStore.keyVaultUri = reader.getString();
                 } else if ("keyVaultId".equals(fieldName)) {
@@ -105,9 +100,6 @@ public final class UserSecretStore implements JsonSerializable<UserSecretStore> 
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedUserSecretStore;
-        });
+            });
     }
 }

@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.resources.policy.implementation;
 
+import static com.azure.resourcemanager.resources.policy.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.resources.policy.fluent.PolicyTokensClient;
 import com.azure.resourcemanager.resources.policy.fluent.models.PolicyTokenResponseInner;
 import com.azure.resourcemanager.resources.policy.models.PolicyTokenRequest;
@@ -91,6 +92,8 @@ public final class PolicyTokensClientImpl implements PolicyTokensClient {
             @BodyParam("application/json") PolicyTokenRequest parameters, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Acquires a policy token.
      * 
@@ -105,12 +108,10 @@ public final class PolicyTokensClientImpl implements PolicyTokensClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<PolicyTokenResponseInner>> acquireWithResponseAsync(PolicyTokenRequest parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.acquire(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.acquire(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -129,37 +130,14 @@ public final class PolicyTokensClientImpl implements PolicyTokensClient {
         return acquireWithResponseAsync(parameters).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Acquires a policy token.
-     * 
-     * This operation acquires a policy token in the given subscription for the given request body.
-     * 
-     * @param parameters The request body.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the policy token response properties along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<PolicyTokenResponseInner> acquireWithResponse(PolicyTokenRequest parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.acquireSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), contentType, accept, parameters, context);
+            this.client.getSubscriptionId(), APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
-    /**
-     * Acquires a policy token.
-     * 
-     * This operation acquires a policy token in the given subscription for the given request body.
-     * 
-     * @param parameters The request body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the policy token response properties.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public PolicyTokenResponseInner acquire(PolicyTokenRequest parameters) {
         return acquireWithResponse(parameters, Context.NONE).getValue();
@@ -181,12 +159,10 @@ public final class PolicyTokensClientImpl implements PolicyTokensClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<PolicyTokenResponseInner>>
         acquireAtManagementGroupWithResponseAsync(String managementGroupName, PolicyTokenRequest parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.acquireAtManagementGroup(this.client.getEndpoint(), managementGroupName,
-                this.client.getApiVersion(), contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.acquireAtManagementGroup(this.client.getEndpoint(), managementGroupName,
+                this.client.getApiVersion(), APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -208,40 +184,15 @@ public final class PolicyTokensClientImpl implements PolicyTokensClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Acquires a policy token at management group level.
-     * 
-     * This operation acquires a policy token in the given management group for the given request body.
-     * 
-     * @param managementGroupName The name of the management group. The name is case insensitive.
-     * @param parameters The policy token properties.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the policy token response properties along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<PolicyTokenResponseInner> acquireAtManagementGroupWithResponse(String managementGroupName,
         PolicyTokenRequest parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.acquireAtManagementGroupSync(this.client.getEndpoint(), managementGroupName,
-            this.client.getApiVersion(), contentType, accept, parameters, context);
+            this.client.getApiVersion(), APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
-    /**
-     * Acquires a policy token at management group level.
-     * 
-     * This operation acquires a policy token in the given management group for the given request body.
-     * 
-     * @param managementGroupName The name of the management group. The name is case insensitive.
-     * @param parameters The policy token properties.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the policy token response properties.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public PolicyTokenResponseInner acquireAtManagementGroup(String managementGroupName,
         PolicyTokenRequest parameters) {

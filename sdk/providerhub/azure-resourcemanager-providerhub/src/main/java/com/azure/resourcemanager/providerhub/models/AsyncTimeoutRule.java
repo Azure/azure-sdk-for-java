@@ -7,7 +7,6 @@ package com.azure.resourcemanager.providerhub.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -100,12 +99,8 @@ public final class AsyncTimeoutRule implements JsonSerializable<AsyncTimeoutRule
      * @throws IOException If an error occurs while reading the AsyncTimeoutRule.
      */
     public static AsyncTimeoutRule fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AsyncTimeoutRule deserializedAsyncTimeoutRule = new AsyncTimeoutRule();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.providerhub.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AsyncTimeoutRule::new, (deserializedAsyncTimeoutRule, fieldName, reader) -> {
                 if ("actionName".equals(fieldName)) {
                     deserializedAsyncTimeoutRule.actionName = reader.getString();
                 } else if ("timeout".equals(fieldName)) {
@@ -113,9 +108,6 @@ public final class AsyncTimeoutRule implements JsonSerializable<AsyncTimeoutRule
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAsyncTimeoutRule;
-        });
+            });
     }
 }

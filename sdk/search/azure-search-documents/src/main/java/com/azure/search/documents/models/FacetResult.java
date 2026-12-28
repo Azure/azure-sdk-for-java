@@ -7,7 +7,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.LinkedHashMap;
@@ -100,12 +99,8 @@ public final class FacetResult implements JsonSerializable<FacetResult> {
      */
     @Generated
     public static FacetResult fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            FacetResult deserializedFacetResult = new FacetResult();
-            Map<String, Object> additionalProperties = null;
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.search.documents.implementation.ClientUtils.readObject(jsonReader, FacetResult::new,
+            (deserializedFacetResult, fieldName, reader) -> {
                 if ("count".equals(fieldName)) {
                     deserializedFacetResult.count = reader.getNullable(JsonReader::getLong);
                 } else if ("avg".equals(fieldName)) {
@@ -123,15 +118,12 @@ public final class FacetResult implements JsonSerializable<FacetResult> {
                         = reader.readMap(reader1 -> reader1.readArray(reader2 -> FacetResult.fromJson(reader2)));
                     deserializedFacetResult.facets = facets;
                 } else {
-                    if (additionalProperties == null) {
-                        additionalProperties = new LinkedHashMap<>();
+                    if (deserializedFacetResult.additionalProperties == null) {
+                        deserializedFacetResult.additionalProperties = new LinkedHashMap<>();
                     }
-                    additionalProperties.put(fieldName, reader.readUntyped());
+                    deserializedFacetResult.additionalProperties.put(fieldName, reader.readUntyped());
                 }
-            }
-            deserializedFacetResult.additionalProperties = additionalProperties;
-            return deserializedFacetResult;
-        });
+            });
     }
 
     /*

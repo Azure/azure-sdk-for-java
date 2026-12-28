@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cosmos.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.cosmos.models.RestorableSqlDatabasePropertiesResource;
 import java.io.IOException;
@@ -119,13 +118,9 @@ public final class RestorableSqlDatabaseGetResultInner
      * @throws IOException If an error occurs while reading the RestorableSqlDatabaseGetResultInner.
      */
     public static RestorableSqlDatabaseGetResultInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RestorableSqlDatabaseGetResultInner deserializedRestorableSqlDatabaseGetResultInner
-                = new RestorableSqlDatabaseGetResultInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RestorableSqlDatabaseGetResultInner::new,
+            (deserializedRestorableSqlDatabaseGetResultInner, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     deserializedRestorableSqlDatabaseGetResultInner.innerProperties
                         = RestorableSqlDatabaseProperties.fromJson(reader);
@@ -138,9 +133,6 @@ public final class RestorableSqlDatabaseGetResultInner
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRestorableSqlDatabaseGetResultInner;
-        });
+            });
     }
 }

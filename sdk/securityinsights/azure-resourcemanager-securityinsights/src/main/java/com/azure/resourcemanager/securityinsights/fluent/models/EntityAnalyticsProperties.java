@@ -7,7 +7,6 @@ package com.azure.resourcemanager.securityinsights.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.securityinsights.models.EntityProviders;
 import java.io.IOException;
@@ -69,12 +68,8 @@ public final class EntityAnalyticsProperties implements JsonSerializable<EntityA
      * @throws IOException If an error occurs while reading the EntityAnalyticsProperties.
      */
     public static EntityAnalyticsProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            EntityAnalyticsProperties deserializedEntityAnalyticsProperties = new EntityAnalyticsProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.readObject(jsonReader,
+            EntityAnalyticsProperties::new, (deserializedEntityAnalyticsProperties, fieldName, reader) -> {
                 if ("entityProviders".equals(fieldName)) {
                     List<EntityProviders> entityProviders
                         = reader.readArray(reader1 -> EntityProviders.fromString(reader1.getString()));
@@ -82,9 +77,6 @@ public final class EntityAnalyticsProperties implements JsonSerializable<EntityA
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedEntityAnalyticsProperties;
-        });
+            });
     }
 }

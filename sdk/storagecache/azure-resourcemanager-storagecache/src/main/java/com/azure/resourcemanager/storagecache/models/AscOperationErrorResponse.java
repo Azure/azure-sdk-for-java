@@ -7,7 +7,6 @@ package com.azure.resourcemanager.storagecache.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -70,12 +69,8 @@ public final class AscOperationErrorResponse implements JsonSerializable<AscOper
      * @throws IOException If an error occurs while reading the AscOperationErrorResponse.
      */
     public static AscOperationErrorResponse fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AscOperationErrorResponse deserializedAscOperationErrorResponse = new AscOperationErrorResponse();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storagecache.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AscOperationErrorResponse::new, (deserializedAscOperationErrorResponse, fieldName, reader) -> {
                 if ("code".equals(fieldName)) {
                     deserializedAscOperationErrorResponse.code = reader.getString();
                 } else if ("message".equals(fieldName)) {
@@ -83,9 +78,6 @@ public final class AscOperationErrorResponse implements JsonSerializable<AscOper
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAscOperationErrorResponse;
-        });
+            });
     }
 }

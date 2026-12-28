@@ -7,7 +7,6 @@ package com.azure.resourcemanager.keyvault.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -105,13 +104,9 @@ public final class ManagedHsmKeyRotationPolicyAttributes
      * @throws IOException If an error occurs while reading the ManagedHsmKeyRotationPolicyAttributes.
      */
     public static ManagedHsmKeyRotationPolicyAttributes fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ManagedHsmKeyRotationPolicyAttributes deserializedManagedHsmKeyRotationPolicyAttributes
-                = new ManagedHsmKeyRotationPolicyAttributes();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.keyvault.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ManagedHsmKeyRotationPolicyAttributes::new,
+            (deserializedManagedHsmKeyRotationPolicyAttributes, fieldName, reader) -> {
                 if ("created".equals(fieldName)) {
                     deserializedManagedHsmKeyRotationPolicyAttributes.created = reader.getNullable(JsonReader::getLong);
                 } else if ("updated".equals(fieldName)) {
@@ -121,9 +116,6 @@ public final class ManagedHsmKeyRotationPolicyAttributes
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedManagedHsmKeyRotationPolicyAttributes;
-        });
+            });
     }
 }

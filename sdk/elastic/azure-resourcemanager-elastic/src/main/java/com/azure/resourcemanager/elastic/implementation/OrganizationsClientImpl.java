@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.elastic.implementation;
 
+import static com.azure.resourcemanager.elastic.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -23,7 +25,6 @@ import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.elastic.fluent.OrganizationsClient;
@@ -121,6 +122,8 @@ public final class OrganizationsClientImpl implements OrganizationsClient {
             @PathParam("subscriptionId") String subscriptionId, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Resubscribe the Elasticsearch Organization.
      * 
@@ -135,11 +138,10 @@ public final class OrganizationsClientImpl implements OrganizationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> resubscribeWithResponseAsync(String resourceGroupName, String monitorName,
         ResubscribeProperties body) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.resubscribe(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, monitorName, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.resubscribe(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, monitorName, APPLICATION_JSON, body, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -156,9 +158,7 @@ public final class OrganizationsClientImpl implements OrganizationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> resubscribeWithResponse(String resourceGroupName, String monitorName,
         ResubscribeProperties body) {
-        final String accept = "application/json";
-        return service.resubscribeSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, monitorName, accept, body, Context.NONE);
+        return resubscribeWithResponse(resourceGroupName, monitorName, body, Context.NONE);
     }
 
     /**
@@ -176,9 +176,8 @@ public final class OrganizationsClientImpl implements OrganizationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> resubscribeWithResponse(String resourceGroupName, String monitorName,
         ResubscribeProperties body, Context context) {
-        final String accept = "application/json";
         return service.resubscribeSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, monitorName, accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, monitorName, APPLICATION_JSON, body, context);
     }
 
     /**
@@ -221,56 +220,15 @@ public final class OrganizationsClientImpl implements OrganizationsClient {
             this.client.getContext());
     }
 
-    /**
-     * Resubscribe the Elasticsearch Organization.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param monitorName Monitor resource name.
-     * @param body Resubscribe Properties.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of monitor resource.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<PollResult<ElasticMonitorResourceInner>, ElasticMonitorResourceInner>
-        beginResubscribe(String resourceGroupName, String monitorName, ResubscribeProperties body) {
-        Response<BinaryData> response = resubscribeWithResponse(resourceGroupName, monitorName, body);
-        return this.client.<ElasticMonitorResourceInner, ElasticMonitorResourceInner>getLroResult(response,
-            ElasticMonitorResourceInner.class, ElasticMonitorResourceInner.class, Context.NONE);
-    }
-
-    /**
-     * Resubscribe the Elasticsearch Organization.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param monitorName Monitor resource name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of monitor resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ElasticMonitorResourceInner>, ElasticMonitorResourceInner>
         beginResubscribe(String resourceGroupName, String monitorName) {
         final ResubscribeProperties body = null;
-        Response<BinaryData> response = resubscribeWithResponse(resourceGroupName, monitorName, body);
-        return this.client.<ElasticMonitorResourceInner, ElasticMonitorResourceInner>getLroResult(response,
-            ElasticMonitorResourceInner.class, ElasticMonitorResourceInner.class, Context.NONE);
+        return beginResubscribe(resourceGroupName, monitorName, body, Context.NONE);
     }
 
-    /**
-     * Resubscribe the Elasticsearch Organization.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param monitorName Monitor resource name.
-     * @param body Resubscribe Properties.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of monitor resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ElasticMonitorResourceInner>, ElasticMonitorResourceInner>
         beginResubscribe(String resourceGroupName, String monitorName, ResubscribeProperties body, Context context) {
@@ -314,38 +272,18 @@ public final class OrganizationsClientImpl implements OrganizationsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Resubscribe the Elasticsearch Organization.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param monitorName Monitor resource name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return monitor resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ElasticMonitorResourceInner resubscribe(String resourceGroupName, String monitorName) {
         final ResubscribeProperties body = null;
-        return beginResubscribe(resourceGroupName, monitorName, body).getFinalResult();
+        return resubscribe(resourceGroupName, monitorName, body, Context.NONE);
     }
 
-    /**
-     * Resubscribe the Elasticsearch Organization.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param monitorName Monitor resource name.
-     * @param body Resubscribe Properties.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return monitor resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ElasticMonitorResourceInner resubscribe(String resourceGroupName, String monitorName,
         ResubscribeProperties body, Context context) {
-        return beginResubscribe(resourceGroupName, monitorName, body, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginResubscribe(resourceGroupName, monitorName, body, context));
     }
 
     /**
@@ -361,11 +299,8 @@ public final class OrganizationsClientImpl implements OrganizationsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<UserApiKeyResponseInner>> getApiKeyWithResponseAsync(UserEmailId body) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getApiKey(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getApiKey(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -383,34 +318,14 @@ public final class OrganizationsClientImpl implements OrganizationsClient {
         return getApiKeyWithResponseAsync(body).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Fetch the User API Key from the internal database, if it was generated and stored during the creation of the
-     * Elasticsearch Organization.
-     * 
-     * @param body The request body.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the User Api Key created for the Organization associated with the User Email Id that was passed in the
-     * request along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<UserApiKeyResponseInner> getApiKeyWithResponse(UserEmailId body, Context context) {
-        final String accept = "application/json";
         return service.getApiKeySync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), accept, body, context);
+            this.client.getSubscriptionId(), APPLICATION_JSON, body, context);
     }
 
-    /**
-     * Fetch the User API Key from the internal database, if it was generated and stored during the creation of the
-     * Elasticsearch Organization.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the User Api Key created for the Organization associated with the User Email Id that was passed in the
-     * request.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public UserApiKeyResponseInner getApiKey() {
         final UserEmailId body = null;
@@ -432,11 +347,10 @@ public final class OrganizationsClientImpl implements OrganizationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ElasticOrganizationToAzureSubscriptionMappingResponseInner>>
         getElasticToAzureSubscriptionMappingWithResponseAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getElasticToAzureSubscriptionMapping(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getElasticToAzureSubscriptionMapping(this.client.getEndpoint(),
+                this.client.getApiVersion(), this.client.getSubscriptionId(), APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -457,39 +371,15 @@ public final class OrganizationsClientImpl implements OrganizationsClient {
         return getElasticToAzureSubscriptionMappingWithResponseAsync().flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Retrieve mapping details between the Elastic Organization and Azure Subscription for the logged-in user.
-     * 
-     * &gt;;
-     * /**
-     * Retrieve mapping details between the Elastic Organization and Azure Subscription for the logged-in user.
-     * 
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the Azure Subscription ID to which the Organization of the logged in user belongs and gets billed into
-     * along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ElasticOrganizationToAzureSubscriptionMappingResponseInner>
         getElasticToAzureSubscriptionMappingWithResponse(Context context) {
-        final String accept = "application/json";
         return service.getElasticToAzureSubscriptionMappingSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), accept, context);
+            this.client.getSubscriptionId(), APPLICATION_JSON, context);
     }
 
-    /**
-     * Retrieve mapping details between the Elastic Organization and Azure Subscription for the logged-in user.
-     * 
-     * &gt;;
-     * /**
-     * Retrieve mapping details between the Elastic Organization and Azure Subscription for the logged-in user.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the Azure Subscription ID to which the Organization of the logged in user belongs and gets billed into.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ElasticOrganizationToAzureSubscriptionMappingResponseInner getElasticToAzureSubscriptionMapping() {
         return getElasticToAzureSubscriptionMappingWithResponse(Context.NONE).getValue();

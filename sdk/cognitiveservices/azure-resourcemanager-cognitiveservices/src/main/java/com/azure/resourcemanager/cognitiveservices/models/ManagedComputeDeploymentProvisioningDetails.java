@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -77,13 +76,9 @@ public final class ManagedComputeDeploymentProvisioningDetails
      * @throws IOException If an error occurs while reading the ManagedComputeDeploymentProvisioningDetails.
      */
     public static ManagedComputeDeploymentProvisioningDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ManagedComputeDeploymentProvisioningDetails deserializedManagedComputeDeploymentProvisioningDetails
-                = new ManagedComputeDeploymentProvisioningDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ManagedComputeDeploymentProvisioningDetails::new,
+            (deserializedManagedComputeDeploymentProvisioningDetails, fieldName, reader) -> {
                 if ("message".equals(fieldName)) {
                     deserializedManagedComputeDeploymentProvisioningDetails.message = reader.getString();
                 } else if ("lastOperationTimestamp".equals(fieldName)) {
@@ -92,9 +87,6 @@ public final class ManagedComputeDeploymentProvisioningDetails
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedManagedComputeDeploymentProvisioningDetails;
-        });
+            });
     }
 }

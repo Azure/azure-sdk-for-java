@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.search.implementation;
 
+import static com.azure.resourcemanager.search.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.search.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
 import com.azure.core.annotation.Headers;
@@ -20,7 +23,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.search.fluent.AdminKeysClient;
 import com.azure.resourcemanager.search.fluent.models.AdminKeyResultInner;
 import com.azure.resourcemanager.search.models.AdminKeyKind;
@@ -79,41 +81,34 @@ public final class AdminKeysClientImpl implements AdminKeysClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    /**
-     * Gets the primary and secondary admin API keys for the specified Azure AI Search service.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param searchServiceName The name of the Azure AI Search service associated with the specified resource group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the primary and secondary admin API keys for the specified Azure AI Search service along with
-     * {@link Response} on successful completion of {@link Mono}.
-     */
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<AdminKeyResultInner>> getWithResponseAsync(String resourceGroupName,
         String searchServiceName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(searchServiceName, "searchServiceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (searchServiceName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter searchServiceName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, searchServiceName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, searchServiceName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -131,117 +126,61 @@ public final class AdminKeysClientImpl implements AdminKeysClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AdminKeyResultInner>> getWithResponseAsync(String resourceGroupName, String searchServiceName,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(searchServiceName, "searchServiceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (searchServiceName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter searchServiceName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.get(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, searchServiceName, accept, context);
+            resourceGroupName, searchServiceName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets the primary and secondary admin API keys for the specified Azure AI Search service.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param searchServiceName The name of the Azure AI Search service associated with the specified resource group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the primary and secondary admin API keys for the specified Azure AI Search service on successful
-     * completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<AdminKeyResultInner> getAsync(String resourceGroupName, String searchServiceName) {
         return getWithResponseAsync(resourceGroupName, searchServiceName)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets the primary and secondary admin API keys for the specified Azure AI Search service.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param searchServiceName The name of the Azure AI Search service associated with the specified resource group.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the primary and secondary admin API keys for the specified Azure AI Search service along with
-     * {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AdminKeyResultInner> getWithResponse(String resourceGroupName, String searchServiceName,
         Context context) {
         return getWithResponseAsync(resourceGroupName, searchServiceName, context).block();
     }
 
-    /**
-     * Gets the primary and secondary admin API keys for the specified Azure AI Search service.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param searchServiceName The name of the Azure AI Search service associated with the specified resource group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the primary and secondary admin API keys for the specified Azure AI Search service.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AdminKeyResultInner get(String resourceGroupName, String searchServiceName) {
         return getWithResponse(resourceGroupName, searchServiceName, Context.NONE).getValue();
     }
 
-    /**
-     * Regenerates either the primary or secondary admin API key. You can only regenerate one key at a time.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param searchServiceName The name of the Azure AI Search service associated with the specified resource group.
-     * @param keyKind Specifies which key to regenerate. Valid values include 'primary' and 'secondary'.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return response containing the primary and secondary admin API keys for a given Azure AI Search service along
-     * with {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<AdminKeyResultInner>> regenerateWithResponseAsync(String resourceGroupName,
         String searchServiceName, AdminKeyKind keyKind) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(searchServiceName, "searchServiceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (searchServiceName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter searchServiceName is required and cannot be null."));
+        if ((validationError = validateNotNull(keyKind, "keyKind")) != null) {
+            return Mono.error(validationError);
         }
-        if (keyKind == null) {
-            return Mono.error(new IllegalArgumentException("Parameter keyKind is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.regenerate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, searchServiceName, keyKind, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.regenerate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, searchServiceName, keyKind, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -260,43 +199,25 @@ public final class AdminKeysClientImpl implements AdminKeysClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AdminKeyResultInner>> regenerateWithResponseAsync(String resourceGroupName,
         String searchServiceName, AdminKeyKind keyKind, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(searchServiceName, "searchServiceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (searchServiceName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter searchServiceName is required and cannot be null."));
+        if ((validationError = validateNotNull(keyKind, "keyKind")) != null) {
+            return Mono.error(validationError);
         }
-        if (keyKind == null) {
-            return Mono.error(new IllegalArgumentException("Parameter keyKind is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.regenerate(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, searchServiceName, keyKind, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, searchServiceName, keyKind, APPLICATION_JSON, context);
     }
 
-    /**
-     * Regenerates either the primary or secondary admin API key. You can only regenerate one key at a time.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param searchServiceName The name of the Azure AI Search service associated with the specified resource group.
-     * @param keyKind Specifies which key to regenerate. Valid values include 'primary' and 'secondary'.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return response containing the primary and secondary admin API keys for a given Azure AI Search service on
-     * successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<AdminKeyResultInner> regenerateAsync(String resourceGroupName, String searchServiceName,
         AdminKeyKind keyKind) {
@@ -304,36 +225,14 @@ public final class AdminKeysClientImpl implements AdminKeysClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Regenerates either the primary or secondary admin API key. You can only regenerate one key at a time.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param searchServiceName The name of the Azure AI Search service associated with the specified resource group.
-     * @param keyKind Specifies which key to regenerate. Valid values include 'primary' and 'secondary'.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return response containing the primary and secondary admin API keys for a given Azure AI Search service along
-     * with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AdminKeyResultInner> regenerateWithResponse(String resourceGroupName, String searchServiceName,
         AdminKeyKind keyKind, Context context) {
         return regenerateWithResponseAsync(resourceGroupName, searchServiceName, keyKind, context).block();
     }
 
-    /**
-     * Regenerates either the primary or secondary admin API key. You can only regenerate one key at a time.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param searchServiceName The name of the Azure AI Search service associated with the specified resource group.
-     * @param keyKind Specifies which key to regenerate. Valid values include 'primary' and 'secondary'.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return response containing the primary and secondary admin API keys for a given Azure AI Search service.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AdminKeyResultInner regenerate(String resourceGroupName, String searchServiceName, AdminKeyKind keyKind) {
         return regenerateWithResponse(resourceGroupName, searchServiceName, keyKind, Context.NONE).getValue();

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.redhatopenshift.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -185,12 +184,8 @@ public final class ClusterProfile implements JsonSerializable<ClusterProfile> {
      * @throws IOException If an error occurs while reading the ClusterProfile.
      */
     public static ClusterProfile fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ClusterProfile deserializedClusterProfile = new ClusterProfile();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.redhatopenshift.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ClusterProfile::new, (deserializedClusterProfile, fieldName, reader) -> {
                 if ("pullSecret".equals(fieldName)) {
                     deserializedClusterProfile.pullSecret = reader.getString();
                 } else if ("domain".equals(fieldName)) {
@@ -207,9 +202,6 @@ public final class ClusterProfile implements JsonSerializable<ClusterProfile> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedClusterProfile;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.databricks.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -68,21 +67,14 @@ public final class AddressSpace implements JsonSerializable<AddressSpace> {
      * @throws IOException If an error occurs while reading the AddressSpace.
      */
     public static AddressSpace fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AddressSpace deserializedAddressSpace = new AddressSpace();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.databricks.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AddressSpace::new, (deserializedAddressSpace, fieldName, reader) -> {
                 if ("addressPrefixes".equals(fieldName)) {
                     List<String> addressPrefixes = reader.readArray(reader1 -> reader1.getString());
                     deserializedAddressSpace.addressPrefixes = addressPrefixes;
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAddressSpace;
-        });
+            });
     }
 }

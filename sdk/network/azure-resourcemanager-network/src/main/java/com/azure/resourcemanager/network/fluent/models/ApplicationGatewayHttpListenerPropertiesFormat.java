@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.management.SubResource;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.ApplicationGatewayCustomError;
 import com.azure.resourcemanager.network.models.ApplicationGatewayProtocol;
@@ -337,13 +336,9 @@ public final class ApplicationGatewayHttpListenerPropertiesFormat
      * @throws IOException If an error occurs while reading the ApplicationGatewayHttpListenerPropertiesFormat.
      */
     public static ApplicationGatewayHttpListenerPropertiesFormat fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ApplicationGatewayHttpListenerPropertiesFormat deserializedApplicationGatewayHttpListenerPropertiesFormat
-                = new ApplicationGatewayHttpListenerPropertiesFormat();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ApplicationGatewayHttpListenerPropertiesFormat::new,
+            (deserializedApplicationGatewayHttpListenerPropertiesFormat, fieldName, reader) -> {
                 if ("frontendIPConfiguration".equals(fieldName)) {
                     deserializedApplicationGatewayHttpListenerPropertiesFormat.frontendIpConfiguration
                         = SubResource.fromJson(reader);
@@ -381,9 +376,6 @@ public final class ApplicationGatewayHttpListenerPropertiesFormat
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedApplicationGatewayHttpListenerPropertiesFormat;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.disconnectedoperations.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -173,13 +172,9 @@ public final class DisconnectedOperationUpdateProperties
      * @throws IOException If an error occurs while reading the DisconnectedOperationUpdateProperties.
      */
     public static DisconnectedOperationUpdateProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DisconnectedOperationUpdateProperties deserializedDisconnectedOperationUpdateProperties
-                = new DisconnectedOperationUpdateProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.disconnectedoperations.implementation.ResourceManagerUtils.readObject(
+            jsonReader, DisconnectedOperationUpdateProperties::new,
+            (deserializedDisconnectedOperationUpdateProperties, fieldName, reader) -> {
                 if ("connectionIntent".equals(fieldName)) {
                     deserializedDisconnectedOperationUpdateProperties.connectionIntent
                         = ConnectionIntent.fromString(reader.getString());
@@ -196,9 +191,6 @@ public final class DisconnectedOperationUpdateProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDisconnectedOperationUpdateProperties;
-        });
+            });
     }
 }

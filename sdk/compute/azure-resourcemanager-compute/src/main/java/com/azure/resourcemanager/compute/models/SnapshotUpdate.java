@@ -7,7 +7,6 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.compute.fluent.models.SnapshotUpdateProperties;
 import java.io.IOException;
@@ -382,12 +381,8 @@ public final class SnapshotUpdate implements JsonSerializable<SnapshotUpdate> {
      * @throws IOException If an error occurs while reading the SnapshotUpdate.
      */
     public static SnapshotUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SnapshotUpdate deserializedSnapshotUpdate = new SnapshotUpdate();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SnapshotUpdate::new, (deserializedSnapshotUpdate, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     deserializedSnapshotUpdate.innerProperties = SnapshotUpdateProperties.fromJson(reader);
                 } else if ("tags".equals(fieldName)) {
@@ -398,9 +393,6 @@ public final class SnapshotUpdate implements JsonSerializable<SnapshotUpdate> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSnapshotUpdate;
-        });
+            });
     }
 }

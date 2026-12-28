@@ -7,7 +7,6 @@ package com.azure.resourcemanager.securityinsights.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.securityinsights.models.Flag;
 import com.azure.resourcemanager.securityinsights.models.MetadataAuthor;
@@ -447,12 +446,8 @@ public final class ProductPackageProperties implements JsonSerializable<ProductP
      * @throws IOException If an error occurs while reading the ProductPackageProperties.
      */
     public static ProductPackageProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ProductPackageProperties deserializedProductPackageProperties = new ProductPackageProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ProductPackageProperties::new, (deserializedProductPackageProperties, fieldName, reader) -> {
                 if ("contentId".equals(fieldName)) {
                     deserializedProductPackageProperties.contentId = reader.getString();
                 } else if ("contentProductId".equals(fieldName)) {
@@ -513,9 +508,6 @@ public final class ProductPackageProperties implements JsonSerializable<ProductP
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedProductPackageProperties;
-        });
+            });
     }
 }

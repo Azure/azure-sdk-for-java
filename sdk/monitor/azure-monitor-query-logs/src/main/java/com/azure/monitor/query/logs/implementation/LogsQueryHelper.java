@@ -15,6 +15,7 @@ import com.azure.monitor.query.logs.implementation.models.BatchQueryRequest;
 import com.azure.monitor.query.logs.implementation.models.BatchQueryResponse;
 import com.azure.monitor.query.logs.implementation.models.BatchQueryResults;
 import com.azure.monitor.query.logs.implementation.models.BatchResponse;
+import com.azure.monitor.query.logs.implementation.models.Column;
 import com.azure.monitor.query.logs.implementation.models.ErrorInfo;
 import com.azure.monitor.query.logs.implementation.models.QueryResults;
 import com.azure.monitor.query.logs.implementation.models.Table;
@@ -38,6 +39,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.RandomAccess;
 import java.util.stream.Collectors;
 
 /**
@@ -226,21 +228,28 @@ public final class LogsQueryHelper {
                 List<LogsTableColumn> tableColumns = new ArrayList<>();
                 LogsTable logsTable = new LogsTable(tableCells, tableRows, tableColumns);
                 tables.add(logsTable);
-                List<List<Object>> rows = table.getRows();
+                List<Column> columns = table.getColumns();
+                if (columns != null && !(columns instanceof RandomAccess)) {
+                    columns = new ArrayList<>(columns);
+                }
 
-                for (int i = 0; i < rows.size(); i++) {
-                    List<Object> row = rows.get(i);
-                    LogsTableRow tableRow = new LogsTableRow(i, new ArrayList<>());
+                // Deserialized rows and columns are LinkedLists, so avoid indexed access to keep conversion linear.
+                int rowIndex = 0;
+                for (List<Object> row : table.getRows()) {
+                    LogsTableRow tableRow = new LogsTableRow(rowIndex, new ArrayList<>());
                     tableRows.add(tableRow);
-                    for (int j = 0; j < row.size(); j++) {
-                        LogsColumnType columnType = table.getColumns().get(j).getType() == null
-                            ? null
-                            : LogsColumnType.fromString(table.getColumns().get(j).getType().toString());
+                    int columnIndex = 0;
+                    for (Object value : row) {
+                        Column column = columns.get(columnIndex);
+                        LogsColumnType columnType
+                            = column.getType() == null ? null : LogsColumnType.fromString(column.getType().toString());
                         LogsTableCell cell
-                            = new LogsTableCell(table.getColumns().get(j).getName(), columnType, j, i, row.get(j));
+                            = new LogsTableCell(column.getName(), columnType, columnIndex, rowIndex, value);
                         tableCells.add(cell);
                         tableRow.getRow().add(cell);
+                        columnIndex++;
                     }
+                    rowIndex++;
                 }
             }
         }

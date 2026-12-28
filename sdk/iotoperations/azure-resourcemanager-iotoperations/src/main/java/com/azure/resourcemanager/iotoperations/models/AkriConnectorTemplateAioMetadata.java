@@ -7,7 +7,6 @@ package com.azure.resourcemanager.iotoperations.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,13 +91,9 @@ public final class AkriConnectorTemplateAioMetadata implements JsonSerializable<
      * @throws IOException If an error occurs while reading the AkriConnectorTemplateAioMetadata.
      */
     public static AkriConnectorTemplateAioMetadata fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AkriConnectorTemplateAioMetadata deserializedAkriConnectorTemplateAioMetadata
-                = new AkriConnectorTemplateAioMetadata();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.iotoperations.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AkriConnectorTemplateAioMetadata::new,
+            (deserializedAkriConnectorTemplateAioMetadata, fieldName, reader) -> {
                 if ("aioMinVersion".equals(fieldName)) {
                     deserializedAkriConnectorTemplateAioMetadata.aioMinVersion = reader.getString();
                 } else if ("aioMaxVersion".equals(fieldName)) {
@@ -106,9 +101,6 @@ public final class AkriConnectorTemplateAioMetadata implements JsonSerializable<
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAkriConnectorTemplateAioMetadata;
-        });
+            });
     }
 }

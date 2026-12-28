@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.recoveryservicesbackup.implementation;
 
+import static com.azure.resourcemanager.recoveryservicesbackup.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.recoveryservicesbackup.fluent.ProtectionPolicyOperationResultsClient;
 import com.azure.resourcemanager.recoveryservicesbackup.fluent.models.ProtectionPolicyResourceInner;
 import reactor.core.publisher.Mono;
@@ -79,6 +80,8 @@ public final class ProtectionPolicyOperationResultsClientImpl implements Protect
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Provides the result of an operation.
      * 
@@ -94,10 +97,9 @@ public final class ProtectionPolicyOperationResultsClientImpl implements Protect
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ProtectionPolicyResourceInner>> getWithResponseAsync(String vaultName,
         String resourceGroupName, String policyName, String operationId) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, vaultName, policyName, operationId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, vaultName, policyName, operationId, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -119,39 +121,15 @@ public final class ProtectionPolicyOperationResultsClientImpl implements Protect
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Provides the result of an operation.
-     * 
-     * @param vaultName vaults.
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param policyName The name of the ProtectionPolicyResource.
-     * @param operationId The name of the ProtectionPolicyResource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return base class for backup policy along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ProtectionPolicyResourceInner> getWithResponse(String vaultName, String resourceGroupName,
         String policyName, String operationId, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, vaultName, policyName, operationId, accept, context);
+            resourceGroupName, vaultName, policyName, operationId, APPLICATION_JSON, context);
     }
 
-    /**
-     * Provides the result of an operation.
-     * 
-     * @param vaultName vaults.
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param policyName The name of the ProtectionPolicyResource.
-     * @param operationId The name of the ProtectionPolicyResource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return base class for backup policy.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ProtectionPolicyResourceInner get(String vaultName, String resourceGroupName, String policyName,
         String operationId) {

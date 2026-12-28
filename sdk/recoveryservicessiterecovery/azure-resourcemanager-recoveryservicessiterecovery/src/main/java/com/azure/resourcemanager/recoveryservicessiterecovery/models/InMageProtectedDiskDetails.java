@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -388,12 +387,9 @@ public final class InMageProtectedDiskDetails implements JsonSerializable<InMage
      * @throws IOException If an error occurs while reading the InMageProtectedDiskDetails.
      */
     public static InMageProtectedDiskDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            InMageProtectedDiskDetails deserializedInMageProtectedDiskDetails = new InMageProtectedDiskDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicessiterecovery.implementation.ResourceManagerUtils.readObject(
+            jsonReader, InMageProtectedDiskDetails::new,
+            (deserializedInMageProtectedDiskDetails, fieldName, reader) -> {
                 if ("diskId".equals(fieldName)) {
                     deserializedInMageProtectedDiskDetails.diskId = reader.getString();
                 } else if ("diskName".equals(fieldName)) {
@@ -451,9 +447,6 @@ public final class InMageProtectedDiskDetails implements JsonSerializable<InMage
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedInMageProtectedDiskDetails;
-        });
+            });
     }
 }

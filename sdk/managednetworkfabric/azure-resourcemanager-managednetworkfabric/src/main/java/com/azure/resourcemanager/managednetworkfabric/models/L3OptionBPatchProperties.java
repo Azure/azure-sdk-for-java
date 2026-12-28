@@ -7,7 +7,6 @@ package com.azure.resourcemanager.managednetworkfabric.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -121,12 +120,8 @@ public final class L3OptionBPatchProperties implements JsonSerializable<L3Option
      * @throws IOException If an error occurs while reading the L3OptionBPatchProperties.
      */
     public static L3OptionBPatchProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            L3OptionBPatchProperties deserializedL3OptionBPatchProperties = new L3OptionBPatchProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.managednetworkfabric.implementation.ResourceManagerUtils.readObject(jsonReader,
+            L3OptionBPatchProperties::new, (deserializedL3OptionBPatchProperties, fieldName, reader) -> {
                 if ("importRouteTargets".equals(fieldName)) {
                     List<String> importRouteTargets = reader.readArray(reader1 -> reader1.getString());
                     deserializedL3OptionBPatchProperties.importRouteTargets = importRouteTargets;
@@ -138,9 +133,6 @@ public final class L3OptionBPatchProperties implements JsonSerializable<L3Option
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedL3OptionBPatchProperties;
-        });
+            });
     }
 }

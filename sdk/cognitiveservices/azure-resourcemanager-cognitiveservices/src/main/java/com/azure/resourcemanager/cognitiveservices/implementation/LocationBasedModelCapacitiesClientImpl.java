@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.cognitiveservices.implementation;
 
+import static com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,12 +22,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.cognitiveservices.fluent.LocationBasedModelCapacitiesClient;
 import com.azure.resourcemanager.cognitiveservices.fluent.models.ModelCapacityListResultValueItemInner;
 import com.azure.resourcemanager.cognitiveservices.implementation.models.ModelCapacityListResult;
@@ -97,6 +98,8 @@ public final class LocationBasedModelCapacitiesClientImpl implements LocationBas
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * List Location Based ModelCapacities.
      * 
@@ -113,13 +116,12 @@ public final class LocationBasedModelCapacitiesClientImpl implements LocationBas
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ModelCapacityListResultValueItemInner>> listSinglePageAsync(String location,
         String modelFormat, String modelName, String modelVersion) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, modelFormat, modelName, modelVersion, accept, context))
-            .<PagedResponse<ModelCapacityListResultValueItemInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(), location,
+                    modelFormat, modelName, modelVersion, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -148,28 +150,6 @@ public final class LocationBasedModelCapacitiesClientImpl implements LocationBas
      * @param modelFormat The format of the Model.
      * @param modelName The name of the Model.
      * @param modelVersion The version of the Model.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of cognitive services accounts operation response along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ModelCapacityListResultValueItemInner> listSinglePage(String location, String modelFormat,
-        String modelName, String modelVersion) {
-        final String accept = "application/json";
-        Response<ModelCapacityListResult> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), location, modelFormat, modelName, modelVersion, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List Location Based ModelCapacities.
-     * 
-     * @param location The location name.
-     * @param modelFormat The format of the Model.
-     * @param modelName The name of the Model.
-     * @param modelVersion The version of the Model.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -179,47 +159,19 @@ public final class LocationBasedModelCapacitiesClientImpl implements LocationBas
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ModelCapacityListResultValueItemInner> listSinglePage(String location, String modelFormat,
         String modelName, String modelVersion, Context context) {
-        final String accept = "application/json";
         Response<ModelCapacityListResult> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), location, modelFormat, modelName, modelVersion, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getSubscriptionId(), location, modelFormat, modelName, modelVersion, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List Location Based ModelCapacities.
-     * 
-     * @param location The location name.
-     * @param modelFormat The format of the Model.
-     * @param modelName The name of the Model.
-     * @param modelVersion The version of the Model.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of cognitive services accounts operation response as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ModelCapacityListResultValueItemInner> list(String location, String modelFormat,
         String modelName, String modelVersion) {
-        return new PagedIterable<>(() -> listSinglePage(location, modelFormat, modelName, modelVersion),
-            nextLink -> listNextSinglePage(nextLink));
+        return list(location, modelFormat, modelName, modelVersion, Context.NONE);
     }
 
-    /**
-     * List Location Based ModelCapacities.
-     * 
-     * @param location The location name.
-     * @param modelFormat The format of the Model.
-     * @param modelName The name of the Model.
-     * @param modelVersion The version of the Model.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of cognitive services accounts operation response as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ModelCapacityListResultValueItemInner> list(String location, String modelFormat,
         String modelName, String modelVersion, Context context) {
@@ -239,11 +191,10 @@ public final class LocationBasedModelCapacitiesClientImpl implements LocationBas
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ModelCapacityListResultValueItemInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ModelCapacityListResultValueItemInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -257,11 +208,7 @@ public final class LocationBasedModelCapacitiesClientImpl implements LocationBas
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ModelCapacityListResultValueItemInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<ModelCapacityListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -276,10 +223,8 @@ public final class LocationBasedModelCapacitiesClientImpl implements LocationBas
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ModelCapacityListResultValueItemInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ModelCapacityListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

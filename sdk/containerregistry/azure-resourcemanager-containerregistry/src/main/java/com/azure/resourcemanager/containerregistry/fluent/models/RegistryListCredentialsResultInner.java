@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerregistry.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.containerregistry.models.RegistryPassword;
 import java.io.IOException;
@@ -83,13 +82,9 @@ public final class RegistryListCredentialsResultInner implements JsonSerializabl
      * @throws IOException If an error occurs while reading the RegistryListCredentialsResultInner.
      */
     public static RegistryListCredentialsResultInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RegistryListCredentialsResultInner deserializedRegistryListCredentialsResultInner
-                = new RegistryListCredentialsResultInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerregistry.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RegistryListCredentialsResultInner::new,
+            (deserializedRegistryListCredentialsResultInner, fieldName, reader) -> {
                 if ("username".equals(fieldName)) {
                     deserializedRegistryListCredentialsResultInner.username = reader.getString();
                 } else if ("passwords".equals(fieldName)) {
@@ -98,9 +93,6 @@ public final class RegistryListCredentialsResultInner implements JsonSerializabl
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRegistryListCredentialsResultInner;
-        });
+            });
     }
 }

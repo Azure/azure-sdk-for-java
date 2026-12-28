@@ -1,6 +1,6 @@
 # Release History
 
-## 2.64.0-beta.1 (Unreleased)
+## 2.66.0-beta.1 (Unreleased)
 
 ### Features Added
 
@@ -9,6 +9,82 @@
 ### Bugs Fixed
 
 ### Other Changes
+
+## 2.65.0 (2026-12-23)
+
+
+### Breaking Changes
+
+#### `models.ProxyResourceVirtualNetworkApplianceCapabilityProperties` was removed
+
+#### `models.Nat64Capability` was modified
+
+* `withProperties(models.VirtualNetworkApplianceCapabilityProperties)` was removed
+
+#### `models.PLGatewayFastpathCapability` was modified
+
+* `withProperties(models.VirtualNetworkApplianceCapabilityProperties)` was removed
+
+#### `models.PLGatewayCapability` was modified
+
+* `withProperties(models.VirtualNetworkApplianceCapabilityProperties)` was removed
+
+#### `models.PLIPForwardersCapability` was modified
+
+* `withProperties(models.VirtualNetworkApplianceCapabilityProperties)` was removed
+
+### Features Added
+
+- Package API version: Microsoft.Network to `2026-07-01`.
+* `models.NspCreateMode` was added
+
+#### `models.ApplicationGatewayBackendSettings` was modified
+
+* `validateCertChainAndExpiry()` was added
+* `validateSni()` was added
+* `withPickServerNameIndicationFromBackendAddress(java.lang.Boolean)` was added
+* `withValidateSni(java.lang.Boolean)` was added
+* `pickServerNameIndicationFromBackendAddress()` was added
+* `withValidateCertChainAndExpiry(java.lang.Boolean)` was added
+
+#### `models.ApplicationGatewayOnDemandProbe` was modified
+
+* `serverNameIndication()` was added
+* `pickServerNameIndicationFromBackendSettings()` was added
+* `withServerNameIndication(java.lang.String)` was added
+* `withPickServerNameIndicationFromBackendSettings(java.lang.Boolean)` was added
+
+#### `models.HubIpAddresses` was modified
+
+* `publicIPv6s()` was added
+* `withPublicIPv6s(models.HubPublicIpAddresses)` was added
+* `withPrivateIPv6Address(java.lang.String)` was added
+* `privateIPv6Address()` was added
+
+## 2.64.1 (2026-12-11)
+
+### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-resourcemanager-resources` from `2.56.1` to version `2.56.2`.
+
+## 2.64.0 (2026-11-18)
+
+- Package api-version Microsoft.Network: 2026-05-01, Microsoft.Compute: 2018-10-01.
+
+### Features Added
+
+* `models.ApplicationGatewayDeploymentTier` was added
+
+* `models.NetworkVirtualApplianceLoadDistribution` was added
+
+* `models.NetworkVirtualApplianceLoadBalancerConfiguration` was added
+
+#### `models.InboundSecurityRules` was modified
+
+* `withLoadBalancerConfiguration(models.NetworkVirtualApplianceLoadBalancerConfiguration)` was added
+* `loadBalancerConfiguration()` was added
 
 ## 2.63.1 (2026-11-02)
 

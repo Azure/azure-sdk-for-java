@@ -94,10 +94,7 @@ public final class ElasticAccountImpl implements ElasticAccount, ElasticAccount.
     }
 
     public ElasticAccount create() {
-        this.innerObject = serviceManager.serviceClient()
-            .getElasticAccounts()
-            .createOrUpdate(resourceGroupName, accountName, this.innerModel(), Context.NONE);
-        return this;
+        return this.create(Context.NONE);
     }
 
     public ElasticAccount create(Context context) {
@@ -119,10 +116,7 @@ public final class ElasticAccountImpl implements ElasticAccount, ElasticAccount.
     }
 
     public ElasticAccount apply() {
-        this.innerObject = serviceManager.serviceClient()
-            .getElasticAccounts()
-            .update(resourceGroupName, accountName, updateBody, Context.NONE);
-        return this;
+        return this.apply(Context.NONE);
     }
 
     public ElasticAccount apply(Context context) {
@@ -145,11 +139,7 @@ public final class ElasticAccountImpl implements ElasticAccount, ElasticAccount.
     }
 
     public ElasticAccount refresh() {
-        this.innerObject = serviceManager.serviceClient()
-            .getElasticAccounts()
-            .getByResourceGroupWithResponse(resourceGroupName, accountName, Context.NONE)
-            .getValue();
-        return this;
+        return this.refresh(Context.NONE);
     }
 
     public ElasticAccount refresh(Context context) {

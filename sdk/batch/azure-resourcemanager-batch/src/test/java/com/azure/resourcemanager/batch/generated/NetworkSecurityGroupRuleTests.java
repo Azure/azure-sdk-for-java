@@ -14,24 +14,24 @@ public final class NetworkSecurityGroupRuleTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NetworkSecurityGroupRule model = BinaryData.fromString(
-            "{\"priority\":830439521,\"access\":\"Deny\",\"sourceAddressPrefix\":\"uwjuetaeburuvdmo\",\"sourcePortRanges\":[\"zlxwabmqoefkifr\"]}")
+            "{\"priority\":48002498,\"access\":\"Deny\",\"sourceAddressPrefix\":\"cyjmoadsuvarmy\",\"sourcePortRanges\":[\"jsjqbjhhyx\",\"rw\"]}")
             .toObject(NetworkSecurityGroupRule.class);
-        Assertions.assertEquals(830439521, model.priority());
+        Assertions.assertEquals(48002498, model.priority());
         Assertions.assertEquals(NetworkSecurityGroupRuleAccess.DENY, model.access());
-        Assertions.assertEquals("uwjuetaeburuvdmo", model.sourceAddressPrefix());
-        Assertions.assertEquals("zlxwabmqoefkifr", model.sourcePortRanges().get(0));
+        Assertions.assertEquals("cyjmoadsuvarmy", model.sourceAddressPrefix());
+        Assertions.assertEquals("jsjqbjhhyx", model.sourcePortRanges().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        NetworkSecurityGroupRule model = new NetworkSecurityGroupRule().withPriority(830439521)
+        NetworkSecurityGroupRule model = new NetworkSecurityGroupRule().withPriority(48002498)
             .withAccess(NetworkSecurityGroupRuleAccess.DENY)
-            .withSourceAddressPrefix("uwjuetaeburuvdmo")
-            .withSourcePortRanges(Arrays.asList("zlxwabmqoefkifr"));
+            .withSourceAddressPrefix("cyjmoadsuvarmy")
+            .withSourcePortRanges(Arrays.asList("jsjqbjhhyx", "rw"));
         model = BinaryData.fromObject(model).toObject(NetworkSecurityGroupRule.class);
-        Assertions.assertEquals(830439521, model.priority());
+        Assertions.assertEquals(48002498, model.priority());
         Assertions.assertEquals(NetworkSecurityGroupRuleAccess.DENY, model.access());
-        Assertions.assertEquals("uwjuetaeburuvdmo", model.sourceAddressPrefix());
-        Assertions.assertEquals("zlxwabmqoefkifr", model.sourcePortRanges().get(0));
+        Assertions.assertEquals("cyjmoadsuvarmy", model.sourceAddressPrefix());
+        Assertions.assertEquals("jsjqbjhhyx", model.sourcePortRanges().get(0));
     }
 }

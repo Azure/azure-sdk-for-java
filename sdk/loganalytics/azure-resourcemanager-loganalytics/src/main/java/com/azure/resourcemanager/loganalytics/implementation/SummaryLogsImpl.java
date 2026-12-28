@@ -12,6 +12,7 @@ import com.azure.resourcemanager.loganalytics.models.RuleDefinition;
 import com.azure.resourcemanager.loganalytics.models.RuleTypeEnum;
 import com.azure.resourcemanager.loganalytics.models.StatusCodeEnum;
 import com.azure.resourcemanager.loganalytics.models.SummaryLogs;
+import com.azure.resourcemanager.loganalytics.models.SummaryLogsIdentity;
 import com.azure.resourcemanager.loganalytics.models.SummaryLogsProvisioningState;
 import com.azure.resourcemanager.loganalytics.models.SummaryLogsRetryBin;
 
@@ -30,6 +31,10 @@ public final class SummaryLogsImpl implements SummaryLogs, SummaryLogs.Definitio
 
     public String type() {
         return this.innerModel().type();
+    }
+
+    public SummaryLogsIdentity identity() {
+        return this.innerModel().identity();
     }
 
     public SystemData systemData() {
@@ -89,10 +94,7 @@ public final class SummaryLogsImpl implements SummaryLogs, SummaryLogs.Definitio
     }
 
     public SummaryLogs create() {
-        this.innerObject = serviceManager.serviceClient()
-            .getSummaryLogsOperations()
-            .createOrUpdate(resourceGroupName, workspaceName, summaryLogsName, this.innerModel(), Context.NONE);
-        return this;
+        return this.create(Context.NONE);
     }
 
     public SummaryLogs create(Context context) {
@@ -113,10 +115,7 @@ public final class SummaryLogsImpl implements SummaryLogs, SummaryLogs.Definitio
     }
 
     public SummaryLogs apply() {
-        this.innerObject = serviceManager.serviceClient()
-            .getSummaryLogsOperations()
-            .createOrUpdate(resourceGroupName, workspaceName, summaryLogsName, this.innerModel(), Context.NONE);
-        return this;
+        return this.apply(Context.NONE);
     }
 
     public SummaryLogs apply(Context context) {
@@ -142,11 +141,7 @@ public final class SummaryLogsImpl implements SummaryLogs, SummaryLogs.Definitio
     }
 
     public SummaryLogs refresh() {
-        this.innerObject = serviceManager.serviceClient()
-            .getSummaryLogsOperations()
-            .getWithResponse(resourceGroupName, workspaceName, summaryLogsName, Context.NONE)
-            .getValue();
-        return this;
+        return this.refresh(Context.NONE);
     }
 
     public SummaryLogs refresh(Context context) {
@@ -181,6 +176,11 @@ public final class SummaryLogsImpl implements SummaryLogs, SummaryLogs.Definitio
     public void retryBin(SummaryLogsRetryBin parameters, Context context) {
         serviceManager.summaryLogsOperations()
             .retryBin(resourceGroupName, workspaceName, summaryLogsName, parameters, context);
+    }
+
+    public SummaryLogsImpl withIdentity(SummaryLogsIdentity identity) {
+        this.innerModel().withIdentity(identity);
+        return this;
     }
 
     public SummaryLogsImpl withRuleType(RuleTypeEnum ruleType) {

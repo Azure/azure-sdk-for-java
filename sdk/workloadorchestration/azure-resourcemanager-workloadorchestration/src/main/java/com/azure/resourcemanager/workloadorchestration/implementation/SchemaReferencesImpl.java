@@ -43,14 +43,49 @@ public final class SchemaReferencesImpl implements SchemaReferences {
         }
     }
 
+    public void deleteByResourceGroup(String resourceUri, String schemaReferenceName) {
+        this.delete(resourceUri, schemaReferenceName, Context.NONE);
+    }
+
+    public void delete(String resourceUri, String schemaReferenceName, Context context) {
+        this.serviceClient().delete(resourceUri, schemaReferenceName, context);
+    }
+
     public PagedIterable<SchemaReference> listByResourceGroup(String resourceUri) {
-        PagedIterable<SchemaReferenceInner> inner = this.serviceClient().listByResourceGroup(resourceUri);
-        return ResourceManagerUtils.mapPage(inner, inner1 -> new SchemaReferenceImpl(inner1, this.manager()));
+        return this.listByResourceGroup(resourceUri, Context.NONE);
     }
 
     public PagedIterable<SchemaReference> listByResourceGroup(String resourceUri, Context context) {
         PagedIterable<SchemaReferenceInner> inner = this.serviceClient().listByResourceGroup(resourceUri, context);
         return ResourceManagerUtils.mapPage(inner, inner1 -> new SchemaReferenceImpl(inner1, this.manager()));
+    }
+
+    public SchemaReference getById(String id) {
+        return this.getByIdWithResponse(id, Context.NONE).getValue();
+    }
+
+    public Response<SchemaReference> getByIdWithResponse(String id, Context context) {
+        String resourceUri = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
+            "/{resourceUri}/providers/Microsoft.Edge/schemaReferences/{schemaReferenceName}", "resourceUri",
+            "resourceUri", LOGGER);
+        String schemaReferenceName = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
+            "/{resourceUri}/providers/Microsoft.Edge/schemaReferences/{schemaReferenceName}", "schemaReferenceName",
+            "schemaReferences", LOGGER);
+        return this.getWithResponse(resourceUri, schemaReferenceName, context);
+    }
+
+    public void deleteById(String id) {
+        this.deleteByIdWithResponse(id, Context.NONE);
+    }
+
+    public void deleteByIdWithResponse(String id, Context context) {
+        String resourceUri = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
+            "/{resourceUri}/providers/Microsoft.Edge/schemaReferences/{schemaReferenceName}", "resourceUri",
+            "resourceUri", LOGGER);
+        String schemaReferenceName = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
+            "/{resourceUri}/providers/Microsoft.Edge/schemaReferences/{schemaReferenceName}", "schemaReferenceName",
+            "schemaReferences", LOGGER);
+        this.delete(resourceUri, schemaReferenceName, context);
     }
 
     private SchemaReferencesClient serviceClient() {
@@ -59,5 +94,9 @@ public final class SchemaReferencesImpl implements SchemaReferences {
 
     private com.azure.resourcemanager.workloadorchestration.WorkloadOrchestrationManager manager() {
         return this.serviceManager;
+    }
+
+    public SchemaReferenceImpl define(String name) {
+        return new SchemaReferenceImpl(name, this.manager());
     }
 }

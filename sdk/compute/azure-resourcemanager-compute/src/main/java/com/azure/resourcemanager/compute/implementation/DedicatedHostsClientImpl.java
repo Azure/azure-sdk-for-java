@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.compute.implementation;
 
+import static com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,12 +28,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.compute.fluent.DedicatedHostsClient;
@@ -167,47 +169,42 @@ public final class DedicatedHostsClientImpl implements DedicatedHostsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    /**
-     * Retrieves information about a dedicated host.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hostGroupName The name of the dedicated host group.
-     * @param hostName The name of the dedicated host.
-     * @param expand The expand expression to apply on the operation. 'InstanceView' will retrieve the list of instance
-     * views of the dedicated host. 'UserData' is not supported for dedicated host.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specifies information about the Dedicated host along with {@link Response} on successful completion of
-     * {@link Mono}.
-     */
+    private static final String TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE = "2026-04-01";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<DedicatedHostInner>> getWithResponseAsync(String resourceGroupName, String hostGroupName,
         String hostName, InstanceViewTypes expand) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(hostGroupName, "hostGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (hostGroupName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter hostGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(hostName, "hostName")) != null) {
+            return Mono.error(validationError);
         }
-        if (hostName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter hostName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-04-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, hostGroupName, hostName, expand, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, hostGroupName, hostName, expand, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -228,42 +225,26 @@ public final class DedicatedHostsClientImpl implements DedicatedHostsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DedicatedHostInner>> getWithResponseAsync(String resourceGroupName, String hostGroupName,
         String hostName, InstanceViewTypes expand, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(hostGroupName, "hostGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (hostGroupName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter hostGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(hostName, "hostName")) != null) {
+            return Mono.error(validationError);
         }
-        if (hostName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter hostName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-04-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-            hostGroupName, hostName, expand, accept, context);
+        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, hostGroupName, hostName, expand, APPLICATION_JSON,
+            context);
     }
 
-    /**
-     * Retrieves information about a dedicated host.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hostGroupName The name of the dedicated host group.
-     * @param hostName The name of the dedicated host.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specifies information about the Dedicated host on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<DedicatedHostInner> getAsync(String resourceGroupName, String hostGroupName, String hostName) {
         final InstanceViewTypes expand = null;
@@ -271,90 +252,45 @@ public final class DedicatedHostsClientImpl implements DedicatedHostsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Retrieves information about a dedicated host.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hostGroupName The name of the dedicated host group.
-     * @param hostName The name of the dedicated host.
-     * @param expand The expand expression to apply on the operation. 'InstanceView' will retrieve the list of instance
-     * views of the dedicated host. 'UserData' is not supported for dedicated host.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specifies information about the Dedicated host along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DedicatedHostInner> getWithResponse(String resourceGroupName, String hostGroupName, String hostName,
         InstanceViewTypes expand, Context context) {
         return getWithResponseAsync(resourceGroupName, hostGroupName, hostName, expand, context).block();
     }
 
-    /**
-     * Retrieves information about a dedicated host.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hostGroupName The name of the dedicated host group.
-     * @param hostName The name of the dedicated host.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specifies information about the Dedicated host.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DedicatedHostInner get(String resourceGroupName, String hostGroupName, String hostName) {
         final InstanceViewTypes expand = null;
         return getWithResponse(resourceGroupName, hostGroupName, hostName, expand, Context.NONE).getValue();
     }
 
-    /**
-     * Create or update a dedicated host .
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hostGroupName The name of the dedicated host group.
-     * @param hostName The name of the dedicated host.
-     * @param parameters Parameters supplied to the Create Dedicated Host.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specifies information about the Dedicated host along with {@link Response} on successful completion of
-     * {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String hostGroupName, String hostName, DedicatedHostInner parameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(hostGroupName, "hostGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (hostGroupName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter hostGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(hostName, "hostName")) != null) {
+            return Mono.error(validationError);
         }
-        if (hostName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter hostName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2026-04-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, hostGroupName, hostName, contentType, accept,
-                parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, hostGroupName,
+            hostName, APPLICATION_JSON, APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -374,49 +310,31 @@ public final class DedicatedHostsClientImpl implements DedicatedHostsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String hostGroupName, String hostName, DedicatedHostInner parameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(hostGroupName, "hostGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (hostGroupName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter hostGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(hostName, "hostName")) != null) {
+            return Mono.error(validationError);
         }
-        if (hostName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter hostName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2026-04-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.createOrUpdate(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, hostGroupName, hostName, contentType, accept, parameters, context);
+        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, hostGroupName, hostName, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context);
     }
 
-    /**
-     * Create or update a dedicated host .
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hostGroupName The name of the dedicated host group.
-     * @param hostName The name of the dedicated host.
-     * @param parameters Parameters supplied to the Create Dedicated Host.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of specifies information about the Dedicated host.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<DedicatedHostInner>, DedicatedHostInner> beginCreateOrUpdateAsync(
         String resourceGroupName, String hostGroupName, String hostName, DedicatedHostInner parameters) {
@@ -450,37 +368,14 @@ public final class DedicatedHostsClientImpl implements DedicatedHostsClient {
             DedicatedHostInner.class, DedicatedHostInner.class, context);
     }
 
-    /**
-     * Create or update a dedicated host .
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hostGroupName The name of the dedicated host group.
-     * @param hostName The name of the dedicated host.
-     * @param parameters Parameters supplied to the Create Dedicated Host.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of specifies information about the Dedicated host.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<DedicatedHostInner>, DedicatedHostInner> beginCreateOrUpdate(String resourceGroupName,
         String hostGroupName, String hostName, DedicatedHostInner parameters) {
         return this.beginCreateOrUpdateAsync(resourceGroupName, hostGroupName, hostName, parameters).getSyncPoller();
     }
 
-    /**
-     * Create or update a dedicated host .
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hostGroupName The name of the dedicated host group.
-     * @param hostName The name of the dedicated host.
-     * @param parameters Parameters supplied to the Create Dedicated Host.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of specifies information about the Dedicated host.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<DedicatedHostInner>, DedicatedHostInner> beginCreateOrUpdate(String resourceGroupName,
         String hostGroupName, String hostName, DedicatedHostInner parameters, Context context) {
@@ -488,18 +383,7 @@ public final class DedicatedHostsClientImpl implements DedicatedHostsClient {
             .getSyncPoller();
     }
 
-    /**
-     * Create or update a dedicated host .
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hostGroupName The name of the dedicated host group.
-     * @param hostName The name of the dedicated host.
-     * @param parameters Parameters supplied to the Create Dedicated Host.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specifies information about the Dedicated host on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<DedicatedHostInner> createOrUpdateAsync(String resourceGroupName, String hostGroupName, String hostName,
         DedicatedHostInner parameters) {
@@ -527,90 +411,45 @@ public final class DedicatedHostsClientImpl implements DedicatedHostsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create or update a dedicated host .
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hostGroupName The name of the dedicated host group.
-     * @param hostName The name of the dedicated host.
-     * @param parameters Parameters supplied to the Create Dedicated Host.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specifies information about the Dedicated host.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DedicatedHostInner createOrUpdate(String resourceGroupName, String hostGroupName, String hostName,
         DedicatedHostInner parameters) {
         return createOrUpdateAsync(resourceGroupName, hostGroupName, hostName, parameters).block();
     }
 
-    /**
-     * Create or update a dedicated host .
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hostGroupName The name of the dedicated host group.
-     * @param hostName The name of the dedicated host.
-     * @param parameters Parameters supplied to the Create Dedicated Host.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specifies information about the Dedicated host.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DedicatedHostInner createOrUpdate(String resourceGroupName, String hostGroupName, String hostName,
         DedicatedHostInner parameters, Context context) {
         return createOrUpdateAsync(resourceGroupName, hostGroupName, hostName, parameters, context).block();
     }
 
-    /**
-     * Update a dedicated host .
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hostGroupName The name of the dedicated host group.
-     * @param hostName The name of the dedicated host.
-     * @param parameters Parameters supplied to the Update Dedicated Host operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specifies information about the Dedicated host along with {@link Response} on successful completion of
-     * {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String hostGroupName,
         String hostName, DedicatedHostUpdate parameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(hostGroupName, "hostGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (hostGroupName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter hostGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(hostName, "hostName")) != null) {
+            return Mono.error(validationError);
         }
-        if (hostName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter hostName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2026-04-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.update(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                    resourceGroupName, hostGroupName, hostName, contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, hostGroupName, hostName, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -630,49 +469,31 @@ public final class DedicatedHostsClientImpl implements DedicatedHostsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String hostGroupName,
         String hostName, DedicatedHostUpdate parameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(hostGroupName, "hostGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (hostGroupName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter hostGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(hostName, "hostName")) != null) {
+            return Mono.error(validationError);
         }
-        if (hostName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter hostName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2026-04-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.update(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-            hostGroupName, hostName, contentType, accept, parameters, context);
+        return service.update(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, hostGroupName, hostName, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context);
     }
 
-    /**
-     * Update a dedicated host .
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hostGroupName The name of the dedicated host group.
-     * @param hostName The name of the dedicated host.
-     * @param parameters Parameters supplied to the Update Dedicated Host operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of specifies information about the Dedicated host.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<DedicatedHostInner>, DedicatedHostInner> beginUpdateAsync(String resourceGroupName,
         String hostGroupName, String hostName, DedicatedHostUpdate parameters) {
@@ -705,55 +526,21 @@ public final class DedicatedHostsClientImpl implements DedicatedHostsClient {
             DedicatedHostInner.class, DedicatedHostInner.class, context);
     }
 
-    /**
-     * Update a dedicated host .
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hostGroupName The name of the dedicated host group.
-     * @param hostName The name of the dedicated host.
-     * @param parameters Parameters supplied to the Update Dedicated Host operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of specifies information about the Dedicated host.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<DedicatedHostInner>, DedicatedHostInner> beginUpdate(String resourceGroupName,
         String hostGroupName, String hostName, DedicatedHostUpdate parameters) {
         return this.beginUpdateAsync(resourceGroupName, hostGroupName, hostName, parameters).getSyncPoller();
     }
 
-    /**
-     * Update a dedicated host .
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hostGroupName The name of the dedicated host group.
-     * @param hostName The name of the dedicated host.
-     * @param parameters Parameters supplied to the Update Dedicated Host operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of specifies information about the Dedicated host.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<DedicatedHostInner>, DedicatedHostInner> beginUpdate(String resourceGroupName,
         String hostGroupName, String hostName, DedicatedHostUpdate parameters, Context context) {
         return this.beginUpdateAsync(resourceGroupName, hostGroupName, hostName, parameters, context).getSyncPoller();
     }
 
-    /**
-     * Update a dedicated host .
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hostGroupName The name of the dedicated host group.
-     * @param hostName The name of the dedicated host.
-     * @param parameters Parameters supplied to the Update Dedicated Host operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specifies information about the Dedicated host on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<DedicatedHostInner> updateAsync(String resourceGroupName, String hostGroupName, String hostName,
         DedicatedHostUpdate parameters) {
@@ -781,80 +568,41 @@ public final class DedicatedHostsClientImpl implements DedicatedHostsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Update a dedicated host .
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hostGroupName The name of the dedicated host group.
-     * @param hostName The name of the dedicated host.
-     * @param parameters Parameters supplied to the Update Dedicated Host operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specifies information about the Dedicated host.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DedicatedHostInner update(String resourceGroupName, String hostGroupName, String hostName,
         DedicatedHostUpdate parameters) {
         return updateAsync(resourceGroupName, hostGroupName, hostName, parameters).block();
     }
 
-    /**
-     * Update a dedicated host .
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hostGroupName The name of the dedicated host group.
-     * @param hostName The name of the dedicated host.
-     * @param parameters Parameters supplied to the Update Dedicated Host operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specifies information about the Dedicated host.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DedicatedHostInner update(String resourceGroupName, String hostGroupName, String hostName,
         DedicatedHostUpdate parameters, Context context) {
         return updateAsync(resourceGroupName, hostGroupName, hostName, parameters, context).block();
     }
 
-    /**
-     * Delete a dedicated host.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hostGroupName The name of the dedicated host group.
-     * @param hostName The name of the dedicated host.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String hostGroupName,
         String hostName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(hostGroupName, "hostGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (hostGroupName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter hostGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(hostName, "hostName")) != null) {
+            return Mono.error(validationError);
         }
-        if (hostName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter hostName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-04-01";
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, hostGroupName, hostName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
+                this.client.getSubscriptionId(), resourceGroupName, hostGroupName, hostName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -872,41 +620,25 @@ public final class DedicatedHostsClientImpl implements DedicatedHostsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String hostGroupName,
         String hostName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(hostGroupName, "hostGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (hostGroupName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter hostGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(hostName, "hostName")) != null) {
+            return Mono.error(validationError);
         }
-        if (hostName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter hostName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-04-01";
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-            hostGroupName, hostName, context);
+        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, hostGroupName, hostName, context);
     }
 
-    /**
-     * Delete a dedicated host.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hostGroupName The name of the dedicated host group.
-     * @param hostName The name of the dedicated host.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginDeleteAsync(String resourceGroupName, String hostGroupName,
         String hostName) {
@@ -937,52 +669,21 @@ public final class DedicatedHostsClientImpl implements DedicatedHostsClient {
             context);
     }
 
-    /**
-     * Delete a dedicated host.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hostGroupName The name of the dedicated host group.
-     * @param hostName The name of the dedicated host.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String hostGroupName,
         String hostName) {
         return this.beginDeleteAsync(resourceGroupName, hostGroupName, hostName).getSyncPoller();
     }
 
-    /**
-     * Delete a dedicated host.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hostGroupName The name of the dedicated host group.
-     * @param hostName The name of the dedicated host.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String hostGroupName,
         String hostName, Context context) {
         return this.beginDeleteAsync(resourceGroupName, hostGroupName, hostName, context).getSyncPoller();
     }
 
-    /**
-     * Delete a dedicated host.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hostGroupName The name of the dedicated host group.
-     * @param hostName The name of the dedicated host.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> deleteAsync(String resourceGroupName, String hostGroupName, String hostName) {
         return beginDeleteAsync(resourceGroupName, hostGroupName, hostName).last()
@@ -1007,32 +708,13 @@ public final class DedicatedHostsClientImpl implements DedicatedHostsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete a dedicated host.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hostGroupName The name of the dedicated host group.
-     * @param hostName The name of the dedicated host.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String hostGroupName, String hostName) {
         deleteAsync(resourceGroupName, hostGroupName, hostName).block();
     }
 
-    /**
-     * Delete a dedicated host.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hostGroupName The name of the dedicated host group.
-     * @param hostName The name of the dedicated host.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String hostGroupName, String hostName, Context context) {
         deleteAsync(resourceGroupName, hostGroupName, hostName, context).block();
@@ -1053,29 +735,22 @@ public final class DedicatedHostsClientImpl implements DedicatedHostsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DedicatedHostInner>> listByHostGroupSinglePageAsync(String resourceGroupName,
         String hostGroupName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(hostGroupName, "hostGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (hostGroupName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter hostGroupName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-04-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByHostGroup(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, hostGroupName, accept, context))
-            .<PagedResponse<DedicatedHostInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByHostGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
+                    this.client.getSubscriptionId(), resourceGroupName, hostGroupName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1094,42 +769,24 @@ public final class DedicatedHostsClientImpl implements DedicatedHostsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DedicatedHostInner>> listByHostGroupSinglePageAsync(String resourceGroupName,
         String hostGroupName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(hostGroupName, "hostGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (hostGroupName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter hostGroupName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-04-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
-            .listByHostGroup(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-                hostGroupName, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+            .listByHostGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
+                this.client.getSubscriptionId(), resourceGroupName, hostGroupName, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    /**
-     * Lists all of the dedicated hosts in the specified dedicated host group. Use the nextLink property in the response
-     * to get the next page of dedicated hosts.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hostGroupName The name of the dedicated host group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list dedicated host operation response as paginated response with {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<DedicatedHostInner> listByHostGroupAsync(String resourceGroupName, String hostGroupName) {
         return new PagedFlux<>(() -> listByHostGroupSinglePageAsync(resourceGroupName, hostGroupName),
@@ -1155,34 +812,13 @@ public final class DedicatedHostsClientImpl implements DedicatedHostsClient {
             nextLink -> listByHostGroupNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * Lists all of the dedicated hosts in the specified dedicated host group. Use the nextLink property in the response
-     * to get the next page of dedicated hosts.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hostGroupName The name of the dedicated host group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list dedicated host operation response as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DedicatedHostInner> listByHostGroup(String resourceGroupName, String hostGroupName) {
         return new PagedIterable<>(listByHostGroupAsync(resourceGroupName, hostGroupName));
     }
 
-    /**
-     * Lists all of the dedicated hosts in the specified dedicated host group. Use the nextLink property in the response
-     * to get the next page of dedicated hosts.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hostGroupName The name of the dedicated host group.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list dedicated host operation response as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DedicatedHostInner> listByHostGroup(String resourceGroupName, String hostGroupName,
         Context context) {
@@ -1205,32 +841,24 @@ public final class DedicatedHostsClientImpl implements DedicatedHostsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<String>> listAvailableSizesSinglePageAsync(String resourceGroupName,
         String hostGroupName, String hostName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(hostGroupName, "hostGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (hostGroupName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter hostGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(hostName, "hostName")) != null) {
+            return Mono.error(validationError);
         }
-        if (hostName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter hostName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-04-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listAvailableSizes(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, hostGroupName, hostName, accept, context))
-            .<PagedResponse<String>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listAvailableSizes(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
+                this.client.getSubscriptionId(), resourceGroupName, hostGroupName, hostName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1250,46 +878,27 @@ public final class DedicatedHostsClientImpl implements DedicatedHostsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<String>> listAvailableSizesSinglePageAsync(String resourceGroupName,
         String hostGroupName, String hostName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(hostGroupName, "hostGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (hostGroupName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter hostGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(hostName, "hostName")) != null) {
+            return Mono.error(validationError);
         }
-        if (hostName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter hostName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-04-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
-            .listAvailableSizes(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, hostGroupName, hostName, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+            .listAvailableSizes(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
+                this.client.getSubscriptionId(), resourceGroupName, hostGroupName, hostName, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    /**
-     * Lists all available dedicated host sizes to which the specified dedicated host can be resized. NOTE: The
-     * dedicated host sizes provided can be used to only scale up the existing dedicated host.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hostGroupName The name of the dedicated host group.
-     * @param hostName The name of the dedicated host.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the List Dedicated Host sizes operation response as paginated response with {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<String> listAvailableSizesAsync(String resourceGroupName, String hostGroupName, String hostName) {
         return new PagedFlux<>(() -> listAvailableSizesSinglePageAsync(resourceGroupName, hostGroupName, hostName),
@@ -1317,82 +926,40 @@ public final class DedicatedHostsClientImpl implements DedicatedHostsClient {
             nextLink -> listAvailableSizesNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * Lists all available dedicated host sizes to which the specified dedicated host can be resized. NOTE: The
-     * dedicated host sizes provided can be used to only scale up the existing dedicated host.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hostGroupName The name of the dedicated host group.
-     * @param hostName The name of the dedicated host.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the List Dedicated Host sizes operation response as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<String> listAvailableSizes(String resourceGroupName, String hostGroupName, String hostName) {
         return new PagedIterable<>(listAvailableSizesAsync(resourceGroupName, hostGroupName, hostName));
     }
 
-    /**
-     * Lists all available dedicated host sizes to which the specified dedicated host can be resized. NOTE: The
-     * dedicated host sizes provided can be used to only scale up the existing dedicated host.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hostGroupName The name of the dedicated host group.
-     * @param hostName The name of the dedicated host.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the List Dedicated Host sizes operation response as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<String> listAvailableSizes(String resourceGroupName, String hostGroupName, String hostName,
         Context context) {
         return new PagedIterable<>(listAvailableSizesAsync(resourceGroupName, hostGroupName, hostName, context));
     }
 
-    /**
-     * Redeploy the dedicated host. The operation will complete successfully once the dedicated host has migrated to a
-     * new node and is running. To determine the health of VMs deployed on the dedicated host after the redeploy check
-     * the Resource Health Center in the Azure Portal. Please refer to
-     * https://docs.microsoft.com/azure/service-health/resource-health-overview for more details.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hostGroupName The name of the dedicated host group.
-     * @param hostName The name of the dedicated host.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> redeployWithResponseAsync(String resourceGroupName, String hostGroupName,
         String hostName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(hostGroupName, "hostGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (hostGroupName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter hostGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(hostName, "hostName")) != null) {
+            return Mono.error(validationError);
         }
-        if (hostName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter hostName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-04-01";
-        return FluxUtil
-            .withContext(context -> service.redeploy(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, hostGroupName, hostName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.redeploy(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
+                this.client.getSubscriptionId(), resourceGroupName, hostGroupName, hostName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1413,44 +980,25 @@ public final class DedicatedHostsClientImpl implements DedicatedHostsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> redeployWithResponseAsync(String resourceGroupName, String hostGroupName,
         String hostName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(hostGroupName, "hostGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (hostGroupName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter hostGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(hostName, "hostName")) != null) {
+            return Mono.error(validationError);
         }
-        if (hostName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter hostName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-04-01";
         context = this.client.mergeContext(context);
-        return service.redeploy(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, hostGroupName, hostName, context);
+        return service.redeploy(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, hostGroupName, hostName, context);
     }
 
-    /**
-     * Redeploy the dedicated host. The operation will complete successfully once the dedicated host has migrated to a
-     * new node and is running. To determine the health of VMs deployed on the dedicated host after the redeploy check
-     * the Resource Health Center in the Azure Portal. Please refer to
-     * https://docs.microsoft.com/azure/service-health/resource-health-overview for more details.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hostGroupName The name of the dedicated host group.
-     * @param hostName The name of the dedicated host.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginRedeployAsync(String resourceGroupName, String hostGroupName,
         String hostName) {
@@ -1484,61 +1032,21 @@ public final class DedicatedHostsClientImpl implements DedicatedHostsClient {
             context);
     }
 
-    /**
-     * Redeploy the dedicated host. The operation will complete successfully once the dedicated host has migrated to a
-     * new node and is running. To determine the health of VMs deployed on the dedicated host after the redeploy check
-     * the Resource Health Center in the Azure Portal. Please refer to
-     * https://docs.microsoft.com/azure/service-health/resource-health-overview for more details.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hostGroupName The name of the dedicated host group.
-     * @param hostName The name of the dedicated host.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginRedeploy(String resourceGroupName, String hostGroupName,
         String hostName) {
         return this.beginRedeployAsync(resourceGroupName, hostGroupName, hostName).getSyncPoller();
     }
 
-    /**
-     * Redeploy the dedicated host. The operation will complete successfully once the dedicated host has migrated to a
-     * new node and is running. To determine the health of VMs deployed on the dedicated host after the redeploy check
-     * the Resource Health Center in the Azure Portal. Please refer to
-     * https://docs.microsoft.com/azure/service-health/resource-health-overview for more details.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hostGroupName The name of the dedicated host group.
-     * @param hostName The name of the dedicated host.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginRedeploy(String resourceGroupName, String hostGroupName,
         String hostName, Context context) {
         return this.beginRedeployAsync(resourceGroupName, hostGroupName, hostName, context).getSyncPoller();
     }
 
-    /**
-     * Redeploy the dedicated host. The operation will complete successfully once the dedicated host has migrated to a
-     * new node and is running. To determine the health of VMs deployed on the dedicated host after the redeploy check
-     * the Resource Health Center in the Azure Portal. Please refer to
-     * https://docs.microsoft.com/azure/service-health/resource-health-overview for more details.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hostGroupName The name of the dedicated host group.
-     * @param hostName The name of the dedicated host.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> redeployAsync(String resourceGroupName, String hostGroupName, String hostName) {
         return beginRedeployAsync(resourceGroupName, hostGroupName, hostName).last()
@@ -1566,83 +1074,39 @@ public final class DedicatedHostsClientImpl implements DedicatedHostsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Redeploy the dedicated host. The operation will complete successfully once the dedicated host has migrated to a
-     * new node and is running. To determine the health of VMs deployed on the dedicated host after the redeploy check
-     * the Resource Health Center in the Azure Portal. Please refer to
-     * https://docs.microsoft.com/azure/service-health/resource-health-overview for more details.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hostGroupName The name of the dedicated host group.
-     * @param hostName The name of the dedicated host.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void redeploy(String resourceGroupName, String hostGroupName, String hostName) {
         redeployAsync(resourceGroupName, hostGroupName, hostName).block();
     }
 
-    /**
-     * Redeploy the dedicated host. The operation will complete successfully once the dedicated host has migrated to a
-     * new node and is running. To determine the health of VMs deployed on the dedicated host after the redeploy check
-     * the Resource Health Center in the Azure Portal. Please refer to
-     * https://docs.microsoft.com/azure/service-health/resource-health-overview for more details.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hostGroupName The name of the dedicated host group.
-     * @param hostName The name of the dedicated host.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void redeploy(String resourceGroupName, String hostGroupName, String hostName, Context context) {
         redeployAsync(resourceGroupName, hostGroupName, hostName, context).block();
     }
 
-    /**
-     * Restart the dedicated host. The operation will complete successfully once the dedicated host has restarted and is
-     * running. To determine the health of VMs deployed on the dedicated host after the restart check the Resource
-     * Health Center in the Azure Portal. Please refer to
-     * https://docs.microsoft.com/azure/service-health/resource-health-overview for more details.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hostGroupName The name of the dedicated host group.
-     * @param hostName The name of the dedicated host.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> restartWithResponseAsync(String resourceGroupName, String hostGroupName,
         String hostName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(hostGroupName, "hostGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (hostGroupName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter hostGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(hostName, "hostName")) != null) {
+            return Mono.error(validationError);
         }
-        if (hostName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter hostName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-04-01";
-        return FluxUtil
-            .withContext(context -> service.restart(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, hostGroupName, hostName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.restart(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
+                this.client.getSubscriptionId(), resourceGroupName, hostGroupName, hostName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1663,44 +1127,25 @@ public final class DedicatedHostsClientImpl implements DedicatedHostsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> restartWithResponseAsync(String resourceGroupName, String hostGroupName,
         String hostName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(hostGroupName, "hostGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (hostGroupName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter hostGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(hostName, "hostName")) != null) {
+            return Mono.error(validationError);
         }
-        if (hostName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter hostName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-04-01";
         context = this.client.mergeContext(context);
-        return service.restart(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, hostGroupName, hostName, context);
+        return service.restart(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, hostGroupName, hostName, context);
     }
 
-    /**
-     * Restart the dedicated host. The operation will complete successfully once the dedicated host has restarted and is
-     * running. To determine the health of VMs deployed on the dedicated host after the restart check the Resource
-     * Health Center in the Azure Portal. Please refer to
-     * https://docs.microsoft.com/azure/service-health/resource-health-overview for more details.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hostGroupName The name of the dedicated host group.
-     * @param hostName The name of the dedicated host.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginRestartAsync(String resourceGroupName, String hostGroupName,
         String hostName) {
@@ -1734,61 +1179,21 @@ public final class DedicatedHostsClientImpl implements DedicatedHostsClient {
             context);
     }
 
-    /**
-     * Restart the dedicated host. The operation will complete successfully once the dedicated host has restarted and is
-     * running. To determine the health of VMs deployed on the dedicated host after the restart check the Resource
-     * Health Center in the Azure Portal. Please refer to
-     * https://docs.microsoft.com/azure/service-health/resource-health-overview for more details.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hostGroupName The name of the dedicated host group.
-     * @param hostName The name of the dedicated host.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginRestart(String resourceGroupName, String hostGroupName,
         String hostName) {
         return this.beginRestartAsync(resourceGroupName, hostGroupName, hostName).getSyncPoller();
     }
 
-    /**
-     * Restart the dedicated host. The operation will complete successfully once the dedicated host has restarted and is
-     * running. To determine the health of VMs deployed on the dedicated host after the restart check the Resource
-     * Health Center in the Azure Portal. Please refer to
-     * https://docs.microsoft.com/azure/service-health/resource-health-overview for more details.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hostGroupName The name of the dedicated host group.
-     * @param hostName The name of the dedicated host.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginRestart(String resourceGroupName, String hostGroupName,
         String hostName, Context context) {
         return this.beginRestartAsync(resourceGroupName, hostGroupName, hostName, context).getSyncPoller();
     }
 
-    /**
-     * Restart the dedicated host. The operation will complete successfully once the dedicated host has restarted and is
-     * running. To determine the health of VMs deployed on the dedicated host after the restart check the Resource
-     * Health Center in the Azure Portal. Please refer to
-     * https://docs.microsoft.com/azure/service-health/resource-health-overview for more details.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hostGroupName The name of the dedicated host group.
-     * @param hostName The name of the dedicated host.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> restartAsync(String resourceGroupName, String hostGroupName, String hostName) {
         return beginRestartAsync(resourceGroupName, hostGroupName, hostName).last()
@@ -1816,38 +1221,13 @@ public final class DedicatedHostsClientImpl implements DedicatedHostsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Restart the dedicated host. The operation will complete successfully once the dedicated host has restarted and is
-     * running. To determine the health of VMs deployed on the dedicated host after the restart check the Resource
-     * Health Center in the Azure Portal. Please refer to
-     * https://docs.microsoft.com/azure/service-health/resource-health-overview for more details.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hostGroupName The name of the dedicated host group.
-     * @param hostName The name of the dedicated host.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void restart(String resourceGroupName, String hostGroupName, String hostName) {
         restartAsync(resourceGroupName, hostGroupName, hostName).block();
     }
 
-    /**
-     * Restart the dedicated host. The operation will complete successfully once the dedicated host has restarted and is
-     * running. To determine the health of VMs deployed on the dedicated host after the restart check the Resource
-     * Health Center in the Azure Portal. Please refer to
-     * https://docs.microsoft.com/azure/service-health/resource-health-overview for more details.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hostGroupName The name of the dedicated host group.
-     * @param hostName The name of the dedicated host.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void restart(String resourceGroupName, String hostGroupName, String hostName, Context context) {
         restartAsync(resourceGroupName, hostGroupName, hostName, context).block();
@@ -1865,19 +1245,17 @@ public final class DedicatedHostsClientImpl implements DedicatedHostsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DedicatedHostInner>> listByHostGroupNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByHostGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<DedicatedHostInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByHostGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1894,18 +1272,16 @@ public final class DedicatedHostsClientImpl implements DedicatedHostsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DedicatedHostInner>> listByHostGroupNextSinglePageAsync(String nextLink,
         Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listByHostGroupNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listByHostGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     /**
@@ -1920,20 +1296,17 @@ public final class DedicatedHostsClientImpl implements DedicatedHostsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<String>> listAvailableSizesNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listAvailableSizesNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<String>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listAvailableSizesNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1949,17 +1322,15 @@ public final class DedicatedHostsClientImpl implements DedicatedHostsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<String>> listAvailableSizesNextSinglePageAsync(String nextLink, Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listAvailableSizesNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listAvailableSizesNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

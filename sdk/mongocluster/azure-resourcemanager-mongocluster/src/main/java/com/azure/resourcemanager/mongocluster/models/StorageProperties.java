@@ -7,7 +7,6 @@ package com.azure.resourcemanager.mongocluster.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -23,7 +22,8 @@ public final class StorageProperties implements JsonSerializable<StorageProperti
     private Long sizeGb;
 
     /*
-     * The type of storage to provision the cluster servers with.
+     * The type of storage to provision the cluster servers with. Defaults to 'PremiumSSDv2' when omitted during cluster
+     * creation. Omitting this property during an update leaves the storage type unchanged.
      */
     private StorageType type;
 
@@ -54,7 +54,8 @@ public final class StorageProperties implements JsonSerializable<StorageProperti
     }
 
     /**
-     * Get the type property: The type of storage to provision the cluster servers with.
+     * Get the type property: The type of storage to provision the cluster servers with. Defaults to 'PremiumSSDv2' when
+     * omitted during cluster creation. Omitting this property during an update leaves the storage type unchanged.
      * 
      * @return the type value.
      */
@@ -63,7 +64,8 @@ public final class StorageProperties implements JsonSerializable<StorageProperti
     }
 
     /**
-     * Set the type property: The type of storage to provision the cluster servers with.
+     * Set the type property: The type of storage to provision the cluster servers with. Defaults to 'PremiumSSDv2' when
+     * omitted during cluster creation. Omitting this property during an update leaves the storage type unchanged.
      * 
      * @param type the type value to set.
      * @return the StorageProperties object itself.
@@ -93,12 +95,8 @@ public final class StorageProperties implements JsonSerializable<StorageProperti
      * @throws IOException If an error occurs while reading the StorageProperties.
      */
     public static StorageProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            StorageProperties deserializedStorageProperties = new StorageProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.mongocluster.implementation.ResourceManagerUtils.readObject(jsonReader,
+            StorageProperties::new, (deserializedStorageProperties, fieldName, reader) -> {
                 if ("sizeGb".equals(fieldName)) {
                     deserializedStorageProperties.sizeGb = reader.getNullable(JsonReader::getLong);
                 } else if ("type".equals(fieldName)) {
@@ -106,9 +104,6 @@ public final class StorageProperties implements JsonSerializable<StorageProperti
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedStorageProperties;
-        });
+            });
     }
 }

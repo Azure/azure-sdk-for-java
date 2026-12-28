@@ -7,7 +7,6 @@ package com.azure.resourcemanager.networkfunction.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.networkfunction.models.ProvisioningState;
 import com.azure.resourcemanager.networkfunction.models.ResourceReference;
@@ -98,13 +97,9 @@ public final class AzureTrafficCollectorPropertiesFormat
      * @throws IOException If an error occurs while reading the AzureTrafficCollectorPropertiesFormat.
      */
     public static AzureTrafficCollectorPropertiesFormat fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AzureTrafficCollectorPropertiesFormat deserializedAzureTrafficCollectorPropertiesFormat
-                = new AzureTrafficCollectorPropertiesFormat();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.networkfunction.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AzureTrafficCollectorPropertiesFormat::new,
+            (deserializedAzureTrafficCollectorPropertiesFormat, fieldName, reader) -> {
                 if ("collectorPolicies".equals(fieldName)) {
                     List<ResourceReference> collectorPolicies
                         = reader.readArray(reader1 -> ResourceReference.fromJson(reader1));
@@ -117,9 +112,6 @@ public final class AzureTrafficCollectorPropertiesFormat
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAzureTrafficCollectorPropertiesFormat;
-        });
+            });
     }
 }

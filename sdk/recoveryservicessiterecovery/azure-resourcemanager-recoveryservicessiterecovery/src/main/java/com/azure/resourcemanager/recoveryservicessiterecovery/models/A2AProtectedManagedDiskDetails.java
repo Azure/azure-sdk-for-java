@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicessiterecovery.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -892,13 +891,9 @@ public final class A2AProtectedManagedDiskDetails implements JsonSerializable<A2
      * @throws IOException If an error occurs while reading the A2AProtectedManagedDiskDetails.
      */
     public static A2AProtectedManagedDiskDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            A2AProtectedManagedDiskDetails deserializedA2AProtectedManagedDiskDetails
-                = new A2AProtectedManagedDiskDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicessiterecovery.implementation.ResourceManagerUtils.readObject(
+            jsonReader, A2AProtectedManagedDiskDetails::new,
+            (deserializedA2AProtectedManagedDiskDetails, fieldName, reader) -> {
                 if ("diskId".equals(fieldName)) {
                     deserializedA2AProtectedManagedDiskDetails.diskId = reader.getString();
                 } else if ("recoveryResourceGroupId".equals(fieldName)) {
@@ -977,9 +972,6 @@ public final class A2AProtectedManagedDiskDetails implements JsonSerializable<A2
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedA2AProtectedManagedDiskDetails;
-        });
+            });
     }
 }

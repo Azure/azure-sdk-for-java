@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.azurestackhci.generated;
 
+import com.azure.resourcemanager.azurestackhci.models.ConfidentialVmIntent;
+import com.azure.resourcemanager.azurestackhci.models.DeploymentCapacityPolicy;
 import com.azure.resourcemanager.azurestackhci.models.DeploymentCluster;
 import com.azure.resourcemanager.azurestackhci.models.DeploymentConfiguration;
 import com.azure.resourcemanager.azurestackhci.models.DeploymentData;
@@ -52,7 +54,7 @@ import java.util.Arrays;
  */
 public final class DeploymentSettingsCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01/PutDeploymentSettings_StorageS2D.json
+     * x-ms-original-file: 2027-01-01/PutDeploymentSettings_StorageS2D.json
      */
     /**
      * Sample code: Create Deployment Settings with S2D Storage.
@@ -164,7 +166,7 @@ public final class DeploymentSettingsCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/PutDeploymentSettingsWithADLess.json
+     * x-ms-original-file: 2027-01-01/PutDeploymentSettingsWithADLess.json
      */
     /**
      * Sample code: Create Deployment Settings Without Active Directory Integration.
@@ -293,7 +295,7 @@ public final class DeploymentSettingsCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/PutDeploymentSettings.json
+     * x-ms-original-file: 2027-01-01/PutDeploymentSettings.json
      */
     /**
      * Sample code: Create Deployment Settings.
@@ -330,7 +332,8 @@ public final class DeploymentSettingsCreateOrUpdateSamples {
                                 .withWitnessType("Cloud")
                                 .withWitnessPath("Cloud")
                                 .withCloudAccountName("myasestoragacct")
-                                .withAzureServiceEndpoint("core.windows.net"))
+                                .withAzureServiceEndpoint("core.windows.net")
+                                .withWitnessLunId("PURE1234567890ABCDEF"))
                             .withStorage(new Storage().withConfigurationMode("Express")
                                 .withStorageType(StorageType.S2D)
                                 .withS2d(new StorageS2dConfig().withVolumeType(VolumeType.THIN_PROVISIONED)
@@ -402,7 +405,12 @@ public final class DeploymentSettingsCreateOrUpdateSamples {
                                 new EceDeploymentSecrets().withSecretName("fakeTokenPlaceholder")
                                     .withEceSecretName(EceSecrets.AZURE_STACK_LCMUSER_CREDENTIAL)
                                     .withSecretLocation("fakeTokenPlaceholder")))
-                            .withOptionalServices(new OptionalServices().withCustomLocation("customLocationName")))
+                            .withOptionalServices(new OptionalServices().withCustomLocation("customLocationName")
+                                .withCapacityPolicy(new DeploymentCapacityPolicy().withCpuOvercommitRatio(1.5D)
+                                    .withSystemReservationRatio(0.1D)
+                                    .withFailureDomainReservationCount(1)
+                                    .withReservedNodes(Arrays.asList("ms169host")))
+                                .withConfidentialVmIntent(ConfidentialVmIntent.DISABLE)))
                         .withSbePartnerInfo(new SbePartnerInfo()
                             .withSbeDeploymentInfo(new SbeDeploymentInfo().withVersion("4.0.2309.13")
                                 .withFamily("Gen5")
@@ -421,7 +429,7 @@ public final class DeploymentSettingsCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/PutDeploymentSettings_StorageSAN.json
+     * x-ms-original-file: 2027-01-01/PutDeploymentSettings_StorageSAN.json
      */
     /**
      * Sample code: Create Deployment Settings with SAN Storage.

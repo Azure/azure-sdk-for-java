@@ -7,7 +7,6 @@ package com.azure.resourcemanager.security.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -90,13 +89,8 @@ public final class IoTSecurityDeviceRecommendation implements JsonSerializable<I
      * @throws IOException If an error occurs while reading the IoTSecurityDeviceRecommendation.
      */
     public static IoTSecurityDeviceRecommendation fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            IoTSecurityDeviceRecommendation deserializedIoTSecurityDeviceRecommendation
-                = new IoTSecurityDeviceRecommendation();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.security.implementation.ResourceManagerUtils.readObject(jsonReader,
+            IoTSecurityDeviceRecommendation::new, (deserializedIoTSecurityDeviceRecommendation, fieldName, reader) -> {
                 if ("recommendationDisplayName".equals(fieldName)) {
                     deserializedIoTSecurityDeviceRecommendation.recommendationDisplayName = reader.getString();
                 } else if ("reportedSeverity".equals(fieldName)) {
@@ -107,9 +101,6 @@ public final class IoTSecurityDeviceRecommendation implements JsonSerializable<I
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedIoTSecurityDeviceRecommendation;
-        });
+            });
     }
 }

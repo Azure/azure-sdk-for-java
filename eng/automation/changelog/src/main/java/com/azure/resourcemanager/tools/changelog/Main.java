@@ -96,6 +96,8 @@ public class Main {
         String changelog = (breakingChange.length() > 0 ? BREAKING_CHANGE_TITLE + breakingChange.toString().replace(namespaces.getBase() + ".", "") : "") +
             (newFeature.length() > 0 ? NEW_FEATURE_TITLE + newFeature.toString().replace(namespaces.getBase() + ".", "") : "");
 
+        breakingChangeItems.replaceAll(item -> item.replace(namespaces.getBase() + ".", ""));
+
         JSONObject json = new JSONObject();
         json.put("breakingChanges", breakingChangeItems);
         json.put("changelog", changelog);

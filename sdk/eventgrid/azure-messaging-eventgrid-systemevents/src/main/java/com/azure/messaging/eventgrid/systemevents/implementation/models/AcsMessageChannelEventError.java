@@ -8,7 +8,6 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -78,12 +77,8 @@ public final class AcsMessageChannelEventError implements JsonSerializable<AcsMe
      */
     @Generated
     public static AcsMessageChannelEventError fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AcsMessageChannelEventError deserializedAcsMessageChannelEventError = new AcsMessageChannelEventError();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.messaging.eventgrid.systemevents.implementation.ClientUtils.readObject(jsonReader,
+            AcsMessageChannelEventError::new, (deserializedAcsMessageChannelEventError, fieldName, reader) -> {
                 if ("channelCode".equals(fieldName)) {
                     deserializedAcsMessageChannelEventError.channelCode = reader.getString();
                 } else if ("channelMessage".equals(fieldName)) {
@@ -91,9 +86,6 @@ public final class AcsMessageChannelEventError implements JsonSerializable<AcsMe
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAcsMessageChannelEventError;
-        });
+            });
     }
 }

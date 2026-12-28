@@ -12,18 +12,18 @@ public final class RepairServerJobServerDetailsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RepairServerJobServerDetails model
-            = BinaryData.fromString("{\"serverName\":\"yese\",\"serverResourceId\":\"ugc\"}")
+            = BinaryData.fromString("{\"serverName\":\"azyntacihncogm\",\"serverResourceId\":\"pnmliq\"}")
                 .toObject(RepairServerJobServerDetails.class);
-        Assertions.assertEquals("yese", model.serverName());
-        Assertions.assertEquals("ugc", model.serverResourceId());
+        Assertions.assertEquals("azyntacihncogm", model.serverName());
+        Assertions.assertEquals("pnmliq", model.serverResourceId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         RepairServerJobServerDetails model
-            = new RepairServerJobServerDetails().withServerName("yese").withServerResourceId("ugc");
+            = new RepairServerJobServerDetails().withServerName("azyntacihncogm").withServerResourceId("pnmliq");
         model = BinaryData.fromObject(model).toObject(RepairServerJobServerDetails.class);
-        Assertions.assertEquals("yese", model.serverName());
-        Assertions.assertEquals("ugc", model.serverResourceId());
+        Assertions.assertEquals("azyntacihncogm", model.serverName());
+        Assertions.assertEquals("pnmliq", model.serverResourceId());
     }
 }

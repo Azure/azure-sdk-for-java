@@ -7,7 +7,6 @@ package com.azure.resourcemanager.keyvault.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -17,6 +16,11 @@ import java.util.Map;
  */
 @Fluent
 public final class VaultPatchParameters implements JsonSerializable<VaultPatchParameters> {
+    /*
+     * Managed service identity assigned to the vault.
+     */
+    private ManagedServiceIdentity identity;
+
     /*
      * The tags that will be assigned to the key vault.
      */
@@ -31,6 +35,26 @@ public final class VaultPatchParameters implements JsonSerializable<VaultPatchPa
      * Creates an instance of VaultPatchParameters class.
      */
     public VaultPatchParameters() {
+    }
+
+    /**
+     * Get the identity property: Managed service identity assigned to the vault.
+     * 
+     * @return the identity value.
+     */
+    public ManagedServiceIdentity identity() {
+        return this.identity;
+    }
+
+    /**
+     * Set the identity property: Managed service identity assigned to the vault.
+     * 
+     * @param identity the identity value to set.
+     * @return the VaultPatchParameters object itself.
+     */
+    public VaultPatchParameters withIdentity(ManagedServiceIdentity identity) {
+        this.identity = identity;
+        return this;
     }
 
     /**
@@ -79,6 +103,9 @@ public final class VaultPatchParameters implements JsonSerializable<VaultPatchPa
      * @throws IllegalArgumentException thrown if the instance is not valid.
      */
     public void validate() {
+        if (identity() != null) {
+            identity().validate();
+        }
         if (properties() != null) {
             properties().validate();
         }
@@ -90,6 +117,7 @@ public final class VaultPatchParameters implements JsonSerializable<VaultPatchPa
     @Override
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
+        jsonWriter.writeJsonField("identity", this.identity);
         jsonWriter.writeMapField("tags", this.tags, (writer, element) -> writer.writeString(element));
         jsonWriter.writeJsonField("properties", this.properties);
         return jsonWriter.writeEndObject();
@@ -104,13 +132,11 @@ public final class VaultPatchParameters implements JsonSerializable<VaultPatchPa
      * @throws IOException If an error occurs while reading the VaultPatchParameters.
      */
     public static VaultPatchParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VaultPatchParameters deserializedVaultPatchParameters = new VaultPatchParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
-                if ("tags".equals(fieldName)) {
+        return com.azure.resourcemanager.keyvault.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VaultPatchParameters::new, (deserializedVaultPatchParameters, fieldName, reader) -> {
+                if ("identity".equals(fieldName)) {
+                    deserializedVaultPatchParameters.identity = ManagedServiceIdentity.fromJson(reader);
+                } else if ("tags".equals(fieldName)) {
                     Map<String, String> tags = reader.readMap(reader1 -> reader1.getString());
                     deserializedVaultPatchParameters.tags = tags;
                 } else if ("properties".equals(fieldName)) {
@@ -118,9 +144,6 @@ public final class VaultPatchParameters implements JsonSerializable<VaultPatchPa
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVaultPatchParameters;
-        });
+            });
     }
 }

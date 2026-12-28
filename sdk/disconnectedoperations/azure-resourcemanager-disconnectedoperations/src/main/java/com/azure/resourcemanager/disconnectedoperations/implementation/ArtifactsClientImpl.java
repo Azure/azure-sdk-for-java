@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.disconnectedoperations.implementation;
 
+import static com.azure.resourcemanager.disconnectedoperations.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.disconnectedoperations.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -20,12 +23,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.disconnectedoperations.fluent.ArtifactsClient;
 import com.azure.resourcemanager.disconnectedoperations.fluent.models.ArtifactDownloadResultInner;
 import com.azure.resourcemanager.disconnectedoperations.fluent.models.ArtifactInner;
@@ -139,6 +140,8 @@ public final class ArtifactsClientImpl implements ArtifactsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * List by parent.
      * 
@@ -154,13 +157,12 @@ public final class ArtifactsClientImpl implements ArtifactsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ArtifactInner>> listByParentSinglePageAsync(String resourceGroupName, String name,
         String imageName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByParent(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, name, imageName, accept, context))
-            .<PagedResponse<ArtifactInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByParent(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, name, imageName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -186,28 +188,6 @@ public final class ArtifactsClientImpl implements ArtifactsClient {
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the resource.
      * @param imageName The name of the Image.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Artifact list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ArtifactInner> listByParentSinglePage(String resourceGroupName, String name,
-        String imageName) {
-        final String accept = "application/json";
-        Response<ArtifactListResult> res
-            = service.listByParentSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, name, imageName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List by parent.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param name Name of the resource.
-     * @param imageName The name of the Image.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -217,43 +197,19 @@ public final class ArtifactsClientImpl implements ArtifactsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ArtifactInner> listByParentSinglePage(String resourceGroupName, String name, String imageName,
         Context context) {
-        final String accept = "application/json";
         Response<ArtifactListResult> res
             = service.listByParentSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, name, imageName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, name, imageName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List by parent.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param name Name of the resource.
-     * @param imageName The name of the Image.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Artifact list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ArtifactInner> listByParent(String resourceGroupName, String name, String imageName) {
-        return new PagedIterable<>(() -> listByParentSinglePage(resourceGroupName, name, imageName),
-            nextLink -> listByParentNextSinglePage(nextLink));
+        return listByParent(resourceGroupName, name, imageName, Context.NONE);
     }
 
-    /**
-     * List by parent.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param name Name of the resource.
-     * @param imageName The name of the Image.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Artifact list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ArtifactInner> listByParent(String resourceGroupName, String name, String imageName,
         Context context) {
@@ -276,11 +232,9 @@ public final class ArtifactsClientImpl implements ArtifactsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ArtifactInner>> getWithResponseAsync(String resourceGroupName, String name, String imageName,
         String artifactName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, name, imageName, artifactName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, name, imageName, artifactName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -301,39 +255,15 @@ public final class ArtifactsClientImpl implements ArtifactsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get the resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param name Name of the resource.
-     * @param imageName The name of the Image.
-     * @param artifactName The name of the Artifact.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the resource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ArtifactInner> getWithResponse(String resourceGroupName, String name, String imageName,
         String artifactName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, name, imageName, artifactName, accept, context);
+            resourceGroupName, name, imageName, artifactName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get the resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param name Name of the resource.
-     * @param imageName The name of the Image.
-     * @param artifactName The name of the Artifact.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ArtifactInner get(String resourceGroupName, String name, String imageName, String artifactName) {
         return getWithResponse(resourceGroupName, name, imageName, artifactName, Context.NONE).getValue();
@@ -354,11 +284,9 @@ public final class ArtifactsClientImpl implements ArtifactsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ArtifactDownloadResultInner>> listDownloadUriWithResponseAsync(String resourceGroupName,
         String name, String imageName, String artifactName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listDownloadUri(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, name, imageName, artifactName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listDownloadUri(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, name, imageName, artifactName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -380,39 +308,16 @@ public final class ArtifactsClientImpl implements ArtifactsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get artifact download link.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param name Name of the resource.
-     * @param imageName The name of the Image.
-     * @param artifactName The name of the Artifact.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return artifact download link along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ArtifactDownloadResultInner> listDownloadUriWithResponse(String resourceGroupName, String name,
         String imageName, String artifactName, Context context) {
-        final String accept = "application/json";
         return service.listDownloadUriSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, name, imageName, artifactName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, name, imageName, artifactName, APPLICATION_JSON,
+            context);
     }
 
-    /**
-     * Get artifact download link.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param name Name of the resource.
-     * @param imageName The name of the Image.
-     * @param artifactName The name of the Artifact.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return artifact download link.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ArtifactDownloadResultInner listDownloadUri(String resourceGroupName, String name, String imageName,
         String artifactName) {
@@ -431,12 +336,10 @@ public final class ArtifactsClientImpl implements ArtifactsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ArtifactInner>> listByParentNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByParentNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ArtifactInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByParentNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -450,11 +353,7 @@ public final class ArtifactsClientImpl implements ArtifactsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ArtifactInner> listByParentNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<ArtifactListResult> res
-            = service.listByParentNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByParentNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -469,10 +368,8 @@ public final class ArtifactsClientImpl implements ArtifactsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ArtifactInner> listByParentNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ArtifactListResult> res
-            = service.listByParentNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByParentNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

@@ -18,30 +18,30 @@ public final class ArcSettingsPatchTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ArcSettingsPatch model = BinaryData.fromString(
-            "{\"tags\":{\"fhrtxilnerkujysv\":\"o\",\"fqawrlyxw\":\"eju\",\"xgjvtbv\":\"kcprbnw\",\"uouq\":\"ysszdnrujqguh\"},\"properties\":{\"connectivityProperties\":{\"enabled\":false,\"serviceConfigurations\":[{\"serviceName\":\"WAC\",\"port\":41329089410242621},{\"serviceName\":\"WAC\",\"port\":4520848990140400139}]}}}")
+            "{\"tags\":{\"bhtqqrolfpfpsa\":\"bbjfddgmbmbexp\",\"jgzjaoyfhrtx\":\"gbquxigj\",\"fqawrlyxw\":\"lnerkujysvleju\",\"xgjvtbv\":\"kcprbnw\"},\"properties\":{\"connectivityProperties\":{\"enabled\":false,\"serviceConfigurations\":[{\"serviceName\":\"WAC\",\"port\":1356281377383205528}]}}}")
             .toObject(ArcSettingsPatch.class);
-        Assertions.assertEquals("o", model.tags().get("fhrtxilnerkujysv"));
+        Assertions.assertEquals("bbjfddgmbmbexp", model.tags().get("bhtqqrolfpfpsa"));
         Assertions.assertFalse(model.connectivityProperties().enabled());
         Assertions.assertEquals(ServiceName.WAC,
             model.connectivityProperties().serviceConfigurations().get(0).serviceName());
-        Assertions.assertEquals(41329089410242621L,
+        Assertions.assertEquals(1356281377383205528L,
             model.connectivityProperties().serviceConfigurations().get(0).port());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ArcSettingsPatch model = new ArcSettingsPatch()
-            .withTags(mapOf("fhrtxilnerkujysv", "o", "fqawrlyxw", "eju", "xgjvtbv", "kcprbnw", "uouq", "ysszdnrujqguh"))
+            .withTags(mapOf("bhtqqrolfpfpsa", "bbjfddgmbmbexp", "jgzjaoyfhrtx", "gbquxigj", "fqawrlyxw",
+                "lnerkujysvleju", "xgjvtbv", "kcprbnw"))
             .withConnectivityProperties(new ArcConnectivityProperties().withEnabled(false)
                 .withServiceConfigurations(Arrays.asList(
-                    new ServiceConfiguration().withServiceName(ServiceName.WAC).withPort(41329089410242621L),
-                    new ServiceConfiguration().withServiceName(ServiceName.WAC).withPort(4520848990140400139L))));
+                    new ServiceConfiguration().withServiceName(ServiceName.WAC).withPort(1356281377383205528L))));
         model = BinaryData.fromObject(model).toObject(ArcSettingsPatch.class);
-        Assertions.assertEquals("o", model.tags().get("fhrtxilnerkujysv"));
+        Assertions.assertEquals("bbjfddgmbmbexp", model.tags().get("bhtqqrolfpfpsa"));
         Assertions.assertFalse(model.connectivityProperties().enabled());
         Assertions.assertEquals(ServiceName.WAC,
             model.connectivityProperties().serviceConfigurations().get(0).serviceName());
-        Assertions.assertEquals(41329089410242621L,
+        Assertions.assertEquals(1356281377383205528L,
             model.connectivityProperties().serviceConfigurations().get(0).port());
     }
 

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.managednetworkfabric.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.managednetworkfabric.models.NeighborGroupDestinationPatch;
 import java.io.IOException;
@@ -93,12 +92,8 @@ public final class NeighborGroupPatchProperties implements JsonSerializable<Neig
      * @throws IOException If an error occurs while reading the NeighborGroupPatchProperties.
      */
     public static NeighborGroupPatchProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NeighborGroupPatchProperties deserializedNeighborGroupPatchProperties = new NeighborGroupPatchProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.managednetworkfabric.implementation.ResourceManagerUtils.readObject(jsonReader,
+            NeighborGroupPatchProperties::new, (deserializedNeighborGroupPatchProperties, fieldName, reader) -> {
                 if ("annotation".equals(fieldName)) {
                     deserializedNeighborGroupPatchProperties.annotation = reader.getString();
                 } else if ("destination".equals(fieldName)) {
@@ -107,9 +102,6 @@ public final class NeighborGroupPatchProperties implements JsonSerializable<Neig
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNeighborGroupPatchProperties;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.hardwaresecuritymodules.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.hardwaresecuritymodules.models.BackupRestoreBaseResultProperties;
 import java.io.IOException;
@@ -56,20 +55,13 @@ public final class RestoreResultInner implements JsonSerializable<RestoreResultI
      * @throws IOException If an error occurs while reading the RestoreResultInner.
      */
     public static RestoreResultInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RestoreResultInner deserializedRestoreResultInner = new RestoreResultInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.hardwaresecuritymodules.implementation.ResourceManagerUtils
+            .readObject(jsonReader, RestoreResultInner::new, (deserializedRestoreResultInner, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     deserializedRestoreResultInner.properties = BackupRestoreBaseResultProperties.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRestoreResultInner;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerregistry.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.containerregistry.fluent.models.CacheRuleUpdateProperties;
 import java.io.IOException;
@@ -22,11 +21,6 @@ public final class CacheRuleUpdateParameters implements JsonSerializable<CacheRu
      */
     private CacheRuleUpdateProperties innerProperties;
 
-    /*
-     * The identity of the cache rule.
-     */
-    private IdentityProperties identity;
-
     /**
      * Creates an instance of CacheRuleUpdateParameters class.
      */
@@ -40,26 +34,6 @@ public final class CacheRuleUpdateParameters implements JsonSerializable<CacheRu
      */
     private CacheRuleUpdateProperties innerProperties() {
         return this.innerProperties;
-    }
-
-    /**
-     * Get the identity property: The identity of the cache rule.
-     * 
-     * @return the identity value.
-     */
-    public IdentityProperties identity() {
-        return this.identity;
-    }
-
-    /**
-     * Set the identity property: The identity of the cache rule.
-     * 
-     * @param identity the identity value to set.
-     * @return the CacheRuleUpdateParameters object itself.
-     */
-    public CacheRuleUpdateParameters withIdentity(IdentityProperties identity) {
-        this.identity = identity;
-        return this;
     }
 
     /**
@@ -88,32 +62,6 @@ public final class CacheRuleUpdateParameters implements JsonSerializable<CacheRu
     }
 
     /**
-     * Get the additionalAuthenticationProperties property: Authentication configuration used by the cache rule to
-     * access the upstream source repository.
-     * 
-     * @return the additionalAuthenticationProperties value.
-     */
-    public AdditionalAuthenticationProperties additionalAuthenticationProperties() {
-        return this.innerProperties() == null ? null : this.innerProperties().additionalAuthenticationProperties();
-    }
-
-    /**
-     * Set the additionalAuthenticationProperties property: Authentication configuration used by the cache rule to
-     * access the upstream source repository.
-     * 
-     * @param additionalAuthenticationProperties the additionalAuthenticationProperties value to set.
-     * @return the CacheRuleUpdateParameters object itself.
-     */
-    public CacheRuleUpdateParameters
-        withAdditionalAuthenticationProperties(AdditionalAuthenticationProperties additionalAuthenticationProperties) {
-        if (this.innerProperties() == null) {
-            this.innerProperties = new CacheRuleUpdateProperties();
-        }
-        this.innerProperties().withAdditionalAuthenticationProperties(additionalAuthenticationProperties);
-        return this;
-    }
-
-    /**
      * Validates the instance.
      * 
      * @throws IllegalArgumentException thrown if the instance is not valid.
@@ -121,9 +69,6 @@ public final class CacheRuleUpdateParameters implements JsonSerializable<CacheRu
     public void validate() {
         if (innerProperties() != null) {
             innerProperties().validate();
-        }
-        if (identity() != null) {
-            identity().validate();
         }
     }
 
@@ -134,7 +79,6 @@ public final class CacheRuleUpdateParameters implements JsonSerializable<CacheRu
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
         jsonWriter.writeJsonField("properties", this.innerProperties);
-        jsonWriter.writeJsonField("identity", this.identity);
         return jsonWriter.writeEndObject();
     }
 
@@ -147,22 +91,13 @@ public final class CacheRuleUpdateParameters implements JsonSerializable<CacheRu
      * @throws IOException If an error occurs while reading the CacheRuleUpdateParameters.
      */
     public static CacheRuleUpdateParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CacheRuleUpdateParameters deserializedCacheRuleUpdateParameters = new CacheRuleUpdateParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerregistry.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CacheRuleUpdateParameters::new, (deserializedCacheRuleUpdateParameters, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     deserializedCacheRuleUpdateParameters.innerProperties = CacheRuleUpdateProperties.fromJson(reader);
-                } else if ("identity".equals(fieldName)) {
-                    deserializedCacheRuleUpdateParameters.identity = IdentityProperties.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCacheRuleUpdateParameters;
-        });
+            });
     }
 }

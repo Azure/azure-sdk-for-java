@@ -12,7 +12,7 @@ public final class ElasticSnapshotInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ElasticSnapshotInner model = BinaryData.fromString(
-            "{\"properties\":{\"provisioningState\":\"Deleting\"},\"id\":\"nmdxotngfd\",\"name\":\"ugeyzihgrkyuiza\",\"type\":\"snmfpphojeevy\"}")
+            "{\"properties\":{\"provisioningState\":\"Succeeded\"},\"id\":\"fpphoj\",\"name\":\"evy\",\"type\":\"yhsgz\"}")
             .toObject(ElasticSnapshotInner.class);
     }
 

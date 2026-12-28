@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.dataprotection.implementation;
 
+import static com.azure.resourcemanager.dataprotection.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,7 +21,6 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.dataprotection.fluent.BackupVaultOperationResultsClient;
 import com.azure.resourcemanager.dataprotection.fluent.models.BackupVaultResourceInner;
 import com.azure.resourcemanager.dataprotection.models.BackupVaultOperationResultsGetResponse;
@@ -76,6 +77,8 @@ public final class BackupVaultOperationResultsClientImpl implements BackupVaultO
             @PathParam("operationId") String operationId, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a BackupVaultResource.
      * 
@@ -90,11 +93,10 @@ public final class BackupVaultOperationResultsClientImpl implements BackupVaultO
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<BackupVaultOperationResultsGetResponse> getWithResponseAsync(String resourceGroupName,
         String vaultName, String operationId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, vaultName, operationId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, vaultName, operationId, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -114,37 +116,15 @@ public final class BackupVaultOperationResultsClientImpl implements BackupVaultO
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a BackupVaultResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vaultName The name of the BackupVaultResource.
-     * @param operationId The name of the BackupVaultResource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a BackupVaultResource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public BackupVaultOperationResultsGetResponse getWithResponse(String resourceGroupName, String vaultName,
         String operationId, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, vaultName, operationId, accept, context);
+            resourceGroupName, vaultName, operationId, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a BackupVaultResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vaultName The name of the BackupVaultResource.
-     * @param operationId The name of the BackupVaultResource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a BackupVaultResource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public BackupVaultResourceInner get(String resourceGroupName, String vaultName, String operationId) {
         return getWithResponse(resourceGroupName, vaultName, operationId, Context.NONE).getValue();

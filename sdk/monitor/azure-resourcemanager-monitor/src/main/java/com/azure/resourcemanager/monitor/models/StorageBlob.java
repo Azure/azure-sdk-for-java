@@ -7,7 +7,6 @@ package com.azure.resourcemanager.monitor.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -154,12 +153,8 @@ public final class StorageBlob implements JsonSerializable<StorageBlob> {
      * @throws IOException If an error occurs while reading the StorageBlob.
      */
     public static StorageBlob fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            StorageBlob deserializedStorageBlob = new StorageBlob();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.monitor.implementation.ResourceManagerUtils.readObject(jsonReader,
+            StorageBlob::new, (deserializedStorageBlob, fieldName, reader) -> {
                 if ("resourceId".equals(fieldName)) {
                     deserializedStorageBlob.resourceId = reader.getString();
                 } else if ("blobUrl".equals(fieldName)) {
@@ -171,9 +166,6 @@ public final class StorageBlob implements JsonSerializable<StorageBlob> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedStorageBlob;
-        });
+            });
     }
 }

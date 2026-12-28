@@ -1,84 +1,37 @@
 # Copyright (c) Microsoft Corporation. All rights reserved.
 # Licensed under the MIT License.
 
+import re
 import unittest
-from itertools import takewhile
-from packaging.version import parse
-
-SPECIAL_VERSION_LIST = ['.jre', '.Final', '.RELEASE', '.v']
+from packaging.version import Version
 
 
 def version_greater_than(source_version, target_version):
-    source_version = format_version(source_version, SPECIAL_VERSION_LIST)
-    target_version = format_version(target_version, SPECIAL_VERSION_LIST)
-    sv = parse(source_version)
-    tv = parse(target_version)
-
-    if sv == tv:
-        return True
-    elif sv < tv:
-        # Spring milestone comparison ('3.0.0-M4', '3.0.0-M5')
-        if is_invalid_version(source_version) and is_invalid_version(target_version):
-            return False
-
-        # ('1.0-RELEASE','1.1') ('1.1-RELEASE','1') ('1.1-RELEASE','1.0')
-        if is_invalid_version(source_version) or is_invalid_version(target_version):
-            return special_version_greater_than(source_version, target_version)
-    else:
-        # Spring RC version should be bigger than milestone version ('3.0.0-RC1', '3.0.0-M5')
-        if not is_invalid_version(source_version) and sv.is_prerelease and is_invalid_version(target_version):
-            return True
-
-        # ('1.1-RELEASE','1.0.1-RELEASE')
-        if is_invalid_version(source_version) and is_invalid_version(target_version):
-            return True
-
-        # ('2.7.4', '3.0.0-M5')
-        if is_invalid_version(source_version) or is_invalid_version(target_version):
-            return special_version_greater_than(source_version, target_version)
-
-    if sv.major != tv.major:
-        return sv.major > tv.major
-    elif sv.major == tv.major and sv.minor != tv.minor:
-        return sv.minor > tv.minor
-    elif sv.major == tv.major and sv.minor == tv.minor and sv.micro != tv.micro:
-        return sv.micro >= tv.micro
-    return sv > tv
+    """Return whether the source is at least as new as the target."""
+    return _parse_maven_version(source_version) >= _parse_maven_version(target_version)
 
 
-def format_version(version, str_list):
-    for i in str_list:
-        if version.find(i):
-            version = version.partition(i)[0]
-    return version
-
-
-def is_invalid_version(verify_version):
-    version_dict = vars(parse(verify_version))
-    return type(version_dict['_version']) == str
-
-
-def special_version_greater_than(version1, version2):
-    v1 = version1.split('.')
-    v2 = version2.split('.')
-    len_1 = len(v1)
-    len_2 = len(v2)
-
-    max_len = max(len_1, len_2)
-    for i in range(max_len):
-        if i < len_1 and i < len_2:
-            int_1 = int('0' + ''.join(takewhile(str.isdigit, v1[i])))
-            int_2 = int('0' + ''.join(takewhile(str.isdigit, v2[i])))
-            if int_1 != int_2:
-                return int_1 > int_2
-        elif i < len_1:
-            return True
-        else:
-            return False
-    return False
+def _parse_maven_version(version):
+    for suffix in ('.jre', '.Final', '.RELEASE', '.v'):
+        version = version.partition(suffix)[0]
+    version = re.sub(r'-RELEASE$', '', version, flags=re.IGNORECASE)
+    # PEP 440 has no milestone qualifier. Sort milestones after beta and before RC.
+    version = re.sub(r'-M(\d+)$', r'rc0.dev\1', version, flags=re.IGNORECASE)
+    return Version(version)
 
 
 class Tests(unittest.TestCase):
+    def test_spring_boot_managed_dependency_upgrade(self):
+        self.assertFalse(version_greater_than('2.21.7', '2.21.8'))
+        self.assertTrue(version_greater_than('2.21.8', '2.21.7'))
+        self.assertTrue(version_greater_than('2.21', '2.21'))
+
+    def test_milestone_ordering(self):
+        self.assertFalse(version_greater_than('3.0.0-beta2', '3.0.0-M1'))
+        self.assertFalse(version_greater_than('3.0.0-M9', '3.0.0-M10'))
+        self.assertFalse(version_greater_than('3.0.0-M10', '3.0.0-RC1'))
+        self.assertFalse(version_greater_than('3.0.0-RC1', '3.0.0'))
+
     def test_version_greater_than(self):
         self.assertEqual(version_greater_than('1', '2'), False)
         self.assertEqual(version_greater_than('2', '1'), True)

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.batch.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -188,12 +187,8 @@ public final class OSDisk implements JsonSerializable<OSDisk> {
      * @throws IOException If an error occurs while reading the OSDisk.
      */
     public static OSDisk fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            OSDisk deserializedOSDisk = new OSDisk();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.batch.implementation.ResourceManagerUtils.readObject(jsonReader, OSDisk::new,
+            (deserializedOSDisk, fieldName, reader) -> {
                 if ("ephemeralOSDiskSettings".equals(fieldName)) {
                     deserializedOSDisk.ephemeralOSDiskSettings = DiffDiskSettings.fromJson(reader);
                 } else if ("caching".equals(fieldName)) {
@@ -207,9 +202,6 @@ public final class OSDisk implements JsonSerializable<OSDisk> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedOSDisk;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -104,11 +103,8 @@ public final class ToolOutput implements JsonSerializable<ToolOutput> {
      */
     @Generated
     public static ToolOutput fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ToolOutput deserializedToolOutput = new ToolOutput();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.ai.openai.assistants.implementation.ClientUtils.readObject(jsonReader, ToolOutput::new,
+            (deserializedToolOutput, fieldName, reader) -> {
                 if ("tool_call_id".equals(fieldName)) {
                     deserializedToolOutput.toolCallId = reader.getString();
                 } else if ("output".equals(fieldName)) {
@@ -116,8 +112,6 @@ public final class ToolOutput implements JsonSerializable<ToolOutput> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedToolOutput;
-        });
+            });
     }
 }

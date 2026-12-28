@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datatransfer.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -56,21 +55,14 @@ public final class GetStreamConnectionStringResultInner
      * @throws IOException If an error occurs while reading the GetStreamConnectionStringResultInner.
      */
     public static GetStreamConnectionStringResultInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            GetStreamConnectionStringResultInner deserializedGetStreamConnectionStringResultInner
-                = new GetStreamConnectionStringResultInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datatransfer.implementation.ResourceManagerUtils.readObject(jsonReader,
+            GetStreamConnectionStringResultInner::new,
+            (deserializedGetStreamConnectionStringResultInner, fieldName, reader) -> {
                 if ("connectionString".equals(fieldName)) {
                     deserializedGetStreamConnectionStringResultInner.connectionString = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedGetStreamConnectionStringResultInner;
-        });
+            });
     }
 }

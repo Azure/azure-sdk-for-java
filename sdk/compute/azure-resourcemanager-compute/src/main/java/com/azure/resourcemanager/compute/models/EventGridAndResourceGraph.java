@@ -7,7 +7,6 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -104,12 +103,8 @@ public final class EventGridAndResourceGraph implements JsonSerializable<EventGr
      * @throws IOException If an error occurs while reading the EventGridAndResourceGraph.
      */
     public static EventGridAndResourceGraph fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            EventGridAndResourceGraph deserializedEventGridAndResourceGraph = new EventGridAndResourceGraph();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            EventGridAndResourceGraph::new, (deserializedEventGridAndResourceGraph, fieldName, reader) -> {
                 if ("enable".equals(fieldName)) {
                     deserializedEventGridAndResourceGraph.enable = reader.getNullable(JsonReader::getBoolean);
                 } else if ("scheduledEventsApiVersion".equals(fieldName)) {
@@ -117,9 +112,6 @@ public final class EventGridAndResourceGraph implements JsonSerializable<EventGr
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedEventGridAndResourceGraph;
-        });
+            });
     }
 }

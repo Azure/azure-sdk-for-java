@@ -7,7 +7,6 @@ package com.azure.resourcemanager.oracledatabase.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -147,12 +146,8 @@ public final class ConnectionUrlType implements JsonSerializable<ConnectionUrlTy
      * @throws IOException If an error occurs while reading the ConnectionUrlType.
      */
     public static ConnectionUrlType fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ConnectionUrlType deserializedConnectionUrlType = new ConnectionUrlType();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.oracledatabase.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ConnectionUrlType::new, (deserializedConnectionUrlType, fieldName, reader) -> {
                 if ("apexUrl".equals(fieldName)) {
                     deserializedConnectionUrlType.apexUrl = reader.getString();
                 } else if ("databaseTransformsUrl".equals(fieldName)) {
@@ -170,9 +165,6 @@ public final class ConnectionUrlType implements JsonSerializable<ConnectionUrlTy
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedConnectionUrlType;
-        });
+            });
     }
 }
