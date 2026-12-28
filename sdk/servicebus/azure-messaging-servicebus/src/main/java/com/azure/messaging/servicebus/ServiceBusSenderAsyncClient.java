@@ -39,7 +39,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
+import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BiConsumer;
 import java.util.function.BinaryOperator;
@@ -886,24 +888,43 @@ public final class ServiceBusSenderAsyncClient implements AutoCloseable {
         final Mono<Void> withRetry = Mono.defer(() -> {
             final AtomicReference<AmqpSendLink> operationLink = new AtomicReference<>();
             final AtomicReference<ServiceBusAmqpConnection> operationConnection = new AtomicReference<>();
-            final Mono<Void> sendMessage = getSendLink("send-batch", operationConnection).flatMap(link -> {
-                operationLink.set(link);
-                if (transactionContext != null && transactionContext.getTransactionId() != null) {
-                    final TransactionalState deliveryState = new TransactionalState();
-                    deliveryState.setTxnId(Binary.create(transactionContext.getTransactionId()));
-                    return messages.size() == 1
-                        ? link.send(messages.get(0), deliveryState)
-                        : link.send(messages, deliveryState);
-                } else {
-                    return messages.size() == 1 ? link.send(messages.get(0)) : link.send(messages);
-                }
+            final AtomicReference<AmqpSendLink> previousLink = new AtomicReference<>();
+            final AtomicInteger attemptsOnLink = new AtomicInteger();
+            final Mono<Void> sendMessage = Mono.defer(() -> {
+                operationLink.set(null);
+                return getSendLink("send-batch", operationConnection).flatMap(link -> {
+                    operationLink.set(link);
+                    if (previousLink.getAndSet(link) == link) {
+                        attemptsOnLink.incrementAndGet();
+                    } else {
+                        attemptsOnLink.set(1);
+                    }
+                    if (transactionContext != null && transactionContext.getTransactionId() != null) {
+                        final TransactionalState deliveryState = new TransactionalState();
+                        deliveryState.setTxnId(Binary.create(transactionContext.getTransactionId()));
+                        return messages.size() == 1
+                            ? link.send(messages.get(0), deliveryState)
+                            : link.send(messages, deliveryState);
+                    } else {
+                        return messages.size() == 1 ? link.send(messages.get(0)) : link.send(messages);
+                    }
+                });
             });
 
             final String timeoutMessage = "Sending messages timed out. message-count:" + batch.getCount() + entityId();
-            return RetryUtil.withRetry(sendMessage.onErrorMap(RecoveryUtils::unwrapRetryExhaustion)
+            return RetryUtil.withRetry(sendMessage.onErrorMap(RecoveryUtils::unwrapRetryExhaustion).doOnError(error -> {
+                if (!isSendTimeout(error)) {
+                    attemptsOnLink.set(0);
+                }
+            })
                 .onErrorResume(e -> recoverBeforeRetry(e, "sendBatch", operationLink, operationConnection)
                     .then(Mono.error(RecoveryUtils.asRetriable(e)))),
-                retryOptions, timeoutMessage);
+                retryOptions, timeoutMessage).doOnError(error -> {
+                    final AmqpSendLink failedLink = operationLink.get();
+                    if (failedLink != null && attemptsOnLink.get() > 1 && isSendTimeout(error)) {
+                        retireTimedOutSendLink(failedLink);
+                    }
+                });
         }).onErrorMap(this::mapError);
         // The single-message send path (sendMessageInternal) starts the "ServiceBus.send" span itself on the
         // subscribing thread, so it sends this batch with instrument=false to avoid a duplicate span.
@@ -911,6 +932,26 @@ public final class ServiceBusSenderAsyncClient implements AutoCloseable {
             return withRetry;
         }
         return instrumentation.instrumentSendBatch("ServiceBus.send", withRetry, batch.getMessages());
+    }
+
+    private static boolean isSendTimeout(Throwable error) {
+        error = RecoveryUtils.unwrapRetryExhaustion(error);
+        return error instanceof TimeoutException
+            || (error instanceof AmqpException
+                && ((AmqpException) error).getErrorCondition() == AmqpErrorCondition.TIMEOUT_ERROR);
+    }
+
+    private void retireTimedOutSendLink(AmqpSendLink link) {
+        // Exhaustion is not proof of detachment. Retire only the repeatedly timed-out link for future calls;
+        // preserve the failed operation's unknown outcome without adding a retry or delaying its error.
+        logger.atWarning()
+            .addKeyValue(ENTITY_PATH_KEY, entityName)
+            .log("Repeated send timeouts exhausted retries. Closing send link for subsequent operations.");
+        linkName.compareAndSet(link.getLinkName(), null);
+        Mono.defer(link::closeAsync).timeout(retryOptions.getTryTimeout()).subscribe(unused -> {
+        }, error -> logger.atWarning()
+            .addKeyValue(ENTITY_PATH_KEY, entityName)
+            .log("Error closing send link after exhausted timeouts.", error));
     }
 
     private Mono<Void> sendMessageInternal(ServiceBusMessage message, ServiceBusTransactionContext transactionContext) {

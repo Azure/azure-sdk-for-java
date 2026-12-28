@@ -18,6 +18,7 @@
 
 ### Bugs Fixed
 
+- Fixed sender reuse after repeated timeouts exhaust configured retries. Subsequent sends recreate the link; the failed send still reports its original error without an extra retry.
 - Fixed session acquisition cancellation calling blocking link cleanup on a Reactor parallel thread, which could throw `IllegalStateException`. Cancelled acquisitions now close the receive link asynchronously.
 
 ### Other Changes
