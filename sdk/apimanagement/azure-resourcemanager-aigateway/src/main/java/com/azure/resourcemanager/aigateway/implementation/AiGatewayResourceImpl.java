@@ -102,10 +102,7 @@ public final class AiGatewayResourceImpl
     }
 
     public AiGatewayResource create() {
-        this.innerObject = serviceManager.serviceClient()
-            .getAiGatewayResources()
-            .createOrUpdate(resourceGroupName, aiGatewayName, this.innerModel(), Context.NONE);
-        return this;
+        return this.create(Context.NONE);
     }
 
     public AiGatewayResource create(Context context) {
@@ -128,10 +125,7 @@ public final class AiGatewayResourceImpl
     }
 
     public AiGatewayResource apply() {
-        this.innerObject = serviceManager.serviceClient()
-            .getAiGatewayResources()
-            .update(resourceGroupName, aiGatewayName, updateIfMatch, updateProperties, Context.NONE);
-        return this;
+        return this.apply(Context.NONE);
     }
 
     public AiGatewayResource apply(Context context) {
@@ -145,16 +139,16 @@ public final class AiGatewayResourceImpl
         com.azure.resourcemanager.aigateway.AIGatewayManager serviceManager) {
         this.innerObject = innerObject;
         this.serviceManager = serviceManager;
-        this.resourceGroupName = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "resourceGroups");
-        this.aiGatewayName = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "aigateways");
+        this.resourceGroupName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.ApiManagement/aigateways/{aiGatewayName}",
+            "resourceGroupName");
+        this.aiGatewayName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.ApiManagement/aigateways/{aiGatewayName}",
+            "aiGatewayName");
     }
 
     public AiGatewayResource refresh() {
-        this.innerObject = serviceManager.serviceClient()
-            .getAiGatewayResources()
-            .getByResourceGroupWithResponse(resourceGroupName, aiGatewayName, Context.NONE)
-            .getValue();
-        return this;
+        return this.refresh(Context.NONE);
     }
 
     public AiGatewayResource refresh(Context context) {

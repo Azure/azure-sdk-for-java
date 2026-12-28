@@ -45,7 +45,7 @@ public final class AiGatewayResourcesImpl implements AiGatewayResources {
     }
 
     public void deleteByResourceGroup(String resourceGroupName, String aiGatewayName, String ifMatch) {
-        this.serviceClient().delete(resourceGroupName, aiGatewayName, ifMatch);
+        this.delete(resourceGroupName, aiGatewayName, ifMatch, Context.NONE);
     }
 
     public void delete(String resourceGroupName, String aiGatewayName, String ifMatch, Context context) {
@@ -53,8 +53,7 @@ public final class AiGatewayResourcesImpl implements AiGatewayResources {
     }
 
     public PagedIterable<AiGatewayResource> listByResourceGroup(String resourceGroupName) {
-        PagedIterable<AiGatewayResourceInner> inner = this.serviceClient().listByResourceGroup(resourceGroupName);
-        return ResourceManagerUtils.mapPage(inner, inner1 -> new AiGatewayResourceImpl(inner1, this.manager()));
+        return this.listByResourceGroup(resourceGroupName, Context.NONE);
     }
 
     public PagedIterable<AiGatewayResource> listByResourceGroup(String resourceGroupName, Context context) {
@@ -64,8 +63,7 @@ public final class AiGatewayResourcesImpl implements AiGatewayResources {
     }
 
     public PagedIterable<AiGatewayResource> list() {
-        PagedIterable<AiGatewayResourceInner> inner = this.serviceClient().list();
-        return ResourceManagerUtils.mapPage(inner, inner1 -> new AiGatewayResourceImpl(inner1, this.manager()));
+        return this.list(Context.NONE);
     }
 
     public PagedIterable<AiGatewayResource> list(Context context) {
@@ -74,59 +72,31 @@ public final class AiGatewayResourcesImpl implements AiGatewayResources {
     }
 
     public AiGatewayResource getById(String id) {
-        String resourceGroupName = ResourceManagerUtils.getValueFromIdByName(id, "resourceGroups");
-        if (resourceGroupName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'resourceGroups'.", id)));
-        }
-        String aiGatewayName = ResourceManagerUtils.getValueFromIdByName(id, "aigateways");
-        if (aiGatewayName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'aigateways'.", id)));
-        }
-        return this.getByResourceGroupWithResponse(resourceGroupName, aiGatewayName, Context.NONE).getValue();
+        return this.getByIdWithResponse(id, Context.NONE).getValue();
     }
 
     public Response<AiGatewayResource> getByIdWithResponse(String id, Context context) {
-        String resourceGroupName = ResourceManagerUtils.getValueFromIdByName(id, "resourceGroups");
-        if (resourceGroupName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'resourceGroups'.", id)));
-        }
-        String aiGatewayName = ResourceManagerUtils.getValueFromIdByName(id, "aigateways");
-        if (aiGatewayName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'aigateways'.", id)));
-        }
+        String resourceGroupName = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.ApiManagement/aigateways/{aiGatewayName}",
+            "resourceGroupName", "resourceGroups", LOGGER);
+        String aiGatewayName = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.ApiManagement/aigateways/{aiGatewayName}",
+            "aiGatewayName", "aigateways", LOGGER);
         return this.getByResourceGroupWithResponse(resourceGroupName, aiGatewayName, context);
     }
 
     public void deleteById(String id) {
-        String resourceGroupName = ResourceManagerUtils.getValueFromIdByName(id, "resourceGroups");
-        if (resourceGroupName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'resourceGroups'.", id)));
-        }
-        String aiGatewayName = ResourceManagerUtils.getValueFromIdByName(id, "aigateways");
-        if (aiGatewayName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'aigateways'.", id)));
-        }
         String localIfMatch = null;
-        this.delete(resourceGroupName, aiGatewayName, localIfMatch, Context.NONE);
+        this.deleteByIdWithResponse(id, localIfMatch, Context.NONE);
     }
 
     public void deleteByIdWithResponse(String id, String ifMatch, Context context) {
-        String resourceGroupName = ResourceManagerUtils.getValueFromIdByName(id, "resourceGroups");
-        if (resourceGroupName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'resourceGroups'.", id)));
-        }
-        String aiGatewayName = ResourceManagerUtils.getValueFromIdByName(id, "aigateways");
-        if (aiGatewayName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'aigateways'.", id)));
-        }
+        String resourceGroupName = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.ApiManagement/aigateways/{aiGatewayName}",
+            "resourceGroupName", "resourceGroups", LOGGER);
+        String aiGatewayName = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.ApiManagement/aigateways/{aiGatewayName}",
+            "aiGatewayName", "aigateways", LOGGER);
         this.delete(resourceGroupName, aiGatewayName, ifMatch, context);
     }
 

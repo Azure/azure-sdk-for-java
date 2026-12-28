@@ -7,7 +7,6 @@ package com.azure.resourcemanager.aigateway.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -181,12 +180,8 @@ public final class AiGatewaySkuUpdate implements JsonSerializable<AiGatewaySkuUp
      * @throws IOException If an error occurs while reading the AiGatewaySkuUpdate.
      */
     public static AiGatewaySkuUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AiGatewaySkuUpdate deserializedAiGatewaySkuUpdate = new AiGatewaySkuUpdate();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.aigateway.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AiGatewaySkuUpdate::new, (deserializedAiGatewaySkuUpdate, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedAiGatewaySkuUpdate.name = reader.getString();
                 } else if ("tier".equals(fieldName)) {
@@ -200,9 +195,6 @@ public final class AiGatewaySkuUpdate implements JsonSerializable<AiGatewaySkuUp
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAiGatewaySkuUpdate;
-        });
+            });
     }
 }
