@@ -6,8 +6,6 @@
 
 ### Breaking Changes
 
-### Bugs Fixed
-
 ### Other Changes
 
 ## 2.11.0 (2026-12-11)
