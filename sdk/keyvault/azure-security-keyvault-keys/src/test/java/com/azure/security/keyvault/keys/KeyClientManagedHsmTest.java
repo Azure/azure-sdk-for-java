@@ -5,7 +5,6 @@ package com.azure.security.keyvault.keys;
 import com.azure.core.exception.ResourceModifiedException;
 import com.azure.core.http.HttpClient;
 import com.azure.core.test.TestMode;
-import com.azure.core.util.Configuration;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.security.keyvault.keys.models.DeletedKey;
 import com.azure.security.keyvault.keys.models.KeyAttestation;
@@ -31,7 +30,7 @@ public class KeyClientManagedHsmTest extends KeyClientTest implements KeyClientM
     }
 
     public static boolean shouldRunHsmTest() {
-        return Configuration.getGlobalConfiguration().get("AZURE_MANAGEDHSM_ENDPOINT") != null
+        return TestUtils.getOptionalFixtureEndpoint("AZURE_MANAGEDHSM_ENDPOINT", null) != null
             || TEST_MODE == TestMode.PLAYBACK;
     }
 

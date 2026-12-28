@@ -72,7 +72,7 @@ public final class FirewallPolicyDeploymentsClientImpl implements FirewallPolicy
             @PathParam("firewallPolicyName") String firewallPolicyName, Context context);
     }
 
-    private static final String TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE = "2026-05-01";
+    private static final String TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE = "2026-07-01";
 
     private IllegalArgumentException validateClientProperties() {
         IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
@@ -97,7 +97,7 @@ public final class FirewallPolicyDeploymentsClientImpl implements FirewallPolicy
             return Mono.error(validationError);
         }
         return withContext(
-            context -> service.deploy(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            context -> service.deploy(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                 this.client.getSubscriptionId(), resourceGroupName, firewallPolicyName, context),
             () -> this.client.getContext());
     }
@@ -127,7 +127,7 @@ public final class FirewallPolicyDeploymentsClientImpl implements FirewallPolicy
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.deploy(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.deploy(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, firewallPolicyName, context);
     }
 

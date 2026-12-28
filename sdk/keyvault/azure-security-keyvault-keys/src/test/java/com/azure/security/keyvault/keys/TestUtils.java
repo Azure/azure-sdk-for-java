@@ -13,6 +13,8 @@ import com.azure.core.http.HttpPipelinePosition;
 import com.azure.core.http.HttpResponse;
 import com.azure.core.http.policy.HttpPipelinePolicy;
 import com.azure.core.test.http.AssertingHttpClientBuilder;
+import com.azure.core.util.Configuration;
+import com.azure.core.util.CoreUtils;
 import reactor.core.publisher.Mono;
 
 import java.time.OffsetDateTime;
@@ -27,6 +29,12 @@ public final class TestUtils {
      * Private constructor so this class cannot be instantiated.
      */
     private TestUtils() {
+    }
+
+    // Bicep emits an empty string for disabled fixture endpoints; ARM JSON previously omitted those outputs.
+    public static String getOptionalFixtureEndpoint(String name, String fallback) {
+        String endpoint = Configuration.getGlobalConfiguration().get(name);
+        return CoreUtils.isNullOrEmpty(endpoint) ? fallback : endpoint;
     }
 
     public static class PerCallPolicy implements HttpPipelinePolicy {

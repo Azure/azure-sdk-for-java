@@ -12,18 +12,18 @@ public final class AccessInvitedUserDetailsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AccessInvitedUserDetails model
-            = BinaryData.fromString("{\"invitedEmail\":\"nhltiugcxn\",\"auth_type\":\"vwxqibyqunyo\"}")
+            = BinaryData.fromString("{\"invitedEmail\":\"tpipiwyczuhx\",\"auth_type\":\"pqjlihhyusps\"}")
                 .toObject(AccessInvitedUserDetails.class);
-        Assertions.assertEquals("nhltiugcxn", model.invitedEmail());
-        Assertions.assertEquals("vwxqibyqunyo", model.authType());
+        Assertions.assertEquals("tpipiwyczuhx", model.invitedEmail());
+        Assertions.assertEquals("pqjlihhyusps", model.authType());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         AccessInvitedUserDetails model
-            = new AccessInvitedUserDetails().withInvitedEmail("nhltiugcxn").withAuthType("vwxqibyqunyo");
+            = new AccessInvitedUserDetails().withInvitedEmail("tpipiwyczuhx").withAuthType("pqjlihhyusps");
         model = BinaryData.fromObject(model).toObject(AccessInvitedUserDetails.class);
-        Assertions.assertEquals("nhltiugcxn", model.invitedEmail());
-        Assertions.assertEquals("vwxqibyqunyo", model.authType());
+        Assertions.assertEquals("tpipiwyczuhx", model.invitedEmail());
+        Assertions.assertEquals("pqjlihhyusps", model.authType());
     }
 }

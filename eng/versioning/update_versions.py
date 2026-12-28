@@ -198,7 +198,7 @@ def display_version_info(version_map):
     for value in version_map.values():
         print(value)
 
-def update_versions_all(target_file, skip_readme, auto_version_increment: bool, library_array, version_overrides, include_perf_tests, setting_dev_version: bool):
+def update_versions_all(target_file, skip_readme, auto_version_increment: bool, library_array, version_overrides, include_perf_tests, setting_dev_version: bool, perf_tests_ga_only=False):
     version_map: Dict[str, CodeModule] = {}
     ext_dep_map: Dict[str, CodeModule] = {}
     # Load the version file into version_map and external dependency file into ext_dep_map.
@@ -212,6 +212,13 @@ def update_versions_all(target_file, skip_readme, auto_version_increment: bool, 
         # Azure DevOps passes '$(VersionOverrides)' when the variable value is not set
         load_version_overrides(os.path.join(os.path.dirname(__file__), 'supported_external_dependency_versions.json'), ext_dep_map, version_overrides)
 
+    perf_version_map = version_map
+    if perf_tests_ga_only:
+        perf_version_map = {
+            name: module for name, module in version_map.items()
+            if module.dependency and re.fullmatch(r'\d+\.\d+\.\d+(?:\+[0-9A-Za-z.-]+)?', module.dependency)
+        }
+
     # The dependency files are always loaded, report their information.
     print('version_file=' + version_file)
     display_version_info(version_map)
@@ -220,7 +227,9 @@ def update_versions_all(target_file, skip_readme, auto_version_increment: bool, 
     display_version_info(ext_dep_map)
 
     if target_file:
-        update_versions(version_map, ext_dep_map, target_file, skip_readme, auto_version_increment, library_array)
+        target_name = os.path.basename(target_file)
+        is_perf_test = target_name.startswith('perf-tests') and target_name.endswith(('.yaml', '.yml'))
+        update_versions(perf_version_map if is_perf_test else version_map, ext_dep_map, target_file, skip_readme, auto_version_increment, library_array)
     else:
         for root, _, files in os.walk(os.path.join(os.path.dirname(__file__), '..', '..')):
             for file_name in files:
@@ -228,7 +237,7 @@ def update_versions_all(target_file, skip_readme, auto_version_increment: bool, 
                 if (file_name.endswith('.md') and not skip_readme) or (file_name.startswith('pom') and file_name.endswith('.xml')):
                     update_versions(version_map, ext_dep_map, file_path, skip_readme, auto_version_increment, library_array)
                 elif (file_name.startswith('perf-tests') and (file_name.endswith('.yaml') or file_name.endswith('.yml')) and include_perf_tests):
-                    update_versions(version_map, ext_dep_map, file_path, True, False, library_array)
+                    update_versions(perf_version_map, ext_dep_map, file_path, True, False, library_array)
 
 
     # This is a temporary stop gap to deal with versions hard coded in java files.
@@ -264,15 +273,18 @@ def main():
     parser.add_argument('--library-list', '--ll', nargs='?', help='(Optional) Comma seperated list of groupId:artifactId. If updating MD files, only update entries in this list.')
     parser.add_argument('--version-override', '--vo', nargs='?', help='(Optional) identifier of version update configuratation matching (exactly) first-level identifier in supported_external_dependency_versions.json')
     parser.add_argument('--include-perf-tests', '--ipt', action='store_true', help='Whether perf-tests.yml/perf-tests.yaml files are included in the update')
+    parser.add_argument('--perf-tests-ga-only', action='store_true', help='Only update perf-test pins for artifacts with a GA dependency version')
     parser.add_argument('--setting-dev-version', '--sdv', action='store_true', help='Whether the dev version is being set in the pom.xml files. This is used in CI only.')
     args = parser.parse_args()
+    if args.perf_tests_ga_only and not args.include_perf_tests:
+        parser.error('--perf-tests-ga-only requires --include-perf-tests')
     start_time = time.time()
     library_array = []
     if args.library_list:
         library_array = args.library_list.split(',')
     print('library_array length: {0}'.format(len(library_array)))
     print(library_array)
-    update_versions_all(args.target_file, args.skip_readme, args.auto_version_increment, library_array, args.version_override, args.include_perf_tests, args.setting_dev_version)
+    update_versions_all(args.target_file, args.skip_readme, args.auto_version_increment, library_array, args.version_override, args.include_perf_tests, args.setting_dev_version, args.perf_tests_ga_only)
     elapsed_time = time.time() - start_time
     print('elapsed_time={}'.format(elapsed_time))
     print('Total time for replacement: {}'.format(str(timedelta(seconds=elapsed_time))))

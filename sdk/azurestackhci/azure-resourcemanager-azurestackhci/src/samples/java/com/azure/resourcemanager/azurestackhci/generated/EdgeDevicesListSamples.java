@@ -9,7 +9,7 @@ package com.azure.resourcemanager.azurestackhci.generated;
  */
 public final class EdgeDevicesListSamples {
     /*
-     * x-ms-original-file: 2026-10-01/ListEdgeDevices.json
+     * x-ms-original-file: 2027-01-01/ListEdgeDevices.json
      */
     /**
      * Sample code: List Edge Devices.

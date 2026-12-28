@@ -17,12 +17,12 @@ public final class RuntimeBindingUpdatePropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RuntimeBindingUpdateProperties model = BinaryData.fromString(
-            "{\"identityProfile\":{\"executionIdentity\":{\"scope\":\"SandboxGroup\"}},\"networkProfile\":{\"subnetResourceId\":\"ljdousk\",\"egressMode\":\"CustomerManaged\"}}")
+            "{\"identityProfile\":{\"executionIdentity\":{\"scope\":\"SandboxGroup\"}},\"networkProfile\":{\"subnetResourceId\":\"cuiywgqyw\",\"egressMode\":\"ServiceManaged\"}}")
             .toObject(RuntimeBindingUpdateProperties.class);
         Assertions.assertEquals(ExecutionIdentityScope.SANDBOX_GROUP,
             model.identityProfile().executionIdentity().scope());
-        Assertions.assertEquals("ljdousk", model.networkProfile().subnetResourceId());
-        Assertions.assertEquals(EgressMode.CUSTOMER_MANAGED, model.networkProfile().egressMode());
+        Assertions.assertEquals("cuiywgqyw", model.networkProfile().subnetResourceId());
+        Assertions.assertEquals(EgressMode.SERVICE_MANAGED, model.networkProfile().egressMode());
     }
 
     @org.junit.jupiter.api.Test
@@ -30,12 +30,12 @@ public final class RuntimeBindingUpdatePropertiesTests {
         RuntimeBindingUpdateProperties model = new RuntimeBindingUpdateProperties()
             .withIdentityProfile(new RuntimeIdentityProfileUpdate()
                 .withExecutionIdentity(new ExecutionIdentityUpdate().withScope(ExecutionIdentityScope.SANDBOX_GROUP)))
-            .withNetworkProfile(new RuntimeNetworkProfile().withSubnetResourceId("ljdousk")
-                .withEgressMode(EgressMode.CUSTOMER_MANAGED));
+            .withNetworkProfile(new RuntimeNetworkProfile().withSubnetResourceId("cuiywgqyw")
+                .withEgressMode(EgressMode.SERVICE_MANAGED));
         model = BinaryData.fromObject(model).toObject(RuntimeBindingUpdateProperties.class);
         Assertions.assertEquals(ExecutionIdentityScope.SANDBOX_GROUP,
             model.identityProfile().executionIdentity().scope());
-        Assertions.assertEquals("ljdousk", model.networkProfile().subnetResourceId());
-        Assertions.assertEquals(EgressMode.CUSTOMER_MANAGED, model.networkProfile().egressMode());
+        Assertions.assertEquals("cuiywgqyw", model.networkProfile().subnetResourceId());
+        Assertions.assertEquals(EgressMode.SERVICE_MANAGED, model.networkProfile().egressMode());
     }
 }

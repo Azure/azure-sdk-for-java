@@ -13,21 +13,21 @@ public final class AzureBackupRehydrationRequestTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AzureBackupRehydrationRequest model = BinaryData.fromString(
-            "{\"recoveryPointId\":\"ngj\",\"rehydrationPriority\":\"Invalid\",\"rehydrationRetentionDuration\":\"czsqpjhvm\"}")
+            "{\"recoveryPointId\":\"j\",\"rehydrationPriority\":\"Invalid\",\"rehydrationRetentionDuration\":\"wyzmhtxon\"}")
             .toObject(AzureBackupRehydrationRequest.class);
-        Assertions.assertEquals("ngj", model.recoveryPointId());
+        Assertions.assertEquals("j", model.recoveryPointId());
         Assertions.assertEquals(RehydrationPriority.INVALID, model.rehydrationPriority());
-        Assertions.assertEquals("czsqpjhvm", model.rehydrationRetentionDuration());
+        Assertions.assertEquals("wyzmhtxon", model.rehydrationRetentionDuration());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        AzureBackupRehydrationRequest model = new AzureBackupRehydrationRequest().withRecoveryPointId("ngj")
+        AzureBackupRehydrationRequest model = new AzureBackupRehydrationRequest().withRecoveryPointId("j")
             .withRehydrationPriority(RehydrationPriority.INVALID)
-            .withRehydrationRetentionDuration("czsqpjhvm");
+            .withRehydrationRetentionDuration("wyzmhtxon");
         model = BinaryData.fromObject(model).toObject(AzureBackupRehydrationRequest.class);
-        Assertions.assertEquals("ngj", model.recoveryPointId());
+        Assertions.assertEquals("j", model.recoveryPointId());
         Assertions.assertEquals(RehydrationPriority.INVALID, model.rehydrationPriority());
-        Assertions.assertEquals("czsqpjhvm", model.rehydrationRetentionDuration());
+        Assertions.assertEquals("wyzmhtxon", model.rehydrationRetentionDuration());
     }
 }

@@ -10,6 +10,7 @@ import com.azure.core.management.SystemData;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
+import com.azure.resourcemanager.compute.workloadmanager.models.SystemAssignedServiceIdentity;
 import com.azure.resourcemanager.compute.workloadmanager.models.WorkloadSpaceProperties;
 import java.io.IOException;
 import java.util.Map;
@@ -23,6 +24,11 @@ public final class WorkloadSpaceInner extends Resource {
      * The resource-specific properties for this resource.
      */
     private WorkloadSpaceProperties properties;
+
+    /*
+     * The managed service identities assigned to this resource.
+     */
+    private SystemAssignedServiceIdentity identity;
 
     /*
      * Azure Resource Manager metadata containing createdBy and modifiedBy information.
@@ -67,6 +73,26 @@ public final class WorkloadSpaceInner extends Resource {
      */
     public WorkloadSpaceInner withProperties(WorkloadSpaceProperties properties) {
         this.properties = properties;
+        return this;
+    }
+
+    /**
+     * Get the identity property: The managed service identities assigned to this resource.
+     * 
+     * @return the identity value.
+     */
+    public SystemAssignedServiceIdentity identity() {
+        return this.identity;
+    }
+
+    /**
+     * Set the identity property: The managed service identities assigned to this resource.
+     * 
+     * @param identity the identity value to set.
+     * @return the WorkloadSpaceInner object itself.
+     */
+    public WorkloadSpaceInner withIdentity(SystemAssignedServiceIdentity identity) {
+        this.identity = identity;
         return this;
     }
 
@@ -136,6 +162,7 @@ public final class WorkloadSpaceInner extends Resource {
         jsonWriter.writeStringField("location", location());
         jsonWriter.writeMapField("tags", tags(), (writer, element) -> writer.writeString(element));
         jsonWriter.writeJsonField("properties", this.properties);
+        jsonWriter.writeJsonField("identity", this.identity);
         return jsonWriter.writeEndObject();
     }
 
@@ -168,6 +195,8 @@ public final class WorkloadSpaceInner extends Resource {
                     deserializedWorkloadSpaceInner.withTags(tags);
                 } else if ("properties".equals(fieldName)) {
                     deserializedWorkloadSpaceInner.properties = WorkloadSpaceProperties.fromJson(reader);
+                } else if ("identity".equals(fieldName)) {
+                    deserializedWorkloadSpaceInner.identity = SystemAssignedServiceIdentity.fromJson(reader);
                 } else if ("systemData".equals(fieldName)) {
                     deserializedWorkloadSpaceInner.systemData = SystemData.fromJson(reader);
                 } else {

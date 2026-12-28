@@ -157,9 +157,10 @@ variables have been set for the test process. To automate setting up live
 resources we use created a script called `New-TestResources.ps1` that deploys
 resources for a given service.
 
-To see what resources will be deployed for a live service, check the
-`test-resources.json` ARM template files in the service you wish to deploy for
-testing, for example `sdk\keyvault\test-resources.json`.
+To see what resources will be deployed for a live service, check its
+`test-resources.bicep` or `test-resources.json` template, for example
+`sdk\eventhubs\test-resources.bicep`. For Bicep templates, install the
+[Bicep CLI or Azure CLI Bicep component](https://aka.ms/bicep-install).
 
 To deploy live resources for testing use the steps documented in [`Example 1 of New-TestResources.ps1`](https://github.com/Azure/azure-sdk-for-java/blob/main/eng/common/TestResources/New-TestResources.ps1.md#example-1)
 to set up a service principal and deploy live testing resources.

@@ -16,7 +16,7 @@ import java.util.Map;
  */
 public final class AppLinksUpdateSamples {
     /*
-     * x-ms-original-file: 2026-08-01-preview/AppLinks_Update.json
+     * x-ms-original-file: 2026-11-01/AppLinks_Update.json
      */
     /**
      * Sample code: AppLinks_Update.

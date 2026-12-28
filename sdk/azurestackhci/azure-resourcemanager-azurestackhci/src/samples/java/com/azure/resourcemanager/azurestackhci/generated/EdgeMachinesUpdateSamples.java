@@ -13,7 +13,7 @@ import java.util.Map;
  */
 public final class EdgeMachinesUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachines_Update.json
+     * x-ms-original-file: 2027-01-01/EdgeMachines_Update.json
      */
     /**
      * Sample code: EdgeMachines_Update.

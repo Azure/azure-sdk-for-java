@@ -93,6 +93,11 @@ After a release, increment versions for the next cycle:
 
 4. Review the modified POM and README files, then open a PR.
 
+Post-release version update PRs also update `perf-tests.yml` and
+`perf-tests.yaml` baselines from GA dependency versions in `version_client.txt`.
+To include them in a manual update, add `--include-perf-tests --perf-tests-ga-only`;
+artifacts without a GA dependency version retain their existing perf baseline.
+
 Guidelines for what to increment (major/minor/patch) are in the
 [Package Versioning Policy](https://azure.github.io/azure-sdk/policies_releases.html#java).
 

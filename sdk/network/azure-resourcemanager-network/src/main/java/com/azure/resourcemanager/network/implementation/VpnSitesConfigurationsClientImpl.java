@@ -76,7 +76,7 @@ public final class VpnSitesConfigurationsClientImpl implements VpnSitesConfigura
             @BodyParam("application/json") GetVpnSitesConfigurationRequest request, Context context);
     }
 
-    private static final String TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE = "2026-05-01";
+    private static final String TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE = "2026-07-01";
 
     private static final String APPLICATION_JSON = "application/json";
 
@@ -108,7 +108,7 @@ public final class VpnSitesConfigurationsClientImpl implements VpnSitesConfigura
             request.validate();
         }
         return withContext(
-            context -> service.download(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            context -> service.download(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                 this.client.getSubscriptionId(), resourceGroupName, virtualWANName, APPLICATION_JSON, request, context),
             () -> this.client.getContext());
     }
@@ -144,7 +144,7 @@ public final class VpnSitesConfigurationsClientImpl implements VpnSitesConfigura
             request.validate();
         }
         context = this.client.mergeContext(context);
-        return service.download(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.download(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, virtualWANName, APPLICATION_JSON, request, context);
     }
 

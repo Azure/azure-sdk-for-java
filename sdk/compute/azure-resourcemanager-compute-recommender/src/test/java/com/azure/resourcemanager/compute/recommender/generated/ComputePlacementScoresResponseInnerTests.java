@@ -13,17 +13,16 @@ public final class ComputePlacementScoresResponseInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ComputePlacementScoresResponseInner model = BinaryData.fromString(
-            "{\"desiredLocations\":[\"iksqr\",\"lssai\"],\"desiredSizes\":[{\"sku\":\"wnzlljfmppeeb\"}],\"desiredCount\":2027059656,\"availabilityZones\":true,\"placementScores\":[{\"sku\":\"yqduujit\",\"region\":\"czdzev\",\"availabilityZone\":\"hkr\",\"score\":\"RestrictedSkuNotAvailable\",\"placementPreference\":923544052},{\"sku\":\"dsbdkvwrwjf\",\"region\":\"snhu\",\"availabilityZone\":\"eltmrldhugjzzdat\",\"score\":\"Medium\",\"placementPreference\":1296548216}]}")
+            "{\"desiredLocations\":[\"fmppe\"],\"desiredSizes\":[{\"sku\":\"gxsabkyq\"},{\"sku\":\"ujitcjcz\"}],\"desiredCount\":1089417783,\"availabilityZones\":false,\"placementScores\":[{\"sku\":\"rwpdappdsbdkvwrw\",\"region\":\"eusnhutj\",\"availabilityZone\":\"tmrldhugjzzdatq\",\"score\":\"DataNotFoundOrStale\",\"placementPreference\":419960561}]}")
             .toObject(ComputePlacementScoresResponseInner.class);
-        Assertions.assertEquals("iksqr", model.desiredLocations().get(0));
-        Assertions.assertEquals("wnzlljfmppeeb", model.desiredSizes().get(0).sku());
-        Assertions.assertEquals(2027059656, model.desiredCount());
-        Assertions.assertTrue(model.availabilityZones());
-        Assertions.assertEquals("yqduujit", model.placementScores().get(0).sku());
-        Assertions.assertEquals("czdzev", model.placementScores().get(0).region());
-        Assertions.assertEquals("hkr", model.placementScores().get(0).availabilityZone());
-        Assertions.assertEquals(PlacementScoreValue.RESTRICTED_SKU_NOT_AVAILABLE,
-            model.placementScores().get(0).score());
-        Assertions.assertEquals(923544052, model.placementScores().get(0).placementPreference());
+        Assertions.assertEquals("fmppe", model.desiredLocations().get(0));
+        Assertions.assertEquals("gxsabkyq", model.desiredSizes().get(0).sku());
+        Assertions.assertEquals(1089417783, model.desiredCount());
+        Assertions.assertFalse(model.availabilityZones());
+        Assertions.assertEquals("rwpdappdsbdkvwrw", model.placementScores().get(0).sku());
+        Assertions.assertEquals("eusnhutj", model.placementScores().get(0).region());
+        Assertions.assertEquals("tmrldhugjzzdatq", model.placementScores().get(0).availabilityZone());
+        Assertions.assertEquals(PlacementScoreValue.DATA_NOT_FOUND_OR_STALE, model.placementScores().get(0).score());
+        Assertions.assertEquals(419960561, model.placementScores().get(0).placementPreference());
     }
 }

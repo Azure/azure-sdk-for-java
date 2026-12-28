@@ -460,7 +460,7 @@ public final class VirtualNetworkGatewaysClientImpl
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    private static final String TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE = "2026-05-01";
+    private static final String TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE = "2026-07-01";
 
     private static final String APPLICATION_JSON = "application/json";
 
@@ -491,7 +491,7 @@ public final class VirtualNetworkGatewaysClientImpl
             return Mono.error(validationError);
         }
         return withContext(context -> service.getByResourceGroup(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
             virtualNetworkGatewayName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
@@ -521,7 +521,7 @@ public final class VirtualNetworkGatewaysClientImpl
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.getByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.getByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, virtualNetworkGatewayName, APPLICATION_JSON, context);
     }
 
@@ -566,7 +566,7 @@ public final class VirtualNetworkGatewaysClientImpl
             parameters.validate();
         }
         return withContext(context -> service.createOrUpdate(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
             virtualNetworkGatewayName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
             () -> this.client.getContext());
     }
@@ -603,7 +603,7 @@ public final class VirtualNetworkGatewaysClientImpl
             parameters.validate();
         }
         context = this.client.mergeContext(context);
-        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, virtualNetworkGatewayName, APPLICATION_JSON,
             APPLICATION_JSON, parameters, context);
     }
@@ -718,9 +718,10 @@ public final class VirtualNetworkGatewaysClientImpl
         } else {
             parameters.validate();
         }
-        return withContext(context -> service.updateTags(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-            this.client.getSubscriptionId(), resourceGroupName, virtualNetworkGatewayName, APPLICATION_JSON,
-            APPLICATION_JSON, parameters, context), () -> this.client.getContext());
+        return withContext(context -> service.updateTags(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            virtualNetworkGatewayName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -755,7 +756,7 @@ public final class VirtualNetworkGatewaysClientImpl
             parameters.validate();
         }
         context = this.client.mergeContext(context);
-        return service.updateTags(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.updateTags(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, virtualNetworkGatewayName, APPLICATION_JSON,
             APPLICATION_JSON, parameters, context);
     }
@@ -864,7 +865,7 @@ public final class VirtualNetworkGatewaysClientImpl
             return Mono.error(validationError);
         }
         return withContext(
-            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                 this.client.getSubscriptionId(), resourceGroupName, virtualNetworkGatewayName, context),
             () -> this.client.getContext());
     }
@@ -894,7 +895,7 @@ public final class VirtualNetworkGatewaysClientImpl
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, virtualNetworkGatewayName, context);
     }
 
@@ -999,7 +1000,7 @@ public final class VirtualNetworkGatewaysClientImpl
         }
         return withContext(
             context -> service
-                .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+                .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                     this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
                 .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
             () -> this.client.getContext());
@@ -1028,7 +1029,7 @@ public final class VirtualNetworkGatewaysClientImpl
         }
         context = this.client.mergeContext(context);
         return service
-            .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                 this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
             .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
@@ -1094,7 +1095,7 @@ public final class VirtualNetworkGatewaysClientImpl
         }
         return withContext(
             context -> service
-                .listConnections(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+                .listConnections(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                     this.client.getSubscriptionId(), resourceGroupName, virtualNetworkGatewayName, APPLICATION_JSON,
                     context)
                 .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
@@ -1127,7 +1128,7 @@ public final class VirtualNetworkGatewaysClientImpl
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.listConnections(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.listConnections(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, virtualNetworkGatewayName, APPLICATION_JSON, context)
             .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
@@ -1187,7 +1188,7 @@ public final class VirtualNetworkGatewaysClientImpl
         if ((validationError = validateNotNull(virtualNetworkGatewayName, "virtualNetworkGatewayName")) != null) {
             return Mono.error(validationError);
         }
-        return withContext(context -> service.reset(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return withContext(context -> service.reset(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, virtualNetworkGatewayName, gatewayVip, APPLICATION_JSON,
             context), () -> this.client.getContext());
     }
@@ -1220,7 +1221,7 @@ public final class VirtualNetworkGatewaysClientImpl
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.reset(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.reset(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, virtualNetworkGatewayName, gatewayVip, APPLICATION_JSON,
             context);
     }
@@ -1351,7 +1352,7 @@ public final class VirtualNetworkGatewaysClientImpl
             return Mono.error(validationError);
         }
         return withContext(
-            context -> service.resetVpnClientSharedKey(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            context -> service.resetVpnClientSharedKey(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                 this.client.getSubscriptionId(), resourceGroupName, virtualNetworkGatewayName, context),
             () -> this.client.getContext());
     }
@@ -1381,7 +1382,7 @@ public final class VirtualNetworkGatewaysClientImpl
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.resetVpnClientSharedKey(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.resetVpnClientSharedKey(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, virtualNetworkGatewayName, context);
     }
 
@@ -1488,7 +1489,7 @@ public final class VirtualNetworkGatewaysClientImpl
             parameters.validate();
         }
         return withContext(context -> service.generatevpnclientpackage(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
             virtualNetworkGatewayName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
             () -> this.client.getContext());
     }
@@ -1524,7 +1525,7 @@ public final class VirtualNetworkGatewaysClientImpl
             parameters.validate();
         }
         context = this.client.mergeContext(context);
-        return service.generatevpnclientpackage(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.generatevpnclientpackage(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, virtualNetworkGatewayName, APPLICATION_JSON,
             APPLICATION_JSON, parameters, context);
     }
@@ -1640,7 +1641,7 @@ public final class VirtualNetworkGatewaysClientImpl
             parameters.validate();
         }
         return withContext(context -> service.generateVpnProfile(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
             virtualNetworkGatewayName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
             () -> this.client.getContext());
     }
@@ -1677,7 +1678,7 @@ public final class VirtualNetworkGatewaysClientImpl
             parameters.validate();
         }
         context = this.client.mergeContext(context);
-        return service.generateVpnProfile(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.generateVpnProfile(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, virtualNetworkGatewayName, APPLICATION_JSON,
             APPLICATION_JSON, parameters, context);
     }
@@ -1788,7 +1789,7 @@ public final class VirtualNetworkGatewaysClientImpl
             return Mono.error(validationError);
         }
         return withContext(context -> service.getVpnProfilePackageUrl(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
             virtualNetworkGatewayName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
@@ -1819,7 +1820,7 @@ public final class VirtualNetworkGatewaysClientImpl
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.getVpnProfilePackageUrl(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.getVpnProfilePackageUrl(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, virtualNetworkGatewayName, APPLICATION_JSON, context);
     }
 
@@ -1925,7 +1926,7 @@ public final class VirtualNetworkGatewaysClientImpl
             return Mono.error(validationError);
         }
         return withContext(context -> service.getBgpPeerStatus(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
             virtualNetworkGatewayName, peer, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
@@ -1956,7 +1957,7 @@ public final class VirtualNetworkGatewaysClientImpl
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.getBgpPeerStatus(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.getBgpPeerStatus(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, virtualNetworkGatewayName, peer, APPLICATION_JSON,
             context);
     }
@@ -2089,7 +2090,7 @@ public final class VirtualNetworkGatewaysClientImpl
             return Mono.error(validationError);
         }
         return withContext(context -> service.supportedVpnDevices(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
             virtualNetworkGatewayName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
@@ -2119,7 +2120,7 @@ public final class VirtualNetworkGatewaysClientImpl
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.supportedVpnDevices(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.supportedVpnDevices(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, virtualNetworkGatewayName, APPLICATION_JSON, context);
     }
 
@@ -2158,7 +2159,7 @@ public final class VirtualNetworkGatewaysClientImpl
             return Mono.error(validationError);
         }
         return withContext(context -> service.listRadiusSecrets(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
             virtualNetworkGatewayName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
@@ -2188,7 +2189,7 @@ public final class VirtualNetworkGatewaysClientImpl
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.listRadiusSecrets(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.listRadiusSecrets(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, virtualNetworkGatewayName, APPLICATION_JSON, context);
     }
 
@@ -2229,7 +2230,7 @@ public final class VirtualNetworkGatewaysClientImpl
             return Mono.error(validationError);
         }
         return withContext(context -> service.getLearnedRoutes(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
             virtualNetworkGatewayName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
@@ -2260,7 +2261,7 @@ public final class VirtualNetworkGatewaysClientImpl
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.getLearnedRoutes(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.getLearnedRoutes(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, virtualNetworkGatewayName, APPLICATION_JSON, context);
     }
 
@@ -2370,7 +2371,7 @@ public final class VirtualNetworkGatewaysClientImpl
             return Mono.error(validationError);
         }
         return withContext(context -> service.getAdvertisedRoutes(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
             virtualNetworkGatewayName, peer, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
@@ -2404,7 +2405,7 @@ public final class VirtualNetworkGatewaysClientImpl
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.getAdvertisedRoutes(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.getAdvertisedRoutes(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, virtualNetworkGatewayName, peer, APPLICATION_JSON,
             context);
     }
@@ -2515,7 +2516,7 @@ public final class VirtualNetworkGatewaysClientImpl
             return Mono.error(validationError);
         }
         return withContext(context -> service.getEffectiveRoutes(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
             virtualNetworkGatewayName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
@@ -2545,7 +2546,7 @@ public final class VirtualNetworkGatewaysClientImpl
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.getEffectiveRoutes(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.getEffectiveRoutes(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, virtualNetworkGatewayName, APPLICATION_JSON, context);
     }
 
@@ -2651,7 +2652,7 @@ public final class VirtualNetworkGatewaysClientImpl
             return Mono.error(validationError);
         }
         return withContext(context -> service.getResiliencyInformation(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
             virtualNetworkGatewayName, attemptRefresh, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
@@ -2682,7 +2683,7 @@ public final class VirtualNetworkGatewaysClientImpl
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.getResiliencyInformation(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.getResiliencyInformation(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, virtualNetworkGatewayName, attemptRefresh,
             APPLICATION_JSON, context);
     }
@@ -2824,7 +2825,7 @@ public final class VirtualNetworkGatewaysClientImpl
             return Mono.error(validationError);
         }
         return withContext(context -> service.getRoutesInformation(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
             virtualNetworkGatewayName, attemptRefresh, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
@@ -2854,7 +2855,7 @@ public final class VirtualNetworkGatewaysClientImpl
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.getRoutesInformation(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.getRoutesInformation(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, virtualNetworkGatewayName, attemptRefresh,
             APPLICATION_JSON, context);
     }
@@ -2999,7 +3000,7 @@ public final class VirtualNetworkGatewaysClientImpl
         }
         return withContext(
             context -> service.setVpnclientIpsecParameters(this.client.getEndpoint(),
-                TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+                TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
                 virtualNetworkGatewayName, APPLICATION_JSON, APPLICATION_JSON, vpnclientIpsecParams, context),
             () -> this.client.getContext());
     }
@@ -3038,7 +3039,7 @@ public final class VirtualNetworkGatewaysClientImpl
             vpnclientIpsecParams.validate();
         }
         context = this.client.mergeContext(context);
-        return service.setVpnclientIpsecParameters(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.setVpnclientIpsecParameters(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, virtualNetworkGatewayName, APPLICATION_JSON,
             APPLICATION_JSON, vpnclientIpsecParams, context);
     }
@@ -3164,7 +3165,7 @@ public final class VirtualNetworkGatewaysClientImpl
             return Mono.error(validationError);
         }
         return withContext(context -> service.getVpnclientIpsecParameters(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
             virtualNetworkGatewayName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
@@ -3195,7 +3196,7 @@ public final class VirtualNetworkGatewaysClientImpl
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.getVpnclientIpsecParameters(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.getVpnclientIpsecParameters(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, virtualNetworkGatewayName, APPLICATION_JSON, context);
     }
 
@@ -3309,7 +3310,7 @@ public final class VirtualNetworkGatewaysClientImpl
             parameters.validate();
         }
         return withContext(context -> service.startPacketCapture(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
             virtualNetworkGatewayName, APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
@@ -3342,7 +3343,7 @@ public final class VirtualNetworkGatewaysClientImpl
             parameters.validate();
         }
         context = this.client.mergeContext(context);
-        return service.startPacketCapture(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.startPacketCapture(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, virtualNetworkGatewayName, APPLICATION_JSON, parameters,
             context);
     }
@@ -3476,7 +3477,7 @@ public final class VirtualNetworkGatewaysClientImpl
             parameters.validate();
         }
         return withContext(context -> service.stopPacketCapture(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
             virtualNetworkGatewayName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
             () -> this.client.getContext());
     }
@@ -3512,7 +3513,7 @@ public final class VirtualNetworkGatewaysClientImpl
             parameters.validate();
         }
         context = this.client.mergeContext(context);
-        return service.stopPacketCapture(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.stopPacketCapture(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, virtualNetworkGatewayName, APPLICATION_JSON,
             APPLICATION_JSON, parameters, context);
     }
@@ -3623,9 +3624,11 @@ public final class VirtualNetworkGatewaysClientImpl
         if ((validationError = validateNotNull(type, "type")) != null) {
             return Mono.error(validationError);
         }
-        return withContext(context -> service.getFailoverAllTestDetails(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
-            virtualNetworkGatewayName, type, fetchLatest, APPLICATION_JSON, context), () -> this.client.getContext());
+        return withContext(
+            context -> service.getFailoverAllTestDetails(this.client.getEndpoint(),
+                TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+                virtualNetworkGatewayName, type, fetchLatest, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -3659,7 +3662,7 @@ public final class VirtualNetworkGatewaysClientImpl
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.getFailoverAllTestDetails(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.getFailoverAllTestDetails(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, virtualNetworkGatewayName, type, fetchLatest,
             APPLICATION_JSON, context);
     }
@@ -3797,7 +3800,7 @@ public final class VirtualNetworkGatewaysClientImpl
         }
         return withContext(
             context -> service.getFailoverSingleTestDetails(this.client.getEndpoint(),
-                TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+                TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
                 virtualNetworkGatewayName, peeringLocation, failoverTestId, APPLICATION_JSON, context),
             () -> this.client.getContext());
     }
@@ -3836,7 +3839,7 @@ public final class VirtualNetworkGatewaysClientImpl
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.getFailoverSingleTestDetails(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.getFailoverSingleTestDetails(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, virtualNetworkGatewayName, peeringLocation,
             failoverTestId, APPLICATION_JSON, context);
     }
@@ -3975,7 +3978,7 @@ public final class VirtualNetworkGatewaysClientImpl
             return Mono.error(validationError);
         }
         return withContext(context -> service.startExpressRouteSiteFailoverSimulation(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
             virtualNetworkGatewayName, peeringLocation, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
@@ -4009,7 +4012,7 @@ public final class VirtualNetworkGatewaysClientImpl
         }
         context = this.client.mergeContext(context);
         return service.startExpressRouteSiteFailoverSimulation(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
             virtualNetworkGatewayName, peeringLocation, APPLICATION_JSON, context);
     }
 
@@ -4130,7 +4133,7 @@ public final class VirtualNetworkGatewaysClientImpl
         }
         return withContext(
             context -> service.stopExpressRouteSiteFailoverSimulation(this.client.getEndpoint(),
-                TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+                TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
                 virtualNetworkGatewayName, APPLICATION_JSON, APPLICATION_JSON, stopParameters, context),
             () -> this.client.getContext());
     }
@@ -4169,7 +4172,7 @@ public final class VirtualNetworkGatewaysClientImpl
         }
         context = this.client.mergeContext(context);
         return service.stopExpressRouteSiteFailoverSimulation(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
             virtualNetworkGatewayName, APPLICATION_JSON, APPLICATION_JSON, stopParameters, context);
     }
 
@@ -4287,7 +4290,7 @@ public final class VirtualNetworkGatewaysClientImpl
             return Mono.error(validationError);
         }
         return withContext(context -> service.getVpnclientConnectionHealth(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
             virtualNetworkGatewayName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
@@ -4318,7 +4321,7 @@ public final class VirtualNetworkGatewaysClientImpl
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.getVpnclientConnectionHealth(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.getVpnclientConnectionHealth(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, virtualNetworkGatewayName, APPLICATION_JSON, context);
     }
 
@@ -4442,7 +4445,7 @@ public final class VirtualNetworkGatewaysClientImpl
             request.validate();
         }
         return withContext(context -> service.disconnectVirtualNetworkGatewayVpnConnections(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
             virtualNetworkGatewayName, APPLICATION_JSON, request, context), () -> this.client.getContext());
     }
 
@@ -4478,7 +4481,7 @@ public final class VirtualNetworkGatewaysClientImpl
         }
         context = this.client.mergeContext(context);
         return service.disconnectVirtualNetworkGatewayVpnConnections(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
             virtualNetworkGatewayName, APPLICATION_JSON, request, context);
     }
 
@@ -4597,7 +4600,7 @@ public final class VirtualNetworkGatewaysClientImpl
             migrationParams.validate();
         }
         return withContext(context -> service.invokePrepareMigration(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
             virtualNetworkGatewayName, APPLICATION_JSON, migrationParams, context), () -> this.client.getContext());
     }
 
@@ -4633,7 +4636,7 @@ public final class VirtualNetworkGatewaysClientImpl
             migrationParams.validate();
         }
         context = this.client.mergeContext(context);
-        return service.invokePrepareMigration(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.invokePrepareMigration(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, virtualNetworkGatewayName, APPLICATION_JSON,
             migrationParams, context);
     }
@@ -4746,7 +4749,7 @@ public final class VirtualNetworkGatewaysClientImpl
             return Mono.error(validationError);
         }
         return withContext(
-            context -> service.invokeExecuteMigration(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            context -> service.invokeExecuteMigration(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                 this.client.getSubscriptionId(), resourceGroupName, virtualNetworkGatewayName, context),
             () -> this.client.getContext());
     }
@@ -4776,7 +4779,7 @@ public final class VirtualNetworkGatewaysClientImpl
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.invokeExecuteMigration(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.invokeExecuteMigration(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, virtualNetworkGatewayName, context);
     }
 
@@ -4878,7 +4881,7 @@ public final class VirtualNetworkGatewaysClientImpl
             return Mono.error(validationError);
         }
         return withContext(
-            context -> service.invokeCommitMigration(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            context -> service.invokeCommitMigration(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                 this.client.getSubscriptionId(), resourceGroupName, virtualNetworkGatewayName, context),
             () -> this.client.getContext());
     }
@@ -4908,7 +4911,7 @@ public final class VirtualNetworkGatewaysClientImpl
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.invokeCommitMigration(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.invokeCommitMigration(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, virtualNetworkGatewayName, context);
     }
 
@@ -5010,7 +5013,7 @@ public final class VirtualNetworkGatewaysClientImpl
             return Mono.error(validationError);
         }
         return withContext(
-            context -> service.invokeAbortMigration(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            context -> service.invokeAbortMigration(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                 this.client.getSubscriptionId(), resourceGroupName, virtualNetworkGatewayName, context),
             () -> this.client.getContext());
     }
@@ -5040,7 +5043,7 @@ public final class VirtualNetworkGatewaysClientImpl
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.invokeAbortMigration(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.invokeAbortMigration(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, virtualNetworkGatewayName, context);
     }
 
@@ -5149,7 +5152,7 @@ public final class VirtualNetworkGatewaysClientImpl
         }
         return withContext(
             context -> service.vpnDeviceConfigurationScript(this.client.getEndpoint(),
-                TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+                TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
                 virtualNetworkGatewayConnectionName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
             () -> this.client.getContext());
     }
@@ -5187,7 +5190,7 @@ public final class VirtualNetworkGatewaysClientImpl
             parameters.validate();
         }
         context = this.client.mergeContext(context);
-        return service.vpnDeviceConfigurationScript(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.vpnDeviceConfigurationScript(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, virtualNetworkGatewayConnectionName, APPLICATION_JSON,
             APPLICATION_JSON, parameters, context);
     }

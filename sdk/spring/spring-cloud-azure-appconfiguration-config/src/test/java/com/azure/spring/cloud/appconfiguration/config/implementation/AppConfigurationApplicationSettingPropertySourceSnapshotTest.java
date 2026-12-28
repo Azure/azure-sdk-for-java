@@ -21,6 +21,7 @@ import static com.azure.spring.cloud.appconfiguration.config.implementation.Test
 import static com.azure.spring.cloud.appconfiguration.config.implementation.TestUtils.createItem;
 import static com.azure.spring.cloud.appconfiguration.config.implementation.TestUtils.createItemFeatureFlag;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.when;
 
@@ -38,6 +39,7 @@ import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 import org.mockito.MockitoSession;
 import org.mockito.quality.Strictness;
+import org.springframework.boot.context.properties.source.InvalidConfigurationPropertyValueException;
 
 import com.azure.core.util.Configuration;
 import com.azure.core.util.Context;
@@ -188,5 +190,30 @@ public class AppConfigurationApplicationSettingPropertySourceSnapshotTest {
             items.stream().map(t -> t.getKey().substring(KEY_FILTER.length())).toArray(String[]::new);
 
         assertThat(keyNames).containsExactlyInAnyOrder(expectedKeyNames);
+    }
+
+    @Test
+    public void snapshotReferencesInDirectSnapshotsAreParsedAsJsonWithoutResolution() {
+        ConfigurationSetting reference = new ConfigurationSetting().setKey(KEY_FILTER + "reference")
+            .setContentType("application/json; profile=\"https://azconfig.io/mime-profiles/snapshot-ref\"; charset=utf-8")
+            .setValue("{\"snapshot_name\":\"nested-snapshot\"}");
+        when(clientMock.listSettingSnapshot(SNAPSHOT_NAME, contextMock)).thenReturn(List.of(reference));
+
+        propertySource.initProperties(List.of(KEY_FILTER), contextMock);
+
+        assertThat(propertySource.getPropertyNames()).containsExactly("reference.snapshot_name");
+        assertThat(propertySource.getProperty("reference.snapshot_name")).isEqualTo("nested-snapshot");
+        Mockito.verify(clientMock, Mockito.never()).listSettingSnapshot("nested-snapshot", contextMock);
+    }
+
+    @Test
+    public void invalidJsonInSnapshotIsRejected() {
+        ConfigurationSetting invalid = new ConfigurationSetting().setKey(KEY_FILTER + "invalid")
+            .setContentType("application/json").setValue("not-json");
+        when(clientMock.listSettingSnapshot(SNAPSHOT_NAME, contextMock)).thenReturn(List.of(invalid));
+
+        assertThatThrownBy(() -> propertySource.initProperties(List.of(KEY_FILTER), contextMock))
+            .isInstanceOf(InvalidConfigurationPropertyValueException.class)
+            .hasMessageNotContaining(invalid.getValue());
     }
 }

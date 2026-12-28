@@ -51,6 +51,13 @@ public abstract class RxCollectionCache {
         this(new AsyncCache<>(new CollectionRidComparer()), new AsyncCache<>(new CollectionRidComparer()));
     }
 
+    /** Returns the current occupant of this RID's cached name (possibly a replacement), without metadata I/O. */
+    public DocumentCollection getCachedCollectionAtNameOfRid(String rid) {
+        DocumentCollection collection = this.collectionInfoByIdCache.getIfPresent(rid);
+        String path = collection == null ? null : PathsHelper.getCollectionPath(collection.getAltLink());
+        return path == null ? null : this.collectionInfoByNameCache.getIfPresent(path);
+    }
+
     /**
      * Resolves a request to a collection in a sticky manner.
      * Unless request.ForceNameCacheRefresh is equal to true, it will return the same collection.

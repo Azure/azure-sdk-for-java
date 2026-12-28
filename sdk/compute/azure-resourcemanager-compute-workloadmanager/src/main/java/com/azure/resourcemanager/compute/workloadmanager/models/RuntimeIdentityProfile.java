@@ -7,6 +7,7 @@ package com.azure.resourcemanager.compute.workloadmanager.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -62,16 +63,24 @@ public final class RuntimeIdentityProfile implements JsonSerializable<RuntimeIde
      * @param jsonReader The JsonReader being read.
      * @return An instance of RuntimeIdentityProfile if the JsonReader was pointing to an instance of it, or null if it
      * was pointing to JSON null.
+     * @throws IllegalStateException If the deserialized JSON object was missing any required properties.
      * @throws IOException If an error occurs while reading the RuntimeIdentityProfile.
      */
     public static RuntimeIdentityProfile fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.compute.workloadmanager.implementation.ResourceManagerUtils.readObject(
-            jsonReader, RuntimeIdentityProfile::new, (deserializedRuntimeIdentityProfile, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            RuntimeIdentityProfile deserializedRuntimeIdentityProfile = new RuntimeIdentityProfile();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("executionIdentity".equals(fieldName)) {
                     deserializedRuntimeIdentityProfile.executionIdentity = ExecutionIdentity.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedRuntimeIdentityProfile;
+        });
     }
 }

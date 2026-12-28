@@ -128,7 +128,7 @@ public final class RoutingRuleCollectionsClientImpl implements RoutingRuleCollec
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    private static final String TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE = "2026-05-01";
+    private static final String TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE = "2026-07-01";
 
     private static final String APPLICATION_JSON = "application/json";
 
@@ -164,7 +164,7 @@ public final class RoutingRuleCollectionsClientImpl implements RoutingRuleCollec
         if ((validationError = validateNotNull(ruleCollectionName, "ruleCollectionName")) != null) {
             return Mono.error(validationError);
         }
-        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkManagerName, configurationName,
             ruleCollectionName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
@@ -203,7 +203,7 @@ public final class RoutingRuleCollectionsClientImpl implements RoutingRuleCollec
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkManagerName, configurationName,
             ruleCollectionName, APPLICATION_JSON, context);
     }
@@ -259,7 +259,7 @@ public final class RoutingRuleCollectionsClientImpl implements RoutingRuleCollec
             ruleCollection.validate();
         }
         return withContext(
-            context -> service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            context -> service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                 this.client.getSubscriptionId(), resourceGroupName, networkManagerName, configurationName,
                 ruleCollectionName, APPLICATION_JSON, APPLICATION_JSON, ruleCollection, context),
             () -> this.client.getContext());
@@ -305,7 +305,7 @@ public final class RoutingRuleCollectionsClientImpl implements RoutingRuleCollec
             ruleCollection.validate();
         }
         context = this.client.mergeContext(context);
-        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkManagerName, configurationName,
             ruleCollectionName, APPLICATION_JSON, APPLICATION_JSON, ruleCollection, context);
     }
@@ -355,7 +355,7 @@ public final class RoutingRuleCollectionsClientImpl implements RoutingRuleCollec
         if ((validationError = validateNotNull(ruleCollectionName, "ruleCollectionName")) != null) {
             return Mono.error(validationError);
         }
-        return withContext(context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return withContext(context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkManagerName, configurationName,
             ruleCollectionName, force, context), () -> this.client.getContext());
     }
@@ -396,7 +396,7 @@ public final class RoutingRuleCollectionsClientImpl implements RoutingRuleCollec
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkManagerName, configurationName,
             ruleCollectionName, force, context);
     }
@@ -559,7 +559,7 @@ public final class RoutingRuleCollectionsClientImpl implements RoutingRuleCollec
         }
         return withContext(
             context -> service
-                .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(),
+                .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(),
                     resourceGroupName, networkManagerName, configurationName, top, skipToken, APPLICATION_JSON, context)
                 .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
             () -> this.client.getContext());
@@ -601,7 +601,7 @@ public final class RoutingRuleCollectionsClientImpl implements RoutingRuleCollec
         }
         context = this.client.mergeContext(context);
         return service
-            .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(),
+            .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(),
                 resourceGroupName, networkManagerName, configurationName, top, skipToken, APPLICATION_JSON, context)
             .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }

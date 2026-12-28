@@ -12,8 +12,8 @@ public final class DppBaseResourceListTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         DppBaseResourceList model = BinaryData.fromString(
-            "{\"value\":[{\"id\":\"ohdneuel\",\"name\":\"phsdyhto\",\"type\":\"fikdowwqu\"},{\"id\":\"xzxcl\",\"name\":\"ithhqzon\",\"type\":\"sg\"},{\"id\":\"hcohfwdsjnk\",\"name\":\"ljuti\",\"type\":\"swacffgdkzz\"},{\"id\":\"kfvhqcrailvpn\",\"name\":\"pfuflrw\",\"type\":\"mh\"}],\"nextLink\":\"xyjrxsagafcnih\"}")
+            "{\"value\":[{\"id\":\"gmhrskdsnfdsdoak\",\"name\":\"tdlmkkzevd\",\"type\":\"hewpusdsttwv\"},{\"id\":\"vbbejdcng\",\"name\":\"qmoa\",\"type\":\"ufgmjzrwrdg\"},{\"id\":\"wae\",\"name\":\"u\",\"type\":\"zkopb\"}],\"nextLink\":\"nrfdw\"}")
             .toObject(DppBaseResourceList.class);
-        Assertions.assertEquals("xyjrxsagafcnih", model.nextLink());
+        Assertions.assertEquals("nrfdw", model.nextLink());
     }
 }
