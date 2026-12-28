@@ -76,7 +76,7 @@ public final class ServiceBusReceivedMessageContext {
             sessionReceivers.abandon(receivedMessageContext.getMessage()).block();
             return;
         }
-        receiverClient.abandon(receivedMessageContext.getMessage()).block();
+        receiverClient.abandon(getMessage()).block(receiverClient.getSettlementTimeout());
     }
 
     /**
@@ -89,7 +89,7 @@ public final class ServiceBusReceivedMessageContext {
             sessionReceivers.abandon(receivedMessageContext.getMessage(), options).block();
             return;
         }
-        receiverClient.abandon(receivedMessageContext.getMessage(), options).block();
+        receiverClient.abandon(getMessage(), options).block(receiverClient.getSettlementTimeout());
     }
 
     /**
@@ -100,7 +100,7 @@ public final class ServiceBusReceivedMessageContext {
             sessionReceivers.complete(receivedMessageContext.getMessage()).block();
             return;
         }
-        receiverClient.complete(receivedMessageContext.getMessage()).block();
+        receiverClient.complete(getMessage()).block(receiverClient.getSettlementTimeout());
     }
 
     /**
@@ -114,7 +114,7 @@ public final class ServiceBusReceivedMessageContext {
             sessionReceivers.complete(receivedMessageContext.getMessage(), options).block();
             return;
         }
-        receiverClient.complete(receivedMessageContext.getMessage(), options).block();
+        receiverClient.complete(getMessage(), options).block(receiverClient.getSettlementTimeout());
     }
 
     /**
@@ -125,7 +125,7 @@ public final class ServiceBusReceivedMessageContext {
             sessionReceivers.defer(receivedMessageContext.getMessage()).block();
             return;
         }
-        receiverClient.defer(receivedMessageContext.getMessage()).block();
+        receiverClient.defer(getMessage()).block(receiverClient.getSettlementTimeout());
     }
 
     /**
@@ -139,7 +139,7 @@ public final class ServiceBusReceivedMessageContext {
             sessionReceivers.defer(receivedMessageContext.getMessage(), options).block();
             return;
         }
-        receiverClient.defer(receivedMessageContext.getMessage(), options).block();
+        receiverClient.defer(getMessage(), options).block(receiverClient.getSettlementTimeout());
     }
 
     /**
@@ -150,7 +150,7 @@ public final class ServiceBusReceivedMessageContext {
             sessionReceivers.deadLetter(receivedMessageContext.getMessage()).block();
             return;
         }
-        receiverClient.deadLetter(receivedMessageContext.getMessage()).block();
+        receiverClient.deadLetter(getMessage()).block(receiverClient.getSettlementTimeout());
     }
 
     /**
@@ -165,6 +165,6 @@ public final class ServiceBusReceivedMessageContext {
             sessionReceivers.deadLetter(receivedMessageContext.getMessage(), options).block();
             return;
         }
-        receiverClient.deadLetter(receivedMessageContext.getMessage(), options).block();
+        receiverClient.deadLetter(getMessage(), options).block(receiverClient.getSettlementTimeout());
     }
 }

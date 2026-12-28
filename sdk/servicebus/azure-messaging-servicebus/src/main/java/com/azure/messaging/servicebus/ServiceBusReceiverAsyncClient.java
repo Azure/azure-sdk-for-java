@@ -21,6 +21,7 @@ import com.azure.core.util.logging.ClientLogger;
 import com.azure.messaging.servicebus.ServiceBusClientBuilder.ServiceBusSessionReceiverClientBuilder;
 import com.azure.messaging.servicebus.implementation.DispositionStatus;
 import com.azure.messaging.servicebus.implementation.LockContainer;
+import com.azure.messaging.servicebus.implementation.MessageUtils;
 import com.azure.messaging.servicebus.implementation.MessagingEntityType;
 import com.azure.messaging.servicebus.implementation.ServiceBusAmqpConnection;
 import com.azure.messaging.servicebus.implementation.ServiceBusReceiveLink;
@@ -1992,6 +1993,10 @@ public final class ServiceBusReceiverAsyncClient implements AutoCloseable {
                 connectionProcessor.flatMap(connection -> connection.getManagementNode(entityPath, entityType))
                     .flatMap(channel -> channel.getSessionState(sessionId, linkName)))
             .onErrorMap((err) -> mapError(err, ServiceBusErrorSource.RECEIVE));
+    }
+
+    Duration getSettlementTimeout() {
+        return MessageUtils.getTotalTimeout(connectionCacheWrapper.getRetryOptions());
     }
 
     ServiceBusReceiverInstrumentation getInstrumentation() {

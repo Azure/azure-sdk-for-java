@@ -18,6 +18,9 @@
 
 ### Bugs Fixed
 
+- Bounded the wait for manual and automatic message settlement in non-session `ServiceBusProcessorClient` handlers
+  using the configured retry options. A stalled settlement could previously block a worker indefinitely after a
+  connection reset. ([#51706](https://github.com/Azure/azure-sdk-for-java/issues/51706))
 - Fixed session acquisition cancellation calling blocking link cleanup on a Reactor parallel thread, which could throw `IllegalStateException`. Cancelled acquisitions now close the receive link asynchronously.
 
 ### Other Changes
