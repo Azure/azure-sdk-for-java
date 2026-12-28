@@ -1621,6 +1621,22 @@ public class ShareApiTests extends FileShareTestBase {
         }
     }
 
+    @RequiredServiceVersion(clazz = ShareServiceVersion.class, min = "2026-06-06")
+    @Test
+    public void getPropertiesChangeFeedEnabledOn() {
+        ShareClient client = premiumFileServiceClient.getShareClient(shareName);
+        client.create();
+        try {
+            client.setProperties(new ShareSetPropertiesOptions().setChangeFeedEnabled(true));
+
+            ShareProperties properties = client.getProperties();
+            assertTrue(properties.isChangeFeedEnabled());
+            assertNotNull(properties.getChangeFeedEnabledOn());
+        } finally {
+            client.delete();
+        }
+    }
+
     @PlaybackOnly
     @RequiredServiceVersion(clazz = ShareServiceVersion.class, min = "2025-01-05")
     @Test

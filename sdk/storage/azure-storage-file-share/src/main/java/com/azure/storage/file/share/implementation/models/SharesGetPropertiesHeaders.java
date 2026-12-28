@@ -220,6 +220,12 @@ public final class SharesGetPropertiesHeaders {
     @Generated
     private Boolean xMsFileEnableChangeFeed;
 
+    /*
+     * The x-ms-file-change-feed-last-enabled-time property.
+     */
+    @Generated
+    private DateTimeRfc1123 xMsFileChangeFeedLastEnabledTime;
+
     private static final HttpHeaderName X_MS_VERSION = HttpHeaderName.fromString("x-ms-version");
 
     private static final HttpHeaderName X_MS_SHARE_QUOTA = HttpHeaderName.fromString("x-ms-share-quota");
@@ -295,6 +301,9 @@ public final class SharesGetPropertiesHeaders {
 
     private static final HttpHeaderName X_MS_FILE_ENABLE_CHANGE_FEED
         = HttpHeaderName.fromString("x-ms-file-enable-change-feed");
+
+    private static final HttpHeaderName X_MS_FILE_CHANGE_FEED_LAST_ENABLED_TIME
+        = HttpHeaderName.fromString("x-ms-file-change-feed-last-enabled-time");
 
     // HttpHeaders containing the raw property values.
     /**
@@ -468,6 +477,12 @@ public final class SharesGetPropertiesHeaders {
             this.xMsFileEnableChangeFeed = Boolean.parseBoolean(xMsFileEnableChangeFeed);
         } else {
             this.xMsFileEnableChangeFeed = null;
+        }
+        String xMsFileChangeFeedLastEnabledTime = rawHeaders.getValue(X_MS_FILE_CHANGE_FEED_LAST_ENABLED_TIME);
+        if (xMsFileChangeFeedLastEnabledTime != null) {
+            this.xMsFileChangeFeedLastEnabledTime = new DateTimeRfc1123(xMsFileChangeFeedLastEnabledTime);
+        } else {
+            this.xMsFileChangeFeedLastEnabledTime = null;
         }
         Map<String, String> xMsMetaHeaderCollection = new LinkedHashMap<>();
 
@@ -1274,6 +1289,36 @@ public final class SharesGetPropertiesHeaders {
     @Generated
     public SharesGetPropertiesHeaders setXMsFileEnableChangeFeed(Boolean xMsFileEnableChangeFeed) {
         this.xMsFileEnableChangeFeed = xMsFileEnableChangeFeed;
+        return this;
+    }
+
+    /**
+     * Get the xMsFileChangeFeedLastEnabledTime property: The x-ms-file-change-feed-last-enabled-time property.
+     * 
+     * @return the xMsFileChangeFeedLastEnabledTime value.
+     */
+    @Generated
+    public OffsetDateTime getXMsFileChangeFeedLastEnabledTime() {
+        if (this.xMsFileChangeFeedLastEnabledTime == null) {
+            return null;
+        }
+        return this.xMsFileChangeFeedLastEnabledTime.getDateTime();
+    }
+
+    /**
+     * Set the xMsFileChangeFeedLastEnabledTime property: The x-ms-file-change-feed-last-enabled-time property.
+     * 
+     * @param xMsFileChangeFeedLastEnabledTime the xMsFileChangeFeedLastEnabledTime value to set.
+     * @return the SharesGetPropertiesHeaders object itself.
+     */
+    @Generated
+    public SharesGetPropertiesHeaders
+        setXMsFileChangeFeedLastEnabledTime(OffsetDateTime xMsFileChangeFeedLastEnabledTime) {
+        if (xMsFileChangeFeedLastEnabledTime == null) {
+            this.xMsFileChangeFeedLastEnabledTime = null;
+        } else {
+            this.xMsFileChangeFeedLastEnabledTime = new DateTimeRfc1123(xMsFileChangeFeedLastEnabledTime);
+        }
         return this;
     }
 }
