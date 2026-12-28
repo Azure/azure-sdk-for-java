@@ -4,6 +4,8 @@
 
 package com.azure.developer.loadtesting.implementation;
 
+import static com.azure.developer.loadtesting.implementation.ClientUtils.createPagedResponse;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -31,7 +33,6 @@ import com.azure.core.http.policy.UserAgentPolicy;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.RequestOptions;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
@@ -829,6 +830,12 @@ public final class LoadTestAdministrationClientImpl {
             @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
     }
 
+    private static final String APPLICATION_MERGE_PATCH_JSON = "application/merge-patch+json";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private static final String APPLICATION_OCTET_STREAM = "application/octet-stream";
+
     /**
      * Create a new test or update an existing test by providing the test Id.
      * <p><strong>Request Body Schema</strong></p>
@@ -1074,10 +1081,9 @@ public final class LoadTestAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> createOrUpdateTestWithResponseAsync(String testId, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/merge-patch+json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.createOrUpdateTest(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), testId, contentType, accept, body, requestOptions, context));
+        return FluxUtil.withContext(
+            context -> service.createOrUpdateTest(this.getEndpoint(), this.getServiceVersion().getVersion(), testId,
+                APPLICATION_MERGE_PATCH_JSON, APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -1325,10 +1331,8 @@ public final class LoadTestAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> createOrUpdateTestWithResponse(String testId, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/merge-patch+json";
-        final String accept = "application/json";
         return service.createOrUpdateTestSync(this.getEndpoint(), this.getServiceVersion().getVersion(), testId,
-            contentType, accept, body, requestOptions, Context.NONE);
+            APPLICATION_MERGE_PATCH_JSON, APPLICATION_JSON, body, requestOptions, Context.NONE);
     }
 
     /**
@@ -1398,10 +1402,9 @@ public final class LoadTestAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> createOrUpdateAppComponentsWithResponseAsync(String testId, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/merge-patch+json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.createOrUpdateAppComponents(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), contentType, testId, accept, body, requestOptions, context));
+        return FluxUtil.withContext(
+            context -> service.createOrUpdateAppComponents(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                APPLICATION_MERGE_PATCH_JSON, testId, APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -1471,10 +1474,8 @@ public final class LoadTestAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> createOrUpdateAppComponentsWithResponse(String testId, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/merge-patch+json";
-        final String accept = "application/json";
         return service.createOrUpdateAppComponentsSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            contentType, testId, accept, body, requestOptions, Context.NONE);
+            APPLICATION_MERGE_PATCH_JSON, testId, APPLICATION_JSON, body, requestOptions, Context.NONE);
     }
 
     /**
@@ -1544,10 +1545,9 @@ public final class LoadTestAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> createOrUpdateServerMetricsConfigWithResponseAsync(String testId, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/merge-patch+json";
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.createOrUpdateServerMetricsConfig(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), contentType, testId, accept, body, requestOptions, context));
+            this.getServiceVersion().getVersion(), APPLICATION_MERGE_PATCH_JSON, testId, APPLICATION_JSON, body,
+            requestOptions, context));
     }
 
     /**
@@ -1617,10 +1617,8 @@ public final class LoadTestAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> createOrUpdateServerMetricsConfigWithResponse(String testId, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/merge-patch+json";
-        final String accept = "application/json";
         return service.createOrUpdateServerMetricsConfigSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            contentType, testId, accept, body, requestOptions, Context.NONE);
+            APPLICATION_MERGE_PATCH_JSON, testId, APPLICATION_JSON, body, requestOptions, Context.NONE);
     }
 
     /**
@@ -1662,9 +1660,8 @@ public final class LoadTestAdministrationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getAppComponentsWithResponseAsync(String testId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getAppComponents(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), testId, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), testId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -1705,9 +1702,8 @@ public final class LoadTestAdministrationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getAppComponentsWithResponse(String testId, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getAppComponentsSync(this.getEndpoint(), this.getServiceVersion().getVersion(), testId, accept,
-            requestOptions, Context.NONE);
+        return service.getAppComponentsSync(this.getEndpoint(), this.getServiceVersion().getVersion(), testId,
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -1750,9 +1746,8 @@ public final class LoadTestAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getServerMetricsConfigWithResponseAsync(String testId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getServerMetricsConfig(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), testId, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), testId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -1794,9 +1789,8 @@ public final class LoadTestAdministrationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getServerMetricsConfigWithResponse(String testId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getServerMetricsConfigSync(this.getEndpoint(), this.getServiceVersion().getVersion(), testId,
-            accept, requestOptions, Context.NONE);
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -1927,9 +1921,8 @@ public final class LoadTestAdministrationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getTestWithResponseAsync(String testId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getTest(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), testId, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), testId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -2060,8 +2053,7 @@ public final class LoadTestAdministrationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getTestWithResponse(String testId, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getTestSync(this.getEndpoint(), this.getServiceVersion().getVersion(), testId, accept,
+        return service.getTestSync(this.getEndpoint(), this.getServiceVersion().getVersion(), testId, APPLICATION_JSON,
             requestOptions, Context.NONE);
     }
 
@@ -2096,9 +2088,8 @@ public final class LoadTestAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getTestFileWithResponseAsync(String testId, String fileName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getTestFile(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), testId, fileName, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), testId, fileName, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -2130,9 +2121,8 @@ public final class LoadTestAdministrationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getTestFileWithResponse(String testId, String fileName, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getTestFileSync(this.getEndpoint(), this.getServiceVersion().getVersion(), testId, fileName,
-            accept, requestOptions, Context.NONE);
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -2163,12 +2153,11 @@ public final class LoadTestAdministrationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listTestFilesSinglePageAsync(String testId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listTestFiles(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                testId, accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+                testId, APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -2234,11 +2223,10 @@ public final class LoadTestAdministrationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listTestFilesSinglePage(String testId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res = service.listTestFilesSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            testId, accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+            testId, APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -2422,12 +2410,11 @@ public final class LoadTestAdministrationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listTestsSinglePageAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
-            .withContext(context -> service.listTests(this.getEndpoint(), this.getServiceVersion().getVersion(), accept,
-                requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+            .withContext(context -> service.listTests(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -2749,11 +2736,10 @@ public final class LoadTestAdministrationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listTestsSinglePage(RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res = service.listTestsSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+            APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -2979,11 +2965,9 @@ public final class LoadTestAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> uploadTestFileWithResponseAsync(String testId, String fileName, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/octet-stream";
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.uploadTestFile(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                contentType, testId, fileName, accept, body, requestOptions, context));
+                APPLICATION_OCTET_STREAM, testId, fileName, APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -3036,10 +3020,8 @@ public final class LoadTestAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> uploadTestFileWithResponse(String testId, String fileName, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/octet-stream";
-        final String accept = "application/json";
-        return service.uploadTestFileSync(this.getEndpoint(), this.getServiceVersion().getVersion(), contentType,
-            testId, fileName, accept, body, requestOptions, Context.NONE);
+        return service.uploadTestFileSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
+            APPLICATION_OCTET_STREAM, testId, fileName, APPLICATION_JSON, body, requestOptions, Context.NONE);
     }
 
     /**
@@ -3176,10 +3158,9 @@ public final class LoadTestAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> createOrUpdateTestProfileWithResponseAsync(String testProfileId, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/merge-patch+json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.createOrUpdateTestProfile(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), testProfileId, contentType, accept, body, requestOptions, context));
+        return FluxUtil.withContext(
+            context -> service.createOrUpdateTestProfile(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                testProfileId, APPLICATION_MERGE_PATCH_JSON, APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -3241,10 +3222,8 @@ public final class LoadTestAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> createOrUpdateTestProfileWithResponse(String testProfileId, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/merge-patch+json";
-        final String accept = "application/json";
         return service.createOrUpdateTestProfileSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            testProfileId, contentType, accept, body, requestOptions, Context.NONE);
+            testProfileId, APPLICATION_MERGE_PATCH_JSON, APPLICATION_JSON, body, requestOptions, Context.NONE);
     }
 
     /**
@@ -3328,9 +3307,8 @@ public final class LoadTestAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getTestProfileWithResponseAsync(String testProfileId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getTestProfile(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), testProfileId, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), testProfileId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -3371,9 +3349,8 @@ public final class LoadTestAdministrationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getTestProfileWithResponse(String testProfileId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getTestProfileSync(this.getEndpoint(), this.getServiceVersion().getVersion(), testProfileId,
-            accept, requestOptions, Context.NONE);
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -3427,12 +3404,11 @@ public final class LoadTestAdministrationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listTestProfilesSinglePageAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listTestProfiles(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+                APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -3562,11 +3538,10 @@ public final class LoadTestAdministrationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listTestProfilesSinglePage(RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res = service.listTestProfilesSync(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+            this.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -3702,10 +3677,9 @@ public final class LoadTestAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> createOrUpdateTriggerWithResponseAsync(String triggerId, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/merge-patch+json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.createOrUpdateTrigger(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), triggerId, contentType, accept, body, requestOptions, context));
+        return FluxUtil.withContext(
+            context -> service.createOrUpdateTrigger(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                triggerId, APPLICATION_MERGE_PATCH_JSON, APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -3764,10 +3738,8 @@ public final class LoadTestAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> createOrUpdateTriggerWithResponse(String triggerId, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/merge-patch+json";
-        final String accept = "application/json";
         return service.createOrUpdateTriggerSync(this.getEndpoint(), this.getServiceVersion().getVersion(), triggerId,
-            contentType, accept, body, requestOptions, Context.NONE);
+            APPLICATION_MERGE_PATCH_JSON, APPLICATION_JSON, body, requestOptions, Context.NONE);
     }
 
     /**
@@ -3837,9 +3809,8 @@ public final class LoadTestAdministrationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getTriggerWithResponseAsync(String triggerId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getTrigger(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), triggerId, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), triggerId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -3875,9 +3846,8 @@ public final class LoadTestAdministrationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getTriggerWithResponse(String triggerId, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getTriggerSync(this.getEndpoint(), this.getServiceVersion().getVersion(), triggerId, accept,
-            requestOptions, Context.NONE);
+        return service.getTriggerSync(this.getEndpoint(), this.getServiceVersion().getVersion(), triggerId,
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -3929,12 +3899,11 @@ public final class LoadTestAdministrationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listTriggersSinglePageAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listTriggers(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+                APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -4060,11 +4029,10 @@ public final class LoadTestAdministrationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listTriggersSinglePage(RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res = service.listTriggersSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+            APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -4194,11 +4162,9 @@ public final class LoadTestAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> createOrUpdateNotificationRuleWithResponseAsync(String notificationRuleId,
         BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/merge-patch+json";
-        final String accept = "application/json";
         return FluxUtil.withContext(
             context -> service.createOrUpdateNotificationRule(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                notificationRuleId, contentType, accept, body, requestOptions, context));
+                notificationRuleId, APPLICATION_MERGE_PATCH_JSON, APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -4253,10 +4219,8 @@ public final class LoadTestAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> createOrUpdateNotificationRuleWithResponse(String notificationRuleId, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/merge-patch+json";
-        final String accept = "application/json";
         return service.createOrUpdateNotificationRuleSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            notificationRuleId, contentType, accept, body, requestOptions, Context.NONE);
+            notificationRuleId, APPLICATION_MERGE_PATCH_JSON, APPLICATION_JSON, body, requestOptions, Context.NONE);
     }
 
     /**
@@ -4326,9 +4290,8 @@ public final class LoadTestAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getNotificationRuleWithResponseAsync(String notificationRuleId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getNotificationRule(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), notificationRuleId, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), notificationRuleId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -4363,9 +4326,8 @@ public final class LoadTestAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getNotificationRuleWithResponse(String notificationRuleId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getNotificationRuleSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            notificationRuleId, accept, requestOptions, Context.NONE);
+            notificationRuleId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -4415,12 +4377,11 @@ public final class LoadTestAdministrationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listNotificationRulesSinglePageAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listNotificationRules(this.getEndpoint(),
-                this.getServiceVersion().getVersion(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+                this.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -4542,11 +4503,10 @@ public final class LoadTestAdministrationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listNotificationRulesSinglePage(RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res = service.listNotificationRulesSync(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+            this.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -4666,11 +4626,9 @@ public final class LoadTestAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<BinaryData>> cloneTestWithResponseAsync(String testId, BinaryData cloneTestRequest,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.cloneTest(this.getEndpoint(), this.getServiceVersion().getVersion(), testId,
-                contentType, accept, cloneTestRequest, requestOptions, context));
+                APPLICATION_JSON, APPLICATION_JSON, cloneTestRequest, requestOptions, context));
     }
 
     /**
@@ -4716,10 +4674,8 @@ public final class LoadTestAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> cloneTestWithResponse(String testId, BinaryData cloneTestRequest,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.cloneTestSync(this.getEndpoint(), this.getServiceVersion().getVersion(), testId, contentType,
-            accept, cloneTestRequest, requestOptions, Context.NONE);
+        return service.cloneTestSync(this.getEndpoint(), this.getServiceVersion().getVersion(), testId,
+            APPLICATION_JSON, APPLICATION_JSON, cloneTestRequest, requestOptions, Context.NONE);
     }
 
     /**
@@ -4969,9 +4925,8 @@ public final class LoadTestAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<BinaryData>> generateTestPlanRecommendationsWithResponseAsync(String testId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.generateTestPlanRecommendations(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), testId, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), testId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -5004,9 +4959,8 @@ public final class LoadTestAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> generateTestPlanRecommendationsWithResponse(String testId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.generateTestPlanRecommendationsSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            testId, accept, requestOptions, Context.NONE);
+            testId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -5202,9 +5156,8 @@ public final class LoadTestAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getOperationStatusWithResponseAsync(String operationId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getOperationStatus(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), operationId, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), operationId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -5234,9 +5187,8 @@ public final class LoadTestAdministrationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getOperationStatusWithResponse(String operationId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getOperationStatusSync(this.getEndpoint(), this.getServiceVersion().getVersion(), operationId,
-            accept, requestOptions, Context.NONE);
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -5269,12 +5221,11 @@ public final class LoadTestAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listTestFilesNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
-            .withContext(
-                context -> service.listTestFilesNext(nextLink, this.getEndpoint(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+            .withContext(context -> service.listTestFilesNext(nextLink, this.getEndpoint(), APPLICATION_JSON,
+                requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -5306,11 +5257,10 @@ public final class LoadTestAdministrationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listTestFilesNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        Response<BinaryData> res
-            = service.listTestFilesNextSync(nextLink, this.getEndpoint(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+        Response<BinaryData> res = service.listTestFilesNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON,
+            requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -5446,12 +5396,10 @@ public final class LoadTestAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listTestsNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listTestsNext(nextLink, this.getEndpoint(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+        return FluxUtil.withContext(
+            context -> service.listTestsNext(nextLink, this.getEndpoint(), APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -5586,11 +5534,10 @@ public final class LoadTestAdministrationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listTestsNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res
-            = service.listTestsNextSync(nextLink, this.getEndpoint(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+            = service.listTestsNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -5630,12 +5577,11 @@ public final class LoadTestAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listTestProfilesNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
-            .withContext(
-                context -> service.listTestProfilesNext(nextLink, this.getEndpoint(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+            .withContext(context -> service.listTestProfilesNext(nextLink, this.getEndpoint(), APPLICATION_JSON,
+                requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -5673,11 +5619,10 @@ public final class LoadTestAdministrationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listTestProfilesNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        Response<BinaryData> res
-            = service.listTestProfilesNextSync(nextLink, this.getEndpoint(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+        Response<BinaryData> res = service.listTestProfilesNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON,
+            requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -5715,12 +5660,11 @@ public final class LoadTestAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listTriggersNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
-            .withContext(
-                context -> service.listTriggersNext(nextLink, this.getEndpoint(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+            .withContext(context -> service.listTriggersNext(nextLink, this.getEndpoint(), APPLICATION_JSON,
+                requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -5756,11 +5700,10 @@ public final class LoadTestAdministrationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listTriggersNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        Response<BinaryData> res
-            = service.listTriggersNextSync(nextLink, this.getEndpoint(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+        Response<BinaryData> res = service.listTriggersNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON,
+            requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -5796,11 +5739,11 @@ public final class LoadTestAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listNotificationRulesNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.listNotificationRulesNext(nextLink, this.getEndpoint(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+        return FluxUtil
+            .withContext(context -> service.listNotificationRulesNext(nextLink, this.getEndpoint(), APPLICATION_JSON,
+                requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -5835,11 +5778,10 @@ public final class LoadTestAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listNotificationRulesNextSinglePage(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        Response<BinaryData> res
-            = service.listNotificationRulesNextSync(nextLink, this.getEndpoint(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+        Response<BinaryData> res = service.listNotificationRulesNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON,
+            requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     private List<BinaryData> getValues(BinaryData binaryData, String... path) {

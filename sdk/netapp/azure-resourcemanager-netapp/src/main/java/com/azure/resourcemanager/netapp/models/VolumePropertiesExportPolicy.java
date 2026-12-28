@@ -7,7 +7,6 @@ package com.azure.resourcemanager.netapp.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -78,21 +77,14 @@ public final class VolumePropertiesExportPolicy implements JsonSerializable<Volu
      * @throws IOException If an error occurs while reading the VolumePropertiesExportPolicy.
      */
     public static VolumePropertiesExportPolicy fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VolumePropertiesExportPolicy deserializedVolumePropertiesExportPolicy = new VolumePropertiesExportPolicy();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.netapp.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VolumePropertiesExportPolicy::new, (deserializedVolumePropertiesExportPolicy, fieldName, reader) -> {
                 if ("rules".equals(fieldName)) {
                     List<ExportPolicyRule> rules = reader.readArray(reader1 -> ExportPolicyRule.fromJson(reader1));
                     deserializedVolumePropertiesExportPolicy.rules = rules;
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVolumePropertiesExportPolicy;
-        });
+            });
     }
 }

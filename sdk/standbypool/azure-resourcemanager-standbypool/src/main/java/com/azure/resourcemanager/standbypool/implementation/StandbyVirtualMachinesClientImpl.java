@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.standbypool.implementation;
 
+import static com.azure.resourcemanager.standbypool.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.standbypool.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,12 +22,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.standbypool.fluent.StandbyVirtualMachinesClient;
 import com.azure.resourcemanager.standbypool.fluent.models.StandbyVirtualMachineResourceInner;
 import com.azure.resourcemanager.standbypool.implementation.models.StandbyVirtualMachineResourceListResult;
@@ -123,6 +124,8 @@ public final class StandbyVirtualMachinesClientImpl implements StandbyVirtualMac
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a StandbyVirtualMachineResource.
      * 
@@ -137,12 +140,9 @@ public final class StandbyVirtualMachinesClientImpl implements StandbyVirtualMac
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<StandbyVirtualMachineResourceInner>> getWithResponseAsync(String resourceGroupName,
         String standbyVirtualMachinePoolName, String standbyVirtualMachineName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, standbyVirtualMachinePoolName,
-                standbyVirtualMachineName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, standbyVirtualMachinePoolName,
+            standbyVirtualMachineName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -167,9 +167,8 @@ public final class StandbyVirtualMachinesClientImpl implements StandbyVirtualMac
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<StandbyVirtualMachineResourceInner> getWithResponse(String resourceGroupName,
         String standbyVirtualMachinePoolName, String standbyVirtualMachineName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, standbyVirtualMachinePoolName, standbyVirtualMachineName, accept, context);
+            resourceGroupName, standbyVirtualMachinePoolName, standbyVirtualMachineName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -195,14 +194,13 @@ public final class StandbyVirtualMachinesClientImpl implements StandbyVirtualMac
     private Mono<PagedResponse<StandbyVirtualMachineResourceInner>>
         listByStandbyVirtualMachinePoolResourceSinglePageAsync(String resourceGroupName,
             String standbyVirtualMachinePoolName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByStandbyVirtualMachinePoolResource(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName,
-                standbyVirtualMachinePoolName, accept, context))
-            .<PagedResponse<StandbyVirtualMachineResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByStandbyVirtualMachinePoolResource(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, standbyVirtualMachinePoolName, APPLICATION_JSON,
+                    context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -230,23 +228,6 @@ public final class StandbyVirtualMachinesClientImpl implements StandbyVirtualMac
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param standbyVirtualMachinePoolName Name of the standby virtual machine pool.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a StandbyVirtualMachineResource list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<StandbyVirtualMachineResourceInner> listByStandbyVirtualMachinePoolResourceSinglePage(
-        String resourceGroupName, String standbyVirtualMachinePoolName) {
-        return listByStandbyVirtualMachinePoolResourceSinglePage(resourceGroupName, standbyVirtualMachinePoolName,
-            Context.NONE);
-    }
-
-    /**
-     * List StandbyVirtualMachineResource resources by StandbyVirtualMachinePoolResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param standbyVirtualMachinePoolName Name of the standby virtual machine pool.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -256,12 +237,10 @@ public final class StandbyVirtualMachinesClientImpl implements StandbyVirtualMac
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<StandbyVirtualMachineResourceInner> listByStandbyVirtualMachinePoolResourceSinglePage(
         String resourceGroupName, String standbyVirtualMachinePoolName, Context context) {
-        final String accept = "application/json";
         Response<StandbyVirtualMachineResourceListResult> res = service.listByStandbyVirtualMachinePoolResourceSync(
             this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName,
-            standbyVirtualMachinePoolName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            standbyVirtualMachinePoolName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -293,13 +272,12 @@ public final class StandbyVirtualMachinesClientImpl implements StandbyVirtualMac
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<StandbyVirtualMachineResourceInner>>
         listByStandbyVirtualMachinePoolResourceNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByStandbyVirtualMachinePoolResourceNext(nextLink,
-                this.client.getEndpoint(), accept, context))
-            .<PagedResponse<StandbyVirtualMachineResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByStandbyVirtualMachinePoolResourceNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON,
+                    context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -330,10 +308,8 @@ public final class StandbyVirtualMachinesClientImpl implements StandbyVirtualMac
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<StandbyVirtualMachineResourceInner>
         listByStandbyVirtualMachinePoolResourceNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
-        Response<StandbyVirtualMachineResourceListResult> res = service
-            .listByStandbyVirtualMachinePoolResourceNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<StandbyVirtualMachineResourceListResult> res = service.listByStandbyVirtualMachinePoolResourceNextSync(
+            nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

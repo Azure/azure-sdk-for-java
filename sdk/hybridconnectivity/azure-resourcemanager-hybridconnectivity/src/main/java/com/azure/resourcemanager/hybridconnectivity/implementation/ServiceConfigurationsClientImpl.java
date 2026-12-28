@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.hybridconnectivity.implementation;
 
+import static com.azure.resourcemanager.hybridconnectivity.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.hybridconnectivity.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,12 +26,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.hybridconnectivity.fluent.ServiceConfigurationsClient;
 import com.azure.resourcemanager.hybridconnectivity.fluent.models.ServiceConfigurationResourceInner;
 import com.azure.resourcemanager.hybridconnectivity.implementation.models.ServiceConfigurationList;
@@ -195,6 +196,8 @@ public final class ServiceConfigurationsClientImpl implements ServiceConfigurati
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets the details about the service to the resource.
      * 
@@ -210,11 +213,8 @@ public final class ServiceConfigurationsClientImpl implements ServiceConfigurati
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ServiceConfigurationResourceInner>> getWithResponseAsync(String resourceUri,
         String endpointName, String serviceConfigurationName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-                endpointName, serviceConfigurationName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
+            endpointName, serviceConfigurationName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -239,9 +239,8 @@ public final class ServiceConfigurationsClientImpl implements ServiceConfigurati
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ServiceConfigurationResourceInner> getWithResponse(String resourceUri, String endpointName,
         String serviceConfigurationName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, endpointName,
-            serviceConfigurationName, accept, context);
+            serviceConfigurationName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -268,13 +267,9 @@ public final class ServiceConfigurationsClientImpl implements ServiceConfigurati
     private Mono<Response<ServiceConfigurationResourceInner>> createOrupdateWithResponseAsync(String resourceUri,
         String endpointName, String serviceConfigurationName,
         ServiceConfigurationResourceInner serviceConfigurationResource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.createOrupdate(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-                    endpointName, serviceConfigurationName, contentType, accept, serviceConfigurationResource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrupdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            resourceUri, endpointName, serviceConfigurationName, APPLICATION_JSON, APPLICATION_JSON,
+            serviceConfigurationResource, context), () -> this.client.getContext());
     }
 
     /**
@@ -302,10 +297,9 @@ public final class ServiceConfigurationsClientImpl implements ServiceConfigurati
     public Response<ServiceConfigurationResourceInner> createOrupdateWithResponse(String resourceUri,
         String endpointName, String serviceConfigurationName,
         ServiceConfigurationResourceInner serviceConfigurationResource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrupdateSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-            endpointName, serviceConfigurationName, contentType, accept, serviceConfigurationResource, context);
+            endpointName, serviceConfigurationName, APPLICATION_JSON, APPLICATION_JSON, serviceConfigurationResource,
+            context);
     }
 
     @Override
@@ -333,12 +327,10 @@ public final class ServiceConfigurationsClientImpl implements ServiceConfigurati
     private Mono<Response<ServiceConfigurationResourceInner>> updateWithResponseAsync(String resourceUri,
         String endpointName, String serviceConfigurationName,
         ServiceConfigurationResourcePatch serviceConfigurationResource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-                endpointName, serviceConfigurationName, contentType, accept, serviceConfigurationResource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, endpointName,
+                serviceConfigurationName, APPLICATION_JSON, APPLICATION_JSON, serviceConfigurationResource, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -366,10 +358,8 @@ public final class ServiceConfigurationsClientImpl implements ServiceConfigurati
     public Response<ServiceConfigurationResourceInner> updateWithResponse(String resourceUri, String endpointName,
         String serviceConfigurationName, ServiceConfigurationResourcePatch serviceConfigurationResource,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, endpointName,
-            serviceConfigurationName, contentType, accept, serviceConfigurationResource, context);
+            serviceConfigurationName, APPLICATION_JSON, APPLICATION_JSON, serviceConfigurationResource, context);
     }
 
     @Override
@@ -394,10 +384,8 @@ public final class ServiceConfigurationsClientImpl implements ServiceConfigurati
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceUri, String endpointName,
         String serviceConfigurationName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-                endpointName, serviceConfigurationName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            resourceUri, endpointName, serviceConfigurationName, context), () -> this.client.getContext());
     }
 
     /**
@@ -447,13 +435,12 @@ public final class ServiceConfigurationsClientImpl implements ServiceConfigurati
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ServiceConfigurationResourceInner>>
         listByEndpointResourceSinglePageAsync(String resourceUri, String endpointName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByEndpointResource(this.client.getEndpoint(),
-                this.client.getApiVersion(), resourceUri, endpointName, accept, context))
-            .<PagedResponse<ServiceConfigurationResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByEndpointResource(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
+                    endpointName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -482,24 +469,6 @@ public final class ServiceConfigurationsClientImpl implements ServiceConfigurati
      * 
      * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
      * @param endpointName The endpoint name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the paginated list of serviceConfigurations along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ServiceConfigurationResourceInner> listByEndpointResourceSinglePage(String resourceUri,
-        String endpointName) {
-        return listByEndpointResourceSinglePage(resourceUri, endpointName, Context.NONE);
-    }
-
-    /**
-     * Lists of all the services associated with endpoint resource.
-     * 
-     * API to enumerate registered services in service configurations under a Endpoint Resource.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param endpointName The endpoint name.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -509,11 +478,9 @@ public final class ServiceConfigurationsClientImpl implements ServiceConfigurati
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ServiceConfigurationResourceInner> listByEndpointResourceSinglePage(String resourceUri,
         String endpointName, Context context) {
-        final String accept = "application/json";
         Response<ServiceConfigurationList> res = service.listByEndpointResourceSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), resourceUri, endpointName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), resourceUri, endpointName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -546,13 +513,11 @@ public final class ServiceConfigurationsClientImpl implements ServiceConfigurati
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ServiceConfigurationResourceInner>>
         listByEndpointResourceNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByEndpointResourceNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ServiceConfigurationResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByEndpointResourceNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -586,10 +551,8 @@ public final class ServiceConfigurationsClientImpl implements ServiceConfigurati
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ServiceConfigurationResourceInner> listByEndpointResourceNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<ServiceConfigurationList> res
-            = service.listByEndpointResourceNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByEndpointResourceNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

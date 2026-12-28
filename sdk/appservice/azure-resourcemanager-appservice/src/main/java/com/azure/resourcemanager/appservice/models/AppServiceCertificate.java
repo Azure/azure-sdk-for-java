@@ -156,9 +156,9 @@ public interface AppServiceCertificate
             WithPfxFilePassword withPfxByteArray(byte[] pfxByteArray);
 
             /**
-             * Specifies the PFX file from a URL.
+             * Specifies the PFX file to download over HTTPS.
              *
-             * @param url the URL pointing to the PFX file.
+             * @param url the absolute HTTPS URL pointing to the PFX file.
              * @return the next stage of the definition
              */
             WithPfxFilePassword withPfxFileFromUrl(String url);

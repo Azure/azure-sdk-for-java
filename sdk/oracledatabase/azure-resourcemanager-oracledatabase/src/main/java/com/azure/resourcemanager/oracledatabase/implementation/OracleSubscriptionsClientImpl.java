@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.oracledatabase.implementation;
 
+import static com.azure.resourcemanager.oracledatabase.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.oracledatabase.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,14 +27,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.oracledatabase.fluent.OracleSubscriptionsClient;
@@ -241,6 +242,8 @@ public final class OracleSubscriptionsClientImpl implements OracleSubscriptionsC
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * List OracleSubscription resources by subscription ID.
      * 
@@ -251,13 +254,12 @@ public final class OracleSubscriptionsClientImpl implements OracleSubscriptionsC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<OracleSubscriptionInner>> listSinglePageAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), accept, context))
-            .<PagedResponse<OracleSubscriptionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -276,18 +278,6 @@ public final class OracleSubscriptionsClientImpl implements OracleSubscriptionsC
     /**
      * List OracleSubscription resources by subscription ID.
      * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a OracleSubscription list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<OracleSubscriptionInner> listSinglePage() {
-        return listSinglePage(Context.NONE);
-    }
-
-    /**
-     * List OracleSubscription resources by subscription ID.
-     * 
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -296,11 +286,9 @@ public final class OracleSubscriptionsClientImpl implements OracleSubscriptionsC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<OracleSubscriptionInner> listSinglePage(Context context) {
-        final String accept = "application/json";
         Response<OracleSubscriptionListResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -328,12 +316,10 @@ public final class OracleSubscriptionsClientImpl implements OracleSubscriptionsC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(OracleSubscriptionInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), APPLICATION_JSON, APPLICATION_JSON, resource, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -362,10 +348,8 @@ public final class OracleSubscriptionsClientImpl implements OracleSubscriptionsC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(OracleSubscriptionInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), contentType, accept, resource, context);
+            this.client.getSubscriptionId(), APPLICATION_JSON, APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -437,11 +421,8 @@ public final class OracleSubscriptionsClientImpl implements OracleSubscriptionsC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<OracleSubscriptionInner>> getWithResponseAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -459,9 +440,8 @@ public final class OracleSubscriptionsClientImpl implements OracleSubscriptionsC
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<OracleSubscriptionInner> getWithResponse(Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            accept, context);
+            APPLICATION_JSON, context);
     }
 
     @Override
@@ -482,12 +462,10 @@ public final class OracleSubscriptionsClientImpl implements OracleSubscriptionsC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(OracleSubscriptionUpdate properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), contentType, accept, properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), APPLICATION_JSON, APPLICATION_JSON, properties, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -516,10 +494,8 @@ public final class OracleSubscriptionsClientImpl implements OracleSubscriptionsC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(OracleSubscriptionUpdate properties, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), contentType, accept, properties, context);
+            this.client.getSubscriptionId(), APPLICATION_JSON, APPLICATION_JSON, properties, context);
     }
 
     /**
@@ -591,10 +567,8 @@ public final class OracleSubscriptionsClientImpl implements OracleSubscriptionsC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync() {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), context), () -> this.client.getContext());
     }
 
     /**
@@ -684,11 +658,9 @@ public final class OracleSubscriptionsClientImpl implements OracleSubscriptionsC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> listCloudAccountDetailsWithResponseAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listCloudAccountDetails(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listCloudAccountDetails(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -714,9 +686,8 @@ public final class OracleSubscriptionsClientImpl implements OracleSubscriptionsC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> listCloudAccountDetailsWithResponse(Context context) {
-        final String accept = "application/json";
         return service.listCloudAccountDetailsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), accept, context);
+            this.client.getSubscriptionId(), APPLICATION_JSON, context);
     }
 
     /**
@@ -783,11 +754,9 @@ public final class OracleSubscriptionsClientImpl implements OracleSubscriptionsC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> listSaasSubscriptionDetailsWithResponseAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listSaasSubscriptionDetails(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listSaasSubscriptionDetails(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -813,9 +782,8 @@ public final class OracleSubscriptionsClientImpl implements OracleSubscriptionsC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> listSaasSubscriptionDetailsWithResponse(Context context) {
-        final String accept = "application/json";
         return service.listSaasSubscriptionDetailsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), accept, context);
+            this.client.getSubscriptionId(), APPLICATION_JSON, context);
     }
 
     /**
@@ -883,11 +851,9 @@ public final class OracleSubscriptionsClientImpl implements OracleSubscriptionsC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> listActivationLinksWithResponseAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listActivationLinks(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listActivationLinks(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -913,9 +879,8 @@ public final class OracleSubscriptionsClientImpl implements OracleSubscriptionsC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> listActivationLinksWithResponse(Context context) {
-        final String accept = "application/json";
         return service.listActivationLinksSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), accept, context);
+            this.client.getSubscriptionId(), APPLICATION_JSON, context);
     }
 
     /**
@@ -982,11 +947,9 @@ public final class OracleSubscriptionsClientImpl implements OracleSubscriptionsC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> addAzureSubscriptionsWithResponseAsync(AzureSubscriptions body) {
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.addAzureSubscriptions(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), contentType, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.addAzureSubscriptions(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), APPLICATION_JSON, body, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1015,9 +978,8 @@ public final class OracleSubscriptionsClientImpl implements OracleSubscriptionsC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> addAzureSubscriptionsWithResponse(AzureSubscriptions body, Context context) {
-        final String contentType = "application/json";
         return service.addAzureSubscriptionsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), contentType, body, context);
+            this.client.getSubscriptionId(), APPLICATION_JSON, body, context);
     }
 
     /**
@@ -1087,13 +1049,10 @@ public final class OracleSubscriptionsClientImpl implements OracleSubscriptionsC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<OracleSubscriptionInner>> listBySubscriptionNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<OracleSubscriptionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1122,10 +1081,8 @@ public final class OracleSubscriptionsClientImpl implements OracleSubscriptionsC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<OracleSubscriptionInner> listBySubscriptionNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<OracleSubscriptionListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

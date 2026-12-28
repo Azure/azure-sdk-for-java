@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.appcontainers.implementation;
 
+import static com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,7 +21,6 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.appcontainers.fluent.ManagedEnvironmentDiagnosticsClient;
 import com.azure.resourcemanager.appcontainers.fluent.models.DiagnosticsCollectionInner;
 import com.azure.resourcemanager.appcontainers.fluent.models.DiagnosticsInner;
@@ -99,6 +100,8 @@ public final class ManagedEnvironmentDiagnosticsClientImpl implements ManagedEnv
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get the list of diagnostics for a given Managed Environment.
      * 
@@ -117,11 +120,10 @@ public final class ManagedEnvironmentDiagnosticsClientImpl implements ManagedEnv
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DiagnosticsCollectionInner>> listDetectorsWithResponseAsync(String resourceGroupName,
         String environmentName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listDetectors(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, environmentName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listDetectors(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, environmentName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -149,9 +151,8 @@ public final class ManagedEnvironmentDiagnosticsClientImpl implements ManagedEnv
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DiagnosticsCollectionInner> listDetectorsWithResponse(String resourceGroupName,
         String environmentName, Context context) {
-        final String accept = "application/json";
         return service.listDetectorsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, environmentName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, environmentName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -179,11 +180,9 @@ public final class ManagedEnvironmentDiagnosticsClientImpl implements ManagedEnv
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DiagnosticsInner>> getDetectorWithResponseAsync(String resourceGroupName,
         String environmentName, String detectorName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getDetector(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, environmentName, detectorName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getDetector(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, environmentName, detectorName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -213,9 +212,9 @@ public final class ManagedEnvironmentDiagnosticsClientImpl implements ManagedEnv
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DiagnosticsInner> getDetectorWithResponse(String resourceGroupName, String environmentName,
         String detectorName, Context context) {
-        final String accept = "application/json";
         return service.getDetectorSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, environmentName, detectorName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, environmentName, detectorName, APPLICATION_JSON,
+            context);
     }
 
     @Override

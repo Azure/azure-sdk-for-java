@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.computelimit.implementation;
 
+import static com.azure.resourcemanager.computelimit.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.computelimit.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,12 +26,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.computelimit.fluent.SharedLimitCapsClient;
 import com.azure.resourcemanager.computelimit.fluent.models.SetMemberCapOverridesResultInner;
 import com.azure.resourcemanager.computelimit.fluent.models.SharedLimitCapInner;
@@ -173,6 +174,8 @@ public final class SharedLimitCapsClientImpl implements SharedLimitCapsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets the shared limit cap configuration for a VM family, as visible to the caller's subscription.
      * 
@@ -186,11 +189,10 @@ public final class SharedLimitCapsClientImpl implements SharedLimitCapsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SharedLimitCapInner>> getWithResponseAsync(String location, String vmFamilyName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, vmFamilyName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), location, vmFamilyName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -212,9 +214,8 @@ public final class SharedLimitCapsClientImpl implements SharedLimitCapsClient {
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SharedLimitCapInner> getWithResponse(String location, String vmFamilyName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            location, vmFamilyName, accept, context);
+            location, vmFamilyName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -238,12 +239,9 @@ public final class SharedLimitCapsClientImpl implements SharedLimitCapsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SharedLimitCapInner>> createOrUpdateWithResponseAsync(String location, String vmFamilyName,
         SharedLimitCapInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, vmFamilyName, contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), location, vmFamilyName, APPLICATION_JSON, APPLICATION_JSON, resource,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -269,10 +267,9 @@ public final class SharedLimitCapsClientImpl implements SharedLimitCapsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SharedLimitCapInner> createOrUpdateWithResponse(String location, String vmFamilyName,
         SharedLimitCapInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), location, vmFamilyName, contentType, accept, resource, context);
+            this.client.getSubscriptionId(), location, vmFamilyName, APPLICATION_JSON, APPLICATION_JSON, resource,
+            context);
     }
 
     @Override
@@ -294,10 +291,8 @@ public final class SharedLimitCapsClientImpl implements SharedLimitCapsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String location, String vmFamilyName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, vmFamilyName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), location, vmFamilyName, context), () -> this.client.getContext());
     }
 
     /**
@@ -342,13 +337,12 @@ public final class SharedLimitCapsClientImpl implements SharedLimitCapsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SharedLimitCapInner>>
         listBySubscriptionLocationResourceSinglePageAsync(String location) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listBySubscriptionLocationResource(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), location, accept, context))
-            .<PagedResponse<SharedLimitCapInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listBySubscriptionLocationResource(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), location, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -370,20 +364,6 @@ public final class SharedLimitCapsClientImpl implements SharedLimitCapsClient {
      * Lists all shared limit cap configurations visible to the caller's subscription.
      * 
      * @param location The name of the Azure region.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a SharedLimitCap list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<SharedLimitCapInner> listBySubscriptionLocationResourceSinglePage(String location) {
-        return listBySubscriptionLocationResourceSinglePage(location, Context.NONE);
-    }
-
-    /**
-     * Lists all shared limit cap configurations visible to the caller's subscription.
-     * 
-     * @param location The name of the Azure region.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -393,12 +373,10 @@ public final class SharedLimitCapsClientImpl implements SharedLimitCapsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SharedLimitCapInner> listBySubscriptionLocationResourceSinglePage(String location,
         Context context) {
-        final String accept = "application/json";
         Response<SharedLimitCapListResult> res
             = service.listBySubscriptionLocationResourceSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), location, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -431,13 +409,9 @@ public final class SharedLimitCapsClientImpl implements SharedLimitCapsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SetMemberCapOverridesResultInner>> setMemberCapOverridesWithResponseAsync(String location,
         String vmFamilyName, SetMemberCapOverridesRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.setMemberCapOverrides(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), location, vmFamilyName, contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.setMemberCapOverrides(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), location, vmFamilyName, APPLICATION_JSON,
+            APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -464,10 +438,8 @@ public final class SharedLimitCapsClientImpl implements SharedLimitCapsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SetMemberCapOverridesResultInner> setMemberCapOverridesWithResponse(String location,
         String vmFamilyName, SetMemberCapOverridesRequest body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.setMemberCapOverridesSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), location, vmFamilyName, contentType, accept, body, context);
+            this.client.getSubscriptionId(), location, vmFamilyName, APPLICATION_JSON, APPLICATION_JSON, body, context);
     }
 
     @Override
@@ -490,13 +462,11 @@ public final class SharedLimitCapsClientImpl implements SharedLimitCapsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SharedLimitCapInner>>
         listBySubscriptionLocationResourceNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listBySubscriptionLocationResourceNext(nextLink, this.client.getEndpoint(),
-                accept, context))
-            .<PagedResponse<SharedLimitCapInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listBySubscriptionLocationResourceNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -526,10 +496,8 @@ public final class SharedLimitCapsClientImpl implements SharedLimitCapsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SharedLimitCapInner> listBySubscriptionLocationResourceNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
-        Response<SharedLimitCapListResult> res
-            = service.listBySubscriptionLocationResourceNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<SharedLimitCapListResult> res = service.listBySubscriptionLocationResourceNextSync(nextLink,
+            this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

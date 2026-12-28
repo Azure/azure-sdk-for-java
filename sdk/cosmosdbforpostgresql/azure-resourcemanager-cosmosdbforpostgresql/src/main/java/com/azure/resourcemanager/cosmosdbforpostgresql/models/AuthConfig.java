@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cosmosdbforpostgresql.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -93,12 +92,8 @@ public final class AuthConfig implements JsonSerializable<AuthConfig> {
      * @throws IOException If an error occurs while reading the AuthConfig.
      */
     public static AuthConfig fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AuthConfig deserializedAuthConfig = new AuthConfig();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cosmosdbforpostgresql.implementation.ResourceManagerUtils
+            .readObject(jsonReader, AuthConfig::new, (deserializedAuthConfig, fieldName, reader) -> {
                 if ("activeDirectoryAuth".equals(fieldName)) {
                     deserializedAuthConfig.activeDirectoryAuth = ActiveDirectoryAuth.fromString(reader.getString());
                 } else if ("passwordAuth".equals(fieldName)) {
@@ -106,9 +101,6 @@ public final class AuthConfig implements JsonSerializable<AuthConfig> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAuthConfig;
-        });
+            });
     }
 }

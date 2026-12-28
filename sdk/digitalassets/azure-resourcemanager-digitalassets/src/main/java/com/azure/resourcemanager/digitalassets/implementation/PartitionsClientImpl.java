@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.digitalassets.implementation;
 
+import static com.azure.resourcemanager.digitalassets.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.digitalassets.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.digitalassets.fluent.PartitionsClient;
@@ -184,6 +185,8 @@ public final class PartitionsClientImpl implements PartitionsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a Partition.
      * 
@@ -198,11 +201,9 @@ public final class PartitionsClientImpl implements PartitionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<PartitionInner>> getWithResponseAsync(String resourceGroupName, String zkpRollupName,
         String partitionName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, zkpRollupName, partitionName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, zkpRollupName, partitionName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -226,9 +227,8 @@ public final class PartitionsClientImpl implements PartitionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<PartitionInner> getWithResponse(String resourceGroupName, String zkpRollupName,
         String partitionName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, zkpRollupName, partitionName, accept, context);
+            resourceGroupName, zkpRollupName, partitionName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -253,13 +253,9 @@ public final class PartitionsClientImpl implements PartitionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String zkpRollupName, String partitionName, PartitionInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, zkpRollupName, partitionName, contentType, accept,
-                resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, zkpRollupName, partitionName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -296,11 +292,9 @@ public final class PartitionsClientImpl implements PartitionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String zkpRollupName,
         String partitionName, PartitionInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, zkpRollupName, partitionName, contentType, accept,
-            resource, context);
+            this.client.getSubscriptionId(), resourceGroupName, zkpRollupName, partitionName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -391,13 +385,9 @@ public final class PartitionsClientImpl implements PartitionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<PartitionInner>> updateWithResponseAsync(String resourceGroupName, String zkpRollupName,
         String partitionName, PartitionTagsUpdate properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, zkpRollupName, partitionName, contentType, accept,
-                properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, zkpRollupName, partitionName, APPLICATION_JSON,
+            APPLICATION_JSON, properties, context), () -> this.client.getContext());
     }
 
     /**
@@ -423,11 +413,9 @@ public final class PartitionsClientImpl implements PartitionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<PartitionInner> updateWithResponse(String resourceGroupName, String zkpRollupName,
         String partitionName, PartitionTagsUpdate properties, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, zkpRollupName, partitionName, contentType, accept,
-            properties, context);
+            this.client.getSubscriptionId(), resourceGroupName, zkpRollupName, partitionName, APPLICATION_JSON,
+            APPLICATION_JSON, properties, context);
     }
 
     @Override
@@ -451,10 +439,10 @@ public final class PartitionsClientImpl implements PartitionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String zkpRollupName,
         String partitionName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, zkpRollupName, partitionName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, zkpRollupName, partitionName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -571,13 +559,12 @@ public final class PartitionsClientImpl implements PartitionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<PartitionInner>> listByParentSinglePageAsync(String resourceGroupName,
         String zkpRollupName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByParent(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, zkpRollupName, accept, context))
-            .<PagedResponse<PartitionInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByParent(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, zkpRollupName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -601,21 +588,6 @@ public final class PartitionsClientImpl implements PartitionsClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param zkpRollupName The name of the ZKP rollup resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Partition list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<PartitionInner> listByParentSinglePage(String resourceGroupName, String zkpRollupName) {
-        return listByParentSinglePage(resourceGroupName, zkpRollupName, Context.NONE);
-    }
-
-    /**
-     * List Partition resources by ZkpRollup.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param zkpRollupName The name of the ZKP rollup resource.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -625,12 +597,10 @@ public final class PartitionsClientImpl implements PartitionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<PartitionInner> listByParentSinglePage(String resourceGroupName, String zkpRollupName,
         Context context) {
-        final String accept = "application/json";
         Response<PartitionListResult> res
             = service.listByParentSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, zkpRollupName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, zkpRollupName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -658,12 +628,10 @@ public final class PartitionsClientImpl implements PartitionsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<PartitionInner>> listByParentNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByParentNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<PartitionInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByParentNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -692,10 +660,8 @@ public final class PartitionsClientImpl implements PartitionsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<PartitionInner> listByParentNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<PartitionListResult> res
-            = service.listByParentNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByParentNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

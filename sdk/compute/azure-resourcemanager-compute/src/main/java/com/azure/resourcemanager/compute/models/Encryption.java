@@ -7,7 +7,6 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -102,12 +101,8 @@ public final class Encryption implements JsonSerializable<Encryption> {
      * @throws IOException If an error occurs while reading the Encryption.
      */
     public static Encryption fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            Encryption deserializedEncryption = new Encryption();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            Encryption::new, (deserializedEncryption, fieldName, reader) -> {
                 if ("diskEncryptionSetId".equals(fieldName)) {
                     deserializedEncryption.diskEncryptionSetId = reader.getString();
                 } else if ("type".equals(fieldName)) {
@@ -115,9 +110,6 @@ public final class Encryption implements JsonSerializable<Encryption> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedEncryption;
-        });
+            });
     }
 }

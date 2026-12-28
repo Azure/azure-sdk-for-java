@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -83,12 +82,8 @@ public final class SwitchDetail implements JsonSerializable<SwitchDetail> {
      * @throws IOException If an error occurs while reading the SwitchDetail.
      */
     public static SwitchDetail fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SwitchDetail deserializedSwitchDetail = new SwitchDetail();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SwitchDetail::new, (deserializedSwitchDetail, fieldName, reader) -> {
                 if ("switchName".equals(fieldName)) {
                     deserializedSwitchDetail.switchName = reader.getString();
                 } else if ("switchType".equals(fieldName)) {
@@ -99,9 +94,6 @@ public final class SwitchDetail implements JsonSerializable<SwitchDetail> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSwitchDetail;
-        });
+            });
     }
 }

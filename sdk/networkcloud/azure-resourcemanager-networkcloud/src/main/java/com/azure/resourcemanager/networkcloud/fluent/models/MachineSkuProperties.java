@@ -7,7 +7,6 @@ package com.azure.resourcemanager.networkcloud.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.networkcloud.models.BootstrapProtocol;
 import com.azure.resourcemanager.networkcloud.models.MachineDisk;
@@ -198,12 +197,8 @@ public final class MachineSkuProperties implements JsonSerializable<MachineSkuPr
      * @throws IOException If an error occurs while reading the MachineSkuProperties.
      */
     public static MachineSkuProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MachineSkuProperties deserializedMachineSkuProperties = new MachineSkuProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.networkcloud.implementation.ResourceManagerUtils.readObject(jsonReader,
+            MachineSkuProperties::new, (deserializedMachineSkuProperties, fieldName, reader) -> {
                 if ("bootstrapProtocol".equals(fieldName)) {
                     deserializedMachineSkuProperties.bootstrapProtocol
                         = BootstrapProtocol.fromString(reader.getString());
@@ -233,9 +228,6 @@ public final class MachineSkuProperties implements JsonSerializable<MachineSkuPr
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMachineSkuProperties;
-        });
+            });
     }
 }

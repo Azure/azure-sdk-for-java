@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.confluent.implementation;
 
+import static com.azure.resourcemanager.confluent.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,7 +26,6 @@ import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.confluent.fluent.EnvironmentsClient;
@@ -108,6 +109,8 @@ public final class EnvironmentsClientImpl implements EnvironmentsClient {
             Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Create confluent environment.
      * 
@@ -124,12 +127,9 @@ public final class EnvironmentsClientImpl implements EnvironmentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SCEnvironmentRecordInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String organizationName, String environmentId, SCEnvironmentRecordInner body) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, organizationName, environmentId, accept, body,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, organizationName, environmentId, APPLICATION_JSON, body,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -156,9 +156,9 @@ public final class EnvironmentsClientImpl implements EnvironmentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SCEnvironmentRecordInner> createOrUpdateWithResponse(String resourceGroupName,
         String organizationName, String environmentId, SCEnvironmentRecordInner body, Context context) {
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, organizationName, environmentId, accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, organizationName, environmentId, APPLICATION_JSON, body,
+            context);
     }
 
     @Override
@@ -184,10 +184,10 @@ public final class EnvironmentsClientImpl implements EnvironmentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String organizationName,
         String environmentId) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, organizationName, environmentId, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, organizationName, environmentId, context),
+            () -> this.client.getContext());
     }
 
     /**

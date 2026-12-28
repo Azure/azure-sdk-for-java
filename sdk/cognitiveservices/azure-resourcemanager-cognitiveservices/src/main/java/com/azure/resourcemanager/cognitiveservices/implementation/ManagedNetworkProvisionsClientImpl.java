@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.cognitiveservices.implementation;
 
+import static com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -23,7 +25,6 @@ import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.cognitiveservices.fluent.ManagedNetworkProvisionsClient;
@@ -86,6 +87,8 @@ public final class ManagedNetworkProvisionsClientImpl implements ManagedNetworkP
             @BodyParam("application/json") ManagedNetworkProvisionOptions body, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Provisions the managed network of a cognitive services account.
      * 
@@ -102,12 +105,9 @@ public final class ManagedNetworkProvisionsClientImpl implements ManagedNetworkP
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> provisionManagedNetworkWithResponseAsync(String resourceGroupName,
         String accountName, String managedNetworkName, ManagedNetworkProvisionOptions body) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.provisionManagedNetwork(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accountName,
-                managedNetworkName, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.provisionManagedNetwork(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accountName,
+            managedNetworkName, APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -147,9 +147,9 @@ public final class ManagedNetworkProvisionsClientImpl implements ManagedNetworkP
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> provisionManagedNetworkWithResponse(String resourceGroupName, String accountName,
         String managedNetworkName, ManagedNetworkProvisionOptions body, Context context) {
-        final String accept = "application/json";
         return service.provisionManagedNetworkSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, managedNetworkName, accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, accountName, managedNetworkName, APPLICATION_JSON, body,
+            context);
     }
 
     /**
@@ -197,26 +197,6 @@ public final class ManagedNetworkProvisionsClientImpl implements ManagedNetworkP
         return this.client.<ManagedNetworkProvisionStatusInner, ManagedNetworkProvisionStatusInner>getLroResult(mono,
             this.client.getHttpPipeline(), ManagedNetworkProvisionStatusInner.class,
             ManagedNetworkProvisionStatusInner.class, this.client.getContext());
-    }
-
-    /**
-     * Provisions the managed network of a cognitive services account.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param managedNetworkName Name of the managedNetwork associated with the cognitive services account. Only
-     * 'default' is supported.
-     * @param body Managed Network Provisioning Options for a cognitive services account.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<ManagedNetworkProvisionStatusInner>, ManagedNetworkProvisionStatusInner>
-        beginProvisionManagedNetwork(String resourceGroupName, String accountName, String managedNetworkName,
-            ManagedNetworkProvisionOptions body) {
-        return beginProvisionManagedNetwork(resourceGroupName, accountName, managedNetworkName, body, Context.NONE);
     }
 
     @Override

@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.azurestackhci.vm.implementation;
 
+import static com.azure.resourcemanager.azurestackhci.vm.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.azurestackhci.vm.fluent.AttestationStatusesClient;
 import com.azure.resourcemanager.azurestackhci.vm.fluent.models.AttestationStatusInner;
 import reactor.core.publisher.Mono;
@@ -76,6 +77,8 @@ public final class AttestationStatusesClientImpl implements AttestationStatusesC
             Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Implements AttestationStatus GET method.
      * 
@@ -88,11 +91,8 @@ public final class AttestationStatusesClientImpl implements AttestationStatusesC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AttestationStatusInner>> getWithResponseAsync(String resourceUri) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-                accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -112,8 +112,8 @@ public final class AttestationStatusesClientImpl implements AttestationStatusesC
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AttestationStatusInner> getWithResponse(String resourceUri, Context context) {
-        final String accept = "application/json";
-        return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, accept, context);
+        return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, APPLICATION_JSON,
+            context);
     }
 
     @Override

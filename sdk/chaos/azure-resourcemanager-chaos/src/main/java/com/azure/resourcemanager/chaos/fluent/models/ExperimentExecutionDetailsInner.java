@@ -7,7 +7,6 @@ package com.azure.resourcemanager.chaos.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.chaos.models.ExperimentExecutionDetailsPropertiesRunInformation;
 import com.azure.resourcemanager.chaos.models.ProvisioningState;
@@ -162,13 +161,8 @@ public final class ExperimentExecutionDetailsInner implements JsonSerializable<E
      * @throws IOException If an error occurs while reading the ExperimentExecutionDetailsInner.
      */
     public static ExperimentExecutionDetailsInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ExperimentExecutionDetailsInner deserializedExperimentExecutionDetailsInner
-                = new ExperimentExecutionDetailsInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.chaos.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ExperimentExecutionDetailsInner::new, (deserializedExperimentExecutionDetailsInner, fieldName, reader) -> {
                 if ("type".equals(fieldName)) {
                     deserializedExperimentExecutionDetailsInner.type = reader.getString();
                 } else if ("id".equals(fieldName)) {
@@ -181,9 +175,6 @@ public final class ExperimentExecutionDetailsInner implements JsonSerializable<E
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedExperimentExecutionDetailsInner;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerregistry.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -101,12 +100,8 @@ public final class LoggingProperties implements JsonSerializable<LoggingProperti
      * @throws IOException If an error occurs while reading the LoggingProperties.
      */
     public static LoggingProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            LoggingProperties deserializedLoggingProperties = new LoggingProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerregistry.implementation.ResourceManagerUtils.readObject(jsonReader,
+            LoggingProperties::new, (deserializedLoggingProperties, fieldName, reader) -> {
                 if ("logLevel".equals(fieldName)) {
                     deserializedLoggingProperties.logLevel = LogLevel.fromString(reader.getString());
                 } else if ("auditLogStatus".equals(fieldName)) {
@@ -114,9 +109,6 @@ public final class LoggingProperties implements JsonSerializable<LoggingProperti
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedLoggingProperties;
-        });
+            });
     }
 }

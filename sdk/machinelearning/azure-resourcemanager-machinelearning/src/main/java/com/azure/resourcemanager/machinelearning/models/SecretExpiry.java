@@ -7,7 +7,6 @@ package com.azure.resourcemanager.machinelearning.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,12 +91,8 @@ public final class SecretExpiry implements JsonSerializable<SecretExpiry> {
      * @throws IOException If an error occurs while reading the SecretExpiry.
      */
     public static SecretExpiry fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SecretExpiry deserializedSecretExpiry = new SecretExpiry();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.machinelearning.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SecretExpiry::new, (deserializedSecretExpiry, fieldName, reader) -> {
                 if ("expirableSecret".equals(fieldName)) {
                     deserializedSecretExpiry.expirableSecret = reader.getNullable(JsonReader::getBoolean);
                 } else if ("expireAfterHours".equals(fieldName)) {
@@ -105,9 +100,6 @@ public final class SecretExpiry implements JsonSerializable<SecretExpiry> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSecretExpiry;
-        });
+            });
     }
 }

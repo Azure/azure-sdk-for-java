@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.azurestackhci.vm.implementation;
 
+import static com.azure.resourcemanager.azurestackhci.vm.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.azurestackhci.vm.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,19 +27,19 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.azurestackhci.vm.fluent.VirtualMachineInstancesClient;
+import com.azure.resourcemanager.azurestackhci.vm.fluent.models.OperationStatusResultInner;
 import com.azure.resourcemanager.azurestackhci.vm.fluent.models.VirtualMachineInstanceInner;
 import com.azure.resourcemanager.azurestackhci.vm.implementation.models.VirtualMachineInstanceListResult;
+import com.azure.resourcemanager.azurestackhci.vm.models.PowerOffVirtualMachineOptions;
 import com.azure.resourcemanager.azurestackhci.vm.models.VirtualMachineInstanceUpdateRequest;
 import java.nio.ByteBuffer;
 import reactor.core.publisher.Flux;
@@ -242,6 +245,24 @@ public final class VirtualMachineInstancesClientImpl implements VirtualMachineIn
             @QueryParam("api-version") String apiVersion,
             @PathParam(value = "resourceUri", encoded = true) String resourceUri, Context context);
 
+        @Post("/{resourceUri}/providers/Microsoft.AzureStackHCI/virtualMachineInstances/default/powerOff")
+        @ExpectedResponses({ 200, 202 })
+        @UnexpectedResponseExceptionType(ManagementException.class)
+        Mono<Response<Flux<ByteBuffer>>> powerOff(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion,
+            @PathParam(value = "resourceUri", encoded = true) String resourceUri,
+            @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
+            @BodyParam("application/json") PowerOffVirtualMachineOptions body, Context context);
+
+        @Post("/{resourceUri}/providers/Microsoft.AzureStackHCI/virtualMachineInstances/default/powerOff")
+        @ExpectedResponses({ 200, 202 })
+        @UnexpectedResponseExceptionType(ManagementException.class)
+        Response<BinaryData> powerOffSync(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion,
+            @PathParam(value = "resourceUri", encoded = true) String resourceUri,
+            @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
+            @BodyParam("application/json") PowerOffVirtualMachineOptions body, Context context);
+
         @Headers({ "Content-Type: application/json" })
         @Get("{nextLink}")
         @ExpectedResponses({ 200 })
@@ -259,6 +280,8 @@ public final class VirtualMachineInstancesClientImpl implements VirtualMachineIn
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets a virtual machine instance.
      * 
@@ -270,11 +293,8 @@ public final class VirtualMachineInstancesClientImpl implements VirtualMachineIn
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<VirtualMachineInstanceInner>> getWithResponseAsync(String resourceUri) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-                accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -294,8 +314,8 @@ public final class VirtualMachineInstancesClientImpl implements VirtualMachineIn
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<VirtualMachineInstanceInner> getWithResponse(String resourceUri, Context context) {
-        final String accept = "application/json";
-        return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, accept, context);
+        return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, APPLICATION_JSON,
+            context);
     }
 
     @Override
@@ -319,12 +339,8 @@ public final class VirtualMachineInstancesClientImpl implements VirtualMachineIn
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceUri,
         VirtualMachineInstanceInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                resourceUri, contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            resourceUri, APPLICATION_JSON, APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -358,10 +374,8 @@ public final class VirtualMachineInstancesClientImpl implements VirtualMachineIn
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceUri, VirtualMachineInstanceInner resource,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-            contentType, accept, resource, context);
+            APPLICATION_JSON, APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -444,12 +458,8 @@ public final class VirtualMachineInstancesClientImpl implements VirtualMachineIn
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceUri,
         VirtualMachineInstanceUpdateRequest properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-                contentType, accept, properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            resourceUri, APPLICATION_JSON, APPLICATION_JSON, properties, context), () -> this.client.getContext());
     }
 
     /**
@@ -482,10 +492,8 @@ public final class VirtualMachineInstancesClientImpl implements VirtualMachineIn
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceUri, VirtualMachineInstanceUpdateRequest properties,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, contentType,
-            accept, properties, context);
+        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, APPLICATION_JSON,
+            APPLICATION_JSON, properties, context);
     }
 
     /**
@@ -563,10 +571,9 @@ public final class VirtualMachineInstancesClientImpl implements VirtualMachineIn
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceUri) {
-        return FluxUtil
-            .withContext(
-                context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -665,13 +672,11 @@ public final class VirtualMachineInstancesClientImpl implements VirtualMachineIn
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<VirtualMachineInstanceInner>> listSinglePageAsync(String resourceUri) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-                accept, context))
-            .<PagedResponse<VirtualMachineInstanceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -692,20 +697,6 @@ public final class VirtualMachineInstancesClientImpl implements VirtualMachineIn
      * Lists all of the virtual machine instances within the specified parent resource.
      * 
      * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a VirtualMachineInstance list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<VirtualMachineInstanceInner> listSinglePage(String resourceUri) {
-        return listSinglePage(resourceUri, Context.NONE);
-    }
-
-    /**
-     * Lists all of the virtual machine instances within the specified parent resource.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -714,11 +705,9 @@ public final class VirtualMachineInstancesClientImpl implements VirtualMachineIn
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<VirtualMachineInstanceInner> listSinglePage(String resourceUri, Context context) {
-        final String accept = "application/json";
-        Response<VirtualMachineInstanceListResult> res
-            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<VirtualMachineInstanceListResult> res = service.listSync(this.client.getEndpoint(),
+            this.client.getApiVersion(), resourceUri, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -745,10 +734,9 @@ public final class VirtualMachineInstancesClientImpl implements VirtualMachineIn
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> startWithResponseAsync(String resourceUri) {
-        return FluxUtil
-            .withContext(
-                context -> service.start(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.start(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -846,10 +834,9 @@ public final class VirtualMachineInstancesClientImpl implements VirtualMachineIn
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> stopWithResponseAsync(String resourceUri) {
-        return FluxUtil
-            .withContext(
-                context -> service.stop(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.stop(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -947,9 +934,9 @@ public final class VirtualMachineInstancesClientImpl implements VirtualMachineIn
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> restartWithResponseAsync(String resourceUri) {
-        return FluxUtil.withContext(
-            context -> service.restart(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.restart(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1047,10 +1034,9 @@ public final class VirtualMachineInstancesClientImpl implements VirtualMachineIn
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> pauseWithResponseAsync(String resourceUri) {
-        return FluxUtil
-            .withContext(
-                context -> service.pause(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.pause(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1148,10 +1134,9 @@ public final class VirtualMachineInstancesClientImpl implements VirtualMachineIn
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> saveWithResponseAsync(String resourceUri) {
-        return FluxUtil
-            .withContext(
-                context -> service.save(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.save(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1239,6 +1224,120 @@ public final class VirtualMachineInstancesClientImpl implements VirtualMachineIn
     }
 
     /**
+     * The operation to power off a virtual machine instance.
+     * 
+     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
+     * @param body The content of the action request.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the current status of an async operation along with {@link Response} on successful completion of
+     * {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<Response<Flux<ByteBuffer>>> powerOffWithResponseAsync(String resourceUri,
+        PowerOffVirtualMachineOptions body) {
+        return withContext(context -> service.powerOff(this.client.getEndpoint(), this.client.getApiVersion(),
+            resourceUri, APPLICATION_JSON, APPLICATION_JSON, body, context), () -> this.client.getContext());
+    }
+
+    /**
+     * The operation to power off a virtual machine instance.
+     * 
+     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
+     * @param body The content of the action request.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the current status of an async operation along with {@link Response}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Response<BinaryData> powerOffWithResponse(String resourceUri, PowerOffVirtualMachineOptions body) {
+        return powerOffWithResponse(resourceUri, body, Context.NONE);
+    }
+
+    /**
+     * The operation to power off a virtual machine instance.
+     * 
+     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
+     * @param body The content of the action request.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the current status of an async operation along with {@link Response}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Response<BinaryData> powerOffWithResponse(String resourceUri, PowerOffVirtualMachineOptions body,
+        Context context) {
+        return service.powerOffSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
+            APPLICATION_JSON, APPLICATION_JSON, body, context);
+    }
+
+    /**
+     * The operation to power off a virtual machine instance.
+     * 
+     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
+     * @param body The content of the action request.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of the current status of an async operation.
+     */
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    private PollerFlux<PollResult<OperationStatusResultInner>, OperationStatusResultInner>
+        beginPowerOffAsync(String resourceUri, PowerOffVirtualMachineOptions body) {
+        Mono<Response<Flux<ByteBuffer>>> mono = powerOffWithResponseAsync(resourceUri, body);
+        return this.client.<OperationStatusResultInner, OperationStatusResultInner>getLroResult(mono,
+            this.client.getHttpPipeline(), OperationStatusResultInner.class, OperationStatusResultInner.class,
+            this.client.getContext());
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public SyncPoller<PollResult<OperationStatusResultInner>, OperationStatusResultInner>
+        beginPowerOff(String resourceUri, PowerOffVirtualMachineOptions body) {
+        return beginPowerOff(resourceUri, body, Context.NONE);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public SyncPoller<PollResult<OperationStatusResultInner>, OperationStatusResultInner>
+        beginPowerOff(String resourceUri, PowerOffVirtualMachineOptions body, Context context) {
+        Response<BinaryData> response = powerOffWithResponse(resourceUri, body, context);
+        return this.client.<OperationStatusResultInner, OperationStatusResultInner>getLroResult(response,
+            OperationStatusResultInner.class, OperationStatusResultInner.class, context);
+    }
+
+    /**
+     * The operation to power off a virtual machine instance.
+     * 
+     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
+     * @param body The content of the action request.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the current status of an async operation on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<OperationStatusResultInner> powerOffAsync(String resourceUri, PowerOffVirtualMachineOptions body) {
+        return beginPowerOffAsync(resourceUri, body).last().flatMap(this.client::getLroFinalResultOrError);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public OperationStatusResultInner powerOff(String resourceUri, PowerOffVirtualMachineOptions body) {
+        return powerOff(resourceUri, body, Context.NONE);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public OperationStatusResultInner powerOff(String resourceUri, PowerOffVirtualMachineOptions body,
+        Context context) {
+        return this.client.getLroFinalResultOrError(beginPowerOff(resourceUri, body, context));
+    }
+
+    /**
      * Get the next page of items.
      * 
      * @param nextLink The URL to get the next list of items.
@@ -1250,11 +1349,10 @@ public final class VirtualMachineInstancesClientImpl implements VirtualMachineIn
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<VirtualMachineInstanceInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<VirtualMachineInstanceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1283,10 +1381,8 @@ public final class VirtualMachineInstancesClientImpl implements VirtualMachineIn
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<VirtualMachineInstanceInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<VirtualMachineInstanceListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

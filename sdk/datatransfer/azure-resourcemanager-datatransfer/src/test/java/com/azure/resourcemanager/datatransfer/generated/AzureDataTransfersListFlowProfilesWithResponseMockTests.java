@@ -24,7 +24,7 @@ public final class AzureDataTransfersListFlowProfilesWithResponseMockTests {
     @Test
     public void testListFlowProfilesWithResponse() throws Exception {
         String responseStr
-            = "{\"value\":[{\"pipeline\":\"zlrqhbjnqogdx\",\"name\":\"bsfp\",\"replicationScenario\":\"Stream\",\"flowProfileId\":\"x\",\"status\":\"Enabled\",\"description\":\"lflec\"},{\"pipeline\":\"minxojjluxxdh\",\"name\":\"lzzdz\",\"replicationScenario\":\"Complex\",\"flowProfileId\":\"jmueza\",\"status\":\"Obsolete\",\"description\":\"vribqlotokht\"}]}";
+            = "{\"value\":[{\"pipeline\":\"gvydjufbnklblaxp\",\"name\":\"gjwdab\",\"replicationScenario\":\"Messaging\",\"flowProfileId\":\"fdxaglzfytlbtlq\",\"status\":\"Obsolete\",\"description\":\"pxouvmr\"},{\"pipeline\":\"iflikyypzkgxfx\",\"name\":\"myrqsdbpokszan\",\"replicationScenario\":\"Stream\",\"flowProfileId\":\"wgpterdiuw\",\"status\":\"Obsolete\",\"description\":\"rkskwztsdetjy\"},{\"pipeline\":\"owifcqpolzkgysd\",\"name\":\"zyybzo\",\"replicationScenario\":\"Files\",\"flowProfileId\":\"v\",\"status\":\"Enabled\",\"description\":\"ptvdxxheigm\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -34,15 +34,15 @@ public final class AzureDataTransfersListFlowProfilesWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         FlowProfilesListResult response = manager.azureDataTransfers()
-            .listFlowProfilesWithResponse(new ListFlowProfilesRequest().withPipeline("cvuq"),
+            .listFlowProfilesWithResponse(new ListFlowProfilesRequest().withPipeline("zz"),
                 com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("zlrqhbjnqogdx", response.value().get(0).pipeline());
-        Assertions.assertEquals("bsfp", response.value().get(0).name());
-        Assertions.assertEquals(DataClassType.STREAM, response.value().get(0).replicationScenario());
-        Assertions.assertEquals("x", response.value().get(0).flowProfileId());
-        Assertions.assertEquals(FlowProfileStatus.ENABLED, response.value().get(0).status());
-        Assertions.assertEquals("lflec", response.value().get(0).description());
+        Assertions.assertEquals("gvydjufbnklblaxp", response.value().get(0).pipeline());
+        Assertions.assertEquals("gjwdab", response.value().get(0).name());
+        Assertions.assertEquals(DataClassType.MESSAGING, response.value().get(0).replicationScenario());
+        Assertions.assertEquals("fdxaglzfytlbtlq", response.value().get(0).flowProfileId());
+        Assertions.assertEquals(FlowProfileStatus.OBSOLETE, response.value().get(0).status());
+        Assertions.assertEquals("pxouvmr", response.value().get(0).description());
     }
 }

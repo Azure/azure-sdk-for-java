@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.securityinsights.implementation;
 
+import static com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.securityinsights.fluent.UpdatesClient;
 import com.azure.resourcemanager.securityinsights.fluent.models.RecommendationInner;
 import com.azure.resourcemanager.securityinsights.models.RecommendationPatch;
@@ -78,6 +79,8 @@ public final class UpdatesClientImpl implements UpdatesClient {
             @BodyParam("application/json") RecommendationPatch recommendationPatch, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Patch a recommendation.
      * 
@@ -93,13 +96,9 @@ public final class UpdatesClientImpl implements UpdatesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<RecommendationInner>> recommendationWithResponseAsync(String resourceGroupName,
         String workspaceName, String recommendationId, RecommendationPatch recommendationPatch) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.recommendation(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, recommendationId, contentType,
-                accept, recommendationPatch, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.recommendation(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, recommendationId, APPLICATION_JSON,
+            APPLICATION_JSON, recommendationPatch, context), () -> this.client.getContext());
     }
 
     /**
@@ -125,11 +124,9 @@ public final class UpdatesClientImpl implements UpdatesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<RecommendationInner> recommendationWithResponse(String resourceGroupName, String workspaceName,
         String recommendationId, RecommendationPatch recommendationPatch, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.recommendationSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, recommendationId, contentType, accept,
-            recommendationPatch, context);
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, recommendationId, APPLICATION_JSON,
+            APPLICATION_JSON, recommendationPatch, context);
     }
 
     @Override

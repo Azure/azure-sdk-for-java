@@ -7,7 +7,6 @@ package com.azure.resourcemanager.avs.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -168,12 +167,8 @@ public final class EncryptionKeyVaultProperties implements JsonSerializable<Encr
      * @throws IOException If an error occurs while reading the EncryptionKeyVaultProperties.
      */
     public static EncryptionKeyVaultProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            EncryptionKeyVaultProperties deserializedEncryptionKeyVaultProperties = new EncryptionKeyVaultProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.avs.implementation.ResourceManagerUtils.readObject(jsonReader,
+            EncryptionKeyVaultProperties::new, (deserializedEncryptionKeyVaultProperties, fieldName, reader) -> {
                 if ("keyName".equals(fieldName)) {
                     deserializedEncryptionKeyVaultProperties.keyName = reader.getString();
                 } else if ("keyVersion".equals(fieldName)) {
@@ -191,9 +186,6 @@ public final class EncryptionKeyVaultProperties implements JsonSerializable<Encr
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedEncryptionKeyVaultProperties;
-        });
+            });
     }
 }

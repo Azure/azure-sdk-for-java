@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.trafficmanager.models.HeatMapEndpoint;
 import com.azure.resourcemanager.trafficmanager.models.TrafficFlow;
@@ -122,12 +121,8 @@ public final class HeatMapProperties implements JsonSerializable<HeatMapProperti
      * @throws IOException If an error occurs while reading the HeatMapProperties.
      */
     public static HeatMapProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            HeatMapProperties deserializedHeatMapProperties = new HeatMapProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.trafficmanager.implementation.ResourceManagerUtils.readObject(jsonReader,
+            HeatMapProperties::new, (deserializedHeatMapProperties, fieldName, reader) -> {
                 if ("startTime".equals(fieldName)) {
                     deserializedHeatMapProperties.startTime = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
@@ -143,9 +138,6 @@ public final class HeatMapProperties implements JsonSerializable<HeatMapProperti
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedHeatMapProperties;
-        });
+            });
     }
 }

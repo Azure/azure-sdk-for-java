@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.appcontainers.implementation;
 
+import static com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,7 +21,6 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.appcontainers.fluent.ContainerAppsRevisionReplicasClient;
 import com.azure.resourcemanager.appcontainers.fluent.models.ReplicaCollectionInner;
 import com.azure.resourcemanager.appcontainers.fluent.models.ReplicaInner;
@@ -99,6 +100,8 @@ public final class ContainerAppsRevisionReplicasClientImpl implements ContainerA
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a replica for a Container App Revision.
      * 
@@ -115,12 +118,9 @@ public final class ContainerAppsRevisionReplicasClientImpl implements ContainerA
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ReplicaInner>> getReplicaWithResponseAsync(String resourceGroupName, String containerAppName,
         String revisionName, String replicaName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getReplica(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, containerAppName, revisionName, replicaName, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getReplica(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, containerAppName, revisionName, replicaName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -146,10 +146,9 @@ public final class ContainerAppsRevisionReplicasClientImpl implements ContainerA
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ReplicaInner> getReplicaWithResponse(String resourceGroupName, String containerAppName,
         String revisionName, String replicaName, Context context) {
-        final String accept = "application/json";
         return service.getReplicaSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, containerAppName, revisionName, replicaName, accept,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, containerAppName, revisionName, replicaName,
+            APPLICATION_JSON, context);
     }
 
     @Override
@@ -175,11 +174,9 @@ public final class ContainerAppsRevisionReplicasClientImpl implements ContainerA
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ReplicaCollectionInner>> listReplicasWithResponseAsync(String resourceGroupName,
         String containerAppName, String revisionName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listReplicas(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, containerAppName, revisionName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listReplicas(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, containerAppName, revisionName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -204,9 +201,9 @@ public final class ContainerAppsRevisionReplicasClientImpl implements ContainerA
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ReplicaCollectionInner> listReplicasWithResponse(String resourceGroupName, String containerAppName,
         String revisionName, Context context) {
-        final String accept = "application/json";
         return service.listReplicasSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, containerAppName, revisionName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, containerAppName, revisionName, APPLICATION_JSON,
+            context);
     }
 
     @Override

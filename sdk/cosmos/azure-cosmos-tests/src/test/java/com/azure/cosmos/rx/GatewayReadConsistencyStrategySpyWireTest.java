@@ -2,7 +2,6 @@
 // Licensed under the MIT License.
 package com.azure.cosmos.rx;
 
-import com.azure.cosmos.CosmosDatabaseForTest;
 import com.azure.cosmos.ConsistencyLevel;
 import com.azure.cosmos.CosmosAsyncClient;
 import com.azure.cosmos.CosmosAsyncContainer;
@@ -90,6 +89,7 @@ public class GatewayReadConsistencyStrategySpyWireTest {
 
     private CosmosAsyncClient cosmosClient;
     private CosmosAsyncDatabase database;
+    private boolean createdOwnDatabase;
     private CosmosAsyncContainer container;
     private String databaseId;
     private String containerId;
@@ -97,7 +97,7 @@ public class GatewayReadConsistencyStrategySpyWireTest {
     private SpyClientUnderTestFactory.ClientUnderTest v1SpyClient;
     private SpyClientUnderTestFactory.ClientUnderTest v2SpyClient;
 
-    @BeforeClass(groups = {"thinclient"}, timeOut = TIMEOUT)
+    @BeforeClass(groups = {"thinclient"}, timeOut = TestSuiteBase.SETUP_TIMEOUT)
     public void beforeClass() {
         System.setProperty("COSMOS.THINCLIENT_ENABLED", "true");
 
@@ -107,14 +107,20 @@ public class GatewayReadConsistencyStrategySpyWireTest {
             .gatewayMode()
             .buildAsyncClient();
 
-        databaseId = CosmosDatabaseForTest.generateId("readConsistencyStrategySpy");
-        containerId = "testcontainer";
+        containerId = "readConsistencySpy-" + UUID.randomUUID();
 
-        cosmosClient.createDatabaseIfNotExists(databaseId).block();
+        String sharedDbId = TestSuiteBase.getSharedDatabaseId();
+        if (sharedDbId != null) {
+            database = cosmosClient.getDatabase(sharedDbId);
+            createdOwnDatabase = false;
+        } else {
+            database = TestSuiteBase.createTestDatabase(cosmosClient, "readConsistencyStrategySpy");
+            createdOwnDatabase = true;
+        }
+        databaseId = database.getId();
 
         CosmosContainerProperties props = new CosmosContainerProperties(containerId, "/mypk");
         container = TestSuiteBase.createCollection(cosmosClient, databaseId, props);
-        database = cosmosClient.getDatabase(databaseId);
 
         // Seed a document
         ObjectNode doc = com.fasterxml.jackson.databind.node.JsonNodeFactory.instance.objectNode();
@@ -133,12 +139,10 @@ public class GatewayReadConsistencyStrategySpyWireTest {
 
     @AfterClass(groups = {"thinclient"}, alwaysRun = true)
     public void afterClass() {
-        if (database != null) {
-            try {
-                database.delete().block();
-            } catch (Exception e) {
-                logger.warn("Failed to delete test database", e);
-            }
+        if (createdOwnDatabase) {
+            TestSuiteBase.safeDeleteDatabase(database);
+        } else if (database != null && containerId != null) {
+            TestSuiteBase.safeDeleteCollection(database, containerId);
         }
         if (cosmosClient != null) {
             cosmosClient.close();

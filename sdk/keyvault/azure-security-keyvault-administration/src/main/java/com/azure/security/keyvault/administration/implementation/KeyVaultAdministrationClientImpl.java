@@ -558,6 +558,8 @@ public final class KeyVaultAdministrationClientImpl {
             RequestOptions requestOptions, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Returns the status of full backup operation.
      * <p><strong>Response Body Schema</strong></p>
@@ -590,9 +592,8 @@ public final class KeyVaultAdministrationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> fullBackupStatusWithResponseAsync(String jobId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.fullBackupStatus(this.getVaultBaseUrl(),
-            this.getServiceVersion().getVersion(), jobId, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), jobId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -627,9 +628,8 @@ public final class KeyVaultAdministrationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> fullBackupStatusWithResponse(String jobId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.fullBackupStatusSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(), jobId,
-            accept, requestOptions, Context.NONE);
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -679,11 +679,9 @@ public final class KeyVaultAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> fullBackupWithResponseAsync(BinaryData azureStorageBlobContainerUri,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.fullBackup(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
-                contentType, accept, azureStorageBlobContainerUri, requestOptions, context));
+                APPLICATION_JSON, APPLICATION_JSON, azureStorageBlobContainerUri, requestOptions, context));
     }
 
     /**
@@ -733,10 +731,8 @@ public final class KeyVaultAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> fullBackupWithResponse(BinaryData azureStorageBlobContainerUri,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.fullBackupSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(), contentType,
-            accept, azureStorageBlobContainerUri, requestOptions, Context.NONE);
+        return service.fullBackupSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(), APPLICATION_JSON,
+            APPLICATION_JSON, azureStorageBlobContainerUri, requestOptions, Context.NONE);
     }
 
     /**
@@ -1014,11 +1010,9 @@ public final class KeyVaultAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> preFullBackupWithResponseAsync(BinaryData preBackupOperationParameters,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.preFullBackup(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
-                contentType, accept, preBackupOperationParameters, requestOptions, context));
+                APPLICATION_JSON, APPLICATION_JSON, preBackupOperationParameters, requestOptions, context));
     }
 
     /**
@@ -1066,10 +1060,8 @@ public final class KeyVaultAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> preFullBackupWithResponse(BinaryData preBackupOperationParameters,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.preFullBackupSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(), contentType,
-            accept, preBackupOperationParameters, requestOptions, Context.NONE);
+        return service.preFullBackupSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
+            APPLICATION_JSON, APPLICATION_JSON, preBackupOperationParameters, requestOptions, Context.NONE);
     }
 
     /**
@@ -1325,9 +1317,8 @@ public final class KeyVaultAdministrationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> restoreStatusWithResponseAsync(String jobId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.restoreStatus(this.getVaultBaseUrl(),
-            this.getServiceVersion().getVersion(), jobId, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), jobId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -1361,9 +1352,8 @@ public final class KeyVaultAdministrationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> restoreStatusWithResponse(String jobId, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.restoreStatusSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(), jobId, accept,
-            requestOptions, Context.NONE);
+        return service.restoreStatusSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(), jobId,
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -1414,10 +1404,9 @@ public final class KeyVaultAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> fullRestoreOperationWithResponseAsync(BinaryData restoreBlobDetails,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.fullRestoreOperation(this.getVaultBaseUrl(),
-            this.getServiceVersion().getVersion(), contentType, accept, restoreBlobDetails, requestOptions, context));
+        return FluxUtil.withContext(
+            context -> service.fullRestoreOperation(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
+                APPLICATION_JSON, APPLICATION_JSON, restoreBlobDetails, requestOptions, context));
     }
 
     /**
@@ -1468,10 +1457,8 @@ public final class KeyVaultAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> fullRestoreOperationWithResponse(BinaryData restoreBlobDetails,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.fullRestoreOperationSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
-            contentType, accept, restoreBlobDetails, requestOptions, Context.NONE);
+            APPLICATION_JSON, APPLICATION_JSON, restoreBlobDetails, requestOptions, Context.NONE);
     }
 
     /**
@@ -1754,11 +1741,9 @@ public final class KeyVaultAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> preFullRestoreOperationWithResponseAsync(BinaryData preRestoreOperationParameters,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil.withContext(
             context -> service.preFullRestoreOperation(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
-                contentType, accept, preRestoreOperationParameters, requestOptions, context));
+                APPLICATION_JSON, APPLICATION_JSON, preRestoreOperationParameters, requestOptions, context));
     }
 
     /**
@@ -1809,10 +1794,8 @@ public final class KeyVaultAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> preFullRestoreOperationWithResponse(BinaryData preRestoreOperationParameters,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.preFullRestoreOperationSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
-            contentType, accept, preRestoreOperationParameters, requestOptions, Context.NONE);
+            APPLICATION_JSON, APPLICATION_JSON, preRestoreOperationParameters, requestOptions, Context.NONE);
     }
 
     /**
@@ -2079,9 +2062,8 @@ public final class KeyVaultAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> selectiveKeyRestoreStatusWithResponseAsync(String jobId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.selectiveKeyRestoreStatus(this.getVaultBaseUrl(),
-            this.getServiceVersion().getVersion(), jobId, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), jobId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -2115,9 +2097,8 @@ public final class KeyVaultAdministrationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> selectiveKeyRestoreStatusWithResponse(String jobId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.selectiveKeyRestoreStatusSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
-            jobId, accept, requestOptions, Context.NONE);
+            jobId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -2170,11 +2151,9 @@ public final class KeyVaultAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> selectiveKeyRestoreOperationWithResponseAsync(String keyName,
         BinaryData restoreBlobDetails, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.selectiveKeyRestoreOperation(this.getVaultBaseUrl(),
-            this.getServiceVersion().getVersion(), keyName, contentType, accept, restoreBlobDetails, requestOptions,
-            context));
+            this.getServiceVersion().getVersion(), keyName, APPLICATION_JSON, APPLICATION_JSON, restoreBlobDetails,
+            requestOptions, context));
     }
 
     /**
@@ -2227,10 +2206,8 @@ public final class KeyVaultAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> selectiveKeyRestoreOperationWithResponse(String keyName, BinaryData restoreBlobDetails,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.selectiveKeyRestoreOperationSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
-            keyName, contentType, accept, restoreBlobDetails, requestOptions, Context.NONE);
+            keyName, APPLICATION_JSON, APPLICATION_JSON, restoreBlobDetails, requestOptions, Context.NONE);
     }
 
     /**
@@ -2515,11 +2492,9 @@ public final class KeyVaultAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> updateSettingWithResponseAsync(String settingName, BinaryData parameters,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.updateSetting(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
-                settingName, contentType, accept, parameters, requestOptions, context));
+                settingName, APPLICATION_JSON, APPLICATION_JSON, parameters, requestOptions, context));
     }
 
     /**
@@ -2560,10 +2535,8 @@ public final class KeyVaultAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> updateSettingWithResponse(String settingName, BinaryData parameters,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSettingSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(), settingName,
-            contentType, accept, parameters, requestOptions, Context.NONE);
+            APPLICATION_JSON, APPLICATION_JSON, parameters, requestOptions, Context.NONE);
     }
 
     /**
@@ -2595,9 +2568,8 @@ public final class KeyVaultAdministrationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getSettingWithResponseAsync(String settingName, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getSetting(this.getVaultBaseUrl(),
-            this.getServiceVersion().getVersion(), settingName, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), settingName, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -2628,9 +2600,8 @@ public final class KeyVaultAdministrationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getSettingWithResponse(String settingName, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getSettingSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(), settingName,
-            accept, requestOptions, Context.NONE);
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -2662,9 +2633,8 @@ public final class KeyVaultAdministrationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getSettingsWithResponseAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getSettings(this.getVaultBaseUrl(),
-            this.getServiceVersion().getVersion(), accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -2696,8 +2666,7 @@ public final class KeyVaultAdministrationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getSettingsWithResponse(RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getSettingsSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(), accept,
+        return service.getSettingsSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(), APPLICATION_JSON,
             requestOptions, Context.NONE);
     }
 
@@ -2732,9 +2701,8 @@ public final class KeyVaultAdministrationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getEkmConnectionWithResponseAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getEkmConnection(this.getVaultBaseUrl(),
-            this.getServiceVersion().getVersion(), accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -2767,9 +2735,8 @@ public final class KeyVaultAdministrationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getEkmConnectionWithResponse(RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getEkmConnectionSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(), accept,
-            requestOptions, Context.NONE);
+        return service.getEkmConnectionSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -2802,9 +2769,8 @@ public final class KeyVaultAdministrationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getEkmCertificateWithResponseAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getEkmCertificate(this.getVaultBaseUrl(),
-            this.getServiceVersion().getVersion(), accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -2837,9 +2803,8 @@ public final class KeyVaultAdministrationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getEkmCertificateWithResponse(RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getEkmCertificateSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(), accept,
-            requestOptions, Context.NONE);
+        return service.getEkmCertificateSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -2870,9 +2835,8 @@ public final class KeyVaultAdministrationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> checkEkmConnectionWithResponseAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.checkEkmConnection(this.getVaultBaseUrl(),
-            this.getServiceVersion().getVersion(), accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -2903,9 +2867,8 @@ public final class KeyVaultAdministrationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> checkEkmConnectionWithResponse(RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.checkEkmConnectionSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(), accept,
-            requestOptions, Context.NONE);
+        return service.checkEkmConnectionSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -2954,10 +2917,9 @@ public final class KeyVaultAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> createEkmConnectionWithResponseAsync(BinaryData ekmConnection,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.createEkmConnection(this.getVaultBaseUrl(),
-            this.getServiceVersion().getVersion(), contentType, accept, ekmConnection, requestOptions, context));
+        return FluxUtil.withContext(
+            context -> service.createEkmConnection(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
+                APPLICATION_JSON, APPLICATION_JSON, ekmConnection, requestOptions, context));
     }
 
     /**
@@ -3006,10 +2968,8 @@ public final class KeyVaultAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> createEkmConnectionWithResponse(BinaryData ekmConnection,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createEkmConnectionSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
-            contentType, accept, ekmConnection, requestOptions, Context.NONE);
+            APPLICATION_JSON, APPLICATION_JSON, ekmConnection, requestOptions, Context.NONE);
     }
 
     /**
@@ -3058,10 +3018,9 @@ public final class KeyVaultAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> updateEkmConnectionWithResponseAsync(BinaryData ekmConnection,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.updateEkmConnection(this.getVaultBaseUrl(),
-            this.getServiceVersion().getVersion(), contentType, accept, ekmConnection, requestOptions, context));
+        return FluxUtil.withContext(
+            context -> service.updateEkmConnection(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
+                APPLICATION_JSON, APPLICATION_JSON, ekmConnection, requestOptions, context));
     }
 
     /**
@@ -3110,10 +3069,8 @@ public final class KeyVaultAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> updateEkmConnectionWithResponse(BinaryData ekmConnection,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateEkmConnectionSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
-            contentType, accept, ekmConnection, requestOptions, Context.NONE);
+            APPLICATION_JSON, APPLICATION_JSON, ekmConnection, requestOptions, Context.NONE);
     }
 
     /**
@@ -3145,9 +3102,8 @@ public final class KeyVaultAdministrationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> deleteEkmConnectionWithResponseAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.deleteEkmConnection(this.getVaultBaseUrl(),
-            this.getServiceVersion().getVersion(), accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -3179,8 +3135,7 @@ public final class KeyVaultAdministrationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> deleteEkmConnectionWithResponse(RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.deleteEkmConnectionSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(), accept,
-            requestOptions, Context.NONE);
+        return service.deleteEkmConnectionSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 }

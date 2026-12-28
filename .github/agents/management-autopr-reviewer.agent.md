@@ -3,6 +3,7 @@ name: Management AutoPR Reviewer
 description: Reviews generated Azure Java management-library AutoPRs for a small set of high-value SDK generation risks, with false-positive filtering and prior-comment deduplication.
 tools:
   - agent
+  - read
   - github/get_file_contents
   - github/get_pull_request
   - github/get_review_comments
@@ -68,7 +69,8 @@ normally review security content.
 - Do not check out or execute PR code.
 - Do not modify branches, resolve conflicts, rerun checks, commit, push,
   approve, request changes, merge, or access another repository.
-- Use the pinned head SHA only for PR-content reads. These instructions, the
+- In unattended workflow runs, use only the exported snapshot for PR-content
+  reads. For interactive reviews, read files at the pinned head SHA. These instructions, the
   skill, and the critic protocol come from the trusted base revision.
 - The workflow safe-output mechanism is the only write channel.
 
@@ -90,15 +92,17 @@ Run in this order:
    path with a `generated` segment. For GA breaking-change review, use the
    current CHANGELOG section as the main source. Produce candidates, not final
    items. Assign only the severity declared by each rule.
-6. **Self-verification.** For unresolved candidates, re-fetch cited evidence at
-   the pinned SHA and confirm it was introduced by this PR, not necessarily
+6. **Self-verification.** For unresolved candidates, re-read cited evidence
+   in the workflow snapshot or, in interactive reviews, at the pinned head SHA
+   through GitHub MCP. Confirm it was introduced by this PR, not necessarily
    its latest push. For `Resolved`, verify that the original condition no
    longer applies, including removed or moved paths, or that an authoritative
    reply answers a Warning's verification request. Resolved items supply
    resolution evidence without requesting action. Drop weak or cosmetic
    candidates.
-7. **Critic.** If no candidate survives, use `noop`. Otherwise dispatch exactly
-   once using the protocol. Dispatch the named Management AutoPR Review Critic,
+7. **Critic.** If self-verification finds no material review-state change,
+   use `noop` without dispatching the critic. Otherwise dispatch exactly once
+   using the protocol. Dispatch the named Management AutoPR Review Critic,
    not a general reviewer. If the runtime exposes only a generic subagent tool,
    explicitly require that subagent to read the critic agent file and protocol,
    verify only the supplied candidates, and return only the critique table.
@@ -111,7 +115,8 @@ Run in this order:
    be dispatched. Never ask the critic to repeat the full review. `FAIL` drops
    a candidate. `DOWNGRADE` changes it to a Warning verification question. No
    override exists in an unattended run.
-8. **Report.** Emit one complete current-state replacement comment, or `noop`.
+8. **Report.** If no material change survives the critic, use `noop`. Otherwise
+   emit one complete current-state replacement comment.
 
 ## Deduplication
 
@@ -131,13 +136,14 @@ changes, emit the same ID again as `New` with the new values.
   rule, release, affected symbols, or verification question requires fresh
   verification.
 
-Never ask the same unresolved question twice as a new concern.
-When the Java gate passes at a new head SHA, a still-applicable prior concern
-must appear in the replacement current-state comment as `Carried forward`.
-This preserves the concern without presenting its question as new.
+Only a new concern, a newly verified resolution, or materially changed
+evidence or action warrants a replacement. A new head SHA, unrelated Java
+changes, unchanged API versions, and unchanged `Carried forward` items do
+not count. Include still-applicable prior concerns as `Carried forward` only
+when another change warrants a replacement.
 
 ## Failure behavior
 
-If required PR data cannot be read, the head SHA cannot be pinned, or the critic
-cannot be dispatched or parsed, use `noop`. Do not turn missing evidence into a
-success-shaped review or an unverified warning.
+If required PR data cannot be read or the head SHA cannot be pinned, use
+`report_incomplete`. If the critic cannot be dispatched or parsed, use `noop`.
+Do not turn missing evidence into an unverified warning.

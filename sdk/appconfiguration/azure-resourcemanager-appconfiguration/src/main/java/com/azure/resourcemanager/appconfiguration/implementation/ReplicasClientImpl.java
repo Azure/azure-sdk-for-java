@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.appconfiguration.implementation;
 
+import static com.azure.resourcemanager.appconfiguration.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.appconfiguration.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,14 +25,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.appconfiguration.fluent.ReplicasClient;
@@ -167,6 +168,8 @@ public final class ReplicasClientImpl implements ReplicasClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets the properties of the specified replica.
      * 
@@ -182,11 +185,9 @@ public final class ReplicasClientImpl implements ReplicasClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ReplicaInner>> getWithResponseAsync(String resourceGroupName, String configStoreName,
         String replicaName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, configStoreName, replicaName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, configStoreName, replicaName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -210,9 +211,8 @@ public final class ReplicasClientImpl implements ReplicasClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ReplicaInner> getWithResponse(String resourceGroupName, String configStoreName, String replicaName,
         Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, configStoreName, replicaName, accept, context);
+            resourceGroupName, configStoreName, replicaName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -236,13 +236,9 @@ public final class ReplicasClientImpl implements ReplicasClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createWithResponseAsync(String resourceGroupName, String configStoreName,
         String replicaName, ReplicaInner replicaCreationParameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, configStoreName, replicaName, contentType, accept,
-                replicaCreationParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, configStoreName, replicaName, APPLICATION_JSON,
+            APPLICATION_JSON, replicaCreationParameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -280,11 +276,9 @@ public final class ReplicasClientImpl implements ReplicasClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createWithResponse(String resourceGroupName, String configStoreName,
         String replicaName, ReplicaInner replicaCreationParameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, configStoreName, replicaName, contentType, accept,
-            replicaCreationParameters, context);
+            this.client.getSubscriptionId(), resourceGroupName, configStoreName, replicaName, APPLICATION_JSON,
+            APPLICATION_JSON, replicaCreationParameters, context);
     }
 
     /**
@@ -373,10 +367,10 @@ public final class ReplicasClientImpl implements ReplicasClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String configStoreName,
         String replicaName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, configStoreName, replicaName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, configStoreName, replicaName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -496,14 +490,13 @@ public final class ReplicasClientImpl implements ReplicasClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ReplicaInner>> listByConfigurationStoreSinglePageAsync(String resourceGroupName,
         String configStoreName, String skipToken) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByConfigurationStore(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, configStoreName, skipToken, accept, context))
-            .<PagedResponse<ReplicaInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByConfigurationStore(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, configStoreName, skipToken, APPLICATION_JSON,
+                    context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -553,25 +546,6 @@ public final class ReplicasClientImpl implements ReplicasClient {
      * @param skipToken A skip token is used to continue retrieving items after an operation returns a partial result.
      * If a previous response contains a nextLink element, the value of the nextLink element will include a skipToken
      * parameter that specifies a starting point to use for subsequent calls.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Replica list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ReplicaInner> listByConfigurationStoreSinglePage(String resourceGroupName,
-        String configStoreName, String skipToken) {
-        return listByConfigurationStoreSinglePage(resourceGroupName, configStoreName, skipToken, Context.NONE);
-    }
-
-    /**
-     * Lists the replicas for a given configuration store.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param configStoreName The name of the configuration store.
-     * @param skipToken A skip token is used to continue retrieving items after an operation returns a partial result.
-     * If a previous response contains a nextLink element, the value of the nextLink element will include a skipToken
-     * parameter that specifies a starting point to use for subsequent calls.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -581,12 +555,10 @@ public final class ReplicasClientImpl implements ReplicasClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ReplicaInner> listByConfigurationStoreSinglePage(String resourceGroupName,
         String configStoreName, String skipToken, Context context) {
-        final String accept = "application/json";
-        Response<ReplicaListResult> res
-            = service.listByConfigurationStoreSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, configStoreName, skipToken, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<ReplicaListResult> res = service.listByConfigurationStoreSync(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, configStoreName, skipToken,
+            APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -617,13 +589,11 @@ public final class ReplicasClientImpl implements ReplicasClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ReplicaInner>> listByConfigurationStoreNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByConfigurationStoreNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ReplicaInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByConfigurationStoreNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -652,10 +622,8 @@ public final class ReplicasClientImpl implements ReplicasClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ReplicaInner> listByConfigurationStoreNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ReplicaListResult> res
-            = service.listByConfigurationStoreNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByConfigurationStoreNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

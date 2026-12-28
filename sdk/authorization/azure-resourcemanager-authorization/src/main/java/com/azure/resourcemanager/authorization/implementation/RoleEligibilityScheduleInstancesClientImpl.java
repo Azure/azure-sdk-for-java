@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.authorization.implementation;
 
+import static com.azure.resourcemanager.authorization.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.authorization.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.authorization.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,12 +23,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.authorization.fluent.RoleEligibilityScheduleInstancesClient;
 import com.azure.resourcemanager.authorization.fluent.models.RoleEligibilityScheduleInstanceInner;
 import com.azure.resourcemanager.authorization.implementation.models.RoleEligibilityScheduleInstanceListResult;
@@ -88,27 +90,33 @@ public final class RoleEligibilityScheduleInstancesClientImpl implements RoleEli
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String TWO_ZERO_TWO_FOUR_ZERO_NINE_ZERO_ONE_PREVIEW = "2024-09-01-preview";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<RoleEligibilityScheduleInstanceInner>> getWithResponseAsync(String scope,
         String roleEligibilityScheduleInstanceName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (roleEligibilityScheduleInstanceName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter roleEligibilityScheduleInstanceName is required and cannot be null."));
+        if ((validationError
+            = validateNotNull(roleEligibilityScheduleInstanceName, "roleEligibilityScheduleInstanceName")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2024-09-01-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), apiVersion, scope,
-                roleEligibilityScheduleInstanceName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ZERO_NINE_ZERO_ONE_PREVIEW, scope,
+                roleEligibilityScheduleInstanceName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -127,22 +135,20 @@ public final class RoleEligibilityScheduleInstancesClientImpl implements RoleEli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<RoleEligibilityScheduleInstanceInner>> getWithResponseAsync(String scope,
         String roleEligibilityScheduleInstanceName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (roleEligibilityScheduleInstanceName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter roleEligibilityScheduleInstanceName is required and cannot be null."));
+        if ((validationError
+            = validateNotNull(roleEligibilityScheduleInstanceName, "roleEligibilityScheduleInstanceName")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2024-09-01-preview";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), apiVersion, scope, roleEligibilityScheduleInstanceName, accept,
-            context);
+        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ZERO_NINE_ZERO_ONE_PREVIEW, scope,
+            roleEligibilityScheduleInstanceName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -184,21 +190,19 @@ public final class RoleEligibilityScheduleInstancesClientImpl implements RoleEli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<RoleEligibilityScheduleInstanceInner>> listForScopeSinglePageAsync(String scope,
         String filter) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2024-09-01-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listForScope(this.client.getEndpoint(), apiVersion, scope, filter, accept, context))
-            .<PagedResponse<RoleEligibilityScheduleInstanceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listForScope(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ZERO_NINE_ZERO_ONE_PREVIEW, scope, filter,
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -220,19 +224,18 @@ public final class RoleEligibilityScheduleInstancesClientImpl implements RoleEli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<RoleEligibilityScheduleInstanceInner>> listForScopeSinglePageAsync(String scope,
         String filter, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2024-09-01-preview";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listForScope(this.client.getEndpoint(), apiVersion, scope, filter, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service
+            .listForScope(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ZERO_NINE_ZERO_ONE_PREVIEW, scope, filter,
+                APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     @Override
@@ -299,19 +302,17 @@ public final class RoleEligibilityScheduleInstancesClientImpl implements RoleEli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<RoleEligibilityScheduleInstanceInner>> listForScopeNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listForScopeNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<RoleEligibilityScheduleInstanceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listForScopeNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -328,17 +329,15 @@ public final class RoleEligibilityScheduleInstancesClientImpl implements RoleEli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<RoleEligibilityScheduleInstanceInner>> listForScopeNextSinglePageAsync(String nextLink,
         Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listForScopeNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listForScopeNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

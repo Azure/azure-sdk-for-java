@@ -7,7 +7,6 @@ package com.azure.resourcemanager.networksecurity.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -161,12 +160,8 @@ public final class McpRuleDestinationMatching implements JsonSerializable<McpRul
      * @throws IOException If an error occurs while reading the McpRuleDestinationMatching.
      */
     public static McpRuleDestinationMatching fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            McpRuleDestinationMatching deserializedMcpRuleDestinationMatching = new McpRuleDestinationMatching();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.networksecurity.implementation.ResourceManagerUtils.readObject(jsonReader,
+            McpRuleDestinationMatching::new, (deserializedMcpRuleDestinationMatching, fieldName, reader) -> {
                 if ("serverFqdns".equals(fieldName)) {
                     List<String> serverFqdns = reader.readArray(reader1 -> reader1.getString());
                     deserializedMcpRuleDestinationMatching.serverFqdns = serverFqdns;
@@ -179,9 +174,6 @@ public final class McpRuleDestinationMatching implements JsonSerializable<McpRul
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMcpRuleDestinationMatching;
-        });
+            });
     }
 }

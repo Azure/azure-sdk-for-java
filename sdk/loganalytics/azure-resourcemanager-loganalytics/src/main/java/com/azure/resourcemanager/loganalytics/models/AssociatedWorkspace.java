@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -101,12 +100,8 @@ public final class AssociatedWorkspace implements JsonSerializable<AssociatedWor
      * @throws IOException If an error occurs while reading the AssociatedWorkspace.
      */
     public static AssociatedWorkspace fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AssociatedWorkspace deserializedAssociatedWorkspace = new AssociatedWorkspace();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.loganalytics.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AssociatedWorkspace::new, (deserializedAssociatedWorkspace, fieldName, reader) -> {
                 if ("workspaceId".equals(fieldName)) {
                     deserializedAssociatedWorkspace.workspaceId = reader.getString();
                 } else if ("workspaceName".equals(fieldName)) {
@@ -119,9 +114,6 @@ public final class AssociatedWorkspace implements JsonSerializable<AssociatedWor
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAssociatedWorkspace;
-        });
+            });
     }
 }

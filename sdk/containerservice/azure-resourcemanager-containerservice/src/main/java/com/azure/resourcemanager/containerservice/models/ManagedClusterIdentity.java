@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -190,12 +189,8 @@ public final class ManagedClusterIdentity implements JsonSerializable<ManagedClu
      * @throws IOException If an error occurs while reading the ManagedClusterIdentity.
      */
     public static ManagedClusterIdentity fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ManagedClusterIdentity deserializedManagedClusterIdentity = new ManagedClusterIdentity();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ManagedClusterIdentity::new, (deserializedManagedClusterIdentity, fieldName, reader) -> {
                 if ("principalId".equals(fieldName)) {
                     deserializedManagedClusterIdentity.principalId = reader.getString();
                 } else if ("tenantId".equals(fieldName)) {
@@ -213,9 +208,6 @@ public final class ManagedClusterIdentity implements JsonSerializable<ManagedClu
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedManagedClusterIdentity;
-        });
+            });
     }
 }

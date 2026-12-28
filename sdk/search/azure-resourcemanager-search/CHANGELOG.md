@@ -10,6 +10,14 @@
 
 ### Other Changes
 
+## 2.56.1 (2026-12-11)
+
+### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-resourcemanager-resources` from `2.56.1` to version `2.56.2`.
+
 ## 2.56.0 (2026-11-06)
 
 - Package api-version 2026-11-01.

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.networksecurity.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -183,12 +182,8 @@ public final class PolicyGroupProperties implements JsonSerializable<PolicyGroup
      * @throws IOException If an error occurs while reading the PolicyGroupProperties.
      */
     public static PolicyGroupProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PolicyGroupProperties deserializedPolicyGroupProperties = new PolicyGroupProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.networksecurity.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PolicyGroupProperties::new, (deserializedPolicyGroupProperties, fieldName, reader) -> {
                 if ("displayName".equals(fieldName)) {
                     deserializedPolicyGroupProperties.displayName = reader.getString();
                 } else if ("description".equals(fieldName)) {
@@ -205,9 +200,6 @@ public final class PolicyGroupProperties implements JsonSerializable<PolicyGroup
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPolicyGroupProperties;
-        });
+            });
     }
 }

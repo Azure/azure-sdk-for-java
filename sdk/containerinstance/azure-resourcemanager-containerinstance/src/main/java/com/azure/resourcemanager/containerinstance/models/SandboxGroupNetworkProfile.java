@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerinstance.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -78,21 +77,14 @@ public final class SandboxGroupNetworkProfile implements JsonSerializable<Sandbo
      * @throws IOException If an error occurs while reading the SandboxGroupNetworkProfile.
      */
     public static SandboxGroupNetworkProfile fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SandboxGroupNetworkProfile deserializedSandboxGroupNetworkProfile = new SandboxGroupNetworkProfile();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerinstance.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SandboxGroupNetworkProfile::new, (deserializedSandboxGroupNetworkProfile, fieldName, reader) -> {
                 if ("subnets".equals(fieldName)) {
                     List<SubnetReference> subnets = reader.readArray(reader1 -> SubnetReference.fromJson(reader1));
                     deserializedSandboxGroupNetworkProfile.subnets = subnets;
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSandboxGroupNetworkProfile;
-        });
+            });
     }
 }

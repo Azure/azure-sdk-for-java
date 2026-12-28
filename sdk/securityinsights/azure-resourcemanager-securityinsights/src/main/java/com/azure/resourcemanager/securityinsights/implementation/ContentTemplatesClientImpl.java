@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.securityinsights.implementation;
 
+import static com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,7 +25,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.securityinsights.fluent.ContentTemplatesClient;
 import com.azure.resourcemanager.securityinsights.fluent.models.TemplateModelInner;
 import reactor.core.publisher.Mono;
@@ -117,6 +118,8 @@ public final class ContentTemplatesClientImpl implements ContentTemplatesClient 
             @PathParam("templateId") String templateId, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets a template byt its identifier.
      * Expandable properties:
@@ -137,11 +140,9 @@ public final class ContentTemplatesClientImpl implements ContentTemplatesClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<TemplateModelInner>> getWithResponseAsync(String resourceGroupName, String workspaceName,
         String templateId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, templateId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, templateId, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -171,9 +172,8 @@ public final class ContentTemplatesClientImpl implements ContentTemplatesClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<TemplateModelInner> getWithResponse(String resourceGroupName, String workspaceName,
         String templateId, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, workspaceName, templateId, accept, context);
+            resourceGroupName, workspaceName, templateId, APPLICATION_JSON, context);
     }
 
     @Override
@@ -197,13 +197,9 @@ public final class ContentTemplatesClientImpl implements ContentTemplatesClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<TemplateModelInner>> installWithResponseAsync(String resourceGroupName, String workspaceName,
         String templateId, TemplateModelInner templateInstallationProperties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.install(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, templateId, contentType, accept,
-                templateInstallationProperties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.install(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, templateId, APPLICATION_JSON,
+            APPLICATION_JSON, templateInstallationProperties, context), () -> this.client.getContext());
     }
 
     /**
@@ -229,11 +225,9 @@ public final class ContentTemplatesClientImpl implements ContentTemplatesClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<TemplateModelInner> installWithResponse(String resourceGroupName, String workspaceName,
         String templateId, TemplateModelInner templateInstallationProperties, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.installSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, templateId, contentType, accept,
-            templateInstallationProperties, context);
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, templateId, APPLICATION_JSON,
+            APPLICATION_JSON, templateInstallationProperties, context);
     }
 
     @Override
@@ -258,10 +252,10 @@ public final class ContentTemplatesClientImpl implements ContentTemplatesClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String workspaceName,
         String templateId) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, templateId, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, workspaceName, templateId, context),
+            () -> this.client.getContext());
     }
 
     /**

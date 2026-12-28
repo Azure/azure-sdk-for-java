@@ -122,8 +122,8 @@ public interface ConnectionsClient {
      * @return the {@link SyncPoller} for polling of the connection resource definition.
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    SyncPoller<PollResult<Void>, Void> beginUpdate(String resourceGroupName, String connectionName,
-        ConnectionsPatch connection);
+    SyncPoller<PollResult<ConnectionInner>, ConnectionInner> beginUpdate(String resourceGroupName,
+        String connectionName, ConnectionsPatch connection);
 
     /**
      * Updates the connection resource.
@@ -138,8 +138,8 @@ public interface ConnectionsClient {
      * @return the {@link SyncPoller} for polling of the connection resource definition.
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    SyncPoller<PollResult<Void>, Void> beginUpdate(String resourceGroupName, String connectionName,
-        ConnectionsPatch connection, Context context);
+    SyncPoller<PollResult<ConnectionInner>, ConnectionInner> beginUpdate(String resourceGroupName,
+        String connectionName, ConnectionsPatch connection, Context context);
 
     /**
      * Updates the connection resource.
@@ -150,9 +150,10 @@ public interface ConnectionsClient {
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.core.management.exception.ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the connection resource definition.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    void update(String resourceGroupName, String connectionName, ConnectionsPatch connection);
+    ConnectionInner update(String resourceGroupName, String connectionName, ConnectionsPatch connection);
 
     /**
      * Updates the connection resource.
@@ -164,9 +165,11 @@ public interface ConnectionsClient {
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.core.management.exception.ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the connection resource definition.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    void update(String resourceGroupName, String connectionName, ConnectionsPatch connection, Context context);
+    ConnectionInner update(String resourceGroupName, String connectionName, ConnectionsPatch connection,
+        Context context);
 
     /**
      * Deletes the connection resource.

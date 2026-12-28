@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.containerserviceaimanager.implementation;
 
+import static com.azure.resourcemanager.containerserviceaimanager.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.containerserviceaimanager.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.containerserviceaimanager.fluent.CustomAIModelsClient;
@@ -188,6 +189,8 @@ public final class CustomAIModelsClientImpl implements CustomAIModelsClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a CustomAIModel.
      * 
@@ -202,11 +205,9 @@ public final class CustomAIModelsClientImpl implements CustomAIModelsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CustomAIModelInner>> getWithResponseAsync(String resourceGroupName, String aiManagerName,
         String customAIModelName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, aiManagerName, customAIModelName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, aiManagerName, customAIModelName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -231,9 +232,8 @@ public final class CustomAIModelsClientImpl implements CustomAIModelsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CustomAIModelInner> getWithResponse(String resourceGroupName, String aiManagerName,
         String customAIModelName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, aiManagerName, customAIModelName, accept, context);
+            resourceGroupName, aiManagerName, customAIModelName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -264,13 +264,11 @@ public final class CustomAIModelsClientImpl implements CustomAIModelsClient {
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String aiManagerName, String customAIModelName, CustomAIModelInner resource, String ifMatch,
         String ifNoneMatch) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, ifMatch, ifNoneMatch, aiManagerName,
-                customAIModelName, contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                customAIModelName, APPLICATION_JSON, APPLICATION_JSON, resource, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -320,11 +318,9 @@ public final class CustomAIModelsClientImpl implements CustomAIModelsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String aiManagerName,
         String customAIModelName, CustomAIModelInner resource, String ifMatch, String ifNoneMatch, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, ifMatch, ifNoneMatch, aiManagerName, customAIModelName,
-            contentType, accept, resource, context);
+            APPLICATION_JSON, APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -380,32 +376,6 @@ public final class CustomAIModelsClientImpl implements CustomAIModelsClient {
             customAIModelName, resource, ifMatch, ifNoneMatch);
         return this.client.<CustomAIModelInner, CustomAIModelInner>getLroResult(mono, this.client.getHttpPipeline(),
             CustomAIModelInner.class, CustomAIModelInner.class, this.client.getContext());
-    }
-
-    /**
-     * Create or update a `CustomAIModel`. This is a full-replace operation: any optional property omitted from the
-     * request body is reset to its default value, or cleared if it has no default. To safely modify a subset of fields
-     * (e.g. `description`), perform a GET, modify the returned resource, and PUT it back using the returned ETag via
-     * the `If-Match` header. A PUT that changes the immutable `modelId` or `modelSourceResourceId` is rejected.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param aiManagerName The name of the AI Manager resource.
-     * @param customAIModelName The name of the custom AI model resource.
-     * @param resource Resource create parameters.
-     * @param ifMatch The request should only proceed if an entity matches this string.
-     * @param ifNoneMatch The request should only proceed if no entity matches this string.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a custom AI model registered by the user and scoped to a specific
-     * AIManager.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<CustomAIModelInner>, CustomAIModelInner> beginCreateOrUpdate(String resourceGroupName,
-        String aiManagerName, String customAIModelName, CustomAIModelInner resource, String ifMatch,
-        String ifNoneMatch) {
-        return beginCreateOrUpdate(resourceGroupName, aiManagerName, customAIModelName, resource, ifMatch, ifNoneMatch,
-            Context.NONE);
     }
 
     @Override
@@ -512,10 +482,10 @@ public final class CustomAIModelsClientImpl implements CustomAIModelsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String aiManagerName,
         String customAIModelName, String ifMatch) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, ifMatch, aiManagerName, customAIModelName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, ifMatch, aiManagerName, customAIModelName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -596,24 +566,6 @@ public final class CustomAIModelsClientImpl implements CustomAIModelsClient {
             = deleteWithResponseAsync(resourceGroupName, aiManagerName, customAIModelName, ifMatch);
         return this.client.<Void, Void>getLroResult(mono, this.client.getHttpPipeline(), Void.class, Void.class,
             this.client.getContext());
-    }
-
-    /**
-     * Delete a CustomAIModel.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param aiManagerName The name of the AI Manager resource.
-     * @param customAIModelName The name of the custom AI model resource.
-     * @param ifMatch The request should only proceed if an entity matches this string.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String aiManagerName,
-        String customAIModelName, String ifMatch) {
-        return beginDelete(resourceGroupName, aiManagerName, customAIModelName, ifMatch, Context.NONE);
     }
 
     @Override
@@ -699,13 +651,12 @@ public final class CustomAIModelsClientImpl implements CustomAIModelsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CustomAIModelInner>> listSinglePageAsync(String resourceGroupName,
         String aiManagerName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, aiManagerName, accept, context))
-            .<PagedResponse<CustomAIModelInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, aiManagerName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -729,21 +680,6 @@ public final class CustomAIModelsClientImpl implements CustomAIModelsClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param aiManagerName The name of the AI Manager resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a CustomAIModel list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<CustomAIModelInner> listSinglePage(String resourceGroupName, String aiManagerName) {
-        return listSinglePage(resourceGroupName, aiManagerName, Context.NONE);
-    }
-
-    /**
-     * List CustomAIModel resources by AIManager.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param aiManagerName The name of the AI Manager resource.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -753,11 +689,9 @@ public final class CustomAIModelsClientImpl implements CustomAIModelsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<CustomAIModelInner> listSinglePage(String resourceGroupName, String aiManagerName,
         Context context) {
-        final String accept = "application/json";
         Response<CustomAIModelListResult> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, aiManagerName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getSubscriptionId(), resourceGroupName, aiManagerName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -791,11 +725,9 @@ public final class CustomAIModelsClientImpl implements CustomAIModelsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CalculateCostResponseInner>> calculateCostWithResponseAsync(String resourceGroupName,
         String aiManagerName, String customAIModelName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.calculateCost(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, aiManagerName, customAIModelName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.calculateCost(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, aiManagerName, customAIModelName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -823,9 +755,9 @@ public final class CustomAIModelsClientImpl implements CustomAIModelsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CalculateCostResponseInner> calculateCostWithResponse(String resourceGroupName,
         String aiManagerName, String customAIModelName, Context context) {
-        final String accept = "application/json";
         return service.calculateCostSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, aiManagerName, customAIModelName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, aiManagerName, customAIModelName, APPLICATION_JSON,
+            context);
     }
 
     @Override
@@ -847,11 +779,10 @@ public final class CustomAIModelsClientImpl implements CustomAIModelsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CustomAIModelInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<CustomAIModelInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -880,10 +811,8 @@ public final class CustomAIModelsClientImpl implements CustomAIModelsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<CustomAIModelInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<CustomAIModelListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

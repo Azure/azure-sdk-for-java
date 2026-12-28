@@ -7,7 +7,6 @@ package com.azure.resourcemanager.machinelearning.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -255,12 +254,8 @@ public final class WorkspaceConnectionOAuth2 implements JsonSerializable<Workspa
      * @throws IOException If an error occurs while reading the WorkspaceConnectionOAuth2.
      */
     public static WorkspaceConnectionOAuth2 fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            WorkspaceConnectionOAuth2 deserializedWorkspaceConnectionOAuth2 = new WorkspaceConnectionOAuth2();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.machinelearning.implementation.ResourceManagerUtils.readObject(jsonReader,
+            WorkspaceConnectionOAuth2::new, (deserializedWorkspaceConnectionOAuth2, fieldName, reader) -> {
                 if ("authUrl".equals(fieldName)) {
                     deserializedWorkspaceConnectionOAuth2.authUrl = reader.getString();
                 } else if ("clientId".equals(fieldName)) {
@@ -280,9 +275,6 @@ public final class WorkspaceConnectionOAuth2 implements JsonSerializable<Workspa
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedWorkspaceConnectionOAuth2;
-        });
+            });
     }
 }

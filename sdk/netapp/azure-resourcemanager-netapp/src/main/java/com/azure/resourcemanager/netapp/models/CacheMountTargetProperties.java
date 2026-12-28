@@ -7,7 +7,6 @@ package com.azure.resourcemanager.netapp.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -90,12 +89,8 @@ public final class CacheMountTargetProperties implements JsonSerializable<CacheM
      * @throws IOException If an error occurs while reading the CacheMountTargetProperties.
      */
     public static CacheMountTargetProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CacheMountTargetProperties deserializedCacheMountTargetProperties = new CacheMountTargetProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.netapp.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CacheMountTargetProperties::new, (deserializedCacheMountTargetProperties, fieldName, reader) -> {
                 if ("mountTargetId".equals(fieldName)) {
                     deserializedCacheMountTargetProperties.mountTargetId = reader.getString();
                 } else if ("ipAddress".equals(fieldName)) {
@@ -105,9 +100,6 @@ public final class CacheMountTargetProperties implements JsonSerializable<CacheM
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCacheMountTargetProperties;
-        });
+            });
     }
 }

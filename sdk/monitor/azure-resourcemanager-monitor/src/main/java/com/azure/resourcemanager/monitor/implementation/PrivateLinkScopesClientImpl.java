@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.monitor.implementation;
 
+import static com.azure.resourcemanager.monitor.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.monitor.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.monitor.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,13 +27,11 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.monitor.fluent.PrivateLinkScopesClient;
@@ -148,31 +150,39 @@ public final class PrivateLinkScopesClientImpl implements InnerSupportsGet<Azure
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String TWO_ZERO_TWO_THREE_ZERO_SIX_ZERO_ONE_PREVIEW = "2023-06-01-preview";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<AzureMonitorPrivateLinkScopeInner>>
         getByResourceGroupWithResponseAsync(String resourceGroupName, String scopeName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(scopeName, "scopeName")) != null) {
+            return Mono.error(validationError);
         }
-        if (scopeName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scopeName is required and cannot be null."));
-        }
-        final String apiVersion = "2023-06-01-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, scopeName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getByResourceGroup(this.client.getEndpoint(),
+            TWO_ZERO_TWO_THREE_ZERO_SIX_ZERO_ONE_PREVIEW, this.client.getSubscriptionId(), resourceGroupName, scopeName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -190,26 +200,19 @@ public final class PrivateLinkScopesClientImpl implements InnerSupportsGet<Azure
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AzureMonitorPrivateLinkScopeInner>>
         getByResourceGroupWithResponseAsync(String resourceGroupName, String scopeName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(scopeName, "scopeName")) != null) {
+            return Mono.error(validationError);
         }
-        if (scopeName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scopeName is required and cannot be null."));
-        }
-        final String apiVersion = "2023-06-01-preview";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.getByResourceGroup(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, scopeName, accept, context);
+        return service.getByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_THREE_ZERO_SIX_ZERO_ONE_PREVIEW,
+            this.client.getSubscriptionId(), resourceGroupName, scopeName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -236,35 +239,26 @@ public final class PrivateLinkScopesClientImpl implements InnerSupportsGet<Azure
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<AzureMonitorPrivateLinkScopeInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String scopeName, AzureMonitorPrivateLinkScopeInner azureMonitorPrivateLinkScopePayload) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(scopeName, "scopeName")) != null) {
+            return Mono.error(validationError);
         }
-        if (scopeName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scopeName is required and cannot be null."));
-        }
-        if (azureMonitorPrivateLinkScopePayload == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter azureMonitorPrivateLinkScopePayload is required and cannot be null."));
+        if ((validationError
+            = validateNotNull(azureMonitorPrivateLinkScopePayload, "azureMonitorPrivateLinkScopePayload")) != null) {
+            return Mono.error(validationError);
         } else {
             azureMonitorPrivateLinkScopePayload.validate();
         }
-        final String apiVersion = "2023-06-01-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, scopeName, contentType, accept,
-                azureMonitorPrivateLinkScopePayload, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(),
+            TWO_ZERO_TWO_THREE_ZERO_SIX_ZERO_ONE_PREVIEW, this.client.getSubscriptionId(), resourceGroupName, scopeName,
+            APPLICATION_JSON, APPLICATION_JSON, azureMonitorPrivateLinkScopePayload, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -285,33 +279,26 @@ public final class PrivateLinkScopesClientImpl implements InnerSupportsGet<Azure
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AzureMonitorPrivateLinkScopeInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String scopeName, AzureMonitorPrivateLinkScopeInner azureMonitorPrivateLinkScopePayload, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(scopeName, "scopeName")) != null) {
+            return Mono.error(validationError);
         }
-        if (scopeName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scopeName is required and cannot be null."));
-        }
-        if (azureMonitorPrivateLinkScopePayload == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter azureMonitorPrivateLinkScopePayload is required and cannot be null."));
+        if ((validationError
+            = validateNotNull(azureMonitorPrivateLinkScopePayload, "azureMonitorPrivateLinkScopePayload")) != null) {
+            return Mono.error(validationError);
         } else {
             azureMonitorPrivateLinkScopePayload.validate();
         }
-        final String apiVersion = "2023-06-01-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.createOrUpdate(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, scopeName, contentType, accept, azureMonitorPrivateLinkScopePayload, context);
+        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_THREE_ZERO_SIX_ZERO_ONE_PREVIEW,
+            this.client.getSubscriptionId(), resourceGroupName, scopeName, APPLICATION_JSON, APPLICATION_JSON,
+            azureMonitorPrivateLinkScopePayload, context);
     }
 
     @Override
@@ -342,35 +329,24 @@ public final class PrivateLinkScopesClientImpl implements InnerSupportsGet<Azure
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<AzureMonitorPrivateLinkScopeInner>> updateTagsWithResponseAsync(String resourceGroupName,
         String scopeName, TagsResource privateLinkScopeTags) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(scopeName, "scopeName")) != null) {
+            return Mono.error(validationError);
         }
-        if (scopeName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scopeName is required and cannot be null."));
-        }
-        if (privateLinkScopeTags == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter privateLinkScopeTags is required and cannot be null."));
+        if ((validationError = validateNotNull(privateLinkScopeTags, "privateLinkScopeTags")) != null) {
+            return Mono.error(validationError);
         } else {
             privateLinkScopeTags.validate();
         }
-        final String apiVersion = "2023-06-01-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.updateTags(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                    resourceGroupName, scopeName, contentType, accept, privateLinkScopeTags, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.updateTags(this.client.getEndpoint(),
+            TWO_ZERO_TWO_THREE_ZERO_SIX_ZERO_ONE_PREVIEW, this.client.getSubscriptionId(), resourceGroupName, scopeName,
+            APPLICATION_JSON, APPLICATION_JSON, privateLinkScopeTags, context), () -> this.client.getContext());
     }
 
     /**
@@ -389,33 +365,25 @@ public final class PrivateLinkScopesClientImpl implements InnerSupportsGet<Azure
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AzureMonitorPrivateLinkScopeInner>> updateTagsWithResponseAsync(String resourceGroupName,
         String scopeName, TagsResource privateLinkScopeTags, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(scopeName, "scopeName")) != null) {
+            return Mono.error(validationError);
         }
-        if (scopeName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scopeName is required and cannot be null."));
-        }
-        if (privateLinkScopeTags == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter privateLinkScopeTags is required and cannot be null."));
+        if ((validationError = validateNotNull(privateLinkScopeTags, "privateLinkScopeTags")) != null) {
+            return Mono.error(validationError);
         } else {
             privateLinkScopeTags.validate();
         }
-        final String apiVersion = "2023-06-01-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.updateTags(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, scopeName, contentType, accept, privateLinkScopeTags, context);
+        return service.updateTags(this.client.getEndpoint(), TWO_ZERO_TWO_THREE_ZERO_SIX_ZERO_ONE_PREVIEW,
+            this.client.getSubscriptionId(), resourceGroupName, scopeName, APPLICATION_JSON, APPLICATION_JSON,
+            privateLinkScopeTags, context);
     }
 
     @Override
@@ -443,26 +411,20 @@ public final class PrivateLinkScopesClientImpl implements InnerSupportsGet<Azure
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String scopeName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(scopeName, "scopeName")) != null) {
+            return Mono.error(validationError);
         }
-        if (scopeName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scopeName is required and cannot be null."));
-        }
-        final String apiVersion = "2023-06-01-preview";
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, scopeName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_THREE_ZERO_SIX_ZERO_ONE_PREVIEW,
+                this.client.getSubscriptionId(), resourceGroupName, scopeName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -479,25 +441,19 @@ public final class PrivateLinkScopesClientImpl implements InnerSupportsGet<Azure
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String scopeName,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(scopeName, "scopeName")) != null) {
+            return Mono.error(validationError);
         }
-        if (scopeName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scopeName is required and cannot be null."));
-        }
-        final String apiVersion = "2023-06-01-preview";
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-            scopeName, context);
+        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_THREE_ZERO_SIX_ZERO_ONE_PREVIEW,
+            this.client.getSubscriptionId(), resourceGroupName, scopeName, context);
     }
 
     @Override
@@ -588,26 +544,19 @@ public final class PrivateLinkScopesClientImpl implements InnerSupportsGet<Azure
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AzureMonitorPrivateLinkScopeInner>>
         listByResourceGroupSinglePageAsync(String resourceGroupName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        final String apiVersion = "2023-06-01-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, accept, context))
-            .<PagedResponse<AzureMonitorPrivateLinkScopeInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_THREE_ZERO_SIX_ZERO_ONE_PREVIEW,
+                    this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -624,26 +573,18 @@ public final class PrivateLinkScopesClientImpl implements InnerSupportsGet<Azure
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AzureMonitorPrivateLinkScopeInner>>
         listByResourceGroupSinglePageAsync(String resourceGroupName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        final String apiVersion = "2023-06-01-preview";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
-            .listByResourceGroup(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+            .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_THREE_ZERO_SIX_ZERO_ONE_PREVIEW,
+                this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     @Override
@@ -694,22 +635,16 @@ public final class PrivateLinkScopesClientImpl implements InnerSupportsGet<Azure
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AzureMonitorPrivateLinkScopeInner>> listSinglePageAsync() {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        final String apiVersion = "2023-06-01-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                accept, context))
-            .<PagedResponse<AzureMonitorPrivateLinkScopeInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), TWO_ZERO_TWO_THREE_ZERO_SIX_ZERO_ONE_PREVIEW,
+                    this.client.getSubscriptionId(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -724,20 +659,15 @@ public final class PrivateLinkScopesClientImpl implements InnerSupportsGet<Azure
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AzureMonitorPrivateLinkScopeInner>> listSinglePageAsync(Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        final String apiVersion = "2023-06-01-preview";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service
+            .list(this.client.getEndpoint(), TWO_ZERO_TWO_THREE_ZERO_SIX_ZERO_ONE_PREVIEW,
+                this.client.getSubscriptionId(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     @Override
@@ -787,20 +717,17 @@ public final class PrivateLinkScopesClientImpl implements InnerSupportsGet<Azure
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AzureMonitorPrivateLinkScopeInner>>
         listByResourceGroupNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<AzureMonitorPrivateLinkScopeInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -817,18 +744,16 @@ public final class PrivateLinkScopesClientImpl implements InnerSupportsGet<Azure
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AzureMonitorPrivateLinkScopeInner>>
         listByResourceGroupNextSinglePageAsync(String nextLink, Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     /**
@@ -843,18 +768,17 @@ public final class PrivateLinkScopesClientImpl implements InnerSupportsGet<Azure
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AzureMonitorPrivateLinkScopeInner>> listNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<AzureMonitorPrivateLinkScopeInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -871,17 +795,15 @@ public final class PrivateLinkScopesClientImpl implements InnerSupportsGet<Azure
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AzureMonitorPrivateLinkScopeInner>> listNextSinglePageAsync(String nextLink,
         Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

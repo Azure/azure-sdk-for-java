@@ -11,17 +11,17 @@ import org.junit.jupiter.api.Assertions;
 public final class IPTagTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        IPTag model
-            = BinaryData.fromString("{\"ipTagType\":\"cybxa\",\"tag\":\"gszufoxciqopid\"}").toObject(IPTag.class);
-        Assertions.assertEquals("cybxa", model.ipTagType());
-        Assertions.assertEquals("gszufoxciqopid", model.tag());
+        IPTag model = BinaryData.fromString("{\"ipTagType\":\"mnjijpxacqqudf\",\"tag\":\"yxbaaabjyvayf\"}")
+            .toObject(IPTag.class);
+        Assertions.assertEquals("mnjijpxacqqudf", model.ipTagType());
+        Assertions.assertEquals("yxbaaabjyvayf", model.tag());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        IPTag model = new IPTag().withIpTagType("cybxa").withTag("gszufoxciqopid");
+        IPTag model = new IPTag().withIpTagType("mnjijpxacqqudf").withTag("yxbaaabjyvayf");
         model = BinaryData.fromObject(model).toObject(IPTag.class);
-        Assertions.assertEquals("cybxa", model.ipTagType());
-        Assertions.assertEquals("gszufoxciqopid", model.tag());
+        Assertions.assertEquals("mnjijpxacqqudf", model.ipTagType());
+        Assertions.assertEquals("yxbaaabjyvayf", model.tag());
     }
 }

@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.recoveryservices.implementation;
 
+import static com.azure.resourcemanager.recoveryservices.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.recoveryservices.fluent.RecoveryServicesClient;
 import com.azure.resourcemanager.recoveryservices.fluent.models.CapabilitiesResponseInner;
 import com.azure.resourcemanager.recoveryservices.fluent.models.CheckNameAvailabilityResultInner;
@@ -97,6 +98,8 @@ public final class RecoveryServicesClientImpl implements RecoveryServicesClient 
             Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * API to check for resource name availability.
      * A name is available if no other resource exists that has the same SubscriptionId, Resource Name and Type
@@ -115,13 +118,9 @@ public final class RecoveryServicesClientImpl implements RecoveryServicesClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CheckNameAvailabilityResultInner>> checkNameAvailabilityWithResponseAsync(
         String resourceGroupName, String location, CheckNameAvailabilityParameters input) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.checkNameAvailability(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, location, contentType, accept, input, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.checkNameAvailability(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, location, APPLICATION_JSON,
+            APPLICATION_JSON, input, context), () -> this.client.getContext());
     }
 
     /**
@@ -149,10 +148,9 @@ public final class RecoveryServicesClientImpl implements RecoveryServicesClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CheckNameAvailabilityResultInner> checkNameAvailabilityWithResponse(String resourceGroupName,
         String location, CheckNameAvailabilityParameters input, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.checkNameAvailabilitySync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, location, contentType, accept, input, context);
+            this.client.getSubscriptionId(), resourceGroupName, location, APPLICATION_JSON, APPLICATION_JSON, input,
+            context);
     }
 
     @Override
@@ -176,12 +174,10 @@ public final class RecoveryServicesClientImpl implements RecoveryServicesClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CapabilitiesResponseInner>> capabilitiesWithResponseAsync(String location,
         ResourceCapabilities input) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.capabilities(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, contentType, accept, input, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.capabilities(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), location, APPLICATION_JSON, APPLICATION_JSON, input, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -203,10 +199,8 @@ public final class RecoveryServicesClientImpl implements RecoveryServicesClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CapabilitiesResponseInner> capabilitiesWithResponse(String location, ResourceCapabilities input,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.capabilitiesSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), location, contentType, accept, input, context);
+            this.client.getSubscriptionId(), location, APPLICATION_JSON, APPLICATION_JSON, input, context);
     }
 
     @Override

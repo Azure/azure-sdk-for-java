@@ -28,10 +28,10 @@ public final class AppLinkMemberInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AppLinkMemberInner model = BinaryData.fromString(
-            "{\"properties\":{\"clusterType\":\"AKS\",\"metadata\":{\"resourceId\":\"opvkmijcm\"},\"upgradeProfile\":{\"mode\":\"FullyManaged\",\"fullyManagedUpgradeProfile\":{\"releaseChannel\":\"Rapid\"},\"selfManagedUpgradeProfile\":{\"version\":\"uf\"}},\"observabilityProfile\":{\"metrics\":{\"metricsEndpoint\":\"mzidnsezcxtb\"}},\"connectivityProfile\":{\"eastWestGateway\":{\"visibility\":\"Internal\"},\"privateConnect\":{\"subnetResourceId\":\"c\"},\"network\":\"newmdwzjeiachbo\"},\"provisioningState\":\"Failed\"},\"location\":\"nrosfqpte\",\"tags\":{\"swjdkirso\":\"zvypyqrimzinp\",\"soifiyipjxsqw\":\"dqxhcrmnohjtckwh\",\"bznorcjxvsnby\":\"gr\",\"cyshurzafbljjgp\":\"qabnmoc\"},\"id\":\"toqcjmklja\",\"name\":\"bqidtqaj\",\"type\":\"yulpkudjkr\"}")
+            "{\"properties\":{\"clusterType\":\"AKS\",\"metadata\":{\"resourceId\":\"opvkmijcm\"},\"upgradeProfile\":{\"mode\":\"FullyManaged\",\"fullyManagedUpgradeProfile\":{\"releaseChannel\":\"Rapid\"},\"selfManagedUpgradeProfile\":{\"version\":\"uf\"}},\"observabilityProfile\":{\"metrics\":{\"metricsEndpoint\":\"mzidnsezcxtb\"}},\"connectivityProfile\":{\"eastWestGateway\":{\"visibility\":\"Internal\"},\"privateConnect\":{\"subnetResourceId\":\"c\"},\"network\":\"newmdwzjeiachbo\",\"controlPlaneFqdn\":\"flnrosfqpteehzz\"},\"provisioningState\":\"Failed\"},\"location\":\"qrimzinpv\",\"tags\":{\"nohjt\":\"dkirsoodqxhcr\",\"soifiyipjxsqw\":\"kwh\",\"bznorcjxvsnby\":\"gr\"},\"id\":\"qabnmoc\",\"name\":\"cyshurzafbljjgp\",\"type\":\"toqcjmklja\"}")
             .toObject(AppLinkMemberInner.class);
-        Assertions.assertEquals("nrosfqpte", model.location());
-        Assertions.assertEquals("zvypyqrimzinp", model.tags().get("swjdkirso"));
+        Assertions.assertEquals("qrimzinpv", model.location());
+        Assertions.assertEquals("dkirsoodqxhcr", model.tags().get("nohjt"));
         Assertions.assertEquals(ClusterType.AKS, model.properties().clusterType());
         Assertions.assertEquals("opvkmijcm", model.properties().metadata().resourceId());
         Assertions.assertEquals(UpgradeMode.FULLY_MANAGED, model.properties().upgradeProfile().mode());
@@ -46,9 +46,8 @@ public final class AppLinkMemberInnerTests {
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        AppLinkMemberInner model = new AppLinkMemberInner().withLocation("nrosfqpte")
-            .withTags(mapOf("swjdkirso", "zvypyqrimzinp", "soifiyipjxsqw", "dqxhcrmnohjtckwh", "bznorcjxvsnby", "gr",
-                "cyshurzafbljjgp", "qabnmoc"))
+        AppLinkMemberInner model = new AppLinkMemberInner().withLocation("qrimzinpv")
+            .withTags(mapOf("nohjt", "dkirsoodqxhcr", "soifiyipjxsqw", "kwh", "bznorcjxvsnby", "gr"))
             .withProperties(new AppLinkMemberProperties().withClusterType(ClusterType.AKS)
                 .withMetadata(new Metadata().withResourceId("opvkmijcm"))
                 .withUpgradeProfile(new UpgradeProfile().withMode(UpgradeMode.FULLY_MANAGED)
@@ -62,8 +61,8 @@ public final class AppLinkMemberInnerTests {
                     .withPrivateConnect(new PrivateConnectProfile().withSubnetResourceId("c"))
                     .withNetwork("newmdwzjeiachbo")));
         model = BinaryData.fromObject(model).toObject(AppLinkMemberInner.class);
-        Assertions.assertEquals("nrosfqpte", model.location());
-        Assertions.assertEquals("zvypyqrimzinp", model.tags().get("swjdkirso"));
+        Assertions.assertEquals("qrimzinpv", model.location());
+        Assertions.assertEquals("dkirsoodqxhcr", model.tags().get("nohjt"));
         Assertions.assertEquals(ClusterType.AKS, model.properties().clusterType());
         Assertions.assertEquals("opvkmijcm", model.properties().metadata().resourceId());
         Assertions.assertEquals(UpgradeMode.FULLY_MANAGED, model.properties().upgradeProfile().mode());

@@ -16,46 +16,44 @@ public final class TopicPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         TopicProperties model = BinaryData.fromString(
-            "{\"kind\":\"xgwjplmagstcyoh\",\"topicId\":\"kyrk\",\"metadata\":{\"self\":\"giogsjkmnwqjno\",\"resourceName\":\"iyhddvi\"},\"partitions\":{\"related\":\"gfnmntfpmvmemfnc\"},\"configs\":{\"related\":\"vvbalx\"},\"inputConfigs\":[{\"name\":\"hpodbzev\",\"value\":\"dnhfuk\"},{\"name\":\"sjcswsmystuluqyp\",\"value\":\"vlerchpqbmfpjba\"},{\"name\":\"idfcxsspuunnoxyh\",\"value\":\"g\"},{\"name\":\"drihpfhoqcaaewda\",\"value\":\"djvlpj\"}],\"partitionsReassignments\":{\"related\":\"zb\"},\"partitionsCount\":\"sgeivsiy\",\"replicationFactor\":\"kdncj\"}")
+            "{\"kind\":\"tx\",\"topicId\":\"flbqvgaq\",\"metadata\":{\"self\":\"a\",\"resourceName\":\"qusrdvetnws\"},\"partitions\":{\"related\":\"tnwlduycv\"},\"configs\":{\"related\":\"yrmewipmvekdx\"},\"inputConfigs\":[{\"name\":\"gsjj\",\"value\":\"n\"},{\"name\":\"gketwzhhzjhf\",\"value\":\"hvvmuvgpmun\"}],\"partitionsReassignments\":{\"related\":\"xvmhf\"},\"partitionsCount\":\"zjyi\",\"replicationFactor\":\"as\"}")
             .toObject(TopicProperties.class);
-        Assertions.assertEquals("xgwjplmagstcyoh", model.kind());
-        Assertions.assertEquals("kyrk", model.topicId());
-        Assertions.assertEquals("giogsjkmnwqjno", model.metadata().self());
-        Assertions.assertEquals("iyhddvi", model.metadata().resourceName());
-        Assertions.assertEquals("gfnmntfpmvmemfnc", model.partitions().related());
-        Assertions.assertEquals("vvbalx", model.configs().related());
-        Assertions.assertEquals("hpodbzev", model.inputConfigs().get(0).name());
-        Assertions.assertEquals("dnhfuk", model.inputConfigs().get(0).value());
-        Assertions.assertEquals("zb", model.partitionsReassignments().related());
-        Assertions.assertEquals("sgeivsiy", model.partitionsCount());
-        Assertions.assertEquals("kdncj", model.replicationFactor());
+        Assertions.assertEquals("tx", model.kind());
+        Assertions.assertEquals("flbqvgaq", model.topicId());
+        Assertions.assertEquals("a", model.metadata().self());
+        Assertions.assertEquals("qusrdvetnws", model.metadata().resourceName());
+        Assertions.assertEquals("tnwlduycv", model.partitions().related());
+        Assertions.assertEquals("yrmewipmvekdx", model.configs().related());
+        Assertions.assertEquals("gsjj", model.inputConfigs().get(0).name());
+        Assertions.assertEquals("n", model.inputConfigs().get(0).value());
+        Assertions.assertEquals("xvmhf", model.partitionsReassignments().related());
+        Assertions.assertEquals("zjyi", model.partitionsCount());
+        Assertions.assertEquals("as", model.replicationFactor());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        TopicProperties model = new TopicProperties().withKind("xgwjplmagstcyoh")
-            .withTopicId("kyrk")
-            .withMetadata(new TopicMetadataEntity().withSelf("giogsjkmnwqjno").withResourceName("iyhddvi"))
-            .withPartitions(new TopicsRelatedLink().withRelated("gfnmntfpmvmemfnc"))
-            .withConfigs(new TopicsRelatedLink().withRelated("vvbalx"))
-            .withInputConfigs(Arrays.asList(new TopicsInputConfig().withName("hpodbzev").withValue("dnhfuk"),
-                new TopicsInputConfig().withName("sjcswsmystuluqyp").withValue("vlerchpqbmfpjba"),
-                new TopicsInputConfig().withName("idfcxsspuunnoxyh").withValue("g"),
-                new TopicsInputConfig().withName("drihpfhoqcaaewda").withValue("djvlpj")))
-            .withPartitionsReassignments(new TopicsRelatedLink().withRelated("zb"))
-            .withPartitionsCount("sgeivsiy")
-            .withReplicationFactor("kdncj");
+        TopicProperties model = new TopicProperties().withKind("tx")
+            .withTopicId("flbqvgaq")
+            .withMetadata(new TopicMetadataEntity().withSelf("a").withResourceName("qusrdvetnws"))
+            .withPartitions(new TopicsRelatedLink().withRelated("tnwlduycv"))
+            .withConfigs(new TopicsRelatedLink().withRelated("yrmewipmvekdx"))
+            .withInputConfigs(Arrays.asList(new TopicsInputConfig().withName("gsjj").withValue("n"),
+                new TopicsInputConfig().withName("gketwzhhzjhf").withValue("hvvmuvgpmun")))
+            .withPartitionsReassignments(new TopicsRelatedLink().withRelated("xvmhf"))
+            .withPartitionsCount("zjyi")
+            .withReplicationFactor("as");
         model = BinaryData.fromObject(model).toObject(TopicProperties.class);
-        Assertions.assertEquals("xgwjplmagstcyoh", model.kind());
-        Assertions.assertEquals("kyrk", model.topicId());
-        Assertions.assertEquals("giogsjkmnwqjno", model.metadata().self());
-        Assertions.assertEquals("iyhddvi", model.metadata().resourceName());
-        Assertions.assertEquals("gfnmntfpmvmemfnc", model.partitions().related());
-        Assertions.assertEquals("vvbalx", model.configs().related());
-        Assertions.assertEquals("hpodbzev", model.inputConfigs().get(0).name());
-        Assertions.assertEquals("dnhfuk", model.inputConfigs().get(0).value());
-        Assertions.assertEquals("zb", model.partitionsReassignments().related());
-        Assertions.assertEquals("sgeivsiy", model.partitionsCount());
-        Assertions.assertEquals("kdncj", model.replicationFactor());
+        Assertions.assertEquals("tx", model.kind());
+        Assertions.assertEquals("flbqvgaq", model.topicId());
+        Assertions.assertEquals("a", model.metadata().self());
+        Assertions.assertEquals("qusrdvetnws", model.metadata().resourceName());
+        Assertions.assertEquals("tnwlduycv", model.partitions().related());
+        Assertions.assertEquals("yrmewipmvekdx", model.configs().related());
+        Assertions.assertEquals("gsjj", model.inputConfigs().get(0).name());
+        Assertions.assertEquals("n", model.inputConfigs().get(0).value());
+        Assertions.assertEquals("xvmhf", model.partitionsReassignments().related());
+        Assertions.assertEquals("zjyi", model.partitionsCount());
+        Assertions.assertEquals("as", model.replicationFactor());
     }
 }

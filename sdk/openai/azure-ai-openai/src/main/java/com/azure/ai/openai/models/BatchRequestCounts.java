@@ -7,7 +7,6 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -88,11 +87,8 @@ public final class BatchRequestCounts implements JsonSerializable<BatchRequestCo
      */
     @Generated
     public static BatchRequestCounts fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            BatchRequestCounts deserializedBatchRequestCounts = new BatchRequestCounts();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.ai.openai.implementation.ClientUtils.readObject(jsonReader, BatchRequestCounts::new,
+            (deserializedBatchRequestCounts, fieldName, reader) -> {
                 if ("total".equals(fieldName)) {
                     deserializedBatchRequestCounts.total = reader.getNullable(JsonReader::getInt);
                 } else if ("completed".equals(fieldName)) {
@@ -102,9 +98,7 @@ public final class BatchRequestCounts implements JsonSerializable<BatchRequestCo
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedBatchRequestCounts;
-        });
+            });
     }
 
     /**

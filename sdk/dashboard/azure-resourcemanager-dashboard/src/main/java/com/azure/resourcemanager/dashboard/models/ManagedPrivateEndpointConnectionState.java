@@ -7,7 +7,6 @@ package com.azure.resourcemanager.dashboard.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -69,13 +68,9 @@ public final class ManagedPrivateEndpointConnectionState
      * @throws IOException If an error occurs while reading the ManagedPrivateEndpointConnectionState.
      */
     public static ManagedPrivateEndpointConnectionState fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ManagedPrivateEndpointConnectionState deserializedManagedPrivateEndpointConnectionState
-                = new ManagedPrivateEndpointConnectionState();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.dashboard.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ManagedPrivateEndpointConnectionState::new,
+            (deserializedManagedPrivateEndpointConnectionState, fieldName, reader) -> {
                 if ("status".equals(fieldName)) {
                     deserializedManagedPrivateEndpointConnectionState.status
                         = ManagedPrivateEndpointConnectionStatus.fromString(reader.getString());
@@ -84,9 +79,6 @@ public final class ManagedPrivateEndpointConnectionState
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedManagedPrivateEndpointConnectionState;
-        });
+            });
     }
 }

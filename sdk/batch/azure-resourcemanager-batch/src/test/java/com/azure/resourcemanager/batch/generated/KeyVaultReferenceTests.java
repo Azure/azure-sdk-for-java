@@ -11,17 +11,17 @@ import org.junit.jupiter.api.Assertions;
 public final class KeyVaultReferenceTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        KeyVaultReference model
-            = BinaryData.fromString("{\"id\":\"h\",\"url\":\"jwyahuxinpmqnja\"}").toObject(KeyVaultReference.class);
-        Assertions.assertEquals("h", model.id());
-        Assertions.assertEquals("jwyahuxinpmqnja", model.url());
+        KeyVaultReference model = BinaryData.fromString("{\"id\":\"podmailzydehojwy\",\"url\":\"huxinpmqnj\"}")
+            .toObject(KeyVaultReference.class);
+        Assertions.assertEquals("podmailzydehojwy", model.id());
+        Assertions.assertEquals("huxinpmqnj", model.url());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        KeyVaultReference model = new KeyVaultReference().withId("h").withUrl("jwyahuxinpmqnja");
+        KeyVaultReference model = new KeyVaultReference().withId("podmailzydehojwy").withUrl("huxinpmqnj");
         model = BinaryData.fromObject(model).toObject(KeyVaultReference.class);
-        Assertions.assertEquals("h", model.id());
-        Assertions.assertEquals("jwyahuxinpmqnja", model.url());
+        Assertions.assertEquals("podmailzydehojwy", model.id());
+        Assertions.assertEquals("huxinpmqnj", model.url());
     }
 }

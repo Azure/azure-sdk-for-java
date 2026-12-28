@@ -12,8 +12,8 @@ public final class OutboundEnvironmentEndpointCollectionTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         OutboundEnvironmentEndpointCollection model = BinaryData.fromString(
-            "{\"value\":[{\"category\":\"hzzvypyq\",\"endpoints\":[{\"domainName\":\"inpvswjdkirsoodq\",\"description\":\"crmnohjtckwhds\",\"endpointDetails\":[{},{},{},{}]},{\"domainName\":\"yip\",\"description\":\"sqwpgrjb\",\"endpointDetails\":[{},{},{}]},{\"domainName\":\"cjxvsnbyxqab\",\"description\":\"ocpcy\",\"endpointDetails\":[{},{}]}]}],\"nextLink\":\"zafb\"}")
+            "{\"value\":[{\"category\":\"cufufsrpymz\",\"endpoints\":[{\"domainName\":\"ezcxtbzsgfyccsne\",\"description\":\"dwzjeiach\",\"endpointDetails\":[{},{}]}]}],\"nextLink\":\"flnrosfqpteehzz\"}")
             .toObject(OutboundEnvironmentEndpointCollection.class);
-        Assertions.assertEquals("zafb", model.nextLink());
+        Assertions.assertEquals("flnrosfqpteehzz", model.nextLink());
     }
 }

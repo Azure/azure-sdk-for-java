@@ -16,27 +16,26 @@ public final class PrivateEndpointConnectionInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         PrivateEndpointConnectionInner model = BinaryData.fromString(
-            "{\"properties\":{\"provisioningState\":\"Cancelled\",\"privateEndpoint\":{\"id\":\"akhmsbzjhcrz\"},\"groupIds\":[\"phlxa\",\"lthqtrgqjbp\",\"zfsinzgvf\"],\"privateLinkServiceConnectionState\":{\"status\":\"Disconnected\",\"description\":\"zoxxjtf\",\"actionsRequired\":\"luwfzitonpeqfpjk\"}},\"etag\":\"xofpdvhpfxxypi\",\"tags\":{\"inuvamiheogn\":\"mayhuybbkpodepoo\",\"usivye\":\"rxzxtheo\",\"nfygxgispemvtz\":\"cciqihnhungbwjz\"},\"id\":\"ufubl\",\"name\":\"ofx\",\"type\":\"eofjaeqjh\"}")
+            "{\"properties\":{\"provisioningState\":\"Updating\",\"privateEndpoint\":{\"id\":\"pini\"},\"groupIds\":[\"yhuybbkpod\",\"po\"],\"privateLinkServiceConnectionState\":{\"status\":\"Rejected\",\"description\":\"uvamiheognarxzxt\",\"actionsRequired\":\"o\"}},\"etag\":\"si\",\"tags\":{\"ciqihnhung\":\"v\",\"mvtzfkufub\":\"wjzrnfygxgisp\",\"fjaeq\":\"jofxqe\"},\"id\":\"qjbasvms\",\"name\":\"jqul\",\"type\":\"gsntnbybkzgcwr\"}")
             .toObject(PrivateEndpointConnectionInner.class);
-        Assertions.assertEquals("mayhuybbkpodepoo", model.tags().get("inuvamiheogn"));
-        Assertions.assertEquals(PrivateLinkServiceConnectionStatus.DISCONNECTED,
+        Assertions.assertEquals("v", model.tags().get("ciqihnhung"));
+        Assertions.assertEquals(PrivateLinkServiceConnectionStatus.REJECTED,
             model.privateLinkServiceConnectionState().status());
-        Assertions.assertEquals("zoxxjtf", model.privateLinkServiceConnectionState().description());
+        Assertions.assertEquals("uvamiheognarxzxt", model.privateLinkServiceConnectionState().description());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         PrivateEndpointConnectionInner model = new PrivateEndpointConnectionInner()
-            .withTags(
-                mapOf("inuvamiheogn", "mayhuybbkpodepoo", "usivye", "rxzxtheo", "nfygxgispemvtz", "cciqihnhungbwjz"))
+            .withTags(mapOf("ciqihnhung", "v", "mvtzfkufub", "wjzrnfygxgisp", "fjaeq", "jofxqe"))
             .withPrivateLinkServiceConnectionState(
-                new PrivateLinkServiceConnectionState().withStatus(PrivateLinkServiceConnectionStatus.DISCONNECTED)
-                    .withDescription("zoxxjtf"));
+                new PrivateLinkServiceConnectionState().withStatus(PrivateLinkServiceConnectionStatus.REJECTED)
+                    .withDescription("uvamiheognarxzxt"));
         model = BinaryData.fromObject(model).toObject(PrivateEndpointConnectionInner.class);
-        Assertions.assertEquals("mayhuybbkpodepoo", model.tags().get("inuvamiheogn"));
-        Assertions.assertEquals(PrivateLinkServiceConnectionStatus.DISCONNECTED,
+        Assertions.assertEquals("v", model.tags().get("ciqihnhung"));
+        Assertions.assertEquals(PrivateLinkServiceConnectionStatus.REJECTED,
             model.privateLinkServiceConnectionState().status());
-        Assertions.assertEquals("zoxxjtf", model.privateLinkServiceConnectionState().description());
+        Assertions.assertEquals("uvamiheognarxzxt", model.privateLinkServiceConnectionState().description());
     }
 
     // Use "Map.of" if available

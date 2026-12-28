@@ -12,16 +12,16 @@ public final class PhysicalNodesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         PhysicalNodes model
-            = BinaryData.fromString("{\"name\":\"xkalla\",\"ipv4Address\":\"elwuipi\"}").toObject(PhysicalNodes.class);
-        Assertions.assertEquals("xkalla", model.name());
-        Assertions.assertEquals("elwuipi", model.ipv4Address());
+            = BinaryData.fromString("{\"name\":\"bpfvm\",\"ipv4Address\":\"hrfou\"}").toObject(PhysicalNodes.class);
+        Assertions.assertEquals("bpfvm", model.name());
+        Assertions.assertEquals("hrfou", model.ipv4Address());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        PhysicalNodes model = new PhysicalNodes().withName("xkalla").withIpv4Address("elwuipi");
+        PhysicalNodes model = new PhysicalNodes().withName("bpfvm").withIpv4Address("hrfou");
         model = BinaryData.fromObject(model).toObject(PhysicalNodes.class);
-        Assertions.assertEquals("xkalla", model.name());
-        Assertions.assertEquals("elwuipi", model.ipv4Address());
+        Assertions.assertEquals("bpfvm", model.name());
+        Assertions.assertEquals("hrfou", model.ipv4Address());
     }
 }

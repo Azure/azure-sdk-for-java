@@ -14,12 +14,12 @@ public final class CapabilityListResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CapabilityListResult model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"versionPolicy\":\"ServiceManaged\",\"effectiveVersion\":\"lokeyy\",\"provisioningState\":\"Canceled\"},\"kind\":\"AgentSandbox\",\"location\":\"lwtgrhpdj\",\"tags\":{\"lhbxxhejjzzvdud\":\"masxazjpqyegu\",\"pwlbjnpg\":\"wdslfhotwmcy\",\"nltyfsoppusuesnz\":\"cftadeh\"},\"id\":\"dejbavo\",\"name\":\"xzdmohctb\",\"type\":\"vudwx\"},{\"properties\":{\"versionPolicy\":\"ServiceManaged\",\"effectiveVersion\":\"vo\",\"provisioningState\":\"Provisioning\"},\"kind\":\"AgentSandbox\",\"location\":\"gwdkcglhsl\",\"tags\":{\"fqweykhmene\":\"dyggdtjixhbku\",\"cibvyvdcsitynn\":\"fyexfwhy\",\"f\":\"amdecte\"},\"id\":\"qsc\",\"name\":\"eypvhezrkg\",\"type\":\"hcjrefovgmk\"},{\"properties\":{\"versionPolicy\":\"ServiceManaged\",\"effectiveVersion\":\"yyvxyqjpkcattpn\",\"provisioningState\":\"Deleting\"},\"kind\":\"AgentSandbox\",\"location\":\"zsqpjhvmdajvny\",\"tags\":{\"hy\":\"nqecanoaeup\",\"cma\":\"ltrpmopj\",\"kthfui\":\"u\"},\"id\":\"aodsfcpkv\",\"name\":\"odpuozmyzydag\",\"type\":\"uaxbezyiuokkt\"},{\"properties\":{\"versionPolicy\":\"ServiceManaged\",\"effectiveVersion\":\"xw\",\"provisioningState\":\"Accepted\"},\"kind\":\"AgentSandbox\",\"location\":\"bsureximo\",\"tags\":{\"s\":\"cfsf\"},\"id\":\"mddystkiiux\",\"name\":\"qyud\",\"type\":\"o\"}],\"nextLink\":\"qn\"}")
+            "{\"value\":[{\"properties\":{\"versionPolicy\":\"ServiceManaged\",\"settings\":[{\"name\":\"uko\",\"value\":\"lyaxuc\"},{\"name\":\"nuqszfkbey\",\"value\":\"ewrmjmwvvjektc\"},{\"name\":\"senhwlrs\",\"value\":\"frzpwvlqdqgb\"},{\"name\":\"qylihkaetckt\",\"value\":\"fcivfsnkym\"}],\"provisioningState\":\"Updating\",\"state\":\"Pending\",\"message\":\"fbebrjcxer\"},\"kind\":\"PodSnapshotRestore\",\"id\":\"utttxfvjrbirp\",\"name\":\"xepcyvahfn\",\"type\":\"jky\"},{\"properties\":{\"versionPolicy\":\"ServiceManaged\",\"settings\":[{\"name\":\"ujqgidok\",\"value\":\"jljyoxgv\"},{\"name\":\"ltbgsncghkj\",\"value\":\"szzhbijhtxfvgxbf\"},{\"name\":\"mxnehmp\",\"value\":\"ec\"},{\"name\":\"godebfqkkrbmpu\",\"value\":\"gr\"}],\"provisioningState\":\"Deleting\",\"state\":\"Failed\",\"message\":\"fbxzpuzycisp\"},\"kind\":\"PodSnapshotRestore\",\"id\":\"ahmgkbrp\",\"name\":\"y\",\"type\":\"hibnuqqkpika\"}],\"nextLink\":\"gvtqagnbuynh\"}")
             .toObject(CapabilityListResult.class);
-        Assertions.assertEquals("lwtgrhpdj", model.value().get(0).location());
-        Assertions.assertEquals("masxazjpqyegu", model.value().get(0).tags().get("lhbxxhejjzzvdud"));
         Assertions.assertEquals(VersionPolicy.SERVICE_MANAGED, model.value().get(0).properties().versionPolicy());
-        Assertions.assertEquals(CapabilityKind.AGENT_SANDBOX, model.value().get(0).kind());
-        Assertions.assertEquals("qn", model.nextLink());
+        Assertions.assertEquals("uko", model.value().get(0).properties().settings().get(0).name());
+        Assertions.assertEquals("lyaxuc", model.value().get(0).properties().settings().get(0).value());
+        Assertions.assertEquals(CapabilityKind.POD_SNAPSHOT_RESTORE, model.value().get(0).kind());
+        Assertions.assertEquals("gvtqagnbuynh", model.nextLink());
     }
 }

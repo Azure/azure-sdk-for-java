@@ -7,7 +7,6 @@ package com.azure.resourcemanager.networksecurity.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -130,12 +129,8 @@ public final class MemberProperties implements JsonSerializable<MemberProperties
      * @throws IOException If an error occurs while reading the MemberProperties.
      */
     public static MemberProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MemberProperties deserializedMemberProperties = new MemberProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.networksecurity.implementation.ResourceManagerUtils.readObject(jsonReader,
+            MemberProperties::new, (deserializedMemberProperties, fieldName, reader) -> {
                 if ("fqdn".equals(fieldName)) {
                     deserializedMemberProperties.fqdn = reader.getString();
                 } else if ("workload".equals(fieldName)) {
@@ -147,9 +142,6 @@ public final class MemberProperties implements JsonSerializable<MemberProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMemberProperties;
-        });
+            });
     }
 }

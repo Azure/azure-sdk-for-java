@@ -12,11 +12,11 @@ public final class AzureBackupFindRestorableTimeRangesResponseResourceInnerTests
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AzureBackupFindRestorableTimeRangesResponseResourceInner model = BinaryData.fromString(
-            "{\"properties\":{\"restorableTimeRanges\":[{\"startTime\":\"dgmfpgvmpipasl\",\"endTime\":\"haq\",\"objectType\":\"ss\"},{\"startTime\":\"wutwbdsre\",\"endTime\":\"pdrhne\",\"objectType\":\"owqkdwytisi\"},{\"startTime\":\"ircgpikpz\",\"endTime\":\"mejzanlfzxia\",\"objectType\":\"mbzonokix\"}],\"objectType\":\"q\"},\"id\":\"rgz\",\"name\":\"rlazszrnw\",\"type\":\"indfpwpjyl\"}")
+            "{\"properties\":{\"restorableTimeRanges\":[{\"startTime\":\"hpjbib\",\"endTime\":\"jmfxumvf\",\"objectType\":\"uyovw\"}],\"objectType\":\"bkfezzxscyhwzdgi\"},\"id\":\"jbzbomvzzbtdcq\",\"name\":\"niyujv\",\"type\":\"l\"}")
             .toObject(AzureBackupFindRestorableTimeRangesResponseResourceInner.class);
-        Assertions.assertEquals("dgmfpgvmpipasl", model.properties().restorableTimeRanges().get(0).startTime());
-        Assertions.assertEquals("haq", model.properties().restorableTimeRanges().get(0).endTime());
-        Assertions.assertEquals("ss", model.properties().restorableTimeRanges().get(0).objectType());
-        Assertions.assertEquals("q", model.properties().objectType());
+        Assertions.assertEquals("hpjbib", model.properties().restorableTimeRanges().get(0).startTime());
+        Assertions.assertEquals("jmfxumvf", model.properties().restorableTimeRanges().get(0).endTime());
+        Assertions.assertEquals("uyovw", model.properties().restorableTimeRanges().get(0).objectType());
+        Assertions.assertEquals("bkfezzxscyhwzdgi", model.properties().objectType());
     }
 }

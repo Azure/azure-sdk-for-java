@@ -7,7 +7,6 @@ package com.azure.resourcemanager.compute.bulkactions.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -98,12 +97,8 @@ public final class OSImageNotificationProfile implements JsonSerializable<OSImag
      * @throws IOException If an error occurs while reading the OSImageNotificationProfile.
      */
     public static OSImageNotificationProfile fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            OSImageNotificationProfile deserializedOSImageNotificationProfile = new OSImageNotificationProfile();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.compute.bulkactions.implementation.ResourceManagerUtils.readObject(jsonReader,
+            OSImageNotificationProfile::new, (deserializedOSImageNotificationProfile, fieldName, reader) -> {
                 if ("notBeforeTimeout".equals(fieldName)) {
                     deserializedOSImageNotificationProfile.notBeforeTimeout = reader.getString();
                 } else if ("enable".equals(fieldName)) {
@@ -111,9 +106,6 @@ public final class OSImageNotificationProfile implements JsonSerializable<OSImag
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedOSImageNotificationProfile;
-        });
+            });
     }
 }

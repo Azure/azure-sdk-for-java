@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -70,12 +69,8 @@ public final class PricesheetDownloadProperties implements JsonSerializable<Pric
      * @throws IOException If an error occurs while reading the PricesheetDownloadProperties.
      */
     public static PricesheetDownloadProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PricesheetDownloadProperties deserializedPricesheetDownloadProperties = new PricesheetDownloadProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.consumption.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PricesheetDownloadProperties::new, (deserializedPricesheetDownloadProperties, fieldName, reader) -> {
                 if ("downloadUrl".equals(fieldName)) {
                     deserializedPricesheetDownloadProperties.downloadUrl = reader.getString();
                 } else if ("validTill".equals(fieldName)) {
@@ -84,9 +79,6 @@ public final class PricesheetDownloadProperties implements JsonSerializable<Pric
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPricesheetDownloadProperties;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.neonpostgres.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -439,12 +438,8 @@ public final class BranchProperties implements JsonSerializable<BranchProperties
      * @throws IOException If an error occurs while reading the BranchProperties.
      */
     public static BranchProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            BranchProperties deserializedBranchProperties = new BranchProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.neonpostgres.implementation.ResourceManagerUtils.readObject(jsonReader,
+            BranchProperties::new, (deserializedBranchProperties, fieldName, reader) -> {
                 if ("entityId".equals(fieldName)) {
                     deserializedBranchProperties.entityId = reader.getString();
                 } else if ("entityName".equals(fieldName)) {
@@ -493,9 +488,6 @@ public final class BranchProperties implements JsonSerializable<BranchProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedBranchProperties;
-        });
+            });
     }
 }

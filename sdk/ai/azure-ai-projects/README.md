@@ -11,7 +11,7 @@ The AI Projects client library is part of the Azure AI Foundry SDK and provides 
 * **Register and manage model weights** as Foundry `ModelVersion` resources using the preview `BetaModelsClient`.
 * **Create and dispatch routines** using the preview `BetaRoutinesClient`.
 * **Monitor deployed agents for issues** and review the resulting insights using `AgentInsightMonitorsClient`.
-* **Create and manage skills** using the preview `BetaSkillsClient`.
+* **Create and manage skills** using `SkillsClient` or `SkillsAsyncClient`.
 * **Create and enumerate Search Indexes** using the `Indexes` operations.
 
 The client library uses a single service version `v1` of the AI Foundry [data plane REST APIs](https://aka.ms/azsdk/azure-ai-projects/ga-rest-api-reference).
@@ -19,7 +19,7 @@ The client library uses a single service version `v1` of the AI Foundry [data pl
 > [!IMPORTANT]
 > **Preview and beta features**
 > - Build `Beta*Client` and `Beta*AsyncClient` instances through `AIProjectClientBuilder.beta()`. These clients automatically opt in to their preview service area; you do not need `allowPreview(true)` for them.
-> - Use `AIProjectClientBuilder.allowPreview(true)` only when calling preview APIs on non-Beta clients, such as preview response types on `EvaluationRulesClient` / `EvaluationRulesAsyncClient`, endpoint-based evaluator definitions on `EvaluatorsClient` / `EvaluatorsAsyncClient`, or preview data generation scenarios on `DatasetsClient` / `DatasetsAsyncClient`.
+> - Use `AIProjectClientBuilder.allowPreview(true)` only when calling preview APIs on non-Beta clients, such as preview response types on `EvaluationRulesClient` / `EvaluationRulesAsyncClient`, endpoint evaluator schema-version selection on `EvaluatorsClient` / `EvaluatorsAsyncClient`, or preview data generation scenarios on `DatasetsClient` / `DatasetsAsyncClient`.
 > - Classes and methods annotated with `@Beta` are preview API surface and may change in future releases. See [Preview operation groups and beta clients](#preview-operation-groups-and-beta-clients) for details.
 
 ## Documentation
@@ -45,7 +45,7 @@ Various documentation is available to help you get started
 <dependency>
     <groupId>com.azure</groupId>
     <artifactId>azure-ai-projects</artifactId>
-    <version>2.10.0</version>
+    <version>2.11.0</version>
 </dependency>
 ```
 [//]: # ({x-version-update-end})
@@ -67,17 +67,17 @@ AgentInsightMonitorsClient agentInsightMonitorsClient = builder.buildAgentInsigh
 DatasetsClient datasetsClient = builder.buildDatasetsClient();
 DeploymentsClient deploymentsClient = builder.buildDeploymentsClient();
 EvaluationRulesClient evaluationRulesClient = builder.buildEvaluationRulesClient();
+EvaluatorsClient evaluatorsClient = builder.buildEvaluatorsClient();
+IndexesClient indexesClient = builder.buildIndexesClient();
+SkillsClient skillsClient = builder.buildSkillsClient();
 // Beta* clients automatically opt in to their preview service area.
 BetaEvaluationTaxonomiesClient evaluationTaxonomiesClient
     = builder.beta().buildBetaEvaluationTaxonomiesClient();
-EvaluatorsClient evaluatorsClient = builder.buildEvaluatorsClient();
-IndexesClient indexesClient = builder.buildIndexesClient();
 BetaInsightsClient insightsClient = builder.beta().buildBetaInsightsClient();
 BetaModelsClient modelsClient = builder.beta().buildBetaModelsClient();
 BetaRedTeamsClient redTeamsClient = builder.beta().buildBetaRedTeamsClient();
 BetaRoutinesClient routinesClient = builder.beta().buildBetaRoutinesClient();
 BetaSchedulesClient schedulesClient = builder.beta().buildBetaSchedulesClient();
-BetaSkillsClient skillsClient = builder.beta().buildBetaSkillsClient();
 ```
 
 In the particular case of the `Evals` feature, this client library exposes [OpenAI's official SDK][openai_java_sdk] directly, so you can use the [official OpenAI docs][openai_api_docs] to access this feature.
@@ -144,8 +144,8 @@ from `AIProjectClientBuilder`. Evaluation data generation is GA. Use `allowPrevi
 reinforcement fine-tuning data generation.
 
 `EvaluatorsClient` and `EvaluatorsAsyncClient` manage evaluator versions and rubric-generation jobs.
-Set `allowPreview(true)` when using `EndpointBasedEvaluatorDefinition`. Use `BetaEvaluatorsClient` and
-`BetaEvaluatorsAsyncClient` for preview pending-upload and credential operations.
+Set `allowPreview(true)` when selecting `EndpointBasedEvaluatorDefinition`'s preview schema version. Use
+`BetaEvaluatorsClient` and `BetaEvaluatorsAsyncClient` for preview pending-upload and credential operations.
 
 For data generation, pass a scenario-specific input such as `EvaluationDataGenerationJobInputs` with a
 `DataGenerationJobConfiguration` subtype to `beginCreateGenerationJob`. For rubric generation, pass
@@ -162,7 +162,6 @@ Build clients whose names start with `Beta` from `AIProjectClientBuilder.beta()`
 | `BetaRedTeamsClient` | `RedTeams=V1Preview` |
 | `BetaRoutinesClient` | `Routines=V2Preview` |
 | `BetaSchedulesClient` | `Schedules=V1Preview` |
-| `BetaSkillsClient` | `Skills=V1Preview` |
 
 The async `Beta*AsyncClient` counterparts follow the same behavior.
 
@@ -705,8 +704,6 @@ return indexesAsyncClient.deleteIndexVersion(indexName, indexVersion)
 ```
 
 ### Skills operations
-
-Skills are a preview feature. The `BetaSkillsClient` automatically sets the `Skills=V1Preview` opt-in flag on every request.
 
 #### Create a skill
 

@@ -46,12 +46,25 @@
 
 ### Other Changes
 
+- Added integrated November-preview feature walkthroughs for Topic Graph, graph extraction/retrieval, native file
+  ingestion pollers, KB tools, random scoring, automatic query hints, compatible providers, GenAI prompt execution,
+  native GPT-6 retrieval, and agentic retrieval.
+  Hardened freshness sample cleanup to preserve resources not created by the run.
 - Restored the opt-in Content Understanding skillset sample and index statistics pagination and indexer-runtime examples.
 - Deprecated `BasicField.isSensitivityLabel()`, which has no effect when building search fields. Use `isSensitivityLabelId()` for sensitivity label ID filtering or `isSensitivityLabelName()` for sensitivity label names. The legacy member and its default remain unchanged for compatibility.
 
 #### Dependency Updates
 
 - Carried forward the GA dependency baselines: `azure-core` 1.61.0 and `azure-core-http-netty` 1.17.0.
+
+## 12.2.1 (2026-12-11)
+
+### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-core` from `1.61.0` to version `1.62.0`.
+- Upgraded `azure-core-http-netty` from `1.17.0` to version `1.18.0`.
 
 ## 12.2.0 (2026-11-13)
 

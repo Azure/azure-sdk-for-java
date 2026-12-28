@@ -7,7 +7,6 @@ package com.azure.resourcemanager.machinelearning.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -66,20 +65,13 @@ public final class TmpfsOptions implements JsonSerializable<TmpfsOptions> {
      * @throws IOException If an error occurs while reading the TmpfsOptions.
      */
     public static TmpfsOptions fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            TmpfsOptions deserializedTmpfsOptions = new TmpfsOptions();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.machinelearning.implementation.ResourceManagerUtils.readObject(jsonReader,
+            TmpfsOptions::new, (deserializedTmpfsOptions, fieldName, reader) -> {
                 if ("size".equals(fieldName)) {
                     deserializedTmpfsOptions.size = reader.getNullable(JsonReader::getInt);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedTmpfsOptions;
-        });
+            });
     }
 }

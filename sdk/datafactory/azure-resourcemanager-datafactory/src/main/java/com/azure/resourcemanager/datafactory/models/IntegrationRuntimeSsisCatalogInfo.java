@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datafactory.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.LinkedHashMap;
@@ -209,14 +208,9 @@ public final class IntegrationRuntimeSsisCatalogInfo implements JsonSerializable
      * @throws IOException If an error occurs while reading the IntegrationRuntimeSsisCatalogInfo.
      */
     public static IntegrationRuntimeSsisCatalogInfo fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            IntegrationRuntimeSsisCatalogInfo deserializedIntegrationRuntimeSsisCatalogInfo
-                = new IntegrationRuntimeSsisCatalogInfo();
-            Map<String, Object> additionalProperties = null;
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
+            IntegrationRuntimeSsisCatalogInfo::new,
+            (deserializedIntegrationRuntimeSsisCatalogInfo, fieldName, reader) -> {
                 if ("catalogServerEndpoint".equals(fieldName)) {
                     deserializedIntegrationRuntimeSsisCatalogInfo.catalogServerEndpoint = reader.getString();
                 } else if ("catalogAdminUserName".equals(fieldName)) {
@@ -229,16 +223,13 @@ public final class IntegrationRuntimeSsisCatalogInfo implements JsonSerializable
                 } else if ("dualStandbyPairName".equals(fieldName)) {
                     deserializedIntegrationRuntimeSsisCatalogInfo.dualStandbyPairName = reader.getString();
                 } else {
-                    if (additionalProperties == null) {
-                        additionalProperties = new LinkedHashMap<>();
+                    if (deserializedIntegrationRuntimeSsisCatalogInfo.additionalProperties == null) {
+                        deserializedIntegrationRuntimeSsisCatalogInfo.additionalProperties = new LinkedHashMap<>();
                     }
 
-                    additionalProperties.put(fieldName, reader.readUntyped());
+                    deserializedIntegrationRuntimeSsisCatalogInfo.additionalProperties.put(fieldName,
+                        reader.readUntyped());
                 }
-            }
-            deserializedIntegrationRuntimeSsisCatalogInfo.additionalProperties = additionalProperties;
-
-            return deserializedIntegrationRuntimeSsisCatalogInfo;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.hybridcompute.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -58,22 +57,15 @@ public final class LicenseProfileMachineInstanceViewSoftwareAssurance
      */
     public static LicenseProfileMachineInstanceViewSoftwareAssurance fromJson(JsonReader jsonReader)
         throws IOException {
-        return jsonReader.readObject(reader -> {
-            LicenseProfileMachineInstanceViewSoftwareAssurance deserializedLicenseProfileMachineInstanceViewSoftwareAssurance
-                = new LicenseProfileMachineInstanceViewSoftwareAssurance();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.hybridcompute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            LicenseProfileMachineInstanceViewSoftwareAssurance::new,
+            (deserializedLicenseProfileMachineInstanceViewSoftwareAssurance, fieldName, reader) -> {
                 if ("softwareAssuranceCustomer".equals(fieldName)) {
                     deserializedLicenseProfileMachineInstanceViewSoftwareAssurance.softwareAssuranceCustomer
                         = reader.getNullable(JsonReader::getBoolean);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedLicenseProfileMachineInstanceViewSoftwareAssurance;
-        });
+            });
     }
 }

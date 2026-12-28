@@ -7,7 +7,6 @@ package com.azure.resourcemanager.dashboard.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -100,12 +99,8 @@ public final class SaasSubscriptionDetails implements JsonSerializable<SaasSubsc
      * @throws IOException If an error occurs while reading the SaasSubscriptionDetails.
      */
     public static SaasSubscriptionDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SaasSubscriptionDetails deserializedSaasSubscriptionDetails = new SaasSubscriptionDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.dashboard.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SaasSubscriptionDetails::new, (deserializedSaasSubscriptionDetails, fieldName, reader) -> {
                 if ("planId".equals(fieldName)) {
                     deserializedSaasSubscriptionDetails.planId = reader.getString();
                 } else if ("offerId".equals(fieldName)) {
@@ -117,9 +112,6 @@ public final class SaasSubscriptionDetails implements JsonSerializable<SaasSubsc
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSaasSubscriptionDetails;
-        });
+            });
     }
 }

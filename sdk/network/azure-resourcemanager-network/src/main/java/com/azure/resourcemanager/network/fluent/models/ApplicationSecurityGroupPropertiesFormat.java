@@ -7,7 +7,6 @@ package com.azure.resourcemanager.network.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.ProvisioningState;
 import java.io.IOException;
@@ -81,13 +80,9 @@ public final class ApplicationSecurityGroupPropertiesFormat
      * @throws IOException If an error occurs while reading the ApplicationSecurityGroupPropertiesFormat.
      */
     public static ApplicationSecurityGroupPropertiesFormat fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ApplicationSecurityGroupPropertiesFormat deserializedApplicationSecurityGroupPropertiesFormat
-                = new ApplicationSecurityGroupPropertiesFormat();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ApplicationSecurityGroupPropertiesFormat::new,
+            (deserializedApplicationSecurityGroupPropertiesFormat, fieldName, reader) -> {
                 if ("resourceGuid".equals(fieldName)) {
                     deserializedApplicationSecurityGroupPropertiesFormat.resourceGuid = reader.getString();
                 } else if ("provisioningState".equals(fieldName)) {
@@ -96,9 +91,6 @@ public final class ApplicationSecurityGroupPropertiesFormat
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedApplicationSecurityGroupPropertiesFormat;
-        });
+            });
     }
 }

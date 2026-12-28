@@ -6,21 +6,25 @@ package com.azure.spring.cloud.autoconfigure.implementation.aad.configuration;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.configuration.conditions.ResourceServerCondition;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.configuration.properties.AadAuthenticationProperties;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.configuration.properties.AadResourceServerProperties;
+import com.azure.spring.cloud.autoconfigure.implementation.aad.security.jose.RestClientResourceRetriever;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.security.jose.RestOperationsResourceRetriever;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.security.constants.AadJwtClaimNames;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.security.jwt.AadJwtIssuerValidator;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.security.jwt.AadTrustedIssuerRepository;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.security.properties.AadAuthorizationServerEndpoints;
+import com.azure.spring.cloud.autoconfigure.implementation.aad.utils.AadRestClientBuilderResolver;
 import com.nimbusds.jose.jwk.source.DefaultJWKSetCache;
 import com.nimbusds.jose.jwk.source.JWKSource;
 import com.nimbusds.jose.jwk.source.JWKSetCache;
 import com.nimbusds.jose.jwk.source.RemoteJWKSet;
 import com.nimbusds.jose.proc.SecurityContext;
 import com.nimbusds.jose.util.ResourceRetriever;
+import org.jspecify.annotations.Nullable;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.restclient.RestTemplateBuilder;
+import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Conditional;
 import org.springframework.context.annotation.Configuration;
@@ -52,20 +56,22 @@ import static com.azure.spring.cloud.autoconfigure.implementation.aad.security.A
 @Conditional(ResourceServerCondition.class)
 class AadResourceServerConfiguration {
 
-    private final RestTemplateBuilder restTemplateBuilder;
+    @SuppressWarnings("removal")
+    private final @Nullable RestTemplateBuilder restTemplateBuilder;
 
-    AadResourceServerConfiguration(RestTemplateBuilder restTemplateBuilder) {
+    @SuppressWarnings("removal")
+    AadResourceServerConfiguration(@Nullable RestTemplateBuilder restTemplateBuilder) {
         this.restTemplateBuilder = restTemplateBuilder;
     }
 
     @Bean
     @ConditionalOnMissingBean(JwtDecoder.class)
-    JwtDecoder jwtDecoder(AadAuthenticationProperties aadAuthenticationProperties) {
+    JwtDecoder jwtDecoder(AadAuthenticationProperties aadAuthenticationProperties, ApplicationContext context) {
         String tenantId = getTrimmedTenantId(aadAuthenticationProperties);
         AadAuthorizationServerEndpoints identityEndpoints = new AadAuthorizationServerEndpoints(
             aadAuthenticationProperties.getProfile().getEnvironment().getActiveDirectoryEndpoint(), tenantId);
         NimbusJwtDecoder nimbusJwtDecoder = NimbusJwtDecoder
-            .withJwkSource(createJwkSource(identityEndpoints.getJwkSetEndpoint(), aadAuthenticationProperties))
+            .withJwkSource(createJwkSource(identityEndpoints.getJwkSetEndpoint(), aadAuthenticationProperties, context))
             .build();
         List<OAuth2TokenValidator<Jwt>> validators = createDefaultValidator(aadAuthenticationProperties);
         nimbusJwtDecoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(validators));
@@ -74,11 +80,13 @@ class AadResourceServerConfiguration {
 
     @SuppressWarnings("deprecation")
     private JWKSource<SecurityContext> createJwkSource(String jwkSetEndpoint,
-                                                       AadAuthenticationProperties aadAuthenticationProperties) {
-        RestTemplateBuilder jwtRestTemplateBuilder = restTemplateBuilder
-            .connectTimeout(aadAuthenticationProperties.getJwtConnectTimeout())
-            .readTimeout(aadAuthenticationProperties.getJwtReadTimeout());
-        ResourceRetriever resourceRetriever = new RestOperationsResourceRetriever(jwtRestTemplateBuilder);
+        AadAuthenticationProperties aadAuthenticationProperties, ApplicationContext context) {
+        ResourceRetriever resourceRetriever = AadRestClientBuilderResolver.resolveWithTimeouts(context, restTemplateBuilder,
+                aadAuthenticationProperties.getJwtConnectTimeout(), aadAuthenticationProperties.getJwtReadTimeout())
+            .<ResourceRetriever>map(RestClientResourceRetriever::new)
+            .orElseGet(() -> new RestOperationsResourceRetriever(restTemplateBuilder
+                .connectTimeout(aadAuthenticationProperties.getJwtConnectTimeout())
+                .readTimeout(aadAuthenticationProperties.getJwtReadTimeout())));
         JWKSetCache jwkSetCache = new DefaultJWKSetCache(
             aadAuthenticationProperties.getJwkSetCacheLifespan().toMillis(),
             aadAuthenticationProperties.getJwkSetCacheRefreshTime().toMillis(),

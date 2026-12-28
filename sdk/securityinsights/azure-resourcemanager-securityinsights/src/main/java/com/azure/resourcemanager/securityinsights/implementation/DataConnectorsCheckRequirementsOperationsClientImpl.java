@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.securityinsights.implementation;
 
+import static com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.securityinsights.fluent.DataConnectorsCheckRequirementsOperationsClient;
 import com.azure.resourcemanager.securityinsights.fluent.models.DataConnectorRequirementsStateInner;
 import com.azure.resourcemanager.securityinsights.models.DataConnectorsCheckRequirements;
@@ -82,6 +83,8 @@ public final class DataConnectorsCheckRequirementsOperationsClientImpl
             Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get requirements state for a data connector type.
      * 
@@ -97,13 +100,9 @@ public final class DataConnectorsCheckRequirementsOperationsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DataConnectorRequirementsStateInner>> postWithResponseAsync(String resourceGroupName,
         String workspaceName, DataConnectorsCheckRequirements dataConnectorsCheckRequirements) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.post(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, contentType, accept,
-                dataConnectorsCheckRequirements, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.post(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, APPLICATION_JSON, APPLICATION_JSON,
+            dataConnectorsCheckRequirements, context), () -> this.client.getContext());
     }
 
     /**
@@ -128,10 +127,9 @@ public final class DataConnectorsCheckRequirementsOperationsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DataConnectorRequirementsStateInner> postWithResponse(String resourceGroupName,
         String workspaceName, DataConnectorsCheckRequirements dataConnectorsCheckRequirements, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.postSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, workspaceName, contentType, accept, dataConnectorsCheckRequirements, context);
+            resourceGroupName, workspaceName, APPLICATION_JSON, APPLICATION_JSON, dataConnectorsCheckRequirements,
+            context);
     }
 
     @Override

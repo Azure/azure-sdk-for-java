@@ -7,7 +7,6 @@ package com.azure.resourcemanager.applicationinsights.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -177,13 +176,9 @@ public final class ApplicationInsightsComponentDataVolumeCap
      * @throws IOException If an error occurs while reading the ApplicationInsightsComponentDataVolumeCap.
      */
     public static ApplicationInsightsComponentDataVolumeCap fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ApplicationInsightsComponentDataVolumeCap deserializedApplicationInsightsComponentDataVolumeCap
-                = new ApplicationInsightsComponentDataVolumeCap();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.applicationinsights.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ApplicationInsightsComponentDataVolumeCap::new,
+            (deserializedApplicationInsightsComponentDataVolumeCap, fieldName, reader) -> {
                 if ("Cap".equals(fieldName)) {
                     deserializedApplicationInsightsComponentDataVolumeCap.cap
                         = reader.getNullable(JsonReader::getFloat);
@@ -205,9 +200,6 @@ public final class ApplicationInsightsComponentDataVolumeCap
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedApplicationInsightsComponentDataVolumeCap;
-        });
+            });
     }
 }

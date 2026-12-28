@@ -7,7 +7,6 @@ package com.azure.resourcemanager.koreaiartemis.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -119,13 +118,9 @@ public final class OrganizationPartnerPropertiesUpdate
      * @throws IOException If an error occurs while reading the OrganizationPartnerPropertiesUpdate.
      */
     public static OrganizationPartnerPropertiesUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            OrganizationPartnerPropertiesUpdate deserializedOrganizationPartnerPropertiesUpdate
-                = new OrganizationPartnerPropertiesUpdate();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.koreaiartemis.implementation.ResourceManagerUtils.readObject(jsonReader,
+            OrganizationPartnerPropertiesUpdate::new,
+            (deserializedOrganizationPartnerPropertiesUpdate, fieldName, reader) -> {
                 if ("organizationName".equals(fieldName)) {
                     deserializedOrganizationPartnerPropertiesUpdate.organizationName = reader.getString();
                 } else if ("billingEmail".equals(fieldName)) {
@@ -135,9 +130,6 @@ public final class OrganizationPartnerPropertiesUpdate
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedOrganizationPartnerPropertiesUpdate;
-        });
+            });
     }
 }

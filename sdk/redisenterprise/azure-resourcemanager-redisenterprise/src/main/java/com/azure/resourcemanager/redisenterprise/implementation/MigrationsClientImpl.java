@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.redisenterprise.implementation;
 
+import static com.azure.resourcemanager.redisenterprise.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.redisenterprise.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -22,14 +25,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.redisenterprise.fluent.MigrationsClient;
@@ -197,6 +198,8 @@ public final class MigrationsClientImpl implements MigrationsClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets information about a migration in a Redis Enterprise cluster.
      * 
@@ -211,11 +214,10 @@ public final class MigrationsClientImpl implements MigrationsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<MigrationInner>> getWithResponseAsync(String resourceGroupName, String clusterName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, clusterName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -237,9 +239,8 @@ public final class MigrationsClientImpl implements MigrationsClient {
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<MigrationInner> getWithResponse(String resourceGroupName, String clusterName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, clusterName, accept, context);
+            resourceGroupName, clusterName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -264,11 +265,9 @@ public final class MigrationsClientImpl implements MigrationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> startWithResponseAsync(String resourceGroupName, String clusterName,
         MigrationInner parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.start(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, clusterName, contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.start(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, clusterName, APPLICATION_JSON, APPLICATION_JSON,
+            parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -305,10 +304,9 @@ public final class MigrationsClientImpl implements MigrationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> startWithResponse(String resourceGroupName, String clusterName,
         MigrationInner parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.startSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, clusterName, contentType, accept, parameters, context);
+            this.client.getSubscriptionId(), resourceGroupName, clusterName, APPLICATION_JSON, APPLICATION_JSON,
+            parameters, context);
     }
 
     /**
@@ -394,13 +392,12 @@ public final class MigrationsClientImpl implements MigrationsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<MigrationInner>> listSinglePageAsync(String resourceGroupName, String clusterName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterName, accept, context))
-            .<PagedResponse<MigrationInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, clusterName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -427,22 +424,6 @@ public final class MigrationsClientImpl implements MigrationsClient {
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param clusterName The name of the Redis Enterprise cluster. Name must be 1-60 characters long. Allowed
      * characters(A-Z, a-z, 0-9) and hyphen(-). There can be no leading nor trailing nor consecutive hyphens.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return information about all migrations attempts in a Redis Enterprise cluster along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<MigrationInner> listSinglePage(String resourceGroupName, String clusterName) {
-        return listSinglePage(resourceGroupName, clusterName, Context.NONE);
-    }
-
-    /**
-     * Gets information about all migrations attempts in a Redis Enterprise cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the Redis Enterprise cluster. Name must be 1-60 characters long. Allowed
-     * characters(A-Z, a-z, 0-9) and hyphen(-). There can be no leading nor trailing nor consecutive hyphens.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -452,11 +433,9 @@ public final class MigrationsClientImpl implements MigrationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<MigrationInner> listSinglePage(String resourceGroupName, String clusterName,
         Context context) {
-        final String accept = "application/json";
         Response<MigrationList> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, clusterName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getSubscriptionId(), resourceGroupName, clusterName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -487,10 +466,10 @@ public final class MigrationsClientImpl implements MigrationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> undoWithResponseAsync(String resourceGroupName, String clusterName,
         MigrationUndoRequest body) {
-        return FluxUtil
-            .withContext(context -> service.undo(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterName, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.undo(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, clusterName, body, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -568,24 +547,6 @@ public final class MigrationsClientImpl implements MigrationsClient {
         Mono<Response<Flux<ByteBuffer>>> mono = undoWithResponseAsync(resourceGroupName, clusterName, body);
         return this.client.<Void, Void>getLroResult(mono, this.client.getHttpPipeline(), Void.class, Void.class,
             this.client.getContext());
-    }
-
-    /**
-     * Cancel or rollback the migration operation in a Redis Enterprise cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the Redis Enterprise cluster. Name must be 1-60 characters long. Allowed
-     * characters(A-Z, a-z, 0-9) and hyphen(-). There can be no leading nor trailing nor consecutive hyphens.
-     * @param body Parameters supplied to undo a migration operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<Void>, Void> beginUndo(String resourceGroupName, String clusterName,
-        MigrationUndoRequest body) {
-        return beginUndo(resourceGroupName, clusterName, body, Context.NONE);
     }
 
     @Override
@@ -667,10 +628,10 @@ public final class MigrationsClientImpl implements MigrationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> unlinkMigratedEndpointWithResponseAsync(String resourceGroupName,
         String clusterName) {
-        return FluxUtil
-            .withContext(context -> service.unlinkMigratedEndpoint(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, clusterName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.unlinkMigratedEndpoint(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, clusterName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -791,12 +752,9 @@ public final class MigrationsClientImpl implements MigrationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<MigrationValidationResponseInner>> validateWithResponseAsync(String resourceGroupName,
         String clusterName, MigrationValidationRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.validate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterName, contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.validate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, clusterName, APPLICATION_JSON, APPLICATION_JSON, body,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -822,10 +780,9 @@ public final class MigrationsClientImpl implements MigrationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<MigrationValidationResponseInner> validateWithResponse(String resourceGroupName, String clusterName,
         MigrationValidationRequest body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.validateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, clusterName, contentType, accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, clusterName, APPLICATION_JSON, APPLICATION_JSON, body,
+            context);
     }
 
     @Override
@@ -847,11 +804,10 @@ public final class MigrationsClientImpl implements MigrationsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<MigrationInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<MigrationInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -880,9 +836,8 @@ public final class MigrationsClientImpl implements MigrationsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<MigrationInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
-        Response<MigrationList> res = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<MigrationList> res
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

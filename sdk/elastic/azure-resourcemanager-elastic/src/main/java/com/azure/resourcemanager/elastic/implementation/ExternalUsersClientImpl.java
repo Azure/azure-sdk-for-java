@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.elastic.implementation;
 
+import static com.azure.resourcemanager.elastic.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -21,7 +23,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.elastic.fluent.ExternalUsersClient;
 import com.azure.resourcemanager.elastic.fluent.models.ExternalUserCreationResponseInner;
 import com.azure.resourcemanager.elastic.models.ExternalUserInfo;
@@ -80,6 +81,8 @@ public final class ExternalUsersClientImpl implements ExternalUsersClient {
             Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Create or update external user configurations for your Elastic monitor resource, enabling access and management
      * by external users.
@@ -96,11 +99,10 @@ public final class ExternalUsersClientImpl implements ExternalUsersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ExternalUserCreationResponseInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String monitorName, ExternalUserInfo body) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, monitorName, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, monitorName, APPLICATION_JSON, body, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -126,9 +128,8 @@ public final class ExternalUsersClientImpl implements ExternalUsersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ExternalUserCreationResponseInner> createOrUpdateWithResponse(String resourceGroupName,
         String monitorName, ExternalUserInfo body, Context context) {
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, monitorName, accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, monitorName, APPLICATION_JSON, body, context);
     }
 
     @Override

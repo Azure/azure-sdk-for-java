@@ -7,7 +7,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.search.documents.knowledgebases.models.KnowledgeSourceIngestionParameters;
 import java.io.IOException;
@@ -94,12 +93,8 @@ public final class FileKnowledgeSourceParameters implements JsonSerializable<Fil
      */
     @Generated
     public static FileKnowledgeSourceParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            FileKnowledgeSourceParameters deserializedFileKnowledgeSourceParameters
-                = new FileKnowledgeSourceParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.search.documents.implementation.ClientUtils.readObject(jsonReader,
+            FileKnowledgeSourceParameters::new, (deserializedFileKnowledgeSourceParameters, fieldName, reader) -> {
                 if ("ingestionParameters".equals(fieldName)) {
                     deserializedFileKnowledgeSourceParameters.ingestionParameters
                         = KnowledgeSourceIngestionParameters.fromJson(reader);
@@ -108,8 +103,6 @@ public final class FileKnowledgeSourceParameters implements JsonSerializable<Fil
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedFileKnowledgeSourceParameters;
-        });
+            });
     }
 }

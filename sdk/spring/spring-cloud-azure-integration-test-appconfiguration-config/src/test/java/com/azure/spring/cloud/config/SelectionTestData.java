@@ -64,10 +64,10 @@ final class SelectionTestData {
         String prefix = keyFilter.substring(0, keyFilter.length() - 1);
         String selectedLabel = "\0".equals(label) ? "" : label;
         try (InputStream input = Objects.requireNonNull(
-            SelectionTestData.class.getResourceAsStream("/test-resources.json"), "Missing test resource template.")) {
-            JsonNode fixtures = JsonMapper.builder().build().readTree(input).get("variables").get("selectionSettings");
+            SelectionTestData.class.getResourceAsStream("/selection-settings.json"), "Missing selection fixtures.")) {
+            JsonNode fixtures = JsonMapper.builder().build().readTree(input);
             if (fixtures == null || !fixtures.isArray()) {
-                throw new IllegalStateException("The resource template must define selectionSettings.");
+                throw new IllegalStateException("The selection fixtures must be a JSON array.");
             }
             List<Map<String, Object>> settings = new ArrayList<>();
             for (JsonNode fixture : fixtures) {
@@ -83,7 +83,7 @@ final class SelectionTestData {
             }
             return settings;
         } catch (IOException exception) {
-            throw new UncheckedIOException("Cannot read selection fixtures from the resource template.", exception);
+            throw new UncheckedIOException("Cannot read selection fixtures.", exception);
         }
     }
 

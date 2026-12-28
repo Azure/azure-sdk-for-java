@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.cdn.implementation;
 
+import static com.azure.resourcemanager.cdn.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.cdn.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +23,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.cdn.fluent.LogAnalyticsClient;
 import com.azure.resourcemanager.cdn.fluent.models.ContinentsResponseInner;
 import com.azure.resourcemanager.cdn.fluent.models.MetricsResponseInner;
@@ -160,46 +162,50 @@ public final class LogAnalyticsClientImpl implements LogAnalyticsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<MetricsResponseInner>> getLogAnalyticsMetricsWithResponseAsync(String resourceGroupName,
         String profileName, List<LogMetric> metrics, OffsetDateTime dateTimeBegin, OffsetDateTime dateTimeEnd,
         LogMetricsGranularity granularity, List<String> customDomains, List<String> protocols,
         List<LogMetricsGroupBy> groupBy, List<String> continents, List<String> countryOrRegions) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (profileName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
+        if ((validationError = validateNotNull(metrics, "metrics")) != null) {
+            return Mono.error(validationError);
         }
-        if (metrics == null) {
-            return Mono.error(new IllegalArgumentException("Parameter metrics is required and cannot be null."));
+        if ((validationError = validateNotNull(dateTimeBegin, "dateTimeBegin")) != null) {
+            return Mono.error(validationError);
         }
-        if (dateTimeBegin == null) {
-            return Mono.error(new IllegalArgumentException("Parameter dateTimeBegin is required and cannot be null."));
+        if ((validationError = validateNotNull(dateTimeEnd, "dateTimeEnd")) != null) {
+            return Mono.error(validationError);
         }
-        if (dateTimeEnd == null) {
-            return Mono.error(new IllegalArgumentException("Parameter dateTimeEnd is required and cannot be null."));
+        if ((validationError = validateNotNull(granularity, "granularity")) != null) {
+            return Mono.error(validationError);
         }
-        if (granularity == null) {
-            return Mono.error(new IllegalArgumentException("Parameter granularity is required and cannot be null."));
+        if ((validationError = validateNotNull(customDomains, "customDomains")) != null) {
+            return Mono.error(validationError);
         }
-        if (customDomains == null) {
-            return Mono.error(new IllegalArgumentException("Parameter customDomains is required and cannot be null."));
+        if ((validationError = validateNotNull(protocols, "protocols")) != null) {
+            return Mono.error(validationError);
         }
-        if (protocols == null) {
-            return Mono.error(new IllegalArgumentException("Parameter protocols is required and cannot be null."));
-        }
-        final String accept = "application/json";
         List<String> metricsConverted
             = metrics.stream().map(item -> Objects.toString(item, "")).collect(Collectors.toList());
         List<String> groupByConverted = (groupBy == null)
@@ -215,12 +221,11 @@ public final class LogAnalyticsClientImpl implements LogAnalyticsClient {
             = customDomains.stream().map(item -> Objects.toString(item, "")).collect(Collectors.toList());
         List<String> protocolsConverted
             = protocols.stream().map(item -> Objects.toString(item, "")).collect(Collectors.toList());
-        return FluxUtil
-            .withContext(context -> service.getLogAnalyticsMetrics(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, profileName,
-                metricsConverted, dateTimeBegin, dateTimeEnd, granularity, groupByConverted, continentsConverted,
-                countryOrRegionsConverted, customDomainsConverted, protocolsConverted, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getLogAnalyticsMetrics(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, profileName,
+            metricsConverted, dateTimeBegin, dateTimeEnd, granularity, groupByConverted, continentsConverted,
+            countryOrRegionsConverted, customDomainsConverted, protocolsConverted, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -249,40 +254,34 @@ public final class LogAnalyticsClientImpl implements LogAnalyticsClient {
         String profileName, List<LogMetric> metrics, OffsetDateTime dateTimeBegin, OffsetDateTime dateTimeEnd,
         LogMetricsGranularity granularity, List<String> customDomains, List<String> protocols,
         List<LogMetricsGroupBy> groupBy, List<String> continents, List<String> countryOrRegions, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (profileName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
+        if ((validationError = validateNotNull(metrics, "metrics")) != null) {
+            return Mono.error(validationError);
         }
-        if (metrics == null) {
-            return Mono.error(new IllegalArgumentException("Parameter metrics is required and cannot be null."));
+        if ((validationError = validateNotNull(dateTimeBegin, "dateTimeBegin")) != null) {
+            return Mono.error(validationError);
         }
-        if (dateTimeBegin == null) {
-            return Mono.error(new IllegalArgumentException("Parameter dateTimeBegin is required and cannot be null."));
+        if ((validationError = validateNotNull(dateTimeEnd, "dateTimeEnd")) != null) {
+            return Mono.error(validationError);
         }
-        if (dateTimeEnd == null) {
-            return Mono.error(new IllegalArgumentException("Parameter dateTimeEnd is required and cannot be null."));
+        if ((validationError = validateNotNull(granularity, "granularity")) != null) {
+            return Mono.error(validationError);
         }
-        if (granularity == null) {
-            return Mono.error(new IllegalArgumentException("Parameter granularity is required and cannot be null."));
+        if ((validationError = validateNotNull(customDomains, "customDomains")) != null) {
+            return Mono.error(validationError);
         }
-        if (customDomains == null) {
-            return Mono.error(new IllegalArgumentException("Parameter customDomains is required and cannot be null."));
+        if ((validationError = validateNotNull(protocols, "protocols")) != null) {
+            return Mono.error(validationError);
         }
-        if (protocols == null) {
-            return Mono.error(new IllegalArgumentException("Parameter protocols is required and cannot be null."));
-        }
-        final String accept = "application/json";
         List<String> metricsConverted
             = metrics.stream().map(item -> Objects.toString(item, "")).collect(Collectors.toList());
         List<String> groupByConverted = (groupBy == null)
@@ -302,7 +301,7 @@ public final class LogAnalyticsClientImpl implements LogAnalyticsClient {
         return service.getLogAnalyticsMetrics(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, profileName, metricsConverted, dateTimeBegin,
             dateTimeEnd, granularity, groupByConverted, continentsConverted, countryOrRegionsConverted,
-            customDomainsConverted, protocolsConverted, accept, context);
+            customDomainsConverted, protocolsConverted, APPLICATION_JSON, context);
     }
 
     @Override
@@ -345,34 +344,28 @@ public final class LogAnalyticsClientImpl implements LogAnalyticsClient {
     public Mono<Response<RankingsResponseInner>> getLogAnalyticsRankingsWithResponseAsync(String resourceGroupName,
         String profileName, List<LogRanking> rankings, List<LogRankingMetric> metrics, int maxRanking,
         OffsetDateTime dateTimeBegin, OffsetDateTime dateTimeEnd, List<String> customDomains) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (profileName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
+        if ((validationError = validateNotNull(rankings, "rankings")) != null) {
+            return Mono.error(validationError);
         }
-        if (rankings == null) {
-            return Mono.error(new IllegalArgumentException("Parameter rankings is required and cannot be null."));
+        if ((validationError = validateNotNull(metrics, "metrics")) != null) {
+            return Mono.error(validationError);
         }
-        if (metrics == null) {
-            return Mono.error(new IllegalArgumentException("Parameter metrics is required and cannot be null."));
+        if ((validationError = validateNotNull(dateTimeBegin, "dateTimeBegin")) != null) {
+            return Mono.error(validationError);
         }
-        if (dateTimeBegin == null) {
-            return Mono.error(new IllegalArgumentException("Parameter dateTimeBegin is required and cannot be null."));
+        if ((validationError = validateNotNull(dateTimeEnd, "dateTimeEnd")) != null) {
+            return Mono.error(validationError);
         }
-        if (dateTimeEnd == null) {
-            return Mono.error(new IllegalArgumentException("Parameter dateTimeEnd is required and cannot be null."));
-        }
-        final String accept = "application/json";
         List<String> rankingsConverted
             = rankings.stream().map(item -> Objects.toString(item, "")).collect(Collectors.toList());
         List<String> metricsConverted
@@ -380,12 +373,11 @@ public final class LogAnalyticsClientImpl implements LogAnalyticsClient {
         List<String> customDomainsConverted = (customDomains == null)
             ? new ArrayList<>()
             : customDomains.stream().map(item -> Objects.toString(item, "")).collect(Collectors.toList());
-        return FluxUtil
-            .withContext(
-                context -> service.getLogAnalyticsRankings(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, profileName, rankingsConverted,
-                    metricsConverted, maxRanking, dateTimeBegin, dateTimeEnd, customDomainsConverted, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getLogAnalyticsRankings(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, profileName, rankingsConverted, metricsConverted,
+                maxRanking, dateTimeBegin, dateTimeEnd, customDomainsConverted, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -411,34 +403,28 @@ public final class LogAnalyticsClientImpl implements LogAnalyticsClient {
     private Mono<Response<RankingsResponseInner>> getLogAnalyticsRankingsWithResponseAsync(String resourceGroupName,
         String profileName, List<LogRanking> rankings, List<LogRankingMetric> metrics, int maxRanking,
         OffsetDateTime dateTimeBegin, OffsetDateTime dateTimeEnd, List<String> customDomains, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (profileName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
+        if ((validationError = validateNotNull(rankings, "rankings")) != null) {
+            return Mono.error(validationError);
         }
-        if (rankings == null) {
-            return Mono.error(new IllegalArgumentException("Parameter rankings is required and cannot be null."));
+        if ((validationError = validateNotNull(metrics, "metrics")) != null) {
+            return Mono.error(validationError);
         }
-        if (metrics == null) {
-            return Mono.error(new IllegalArgumentException("Parameter metrics is required and cannot be null."));
+        if ((validationError = validateNotNull(dateTimeBegin, "dateTimeBegin")) != null) {
+            return Mono.error(validationError);
         }
-        if (dateTimeBegin == null) {
-            return Mono.error(new IllegalArgumentException("Parameter dateTimeBegin is required and cannot be null."));
+        if ((validationError = validateNotNull(dateTimeEnd, "dateTimeEnd")) != null) {
+            return Mono.error(validationError);
         }
-        if (dateTimeEnd == null) {
-            return Mono.error(new IllegalArgumentException("Parameter dateTimeEnd is required and cannot be null."));
-        }
-        final String accept = "application/json";
         List<String> rankingsConverted
             = rankings.stream().map(item -> Objects.toString(item, "")).collect(Collectors.toList());
         List<String> metricsConverted
@@ -449,7 +435,7 @@ public final class LogAnalyticsClientImpl implements LogAnalyticsClient {
         context = this.client.mergeContext(context);
         return service.getLogAnalyticsRankings(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, profileName, rankingsConverted, metricsConverted,
-            maxRanking, dateTimeBegin, dateTimeEnd, customDomainsConverted, accept, context);
+            maxRanking, dateTimeBegin, dateTimeEnd, customDomainsConverted, APPLICATION_JSON, context);
     }
 
     @Override
@@ -485,27 +471,20 @@ public final class LogAnalyticsClientImpl implements LogAnalyticsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ContinentsResponseInner>> getLogAnalyticsLocationsWithResponseAsync(String resourceGroupName,
         String profileName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (profileName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.getLogAnalyticsLocations(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, profileName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getLogAnalyticsLocations(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, profileName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -524,25 +503,19 @@ public final class LogAnalyticsClientImpl implements LogAnalyticsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ContinentsResponseInner>> getLogAnalyticsLocationsWithResponseAsync(String resourceGroupName,
         String profileName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (profileName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.getLogAnalyticsLocations(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, profileName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, profileName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -569,27 +542,20 @@ public final class LogAnalyticsClientImpl implements LogAnalyticsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ResourcesResponseInner>> getLogAnalyticsResourcesWithResponseAsync(String resourceGroupName,
         String profileName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (profileName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.getLogAnalyticsResources(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, profileName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getLogAnalyticsResources(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, profileName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -608,25 +574,19 @@ public final class LogAnalyticsClientImpl implements LogAnalyticsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ResourcesResponseInner>> getLogAnalyticsResourcesWithResponseAsync(String resourceGroupName,
         String profileName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (profileName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.getLogAnalyticsResources(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, profileName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, profileName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -655,34 +615,28 @@ public final class LogAnalyticsClientImpl implements LogAnalyticsClient {
         String profileName, List<WafMetric> metrics, OffsetDateTime dateTimeBegin, OffsetDateTime dateTimeEnd,
         WafGranularity granularity, List<WafAction> actions, List<WafRankingGroupBy> groupBy,
         List<WafRuleType> ruleTypes) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (profileName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
+        if ((validationError = validateNotNull(metrics, "metrics")) != null) {
+            return Mono.error(validationError);
         }
-        if (metrics == null) {
-            return Mono.error(new IllegalArgumentException("Parameter metrics is required and cannot be null."));
+        if ((validationError = validateNotNull(dateTimeBegin, "dateTimeBegin")) != null) {
+            return Mono.error(validationError);
         }
-        if (dateTimeBegin == null) {
-            return Mono.error(new IllegalArgumentException("Parameter dateTimeBegin is required and cannot be null."));
+        if ((validationError = validateNotNull(dateTimeEnd, "dateTimeEnd")) != null) {
+            return Mono.error(validationError);
         }
-        if (dateTimeEnd == null) {
-            return Mono.error(new IllegalArgumentException("Parameter dateTimeEnd is required and cannot be null."));
+        if ((validationError = validateNotNull(granularity, "granularity")) != null) {
+            return Mono.error(validationError);
         }
-        if (granularity == null) {
-            return Mono.error(new IllegalArgumentException("Parameter granularity is required and cannot be null."));
-        }
-        final String accept = "application/json";
         List<String> metricsConverted
             = metrics.stream().map(item -> Objects.toString(item, "")).collect(Collectors.toList());
         List<String> actionsConverted = (actions == null)
@@ -694,12 +648,10 @@ public final class LogAnalyticsClientImpl implements LogAnalyticsClient {
         List<String> ruleTypesConverted = (ruleTypes == null)
             ? new ArrayList<>()
             : ruleTypes.stream().map(item -> Objects.toString(item, "")).collect(Collectors.toList());
-        return FluxUtil
-            .withContext(
-                context -> service.getWafLogAnalyticsMetrics(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, profileName, metricsConverted, dateTimeBegin,
-                    dateTimeEnd, granularity, actionsConverted, groupByConverted, ruleTypesConverted, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getWafLogAnalyticsMetrics(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, profileName,
+            metricsConverted, dateTimeBegin, dateTimeEnd, granularity, actionsConverted, groupByConverted,
+            ruleTypesConverted, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -727,34 +679,28 @@ public final class LogAnalyticsClientImpl implements LogAnalyticsClient {
         String profileName, List<WafMetric> metrics, OffsetDateTime dateTimeBegin, OffsetDateTime dateTimeEnd,
         WafGranularity granularity, List<WafAction> actions, List<WafRankingGroupBy> groupBy,
         List<WafRuleType> ruleTypes, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (profileName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
+        if ((validationError = validateNotNull(metrics, "metrics")) != null) {
+            return Mono.error(validationError);
         }
-        if (metrics == null) {
-            return Mono.error(new IllegalArgumentException("Parameter metrics is required and cannot be null."));
+        if ((validationError = validateNotNull(dateTimeBegin, "dateTimeBegin")) != null) {
+            return Mono.error(validationError);
         }
-        if (dateTimeBegin == null) {
-            return Mono.error(new IllegalArgumentException("Parameter dateTimeBegin is required and cannot be null."));
+        if ((validationError = validateNotNull(dateTimeEnd, "dateTimeEnd")) != null) {
+            return Mono.error(validationError);
         }
-        if (dateTimeEnd == null) {
-            return Mono.error(new IllegalArgumentException("Parameter dateTimeEnd is required and cannot be null."));
+        if ((validationError = validateNotNull(granularity, "granularity")) != null) {
+            return Mono.error(validationError);
         }
-        if (granularity == null) {
-            return Mono.error(new IllegalArgumentException("Parameter granularity is required and cannot be null."));
-        }
-        final String accept = "application/json";
         List<String> metricsConverted
             = metrics.stream().map(item -> Objects.toString(item, "")).collect(Collectors.toList());
         List<String> actionsConverted = (actions == null)
@@ -769,7 +715,8 @@ public final class LogAnalyticsClientImpl implements LogAnalyticsClient {
         context = this.client.mergeContext(context);
         return service.getWafLogAnalyticsMetrics(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, profileName, metricsConverted, dateTimeBegin,
-            dateTimeEnd, granularity, actionsConverted, groupByConverted, ruleTypesConverted, accept, context);
+            dateTimeEnd, granularity, actionsConverted, groupByConverted, ruleTypesConverted, APPLICATION_JSON,
+            context);
     }
 
     @Override
@@ -810,34 +757,28 @@ public final class LogAnalyticsClientImpl implements LogAnalyticsClient {
         String resourceGroupName, String profileName, List<WafMetric> metrics, OffsetDateTime dateTimeBegin,
         OffsetDateTime dateTimeEnd, int maxRanking, List<WafRankingType> rankings, List<WafAction> actions,
         List<WafRuleType> ruleTypes) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (profileName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
+        if ((validationError = validateNotNull(metrics, "metrics")) != null) {
+            return Mono.error(validationError);
         }
-        if (metrics == null) {
-            return Mono.error(new IllegalArgumentException("Parameter metrics is required and cannot be null."));
+        if ((validationError = validateNotNull(dateTimeBegin, "dateTimeBegin")) != null) {
+            return Mono.error(validationError);
         }
-        if (dateTimeBegin == null) {
-            return Mono.error(new IllegalArgumentException("Parameter dateTimeBegin is required and cannot be null."));
+        if ((validationError = validateNotNull(dateTimeEnd, "dateTimeEnd")) != null) {
+            return Mono.error(validationError);
         }
-        if (dateTimeEnd == null) {
-            return Mono.error(new IllegalArgumentException("Parameter dateTimeEnd is required and cannot be null."));
+        if ((validationError = validateNotNull(rankings, "rankings")) != null) {
+            return Mono.error(validationError);
         }
-        if (rankings == null) {
-            return Mono.error(new IllegalArgumentException("Parameter rankings is required and cannot be null."));
-        }
-        final String accept = "application/json";
         List<String> metricsConverted
             = metrics.stream().map(item -> Objects.toString(item, "")).collect(Collectors.toList());
         List<String> rankingsConverted
@@ -848,12 +789,10 @@ public final class LogAnalyticsClientImpl implements LogAnalyticsClient {
         List<String> ruleTypesConverted = (ruleTypes == null)
             ? new ArrayList<>()
             : ruleTypes.stream().map(item -> Objects.toString(item, "")).collect(Collectors.toList());
-        return FluxUtil
-            .withContext(
-                context -> service.getWafLogAnalyticsRankings(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, profileName, metricsConverted, dateTimeBegin,
-                    dateTimeEnd, maxRanking, rankingsConverted, actionsConverted, ruleTypesConverted, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getWafLogAnalyticsRankings(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, profileName,
+            metricsConverted, dateTimeBegin, dateTimeEnd, maxRanking, rankingsConverted, actionsConverted,
+            ruleTypesConverted, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -881,34 +820,28 @@ public final class LogAnalyticsClientImpl implements LogAnalyticsClient {
         String resourceGroupName, String profileName, List<WafMetric> metrics, OffsetDateTime dateTimeBegin,
         OffsetDateTime dateTimeEnd, int maxRanking, List<WafRankingType> rankings, List<WafAction> actions,
         List<WafRuleType> ruleTypes, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (profileName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
+        if ((validationError = validateNotNull(metrics, "metrics")) != null) {
+            return Mono.error(validationError);
         }
-        if (metrics == null) {
-            return Mono.error(new IllegalArgumentException("Parameter metrics is required and cannot be null."));
+        if ((validationError = validateNotNull(dateTimeBegin, "dateTimeBegin")) != null) {
+            return Mono.error(validationError);
         }
-        if (dateTimeBegin == null) {
-            return Mono.error(new IllegalArgumentException("Parameter dateTimeBegin is required and cannot be null."));
+        if ((validationError = validateNotNull(dateTimeEnd, "dateTimeEnd")) != null) {
+            return Mono.error(validationError);
         }
-        if (dateTimeEnd == null) {
-            return Mono.error(new IllegalArgumentException("Parameter dateTimeEnd is required and cannot be null."));
+        if ((validationError = validateNotNull(rankings, "rankings")) != null) {
+            return Mono.error(validationError);
         }
-        if (rankings == null) {
-            return Mono.error(new IllegalArgumentException("Parameter rankings is required and cannot be null."));
-        }
-        final String accept = "application/json";
         List<String> metricsConverted
             = metrics.stream().map(item -> Objects.toString(item, "")).collect(Collectors.toList());
         List<String> rankingsConverted
@@ -922,7 +855,8 @@ public final class LogAnalyticsClientImpl implements LogAnalyticsClient {
         context = this.client.mergeContext(context);
         return service.getWafLogAnalyticsRankings(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, profileName, metricsConverted, dateTimeBegin,
-            dateTimeEnd, maxRanking, rankingsConverted, actionsConverted, ruleTypesConverted, accept, context);
+            dateTimeEnd, maxRanking, rankingsConverted, actionsConverted, ruleTypesConverted, APPLICATION_JSON,
+            context);
     }
 
     @Override

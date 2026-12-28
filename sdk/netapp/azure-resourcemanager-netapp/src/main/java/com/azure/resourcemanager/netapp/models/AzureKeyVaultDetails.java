@@ -7,7 +7,6 @@ package com.azure.resourcemanager.netapp.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -121,12 +120,8 @@ public final class AzureKeyVaultDetails implements JsonSerializable<AzureKeyVaul
      * @throws IOException If an error occurs while reading the AzureKeyVaultDetails.
      */
     public static AzureKeyVaultDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AzureKeyVaultDetails deserializedAzureKeyVaultDetails = new AzureKeyVaultDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.netapp.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AzureKeyVaultDetails::new, (deserializedAzureKeyVaultDetails, fieldName, reader) -> {
                 if ("certificateAkvDetails".equals(fieldName)) {
                     deserializedAzureKeyVaultDetails.certificateAkvDetails = CertificateAkvDetails.fromJson(reader);
                 } else if ("credentialsAkvDetails".equals(fieldName)) {
@@ -134,9 +129,6 @@ public final class AzureKeyVaultDetails implements JsonSerializable<AzureKeyVaul
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAzureKeyVaultDetails;
-        });
+            });
     }
 }

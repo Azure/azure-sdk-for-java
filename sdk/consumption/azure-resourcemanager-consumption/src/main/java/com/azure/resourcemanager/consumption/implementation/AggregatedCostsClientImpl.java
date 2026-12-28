@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.consumption.implementation;
 
+import static com.azure.resourcemanager.consumption.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.consumption.fluent.AggregatedCostsClient;
 import com.azure.resourcemanager.consumption.fluent.models.ManagementGroupAggregatedCostResultInner;
 import reactor.core.publisher.Mono;
@@ -96,6 +97,8 @@ public final class AggregatedCostsClientImpl implements AggregatedCostsClient {
             Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Provides the aggregate cost of a management group and all child management groups by current billing period.
      * 
@@ -111,11 +114,9 @@ public final class AggregatedCostsClientImpl implements AggregatedCostsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ManagementGroupAggregatedCostResultInner>>
         getByManagementGroupWithResponseAsync(String managementGroupId, String filter) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByManagementGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                managementGroupId, filter, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getByManagementGroup(this.client.getEndpoint(),
+            this.client.getApiVersion(), managementGroupId, filter, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -138,9 +139,8 @@ public final class AggregatedCostsClientImpl implements AggregatedCostsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ManagementGroupAggregatedCostResultInner> getByManagementGroupWithResponse(String managementGroupId,
         String filter, Context context) {
-        final String accept = "application/json";
         return service.getByManagementGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            managementGroupId, filter, accept, context);
+            managementGroupId, filter, APPLICATION_JSON, context);
     }
 
     @Override
@@ -164,11 +164,10 @@ public final class AggregatedCostsClientImpl implements AggregatedCostsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ManagementGroupAggregatedCostResultInner>>
         getForBillingPeriodByManagementGroupWithResponseAsync(String managementGroupId, String billingPeriodName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getForBillingPeriodByManagementGroup(this.client.getEndpoint(),
-                this.client.getApiVersion(), managementGroupId, billingPeriodName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getForBillingPeriodByManagementGroup(this.client.getEndpoint(),
+                this.client.getApiVersion(), managementGroupId, billingPeriodName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -192,9 +191,8 @@ public final class AggregatedCostsClientImpl implements AggregatedCostsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ManagementGroupAggregatedCostResultInner> getForBillingPeriodByManagementGroupWithResponse(
         String managementGroupId, String billingPeriodName, Context context) {
-        final String accept = "application/json";
         return service.getForBillingPeriodByManagementGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            managementGroupId, billingPeriodName, accept, context);
+            managementGroupId, billingPeriodName, APPLICATION_JSON, context);
     }
 
     @Override

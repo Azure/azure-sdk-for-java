@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.workloadorchestration.implementation;
 
+import static com.azure.resourcemanager.workloadorchestration.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.workloadorchestration.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,14 +27,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.workloadorchestration.fluent.ConfigTemplatesClient;
@@ -41,6 +42,7 @@ import com.azure.resourcemanager.workloadorchestration.fluent.models.ConfigTempl
 import com.azure.resourcemanager.workloadorchestration.fluent.models.RemoveVersionResponseInner;
 import com.azure.resourcemanager.workloadorchestration.implementation.models.ConfigTemplateListResult;
 import com.azure.resourcemanager.workloadorchestration.models.ConfigTemplateUpdate;
+import com.azure.resourcemanager.workloadorchestration.models.HierarchySelector;
 import com.azure.resourcemanager.workloadorchestration.models.VersionParameter;
 import java.nio.ByteBuffer;
 import reactor.core.publisher.Flux;
@@ -137,6 +139,46 @@ public final class ConfigTemplatesClientImpl implements ConfigTemplatesClient {
             @PathParam("configTemplateName") String configTemplateName, @HeaderParam("Content-Type") String contentType,
             @HeaderParam("Accept") String accept, @BodyParam("application/json") ConfigTemplateUpdate properties,
             Context context);
+
+        @Headers({ "Accept: application/json;q=0.9" })
+        @Post("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Edge/configTemplates/{configTemplateName}/linkToHierarchies")
+        @ExpectedResponses({ 202 })
+        @UnexpectedResponseExceptionType(ManagementException.class)
+        Mono<Response<Flux<ByteBuffer>>> linkToHierarchies(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
+            @PathParam("resourceGroupName") String resourceGroupName,
+            @PathParam("configTemplateName") String configTemplateName, @HeaderParam("Content-Type") String contentType,
+            @BodyParam("application/json") HierarchySelector body, Context context);
+
+        @Headers({ "Accept: application/json;q=0.9" })
+        @Post("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Edge/configTemplates/{configTemplateName}/linkToHierarchies")
+        @ExpectedResponses({ 202 })
+        @UnexpectedResponseExceptionType(ManagementException.class)
+        Response<BinaryData> linkToHierarchiesSync(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
+            @PathParam("resourceGroupName") String resourceGroupName,
+            @PathParam("configTemplateName") String configTemplateName, @HeaderParam("Content-Type") String contentType,
+            @BodyParam("application/json") HierarchySelector body, Context context);
+
+        @Headers({ "Accept: application/json;q=0.9" })
+        @Post("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Edge/configTemplates/{configTemplateName}/unLinkFromHierarchies")
+        @ExpectedResponses({ 202 })
+        @UnexpectedResponseExceptionType(ManagementException.class)
+        Mono<Response<Flux<ByteBuffer>>> unLinkFromHierarchies(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
+            @PathParam("resourceGroupName") String resourceGroupName,
+            @PathParam("configTemplateName") String configTemplateName, @HeaderParam("Content-Type") String contentType,
+            @BodyParam("application/json") HierarchySelector body, Context context);
+
+        @Headers({ "Accept: application/json;q=0.9" })
+        @Post("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Edge/configTemplates/{configTemplateName}/unLinkFromHierarchies")
+        @ExpectedResponses({ 202 })
+        @UnexpectedResponseExceptionType(ManagementException.class)
+        Response<BinaryData> unLinkFromHierarchiesSync(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
+            @PathParam("resourceGroupName") String resourceGroupName,
+            @PathParam("configTemplateName") String configTemplateName, @HeaderParam("Content-Type") String contentType,
+            @BodyParam("application/json") HierarchySelector body, Context context);
 
         @Post("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Edge/configTemplates/{configTemplateName}/createVersion")
         @ExpectedResponses({ 200, 202 })
@@ -263,6 +305,8 @@ public final class ConfigTemplatesClientImpl implements ConfigTemplatesClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a Config Template Resource.
      * 
@@ -276,11 +320,10 @@ public final class ConfigTemplatesClientImpl implements ConfigTemplatesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ConfigTemplateInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String configTemplateName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, configTemplateName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, configTemplateName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -303,9 +346,8 @@ public final class ConfigTemplatesClientImpl implements ConfigTemplatesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ConfigTemplateInner> getByResourceGroupWithResponse(String resourceGroupName,
         String configTemplateName, Context context) {
-        final String accept = "application/json";
         return service.getByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, configTemplateName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, configTemplateName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -328,13 +370,9 @@ public final class ConfigTemplatesClientImpl implements ConfigTemplatesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String configTemplateName, ConfigTemplateInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, configTemplateName, contentType, accept, resource,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, configTemplateName, APPLICATION_JSON, APPLICATION_JSON,
+            resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -369,11 +407,9 @@ public final class ConfigTemplatesClientImpl implements ConfigTemplatesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String configTemplateName,
         ConfigTemplateInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, configTemplateName, contentType, accept, resource,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, configTemplateName, APPLICATION_JSON, APPLICATION_JSON,
+            resource, context);
     }
 
     /**
@@ -460,13 +496,9 @@ public final class ConfigTemplatesClientImpl implements ConfigTemplatesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ConfigTemplateInner>> updateWithResponseAsync(String resourceGroupName,
         String configTemplateName, ConfigTemplateUpdate properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, configTemplateName, contentType, accept, properties,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, configTemplateName, APPLICATION_JSON, APPLICATION_JSON,
+            properties, context), () -> this.client.getContext());
     }
 
     /**
@@ -491,11 +523,9 @@ public final class ConfigTemplatesClientImpl implements ConfigTemplatesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ConfigTemplateInner> updateWithResponse(String resourceGroupName, String configTemplateName,
         ConfigTemplateUpdate properties, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, configTemplateName, contentType, accept, properties,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, configTemplateName, APPLICATION_JSON, APPLICATION_JSON,
+            properties, context);
     }
 
     @Override
@@ -503,6 +533,252 @@ public final class ConfigTemplatesClientImpl implements ConfigTemplatesClient {
     public ConfigTemplateInner update(String resourceGroupName, String configTemplateName,
         ConfigTemplateUpdate properties) {
         return updateWithResponse(resourceGroupName, configTemplateName, properties, Context.NONE).getValue();
+    }
+
+    /**
+     * Apply a Config Template to a particular hierarchy node.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param configTemplateName The name of the ConfigTemplate.
+     * @param body The content of the action request.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link Response} on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<Response<Flux<ByteBuffer>>> linkToHierarchiesWithResponseAsync(String resourceGroupName,
+        String configTemplateName, HierarchySelector body) {
+        return withContext(context -> service.linkToHierarchies(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, configTemplateName, APPLICATION_JSON, body, context),
+            () -> this.client.getContext());
+    }
+
+    /**
+     * Apply a Config Template to a particular hierarchy node.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param configTemplateName The name of the ConfigTemplate.
+     * @param body The content of the action request.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the response body along with {@link Response}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Response<BinaryData> linkToHierarchiesWithResponse(String resourceGroupName, String configTemplateName,
+        HierarchySelector body) {
+        return linkToHierarchiesWithResponse(resourceGroupName, configTemplateName, body, Context.NONE);
+    }
+
+    /**
+     * Apply a Config Template to a particular hierarchy node.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param configTemplateName The name of the ConfigTemplate.
+     * @param body The content of the action request.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the response body along with {@link Response}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Response<BinaryData> linkToHierarchiesWithResponse(String resourceGroupName, String configTemplateName,
+        HierarchySelector body, Context context) {
+        return service.linkToHierarchiesSync(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, configTemplateName, APPLICATION_JSON, body, context);
+    }
+
+    /**
+     * Apply a Config Template to a particular hierarchy node.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param configTemplateName The name of the ConfigTemplate.
+     * @param body The content of the action request.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of long-running operation.
+     */
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    private PollerFlux<PollResult<Void>, Void> beginLinkToHierarchiesAsync(String resourceGroupName,
+        String configTemplateName, HierarchySelector body) {
+        Mono<Response<Flux<ByteBuffer>>> mono
+            = linkToHierarchiesWithResponseAsync(resourceGroupName, configTemplateName, body);
+        return this.client.<Void, Void>getLroResult(mono, this.client.getHttpPipeline(), Void.class, Void.class,
+            this.client.getContext());
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public SyncPoller<PollResult<Void>, Void> beginLinkToHierarchies(String resourceGroupName,
+        String configTemplateName, HierarchySelector body) {
+        return beginLinkToHierarchies(resourceGroupName, configTemplateName, body, Context.NONE);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public SyncPoller<PollResult<Void>, Void> beginLinkToHierarchies(String resourceGroupName,
+        String configTemplateName, HierarchySelector body, Context context) {
+        Response<BinaryData> response
+            = linkToHierarchiesWithResponse(resourceGroupName, configTemplateName, body, context);
+        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, context);
+    }
+
+    /**
+     * Apply a Config Template to a particular hierarchy node.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param configTemplateName The name of the ConfigTemplate.
+     * @param body The content of the action request.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return A {@link Mono} that completes when a successful response is received.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<Void> linkToHierarchiesAsync(String resourceGroupName, String configTemplateName,
+        HierarchySelector body) {
+        return beginLinkToHierarchiesAsync(resourceGroupName, configTemplateName, body).last()
+            .flatMap(this.client::getLroFinalResultOrError);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public void linkToHierarchies(String resourceGroupName, String configTemplateName, HierarchySelector body) {
+        linkToHierarchies(resourceGroupName, configTemplateName, body, Context.NONE);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public void linkToHierarchies(String resourceGroupName, String configTemplateName, HierarchySelector body,
+        Context context) {
+        this.client
+            .getLroFinalResultOrError(beginLinkToHierarchies(resourceGroupName, configTemplateName, body, context));
+    }
+
+    /**
+     * Remove a Config Template from a particular hierarchy node.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param configTemplateName The name of the ConfigTemplate.
+     * @param body The content of the action request.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link Response} on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<Response<Flux<ByteBuffer>>> unLinkFromHierarchiesWithResponseAsync(String resourceGroupName,
+        String configTemplateName, HierarchySelector body) {
+        return withContext(context -> service.unLinkFromHierarchies(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, configTemplateName,
+            APPLICATION_JSON, body, context), () -> this.client.getContext());
+    }
+
+    /**
+     * Remove a Config Template from a particular hierarchy node.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param configTemplateName The name of the ConfigTemplate.
+     * @param body The content of the action request.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the response body along with {@link Response}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Response<BinaryData> unLinkFromHierarchiesWithResponse(String resourceGroupName, String configTemplateName,
+        HierarchySelector body) {
+        return unLinkFromHierarchiesWithResponse(resourceGroupName, configTemplateName, body, Context.NONE);
+    }
+
+    /**
+     * Remove a Config Template from a particular hierarchy node.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param configTemplateName The name of the ConfigTemplate.
+     * @param body The content of the action request.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the response body along with {@link Response}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Response<BinaryData> unLinkFromHierarchiesWithResponse(String resourceGroupName, String configTemplateName,
+        HierarchySelector body, Context context) {
+        return service.unLinkFromHierarchiesSync(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, configTemplateName, APPLICATION_JSON, body, context);
+    }
+
+    /**
+     * Remove a Config Template from a particular hierarchy node.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param configTemplateName The name of the ConfigTemplate.
+     * @param body The content of the action request.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of long-running operation.
+     */
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    private PollerFlux<PollResult<Void>, Void> beginUnLinkFromHierarchiesAsync(String resourceGroupName,
+        String configTemplateName, HierarchySelector body) {
+        Mono<Response<Flux<ByteBuffer>>> mono
+            = unLinkFromHierarchiesWithResponseAsync(resourceGroupName, configTemplateName, body);
+        return this.client.<Void, Void>getLroResult(mono, this.client.getHttpPipeline(), Void.class, Void.class,
+            this.client.getContext());
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public SyncPoller<PollResult<Void>, Void> beginUnLinkFromHierarchies(String resourceGroupName,
+        String configTemplateName, HierarchySelector body) {
+        return beginUnLinkFromHierarchies(resourceGroupName, configTemplateName, body, Context.NONE);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public SyncPoller<PollResult<Void>, Void> beginUnLinkFromHierarchies(String resourceGroupName,
+        String configTemplateName, HierarchySelector body, Context context) {
+        Response<BinaryData> response
+            = unLinkFromHierarchiesWithResponse(resourceGroupName, configTemplateName, body, context);
+        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, context);
+    }
+
+    /**
+     * Remove a Config Template from a particular hierarchy node.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param configTemplateName The name of the ConfigTemplate.
+     * @param body The content of the action request.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return A {@link Mono} that completes when a successful response is received.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<Void> unLinkFromHierarchiesAsync(String resourceGroupName, String configTemplateName,
+        HierarchySelector body) {
+        return beginUnLinkFromHierarchiesAsync(resourceGroupName, configTemplateName, body).last()
+            .flatMap(this.client::getLroFinalResultOrError);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public void unLinkFromHierarchies(String resourceGroupName, String configTemplateName, HierarchySelector body) {
+        unLinkFromHierarchies(resourceGroupName, configTemplateName, body, Context.NONE);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public void unLinkFromHierarchies(String resourceGroupName, String configTemplateName, HierarchySelector body,
+        Context context) {
+        this.client
+            .getLroFinalResultOrError(beginUnLinkFromHierarchies(resourceGroupName, configTemplateName, body, context));
     }
 
     /**
@@ -519,13 +795,9 @@ public final class ConfigTemplatesClientImpl implements ConfigTemplatesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createVersionWithResponseAsync(String resourceGroupName,
         String configTemplateName, ConfigTemplateVersionWithUpdateTypeInner body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createVersion(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, configTemplateName, contentType, accept, body,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createVersion(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, configTemplateName, APPLICATION_JSON, APPLICATION_JSON,
+            body, context), () -> this.client.getContext());
     }
 
     /**
@@ -560,10 +832,9 @@ public final class ConfigTemplatesClientImpl implements ConfigTemplatesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createVersionWithResponse(String resourceGroupName, String configTemplateName,
         ConfigTemplateVersionWithUpdateTypeInner body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createVersionSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, configTemplateName, contentType, accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, configTemplateName, APPLICATION_JSON, APPLICATION_JSON,
+            body, context);
     }
 
     /**
@@ -651,13 +922,9 @@ public final class ConfigTemplatesClientImpl implements ConfigTemplatesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<RemoveVersionResponseInner>> removeVersionWithResponseAsync(String resourceGroupName,
         String configTemplateName, VersionParameter body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.removeVersion(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, configTemplateName, contentType, accept, body,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.removeVersion(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, configTemplateName, APPLICATION_JSON, APPLICATION_JSON,
+            body, context), () -> this.client.getContext());
     }
 
     /**
@@ -682,10 +949,9 @@ public final class ConfigTemplatesClientImpl implements ConfigTemplatesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<RemoveVersionResponseInner> removeVersionWithResponse(String resourceGroupName,
         String configTemplateName, VersionParameter body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.removeVersionSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, configTemplateName, contentType, accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, configTemplateName, APPLICATION_JSON, APPLICATION_JSON,
+            body, context);
     }
 
     @Override
@@ -708,10 +974,10 @@ public final class ConfigTemplatesClientImpl implements ConfigTemplatesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String configTemplateName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, configTemplateName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, configTemplateName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -818,13 +1084,12 @@ public final class ConfigTemplatesClientImpl implements ConfigTemplatesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ConfigTemplateInner>> listByResourceGroupSinglePageAsync(String resourceGroupName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accept, context))
-            .<PagedResponse<ConfigTemplateInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -846,20 +1111,6 @@ public final class ConfigTemplatesClientImpl implements ConfigTemplatesClient {
      * List by specified resource group.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ConfigTemplate list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ConfigTemplateInner> listByResourceGroupSinglePage(String resourceGroupName) {
-        return listByResourceGroupSinglePage(resourceGroupName, Context.NONE);
-    }
-
-    /**
-     * List by specified resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -869,11 +1120,9 @@ public final class ConfigTemplatesClientImpl implements ConfigTemplatesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ConfigTemplateInner> listByResourceGroupSinglePage(String resourceGroupName,
         Context context) {
-        final String accept = "application/json";
         Response<ConfigTemplateListResult> res = service.listByResourceGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -899,13 +1148,12 @@ public final class ConfigTemplatesClientImpl implements ConfigTemplatesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ConfigTemplateInner>> listSinglePageAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), accept, context))
-            .<PagedResponse<ConfigTemplateInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -924,18 +1172,6 @@ public final class ConfigTemplatesClientImpl implements ConfigTemplatesClient {
     /**
      * List by subscription.
      * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ConfigTemplate list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ConfigTemplateInner> listSinglePage() {
-        return listSinglePage(Context.NONE);
-    }
-
-    /**
-     * List by subscription.
-     * 
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -944,11 +1180,9 @@ public final class ConfigTemplatesClientImpl implements ConfigTemplatesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ConfigTemplateInner> listSinglePage(Context context) {
-        final String accept = "application/json";
         Response<ConfigTemplateListResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -976,13 +1210,10 @@ public final class ConfigTemplatesClientImpl implements ConfigTemplatesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ConfigTemplateInner>> listByResourceGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ConfigTemplateInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1011,11 +1242,9 @@ public final class ConfigTemplatesClientImpl implements ConfigTemplatesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ConfigTemplateInner> listByResourceGroupNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ConfigTemplateListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -1030,13 +1259,10 @@ public final class ConfigTemplatesClientImpl implements ConfigTemplatesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ConfigTemplateInner>> listBySubscriptionNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ConfigTemplateInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1065,10 +1291,8 @@ public final class ConfigTemplatesClientImpl implements ConfigTemplatesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ConfigTemplateInner> listBySubscriptionNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ConfigTemplateListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

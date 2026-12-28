@@ -7,7 +7,6 @@ package com.azure.resourcemanager.maintenance.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.maintenance.models.ConfigurationAssignmentFilterProperties;
 import java.io.IOException;
@@ -119,13 +118,9 @@ public final class ConfigurationAssignmentProperties implements JsonSerializable
      * @throws IOException If an error occurs while reading the ConfigurationAssignmentProperties.
      */
     public static ConfigurationAssignmentProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ConfigurationAssignmentProperties deserializedConfigurationAssignmentProperties
-                = new ConfigurationAssignmentProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.maintenance.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ConfigurationAssignmentProperties::new,
+            (deserializedConfigurationAssignmentProperties, fieldName, reader) -> {
                 if ("maintenanceConfigurationId".equals(fieldName)) {
                     deserializedConfigurationAssignmentProperties.maintenanceConfigurationId = reader.getString();
                 } else if ("resourceId".equals(fieldName)) {
@@ -136,9 +131,6 @@ public final class ConfigurationAssignmentProperties implements JsonSerializable
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedConfigurationAssignmentProperties;
-        });
+            });
     }
 }

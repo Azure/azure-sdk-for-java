@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.storagecache.implementation;
 
+import static com.azure.resourcemanager.storagecache.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.storagecache.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.storagecache.fluent.StorageTargetsClient;
@@ -203,6 +204,8 @@ public final class StorageTargetsClientImpl implements StorageTargetsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Returns a Storage Target from a cache.
      * 
@@ -218,11 +221,9 @@ public final class StorageTargetsClientImpl implements StorageTargetsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<StorageTargetInner>> getWithResponseAsync(String resourceGroupName, String cacheName,
         String storageTargetName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cacheName, storageTargetName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, cacheName, storageTargetName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -247,9 +248,8 @@ public final class StorageTargetsClientImpl implements StorageTargetsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<StorageTargetInner> getWithResponse(String resourceGroupName, String cacheName,
         String storageTargetName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, cacheName, storageTargetName, accept, context);
+            resourceGroupName, cacheName, storageTargetName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -275,13 +275,9 @@ public final class StorageTargetsClientImpl implements StorageTargetsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName, String cacheName,
         String storageTargetName, StorageTargetInner storagetarget) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cacheName, storageTargetName, contentType, accept,
-                storagetarget, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, cacheName, storageTargetName, APPLICATION_JSON,
+            APPLICATION_JSON, storagetarget, context), () -> this.client.getContext());
     }
 
     /**
@@ -322,11 +318,9 @@ public final class StorageTargetsClientImpl implements StorageTargetsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String cacheName,
         String storageTargetName, StorageTargetInner storagetarget, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, cacheName, storageTargetName, contentType, accept,
-            storagetarget, context);
+            this.client.getSubscriptionId(), resourceGroupName, cacheName, storageTargetName, APPLICATION_JSON,
+            APPLICATION_JSON, storagetarget, context);
     }
 
     /**
@@ -425,10 +419,10 @@ public final class StorageTargetsClientImpl implements StorageTargetsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String cacheName,
         String storageTargetName, String force) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cacheName, storageTargetName, force, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, cacheName, storageTargetName, force, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -530,29 +524,6 @@ public final class StorageTargetsClientImpl implements StorageTargetsClient {
             this.client.getContext());
     }
 
-    /**
-     * Removes a Storage Target from a cache. This operation is allowed at any time, but if the cache is down or
-     * unhealthy, the actual removal of the Storage Target may be delayed until the cache is healthy again. Note that if
-     * the cache has data to flush to the Storage Target, the data will be flushed before the Storage Target will be
-     * deleted.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cacheName Name of cache. Length of name must not be greater than 80 and chars must be from the
-     * [-0-9a-zA-Z_] char class.
-     * @param storageTargetName Name of Storage Target.
-     * @param force Boolean value requesting the force delete operation for a storage target. Force delete discards
-     * unwritten-data in the cache instead of flushing it to back-end storage.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String cacheName,
-        String storageTargetName, String force) {
-        return beginDelete(resourceGroupName, cacheName, storageTargetName, force, Context.NONE);
-    }
-
     @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String cacheName,
@@ -644,13 +615,12 @@ public final class StorageTargetsClientImpl implements StorageTargetsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<StorageTargetInner>> listByCacheSinglePageAsync(String resourceGroupName,
         String cacheName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByCache(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cacheName, accept, context))
-            .<PagedResponse<StorageTargetInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByCache(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, cacheName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -676,22 +646,6 @@ public final class StorageTargetsClientImpl implements StorageTargetsClient {
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param cacheName Name of cache. Length of name must not be greater than 80 and chars must be from the
      * [-0-9a-zA-Z_] char class.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of Storage Targets along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<StorageTargetInner> listByCacheSinglePage(String resourceGroupName, String cacheName) {
-        return listByCacheSinglePage(resourceGroupName, cacheName, Context.NONE);
-    }
-
-    /**
-     * Returns a list of Storage Targets for the specified cache.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cacheName Name of cache. Length of name must not be greater than 80 and chars must be from the
-     * [-0-9a-zA-Z_] char class.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -701,12 +655,10 @@ public final class StorageTargetsClientImpl implements StorageTargetsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<StorageTargetInner> listByCacheSinglePage(String resourceGroupName, String cacheName,
         Context context) {
-        final String accept = "application/json";
         Response<StorageTargetsResult> res
             = service.listByCacheSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cacheName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, cacheName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -737,10 +689,10 @@ public final class StorageTargetsClientImpl implements StorageTargetsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> dnsRefreshWithResponseAsync(String resourceGroupName, String cacheName,
         String storageTargetName) {
-        return FluxUtil
-            .withContext(context -> service.dnsRefresh(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cacheName, storageTargetName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.dnsRefresh(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, cacheName, storageTargetName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -863,10 +815,10 @@ public final class StorageTargetsClientImpl implements StorageTargetsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> restoreDefaultsWithResponseAsync(String resourceGroupName,
         String cacheName, String storageTargetName) {
-        return FluxUtil
-            .withContext(context -> service.restoreDefaults(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cacheName, storageTargetName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.restoreDefaults(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, cacheName, storageTargetName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -986,12 +938,10 @@ public final class StorageTargetsClientImpl implements StorageTargetsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<StorageTargetInner>> listByCacheNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByCacheNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<StorageTargetInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByCacheNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1020,10 +970,8 @@ public final class StorageTargetsClientImpl implements StorageTargetsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<StorageTargetInner> listByCacheNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<StorageTargetsResult> res
-            = service.listByCacheNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByCacheNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

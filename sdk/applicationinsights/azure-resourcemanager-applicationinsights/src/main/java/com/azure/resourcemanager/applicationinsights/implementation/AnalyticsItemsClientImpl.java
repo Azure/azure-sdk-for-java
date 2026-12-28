@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.applicationinsights.implementation;
 
+import static com.azure.resourcemanager.applicationinsights.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,7 +25,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.applicationinsights.fluent.AnalyticsItemsClient;
 import com.azure.resourcemanager.applicationinsights.fluent.models.ApplicationInsightsComponentAnalyticsItemInner;
 import com.azure.resourcemanager.applicationinsights.models.ItemScope;
@@ -150,6 +151,10 @@ public final class AnalyticsItemsClientImpl implements AnalyticsItemsClient {
             @QueryParam("name") String name, Context context);
     }
 
+    private static final String TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE = "2015-05-01";
+
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets a list of Analytics Items defined within an Application Insights component.
      * 
@@ -172,12 +177,9 @@ public final class AnalyticsItemsClientImpl implements AnalyticsItemsClient {
     private Mono<Response<List<ApplicationInsightsComponentAnalyticsItemInner>>> listWithResponseAsync(
         String resourceGroupName, String resourceName, ItemScopePath scopePath, ItemScope scope, ItemTypeParameter type,
         Boolean includeContent) {
-        final String apiVersion = "2015-05-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, resourceName, scopePath, scope, type, includeContent, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.list(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, scopePath, scope, type, includeContent,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -208,10 +210,9 @@ public final class AnalyticsItemsClientImpl implements AnalyticsItemsClient {
     public Response<List<ApplicationInsightsComponentAnalyticsItemInner>> listWithResponse(String resourceGroupName,
         String resourceName, ItemScopePath scopePath, ItemScope scope, ItemTypeParameter type, Boolean includeContent,
         Context context) {
-        final String apiVersion = "2015-05-01";
-        final String accept = "application/json";
-        return service.listSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, resourceName, scopePath, scope, type, includeContent, accept, context);
+        return service.listSync(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, scopePath, scope, type, includeContent,
+            APPLICATION_JSON, context);
     }
 
     @Override
@@ -243,12 +244,9 @@ public final class AnalyticsItemsClientImpl implements AnalyticsItemsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ApplicationInsightsComponentAnalyticsItemInner>> getWithResponseAsync(
         String resourceGroupName, String resourceName, ItemScopePath scopePath, String id, String name) {
-        final String apiVersion = "2015-05-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, resourceName, scopePath, id, name, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, scopePath, id, name, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -277,10 +275,9 @@ public final class AnalyticsItemsClientImpl implements AnalyticsItemsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ApplicationInsightsComponentAnalyticsItemInner> getWithResponse(String resourceGroupName,
         String resourceName, ItemScopePath scopePath, String id, String name, Context context) {
-        final String apiVersion = "2015-05-01";
-        final String accept = "application/json";
-        return service.getSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, resourceName, scopePath, id, name, accept, context);
+        return service.getSync(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, scopePath, id, name, APPLICATION_JSON,
+            context);
     }
 
     @Override
@@ -313,13 +310,9 @@ public final class AnalyticsItemsClientImpl implements AnalyticsItemsClient {
     private Mono<Response<ApplicationInsightsComponentAnalyticsItemInner>> putWithResponseAsync(
         String resourceGroupName, String resourceName, ItemScopePath scopePath,
         ApplicationInsightsComponentAnalyticsItemInner itemProperties, Boolean overrideItem) {
-        final String apiVersion = "2015-05-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.put(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, resourceName, scopePath, overrideItem, contentType, accept, itemProperties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.put(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, scopePath, overrideItem, APPLICATION_JSON,
+            APPLICATION_JSON, itemProperties, context), () -> this.client.getContext());
     }
 
     /**
@@ -350,11 +343,9 @@ public final class AnalyticsItemsClientImpl implements AnalyticsItemsClient {
     public Response<ApplicationInsightsComponentAnalyticsItemInner> putWithResponse(String resourceGroupName,
         String resourceName, ItemScopePath scopePath, ApplicationInsightsComponentAnalyticsItemInner itemProperties,
         Boolean overrideItem, Context context) {
-        final String apiVersion = "2015-05-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.putSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, resourceName, scopePath, overrideItem, contentType, accept, itemProperties, context);
+        return service.putSync(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, scopePath, overrideItem, APPLICATION_JSON,
+            APPLICATION_JSON, itemProperties, context);
     }
 
     @Override
@@ -383,11 +374,10 @@ public final class AnalyticsItemsClientImpl implements AnalyticsItemsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String resourceName,
         ItemScopePath scopePath, String id, String name) {
-        final String apiVersion = "2015-05-01";
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, resourceName, scopePath, id, name, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE,
+                this.client.getSubscriptionId(), resourceGroupName, resourceName, scopePath, id, name, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -414,9 +404,8 @@ public final class AnalyticsItemsClientImpl implements AnalyticsItemsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String resourceGroupName, String resourceName, ItemScopePath scopePath,
         String id, String name, Context context) {
-        final String apiVersion = "2015-05-01";
-        return service.deleteSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, resourceName, scopePath, id, name, context);
+        return service.deleteSync(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, scopePath, id, name, context);
     }
 
     @Override

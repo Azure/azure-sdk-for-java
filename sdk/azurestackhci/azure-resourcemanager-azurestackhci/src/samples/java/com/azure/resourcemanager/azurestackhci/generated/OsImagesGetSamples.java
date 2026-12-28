@@ -9,7 +9,7 @@ package com.azure.resourcemanager.azurestackhci.generated;
  */
 public final class OsImagesGetSamples {
     /*
-     * x-ms-original-file: 2026-10-01/OsImages_Get_MaximumSet_Gen.json
+     * x-ms-original-file: 2027-01-01/OsImages_Get_MaximumSet_Gen.json
      */
     /**
      * Sample code: OsImages_Get_MaximumSet.

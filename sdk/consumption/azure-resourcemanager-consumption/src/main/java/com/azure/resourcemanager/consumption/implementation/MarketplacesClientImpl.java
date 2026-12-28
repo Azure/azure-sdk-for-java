@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.consumption.implementation;
 
+import static com.azure.resourcemanager.consumption.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.consumption.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,12 +22,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.consumption.fluent.MarketplacesClient;
 import com.azure.resourcemanager.consumption.fluent.models.MarketplaceInner;
 import com.azure.resourcemanager.consumption.implementation.models.MarketplacesListResult;
@@ -95,6 +96,8 @@ public final class MarketplacesClientImpl implements MarketplacesClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Lists the marketplaces for a scope at the defined scope. Marketplaces are available via this API only for May 1,
      * 2014 or later.
@@ -115,13 +118,12 @@ public final class MarketplacesClientImpl implements MarketplacesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<MarketplaceInner>> listSinglePageAsync(String scope, String filter, Integer top,
         String skiptoken) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(), scope, filter,
-                top, skiptoken, accept, context))
-            .<PagedResponse<MarketplaceInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), scope, filter, top, skiptoken,
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -178,28 +180,6 @@ public final class MarketplacesClientImpl implements MarketplacesClient {
      * @param skiptoken Skiptoken is only used if a previous operation returned a partial result. If a previous response
      * contains a nextLink element, the value of the nextLink element will include a skiptoken parameter that specifies
      * a starting point to use for subsequent calls.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return result of listing marketplaces along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<MarketplaceInner> listSinglePage(String scope, String filter, Integer top, String skiptoken) {
-        return listSinglePage(scope, filter, top, skiptoken, Context.NONE);
-    }
-
-    /**
-     * Lists the marketplaces for a scope at the defined scope. Marketplaces are available via this API only for May 1,
-     * 2014 or later.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param filter May be used to filter marketplaces by properties/usageEnd (Utc time), properties/usageStart (Utc
-     * time), properties/resourceGroup, properties/instanceName or properties/instanceId. The filter supports 'eq',
-     * 'lt', 'gt', 'le', 'ge', and 'and'. It does not currently support 'ne', 'or', or 'not'.
-     * @param top May be used to limit the number of results to the most recent N marketplaces.
-     * @param skiptoken Skiptoken is only used if a previous operation returned a partial result. If a previous response
-     * contains a nextLink element, the value of the nextLink element will include a skiptoken parameter that specifies
-     * a starting point to use for subsequent calls.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -209,11 +189,9 @@ public final class MarketplacesClientImpl implements MarketplacesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<MarketplaceInner> listSinglePage(String scope, String filter, Integer top, String skiptoken,
         Context context) {
-        final String accept = "application/json";
         Response<MarketplacesListResult> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            scope, filter, top, skiptoken, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            scope, filter, top, skiptoken, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -244,11 +222,10 @@ public final class MarketplacesClientImpl implements MarketplacesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<MarketplaceInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<MarketplaceInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -277,10 +254,8 @@ public final class MarketplacesClientImpl implements MarketplacesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<MarketplaceInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<MarketplacesListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

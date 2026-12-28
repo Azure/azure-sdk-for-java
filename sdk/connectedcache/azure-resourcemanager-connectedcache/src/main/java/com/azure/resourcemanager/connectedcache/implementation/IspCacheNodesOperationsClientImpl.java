@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.connectedcache.implementation;
 
+import static com.azure.resourcemanager.connectedcache.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.connectedcache.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,14 +27,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.connectedcache.fluent.IspCacheNodesOperationsClient;
@@ -294,6 +295,8 @@ public final class IspCacheNodesOperationsClientImpl implements IspCacheNodesOpe
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * This api gets ispCacheNode resource information.
      * 
@@ -309,12 +312,9 @@ public final class IspCacheNodesOperationsClientImpl implements IspCacheNodesOpe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<IspCacheNodeResourceInner>> getWithResponseAsync(String resourceGroupName,
         String customerResourceName, String cacheNodeResourceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, customerResourceName, cacheNodeResourceName, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, customerResourceName, cacheNodeResourceName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -340,9 +340,8 @@ public final class IspCacheNodesOperationsClientImpl implements IspCacheNodesOpe
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<IspCacheNodeResourceInner> getWithResponse(String resourceGroupName, String customerResourceName,
         String cacheNodeResourceName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, customerResourceName, cacheNodeResourceName, accept, context);
+            resourceGroupName, customerResourceName, cacheNodeResourceName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -368,13 +367,9 @@ public final class IspCacheNodesOperationsClientImpl implements IspCacheNodesOpe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String customerResourceName, String cacheNodeResourceName, IspCacheNodeResourceInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, customerResourceName, cacheNodeResourceName,
-                contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, customerResourceName, cacheNodeResourceName,
+            APPLICATION_JSON, APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -412,11 +407,9 @@ public final class IspCacheNodesOperationsClientImpl implements IspCacheNodesOpe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String customerResourceName,
         String cacheNodeResourceName, IspCacheNodeResourceInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, customerResourceName, cacheNodeResourceName,
-            contentType, accept, resource, context);
+            APPLICATION_JSON, APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -514,13 +507,9 @@ public final class IspCacheNodesOperationsClientImpl implements IspCacheNodesOpe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<IspCacheNodeResourceInner>> updateWithResponseAsync(String resourceGroupName,
         String customerResourceName, String cacheNodeResourceName, ConnectedCachePatchResource properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, customerResourceName, cacheNodeResourceName,
-                contentType, accept, properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, customerResourceName, cacheNodeResourceName,
+            APPLICATION_JSON, APPLICATION_JSON, properties, context), () -> this.client.getContext());
     }
 
     /**
@@ -547,11 +536,9 @@ public final class IspCacheNodesOperationsClientImpl implements IspCacheNodesOpe
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<IspCacheNodeResourceInner> updateWithResponse(String resourceGroupName, String customerResourceName,
         String cacheNodeResourceName, ConnectedCachePatchResource properties, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, customerResourceName, cacheNodeResourceName,
-            contentType, accept, properties, context);
+            APPLICATION_JSON, APPLICATION_JSON, properties, context);
     }
 
     @Override
@@ -576,9 +563,9 @@ public final class IspCacheNodesOperationsClientImpl implements IspCacheNodesOpe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String customerResourceName, String cacheNodeResourceName) {
-        return FluxUtil.withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, customerResourceName, cacheNodeResourceName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, customerResourceName, cacheNodeResourceName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -699,14 +686,12 @@ public final class IspCacheNodesOperationsClientImpl implements IspCacheNodesOpe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<IspCacheNodeResourceInner>>
         listByIspCustomerResourceSinglePageAsync(String resourceGroupName, String customerResourceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByIspCustomerResource(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, customerResourceName, accept, context))
-            .<PagedResponse<IspCacheNodeResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByIspCustomerResource(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, customerResourceName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -731,22 +716,6 @@ public final class IspCacheNodesOperationsClientImpl implements IspCacheNodesOpe
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param customerResourceName Name of the Customer resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a IspCacheNodeResource list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<IspCacheNodeResourceInner> listByIspCustomerResourceSinglePage(String resourceGroupName,
-        String customerResourceName) {
-        return listByIspCustomerResourceSinglePage(resourceGroupName, customerResourceName, Context.NONE);
-    }
-
-    /**
-     * This api retrieves information about all ispCacheNode resources under the given subscription and resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param customerResourceName Name of the Customer resource.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -756,12 +725,10 @@ public final class IspCacheNodesOperationsClientImpl implements IspCacheNodesOpe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<IspCacheNodeResourceInner> listByIspCustomerResourceSinglePage(String resourceGroupName,
         String customerResourceName, Context context) {
-        final String accept = "application/json";
         Response<IspCacheNodeResourceListResult> res
             = service.listByIspCustomerResourceSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, customerResourceName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, customerResourceName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -795,12 +762,9 @@ public final class IspCacheNodesOperationsClientImpl implements IspCacheNodesOpe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<MccCacheNodeBgpCidrDetailsInner>> getBgpCidrsWithResponseAsync(String resourceGroupName,
         String customerResourceName, String cacheNodeResourceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getBgpCidrs(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, customerResourceName, cacheNodeResourceName, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getBgpCidrs(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, customerResourceName, cacheNodeResourceName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -826,10 +790,9 @@ public final class IspCacheNodesOperationsClientImpl implements IspCacheNodesOpe
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<MccCacheNodeBgpCidrDetailsInner> getBgpCidrsWithResponse(String resourceGroupName,
         String customerResourceName, String cacheNodeResourceName, Context context) {
-        final String accept = "application/json";
         return service.getBgpCidrsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, customerResourceName, cacheNodeResourceName, accept,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, customerResourceName, cacheNodeResourceName,
+            APPLICATION_JSON, context);
     }
 
     @Override
@@ -855,12 +818,9 @@ public final class IspCacheNodesOperationsClientImpl implements IspCacheNodesOpe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<MccCacheNodeInstallDetailsInner>> getCacheNodeInstallDetailsWithResponseAsync(
         String resourceGroupName, String customerResourceName, String cacheNodeResourceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getCacheNodeInstallDetails(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, customerResourceName,
-                cacheNodeResourceName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getCacheNodeInstallDetails(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, customerResourceName,
+            cacheNodeResourceName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -885,10 +845,9 @@ public final class IspCacheNodesOperationsClientImpl implements IspCacheNodesOpe
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<MccCacheNodeInstallDetailsInner> getCacheNodeInstallDetailsWithResponse(String resourceGroupName,
         String customerResourceName, String cacheNodeResourceName, Context context) {
-        final String accept = "application/json";
         return service.getCacheNodeInstallDetailsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, customerResourceName, cacheNodeResourceName, accept,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, customerResourceName, cacheNodeResourceName,
+            APPLICATION_JSON, context);
     }
 
     @Override
@@ -914,12 +873,9 @@ public final class IspCacheNodesOperationsClientImpl implements IspCacheNodesOpe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<MccCacheNodeAutoUpdateHistoryInner>> getCacheNodeAutoUpdateHistoryWithResponseAsync(
         String resourceGroupName, String customerResourceName, String cacheNodeResourceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getCacheNodeAutoUpdateHistory(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, customerResourceName,
-                cacheNodeResourceName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getCacheNodeAutoUpdateHistory(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, customerResourceName,
+            cacheNodeResourceName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -944,10 +900,9 @@ public final class IspCacheNodesOperationsClientImpl implements IspCacheNodesOpe
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<MccCacheNodeAutoUpdateHistoryInner> getCacheNodeAutoUpdateHistoryWithResponse(
         String resourceGroupName, String customerResourceName, String cacheNodeResourceName, Context context) {
-        final String accept = "application/json";
         return service.getCacheNodeAutoUpdateHistorySync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, customerResourceName, cacheNodeResourceName, accept,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, customerResourceName, cacheNodeResourceName,
+            APPLICATION_JSON, context);
     }
 
     @Override
@@ -973,12 +928,9 @@ public final class IspCacheNodesOperationsClientImpl implements IspCacheNodesOpe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<MccCacheNodeIssueHistoryInner>> getCacheNodeMccIssueDetailsHistoryWithResponseAsync(
         String resourceGroupName, String customerResourceName, String cacheNodeResourceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getCacheNodeMccIssueDetailsHistory(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, customerResourceName,
-                cacheNodeResourceName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getCacheNodeMccIssueDetailsHistory(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, customerResourceName,
+            cacheNodeResourceName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -1003,10 +955,9 @@ public final class IspCacheNodesOperationsClientImpl implements IspCacheNodesOpe
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<MccCacheNodeIssueHistoryInner> getCacheNodeMccIssueDetailsHistoryWithResponse(
         String resourceGroupName, String customerResourceName, String cacheNodeResourceName, Context context) {
-        final String accept = "application/json";
         return service.getCacheNodeMccIssueDetailsHistorySync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, customerResourceName, cacheNodeResourceName, accept,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, customerResourceName, cacheNodeResourceName,
+            APPLICATION_JSON, context);
     }
 
     @Override
@@ -1030,13 +981,11 @@ public final class IspCacheNodesOperationsClientImpl implements IspCacheNodesOpe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<IspCacheNodeResourceInner>>
         listByIspCustomerResourceNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByIspCustomerResourceNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<IspCacheNodeResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByIspCustomerResourceNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1066,10 +1015,8 @@ public final class IspCacheNodesOperationsClientImpl implements IspCacheNodesOpe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<IspCacheNodeResourceInner> listByIspCustomerResourceNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<IspCacheNodeResourceListResult> res
-            = service.listByIspCustomerResourceNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByIspCustomerResourceNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

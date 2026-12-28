@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.networksecurity.implementation;
 
+import static com.azure.resourcemanager.networksecurity.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.networksecurity.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -20,12 +23,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.networksecurity.fluent.NeuroShieldMitigationsClient;
 import com.azure.resourcemanager.networksecurity.fluent.models.NeuroShieldMitigationInner;
 import com.azure.resourcemanager.networksecurity.implementation.models.NeuroShieldMitigationListResult;
@@ -205,6 +206,10 @@ public final class NeuroShieldMitigationsClientImpl implements NeuroShieldMitiga
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String TWO_ZERO_TWO_SIX_ONE_ZERO_ZERO_ONE_PREVIEW = "2026-10-01-preview";
+
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a mitigation
      * 
@@ -224,12 +229,9 @@ public final class NeuroShieldMitigationsClientImpl implements NeuroShieldMitiga
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<NeuroShieldMitigationsGetResponse> getWithResponseAsync(String resourceGroupName,
         String neuroShieldName, String protectedResourceName, String mitigationId) {
-        final String apiVersion = "2026-10-01-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, neuroShieldName, protectedResourceName, mitigationId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ONE_ZERO_ZERO_ONE_PREVIEW,
+            this.client.getSubscriptionId(), resourceGroupName, neuroShieldName, protectedResourceName, mitigationId,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -259,10 +261,9 @@ public final class NeuroShieldMitigationsClientImpl implements NeuroShieldMitiga
     @ServiceMethod(returns = ReturnType.SINGLE)
     public NeuroShieldMitigationsGetResponse getWithResponse(String resourceGroupName, String neuroShieldName,
         String protectedResourceName, String mitigationId, Context context) {
-        final String apiVersion = "2026-10-01-preview";
-        final String accept = "application/json";
-        return service.getSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, neuroShieldName, protectedResourceName, mitigationId, accept, context);
+        return service.getSync(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ONE_ZERO_ZERO_ONE_PREVIEW,
+            this.client.getSubscriptionId(), resourceGroupName, neuroShieldName, protectedResourceName, mitigationId,
+            APPLICATION_JSON, context);
     }
 
     @Override
@@ -292,14 +293,13 @@ public final class NeuroShieldMitigationsClientImpl implements NeuroShieldMitiga
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<NeuroShieldMitigationInner>> listSinglePageAsync(String resourceGroupName,
         String neuroShieldName, String protectedResourceName, Integer top, String skipToken) {
-        final String apiVersion = "2026-10-01-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, neuroShieldName, protectedResourceName, top, skipToken, accept, context))
-            .<PagedResponse<NeuroShieldMitigationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ONE_ZERO_ZERO_ONE_PREVIEW,
+                    this.client.getSubscriptionId(), resourceGroupName, neuroShieldName, protectedResourceName, top,
+                    skipToken, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -358,27 +358,6 @@ public final class NeuroShieldMitigationsClientImpl implements NeuroShieldMitiga
      * @param protectedResourceName The name of the protected resource.
      * @param top The maximum number of items to return.
      * @param skipToken The continuation token used to retrieve the next page.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a NeuroShieldMitigation list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<NeuroShieldMitigationInner> listSinglePage(String resourceGroupName, String neuroShieldName,
-        String protectedResourceName, Integer top, String skipToken) {
-        return listSinglePage(resourceGroupName, neuroShieldName, protectedResourceName, top, skipToken, Context.NONE);
-    }
-
-    /**
-     * List mitigations
-     * 
-     * Lists mitigations under a protected resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param neuroShieldName The name of the NeuroShield resource.
-     * @param protectedResourceName The name of the protected resource.
-     * @param top The maximum number of items to return.
-     * @param skipToken The continuation token used to retrieve the next page.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -388,13 +367,10 @@ public final class NeuroShieldMitigationsClientImpl implements NeuroShieldMitiga
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<NeuroShieldMitigationInner> listSinglePage(String resourceGroupName, String neuroShieldName,
         String protectedResourceName, Integer top, String skipToken, Context context) {
-        final String apiVersion = "2026-10-01-preview";
-        final String accept = "application/json";
-        Response<NeuroShieldMitigationListResult> res
-            = service.listSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, neuroShieldName, protectedResourceName, top, skipToken, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<NeuroShieldMitigationListResult> res = service.listSync(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ONE_ZERO_ZERO_ONE_PREVIEW, this.client.getSubscriptionId(), resourceGroupName,
+            neuroShieldName, protectedResourceName, top, skipToken, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -433,14 +409,13 @@ public final class NeuroShieldMitigationsClientImpl implements NeuroShieldMitiga
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<NeuroShieldMitigationInner>> listByNeuroShieldSinglePageAsync(String resourceGroupName,
         String neuroShieldName, Integer top, String skipToken) {
-        final String apiVersion = "2026-10-01-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByNeuroShield(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, neuroShieldName, top, skipToken, accept, context))
-            .<PagedResponse<NeuroShieldMitigationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByNeuroShield(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ONE_ZERO_ZERO_ONE_PREVIEW,
+                    this.client.getSubscriptionId(), resourceGroupName, neuroShieldName, top, skipToken,
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -496,26 +471,6 @@ public final class NeuroShieldMitigationsClientImpl implements NeuroShieldMitiga
      * @param neuroShieldName The name of the NeuroShield resource.
      * @param top The maximum number of items to return.
      * @param skipToken The continuation token used to retrieve the next page.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a NeuroShieldMitigation list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<NeuroShieldMitigationInner> listByNeuroShieldSinglePage(String resourceGroupName,
-        String neuroShieldName, Integer top, String skipToken) {
-        return listByNeuroShieldSinglePage(resourceGroupName, neuroShieldName, top, skipToken, Context.NONE);
-    }
-
-    /**
-     * List mitigations by NeuroShield
-     * 
-     * Lists mitigations across all protected resources under a NeuroShield resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param neuroShieldName The name of the NeuroShield resource.
-     * @param top The maximum number of items to return.
-     * @param skipToken The continuation token used to retrieve the next page.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -525,13 +480,10 @@ public final class NeuroShieldMitigationsClientImpl implements NeuroShieldMitiga
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<NeuroShieldMitigationInner> listByNeuroShieldSinglePage(String resourceGroupName,
         String neuroShieldName, Integer top, String skipToken, Context context) {
-        final String apiVersion = "2026-10-01-preview";
-        final String accept = "application/json";
-        Response<NeuroShieldMitigationListResult> res
-            = service.listByNeuroShieldSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, neuroShieldName, top, skipToken, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<NeuroShieldMitigationListResult> res = service.listByNeuroShieldSync(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ONE_ZERO_ZERO_ONE_PREVIEW, this.client.getSubscriptionId(), resourceGroupName,
+            neuroShieldName, top, skipToken, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -570,13 +522,10 @@ public final class NeuroShieldMitigationsClientImpl implements NeuroShieldMitiga
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<NeuroShieldMitigationInner>> executeWithResponseAsync(String resourceGroupName,
         String neuroShieldName, String protectedResourceName, String mitigationId) {
-        final String apiVersion = "2026-10-01-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.execute(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                    resourceGroupName, neuroShieldName, protectedResourceName, mitigationId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.execute(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ONE_ZERO_ZERO_ONE_PREVIEW, this.client.getSubscriptionId(), resourceGroupName,
+            neuroShieldName, protectedResourceName, mitigationId, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -605,10 +554,9 @@ public final class NeuroShieldMitigationsClientImpl implements NeuroShieldMitiga
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<NeuroShieldMitigationInner> executeWithResponse(String resourceGroupName, String neuroShieldName,
         String protectedResourceName, String mitigationId, Context context) {
-        final String apiVersion = "2026-10-01-preview";
-        final String accept = "application/json";
-        return service.executeSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, neuroShieldName, protectedResourceName, mitigationId, accept, context);
+        return service.executeSync(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ONE_ZERO_ZERO_ONE_PREVIEW,
+            this.client.getSubscriptionId(), resourceGroupName, neuroShieldName, protectedResourceName, mitigationId,
+            APPLICATION_JSON, context);
     }
 
     @Override
@@ -637,13 +585,10 @@ public final class NeuroShieldMitigationsClientImpl implements NeuroShieldMitiga
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<NeuroShieldMitigationInner>> rollbackWithResponseAsync(String resourceGroupName,
         String neuroShieldName, String protectedResourceName, String mitigationId) {
-        final String apiVersion = "2026-10-01-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.rollback(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                    resourceGroupName, neuroShieldName, protectedResourceName, mitigationId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.rollback(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ONE_ZERO_ZERO_ONE_PREVIEW, this.client.getSubscriptionId(), resourceGroupName,
+            neuroShieldName, protectedResourceName, mitigationId, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -672,10 +617,9 @@ public final class NeuroShieldMitigationsClientImpl implements NeuroShieldMitiga
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<NeuroShieldMitigationInner> rollbackWithResponse(String resourceGroupName, String neuroShieldName,
         String protectedResourceName, String mitigationId, Context context) {
-        final String apiVersion = "2026-10-01-preview";
-        final String accept = "application/json";
-        return service.rollbackSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, neuroShieldName, protectedResourceName, mitigationId, accept, context);
+        return service.rollbackSync(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ONE_ZERO_ZERO_ONE_PREVIEW,
+            this.client.getSubscriptionId(), resourceGroupName, neuroShieldName, protectedResourceName, mitigationId,
+            APPLICATION_JSON, context);
     }
 
     @Override
@@ -700,11 +644,10 @@ public final class NeuroShieldMitigationsClientImpl implements NeuroShieldMitiga
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<NeuroShieldMitigationInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<NeuroShieldMitigationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -737,11 +680,9 @@ public final class NeuroShieldMitigationsClientImpl implements NeuroShieldMitiga
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<NeuroShieldMitigationInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<NeuroShieldMitigationListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -758,12 +699,10 @@ public final class NeuroShieldMitigationsClientImpl implements NeuroShieldMitiga
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<NeuroShieldMitigationInner>> listByNeuroShieldNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByNeuroShieldNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<NeuroShieldMitigationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByNeuroShieldNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -797,10 +736,8 @@ public final class NeuroShieldMitigationsClientImpl implements NeuroShieldMitiga
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<NeuroShieldMitigationInner> listByNeuroShieldNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<NeuroShieldMitigationListResult> res
-            = service.listByNeuroShieldNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByNeuroShieldNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

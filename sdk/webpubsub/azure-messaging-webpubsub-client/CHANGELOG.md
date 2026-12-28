@@ -8,7 +8,22 @@
 
 ### Bugs Fixed
 
+- Improved handling of malformed or unexpected messages received from the service.
+
+- `sendToGroup` and `sendEvent` now validate content sent with `WebPubSubDataFormat.JSON` and throw `IllegalArgumentException` if it is not a single valid JSON value. Valid content is written into the message as compact JSON. Previously the content was written as-is and invalid content produced a malformed message.
+
 ### Other Changes
+
+- Upgraded `netty-codec-http` from `4.2.19.Final` to `4.2.21.Final`.
+
+## 1.3.1 (2026-12-11)
+
+### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-core` from `1.61.0` to version `1.62.0`.
+- Upgraded `netty-codec-http` from `4.2.19.Final` to version `4.2.21.Final`.
 
 ## 1.3.0 (2026-11-04)
 

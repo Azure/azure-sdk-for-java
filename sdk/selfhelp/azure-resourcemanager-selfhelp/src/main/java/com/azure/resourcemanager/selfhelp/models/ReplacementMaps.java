@@ -7,7 +7,6 @@ package com.azure.resourcemanager.selfhelp.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -134,12 +133,8 @@ public final class ReplacementMaps implements JsonSerializable<ReplacementMaps> 
      * @throws IOException If an error occurs while reading the ReplacementMaps.
      */
     public static ReplacementMaps fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ReplacementMaps deserializedReplacementMaps = new ReplacementMaps();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.selfhelp.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ReplacementMaps::new, (deserializedReplacementMaps, fieldName, reader) -> {
                 if ("webResults".equals(fieldName)) {
                     List<WebResult> webResults = reader.readArray(reader1 -> WebResult.fromJson(reader1));
                     deserializedReplacementMaps.webResults = webResults;
@@ -164,9 +159,6 @@ public final class ReplacementMaps implements JsonSerializable<ReplacementMaps> 
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedReplacementMaps;
-        });
+            });
     }
 }

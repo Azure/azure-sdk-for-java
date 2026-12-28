@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.loganalytics.implementation;
 
+import static com.azure.resourcemanager.loganalytics.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.loganalytics.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,12 +25,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.loganalytics.fluent.LinkedStorageAccountsClient;
 import com.azure.resourcemanager.loganalytics.fluent.models.LinkedStorageAccountsResourceInner;
 import com.azure.resourcemanager.loganalytics.implementation.models.LinkedStorageAccountsListResult;
@@ -159,6 +160,8 @@ public final class LinkedStorageAccountsClientImpl implements LinkedStorageAccou
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets all linked storage account of a specific data source type associated with the specified workspace.
      * 
@@ -174,11 +177,9 @@ public final class LinkedStorageAccountsClientImpl implements LinkedStorageAccou
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<LinkedStorageAccountsResourceInner>> getWithResponseAsync(String resourceGroupName,
         String workspaceName, DataSourceType dataSourceType) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, dataSourceType, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, dataSourceType, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -204,9 +205,8 @@ public final class LinkedStorageAccountsClientImpl implements LinkedStorageAccou
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<LinkedStorageAccountsResourceInner> getWithResponse(String resourceGroupName, String workspaceName,
         DataSourceType dataSourceType, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, workspaceName, dataSourceType, accept, context);
+            resourceGroupName, workspaceName, dataSourceType, APPLICATION_JSON, context);
     }
 
     @Override
@@ -233,13 +233,9 @@ public final class LinkedStorageAccountsClientImpl implements LinkedStorageAccou
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<LinkedStorageAccountsResourceInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String workspaceName, DataSourceType dataSourceType, LinkedStorageAccountsResourceInner parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, dataSourceType, contentType, accept,
-                parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, dataSourceType, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -267,11 +263,9 @@ public final class LinkedStorageAccountsClientImpl implements LinkedStorageAccou
     public Response<LinkedStorageAccountsResourceInner> createOrUpdateWithResponse(String resourceGroupName,
         String workspaceName, DataSourceType dataSourceType, LinkedStorageAccountsResourceInner parameters,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, dataSourceType, contentType, accept,
-            parameters, context);
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, dataSourceType, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context);
     }
 
     @Override
@@ -296,10 +290,10 @@ public final class LinkedStorageAccountsClientImpl implements LinkedStorageAccou
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String workspaceName,
         DataSourceType dataSourceType) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, dataSourceType, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, workspaceName, dataSourceType, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -348,13 +342,12 @@ public final class LinkedStorageAccountsClientImpl implements LinkedStorageAccou
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<LinkedStorageAccountsResourceInner>>
         listByWorkspaceSinglePageAsync(String resourceGroupName, String workspaceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByWorkspace(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, accept, context))
-            .<PagedResponse<LinkedStorageAccountsResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByWorkspace(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, workspaceName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -382,24 +375,6 @@ public final class LinkedStorageAccountsClientImpl implements LinkedStorageAccou
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param workspaceName The name of the workspace.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all linked storage accounts associated with the specified workspace, storage accounts will be sorted by
-     * their data source type along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<LinkedStorageAccountsResourceInner> listByWorkspaceSinglePage(String resourceGroupName,
-        String workspaceName) {
-        return listByWorkspaceSinglePage(resourceGroupName, workspaceName, Context.NONE);
-    }
-
-    /**
-     * Gets all linked storage accounts associated with the specified workspace, storage accounts will be sorted by
-     * their data source type.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the workspace.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -410,12 +385,10 @@ public final class LinkedStorageAccountsClientImpl implements LinkedStorageAccou
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<LinkedStorageAccountsResourceInner> listByWorkspaceSinglePage(String resourceGroupName,
         String workspaceName, Context context) {
-        final String accept = "application/json";
         Response<LinkedStorageAccountsListResult> res
             = service.listByWorkspaceSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, workspaceName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -446,12 +419,10 @@ public final class LinkedStorageAccountsClientImpl implements LinkedStorageAccou
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<LinkedStorageAccountsResourceInner>>
         listByWorkspaceNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByWorkspaceNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<LinkedStorageAccountsResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByWorkspaceNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -483,10 +454,8 @@ public final class LinkedStorageAccountsClientImpl implements LinkedStorageAccou
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<LinkedStorageAccountsResourceInner> listByWorkspaceNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<LinkedStorageAccountsListResult> res
-            = service.listByWorkspaceNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByWorkspaceNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

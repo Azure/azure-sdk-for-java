@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.consumption.implementation;
 
+import static com.azure.resourcemanager.consumption.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.consumption.fluent.ChargesClient;
 import com.azure.resourcemanager.consumption.fluent.models.ChargesListResultInner;
 import reactor.core.publisher.Mono;
@@ -77,6 +78,8 @@ public final class ChargesClientImpl implements ChargesClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Lists the charges based for the defined scope.
      * 
@@ -97,11 +100,8 @@ public final class ChargesClientImpl implements ChargesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ChargesListResultInner>> listWithResponseAsync(String scope, String startDate, String endDate,
         String filter, String apply) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(), scope,
-                startDate, endDate, filter, apply, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(), scope,
+            startDate, endDate, filter, apply, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -127,9 +127,8 @@ public final class ChargesClientImpl implements ChargesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ChargesListResultInner> listWithResponse(String scope, String startDate, String endDate,
         String filter, String apply, Context context) {
-        final String accept = "application/json";
         return service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), scope, startDate, endDate,
-            filter, apply, accept, context);
+            filter, apply, APPLICATION_JSON, context);
     }
 
     @Override

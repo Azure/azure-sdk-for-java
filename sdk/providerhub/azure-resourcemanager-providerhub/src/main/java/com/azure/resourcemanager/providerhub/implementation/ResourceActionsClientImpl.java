@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.providerhub.implementation;
 
+import static com.azure.resourcemanager.providerhub.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.providerhub.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -23,7 +26,6 @@ import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.logging.ClientLogger;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
@@ -86,6 +88,16 @@ public final class ResourceActionsClientImpl implements ResourceActionsClient {
             @BodyParam("application/json") ResourceManagementAction properties, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
     /**
      * Deletes resources.
      * 
@@ -100,33 +112,24 @@ public final class ResourceActionsClientImpl implements ResourceActionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteResourcesWithResponseAsync(String providerNamespace,
         String resourceActionName, ResourceManagementAction properties) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        if (providerNamespace == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceActionName, "resourceActionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceActionName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceActionName is required and cannot be null."));
-        }
-        if (properties == null) {
-            return Mono.error(new IllegalArgumentException("Parameter properties is required and cannot be null."));
+        if ((validationError = validateNotNull(properties, "properties")) != null) {
+            return Mono.error(validationError);
         } else {
             properties.validate();
         }
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.deleteResources(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), providerNamespace, resourceActionName, contentType, properties,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.deleteResources(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), providerNamespace, resourceActionName, APPLICATION_JSON, properties,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -161,33 +164,24 @@ public final class ResourceActionsClientImpl implements ResourceActionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteResourcesWithResponse(String providerNamespace, String resourceActionName,
         ResourceManagementAction properties, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (providerNamespace == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceActionName, "resourceActionName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceActionName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceActionName is required and cannot be null."));
-        }
-        if (properties == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter properties is required and cannot be null."));
+        if ((validationError = validateNotNull(properties, "properties")) != null) {
+            throw LOGGER.atError().log(validationError);
         } else {
             properties.validate();
         }
-        final String contentType = "application/json";
         return service.deleteResourcesSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), providerNamespace, resourceActionName, contentType, properties, context);
+            this.client.getSubscriptionId(), providerNamespace, resourceActionName, APPLICATION_JSON, properties,
+            context);
     }
 
     /**

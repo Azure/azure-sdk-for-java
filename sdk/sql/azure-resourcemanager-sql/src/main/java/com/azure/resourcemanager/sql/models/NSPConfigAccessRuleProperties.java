@@ -7,7 +7,6 @@ package com.azure.resourcemanager.sql.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -146,13 +145,8 @@ public final class NSPConfigAccessRuleProperties implements JsonSerializable<NSP
      * @throws IOException If an error occurs while reading the NSPConfigAccessRuleProperties.
      */
     public static NSPConfigAccessRuleProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NSPConfigAccessRuleProperties deserializedNSPConfigAccessRuleProperties
-                = new NSPConfigAccessRuleProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
+            NSPConfigAccessRuleProperties::new, (deserializedNSPConfigAccessRuleProperties, fieldName, reader) -> {
                 if ("direction".equals(fieldName)) {
                     deserializedNSPConfigAccessRuleProperties.direction = reader.getString();
                 } else if ("addressPrefixes".equals(fieldName)) {
@@ -174,9 +168,6 @@ public final class NSPConfigAccessRuleProperties implements JsonSerializable<NSP
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNSPConfigAccessRuleProperties;
-        });
+            });
     }
 }

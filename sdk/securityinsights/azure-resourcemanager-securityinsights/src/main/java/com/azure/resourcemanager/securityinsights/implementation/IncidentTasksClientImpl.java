@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.securityinsights.implementation;
 
+import static com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,12 +25,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.securityinsights.fluent.IncidentTasksClient;
 import com.azure.resourcemanager.securityinsights.fluent.models.IncidentTaskInner;
 import com.azure.resourcemanager.securityinsights.implementation.models.IncidentTaskList;
@@ -158,6 +159,8 @@ public final class IncidentTasksClientImpl implements IncidentTasksClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets an incident task.
      * 
@@ -173,12 +176,9 @@ public final class IncidentTasksClientImpl implements IncidentTasksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<IncidentTaskInner>> getWithResponseAsync(String resourceGroupName, String workspaceName,
         String incidentId, String incidentTaskId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, incidentId, incidentTaskId, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, incidentId, incidentTaskId,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -204,9 +204,8 @@ public final class IncidentTasksClientImpl implements IncidentTasksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<IncidentTaskInner> getWithResponse(String resourceGroupName, String workspaceName,
         String incidentId, String incidentTaskId, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, workspaceName, incidentId, incidentTaskId, accept, context);
+            resourceGroupName, workspaceName, incidentId, incidentTaskId, APPLICATION_JSON, context);
     }
 
     @Override
@@ -232,13 +231,9 @@ public final class IncidentTasksClientImpl implements IncidentTasksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<IncidentTaskInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String workspaceName, String incidentId, String incidentTaskId, IncidentTaskInner incidentTask) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, incidentId, incidentTaskId,
-                contentType, accept, incidentTask, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, incidentId, incidentTaskId,
+            APPLICATION_JSON, APPLICATION_JSON, incidentTask, context), () -> this.client.getContext());
     }
 
     /**
@@ -265,11 +260,9 @@ public final class IncidentTasksClientImpl implements IncidentTasksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<IncidentTaskInner> createOrUpdateWithResponse(String resourceGroupName, String workspaceName,
         String incidentId, String incidentTaskId, IncidentTaskInner incidentTask, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, incidentId, incidentTaskId, contentType,
-            accept, incidentTask, context);
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, incidentId, incidentTaskId,
+            APPLICATION_JSON, APPLICATION_JSON, incidentTask, context);
     }
 
     @Override
@@ -295,10 +288,10 @@ public final class IncidentTasksClientImpl implements IncidentTasksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String workspaceName,
         String incidentId, String incidentTaskId) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, incidentId, incidentTaskId, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, workspaceName, incidentId, incidentTaskId, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -348,13 +341,12 @@ public final class IncidentTasksClientImpl implements IncidentTasksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<IncidentTaskInner>> listSinglePageAsync(String resourceGroupName, String workspaceName,
         String incidentId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, incidentId, accept, context))
-            .<PagedResponse<IncidentTaskInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, workspaceName, incidentId, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -380,23 +372,6 @@ public final class IncidentTasksClientImpl implements IncidentTasksClient {
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param workspaceName The name of the monitor workspace.
      * @param incidentId Incident ID.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all incident tasks along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<IncidentTaskInner> listSinglePage(String resourceGroupName, String workspaceName,
-        String incidentId) {
-        return listSinglePage(resourceGroupName, workspaceName, incidentId, Context.NONE);
-    }
-
-    /**
-     * Gets all incident tasks.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the monitor workspace.
-     * @param incidentId Incident ID.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -406,11 +381,9 @@ public final class IncidentTasksClientImpl implements IncidentTasksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<IncidentTaskInner> listSinglePage(String resourceGroupName, String workspaceName,
         String incidentId, Context context) {
-        final String accept = "application/json";
         Response<IncidentTaskList> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, incidentId, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, incidentId, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -438,11 +411,10 @@ public final class IncidentTasksClientImpl implements IncidentTasksClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<IncidentTaskInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<IncidentTaskInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -471,9 +443,8 @@ public final class IncidentTasksClientImpl implements IncidentTasksClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<IncidentTaskInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
-        Response<IncidentTaskList> res = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<IncidentTaskList> res
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

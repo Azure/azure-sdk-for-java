@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -133,13 +132,9 @@ public final class RoleEligibilityScheduleRequestPropertiesScheduleInfoExpiratio
      */
     public static RoleEligibilityScheduleRequestPropertiesScheduleInfoExpiration fromJson(JsonReader jsonReader)
         throws IOException {
-        return jsonReader.readObject(reader -> {
-            RoleEligibilityScheduleRequestPropertiesScheduleInfoExpiration deserializedRoleEligibilityScheduleRequestPropertiesScheduleInfoExpiration
-                = new RoleEligibilityScheduleRequestPropertiesScheduleInfoExpiration();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.authorization.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RoleEligibilityScheduleRequestPropertiesScheduleInfoExpiration::new,
+            (deserializedRoleEligibilityScheduleRequestPropertiesScheduleInfoExpiration, fieldName, reader) -> {
                 if ("type".equals(fieldName)) {
                     deserializedRoleEligibilityScheduleRequestPropertiesScheduleInfoExpiration.type
                         = Type.fromString(reader.getString());
@@ -152,9 +147,6 @@ public final class RoleEligibilityScheduleRequestPropertiesScheduleInfoExpiratio
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRoleEligibilityScheduleRequestPropertiesScheduleInfoExpiration;
-        });
+            });
     }
 }

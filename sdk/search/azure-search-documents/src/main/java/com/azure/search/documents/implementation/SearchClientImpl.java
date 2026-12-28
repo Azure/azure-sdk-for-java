@@ -2916,4 +2916,8 @@ public final class SearchClientImpl {
         return service.getDocumentSync(this.getEndpoint(), this.getServiceVersion().getVersion(), this.getIndexName(),
             accept, key, querySourceAuthorization, enableElevatedRead, selectedFields, effectiveOptions, Context.NONE);
     }
+
+    private static final String APPLICATION_JSON_ODATA_METADATA_NONE = "application/json;odata.metadata=none";
+
+    private static final String APPLICATION_JSON = "application/json";
 }

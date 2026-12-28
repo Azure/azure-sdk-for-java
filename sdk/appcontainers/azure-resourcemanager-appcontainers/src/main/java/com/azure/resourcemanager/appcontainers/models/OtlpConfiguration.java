@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appcontainers.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -145,12 +144,8 @@ public final class OtlpConfiguration implements JsonSerializable<OtlpConfigurati
      * @throws IOException If an error occurs while reading the OtlpConfiguration.
      */
     public static OtlpConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            OtlpConfiguration deserializedOtlpConfiguration = new OtlpConfiguration();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.readObject(jsonReader,
+            OtlpConfiguration::new, (deserializedOtlpConfiguration, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedOtlpConfiguration.name = reader.getString();
                 } else if ("endpoint".equals(fieldName)) {
@@ -163,9 +158,6 @@ public final class OtlpConfiguration implements JsonSerializable<OtlpConfigurati
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedOtlpConfiguration;
-        });
+            });
     }
 }

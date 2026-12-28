@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.consumption.implementation;
 
+import static com.azure.resourcemanager.consumption.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -23,7 +25,6 @@ import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.consumption.fluent.PriceSheetsClient;
@@ -122,6 +123,8 @@ public final class PriceSheetsClientImpl implements PriceSheetsClient {
             Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get the price sheet for a scope by subscriptionId and billing period. Price sheet is available via this API only
      * for May 1, 2014 or later.
@@ -142,11 +145,10 @@ public final class PriceSheetsClientImpl implements PriceSheetsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<PriceSheetResultInner>> getByBillingPeriodWithResponseAsync(String billingPeriodName,
         String expand, String skiptoken, Integer top) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByBillingPeriod(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), billingPeriodName, expand, skiptoken, top, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getByBillingPeriod(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), billingPeriodName, expand, skiptoken, top, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -173,9 +175,8 @@ public final class PriceSheetsClientImpl implements PriceSheetsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<PriceSheetResultInner> getByBillingPeriodWithResponse(String billingPeriodName, String expand,
         String skiptoken, Integer top, Context context) {
-        final String accept = "application/json";
         return service.getByBillingPeriodSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), billingPeriodName, expand, skiptoken, top, accept, context);
+            this.client.getSubscriptionId(), billingPeriodName, expand, skiptoken, top, APPLICATION_JSON, context);
     }
 
     @Override
@@ -203,11 +204,10 @@ public final class PriceSheetsClientImpl implements PriceSheetsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<PriceSheetResultInner>> getWithResponseAsync(String expand, String skiptoken, Integer top) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), expand, skiptoken, top, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), expand, skiptoken, top, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -229,9 +229,8 @@ public final class PriceSheetsClientImpl implements PriceSheetsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<PriceSheetResultInner> getWithResponse(String expand, String skiptoken, Integer top,
         Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            expand, skiptoken, top, accept, context);
+            expand, skiptoken, top, APPLICATION_JSON, context);
     }
 
     @Override
@@ -257,11 +256,9 @@ public final class PriceSheetsClientImpl implements PriceSheetsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> downloadByBillingAccountPeriodWithResponseAsync(String billingAccountId,
         String billingPeriodName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.downloadByBillingAccountPeriod(this.client.getEndpoint(),
-                this.client.getApiVersion(), billingAccountId, billingPeriodName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.downloadByBillingAccountPeriod(this.client.getEndpoint(),
+            this.client.getApiVersion(), billingAccountId, billingPeriodName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -294,9 +291,8 @@ public final class PriceSheetsClientImpl implements PriceSheetsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> downloadByBillingAccountPeriodWithResponse(String billingAccountId,
         String billingPeriodName, Context context) {
-        final String accept = "application/json";
         return service.downloadByBillingAccountPeriodSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            billingAccountId, billingPeriodName, accept, context);
+            billingAccountId, billingPeriodName, APPLICATION_JSON, context);
     }
 
     /**

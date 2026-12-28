@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.managednetworkfabric.implementation;
 
+import static com.azure.resourcemanager.managednetworkfabric.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.managednetworkfabric.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,14 +27,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.managednetworkfabric.fluent.NetworkBootstrapInterfacesClient;
@@ -223,6 +224,8 @@ public final class NetworkBootstrapInterfacesClientImpl implements NetworkBootst
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get the Network Bootstrap Interface resource details.
      * 
@@ -238,12 +241,9 @@ public final class NetworkBootstrapInterfacesClientImpl implements NetworkBootst
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<NetworkBootstrapInterfaceInner>> getWithResponseAsync(String resourceGroupName,
         String networkBootstrapDeviceName, String networkBootstrapInterfaceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, networkBootstrapDeviceName,
-                networkBootstrapInterfaceName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, networkBootstrapDeviceName,
+            networkBootstrapInterfaceName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -268,9 +268,8 @@ public final class NetworkBootstrapInterfacesClientImpl implements NetworkBootst
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<NetworkBootstrapInterfaceInner> getWithResponse(String resourceGroupName,
         String networkBootstrapDeviceName, String networkBootstrapInterfaceName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, networkBootstrapDeviceName, networkBootstrapInterfaceName, accept, context);
+            resourceGroupName, networkBootstrapDeviceName, networkBootstrapInterfaceName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -297,13 +296,11 @@ public final class NetworkBootstrapInterfacesClientImpl implements NetworkBootst
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createWithResponseAsync(String resourceGroupName,
         String networkBootstrapDeviceName, String networkBootstrapInterfaceName, NetworkBootstrapInterfaceInner body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, networkBootstrapDeviceName,
-                networkBootstrapInterfaceName, contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                networkBootstrapInterfaceName, APPLICATION_JSON, APPLICATION_JSON, body, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -341,11 +338,9 @@ public final class NetworkBootstrapInterfacesClientImpl implements NetworkBootst
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createWithResponse(String resourceGroupName, String networkBootstrapDeviceName,
         String networkBootstrapInterfaceName, NetworkBootstrapInterfaceInner body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, networkBootstrapDeviceName,
-            networkBootstrapInterfaceName, contentType, accept, body, context);
+            networkBootstrapInterfaceName, APPLICATION_JSON, APPLICATION_JSON, body, context);
     }
 
     /**
@@ -442,13 +437,11 @@ public final class NetworkBootstrapInterfacesClientImpl implements NetworkBootst
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName,
         String networkBootstrapDeviceName, String networkBootstrapInterfaceName, NetworkBootstrapInterfacePatch body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, networkBootstrapDeviceName,
-                networkBootstrapInterfaceName, contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                networkBootstrapInterfaceName, APPLICATION_JSON, APPLICATION_JSON, body, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -486,11 +479,9 @@ public final class NetworkBootstrapInterfacesClientImpl implements NetworkBootst
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String networkBootstrapDeviceName,
         String networkBootstrapInterfaceName, NetworkBootstrapInterfacePatch body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, networkBootstrapDeviceName,
-            networkBootstrapInterfaceName, contentType, accept, body, context);
+            networkBootstrapInterfaceName, APPLICATION_JSON, APPLICATION_JSON, body, context);
     }
 
     /**
@@ -585,11 +576,9 @@ public final class NetworkBootstrapInterfacesClientImpl implements NetworkBootst
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String networkBootstrapDeviceName, String networkBootstrapInterfaceName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, networkBootstrapDeviceName,
-                networkBootstrapInterfaceName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, networkBootstrapDeviceName,
+            networkBootstrapInterfaceName, context), () -> this.client.getContext());
     }
 
     /**
@@ -713,14 +702,13 @@ public final class NetworkBootstrapInterfacesClientImpl implements NetworkBootst
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<NetworkBootstrapInterfaceInner>>
         listByNetworkBootstrapDeviceSinglePageAsync(String resourceGroupName, String networkBootstrapDeviceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByNetworkBootstrapDevice(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, networkBootstrapDeviceName, accept, context))
-            .<PagedResponse<NetworkBootstrapInterfaceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByNetworkBootstrapDevice(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, networkBootstrapDeviceName, APPLICATION_JSON,
+                    context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -746,22 +734,6 @@ public final class NetworkBootstrapInterfacesClientImpl implements NetworkBootst
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param networkBootstrapDeviceName Name of the Network Bootstrap Device.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a NetworkBootstrapInterface list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<NetworkBootstrapInterfaceInner>
-        listByNetworkBootstrapDeviceSinglePage(String resourceGroupName, String networkBootstrapDeviceName) {
-        return listByNetworkBootstrapDeviceSinglePage(resourceGroupName, networkBootstrapDeviceName, Context.NONE);
-    }
-
-    /**
-     * List all the Network Bootstrap Interface resources in a given resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkBootstrapDeviceName Name of the Network Bootstrap Device.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -771,12 +743,10 @@ public final class NetworkBootstrapInterfacesClientImpl implements NetworkBootst
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<NetworkBootstrapInterfaceInner> listByNetworkBootstrapDeviceSinglePage(
         String resourceGroupName, String networkBootstrapDeviceName, Context context) {
-        final String accept = "application/json";
-        Response<NetworkBootstrapInterfaceListResult> res
-            = service.listByNetworkBootstrapDeviceSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, networkBootstrapDeviceName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<NetworkBootstrapInterfaceListResult> res = service.listByNetworkBootstrapDeviceSync(
+            this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName,
+            networkBootstrapDeviceName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -811,13 +781,11 @@ public final class NetworkBootstrapInterfacesClientImpl implements NetworkBootst
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateAdministrativeStateWithResponseAsync(String resourceGroupName,
         String networkBootstrapDeviceName, String networkBootstrapInterfaceName, UpdateAdministrativeState body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.updateAdministrativeState(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName,
-                networkBootstrapDeviceName, networkBootstrapInterfaceName, contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.updateAdministrativeState(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, networkBootstrapDeviceName,
+                networkBootstrapInterfaceName, APPLICATION_JSON, APPLICATION_JSON, body, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -856,11 +824,9 @@ public final class NetworkBootstrapInterfacesClientImpl implements NetworkBootst
     private Response<BinaryData> updateAdministrativeStateWithResponse(String resourceGroupName,
         String networkBootstrapDeviceName, String networkBootstrapInterfaceName, UpdateAdministrativeState body,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateAdministrativeStateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, networkBootstrapDeviceName,
-            networkBootstrapInterfaceName, contentType, accept, body, context);
+            networkBootstrapInterfaceName, APPLICATION_JSON, APPLICATION_JSON, body, context);
     }
 
     /**
@@ -961,12 +927,11 @@ public final class NetworkBootstrapInterfacesClientImpl implements NetworkBootst
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<NetworkBootstrapInterfaceInner>>
         listByNetworkBootstrapDeviceNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.listByNetworkBootstrapDeviceNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<NetworkBootstrapInterfaceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByNetworkBootstrapDeviceNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -996,10 +961,8 @@ public final class NetworkBootstrapInterfacesClientImpl implements NetworkBootst
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<NetworkBootstrapInterfaceInner> listByNetworkBootstrapDeviceNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
-        Response<NetworkBootstrapInterfaceListResult> res
-            = service.listByNetworkBootstrapDeviceNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<NetworkBootstrapInterfaceListResult> res = service.listByNetworkBootstrapDeviceNextSync(nextLink,
+            this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

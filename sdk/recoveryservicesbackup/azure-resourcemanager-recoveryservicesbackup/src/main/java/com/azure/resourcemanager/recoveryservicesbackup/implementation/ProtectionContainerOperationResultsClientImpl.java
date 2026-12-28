@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.recoveryservicesbackup.implementation;
 
+import static com.azure.resourcemanager.recoveryservicesbackup.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.recoveryservicesbackup.fluent.ProtectionContainerOperationResultsClient;
 import com.azure.resourcemanager.recoveryservicesbackup.fluent.models.ProtectionContainerResourceInner;
 import reactor.core.publisher.Mono;
@@ -79,6 +80,8 @@ public final class ProtectionContainerOperationResultsClientImpl implements Prot
             @PathParam("operationId") String operationId, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Fetches the result of any operation on the container.
      * 
@@ -96,12 +99,9 @@ public final class ProtectionContainerOperationResultsClientImpl implements Prot
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ProtectionContainerResourceInner>> getWithResponseAsync(String vaultName,
         String resourceGroupName, String fabricName, String containerName, String operationId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, vaultName, fabricName, containerName, operationId,
-                accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, vaultName, fabricName, containerName, operationId,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -128,9 +128,8 @@ public final class ProtectionContainerOperationResultsClientImpl implements Prot
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ProtectionContainerResourceInner> getWithResponse(String vaultName, String resourceGroupName,
         String fabricName, String containerName, String operationId, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, vaultName, fabricName, containerName, operationId, accept, context);
+            resourceGroupName, vaultName, fabricName, containerName, operationId, APPLICATION_JSON, context);
     }
 
     @Override

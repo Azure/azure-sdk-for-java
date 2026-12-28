@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.cognitiveservices.implementation;
 
+import static com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.cognitiveservices.fluent.RaiBlocklistItemsClient;
@@ -214,6 +215,8 @@ public final class RaiBlocklistItemsClientImpl implements RaiBlocklistItemsClien
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets the specified custom blocklist Item associated with the custom blocklist.
      * 
@@ -230,12 +233,9 @@ public final class RaiBlocklistItemsClientImpl implements RaiBlocklistItemsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<RaiBlocklistItemInner>> getWithResponseAsync(String resourceGroupName, String accountName,
         String raiBlocklistName, String raiBlocklistItemName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, raiBlocklistName, raiBlocklistItemName,
-                accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, accountName, raiBlocklistName, raiBlocklistItemName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -262,9 +262,8 @@ public final class RaiBlocklistItemsClientImpl implements RaiBlocklistItemsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<RaiBlocklistItemInner> getWithResponse(String resourceGroupName, String accountName,
         String raiBlocklistName, String raiBlocklistItemName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, accountName, raiBlocklistName, raiBlocklistItemName, accept, context);
+            resourceGroupName, accountName, raiBlocklistName, raiBlocklistItemName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -293,13 +292,9 @@ public final class RaiBlocklistItemsClientImpl implements RaiBlocklistItemsClien
     private Mono<Response<RaiBlocklistItemInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String accountName, String raiBlocklistName, String raiBlocklistItemName,
         RaiBlocklistItemInner raiBlocklistItem) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, raiBlocklistName, raiBlocklistItemName,
-                contentType, accept, raiBlocklistItem, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, accountName, raiBlocklistName, raiBlocklistItemName,
+            APPLICATION_JSON, APPLICATION_JSON, raiBlocklistItem, context), () -> this.client.getContext());
     }
 
     /**
@@ -326,11 +321,9 @@ public final class RaiBlocklistItemsClientImpl implements RaiBlocklistItemsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<RaiBlocklistItemInner> createOrUpdateWithResponse(String resourceGroupName, String accountName,
         String raiBlocklistName, String raiBlocklistItemName, RaiBlocklistItemInner raiBlocklistItem, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, accountName, raiBlocklistName, raiBlocklistItemName,
-            contentType, accept, raiBlocklistItem, context);
+            APPLICATION_JSON, APPLICATION_JSON, raiBlocklistItem, context);
     }
 
     @Override
@@ -356,11 +349,9 @@ public final class RaiBlocklistItemsClientImpl implements RaiBlocklistItemsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String accountName,
         String raiBlocklistName, String raiBlocklistItemName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, raiBlocklistName, raiBlocklistItemName,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, accountName, raiBlocklistName, raiBlocklistItemName,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -488,13 +479,12 @@ public final class RaiBlocklistItemsClientImpl implements RaiBlocklistItemsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<RaiBlocklistItemInner>> listSinglePageAsync(String resourceGroupName, String accountName,
         String raiBlocklistName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, raiBlocklistName, accept, context))
-            .<PagedResponse<RaiBlocklistItemInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, accountName, raiBlocklistName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -521,23 +511,6 @@ public final class RaiBlocklistItemsClientImpl implements RaiBlocklistItemsClien
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param accountName The name of Cognitive Services account.
      * @param raiBlocklistName The name of the RaiBlocklist associated with the Cognitive Services Account.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the blocklist items associated with the custom blocklist along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<RaiBlocklistItemInner> listSinglePage(String resourceGroupName, String accountName,
-        String raiBlocklistName) {
-        return listSinglePage(resourceGroupName, accountName, raiBlocklistName, Context.NONE);
-    }
-
-    /**
-     * Gets the blocklist items associated with the custom blocklist.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param raiBlocklistName The name of the RaiBlocklist associated with the Cognitive Services Account.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -547,11 +520,10 @@ public final class RaiBlocklistItemsClientImpl implements RaiBlocklistItemsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<RaiBlocklistItemInner> listSinglePage(String resourceGroupName, String accountName,
         String raiBlocklistName, Context context) {
-        final String accept = "application/json";
-        Response<RaiBlockListItemsResult> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, raiBlocklistName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<RaiBlockListItemsResult> res
+            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                resourceGroupName, accountName, raiBlocklistName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -584,13 +556,9 @@ public final class RaiBlocklistItemsClientImpl implements RaiBlocklistItemsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<RaiBlocklistInner>> batchAddWithResponseAsync(String resourceGroupName, String accountName,
         String raiBlocklistName, List<RaiBlocklistItemBulkRequest> raiBlocklistItems) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.batchAdd(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, raiBlocklistName, contentType, accept,
-                raiBlocklistItems, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.batchAdd(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, accountName, raiBlocklistName, APPLICATION_JSON,
+            APPLICATION_JSON, raiBlocklistItems, context), () -> this.client.getContext());
     }
 
     /**
@@ -616,11 +584,9 @@ public final class RaiBlocklistItemsClientImpl implements RaiBlocklistItemsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<RaiBlocklistInner> batchAddWithResponse(String resourceGroupName, String accountName,
         String raiBlocklistName, List<RaiBlocklistItemBulkRequest> raiBlocklistItems, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.batchAddSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, raiBlocklistName, contentType, accept,
-            raiBlocklistItems, context);
+            this.client.getSubscriptionId(), resourceGroupName, accountName, raiBlocklistName, APPLICATION_JSON,
+            APPLICATION_JSON, raiBlocklistItems, context);
     }
 
     @Override
@@ -646,12 +612,9 @@ public final class RaiBlocklistItemsClientImpl implements RaiBlocklistItemsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> batchDeleteWithResponseAsync(String resourceGroupName, String accountName,
         String raiBlocklistName, List<String> raiBlocklistItemsNames) {
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.batchDelete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, raiBlocklistName, contentType,
-                raiBlocklistItemsNames, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.batchDelete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, accountName, raiBlocklistName, APPLICATION_JSON,
+            raiBlocklistItemsNames, context), () -> this.client.getContext());
     }
 
     /**
@@ -677,9 +640,8 @@ public final class RaiBlocklistItemsClientImpl implements RaiBlocklistItemsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> batchDeleteWithResponse(String resourceGroupName, String accountName, String raiBlocklistName,
         List<String> raiBlocklistItemsNames, Context context) {
-        final String contentType = "application/json";
         return service.batchDeleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, raiBlocklistName, contentType,
+            this.client.getSubscriptionId(), resourceGroupName, accountName, raiBlocklistName, APPLICATION_JSON,
             raiBlocklistItemsNames, context);
     }
 
@@ -702,11 +664,10 @@ public final class RaiBlocklistItemsClientImpl implements RaiBlocklistItemsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<RaiBlocklistItemInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<RaiBlocklistItemInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -735,10 +696,8 @@ public final class RaiBlocklistItemsClientImpl implements RaiBlocklistItemsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<RaiBlocklistItemInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<RaiBlockListItemsResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

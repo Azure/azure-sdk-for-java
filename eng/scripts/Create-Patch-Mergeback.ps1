@@ -14,7 +14,7 @@ from a patch release branch, checks out origin/main, promotes released patch
 versions into the main branch dependency-version column without changing
 current-version, preserves the manifest's dependency baselines, inserts the
 patch changelog entries after Unreleased sections in
-descending version order among released entries, and regenerates POM files.
+descending version order among released entries, and updates POM and perf test files.
 
 The script does not commit, push, or create a pull request.
 #>
@@ -137,7 +137,7 @@ try {
     if (-not $python) {
         throw 'python is not on PATH; cannot run update_versions.py.'
     }
-    & $python.Source 'eng/versioning/update_versions.py' '--skip-readme'
+    & $python.Source 'eng/versioning/update_versions.py' '--skip-readme' '--include-perf-tests' '--perf-tests-ga-only'
     if ($LASTEXITCODE -ne 0) {
         throw "update_versions.py failed with exit code $LASTEXITCODE."
     }
@@ -157,6 +157,7 @@ try {
         if (
             $path -eq 'eng/versioning/version_client.txt' -or
             $path -match '(^|/)pom\.xml$' -or
+            $path -match '(^|/)perf-tests[^/]*\.ya?ml$' -or
             $allowedChangelogs.ContainsKey($path)
         ) {
             continue
@@ -173,9 +174,11 @@ try {
 
     $changelogCount = @($statusLines | Where-Object { $_ -match 'CHANGELOG\.md$' }).Count
     $pomCount = @($statusLines | Where-Object { $_ -match 'pom\.xml$' }).Count
+    $perfCount = @($statusLines | Where-Object { $_ -match '(^|/)perf-tests[^/]*\.ya?ml$' }).Count
     Write-Host "Prepared merge-back for $($entries.Count) patch artifact(s)."
     Write-Host "Modified changelogs: $changelogCount"
     Write-Host "Generated POM changes: $pomCount"
+    Write-Host "Updated perf test files: $perfCount"
 } finally {
     Pop-Location
 }

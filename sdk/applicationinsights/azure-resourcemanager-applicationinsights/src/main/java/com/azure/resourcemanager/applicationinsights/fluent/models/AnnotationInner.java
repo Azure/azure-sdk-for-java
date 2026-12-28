@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -200,12 +199,8 @@ public final class AnnotationInner implements JsonSerializable<AnnotationInner> 
      * @throws IOException If an error occurs while reading the AnnotationInner.
      */
     public static AnnotationInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AnnotationInner deserializedAnnotationInner = new AnnotationInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.applicationinsights.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AnnotationInner::new, (deserializedAnnotationInner, fieldName, reader) -> {
                 if ("AnnotationName".equals(fieldName)) {
                     deserializedAnnotationInner.annotationName = reader.getString();
                 } else if ("Category".equals(fieldName)) {
@@ -222,9 +217,6 @@ public final class AnnotationInner implements JsonSerializable<AnnotationInner> 
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAnnotationInner;
-        });
+            });
     }
 }

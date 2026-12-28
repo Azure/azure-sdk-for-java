@@ -7,7 +7,6 @@ package com.azure.resourcemanager.network.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.ProvisioningState;
 import com.azure.resourcemanager.network.models.VpnLinkBgpSettings;
@@ -175,12 +174,8 @@ public final class VpnSiteLinkProperties implements JsonSerializable<VpnSiteLink
      * @throws IOException If an error occurs while reading the VpnSiteLinkProperties.
      */
     public static VpnSiteLinkProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VpnSiteLinkProperties deserializedVpnSiteLinkProperties = new VpnSiteLinkProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VpnSiteLinkProperties::new, (deserializedVpnSiteLinkProperties, fieldName, reader) -> {
                 if ("linkProperties".equals(fieldName)) {
                     deserializedVpnSiteLinkProperties.linkProperties = VpnLinkProviderProperties.fromJson(reader);
                 } else if ("ipAddress".equals(fieldName)) {
@@ -195,9 +190,6 @@ public final class VpnSiteLinkProperties implements JsonSerializable<VpnSiteLink
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVpnSiteLinkProperties;
-        });
+            });
     }
 }

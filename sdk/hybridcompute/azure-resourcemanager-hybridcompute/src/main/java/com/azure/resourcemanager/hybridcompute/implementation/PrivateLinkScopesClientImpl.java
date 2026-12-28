@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.hybridcompute.implementation;
 
+import static com.azure.resourcemanager.hybridcompute.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.hybridcompute.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.hybridcompute.fluent.PrivateLinkScopesClient;
@@ -255,6 +256,8 @@ public final class PrivateLinkScopesClientImpl implements PrivateLinkScopesClien
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Returns a Azure Arc PrivateLinkScope's validation details for a given machine.
      * 
@@ -268,12 +271,10 @@ public final class PrivateLinkScopesClientImpl implements PrivateLinkScopesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<PrivateLinkScopeValidationDetailsInner>>
         getValidationDetailsForMachineWithResponseAsync(String resourceGroupName, String machineName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getValidationDetailsForMachine(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, machineName, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getValidationDetailsForMachine(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, machineName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -297,9 +298,8 @@ public final class PrivateLinkScopesClientImpl implements PrivateLinkScopesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<PrivateLinkScopeValidationDetailsInner>
         getValidationDetailsForMachineWithResponse(String resourceGroupName, String machineName, Context context) {
-        final String accept = "application/json";
         return service.getValidationDetailsForMachineSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, machineName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, machineName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -323,11 +323,10 @@ public final class PrivateLinkScopesClientImpl implements PrivateLinkScopesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<HybridComputePrivateLinkScopeInner>>
         getByResourceGroupWithResponseAsync(String resourceGroupName, String scopeName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, scopeName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, scopeName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -351,9 +350,8 @@ public final class PrivateLinkScopesClientImpl implements PrivateLinkScopesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<HybridComputePrivateLinkScopeInner> getByResourceGroupWithResponse(String resourceGroupName,
         String scopeName, Context context) {
-        final String accept = "application/json";
         return service.getByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, scopeName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, scopeName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -379,13 +377,9 @@ public final class PrivateLinkScopesClientImpl implements PrivateLinkScopesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<HybridComputePrivateLinkScopeInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String scopeName, HybridComputePrivateLinkScopeInner parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, scopeName, contentType, accept, parameters,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, scopeName, APPLICATION_JSON, APPLICATION_JSON,
+            parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -412,10 +406,9 @@ public final class PrivateLinkScopesClientImpl implements PrivateLinkScopesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<HybridComputePrivateLinkScopeInner> createOrUpdateWithResponse(String resourceGroupName,
         String scopeName, HybridComputePrivateLinkScopeInner parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, scopeName, contentType, accept, parameters, context);
+            this.client.getSubscriptionId(), resourceGroupName, scopeName, APPLICATION_JSON, APPLICATION_JSON,
+            parameters, context);
     }
 
     @Override
@@ -440,13 +433,9 @@ public final class PrivateLinkScopesClientImpl implements PrivateLinkScopesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<HybridComputePrivateLinkScopeInner>> updateTagsWithResponseAsync(String resourceGroupName,
         String scopeName, TagsResource privateLinkScopeTags) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.updateTags(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, scopeName, contentType, accept,
-                privateLinkScopeTags, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.updateTags(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, scopeName, APPLICATION_JSON, APPLICATION_JSON,
+            privateLinkScopeTags, context), () -> this.client.getContext());
     }
 
     /**
@@ -471,11 +460,9 @@ public final class PrivateLinkScopesClientImpl implements PrivateLinkScopesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<HybridComputePrivateLinkScopeInner> updateTagsWithResponse(String resourceGroupName,
         String scopeName, TagsResource privateLinkScopeTags, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateTagsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, scopeName, contentType, accept, privateLinkScopeTags,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, scopeName, APPLICATION_JSON, APPLICATION_JSON,
+            privateLinkScopeTags, context);
     }
 
     @Override
@@ -497,10 +484,10 @@ public final class PrivateLinkScopesClientImpl implements PrivateLinkScopesClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String scopeName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, scopeName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, scopeName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -605,13 +592,12 @@ public final class PrivateLinkScopesClientImpl implements PrivateLinkScopesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<HybridComputePrivateLinkScopeInner>>
         listByResourceGroupSinglePageAsync(String resourceGroupName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accept, context))
-            .<PagedResponse<HybridComputePrivateLinkScopeInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -634,20 +620,6 @@ public final class PrivateLinkScopesClientImpl implements PrivateLinkScopesClien
      * Gets a list of Azure Arc PrivateLinkScopes within a resource group.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of Azure Arc PrivateLinkScopes within a resource group along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<HybridComputePrivateLinkScopeInner> listByResourceGroupSinglePage(String resourceGroupName) {
-        return listByResourceGroupSinglePage(resourceGroupName, Context.NONE);
-    }
-
-    /**
-     * Gets a list of Azure Arc PrivateLinkScopes within a resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -657,12 +629,10 @@ public final class PrivateLinkScopesClientImpl implements PrivateLinkScopesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<HybridComputePrivateLinkScopeInner> listByResourceGroupSinglePage(String resourceGroupName,
         Context context) {
-        final String accept = "application/json";
         Response<HybridComputePrivateLinkScopeListResult> res
             = service.listByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -689,13 +659,12 @@ public final class PrivateLinkScopesClientImpl implements PrivateLinkScopesClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<HybridComputePrivateLinkScopeInner>> listSinglePageAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), accept, context))
-            .<PagedResponse<HybridComputePrivateLinkScopeInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -714,18 +683,6 @@ public final class PrivateLinkScopesClientImpl implements PrivateLinkScopesClien
     /**
      * Gets a list of all Azure Arc PrivateLinkScopes within a subscription.
      * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of all Azure Arc PrivateLinkScopes within a subscription along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<HybridComputePrivateLinkScopeInner> listSinglePage() {
-        return listSinglePage(Context.NONE);
-    }
-
-    /**
-     * Gets a list of all Azure Arc PrivateLinkScopes within a subscription.
-     * 
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -734,11 +691,9 @@ public final class PrivateLinkScopesClientImpl implements PrivateLinkScopesClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<HybridComputePrivateLinkScopeInner> listSinglePage(Context context) {
-        final String accept = "application/json";
         Response<HybridComputePrivateLinkScopeListResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -766,11 +721,10 @@ public final class PrivateLinkScopesClientImpl implements PrivateLinkScopesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<PrivateLinkScopeValidationDetailsInner>>
         getValidationDetailsWithResponseAsync(String location, String privateLinkScopeId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getValidationDetails(this.client.getEndpoint(), this.client.getApiVersion(),
-                location, this.client.getSubscriptionId(), privateLinkScopeId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getValidationDetails(this.client.getEndpoint(), this.client.getApiVersion(), location,
+                this.client.getSubscriptionId(), privateLinkScopeId, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -794,9 +748,8 @@ public final class PrivateLinkScopesClientImpl implements PrivateLinkScopesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<PrivateLinkScopeValidationDetailsInner> getValidationDetailsWithResponse(String location,
         String privateLinkScopeId, Context context) {
-        final String accept = "application/json";
         return service.getValidationDetailsSync(this.client.getEndpoint(), this.client.getApiVersion(), location,
-            this.client.getSubscriptionId(), privateLinkScopeId, accept, context);
+            this.client.getSubscriptionId(), privateLinkScopeId, APPLICATION_JSON, context);
     }
 
     @Override
@@ -818,13 +771,10 @@ public final class PrivateLinkScopesClientImpl implements PrivateLinkScopesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<HybridComputePrivateLinkScopeInner>>
         listByResourceGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<HybridComputePrivateLinkScopeInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -854,11 +804,9 @@ public final class PrivateLinkScopesClientImpl implements PrivateLinkScopesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<HybridComputePrivateLinkScopeInner> listByResourceGroupNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<HybridComputePrivateLinkScopeListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -873,11 +821,10 @@ public final class PrivateLinkScopesClientImpl implements PrivateLinkScopesClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<HybridComputePrivateLinkScopeInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<HybridComputePrivateLinkScopeInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -906,10 +853,8 @@ public final class PrivateLinkScopesClientImpl implements PrivateLinkScopesClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<HybridComputePrivateLinkScopeInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<HybridComputePrivateLinkScopeListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

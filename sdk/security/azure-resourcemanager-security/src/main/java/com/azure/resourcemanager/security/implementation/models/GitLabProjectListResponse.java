@@ -7,7 +7,6 @@ package com.azure.resourcemanager.security.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.security.fluent.models.GitLabProjectInner;
 import java.io.IOException;
@@ -83,12 +82,8 @@ public final class GitLabProjectListResponse implements JsonSerializable<GitLabP
      * @throws IOException If an error occurs while reading the GitLabProjectListResponse.
      */
     public static GitLabProjectListResponse fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            GitLabProjectListResponse deserializedGitLabProjectListResponse = new GitLabProjectListResponse();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.security.implementation.ResourceManagerUtils.readObject(jsonReader,
+            GitLabProjectListResponse::new, (deserializedGitLabProjectListResponse, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<GitLabProjectInner> value = reader.readArray(reader1 -> GitLabProjectInner.fromJson(reader1));
                     deserializedGitLabProjectListResponse.value = value;
@@ -97,9 +92,6 @@ public final class GitLabProjectListResponse implements JsonSerializable<GitLabP
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedGitLabProjectListResponse;
-        });
+            });
     }
 }

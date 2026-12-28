@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicessiterecovery.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -78,12 +77,8 @@ public final class RunAsAccount implements JsonSerializable<RunAsAccount> {
      * @throws IOException If an error occurs while reading the RunAsAccount.
      */
     public static RunAsAccount fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RunAsAccount deserializedRunAsAccount = new RunAsAccount();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicessiterecovery.implementation.ResourceManagerUtils
+            .readObject(jsonReader, RunAsAccount::new, (deserializedRunAsAccount, fieldName, reader) -> {
                 if ("accountId".equals(fieldName)) {
                     deserializedRunAsAccount.accountId = reader.getString();
                 } else if ("accountName".equals(fieldName)) {
@@ -91,9 +86,6 @@ public final class RunAsAccount implements JsonSerializable<RunAsAccount> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRunAsAccount;
-        });
+            });
     }
 }

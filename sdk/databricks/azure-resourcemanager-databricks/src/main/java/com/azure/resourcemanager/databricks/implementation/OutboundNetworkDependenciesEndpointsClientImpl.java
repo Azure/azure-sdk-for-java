@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.databricks.implementation;
 
+import static com.azure.resourcemanager.databricks.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,7 +21,6 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.databricks.fluent.OutboundNetworkDependenciesEndpointsClient;
 import com.azure.resourcemanager.databricks.fluent.models.OutboundEnvironmentEndpointInner;
 import com.azure.resourcemanager.databricks.models.ErrorInfoException;
@@ -79,6 +80,8 @@ public final class OutboundNetworkDependenciesEndpointsClientImpl
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets a list of egress endpoints (network endpoints of all outbound dependencies) in the specified Workspace.
      * 
@@ -99,11 +102,10 @@ public final class OutboundNetworkDependenciesEndpointsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<List<OutboundEnvironmentEndpointInner>>> listWithResponseAsync(String resourceGroupName,
         String workspaceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, workspaceName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -132,9 +134,8 @@ public final class OutboundNetworkDependenciesEndpointsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<List<OutboundEnvironmentEndpointInner>> listWithResponse(String resourceGroupName,
         String workspaceName, Context context) {
-        final String accept = "application/json";
         return service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, workspaceName, accept, context);
+            resourceGroupName, workspaceName, APPLICATION_JSON, context);
     }
 
     @Override

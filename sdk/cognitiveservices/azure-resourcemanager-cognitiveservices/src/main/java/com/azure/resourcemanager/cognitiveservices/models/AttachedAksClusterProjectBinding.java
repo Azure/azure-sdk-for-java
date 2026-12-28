@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cognitiveservices.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -192,13 +191,9 @@ public final class AttachedAksClusterProjectBinding implements JsonSerializable<
      * @throws IOException If an error occurs while reading the AttachedAksClusterProjectBinding.
      */
     public static AttachedAksClusterProjectBinding fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AttachedAksClusterProjectBinding deserializedAttachedAksClusterProjectBinding
-                = new AttachedAksClusterProjectBinding();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AttachedAksClusterProjectBinding::new,
+            (deserializedAttachedAksClusterProjectBinding, fieldName, reader) -> {
                 if ("projectId".equals(fieldName)) {
                     deserializedAttachedAksClusterProjectBinding.projectId = reader.getString();
                 } else if ("projectName".equals(fieldName)) {
@@ -227,9 +222,6 @@ public final class AttachedAksClusterProjectBinding implements JsonSerializable<
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAttachedAksClusterProjectBinding;
-        });
+            });
     }
 }

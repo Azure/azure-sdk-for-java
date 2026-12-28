@@ -7,7 +7,6 @@ package com.azure.resourcemanager.digitalassets.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -96,12 +95,8 @@ public final class ZkpRollupIdentityUpdate implements JsonSerializable<ZkpRollup
      * @throws IOException If an error occurs while reading the ZkpRollupIdentityUpdate.
      */
     public static ZkpRollupIdentityUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ZkpRollupIdentityUpdate deserializedZkpRollupIdentityUpdate = new ZkpRollupIdentityUpdate();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.digitalassets.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ZkpRollupIdentityUpdate::new, (deserializedZkpRollupIdentityUpdate, fieldName, reader) -> {
                 if ("type".equals(fieldName)) {
                     deserializedZkpRollupIdentityUpdate.type
                         = ManagedServiceIdentityType.fromString(reader.getString());
@@ -112,9 +107,6 @@ public final class ZkpRollupIdentityUpdate implements JsonSerializable<ZkpRollup
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedZkpRollupIdentityUpdate;
-        });
+            });
     }
 }

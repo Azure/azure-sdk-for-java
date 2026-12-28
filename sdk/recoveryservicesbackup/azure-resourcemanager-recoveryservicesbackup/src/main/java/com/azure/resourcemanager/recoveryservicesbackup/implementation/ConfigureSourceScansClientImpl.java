@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.recoveryservicesbackup.implementation;
 
+import static com.azure.resourcemanager.recoveryservicesbackup.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -22,7 +24,6 @@ import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.recoveryservicesbackup.fluent.ConfigureSourceScansClient;
@@ -86,6 +87,8 @@ public final class ConfigureSourceScansClientImpl implements ConfigureSourceScan
             @BodyParam("application/json") ProtectedItemConfigureSourceScanRequest body, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Configures source scan for a protected item. This is an asynchronous operation. To know the status of the
      * operation, call GetProtectedItemOperationResult API.
@@ -105,13 +108,9 @@ public final class ConfigureSourceScansClientImpl implements ConfigureSourceScan
     private Mono<Response<Flux<ByteBuffer>>> executeWithResponseAsync(String resourceGroupName, String vaultName,
         String fabricName, String containerName, String protectedItemName,
         ProtectedItemConfigureSourceScanRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.execute(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, vaultName, fabricName, containerName,
-                protectedItemName, contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.execute(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, vaultName, fabricName, containerName, protectedItemName,
+            APPLICATION_JSON, APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -155,11 +154,9 @@ public final class ConfigureSourceScansClientImpl implements ConfigureSourceScan
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> executeWithResponse(String resourceGroupName, String vaultName, String fabricName,
         String containerName, String protectedItemName, ProtectedItemConfigureSourceScanRequest body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.executeSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, vaultName, fabricName, containerName, protectedItemName,
-            contentType, accept, body, context);
+            APPLICATION_JSON, APPLICATION_JSON, body, context);
     }
 
     /**

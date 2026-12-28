@@ -12,32 +12,32 @@ public final class ExtensionParametersTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ExtensionParameters model = BinaryData.fromString(
-            "{\"forceUpdateTag\":\"cnpqwteht\",\"publisher\":\"vrh\",\"type\":\"jyoogwxh\",\"typeHandlerVersion\":\"duugwbsre\",\"autoUpgradeMinorVersion\":true,\"settings\":\"\\\"datakfuarenlv\\\"\",\"protectedSettings\":\"\\\"datatklnvnafvvkyfed\\\"\",\"enableAutomaticUpgrade\":true}")
+            "{\"forceUpdateTag\":\"mowaziynknlqwzdv\",\"publisher\":\"w\",\"type\":\"qszdtmaajquhuxyl\",\"typeHandlerVersion\":\"vmtygj\",\"autoUpgradeMinorVersion\":false,\"settings\":\"\\\"dataospspshckf\\\"\",\"protectedSettings\":\"\\\"datajpmspbpssdfppy\\\"\",\"enableAutomaticUpgrade\":true}")
             .toObject(ExtensionParameters.class);
-        Assertions.assertEquals("cnpqwteht", model.forceUpdateTag());
-        Assertions.assertEquals("vrh", model.publisher());
-        Assertions.assertEquals("jyoogwxh", model.type());
-        Assertions.assertEquals("duugwbsre", model.typeHandlerVersion());
-        Assertions.assertTrue(model.autoUpgradeMinorVersion());
+        Assertions.assertEquals("mowaziynknlqwzdv", model.forceUpdateTag());
+        Assertions.assertEquals("w", model.publisher());
+        Assertions.assertEquals("qszdtmaajquhuxyl", model.type());
+        Assertions.assertEquals("vmtygj", model.typeHandlerVersion());
+        Assertions.assertFalse(model.autoUpgradeMinorVersion());
         Assertions.assertTrue(model.enableAutomaticUpgrade());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ExtensionParameters model = new ExtensionParameters().withForceUpdateTag("cnpqwteht")
-            .withPublisher("vrh")
-            .withType("jyoogwxh")
-            .withTypeHandlerVersion("duugwbsre")
-            .withAutoUpgradeMinorVersion(true)
-            .withSettings("\"datakfuarenlv\"")
-            .withProtectedSettings("\"datatklnvnafvvkyfed\"")
+        ExtensionParameters model = new ExtensionParameters().withForceUpdateTag("mowaziynknlqwzdv")
+            .withPublisher("w")
+            .withType("qszdtmaajquhuxyl")
+            .withTypeHandlerVersion("vmtygj")
+            .withAutoUpgradeMinorVersion(false)
+            .withSettings("\"dataospspshckf\"")
+            .withProtectedSettings("\"datajpmspbpssdfppy\"")
             .withEnableAutomaticUpgrade(true);
         model = BinaryData.fromObject(model).toObject(ExtensionParameters.class);
-        Assertions.assertEquals("cnpqwteht", model.forceUpdateTag());
-        Assertions.assertEquals("vrh", model.publisher());
-        Assertions.assertEquals("jyoogwxh", model.type());
-        Assertions.assertEquals("duugwbsre", model.typeHandlerVersion());
-        Assertions.assertTrue(model.autoUpgradeMinorVersion());
+        Assertions.assertEquals("mowaziynknlqwzdv", model.forceUpdateTag());
+        Assertions.assertEquals("w", model.publisher());
+        Assertions.assertEquals("qszdtmaajquhuxyl", model.type());
+        Assertions.assertEquals("vmtygj", model.typeHandlerVersion());
+        Assertions.assertFalse(model.autoUpgradeMinorVersion());
         Assertions.assertTrue(model.enableAutomaticUpgrade());
     }
 }

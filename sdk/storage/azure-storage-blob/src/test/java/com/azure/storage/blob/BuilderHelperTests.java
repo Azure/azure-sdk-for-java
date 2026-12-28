@@ -1175,7 +1175,7 @@ public class BuilderHelperTests {
     }
 
     @Test
-    public void customEndpointRequiresAccountNameForDefaultSessionProvider() {
+    public void customEndpointRequiresAccountNameForDefaultSessionCache() {
         assertThrows(IllegalArgumentException.class,
             () -> BuilderHelper.buildPipeline(null, new MockTokenCredential(), null, null,
                 "https://custom.endpoint.example/", REQUEST_RETRY_OPTIONS, null,

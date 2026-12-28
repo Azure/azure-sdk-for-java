@@ -7,7 +7,6 @@ package com.azure.resourcemanager.machinelearning.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -94,13 +93,8 @@ public final class ContainerResourceRequirements implements JsonSerializable<Con
      * @throws IOException If an error occurs while reading the ContainerResourceRequirements.
      */
     public static ContainerResourceRequirements fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ContainerResourceRequirements deserializedContainerResourceRequirements
-                = new ContainerResourceRequirements();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.machinelearning.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ContainerResourceRequirements::new, (deserializedContainerResourceRequirements, fieldName, reader) -> {
                 if ("containerResourceLimits".equals(fieldName)) {
                     deserializedContainerResourceRequirements.containerResourceLimits
                         = ContainerResourceSettings.fromJson(reader);
@@ -110,9 +104,6 @@ public final class ContainerResourceRequirements implements JsonSerializable<Con
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedContainerResourceRequirements;
-        });
+            });
     }
 }

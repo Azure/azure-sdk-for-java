@@ -327,6 +327,10 @@ public final class InvestigationsImpl {
             RequestOptions requestOptions, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
+    private static final String APPLICATION_MERGE_PATCH_JSON = "application/merge-patch+json";
+
     /**
      * Fetch a Investigation by name.
      * <p><strong>Response Body Schema</strong></p>
@@ -367,10 +371,9 @@ public final class InvestigationsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getWithResponseAsync(String projectName, String investigationName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.get(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-                projectName, investigationName, accept, requestOptions, context));
+                projectName, investigationName, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -413,9 +416,8 @@ public final class InvestigationsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getWithResponse(String projectName, String investigationName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(), projectName,
-            investigationName, accept, requestOptions, Context.NONE);
+            investigationName, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -467,9 +469,8 @@ public final class InvestigationsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getOperationStatusWithResponseAsync(String projectName, String investigationName,
         String operationId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getOperationStatus(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), projectName, investigationName, operationId, accept,
+            this.client.getServiceVersion().getVersion(), projectName, investigationName, operationId, APPLICATION_JSON,
             requestOptions, context));
     }
 
@@ -521,9 +522,8 @@ public final class InvestigationsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getOperationStatusWithResponse(String projectName, String investigationName,
         String operationId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getOperationStatusSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            projectName, investigationName, operationId, accept, requestOptions, Context.NONE);
+            projectName, investigationName, operationId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -593,11 +593,9 @@ public final class InvestigationsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> createOrReplaceWithResponseAsync(String projectName, String investigationName,
         BinaryData resource, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil.withContext(
             context -> service.createOrReplace(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-                projectName, investigationName, contentType, accept, resource, requestOptions, context));
+                projectName, investigationName, APPLICATION_JSON, APPLICATION_JSON, resource, requestOptions, context));
     }
 
     /**
@@ -667,10 +665,8 @@ public final class InvestigationsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> createOrReplaceWithResponse(String projectName, String investigationName,
         BinaryData resource, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrReplaceSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            projectName, investigationName, contentType, accept, resource, requestOptions, Context.NONE);
+            projectName, investigationName, APPLICATION_JSON, APPLICATION_JSON, resource, requestOptions, Context.NONE);
     }
 
     /**
@@ -740,11 +736,9 @@ public final class InvestigationsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> updateWithResponseAsync(String projectName, String investigationName,
         BinaryData resource, RequestOptions requestOptions) {
-        final String contentType = "application/merge-patch+json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.update(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-                projectName, investigationName, contentType, accept, resource, requestOptions, context));
+        return FluxUtil.withContext(context -> service.update(this.client.getEndpoint(),
+            this.client.getServiceVersion().getVersion(), projectName, investigationName, APPLICATION_MERGE_PATCH_JSON,
+            APPLICATION_JSON, resource, requestOptions, context));
     }
 
     /**
@@ -814,10 +808,8 @@ public final class InvestigationsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> updateWithResponse(String projectName, String investigationName, BinaryData resource,
         RequestOptions requestOptions) {
-        final String contentType = "application/merge-patch+json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(), projectName,
-            investigationName, contentType, accept, resource, requestOptions, Context.NONE);
+            investigationName, APPLICATION_MERGE_PATCH_JSON, APPLICATION_JSON, resource, requestOptions, Context.NONE);
     }
 
     /**
@@ -849,10 +841,9 @@ public final class InvestigationsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<BinaryData>> deleteWithResponseAsync(String projectName, String investigationName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(
             context -> service.delete(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-                projectName, investigationName, accept, requestOptions, context));
+                projectName, investigationName, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -883,9 +874,8 @@ public final class InvestigationsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String projectName, String investigationName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.deleteSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(), projectName,
-            investigationName, accept, requestOptions, Context.NONE);
+            investigationName, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -1102,9 +1092,8 @@ public final class InvestigationsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> listWithResponseAsync(String projectName, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.list(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), projectName, accept, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), projectName, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -1160,9 +1149,8 @@ public final class InvestigationsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> listWithResponse(String projectName, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.listSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(), projectName,
-            accept, requestOptions, Context.NONE);
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -1200,10 +1188,9 @@ public final class InvestigationsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getDiscoveryEngineWithResponseAsync(String projectName, String investigationName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getDiscoveryEngine(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), projectName, investigationName, accept, requestOptions,
-            context));
+            this.client.getServiceVersion().getVersion(), projectName, investigationName, APPLICATION_JSON,
+            requestOptions, context));
     }
 
     /**
@@ -1240,9 +1227,8 @@ public final class InvestigationsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getDiscoveryEngineWithResponse(String projectName, String investigationName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getDiscoveryEngineSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            projectName, investigationName, accept, requestOptions, Context.NONE);
+            projectName, investigationName, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -1286,10 +1272,9 @@ public final class InvestigationsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getDiscoveryEngineMemoryWithResponseAsync(String projectName,
         String investigationName, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getDiscoveryEngineMemory(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), projectName, investigationName, accept, requestOptions,
-            context));
+            this.client.getServiceVersion().getVersion(), projectName, investigationName, APPLICATION_JSON,
+            requestOptions, context));
     }
 
     /**
@@ -1332,10 +1317,9 @@ public final class InvestigationsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getDiscoveryEngineMemoryWithResponse(String projectName, String investigationName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getDiscoveryEngineMemorySync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), projectName, investigationName, accept, requestOptions,
-            Context.NONE);
+            this.client.getServiceVersion().getVersion(), projectName, investigationName, APPLICATION_JSON,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -1372,10 +1356,9 @@ public final class InvestigationsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> startDiscoveryEngineWithResponseAsync(String projectName,
         String investigationName, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.startDiscoveryEngine(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), projectName, investigationName, accept, requestOptions,
-            context));
+            this.client.getServiceVersion().getVersion(), projectName, investigationName, APPLICATION_JSON,
+            requestOptions, context));
     }
 
     /**
@@ -1412,9 +1395,8 @@ public final class InvestigationsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> startDiscoveryEngineWithResponse(String projectName, String investigationName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.startDiscoveryEngineSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            projectName, investigationName, accept, requestOptions, Context.NONE);
+            projectName, investigationName, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -1451,10 +1433,9 @@ public final class InvestigationsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> stopDiscoveryEngineWithResponseAsync(String projectName, String investigationName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.stopDiscoveryEngine(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), projectName, investigationName, accept, requestOptions,
-            context));
+            this.client.getServiceVersion().getVersion(), projectName, investigationName, APPLICATION_JSON,
+            requestOptions, context));
     }
 
     /**
@@ -1491,9 +1472,8 @@ public final class InvestigationsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> stopDiscoveryEngineWithResponse(String projectName, String investigationName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.stopDiscoveryEngineSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            projectName, investigationName, accept, requestOptions, Context.NONE);
+            projectName, investigationName, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -1546,11 +1526,9 @@ public final class InvestigationsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> updateDiscoveryEngineWithResponseAsync(String projectName,
         String investigationName, BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.updateDiscoveryEngine(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), projectName, investigationName, contentType, accept, body,
-            requestOptions, context));
+            this.client.getServiceVersion().getVersion(), projectName, investigationName, APPLICATION_JSON,
+            APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -1603,10 +1581,8 @@ public final class InvestigationsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> updateDiscoveryEngineWithResponse(String projectName, String investigationName,
         BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateDiscoveryEngineSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), projectName, investigationName, contentType, accept, body,
-            requestOptions, Context.NONE);
+            this.client.getServiceVersion().getVersion(), projectName, investigationName, APPLICATION_JSON,
+            APPLICATION_JSON, body, requestOptions, Context.NONE);
     }
 }

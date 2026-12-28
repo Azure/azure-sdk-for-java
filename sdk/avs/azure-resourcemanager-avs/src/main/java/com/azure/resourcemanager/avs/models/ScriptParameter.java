@@ -7,7 +7,6 @@ package com.azure.resourcemanager.avs.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -123,12 +122,8 @@ public final class ScriptParameter implements JsonSerializable<ScriptParameter> 
      * @throws IOException If an error occurs while reading the ScriptParameter.
      */
     public static ScriptParameter fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ScriptParameter deserializedScriptParameter = new ScriptParameter();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.avs.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ScriptParameter::new, (deserializedScriptParameter, fieldName, reader) -> {
                 if ("type".equals(fieldName)) {
                     deserializedScriptParameter.type = ScriptParameterTypes.fromString(reader.getString());
                 } else if ("name".equals(fieldName)) {
@@ -142,9 +137,6 @@ public final class ScriptParameter implements JsonSerializable<ScriptParameter> 
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedScriptParameter;
-        });
+            });
     }
 }

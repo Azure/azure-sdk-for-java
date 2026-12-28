@@ -7,7 +7,6 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.compute.fluent.models.VMScaleSetLifecycleHookEventProperties;
 import java.io.IOException;
@@ -222,22 +221,15 @@ public final class VMScaleSetLifecycleHookEventUpdate implements JsonSerializabl
      * @throws IOException If an error occurs while reading the VMScaleSetLifecycleHookEventUpdate.
      */
     public static VMScaleSetLifecycleHookEventUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VMScaleSetLifecycleHookEventUpdate deserializedVMScaleSetLifecycleHookEventUpdate
-                = new VMScaleSetLifecycleHookEventUpdate();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VMScaleSetLifecycleHookEventUpdate::new,
+            (deserializedVMScaleSetLifecycleHookEventUpdate, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     deserializedVMScaleSetLifecycleHookEventUpdate.innerProperties
                         = VMScaleSetLifecycleHookEventProperties.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVMScaleSetLifecycleHookEventUpdate;
-        });
+            });
     }
 }

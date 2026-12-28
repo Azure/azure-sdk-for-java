@@ -76,6 +76,7 @@ import com.azure.storage.blob.specialized.BlobInputStream;
 import com.azure.storage.blob.specialized.BlockBlobClient;
 import com.azure.storage.blob.specialized.PageBlobClient;
 import com.azure.storage.blob.specialized.SpecializedBlobClientBuilder;
+import com.azure.storage.common.ContentValidationAlgorithm;
 import com.azure.storage.common.Utility;
 import com.azure.storage.common.implementation.Constants;
 import com.azure.storage.common.policy.RequestRetryOptions;
@@ -674,6 +675,39 @@ public class BlobApiTests extends BlobTestBase {
             assertNull(properties.isAccessTierInferred());
             assertNull(properties.getSmartAccessTier());
             assertNotNull(properties.getAccessTierChangeTime());
+        }
+    }
+
+    @Test
+    public void downloadDerivedPropertiesContentMd5MatchesGetProperties() throws IOException {
+        byte[] expectedMd5 = bc.getProperties().getContentMd5();
+        assertNotNull(expectedMd5);
+
+        for (BlobProperties properties : getDownloadDerivedProperties()) {
+            assertArrayEquals(expectedMd5, properties.getContentMd5());
+        }
+    }
+
+    @Test
+    public void downloadToFileChunkedWithRangeMd5PropertiesContentMd5MatchesGetProperties() throws IOException {
+        // The blob spans several chunks and range MD5 is requested, so the first response's Content-MD5 is the MD5 of
+        // the first chunk only, not of the blob.
+        bc.upload(BinaryData.fromBytes(getRandomByteArray(Constants.KB)), true);
+        byte[] expectedMd5 = bc.getProperties().getContentMd5();
+        assertNotNull(expectedMd5);
+
+        File testFile = new File(generateResourceName(entityNo) + ".txt");
+        Files.deleteIfExists(testFile.toPath());
+        try {
+            BlobDownloadToFileOptions options = new BlobDownloadToFileOptions(testFile.getPath())
+                .setParallelTransferOptions(
+                    new com.azure.storage.common.ParallelTransferOptions().setBlockSizeLong(256L))
+                .setRetrieveContentRangeMd5(true);
+
+            assertArrayEquals(expectedMd5,
+                bc.downloadToFileWithResponse(options, null, null).getValue().getContentMd5());
+        } finally {
+            Files.deleteIfExists(testFile.toPath());
         }
     }
 
@@ -3428,30 +3462,9 @@ public class BlobApiTests extends BlobTestBase {
         BlobClient blobClient = cc.getBlobClient(blobName);
         blobClient.getBlockBlobClient().upload(new ByteArrayInputStream(data), data.length);
 
-        Map<String, List<String>> downloadAuthSchemesByRange = Collections.synchronizedMap(new HashMap<>());
-        WireTapHttpClient inspect = new WireTapHttpClient(getHttpClient(), req -> {
-            String auth = req.getHeaders().getValue(HttpHeaderName.AUTHORIZATION);
-            String path = req.getUrl().getPath();
-            String query = req.getUrl().getQuery();
-            if (auth != null
-                && req.getHttpMethod() == HttpMethod.GET
-                && path != null
-                && path.endsWith("/" + blobName)
-                && (query == null || !query.contains("comp="))) {
-                String range = req.getHeaders().getValue(HttpHeaderName.fromString("x-ms-range"));
-                if (range == null) {
-                    range = req.getHeaders().getValue(HttpHeaderName.fromString("Range"));
-                }
-                String rangeKey = range == null ? "<no range>" : range;
-                synchronized (downloadAuthSchemesByRange) {
-                    downloadAuthSchemesByRange.computeIfAbsent(rangeKey, ignored -> new ArrayList<>())
-                        .add(auth.startsWith("Session ") ? "Session" : "Bearer");
-                }
-            }
-        });
-
-        BlobClient sessionBlob
-            = getOAuthServiceClient(new SessionContext().setSessionMode(SessionMode.ENABLED), inspect)
+        Map<String, List<String>> downloadAttemptsByRange = Collections.synchronizedMap(new HashMap<>());
+        BlobClient sessionBlob = getOAuthServiceClient(new SessionContext().setSessionMode(SessionMode.ENABLED),
+            getBlobDownloadAttemptRecorder(blobName, downloadAttemptsByRange))
                 .getBlobContainerClient(cc.getBlobContainerName())
                 .getBlobClient(blobName);
 
@@ -3464,10 +3477,39 @@ public class BlobApiTests extends BlobTestBase {
             false, null, null);
 
         assertArrayEquals(data, Files.readAllBytes(outFile.toPath()));
-        assertTrue(downloadAuthSchemesByRange.size() > 1,
-            "Expected multiple chunked download ranges; saw " + downloadAuthSchemesByRange);
-        assertTrue(downloadAuthSchemesByRange.values().stream().allMatch(schemes -> schemes.contains("Session")),
-            "Expected every chunked blob download range to attempt Session auth; saw " + downloadAuthSchemesByRange);
+        assertEveryDownloadAttempt(downloadAttemptsByRange, "Session");
+    }
+
+    @Test
+    @LiveOnly
+    @ResourceLock("BlobSessionAuth")
+    public void downloadBlobToFileInChunksWithContentValidationOverSessionAuth() throws IOException {
+        String blobName = generateBlobName();
+        byte[] data = getRandomByteArray(4 * Constants.KB + 17);
+        int downloadBlockSize = Constants.KB;
+
+        cc.getBlobClient(blobName).getBlockBlobClient().upload(new ByteArrayInputStream(data), data.length);
+
+        Map<String, List<String>> downloadAttemptsByRange = Collections.synchronizedMap(new HashMap<>());
+        BlobClient sessionBlob = getOAuthServiceClient(new SessionContext().setSessionMode(SessionMode.ENABLED),
+            getBlobDownloadAttemptRecorder(blobName, downloadAttemptsByRange))
+                .getBlobContainerClient(cc.getBlobContainerName())
+                .getBlobClient(blobName);
+
+        File outFile = new File(prefix + "-session-cv-download.tmp");
+        createdFiles.add(outFile);
+        Files.deleteIfExists(outFile.toPath());
+
+        sessionBlob
+            .downloadToFileWithResponse(
+                new BlobDownloadToFileOptions(outFile.toPath().toString()).setParallelTransferOptions(
+                    new com.azure.storage.common.ParallelTransferOptions().setBlockSizeLong((long) downloadBlockSize)
+                        .setMaxConcurrency(2))
+                    .setContentValidationAlgorithm(ContentValidationAlgorithm.CRC64),
+                null, null);
+
+        assertArrayEquals(data, Files.readAllBytes(outFile.toPath()));
+        assertEveryDownloadAttempt(downloadAttemptsByRange, "Session+StructuredMessage");
     }
 
     @RequiredServiceVersion(clazz = BlobServiceVersion.class, min = "2025-07-05")

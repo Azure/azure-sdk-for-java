@@ -7,7 +7,6 @@ package com.azure.resourcemanager.hybridconnectivity.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.hybridconnectivity.fluent.models.ServiceConfigurationPropertiesPatch;
 import java.io.IOException;
@@ -79,22 +78,15 @@ public final class ServiceConfigurationResourcePatch implements JsonSerializable
      * @throws IOException If an error occurs while reading the ServiceConfigurationResourcePatch.
      */
     public static ServiceConfigurationResourcePatch fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ServiceConfigurationResourcePatch deserializedServiceConfigurationResourcePatch
-                = new ServiceConfigurationResourcePatch();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.hybridconnectivity.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ServiceConfigurationResourcePatch::new,
+            (deserializedServiceConfigurationResourcePatch, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     deserializedServiceConfigurationResourcePatch.innerProperties
                         = ServiceConfigurationPropertiesPatch.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedServiceConfigurationResourcePatch;
-        });
+            });
     }
 }

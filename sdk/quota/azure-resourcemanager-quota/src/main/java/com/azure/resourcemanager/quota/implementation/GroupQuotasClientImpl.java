@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.quota.implementation;
 
+import static com.azure.resourcemanager.quota.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.quota.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.quota.fluent.GroupQuotasClient;
@@ -172,6 +173,8 @@ public final class GroupQuotasClientImpl implements GroupQuotasClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets the GroupQuotas for the name passed. It will return the GroupQuotas properties only. The details on group
      * quota can be access from the group quota APIs.
@@ -186,11 +189,8 @@ public final class GroupQuotasClientImpl implements GroupQuotasClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<GroupQuotasEntityInner>> getWithResponseAsync(String managementGroupId,
         String groupQuotaName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                managementGroupId, groupQuotaName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            managementGroupId, groupQuotaName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -213,9 +213,8 @@ public final class GroupQuotasClientImpl implements GroupQuotasClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<GroupQuotasEntityInner> getWithResponse(String managementGroupId, String groupQuotaName,
         Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), managementGroupId,
-            groupQuotaName, accept, context);
+            groupQuotaName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -244,11 +243,9 @@ public final class GroupQuotasClientImpl implements GroupQuotasClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String managementGroupId,
         String groupQuotaName, GroupQuotasEntityInner groupQuotaPutRequestBody) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                managementGroupId, groupQuotaName, accept, groupQuotaPutRequestBody, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            managementGroupId, groupQuotaName, APPLICATION_JSON, groupQuotaPutRequestBody, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -293,9 +290,8 @@ public final class GroupQuotasClientImpl implements GroupQuotasClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String managementGroupId, String groupQuotaName,
         GroupQuotasEntityInner groupQuotaPutRequestBody, Context context) {
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(), managementGroupId,
-            groupQuotaName, accept, groupQuotaPutRequestBody, context);
+            groupQuotaName, APPLICATION_JSON, groupQuotaPutRequestBody, context);
     }
 
     /**
@@ -348,28 +344,6 @@ public final class GroupQuotasClientImpl implements GroupQuotasClient {
         return this.client.<GroupQuotasEntityInner, GroupQuotasEntityInner>getLroResult(mono,
             this.client.getHttpPipeline(), GroupQuotasEntityInner.class, GroupQuotasEntityInner.class,
             this.client.getContext());
-    }
-
-    /**
-     * Creates a new GroupQuota for the name passed. A RequestId will be returned by the Service. The status can be
-     * polled periodically. The status Async polling is using standards defined at -
-     * https://github.com/Azure/azure-resource-manager-rpc/blob/master/v1.0/async-api-reference.md#asynchronous-operations.
-     * Use the OperationsStatus URI provided in Azure-AsyncOperation header, the duration will be specified in
-     * retry-after header. Once the operation gets to terminal state - Succeeded | Failed, then the URI will change to
-     * Get URI and full details can be checked.
-     * 
-     * @param managementGroupId The management group ID.
-     * @param groupQuotaName The GroupQuota name. The name should be unique for the provided context tenantId/MgId.
-     * @param groupQuotaPutRequestBody The GroupQuota body details for creation or update of a GroupQuota entity.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of properties and filters for ShareQuota.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<GroupQuotasEntityInner>, GroupQuotasEntityInner> beginCreateOrUpdate(
-        String managementGroupId, String groupQuotaName, GroupQuotasEntityInner groupQuotaPutRequestBody) {
-        return beginCreateOrUpdate(managementGroupId, groupQuotaName, groupQuotaPutRequestBody, Context.NONE);
     }
 
     @Override
@@ -473,11 +447,10 @@ public final class GroupQuotasClientImpl implements GroupQuotasClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String managementGroupId, String groupQuotaName,
         GroupQuotasEntityPatch groupQuotasPatchRequestBody) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                managementGroupId, groupQuotaName, accept, groupQuotasPatchRequestBody, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(), managementGroupId,
+                groupQuotaName, APPLICATION_JSON, groupQuotasPatchRequestBody, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -526,9 +499,8 @@ public final class GroupQuotasClientImpl implements GroupQuotasClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String managementGroupId, String groupQuotaName,
         GroupQuotasEntityPatch groupQuotasPatchRequestBody, Context context) {
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(), managementGroupId,
-            groupQuotaName, accept, groupQuotasPatchRequestBody, context);
+            groupQuotaName, APPLICATION_JSON, groupQuotasPatchRequestBody, context);
     }
 
     /**
@@ -585,30 +557,6 @@ public final class GroupQuotasClientImpl implements GroupQuotasClient {
         return this.client.<GroupQuotasEntityInner, GroupQuotasEntityInner>getLroResult(mono,
             this.client.getHttpPipeline(), GroupQuotasEntityInner.class, GroupQuotasEntityInner.class,
             this.client.getContext());
-    }
-
-    /**
-     * Updates the GroupQuotas for the name passed. A GroupQuotas RequestId will be returned by the Service. The status
-     * can be polled periodically. The status Async polling is using standards defined at -
-     * https://github.com/Azure/azure-resource-manager-rpc/blob/master/v1.0/async-api-reference.md#asynchronous-operations.
-     * Use the OperationsStatus URI provided in Azure-AsyncOperation header, the duration will be specified in
-     * retry-after header. Once the operation gets to terminal state - Succeeded | Failed, then the URI will change to
-     * Get URI and full details can be checked.
-     * Any change in the filters will be applicable to the future quota assignments, existing quota allocated to
-     * subscriptions from the GroupQuotas remains unchanged.
-     * 
-     * @param managementGroupId The management group ID.
-     * @param groupQuotaName The GroupQuota name. The name should be unique for the provided context tenantId/MgId.
-     * @param groupQuotasPatchRequestBody The GroupQuotas Patch Request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of properties and filters for ShareQuota.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<GroupQuotasEntityInner>, GroupQuotasEntityInner> beginUpdate(String managementGroupId,
-        String groupQuotaName, GroupQuotasEntityPatch groupQuotasPatchRequestBody) {
-        return beginUpdate(managementGroupId, groupQuotaName, groupQuotasPatchRequestBody, Context.NONE);
     }
 
     @Override
@@ -705,10 +653,8 @@ public final class GroupQuotasClientImpl implements GroupQuotasClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String managementGroupId, String groupQuotaName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                managementGroupId, groupQuotaName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            managementGroupId, groupQuotaName, context), () -> this.client.getContext());
     }
 
     /**
@@ -815,13 +761,12 @@ public final class GroupQuotasClientImpl implements GroupQuotasClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<GroupQuotasEntityInner>> listSinglePageAsync(String managementGroupId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                managementGroupId, accept, context))
-            .<PagedResponse<GroupQuotasEntityInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), managementGroupId, APPLICATION_JSON,
+                    context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -845,21 +790,6 @@ public final class GroupQuotasClientImpl implements GroupQuotasClient {
      * group quota can be access from the group quota APIs.
      * 
      * @param managementGroupId The management group ID.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of Group Quotas at MG level along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<GroupQuotasEntityInner> listSinglePage(String managementGroupId) {
-        return listSinglePage(managementGroupId, Context.NONE);
-    }
-
-    /**
-     * Lists GroupQuotas for the scope passed. It will return the GroupQuotas QuotaEntity properties only.The details on
-     * group quota can be access from the group quota APIs.
-     * 
-     * @param managementGroupId The management group ID.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -868,11 +798,9 @@ public final class GroupQuotasClientImpl implements GroupQuotasClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<GroupQuotasEntityInner> listSinglePage(String managementGroupId, Context context) {
-        final String accept = "application/json";
         Response<GroupQuotaList> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            managementGroupId, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            managementGroupId, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -900,11 +828,10 @@ public final class GroupQuotasClientImpl implements GroupQuotasClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<GroupQuotasEntityInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<GroupQuotasEntityInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -933,9 +860,8 @@ public final class GroupQuotasClientImpl implements GroupQuotasClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<GroupQuotasEntityInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
-        Response<GroupQuotaList> res = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<GroupQuotaList> res
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

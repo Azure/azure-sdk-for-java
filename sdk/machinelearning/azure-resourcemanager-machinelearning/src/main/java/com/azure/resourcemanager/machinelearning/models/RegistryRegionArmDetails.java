@@ -7,7 +7,6 @@ package com.azure.resourcemanager.machinelearning.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -120,12 +119,8 @@ public final class RegistryRegionArmDetails implements JsonSerializable<Registry
      * @throws IOException If an error occurs while reading the RegistryRegionArmDetails.
      */
     public static RegistryRegionArmDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RegistryRegionArmDetails deserializedRegistryRegionArmDetails = new RegistryRegionArmDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.machinelearning.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RegistryRegionArmDetails::new, (deserializedRegistryRegionArmDetails, fieldName, reader) -> {
                 if ("acrDetails".equals(fieldName)) {
                     List<AcrDetails> acrDetails = reader.readArray(reader1 -> AcrDetails.fromJson(reader1));
                     deserializedRegistryRegionArmDetails.acrDetails = acrDetails;
@@ -138,9 +133,6 @@ public final class RegistryRegionArmDetails implements JsonSerializable<Registry
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRegistryRegionArmDetails;
-        });
+            });
     }
 }

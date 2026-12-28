@@ -7,7 +7,6 @@ package com.azure.resourcemanager.dns.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -75,21 +74,14 @@ public final class ZoneUpdate implements JsonSerializable<ZoneUpdate> {
      * @throws IOException If an error occurs while reading the ZoneUpdate.
      */
     public static ZoneUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ZoneUpdate deserializedZoneUpdate = new ZoneUpdate();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.dns.implementation.ResourceManagerUtils.readObject(jsonReader, ZoneUpdate::new,
+            (deserializedZoneUpdate, fieldName, reader) -> {
                 if ("tags".equals(fieldName)) {
                     Map<String, String> tags = reader.readMap(reader1 -> reader1.getString());
                     deserializedZoneUpdate.tags = tags;
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedZoneUpdate;
-        });
+            });
     }
 }

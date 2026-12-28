@@ -7,7 +7,6 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -60,11 +59,8 @@ public final class DebugInfo implements JsonSerializable<DebugInfo> {
      */
     @Generated
     public static DebugInfo fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DebugInfo deserializedDebugInfo = new DebugInfo();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.search.documents.implementation.ClientUtils.readObject(jsonReader, DebugInfo::new,
+            (deserializedDebugInfo, fieldName, reader) -> {
                 if ("queryRewrites".equals(fieldName)) {
                     deserializedDebugInfo.queryRewrites = QueryRewritesDebugInfo.fromJson(reader);
                 } else if ("agentic".equals(fieldName)) {
@@ -72,9 +68,7 @@ public final class DebugInfo implements JsonSerializable<DebugInfo> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedDebugInfo;
-        });
+            });
     }
 
     /*

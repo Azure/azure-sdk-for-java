@@ -7,7 +7,6 @@ package com.azure.resourcemanager.powerbidedicated.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -67,22 +66,14 @@ public final class DedicatedCapacityAdministrators implements JsonSerializable<D
      * @throws IOException If an error occurs while reading the DedicatedCapacityAdministrators.
      */
     public static DedicatedCapacityAdministrators fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DedicatedCapacityAdministrators deserializedDedicatedCapacityAdministrators
-                = new DedicatedCapacityAdministrators();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.powerbidedicated.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DedicatedCapacityAdministrators::new, (deserializedDedicatedCapacityAdministrators, fieldName, reader) -> {
                 if ("members".equals(fieldName)) {
                     List<String> members = reader.readArray(reader1 -> reader1.getString());
                     deserializedDedicatedCapacityAdministrators.members = members;
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDedicatedCapacityAdministrators;
-        });
+            });
     }
 }

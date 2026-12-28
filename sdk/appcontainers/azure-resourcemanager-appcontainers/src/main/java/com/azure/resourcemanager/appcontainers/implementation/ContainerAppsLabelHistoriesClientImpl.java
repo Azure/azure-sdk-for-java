@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.appcontainers.implementation;
 
+import static com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -20,11 +23,9 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.appcontainers.fluent.ContainerAppsLabelHistoriesClient;
 import com.azure.resourcemanager.appcontainers.fluent.models.LabelHistoryInner;
 import com.azure.resourcemanager.appcontainers.implementation.models.LabelHistoryCollection;
@@ -140,6 +141,8 @@ public final class ContainerAppsLabelHistoriesClientImpl implements ContainerApp
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get the history of a label.
      * 
@@ -159,11 +162,9 @@ public final class ContainerAppsLabelHistoriesClientImpl implements ContainerApp
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<LabelHistoryInner>> getLabelHistoryWithResponseAsync(String resourceGroupName,
         String containerAppName, String labelName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getLabelHistory(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, containerAppName, labelName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getLabelHistory(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, containerAppName, labelName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -192,9 +193,8 @@ public final class ContainerAppsLabelHistoriesClientImpl implements ContainerApp
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<LabelHistoryInner> getLabelHistoryWithResponse(String resourceGroupName, String containerAppName,
         String labelName, Context context) {
-        final String accept = "application/json";
         return service.getLabelHistorySync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, containerAppName, labelName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, containerAppName, labelName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -219,10 +219,10 @@ public final class ContainerAppsLabelHistoriesClientImpl implements ContainerApp
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteLabelHistoryWithResponseAsync(String resourceGroupName, String containerAppName,
         String labelName) {
-        return FluxUtil
-            .withContext(context -> service.deleteLabelHistory(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, containerAppName, labelName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.deleteLabelHistory(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, containerAppName, labelName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -277,13 +277,11 @@ public final class ContainerAppsLabelHistoriesClientImpl implements ContainerApp
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<LabelHistoryInner>> listLabelHistorySinglePageAsync(String resourceGroupName,
         String containerAppName, String filter) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listLabelHistory(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, containerAppName, filter, accept, context))
-            .<PagedResponse<LabelHistoryInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listLabelHistory(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, containerAppName, filter, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -337,27 +335,6 @@ public final class ContainerAppsLabelHistoriesClientImpl implements ContainerApp
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param containerAppName Name of the Container App.
      * @param filter The filter to apply on the operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the Label History for a given Container App.
-     * 
-     * Lists the label revision histories for a Container App along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<LabelHistoryInner> listLabelHistorySinglePage(String resourceGroupName,
-        String containerAppName, String filter) {
-        return listLabelHistorySinglePage(resourceGroupName, containerAppName, filter, Context.NONE);
-    }
-
-    /**
-     * Get the Label History for a given Container App.
-     * 
-     * Lists the label revision histories for a Container App.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerAppName Name of the Container App.
-     * @param filter The filter to apply on the operation.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -369,12 +346,10 @@ public final class ContainerAppsLabelHistoriesClientImpl implements ContainerApp
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<LabelHistoryInner> listLabelHistorySinglePage(String resourceGroupName,
         String containerAppName, String filter, Context context) {
-        final String accept = "application/json";
-        Response<LabelHistoryCollection> res
-            = service.listLabelHistorySync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, containerAppName, filter, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<LabelHistoryCollection> res = service.listLabelHistorySync(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, containerAppName, filter,
+            APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -409,12 +384,10 @@ public final class ContainerAppsLabelHistoriesClientImpl implements ContainerApp
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<LabelHistoryInner>> listLabelHistoryNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listLabelHistoryNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<LabelHistoryInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listLabelHistoryNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -451,10 +424,8 @@ public final class ContainerAppsLabelHistoriesClientImpl implements ContainerApp
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<LabelHistoryInner> listLabelHistoryNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<LabelHistoryCollection> res
-            = service.listLabelHistoryNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listLabelHistoryNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

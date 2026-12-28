@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.machinelearning.implementation;
 
+import static com.azure.resourcemanager.machinelearning.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.machinelearning.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.machinelearning.fluent.BatchDeploymentsClient;
@@ -194,6 +195,8 @@ public final class BatchDeploymentsClientImpl implements BatchDeploymentsClient 
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get batch inference deployment by id.
      * 
@@ -213,12 +216,9 @@ public final class BatchDeploymentsClientImpl implements BatchDeploymentsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<BatchDeploymentInner>> getWithResponseAsync(String resourceGroupName, String workspaceName,
         String endpointName, String deploymentName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, endpointName, deploymentName, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, endpointName, deploymentName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -248,9 +248,8 @@ public final class BatchDeploymentsClientImpl implements BatchDeploymentsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BatchDeploymentInner> getWithResponse(String resourceGroupName, String workspaceName,
         String endpointName, String deploymentName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, workspaceName, endpointName, deploymentName, accept, context);
+            resourceGroupName, workspaceName, endpointName, deploymentName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -277,13 +276,9 @@ public final class BatchDeploymentsClientImpl implements BatchDeploymentsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String workspaceName, String endpointName, String deploymentName, BatchDeploymentInner body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, endpointName, deploymentName,
-                contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, endpointName, deploymentName,
+            APPLICATION_JSON, APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -325,11 +320,9 @@ public final class BatchDeploymentsClientImpl implements BatchDeploymentsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String workspaceName,
         String endpointName, String deploymentName, BatchDeploymentInner body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, workspaceName, endpointName, deploymentName,
-            contentType, accept, body, context);
+            APPLICATION_JSON, APPLICATION_JSON, body, context);
     }
 
     /**
@@ -429,13 +422,9 @@ public final class BatchDeploymentsClientImpl implements BatchDeploymentsClient 
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String workspaceName,
         String endpointName, String deploymentName,
         PartialBatchDeploymentPartialMinimalTrackedResourceWithProperties body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, endpointName, deploymentName,
-                contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, endpointName, deploymentName,
+            APPLICATION_JSON, APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -477,11 +466,9 @@ public final class BatchDeploymentsClientImpl implements BatchDeploymentsClient 
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String workspaceName, String endpointName,
         String deploymentName, PartialBatchDeploymentPartialMinimalTrackedResourceWithProperties body,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, workspaceName, endpointName, deploymentName,
-            contentType, accept, body, context);
+            APPLICATION_JSON, APPLICATION_JSON, body, context);
     }
 
     /**
@@ -579,9 +566,9 @@ public final class BatchDeploymentsClientImpl implements BatchDeploymentsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String workspaceName,
         String endpointName, String deploymentName) {
-        return FluxUtil.withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, endpointName, deploymentName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, endpointName, deploymentName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -710,14 +697,12 @@ public final class BatchDeploymentsClientImpl implements BatchDeploymentsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BatchDeploymentInner>> listSinglePageAsync(String resourceGroupName,
         String workspaceName, String endpointName, String orderBy, Integer top, String skip) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, endpointName, orderBy, top, skip,
-                accept, context))
-            .<PagedResponse<BatchDeploymentInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, workspaceName, endpointName, orderBy, top, skip, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -773,26 +758,6 @@ public final class BatchDeploymentsClientImpl implements BatchDeploymentsClient 
      * @param orderBy Ordering of list.
      * @param top Top of list.
      * @param skip Continuation token for pagination.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a paginated list of BatchDeployment entities along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<BatchDeploymentInner> listSinglePage(String resourceGroupName, String workspaceName,
-        String endpointName, String orderBy, Integer top, String skip) {
-        return listSinglePage(resourceGroupName, workspaceName, endpointName, orderBy, top, skip, Context.NONE);
-    }
-
-    /**
-     * Lists Batch inference deployments in the workspace.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName Azure Machine Learning Workspace Name.
-     * @param endpointName Name for the Batch Endpoint.
-     * @param orderBy Ordering of list.
-     * @param top Top of list.
-     * @param skip Continuation token for pagination.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -802,12 +767,10 @@ public final class BatchDeploymentsClientImpl implements BatchDeploymentsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BatchDeploymentInner> listSinglePage(String resourceGroupName, String workspaceName,
         String endpointName, String orderBy, Integer top, String skip, Context context) {
-        final String accept = "application/json";
         Response<BatchDeploymentTrackedResourceArmPaginatedResult> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, workspaceName, endpointName, orderBy, top, skip, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                resourceGroupName, workspaceName, endpointName, orderBy, top, skip, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -843,11 +806,10 @@ public final class BatchDeploymentsClientImpl implements BatchDeploymentsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BatchDeploymentInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<BatchDeploymentInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -880,10 +842,8 @@ public final class BatchDeploymentsClientImpl implements BatchDeploymentsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BatchDeploymentInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<BatchDeploymentTrackedResourceArmPaginatedResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

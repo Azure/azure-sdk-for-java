@@ -7,12 +7,11 @@ package com.azure.resourcemanager.compute.recommender.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
 /**
- * The spot placement score for sku/region/zone combination.
+ * The placement score for a virtual machine SKU, region, and availability zone combination.
  */
 @Immutable
 public final class PlacementScore implements JsonSerializable<PlacementScore> {
@@ -32,8 +31,7 @@ public final class PlacementScore implements JsonSerializable<PlacementScore> {
     private String availabilityZone;
 
     /*
-     * A placement score indicating the likelihood of successfully allocating the specified Spot VM(s), as well as the
-     * expected lifetimes of the Spot VM(s) after allocation.
+     * A placement score indicating the likelihood of successfully allocating the specified virtual machines.
      */
     private PlacementScoreValue score;
 
@@ -76,8 +74,8 @@ public final class PlacementScore implements JsonSerializable<PlacementScore> {
     }
 
     /**
-     * Get the score property: A placement score indicating the likelihood of successfully allocating the specified Spot
-     * VM(s), as well as the expected lifetimes of the Spot VM(s) after allocation.
+     * Get the score property: A placement score indicating the likelihood of successfully allocating the specified
+     * virtual machines.
      * 
      * @return the score value.
      */
@@ -117,12 +115,8 @@ public final class PlacementScore implements JsonSerializable<PlacementScore> {
      * @throws IOException If an error occurs while reading the PlacementScore.
      */
     public static PlacementScore fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PlacementScore deserializedPlacementScore = new PlacementScore();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.compute.recommender.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PlacementScore::new, (deserializedPlacementScore, fieldName, reader) -> {
                 if ("sku".equals(fieldName)) {
                     deserializedPlacementScore.sku = reader.getString();
                 } else if ("region".equals(fieldName)) {
@@ -136,9 +130,6 @@ public final class PlacementScore implements JsonSerializable<PlacementScore> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPlacementScore;
-        });
+            });
     }
 }

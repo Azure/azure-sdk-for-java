@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.management.exception.ManagementError;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.kubernetesconfiguration.extensions.models.AdditionalDetails;
 import com.azure.resourcemanager.kubernetesconfiguration.extensions.models.AutoUpgradeMode;
@@ -481,12 +480,8 @@ public final class ExtensionProperties implements JsonSerializable<ExtensionProp
      * @throws IOException If an error occurs while reading the ExtensionProperties.
      */
     public static ExtensionProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ExtensionProperties deserializedExtensionProperties = new ExtensionProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.kubernetesconfiguration.extensions.implementation.ResourceManagerUtils
+            .readObject(jsonReader, ExtensionProperties::new, (deserializedExtensionProperties, fieldName, reader) -> {
                 if ("extensionType".equals(fieldName)) {
                     deserializedExtensionProperties.extensionType = reader.getString();
                 } else if ("autoUpgradeMinorVersion".equals(fieldName)) {
@@ -535,9 +530,6 @@ public final class ExtensionProperties implements JsonSerializable<ExtensionProp
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedExtensionProperties;
-        });
+            });
     }
 }

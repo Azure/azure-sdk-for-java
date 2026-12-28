@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.servicefabricmanagedclusters.implementation;
 
+import static com.azure.resourcemanager.servicefabricmanagedclusters.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.servicefabricmanagedclusters.fluent.ManagedClusterVersionsClient;
 import com.azure.resourcemanager.servicefabricmanagedclusters.fluent.models.ManagedClusterCodeVersionResultInner;
 import com.azure.resourcemanager.servicefabricmanagedclusters.models.ManagedClusterVersionEnvironment;
@@ -134,6 +135,8 @@ public final class ManagedClusterVersionsClientImpl implements ManagedClusterVer
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets information about a Service Fabric managed cluster code version available in the specified location.
      * 
@@ -152,11 +155,10 @@ public final class ManagedClusterVersionsClientImpl implements ManagedClusterVer
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ManagedClusterCodeVersionResultInner>> getWithResponseAsync(String location,
         String clusterVersion) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, clusterVersion, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), location, clusterVersion, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -183,9 +185,8 @@ public final class ManagedClusterVersionsClientImpl implements ManagedClusterVer
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ManagedClusterCodeVersionResultInner> getWithResponse(String location, String clusterVersion,
         Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            location, clusterVersion, accept, context);
+            location, clusterVersion, APPLICATION_JSON, context);
     }
 
     @Override
@@ -210,11 +211,8 @@ public final class ManagedClusterVersionsClientImpl implements ManagedClusterVer
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<List<ManagedClusterCodeVersionResultInner>>> listWithResponseAsync(String location) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), location, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -239,9 +237,8 @@ public final class ManagedClusterVersionsClientImpl implements ManagedClusterVer
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<List<ManagedClusterCodeVersionResultInner>> listWithResponse(String location, Context context) {
-        final String accept = "application/json";
         return service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            location, accept, context);
+            location, APPLICATION_JSON, context);
     }
 
     @Override
@@ -269,11 +266,10 @@ public final class ManagedClusterVersionsClientImpl implements ManagedClusterVer
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ManagedClusterCodeVersionResultInner>> getByEnvironmentWithResponseAsync(String location,
         ManagedClusterVersionEnvironment environment, String clusterVersion) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByEnvironment(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, environment, clusterVersion, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getByEnvironment(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), location, environment, clusterVersion, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -303,9 +299,8 @@ public final class ManagedClusterVersionsClientImpl implements ManagedClusterVer
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ManagedClusterCodeVersionResultInner> getByEnvironmentWithResponse(String location,
         ManagedClusterVersionEnvironment environment, String clusterVersion, Context context) {
-        final String accept = "application/json";
         return service.getByEnvironmentSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), location, environment, clusterVersion, accept, context);
+            this.client.getSubscriptionId(), location, environment, clusterVersion, APPLICATION_JSON, context);
     }
 
     @Override
@@ -333,11 +328,10 @@ public final class ManagedClusterVersionsClientImpl implements ManagedClusterVer
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<List<ManagedClusterCodeVersionResultInner>>>
         listByEnvironmentWithResponseAsync(String location, ManagedClusterVersionEnvironment environment) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByEnvironment(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, environment, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByEnvironment(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), location, environment, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -366,9 +360,8 @@ public final class ManagedClusterVersionsClientImpl implements ManagedClusterVer
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<List<ManagedClusterCodeVersionResultInner>> listByEnvironmentWithResponse(String location,
         ManagedClusterVersionEnvironment environment, Context context) {
-        final String accept = "application/json";
         return service.listByEnvironmentSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), location, environment, accept, context);
+            this.client.getSubscriptionId(), location, environment, APPLICATION_JSON, context);
     }
 
     @Override

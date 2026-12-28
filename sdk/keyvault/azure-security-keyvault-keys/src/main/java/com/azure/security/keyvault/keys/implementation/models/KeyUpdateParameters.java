@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.security.keyvault.keys.models.KeyOperation;
 import java.io.IOException;
@@ -166,12 +165,8 @@ public final class KeyUpdateParameters implements JsonSerializable<KeyUpdatePara
      */
     @Generated
     public static KeyUpdateParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            KeyUpdateParameters deserializedKeyUpdateParameters = new KeyUpdateParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.security.keyvault.keys.implementation.ClientUtils.readObject(jsonReader,
+            KeyUpdateParameters::new, (deserializedKeyUpdateParameters, fieldName, reader) -> {
                 if ("key_ops".equals(fieldName)) {
                     List<KeyOperation> keyOps
                         = reader.readArray(reader1 -> KeyOperation.fromString(reader1.getString()));
@@ -186,9 +181,6 @@ public final class KeyUpdateParameters implements JsonSerializable<KeyUpdatePara
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedKeyUpdateParameters;
-        });
+            });
     }
 }

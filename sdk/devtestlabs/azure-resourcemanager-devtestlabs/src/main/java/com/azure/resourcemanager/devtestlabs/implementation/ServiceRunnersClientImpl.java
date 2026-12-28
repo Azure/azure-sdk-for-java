@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.devtestlabs.implementation;
 
+import static com.azure.resourcemanager.devtestlabs.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,7 +25,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.devtestlabs.fluent.ServiceRunnersClient;
 import com.azure.resourcemanager.devtestlabs.fluent.models.ServiceRunnerInner;
 import reactor.core.publisher.Mono;
@@ -117,6 +118,8 @@ public final class ServiceRunnersClientImpl implements ServiceRunnersClient {
             @PathParam("name") String name, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get service runner.
      * 
@@ -131,11 +134,10 @@ public final class ServiceRunnersClientImpl implements ServiceRunnersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ServiceRunnerInner>> getWithResponseAsync(String resourceGroupName, String labName,
         String name) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, labName, name, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, labName, name, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -158,9 +160,8 @@ public final class ServiceRunnersClientImpl implements ServiceRunnersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ServiceRunnerInner> getWithResponse(String resourceGroupName, String labName, String name,
         Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, labName, name, accept, context);
+            resourceGroupName, labName, name, APPLICATION_JSON, context);
     }
 
     @Override
@@ -185,13 +186,9 @@ public final class ServiceRunnersClientImpl implements ServiceRunnersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ServiceRunnerInner>> createOrUpdateWithResponseAsync(String resourceGroupName, String labName,
         String name, ServiceRunnerInner serviceRunner) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, labName, name, contentType, accept, serviceRunner,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, labName, name, APPLICATION_JSON, APPLICATION_JSON,
+            serviceRunner, context), () -> this.client.getContext());
     }
 
     /**
@@ -218,11 +215,9 @@ public final class ServiceRunnersClientImpl implements ServiceRunnersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ServiceRunnerInner> createOrUpdateWithResponse(String resourceGroupName, String labName,
         String name, ServiceRunnerInner serviceRunner, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, labName, name, contentType, accept, serviceRunner,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, labName, name, APPLICATION_JSON, APPLICATION_JSON,
+            serviceRunner, context);
     }
 
     @Override
@@ -245,10 +240,10 @@ public final class ServiceRunnersClientImpl implements ServiceRunnersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String labName, String name) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, labName, name, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, labName, name, context),
+            () -> this.client.getContext());
     }
 
     /**

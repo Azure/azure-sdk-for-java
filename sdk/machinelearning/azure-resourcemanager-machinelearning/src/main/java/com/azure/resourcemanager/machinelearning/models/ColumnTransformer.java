@@ -7,7 +7,6 @@ package com.azure.resourcemanager.machinelearning.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -98,12 +97,8 @@ public final class ColumnTransformer implements JsonSerializable<ColumnTransform
      * @throws IOException If an error occurs while reading the ColumnTransformer.
      */
     public static ColumnTransformer fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ColumnTransformer deserializedColumnTransformer = new ColumnTransformer();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.machinelearning.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ColumnTransformer::new, (deserializedColumnTransformer, fieldName, reader) -> {
                 if ("fields".equals(fieldName)) {
                     List<String> fields = reader.readArray(reader1 -> reader1.getString());
                     deserializedColumnTransformer.fields = fields;
@@ -112,9 +107,6 @@ public final class ColumnTransformer implements JsonSerializable<ColumnTransform
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedColumnTransformer;
-        });
+            });
     }
 }

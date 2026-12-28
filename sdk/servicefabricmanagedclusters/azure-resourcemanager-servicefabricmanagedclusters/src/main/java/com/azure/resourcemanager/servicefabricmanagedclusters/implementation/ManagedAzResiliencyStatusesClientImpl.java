@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.servicefabricmanagedclusters.implementation;
 
+import static com.azure.resourcemanager.servicefabricmanagedclusters.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
 import com.azure.core.annotation.Headers;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.servicefabricmanagedclusters.fluent.ManagedAzResiliencyStatusesClient;
 import com.azure.resourcemanager.servicefabricmanagedclusters.fluent.models.ManagedAzResiliencyStatusInner;
 import reactor.core.publisher.Mono;
@@ -76,6 +77,8 @@ public final class ManagedAzResiliencyStatusesClientImpl implements ManagedAzRes
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Action to get Az Resiliency Status of all the Base resources constituting Service Fabric Managed Clusters.
      * 
@@ -90,11 +93,10 @@ public final class ManagedAzResiliencyStatusesClientImpl implements ManagedAzRes
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ManagedAzResiliencyStatusInner>> getWithResponseAsync(String resourceGroupName,
         String clusterName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, clusterName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -117,9 +119,8 @@ public final class ManagedAzResiliencyStatusesClientImpl implements ManagedAzRes
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ManagedAzResiliencyStatusInner> getWithResponse(String resourceGroupName, String clusterName,
         Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, clusterName, accept, context);
+            resourceGroupName, clusterName, APPLICATION_JSON, context);
     }
 
     @Override

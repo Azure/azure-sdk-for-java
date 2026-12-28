@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.consumption.implementation;
 
+import static com.azure.resourcemanager.consumption.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.consumption.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,12 +22,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.consumption.fluent.ReservationsDetailsClient;
 import com.azure.resourcemanager.consumption.fluent.models.ReservationDetailInner;
 import com.azure.resourcemanager.consumption.implementation.models.ReservationDetailsListResult;
@@ -171,6 +172,8 @@ public final class ReservationsDetailsClientImpl implements ReservationsDetailsC
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Lists the reservations details for provided date range. Note: ARM has a payload size limit of 12MB, so currently
      * callers get 400 when the response size exceeds the ARM limit. If the data size is too large, customers may also
@@ -190,13 +193,12 @@ public final class ReservationsDetailsClientImpl implements ReservationsDetailsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ReservationDetailInner>> listByReservationOrderSinglePageAsync(String reservationOrderId,
         String filter) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByReservationOrder(this.client.getEndpoint(),
-                this.client.getApiVersion(), reservationOrderId, filter, accept, context))
-            .<PagedResponse<ReservationDetailInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByReservationOrder(this.client.getEndpoint(), this.client.getApiVersion(), reservationOrderId,
+                    filter, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -230,27 +232,6 @@ public final class ReservationsDetailsClientImpl implements ReservationsDetailsC
      * @param reservationOrderId Order Id of the reservation.
      * @param filter Filter reservation details by date range. The properties/UsageDate for start date and end date. The
      * filter supports 'le' and 'ge'.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return result of listing reservation details along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ReservationDetailInner> listByReservationOrderSinglePage(String reservationOrderId,
-        String filter) {
-        return listByReservationOrderSinglePage(reservationOrderId, filter, Context.NONE);
-    }
-
-    /**
-     * Lists the reservations details for provided date range. Note: ARM has a payload size limit of 12MB, so currently
-     * callers get 400 when the response size exceeds the ARM limit. If the data size is too large, customers may also
-     * get 504 as the API timed out preparing the data. In such cases, API call should be made with smaller date ranges
-     * or a call to Generate Reservation Details Report API should be made as it is asynchronous and will not run into
-     * response size time outs.
-     * 
-     * @param reservationOrderId Order Id of the reservation.
-     * @param filter Filter reservation details by date range. The properties/UsageDate for start date and end date. The
-     * filter supports 'le' and 'ge'.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -260,11 +241,9 @@ public final class ReservationsDetailsClientImpl implements ReservationsDetailsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ReservationDetailInner> listByReservationOrderSinglePage(String reservationOrderId,
         String filter, Context context) {
-        final String accept = "application/json";
         Response<ReservationDetailsListResult> res = service.listByReservationOrderSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), reservationOrderId, filter, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), reservationOrderId, filter, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -301,13 +280,12 @@ public final class ReservationsDetailsClientImpl implements ReservationsDetailsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ReservationDetailInner>> listByReservationOrderAndReservationSinglePageAsync(
         String reservationOrderId, String reservationId, String filter) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByReservationOrderAndReservation(this.client.getEndpoint(),
-                this.client.getApiVersion(), reservationOrderId, reservationId, filter, accept, context))
-            .<PagedResponse<ReservationDetailInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByReservationOrderAndReservation(this.client.getEndpoint(), this.client.getApiVersion(),
+                    reservationOrderId, reservationId, filter, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -345,28 +323,6 @@ public final class ReservationsDetailsClientImpl implements ReservationsDetailsC
      * @param reservationId Id of the reservation.
      * @param filter Filter reservation details by date range. The properties/UsageDate for start date and end date. The
      * filter supports 'le' and 'ge'.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return result of listing reservation details along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ReservationDetailInner>
-        listByReservationOrderAndReservationSinglePage(String reservationOrderId, String reservationId, String filter) {
-        return listByReservationOrderAndReservationSinglePage(reservationOrderId, reservationId, filter, Context.NONE);
-    }
-
-    /**
-     * Lists the reservations details for provided date range. Note: ARM has a payload size limit of 12MB, so currently
-     * callers get 400 when the response size exceeds the ARM limit. If the data size is too large, customers may also
-     * get 504 as the API timed out preparing the data. In such cases, API call should be made with smaller date ranges
-     * or a call to Generate Reservation Details Report API should be made as it is asynchronous and will not run into
-     * response size time outs.
-     * 
-     * @param reservationOrderId Order Id of the reservation.
-     * @param reservationId Id of the reservation.
-     * @param filter Filter reservation details by date range. The properties/UsageDate for start date and end date. The
-     * filter supports 'le' and 'ge'.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -376,12 +332,10 @@ public final class ReservationsDetailsClientImpl implements ReservationsDetailsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ReservationDetailInner> listByReservationOrderAndReservationSinglePage(
         String reservationOrderId, String reservationId, String filter, Context context) {
-        final String accept = "application/json";
         Response<ReservationDetailsListResult> res
             = service.listByReservationOrderAndReservationSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                reservationOrderId, reservationId, filter, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                reservationOrderId, reservationId, filter, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -425,13 +379,12 @@ public final class ReservationsDetailsClientImpl implements ReservationsDetailsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ReservationDetailInner>> listSinglePageAsync(String resourceScope, String startDate,
         String endDate, String filter, String reservationId, String reservationOrderId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(), resourceScope,
-                startDate, endDate, filter, reservationId, reservationOrderId, accept, context))
-            .<PagedResponse<ReservationDetailInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), resourceScope, startDate, endDate, filter,
+                    reservationId, reservationOrderId, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -504,34 +457,6 @@ public final class ReservationsDetailsClientImpl implements ReservationsDetailsC
      * reservation.
      * @param reservationOrderId Reservation Order Id GUID. Required if reservationId is provided. Filter to a specific
      * reservation order.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return result of listing reservation details along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ReservationDetailInner> listSinglePage(String resourceScope, String startDate, String endDate,
-        String filter, String reservationId, String reservationOrderId) {
-        return listSinglePage(resourceScope, startDate, endDate, filter, reservationId, reservationOrderId,
-            Context.NONE);
-    }
-
-    /**
-     * Lists the reservations details for provided date range. Note: ARM has a payload size limit of 12MB, so currently
-     * callers get 400 when the response size exceeds the ARM limit. If the data size is too large, customers may also
-     * get 504 as the API timed out preparing the data. In such cases, API call should be made with smaller date ranges
-     * or a call to Generate Reservation Details Report API should be made as it is asynchronous and will not run into
-     * response size time outs.
-     * 
-     * @param resourceScope The fully qualified Azure Resource manager identifier of the resource.
-     * @param startDate Start date. Only applicable when querying with billing profile.
-     * @param endDate End date. Only applicable when querying with billing profile.
-     * @param filter Filter reservation details by date range. The properties/UsageDate for start date and end date. The
-     * filter supports 'le' and 'ge'. Not applicable when querying with billing profile.
-     * @param reservationId Reservation Id GUID. Only valid if reservationOrderId is also provided. Filter to a specific
-     * reservation.
-     * @param reservationOrderId Reservation Order Id GUID. Required if reservationId is provided. Filter to a specific
-     * reservation order.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -541,12 +466,10 @@ public final class ReservationsDetailsClientImpl implements ReservationsDetailsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ReservationDetailInner> listSinglePage(String resourceScope, String startDate, String endDate,
         String filter, String reservationId, String reservationOrderId, Context context) {
-        final String accept = "application/json";
         Response<ReservationDetailsListResult> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceScope, startDate,
-                endDate, filter, reservationId, reservationOrderId, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                endDate, filter, reservationId, reservationOrderId, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -581,13 +504,11 @@ public final class ReservationsDetailsClientImpl implements ReservationsDetailsC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ReservationDetailInner>> listByReservationOrderNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByReservationOrderNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ReservationDetailInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByReservationOrderNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -617,11 +538,9 @@ public final class ReservationsDetailsClientImpl implements ReservationsDetailsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ReservationDetailInner> listByReservationOrderNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<ReservationDetailsListResult> res
-            = service.listByReservationOrderNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByReservationOrderNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -637,13 +556,12 @@ public final class ReservationsDetailsClientImpl implements ReservationsDetailsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ReservationDetailInner>>
         listByReservationOrderAndReservationNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByReservationOrderAndReservationNext(nextLink,
-                this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ReservationDetailInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByReservationOrderAndReservationNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON,
+                    context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -673,11 +591,9 @@ public final class ReservationsDetailsClientImpl implements ReservationsDetailsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ReservationDetailInner> listByReservationOrderAndReservationNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<ReservationDetailsListResult> res = service.listByReservationOrderAndReservationNextSync(nextLink,
-            this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -692,11 +608,10 @@ public final class ReservationsDetailsClientImpl implements ReservationsDetailsC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ReservationDetailInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ReservationDetailInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -725,10 +640,8 @@ public final class ReservationsDetailsClientImpl implements ReservationsDetailsC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ReservationDetailInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ReservationDetailsListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

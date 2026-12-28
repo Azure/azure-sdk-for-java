@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.standbypool.implementation;
 
+import static com.azure.resourcemanager.standbypool.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.standbypool.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,12 +22,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.standbypool.fluent.StandbyVirtualMachinePoolRuntimeViewsClient;
 import com.azure.resourcemanager.standbypool.fluent.models.StandbyVirtualMachinePoolRuntimeViewResourceInner;
 import com.azure.resourcemanager.standbypool.implementation.models.StandbyVirtualMachinePoolRuntimeViewResourceListResult;
@@ -123,6 +124,8 @@ public final class StandbyVirtualMachinePoolRuntimeViewsClientImpl
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a StandbyVirtualMachinePoolRuntimeViewResource.
      * 
@@ -139,12 +142,9 @@ public final class StandbyVirtualMachinePoolRuntimeViewsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<StandbyVirtualMachinePoolRuntimeViewResourceInner>>
         getWithResponseAsync(String resourceGroupName, String standbyVirtualMachinePoolName, String runtimeView) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, standbyVirtualMachinePoolName, runtimeView, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, standbyVirtualMachinePoolName, runtimeView,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -170,9 +170,8 @@ public final class StandbyVirtualMachinePoolRuntimeViewsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<StandbyVirtualMachinePoolRuntimeViewResourceInner> getWithResponse(String resourceGroupName,
         String standbyVirtualMachinePoolName, String runtimeView, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, standbyVirtualMachinePoolName, runtimeView, accept, context);
+            resourceGroupName, standbyVirtualMachinePoolName, runtimeView, APPLICATION_JSON, context);
     }
 
     @Override
@@ -196,14 +195,11 @@ public final class StandbyVirtualMachinePoolRuntimeViewsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<StandbyVirtualMachinePoolRuntimeViewResourceInner>>
         listByStandbyPoolSinglePageAsync(String resourceGroupName, String standbyVirtualMachinePoolName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByStandbyPool(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, standbyVirtualMachinePoolName, accept, context))
-            .<PagedResponse<StandbyVirtualMachinePoolRuntimeViewResourceInner>>map(
-                res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                    res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service
+            .listByStandbyPool(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                resourceGroupName, standbyVirtualMachinePoolName, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -229,23 +225,6 @@ public final class StandbyVirtualMachinePoolRuntimeViewsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param standbyVirtualMachinePoolName Name of the standby virtual machine pool.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a StandbyVirtualMachinePoolRuntimeViewResource list operation along with
-     * {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<StandbyVirtualMachinePoolRuntimeViewResourceInner>
-        listByStandbyPoolSinglePage(String resourceGroupName, String standbyVirtualMachinePoolName) {
-        return listByStandbyPoolSinglePage(resourceGroupName, standbyVirtualMachinePoolName, Context.NONE);
-    }
-
-    /**
-     * List StandbyVirtualMachinePoolRuntimeViewResource resources by StandbyVirtualMachinePoolResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param standbyVirtualMachinePoolName Name of the standby virtual machine pool.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -256,12 +235,10 @@ public final class StandbyVirtualMachinePoolRuntimeViewsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<StandbyVirtualMachinePoolRuntimeViewResourceInner>
         listByStandbyPoolSinglePage(String resourceGroupName, String standbyVirtualMachinePoolName, Context context) {
-        final String accept = "application/json";
-        Response<StandbyVirtualMachinePoolRuntimeViewResourceListResult> res
-            = service.listByStandbyPoolSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, standbyVirtualMachinePoolName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<StandbyVirtualMachinePoolRuntimeViewResourceListResult> res = service.listByStandbyPoolSync(
+            this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName,
+            standbyVirtualMachinePoolName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -293,13 +270,10 @@ public final class StandbyVirtualMachinePoolRuntimeViewsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<StandbyVirtualMachinePoolRuntimeViewResourceInner>>
         listByStandbyPoolNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByStandbyPoolNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<StandbyVirtualMachinePoolRuntimeViewResourceInner>>map(
-                res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                    res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByStandbyPoolNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -332,10 +306,8 @@ public final class StandbyVirtualMachinePoolRuntimeViewsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<StandbyVirtualMachinePoolRuntimeViewResourceInner>
         listByStandbyPoolNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<StandbyVirtualMachinePoolRuntimeViewResourceListResult> res
-            = service.listByStandbyPoolNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByStandbyPoolNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

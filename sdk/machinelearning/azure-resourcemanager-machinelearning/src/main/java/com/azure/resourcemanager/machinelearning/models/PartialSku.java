@@ -7,7 +7,6 @@ package com.azure.resourcemanager.machinelearning.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -181,12 +180,8 @@ public final class PartialSku implements JsonSerializable<PartialSku> {
      * @throws IOException If an error occurs while reading the PartialSku.
      */
     public static PartialSku fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PartialSku deserializedPartialSku = new PartialSku();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.machinelearning.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PartialSku::new, (deserializedPartialSku, fieldName, reader) -> {
                 if ("capacity".equals(fieldName)) {
                     deserializedPartialSku.capacity = reader.getNullable(JsonReader::getInt);
                 } else if ("family".equals(fieldName)) {
@@ -200,9 +195,6 @@ public final class PartialSku implements JsonSerializable<PartialSku> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPartialSku;
-        });
+            });
     }
 }

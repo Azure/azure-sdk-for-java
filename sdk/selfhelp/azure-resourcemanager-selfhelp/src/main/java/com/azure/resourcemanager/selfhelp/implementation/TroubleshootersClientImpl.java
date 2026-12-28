@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.selfhelp.implementation;
 
+import static com.azure.resourcemanager.selfhelp.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -23,7 +25,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.selfhelp.fluent.TroubleshootersClient;
 import com.azure.resourcemanager.selfhelp.fluent.models.RestartTroubleshooterResponseInner;
 import com.azure.resourcemanager.selfhelp.fluent.models.TroubleshooterResourceInner;
@@ -156,6 +157,8 @@ public final class TroubleshootersClientImpl implements TroubleshootersClient {
             Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets troubleshooter instance result which includes the step status/result of the troubleshooter resource name
      * that is being executed.&lt;br/&gt; Get API is used to retrieve the result of a Troubleshooter instance, which
@@ -174,11 +177,8 @@ public final class TroubleshootersClientImpl implements TroubleshootersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<TroubleshooterResourceInner>> getWithResponseAsync(String scope, String troubleshooterName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), scope,
-                troubleshooterName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), scope,
+            troubleshooterName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -206,9 +206,8 @@ public final class TroubleshootersClientImpl implements TroubleshootersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<TroubleshooterResourceInner> getWithResponse(String scope, String troubleshooterName,
         Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), scope, troubleshooterName,
-            accept, context);
+            APPLICATION_JSON, context);
     }
 
     @Override
@@ -238,11 +237,9 @@ public final class TroubleshootersClientImpl implements TroubleshootersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<TroubleshooterResourceInner>> createWithResponseAsync(String scope, String troubleshooterName,
         TroubleshooterResourceInner createTroubleshooterRequestBody) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(), scope,
-                troubleshooterName, accept, createTroubleshooterRequestBody, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(), scope,
+            troubleshooterName, APPLICATION_JSON, createTroubleshooterRequestBody, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -273,9 +270,8 @@ public final class TroubleshootersClientImpl implements TroubleshootersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<TroubleshooterResourceInner> createWithResponse(String scope, String troubleshooterName,
         TroubleshooterResourceInner createTroubleshooterRequestBody, Context context) {
-        final String accept = "application/json";
         return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(), scope, troubleshooterName,
-            accept, createTroubleshooterRequestBody, context);
+            APPLICATION_JSON, createTroubleshooterRequestBody, context);
     }
 
     @Override
@@ -302,10 +298,8 @@ public final class TroubleshootersClientImpl implements TroubleshootersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<TroubleshootersContinueMethodResponse> continueMethodWithResponseAsync(String scope,
         String troubleshooterName, ContinueRequestBody continueRequestBody) {
-        return FluxUtil
-            .withContext(context -> service.continueMethod(this.client.getEndpoint(), this.client.getApiVersion(),
-                scope, troubleshooterName, continueRequestBody, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.continueMethod(this.client.getEndpoint(), this.client.getApiVersion(),
+            scope, troubleshooterName, continueRequestBody, context), () -> this.client.getContext());
     }
 
     /**
@@ -355,10 +349,8 @@ public final class TroubleshootersClientImpl implements TroubleshootersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<TroubleshootersEndResponse> endWithResponseAsync(String scope, String troubleshooterName) {
-        return FluxUtil
-            .withContext(context -> service.end(this.client.getEndpoint(), this.client.getApiVersion(), scope,
-                troubleshooterName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.end(this.client.getEndpoint(), this.client.getApiVersion(), scope,
+            troubleshooterName, context), () -> this.client.getContext());
     }
 
     /**
@@ -403,11 +395,8 @@ public final class TroubleshootersClientImpl implements TroubleshootersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<TroubleshootersRestartResponse> restartWithResponseAsync(String scope, String troubleshooterName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.restart(this.client.getEndpoint(), this.client.getApiVersion(), scope,
-                troubleshooterName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.restart(this.client.getEndpoint(), this.client.getApiVersion(), scope,
+            troubleshooterName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -431,9 +420,8 @@ public final class TroubleshootersClientImpl implements TroubleshootersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public TroubleshootersRestartResponse restartWithResponse(String scope, String troubleshooterName,
         Context context) {
-        final String accept = "application/json";
         return service.restartSync(this.client.getEndpoint(), this.client.getApiVersion(), scope, troubleshooterName,
-            accept, context);
+            APPLICATION_JSON, context);
     }
 
     @Override

@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.securityinsights.implementation;
 
+import static com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,12 +25,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.securityinsights.fluent.ActionsClient;
 import com.azure.resourcemanager.securityinsights.fluent.models.ActionResponseInner;
 import com.azure.resourcemanager.securityinsights.implementation.models.ActionsList;
@@ -156,6 +157,8 @@ public final class ActionsClientImpl implements ActionsClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets the action of alert rule.
      * 
@@ -171,11 +174,9 @@ public final class ActionsClientImpl implements ActionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ActionResponseInner>> getWithResponseAsync(String resourceGroupName, String workspaceName,
         String ruleId, String actionId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, ruleId, actionId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, ruleId, actionId, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -201,9 +202,8 @@ public final class ActionsClientImpl implements ActionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ActionResponseInner> getWithResponse(String resourceGroupName, String workspaceName, String ruleId,
         String actionId, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, workspaceName, ruleId, actionId, accept, context);
+            resourceGroupName, workspaceName, ruleId, actionId, APPLICATION_JSON, context);
     }
 
     @Override
@@ -228,13 +228,9 @@ public final class ActionsClientImpl implements ActionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ActionResponseInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String workspaceName, String ruleId, String actionId, ActionRequest action) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, ruleId, actionId, contentType,
-                accept, action, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, ruleId, actionId, APPLICATION_JSON,
+            APPLICATION_JSON, action, context), () -> this.client.getContext());
     }
 
     /**
@@ -261,11 +257,9 @@ public final class ActionsClientImpl implements ActionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ActionResponseInner> createOrUpdateWithResponse(String resourceGroupName, String workspaceName,
         String ruleId, String actionId, ActionRequest action, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, ruleId, actionId, contentType, accept,
-            action, context);
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, ruleId, actionId, APPLICATION_JSON,
+            APPLICATION_JSON, action, context);
     }
 
     @Override
@@ -291,10 +285,10 @@ public final class ActionsClientImpl implements ActionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String workspaceName, String ruleId,
         String actionId) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, ruleId, actionId, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, workspaceName, ruleId, actionId, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -343,13 +337,11 @@ public final class ActionsClientImpl implements ActionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ActionResponseInner>> listByAlertRuleSinglePageAsync(String resourceGroupName,
         String workspaceName, String ruleId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByAlertRule(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, ruleId, accept, context))
-            .<PagedResponse<ActionResponseInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByAlertRule(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, workspaceName, ruleId, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -376,23 +368,6 @@ public final class ActionsClientImpl implements ActionsClient {
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param workspaceName The name of the monitor workspace.
      * @param ruleId Alert rule ID.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all actions of alert rule along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ActionResponseInner> listByAlertRuleSinglePage(String resourceGroupName, String workspaceName,
-        String ruleId) {
-        return listByAlertRuleSinglePage(resourceGroupName, workspaceName, ruleId, Context.NONE);
-    }
-
-    /**
-     * Gets all actions of alert rule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the monitor workspace.
-     * @param ruleId Alert rule ID.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -402,11 +377,9 @@ public final class ActionsClientImpl implements ActionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ActionResponseInner> listByAlertRuleSinglePage(String resourceGroupName, String workspaceName,
         String ruleId, Context context) {
-        final String accept = "application/json";
         Response<ActionsList> res = service.listByAlertRuleSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, ruleId, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, ruleId, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -435,12 +408,10 @@ public final class ActionsClientImpl implements ActionsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ActionResponseInner>> listByAlertRuleNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByAlertRuleNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ActionResponseInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByAlertRuleNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -469,10 +440,8 @@ public final class ActionsClientImpl implements ActionsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ActionResponseInner> listByAlertRuleNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ActionsList> res
-            = service.listByAlertRuleNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByAlertRuleNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

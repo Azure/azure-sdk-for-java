@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datafactory.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -71,21 +70,14 @@ public final class SharePointOnlineListDatasetTypeProperties
      * @throws IOException If an error occurs while reading the SharePointOnlineListDatasetTypeProperties.
      */
     public static SharePointOnlineListDatasetTypeProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SharePointOnlineListDatasetTypeProperties deserializedSharePointOnlineListDatasetTypeProperties
-                = new SharePointOnlineListDatasetTypeProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SharePointOnlineListDatasetTypeProperties::new,
+            (deserializedSharePointOnlineListDatasetTypeProperties, fieldName, reader) -> {
                 if ("listName".equals(fieldName)) {
                     deserializedSharePointOnlineListDatasetTypeProperties.listName = reader.readUntyped();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSharePointOnlineListDatasetTypeProperties;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.machinelearning.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -176,12 +175,8 @@ public final class Endpoint implements JsonSerializable<Endpoint> {
      * @throws IOException If an error occurs while reading the Endpoint.
      */
     public static Endpoint fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            Endpoint deserializedEndpoint = new Endpoint();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.machinelearning.implementation.ResourceManagerUtils.readObject(jsonReader,
+            Endpoint::new, (deserializedEndpoint, fieldName, reader) -> {
                 if ("protocol".equals(fieldName)) {
                     deserializedEndpoint.protocol = Protocol.fromString(reader.getString());
                 } else if ("name".equals(fieldName)) {
@@ -195,9 +190,6 @@ public final class Endpoint implements JsonSerializable<Endpoint> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedEndpoint;
-        });
+            });
     }
 }

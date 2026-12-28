@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.eventhubs.implementation;
 
+import static com.azure.resourcemanager.eventhubs.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.eventhubs.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.eventhubs.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,12 +27,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.eventhubs.fluent.FabricShortcutsClient;
 import com.azure.resourcemanager.eventhubs.fluent.models.FabricShortcutInner;
 import com.azure.resourcemanager.eventhubs.implementation.models.FabricShortcutListResult;
@@ -134,38 +136,43 @@ public final class FabricShortcutsClientImpl implements FabricShortcutsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<FabricShortcutInner>> getWithResponseAsync(String resourceGroupName, String namespaceName,
         String eventHubName, String fabricShortcutName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(namespaceName, "namespaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (namespaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter namespaceName is required and cannot be null."));
+        if ((validationError = validateNotNull(eventHubName, "eventHubName")) != null) {
+            return Mono.error(validationError);
         }
-        if (eventHubName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter eventHubName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricShortcutName, "fabricShortcutName")) != null) {
+            return Mono.error(validationError);
         }
-        if (fabricShortcutName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter fabricShortcutName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, namespaceName, eventHubName, fabricShortcutName,
-                accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, namespaceName, eventHubName, fabricShortcutName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -184,32 +191,25 @@ public final class FabricShortcutsClientImpl implements FabricShortcutsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<FabricShortcutInner>> getWithResponseAsync(String resourceGroupName, String namespaceName,
         String eventHubName, String fabricShortcutName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(namespaceName, "namespaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (namespaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter namespaceName is required and cannot be null."));
+        if ((validationError = validateNotNull(eventHubName, "eventHubName")) != null) {
+            return Mono.error(validationError);
         }
-        if (eventHubName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter eventHubName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricShortcutName, "fabricShortcutName")) != null) {
+            return Mono.error(validationError);
         }
-        if (fabricShortcutName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter fabricShortcutName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.get(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, namespaceName, eventHubName, fabricShortcutName, accept, context);
+            resourceGroupName, namespaceName, eventHubName, fabricShortcutName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -240,40 +240,30 @@ public final class FabricShortcutsClientImpl implements FabricShortcutsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<FabricShortcutInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String namespaceName, String eventHubName, String fabricShortcutName, FabricShortcutInner resource) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(namespaceName, "namespaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (namespaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter namespaceName is required and cannot be null."));
+        if ((validationError = validateNotNull(eventHubName, "eventHubName")) != null) {
+            return Mono.error(validationError);
         }
-        if (eventHubName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter eventHubName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricShortcutName, "fabricShortcutName")) != null) {
+            return Mono.error(validationError);
         }
-        if (fabricShortcutName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter fabricShortcutName is required and cannot be null."));
-        }
-        if (resource == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resource is required and cannot be null."));
+        if ((validationError = validateNotNull(resource, "resource")) != null) {
+            return Mono.error(validationError);
         } else {
             resource.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, namespaceName, eventHubName, fabricShortcutName,
-                contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, namespaceName, eventHubName, fabricShortcutName,
+            APPLICATION_JSON, APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -295,39 +285,31 @@ public final class FabricShortcutsClientImpl implements FabricShortcutsClient {
     private Mono<Response<FabricShortcutInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String namespaceName, String eventHubName, String fabricShortcutName, FabricShortcutInner resource,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(namespaceName, "namespaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (namespaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter namespaceName is required and cannot be null."));
+        if ((validationError = validateNotNull(eventHubName, "eventHubName")) != null) {
+            return Mono.error(validationError);
         }
-        if (eventHubName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter eventHubName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricShortcutName, "fabricShortcutName")) != null) {
+            return Mono.error(validationError);
         }
-        if (fabricShortcutName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter fabricShortcutName is required and cannot be null."));
-        }
-        if (resource == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resource is required and cannot be null."));
+        if ((validationError = validateNotNull(resource, "resource")) != null) {
+            return Mono.error(validationError);
         } else {
             resource.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, namespaceName, eventHubName, fabricShortcutName,
-            contentType, accept, resource, context);
+            APPLICATION_JSON, APPLICATION_JSON, resource, context);
     }
 
     @Override
@@ -369,31 +351,25 @@ public final class FabricShortcutsClientImpl implements FabricShortcutsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<FabricShortcutInner>> listByEventHubSinglePageAsync(String resourceGroupName,
         String namespaceName, String eventHubName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(namespaceName, "namespaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (namespaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter namespaceName is required and cannot be null."));
+        if ((validationError = validateNotNull(eventHubName, "eventHubName")) != null) {
+            return Mono.error(validationError);
         }
-        if (eventHubName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter eventHubName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByEventHub(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, namespaceName, eventHubName, accept, context))
-            .<PagedResponse<FabricShortcutInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByEventHub(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, namespaceName, eventHubName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -412,31 +388,24 @@ public final class FabricShortcutsClientImpl implements FabricShortcutsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<FabricShortcutInner>> listByEventHubSinglePageAsync(String resourceGroupName,
         String namespaceName, String eventHubName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(namespaceName, "namespaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (namespaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter namespaceName is required and cannot be null."));
+        if ((validationError = validateNotNull(eventHubName, "eventHubName")) != null) {
+            return Mono.error(validationError);
         }
-        if (eventHubName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter eventHubName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
             .listByEventHub(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, namespaceName, eventHubName, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+                resourceGroupName, namespaceName, eventHubName, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     @Override
@@ -485,33 +454,25 @@ public final class FabricShortcutsClientImpl implements FabricShortcutsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String namespaceName,
         String eventHubName, String fabricShortcutName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(namespaceName, "namespaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (namespaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter namespaceName is required and cannot be null."));
+        if ((validationError = validateNotNull(eventHubName, "eventHubName")) != null) {
+            return Mono.error(validationError);
         }
-        if (eventHubName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter eventHubName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricShortcutName, "fabricShortcutName")) != null) {
+            return Mono.error(validationError);
         }
-        if (fabricShortcutName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter fabricShortcutName is required and cannot be null."));
-        }
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, namespaceName, eventHubName, fabricShortcutName,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, namespaceName, eventHubName, fabricShortcutName,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -530,27 +491,21 @@ public final class FabricShortcutsClientImpl implements FabricShortcutsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String namespaceName,
         String eventHubName, String fabricShortcutName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(namespaceName, "namespaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (namespaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter namespaceName is required and cannot be null."));
+        if ((validationError = validateNotNull(eventHubName, "eventHubName")) != null) {
+            return Mono.error(validationError);
         }
-        if (eventHubName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter eventHubName is required and cannot be null."));
-        }
-        if (fabricShortcutName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter fabricShortcutName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricShortcutName, "fabricShortcutName")) != null) {
+            return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
         return service.delete(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
@@ -583,34 +538,25 @@ public final class FabricShortcutsClientImpl implements FabricShortcutsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<FabricShortcutInner>> approveWithResponseAsync(String resourceGroupName, String namespaceName,
         String eventHubName, String fabricShortcutName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(namespaceName, "namespaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (namespaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter namespaceName is required and cannot be null."));
+        if ((validationError = validateNotNull(eventHubName, "eventHubName")) != null) {
+            return Mono.error(validationError);
         }
-        if (eventHubName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter eventHubName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricShortcutName, "fabricShortcutName")) != null) {
+            return Mono.error(validationError);
         }
-        if (fabricShortcutName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter fabricShortcutName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.approve(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, namespaceName, eventHubName, fabricShortcutName,
-                accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.approve(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, namespaceName, eventHubName, fabricShortcutName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -630,32 +576,25 @@ public final class FabricShortcutsClientImpl implements FabricShortcutsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<FabricShortcutInner>> approveWithResponseAsync(String resourceGroupName, String namespaceName,
         String eventHubName, String fabricShortcutName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(namespaceName, "namespaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (namespaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter namespaceName is required and cannot be null."));
+        if ((validationError = validateNotNull(eventHubName, "eventHubName")) != null) {
+            return Mono.error(validationError);
         }
-        if (eventHubName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter eventHubName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricShortcutName, "fabricShortcutName")) != null) {
+            return Mono.error(validationError);
         }
-        if (fabricShortcutName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter fabricShortcutName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.approve(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, namespaceName, eventHubName, fabricShortcutName, accept, context);
+            resourceGroupName, namespaceName, eventHubName, fabricShortcutName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -686,34 +625,25 @@ public final class FabricShortcutsClientImpl implements FabricShortcutsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<FabricShortcutInner>> rejectWithResponseAsync(String resourceGroupName, String namespaceName,
         String eventHubName, String fabricShortcutName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(namespaceName, "namespaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (namespaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter namespaceName is required and cannot be null."));
+        if ((validationError = validateNotNull(eventHubName, "eventHubName")) != null) {
+            return Mono.error(validationError);
         }
-        if (eventHubName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter eventHubName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricShortcutName, "fabricShortcutName")) != null) {
+            return Mono.error(validationError);
         }
-        if (fabricShortcutName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter fabricShortcutName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.reject(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, namespaceName, eventHubName, fabricShortcutName,
-                accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.reject(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, namespaceName, eventHubName, fabricShortcutName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -733,32 +663,25 @@ public final class FabricShortcutsClientImpl implements FabricShortcutsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<FabricShortcutInner>> rejectWithResponseAsync(String resourceGroupName, String namespaceName,
         String eventHubName, String fabricShortcutName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(namespaceName, "namespaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (namespaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter namespaceName is required and cannot be null."));
+        if ((validationError = validateNotNull(eventHubName, "eventHubName")) != null) {
+            return Mono.error(validationError);
         }
-        if (eventHubName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter eventHubName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricShortcutName, "fabricShortcutName")) != null) {
+            return Mono.error(validationError);
         }
-        if (fabricShortcutName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter fabricShortcutName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.reject(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, namespaceName, eventHubName, fabricShortcutName, accept, context);
+            resourceGroupName, namespaceName, eventHubName, fabricShortcutName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -797,19 +720,17 @@ public final class FabricShortcutsClientImpl implements FabricShortcutsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<FabricShortcutInner>> listByEventHubNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByEventHubNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<FabricShortcutInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByEventHubNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -826,17 +747,15 @@ public final class FabricShortcutsClientImpl implements FabricShortcutsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<FabricShortcutInner>> listByEventHubNextSinglePageAsync(String nextLink,
         Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listByEventHubNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listByEventHubNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

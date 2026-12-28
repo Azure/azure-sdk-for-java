@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.networkcloud.implementation;
 
+import static com.azure.resourcemanager.networkcloud.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.networkcloud.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.networkcloud.fluent.KubernetesVersionsClient;
@@ -228,6 +229,8 @@ public final class KubernetesVersionsClientImpl implements KubernetesVersionsCli
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Retrieve the Kubernetes version resource that describes the available Kubernetes versions for deployment.
      * 
@@ -242,11 +245,10 @@ public final class KubernetesVersionsClientImpl implements KubernetesVersionsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<KubernetesVersionInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String kubernetesVersionName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, kubernetesVersionName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, kubernetesVersionName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -271,9 +273,8 @@ public final class KubernetesVersionsClientImpl implements KubernetesVersionsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<KubernetesVersionInner> getByResourceGroupWithResponse(String resourceGroupName,
         String kubernetesVersionName, Context context) {
-        final String accept = "application/json";
         return service.getByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, kubernetesVersionName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, kubernetesVersionName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -303,13 +304,11 @@ public final class KubernetesVersionsClientImpl implements KubernetesVersionsCli
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String kubernetesVersionName, KubernetesVersionInner kubernetesVersionParameters, String ifMatch,
         String ifNoneMatch) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, kubernetesVersionName, ifMatch, ifNoneMatch,
-                contentType, accept, kubernetesVersionParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                APPLICATION_JSON, APPLICATION_JSON, kubernetesVersionParameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -355,11 +354,9 @@ public final class KubernetesVersionsClientImpl implements KubernetesVersionsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String kubernetesVersionName,
         KubernetesVersionInner kubernetesVersionParameters, String ifMatch, String ifNoneMatch, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, kubernetesVersionName, ifMatch, ifNoneMatch,
-            contentType, accept, kubernetesVersionParameters, context);
+            APPLICATION_JSON, APPLICATION_JSON, kubernetesVersionParameters, context);
     }
 
     /**
@@ -413,31 +410,6 @@ public final class KubernetesVersionsClientImpl implements KubernetesVersionsCli
         return this.client.<KubernetesVersionInner, KubernetesVersionInner>getLroResult(mono,
             this.client.getHttpPipeline(), KubernetesVersionInner.class, KubernetesVersionInner.class,
             this.client.getContext());
-    }
-
-    /**
-     * Create the Kubernetes version resource or update its tags. This resource is system managed and should only be
-     * created with the name "default".
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param kubernetesVersionName The name of the Kubernetes version resource.
-     * @param kubernetesVersionParameters The request body.
-     * @param ifMatch The ETag of the transformation. Omit this value to always overwrite the current resource. Specify
-     * the last-seen ETag value to prevent accidentally overwriting concurrent changes.
-     * @param ifNoneMatch Set to '*' to allow a new record set to be created, but to prevent updating an existing
-     * resource. Other values will result in error from server as they are not supported.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of kubernetesVersion represents the available Kubernetes versions for
-     * a cluster.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<KubernetesVersionInner>, KubernetesVersionInner> beginCreateOrUpdate(
-        String resourceGroupName, String kubernetesVersionName, KubernetesVersionInner kubernetesVersionParameters,
-        String ifMatch, String ifNoneMatch) {
-        return beginCreateOrUpdate(resourceGroupName, kubernetesVersionName, kubernetesVersionParameters, ifMatch,
-            ifNoneMatch, Context.NONE);
     }
 
     @Override
@@ -545,12 +517,9 @@ public final class KubernetesVersionsClientImpl implements KubernetesVersionsCli
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName,
         String kubernetesVersionName, String ifMatch, String ifNoneMatch,
         KubernetesVersionPatchParameters kubernetesVersionPatchParameters) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, kubernetesVersionName, ifMatch, ifNoneMatch, accept,
-                kubernetesVersionPatchParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, kubernetesVersionName, ifMatch, ifNoneMatch,
+            APPLICATION_JSON, kubernetesVersionPatchParameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -595,10 +564,9 @@ public final class KubernetesVersionsClientImpl implements KubernetesVersionsCli
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String kubernetesVersionName,
         String ifMatch, String ifNoneMatch, KubernetesVersionPatchParameters kubernetesVersionPatchParameters,
         Context context) {
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, kubernetesVersionName, ifMatch, ifNoneMatch, accept,
-            kubernetesVersionPatchParameters, context);
+            this.client.getSubscriptionId(), resourceGroupName, kubernetesVersionName, ifMatch, ifNoneMatch,
+            APPLICATION_JSON, kubernetesVersionPatchParameters, context);
     }
 
     /**
@@ -650,30 +618,6 @@ public final class KubernetesVersionsClientImpl implements KubernetesVersionsCli
         return this.client.<KubernetesVersionInner, KubernetesVersionInner>getLroResult(mono,
             this.client.getHttpPipeline(), KubernetesVersionInner.class, KubernetesVersionInner.class,
             this.client.getContext());
-    }
-
-    /**
-     * Update tags associated with the Kubernetes version resource. No other properties are supported for update.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param kubernetesVersionName The name of the Kubernetes version resource.
-     * @param ifMatch The ETag of the transformation. Omit this value to always overwrite the current resource. Specify
-     * the last-seen ETag value to prevent accidentally overwriting concurrent changes.
-     * @param ifNoneMatch Set to '*' to allow a new record set to be created, but to prevent updating an existing
-     * resource. Other values will result in error from server as they are not supported.
-     * @param kubernetesVersionPatchParameters The request body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of kubernetesVersion represents the available Kubernetes versions for
-     * a cluster.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<KubernetesVersionInner>, KubernetesVersionInner> beginUpdate(String resourceGroupName,
-        String kubernetesVersionName, String ifMatch, String ifNoneMatch,
-        KubernetesVersionPatchParameters kubernetesVersionPatchParameters) {
-        return beginUpdate(resourceGroupName, kubernetesVersionName, ifMatch, ifNoneMatch,
-            kubernetesVersionPatchParameters, Context.NONE);
     }
 
     @Override
@@ -776,9 +720,9 @@ public final class KubernetesVersionsClientImpl implements KubernetesVersionsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String kubernetesVersionName, String ifMatch, String ifNoneMatch) {
-        return FluxUtil.withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, kubernetesVersionName, ifMatch, ifNoneMatch, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, kubernetesVersionName, ifMatch, ifNoneMatch, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -865,26 +809,6 @@ public final class KubernetesVersionsClientImpl implements KubernetesVersionsCli
             = deleteWithResponseAsync(resourceGroupName, kubernetesVersionName, ifMatch, ifNoneMatch);
         return this.client.<Void, Void>getLroResult(mono, this.client.getHttpPipeline(), Void.class, Void.class,
             this.client.getContext());
-    }
-
-    /**
-     * Delete the specified Kubernetes version resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param kubernetesVersionName The name of the Kubernetes version resource.
-     * @param ifMatch The ETag of the transformation. Omit this value to always overwrite the current resource. Specify
-     * the last-seen ETag value to prevent accidentally overwriting concurrent changes.
-     * @param ifNoneMatch Set to '*' to allow a new record set to be created, but to prevent updating an existing
-     * resource. Other values will result in error from server as they are not supported.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String kubernetesVersionName,
-        String ifMatch, String ifNoneMatch) {
-        return beginDelete(resourceGroupName, kubernetesVersionName, ifMatch, ifNoneMatch, Context.NONE);
     }
 
     @Override
@@ -975,13 +899,12 @@ public final class KubernetesVersionsClientImpl implements KubernetesVersionsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<KubernetesVersionInner>> listByResourceGroupSinglePageAsync(String resourceGroupName,
         Integer top, String skipToken) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, top, skipToken, accept, context))
-            .<PagedResponse<KubernetesVersionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, top, skipToken, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1029,24 +952,6 @@ public final class KubernetesVersionsClientImpl implements KubernetesVersionsCli
      * @param top The maximum number of resources to return from the operation. Example: '$top=10'.
      * @param skipToken The opaque token that the server returns to indicate where to continue listing resources from.
      * This is used for paging through large result sets.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of Kubernetes version resources in the provided resource group along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<KubernetesVersionInner> listByResourceGroupSinglePage(String resourceGroupName, Integer top,
-        String skipToken) {
-        return listByResourceGroupSinglePage(resourceGroupName, top, skipToken, Context.NONE);
-    }
-
-    /**
-     * Get a list of Kubernetes version resources in the provided resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param top The maximum number of resources to return from the operation. Example: '$top=10'.
-     * @param skipToken The opaque token that the server returns to indicate where to continue listing resources from.
-     * This is used for paging through large result sets.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1056,12 +961,10 @@ public final class KubernetesVersionsClientImpl implements KubernetesVersionsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<KubernetesVersionInner> listByResourceGroupSinglePage(String resourceGroupName, Integer top,
         String skipToken, Context context) {
-        final String accept = "application/json";
         Response<KubernetesVersionList> res
             = service.listByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, top, skipToken, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, top, skipToken, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -1094,13 +997,12 @@ public final class KubernetesVersionsClientImpl implements KubernetesVersionsCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<KubernetesVersionInner>> listSinglePageAsync(Integer top, String skipToken) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), top, skipToken, accept, context))
-            .<PagedResponse<KubernetesVersionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(), top,
+                    skipToken, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1143,22 +1045,6 @@ public final class KubernetesVersionsClientImpl implements KubernetesVersionsCli
      * @param top The maximum number of resources to return from the operation. Example: '$top=10'.
      * @param skipToken The opaque token that the server returns to indicate where to continue listing resources from.
      * This is used for paging through large result sets.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of Kubernetes version resources in the provided subscription along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<KubernetesVersionInner> listSinglePage(Integer top, String skipToken) {
-        return listSinglePage(top, skipToken, Context.NONE);
-    }
-
-    /**
-     * Get a list of Kubernetes version resources in the provided subscription.
-     * 
-     * @param top The maximum number of resources to return from the operation. Example: '$top=10'.
-     * @param skipToken The opaque token that the server returns to indicate where to continue listing resources from.
-     * This is used for paging through large result sets.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1167,11 +1053,9 @@ public final class KubernetesVersionsClientImpl implements KubernetesVersionsCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<KubernetesVersionInner> listSinglePage(Integer top, String skipToken, Context context) {
-        final String accept = "application/json";
         Response<KubernetesVersionList> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), top, skipToken, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getSubscriptionId(), top, skipToken, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -1201,13 +1085,10 @@ public final class KubernetesVersionsClientImpl implements KubernetesVersionsCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<KubernetesVersionInner>> listByResourceGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<KubernetesVersionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1236,11 +1117,9 @@ public final class KubernetesVersionsClientImpl implements KubernetesVersionsCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<KubernetesVersionInner> listByResourceGroupNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<KubernetesVersionList> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -1255,13 +1134,10 @@ public final class KubernetesVersionsClientImpl implements KubernetesVersionsCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<KubernetesVersionInner>> listBySubscriptionNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<KubernetesVersionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1290,10 +1166,8 @@ public final class KubernetesVersionsClientImpl implements KubernetesVersionsCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<KubernetesVersionInner> listBySubscriptionNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<KubernetesVersionList> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

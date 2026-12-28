@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.hardwaresecuritymodules.implementation;
 
+import static com.azure.resourcemanager.hardwaresecuritymodules.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.hardwaresecuritymodules.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,14 +27,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.hardwaresecuritymodules.fluent.CloudHsmClustersClient;
@@ -303,6 +304,8 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets the specified Cloud HSM Cluster.
      * 
@@ -317,11 +320,10 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CloudHsmClusterInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String cloudHsmClusterName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -345,9 +347,8 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CloudHsmClusterInner> getByResourceGroupWithResponse(String resourceGroupName,
         String cloudHsmClusterName, Context context) {
-        final String accept = "application/json";
         return service.getByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -372,13 +373,9 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String cloudHsmClusterName, CloudHsmClusterInner body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName, contentType, accept, body,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName, APPLICATION_JSON, APPLICATION_JSON,
+            body, context), () -> this.client.getContext());
     }
 
     /**
@@ -415,11 +412,9 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String cloudHsmClusterName,
         CloudHsmClusterInner body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName, contentType, accept, body,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName, APPLICATION_JSON, APPLICATION_JSON,
+            body, context);
     }
 
     /**
@@ -510,13 +505,9 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName,
         String cloudHsmClusterName, CloudHsmClusterPatchParameters body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName, contentType, accept, body,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName, APPLICATION_JSON, APPLICATION_JSON,
+            body, context), () -> this.client.getContext());
     }
 
     /**
@@ -553,11 +544,9 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String cloudHsmClusterName,
         CloudHsmClusterPatchParameters body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName, contentType, accept, body,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName, APPLICATION_JSON, APPLICATION_JSON,
+            body, context);
     }
 
     /**
@@ -643,10 +632,10 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String cloudHsmClusterName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -760,13 +749,12 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CloudHsmClusterInner>> listByResourceGroupSinglePageAsync(String resourceGroupName,
         String skiptoken) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, skiptoken, accept, context))
-            .<PagedResponse<CloudHsmClusterInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, skiptoken, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -809,23 +797,6 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param skiptoken The page-continuation token to use with a paged version of this API.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a CloudHsmCluster list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<CloudHsmClusterInner> listByResourceGroupSinglePage(String resourceGroupName,
-        String skiptoken) {
-        return listByResourceGroupSinglePage(resourceGroupName, skiptoken, Context.NONE);
-    }
-
-    /**
-     * The List operation gets information about the Cloud HSM Clusters associated with the subscription and within the
-     * specified resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param skiptoken The page-continuation token to use with a paged version of this API.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -835,12 +806,10 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<CloudHsmClusterInner> listByResourceGroupSinglePage(String resourceGroupName,
         String skiptoken, Context context) {
-        final String accept = "application/json";
         Response<CloudHsmClusterListResult> res
             = service.listByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, skiptoken, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, skiptoken, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -870,13 +839,12 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CloudHsmClusterInner>> listSinglePageAsync(String skiptoken) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), skiptoken, accept, context))
-            .<PagedResponse<CloudHsmClusterInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    skiptoken, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -912,20 +880,6 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
      * The List operation gets information about the Cloud HSM Clusters associated with the subscription.
      * 
      * @param skiptoken The page-continuation token to use with a paged version of this API.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a CloudHsmCluster list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<CloudHsmClusterInner> listSinglePage(String skiptoken) {
-        return listSinglePage(skiptoken, Context.NONE);
-    }
-
-    /**
-     * The List operation gets information about the Cloud HSM Clusters associated with the subscription.
-     * 
-     * @param skiptoken The page-continuation token to use with a paged version of this API.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -934,11 +888,9 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<CloudHsmClusterInner> listSinglePage(String skiptoken, Context context) {
-        final String accept = "application/json";
         Response<CloudHsmClusterListResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), skiptoken, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), skiptoken, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -971,12 +923,9 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> validateBackupPropertiesWithResponseAsync(String resourceGroupName,
         String cloudHsmClusterName, BackupRequestProperties backupRequestProperties) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.validateBackupProperties(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName,
-                accept, backupRequestProperties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.validateBackupProperties(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName,
+            APPLICATION_JSON, backupRequestProperties, context), () -> this.client.getContext());
     }
 
     /**
@@ -1016,10 +965,9 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> validateBackupPropertiesWithResponse(String resourceGroupName,
         String cloudHsmClusterName, BackupRequestProperties backupRequestProperties, Context context) {
-        final String accept = "application/json";
         return service.validateBackupPropertiesSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName, accept, backupRequestProperties,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName, APPLICATION_JSON,
+            backupRequestProperties, context);
     }
 
     /**
@@ -1064,26 +1012,6 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
             cloudHsmClusterName, backupRequestProperties);
         return this.client.<BackupResultInner, BackupResultInner>getLroResult(mono, this.client.getHttpPipeline(),
             BackupResultInner.class, BackupResultInner.class, this.client.getContext());
-    }
-
-    /**
-     * Pre Backup operation to validate whether the customer can perform a backup on the Cloud HSM Cluster resource in
-     * the specified subscription.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudHsmClusterName The name of the Cloud HSM Cluster within the specified resource group. Cloud HSM
-     * Cluster names must be between 3 and 23 characters in length.
-     * @param backupRequestProperties Backup Operation Required properties.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<BackupResultInner>, BackupResultInner> beginValidateBackupProperties(
-        String resourceGroupName, String cloudHsmClusterName, BackupRequestProperties backupRequestProperties) {
-        return beginValidateBackupProperties(resourceGroupName, cloudHsmClusterName, backupRequestProperties,
-            Context.NONE);
     }
 
     @Override
@@ -1178,12 +1106,9 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> backupWithResponseAsync(String resourceGroupName,
         String cloudHsmClusterName, BackupRequestProperties backupRequestProperties) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.backup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName, accept,
-                backupRequestProperties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.backup(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName, APPLICATION_JSON,
+            backupRequestProperties, context), () -> this.client.getContext());
     }
 
     /**
@@ -1220,10 +1145,9 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> backupWithResponse(String resourceGroupName, String cloudHsmClusterName,
         BackupRequestProperties backupRequestProperties, Context context) {
-        final String accept = "application/json";
         return service.backupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName, accept, backupRequestProperties,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName, APPLICATION_JSON,
+            backupRequestProperties, context);
     }
 
     /**
@@ -1266,24 +1190,6 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
             = backupWithResponseAsync(resourceGroupName, cloudHsmClusterName, backupRequestProperties);
         return this.client.<BackupResultInner, BackupResultInner>getLroResult(mono, this.client.getHttpPipeline(),
             BackupResultInner.class, BackupResultInner.class, this.client.getContext());
-    }
-
-    /**
-     * Create a backup of the Cloud HSM Cluster in the specified subscription.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudHsmClusterName The name of the Cloud HSM Cluster within the specified resource group. Cloud HSM
-     * Cluster names must be between 3 and 23 characters in length.
-     * @param backupRequestProperties Azure storage Resource Uri.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<BackupResultInner>, BackupResultInner> beginBackup(String resourceGroupName,
-        String cloudHsmClusterName, BackupRequestProperties backupRequestProperties) {
-        return beginBackup(resourceGroupName, cloudHsmClusterName, backupRequestProperties, Context.NONE);
     }
 
     @Override
@@ -1371,12 +1277,9 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> validateRestorePropertiesWithResponseAsync(String resourceGroupName,
         String cloudHsmClusterName, RestoreRequestProperties restoreRequestProperties) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.validateRestoreProperties(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName,
-                accept, restoreRequestProperties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.validateRestoreProperties(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName,
+            APPLICATION_JSON, restoreRequestProperties, context), () -> this.client.getContext());
     }
 
     /**
@@ -1414,10 +1317,9 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> validateRestorePropertiesWithResponse(String resourceGroupName,
         String cloudHsmClusterName, RestoreRequestProperties restoreRequestProperties, Context context) {
-        final String accept = "application/json";
         return service.validateRestorePropertiesSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName, accept, restoreRequestProperties,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName, APPLICATION_JSON,
+            restoreRequestProperties, context);
     }
 
     /**
@@ -1460,25 +1362,6 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
             cloudHsmClusterName, restoreRequestProperties);
         return this.client.<RestoreResultInner, RestoreResultInner>getLroResult(mono, this.client.getHttpPipeline(),
             RestoreResultInner.class, RestoreResultInner.class, this.client.getContext());
-    }
-
-    /**
-     * Queued validating pre restore operation.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudHsmClusterName The name of the Cloud HSM Cluster within the specified resource group. Cloud HSM
-     * Cluster names must be between 3 and 23 characters in length.
-     * @param restoreRequestProperties Optional Parameters to validate prior performing a restore operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<RestoreResultInner>, RestoreResultInner> beginValidateRestoreProperties(
-        String resourceGroupName, String cloudHsmClusterName, RestoreRequestProperties restoreRequestProperties) {
-        return beginValidateRestoreProperties(resourceGroupName, cloudHsmClusterName, restoreRequestProperties,
-            Context.NONE);
     }
 
     @Override
@@ -1572,13 +1455,9 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> restoreWithResponseAsync(String resourceGroupName,
         String cloudHsmClusterName, RestoreRequestProperties restoreRequestProperties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.restore(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName, contentType, accept,
-                restoreRequestProperties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.restore(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName, APPLICATION_JSON, APPLICATION_JSON,
+            restoreRequestProperties, context), () -> this.client.getContext());
     }
 
     /**
@@ -1615,10 +1494,8 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> restoreWithResponse(String resourceGroupName, String cloudHsmClusterName,
         RestoreRequestProperties restoreRequestProperties, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.restoreSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName, contentType, accept,
+            this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName, APPLICATION_JSON, APPLICATION_JSON,
             restoreRequestProperties, context);
     }
 
@@ -1706,13 +1583,10 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CloudHsmClusterInner>> listByResourceGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<CloudHsmClusterInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1741,11 +1615,9 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<CloudHsmClusterInner> listByResourceGroupNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<CloudHsmClusterListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -1760,13 +1632,10 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CloudHsmClusterInner>> listBySubscriptionNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<CloudHsmClusterInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1795,10 +1664,8 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<CloudHsmClusterInner> listBySubscriptionNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<CloudHsmClusterListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

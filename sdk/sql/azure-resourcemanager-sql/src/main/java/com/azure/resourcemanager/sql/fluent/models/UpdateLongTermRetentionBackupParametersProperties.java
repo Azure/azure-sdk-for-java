@@ -7,7 +7,6 @@ package com.azure.resourcemanager.sql.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.sql.models.BackupStorageRedundancy;
 import java.io.IOException;
@@ -78,22 +77,15 @@ public final class UpdateLongTermRetentionBackupParametersProperties
      * @throws IOException If an error occurs while reading the UpdateLongTermRetentionBackupParametersProperties.
      */
     public static UpdateLongTermRetentionBackupParametersProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            UpdateLongTermRetentionBackupParametersProperties deserializedUpdateLongTermRetentionBackupParametersProperties
-                = new UpdateLongTermRetentionBackupParametersProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
+            UpdateLongTermRetentionBackupParametersProperties::new,
+            (deserializedUpdateLongTermRetentionBackupParametersProperties, fieldName, reader) -> {
                 if ("requestedBackupStorageRedundancy".equals(fieldName)) {
                     deserializedUpdateLongTermRetentionBackupParametersProperties.requestedBackupStorageRedundancy
                         = BackupStorageRedundancy.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedUpdateLongTermRetentionBackupParametersProperties;
-        });
+            });
     }
 }

@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.networkfunction.implementation;
 
+import static com.azure.resourcemanager.networkfunction.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -26,7 +28,6 @@ import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.networkfunction.fluent.AzureTrafficCollectorsClient;
@@ -147,6 +148,8 @@ public final class AzureTrafficCollectorsClientImpl implements AzureTrafficColle
             @PathParam("azureTrafficCollectorName") String azureTrafficCollectorName, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets the specified Azure Traffic Collector in a specified resource group.
      * 
@@ -161,11 +164,9 @@ public final class AzureTrafficCollectorsClientImpl implements AzureTrafficColle
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AzureTrafficCollectorInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String azureTrafficCollectorName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, azureTrafficCollectorName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, azureTrafficCollectorName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -190,9 +191,8 @@ public final class AzureTrafficCollectorsClientImpl implements AzureTrafficColle
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AzureTrafficCollectorInner> getByResourceGroupWithResponse(String resourceGroupName,
         String azureTrafficCollectorName, Context context) {
-        final String accept = "application/json";
         return service.getByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, azureTrafficCollectorName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, azureTrafficCollectorName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -215,13 +215,9 @@ public final class AzureTrafficCollectorsClientImpl implements AzureTrafficColle
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String azureTrafficCollectorName, AzureTrafficCollectorInner parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, azureTrafficCollectorName, contentType, accept,
-                parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, azureTrafficCollectorName, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -256,11 +252,9 @@ public final class AzureTrafficCollectorsClientImpl implements AzureTrafficColle
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String azureTrafficCollectorName,
         AzureTrafficCollectorInner parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, azureTrafficCollectorName, contentType, accept,
-            parameters, context);
+            this.client.getSubscriptionId(), resourceGroupName, azureTrafficCollectorName, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context);
     }
 
     /**
@@ -349,13 +343,9 @@ public final class AzureTrafficCollectorsClientImpl implements AzureTrafficColle
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AzureTrafficCollectorInner>> updateTagsWithResponseAsync(String resourceGroupName,
         String azureTrafficCollectorName, TagsObject parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.updateTags(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, azureTrafficCollectorName, contentType, accept,
-                parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.updateTags(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, azureTrafficCollectorName, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -380,11 +370,9 @@ public final class AzureTrafficCollectorsClientImpl implements AzureTrafficColle
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AzureTrafficCollectorInner> updateTagsWithResponse(String resourceGroupName,
         String azureTrafficCollectorName, TagsObject parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateTagsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, azureTrafficCollectorName, contentType, accept,
-            parameters, context);
+            this.client.getSubscriptionId(), resourceGroupName, azureTrafficCollectorName, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context);
     }
 
     @Override
@@ -408,10 +396,10 @@ public final class AzureTrafficCollectorsClientImpl implements AzureTrafficColle
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String azureTrafficCollectorName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, azureTrafficCollectorName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, azureTrafficCollectorName, context),
+            () -> this.client.getContext());
     }
 
     /**

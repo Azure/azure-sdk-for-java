@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.computelimit.implementation;
 
+import static com.azure.resourcemanager.computelimit.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.computelimit.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -21,14 +24,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.computelimit.fluent.FeaturesClient;
@@ -160,6 +161,8 @@ public final class FeaturesClientImpl implements FeaturesClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets the properties of a compute limit feature.
      * 
@@ -173,11 +176,10 @@ public final class FeaturesClientImpl implements FeaturesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<FeatureInner>> getWithResponseAsync(String location, String featureName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, featureName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), location, featureName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -198,9 +200,8 @@ public final class FeaturesClientImpl implements FeaturesClient {
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<FeatureInner> getWithResponse(String location, String featureName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            location, featureName, accept, context);
+            location, featureName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -221,13 +222,12 @@ public final class FeaturesClientImpl implements FeaturesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<FeatureInner>> listBySubscriptionLocationResourceSinglePageAsync(String location) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listBySubscriptionLocationResource(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), location, accept, context))
-            .<PagedResponse<FeatureInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listBySubscriptionLocationResource(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), location, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -249,20 +249,6 @@ public final class FeaturesClientImpl implements FeaturesClient {
      * Lists all compute limit features for the subscription at the specified location.
      * 
      * @param location The name of the Azure region.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Feature list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<FeatureInner> listBySubscriptionLocationResourceSinglePage(String location) {
-        return listBySubscriptionLocationResourceSinglePage(location, Context.NONE);
-    }
-
-    /**
-     * Lists all compute limit features for the subscription at the specified location.
-     * 
-     * @param location The name of the Azure region.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -271,11 +257,9 @@ public final class FeaturesClientImpl implements FeaturesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<FeatureInner> listBySubscriptionLocationResourceSinglePage(String location, Context context) {
-        final String accept = "application/json";
         Response<FeatureListResult> res = service.listBySubscriptionLocationResourceSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), location, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), location, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -306,11 +290,10 @@ public final class FeaturesClientImpl implements FeaturesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> enableWithResponseAsync(String location, String featureName,
         FeatureEnableRequest body) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.enable(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, featureName, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.enable(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), location, featureName, APPLICATION_JSON, body, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -344,9 +327,8 @@ public final class FeaturesClientImpl implements FeaturesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> enableWithResponse(String location, String featureName, FeatureEnableRequest body,
         Context context) {
-        final String accept = "application/json";
         return service.enableSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), location, featureName, accept, body, context);
+            this.client.getSubscriptionId(), location, featureName, APPLICATION_JSON, body, context);
     }
 
     /**
@@ -387,23 +369,6 @@ public final class FeaturesClientImpl implements FeaturesClient {
         return this.client.<OperationStatusResultInner, OperationStatusResultInner>getLroResult(mono,
             this.client.getHttpPipeline(), OperationStatusResultInner.class, OperationStatusResultInner.class,
             this.client.getContext());
-    }
-
-    /**
-     * Enables a compute limit feature for the subscription at the specified location. Requires the Contributor role.
-     * 
-     * @param location The name of the Azure region.
-     * @param featureName The name of the Feature.
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the current status of an async operation.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<OperationStatusResultInner>, OperationStatusResultInner> beginEnable(String location,
-        String featureName, FeatureEnableRequest body) {
-        return beginEnable(location, featureName, body, Context.NONE);
     }
 
     @Override
@@ -483,11 +448,10 @@ public final class FeaturesClientImpl implements FeaturesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> disableWithResponseAsync(String location, String featureName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.disable(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, featureName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.disable(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), location, featureName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -518,9 +482,8 @@ public final class FeaturesClientImpl implements FeaturesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> disableWithResponse(String location, String featureName, Context context) {
-        final String accept = "application/json";
         return service.disableSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), location, featureName, accept, context);
+            this.client.getSubscriptionId(), location, featureName, APPLICATION_JSON, context);
     }
 
     /**
@@ -597,13 +560,11 @@ public final class FeaturesClientImpl implements FeaturesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<FeatureInner>> listBySubscriptionLocationResourceNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listBySubscriptionLocationResourceNext(nextLink, this.client.getEndpoint(),
-                accept, context))
-            .<PagedResponse<FeatureInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listBySubscriptionLocationResourceNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -633,10 +594,8 @@ public final class FeaturesClientImpl implements FeaturesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<FeatureInner> listBySubscriptionLocationResourceNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
-        Response<FeatureListResult> res
-            = service.listBySubscriptionLocationResourceNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<FeatureListResult> res = service.listBySubscriptionLocationResourceNextSync(nextLink,
+            this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

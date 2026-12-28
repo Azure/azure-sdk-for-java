@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.hardwaresecuritymodules.implementation;
 
+import static com.azure.resourcemanager.hardwaresecuritymodules.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,7 +21,6 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.hardwaresecuritymodules.fluent.CloudHsmClusterBackupStatusClient;
 import com.azure.resourcemanager.hardwaresecuritymodules.fluent.models.BackupResultInner;
 import com.azure.resourcemanager.hardwaresecuritymodules.models.CloudHsmClusterBackupStatusGetResponse;
@@ -78,6 +79,8 @@ public final class CloudHsmClusterBackupStatusClientImpl implements CloudHsmClus
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets the backup operation status of the specified Cloud HSM Cluster.
      * 
@@ -93,11 +96,9 @@ public final class CloudHsmClusterBackupStatusClientImpl implements CloudHsmClus
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<CloudHsmClusterBackupStatusGetResponse> getWithResponseAsync(String resourceGroupName,
         String cloudHsmClusterName, String jobId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName, jobId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName, jobId, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -122,9 +123,8 @@ public final class CloudHsmClusterBackupStatusClientImpl implements CloudHsmClus
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CloudHsmClusterBackupStatusGetResponse getWithResponse(String resourceGroupName, String cloudHsmClusterName,
         String jobId, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, cloudHsmClusterName, jobId, accept, context);
+            resourceGroupName, cloudHsmClusterName, jobId, APPLICATION_JSON, context);
     }
 
     @Override

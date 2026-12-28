@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.vm.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -175,13 +174,9 @@ public final class VirtualMachineInstancePropertiesOsProfile
      * @throws IOException If an error occurs while reading the VirtualMachineInstancePropertiesOsProfile.
      */
     public static VirtualMachineInstancePropertiesOsProfile fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VirtualMachineInstancePropertiesOsProfile deserializedVirtualMachineInstancePropertiesOsProfile
-                = new VirtualMachineInstancePropertiesOsProfile();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.vm.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VirtualMachineInstancePropertiesOsProfile::new,
+            (deserializedVirtualMachineInstancePropertiesOsProfile, fieldName, reader) -> {
                 if ("adminPassword".equals(fieldName)) {
                     deserializedVirtualMachineInstancePropertiesOsProfile.adminPassword = reader.getString();
                 } else if ("adminUsername".equals(fieldName)) {
@@ -197,9 +192,6 @@ public final class VirtualMachineInstancePropertiesOsProfile
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVirtualMachineInstancePropertiesOsProfile;
-        });
+            });
     }
 }

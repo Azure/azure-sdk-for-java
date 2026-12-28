@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.managednetworkfabric.implementation;
 
+import static com.azure.resourcemanager.managednetworkfabric.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.managednetworkfabric.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,14 +27,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.managednetworkfabric.fluent.InternalNetworksClient;
@@ -291,6 +292,8 @@ public final class InternalNetworksClientImpl implements InternalNetworksClient 
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets a InternalNetworks.
      * 
@@ -305,12 +308,9 @@ public final class InternalNetworksClientImpl implements InternalNetworksClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<InternalNetworkInner>> getWithResponseAsync(String resourceGroupName,
         String l3IsolationDomainName, String internalNetworkName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, l3IsolationDomainName, internalNetworkName, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, l3IsolationDomainName, internalNetworkName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -335,9 +335,8 @@ public final class InternalNetworksClientImpl implements InternalNetworksClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<InternalNetworkInner> getWithResponse(String resourceGroupName, String l3IsolationDomainName,
         String internalNetworkName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, l3IsolationDomainName, internalNetworkName, accept, context);
+            resourceGroupName, l3IsolationDomainName, internalNetworkName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -363,13 +362,9 @@ public final class InternalNetworksClientImpl implements InternalNetworksClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createWithResponseAsync(String resourceGroupName,
         String l3IsolationDomainName, String internalNetworkName, InternalNetworkInner body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, l3IsolationDomainName, internalNetworkName,
-                contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, l3IsolationDomainName, internalNetworkName,
+            APPLICATION_JSON, APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -406,11 +401,9 @@ public final class InternalNetworksClientImpl implements InternalNetworksClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createWithResponse(String resourceGroupName, String l3IsolationDomainName,
         String internalNetworkName, InternalNetworkInner body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, l3IsolationDomainName, internalNetworkName, contentType,
-            accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, l3IsolationDomainName, internalNetworkName,
+            APPLICATION_JSON, APPLICATION_JSON, body, context);
     }
 
     /**
@@ -501,13 +494,9 @@ public final class InternalNetworksClientImpl implements InternalNetworksClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName,
         String l3IsolationDomainName, String internalNetworkName, InternalNetworkPatch body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, l3IsolationDomainName, internalNetworkName,
-                contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, l3IsolationDomainName, internalNetworkName,
+            APPLICATION_JSON, APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -544,11 +533,9 @@ public final class InternalNetworksClientImpl implements InternalNetworksClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String l3IsolationDomainName,
         String internalNetworkName, InternalNetworkPatch body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, l3IsolationDomainName, internalNetworkName, contentType,
-            accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, l3IsolationDomainName, internalNetworkName,
+            APPLICATION_JSON, APPLICATION_JSON, body, context);
     }
 
     /**
@@ -637,9 +624,9 @@ public final class InternalNetworksClientImpl implements InternalNetworksClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String l3IsolationDomainName, String internalNetworkName) {
-        return FluxUtil.withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, l3IsolationDomainName, internalNetworkName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, l3IsolationDomainName, internalNetworkName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -759,14 +746,11 @@ public final class InternalNetworksClientImpl implements InternalNetworksClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<InternalNetworkInner>> listByL3IsolationDomainSinglePageAsync(String resourceGroupName,
         String l3IsolationDomainName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByL3IsolationDomain(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, l3IsolationDomainName, accept, context))
-            .<PagedResponse<InternalNetworkInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByL3IsolationDomain(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, l3IsolationDomainName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -791,22 +775,6 @@ public final class InternalNetworksClientImpl implements InternalNetworksClient 
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param l3IsolationDomainName Name of the L3 Isolation Domain.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged collection of InternalNetwork items along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<InternalNetworkInner> listByL3IsolationDomainSinglePage(String resourceGroupName,
-        String l3IsolationDomainName) {
-        return listByL3IsolationDomainSinglePage(resourceGroupName, l3IsolationDomainName, Context.NONE);
-    }
-
-    /**
-     * Displays InternalNetworks list by resource group GET method.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param l3IsolationDomainName Name of the L3 Isolation Domain.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -816,12 +784,10 @@ public final class InternalNetworksClientImpl implements InternalNetworksClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<InternalNetworkInner> listByL3IsolationDomainSinglePage(String resourceGroupName,
         String l3IsolationDomainName, Context context) {
-        final String accept = "application/json";
         Response<InternalNetworksList> res
             = service.listByL3IsolationDomainSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, l3IsolationDomainName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, l3IsolationDomainName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -856,13 +822,9 @@ public final class InternalNetworksClientImpl implements InternalNetworksClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateAdministrativeStateWithResponseAsync(String resourceGroupName,
         String l3IsolationDomainName, String internalNetworkName, UpdateAdministrativeState body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.updateAdministrativeState(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, l3IsolationDomainName,
-                internalNetworkName, contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.updateAdministrativeState(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, l3IsolationDomainName,
+            internalNetworkName, APPLICATION_JSON, APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -900,11 +862,9 @@ public final class InternalNetworksClientImpl implements InternalNetworksClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateAdministrativeStateWithResponse(String resourceGroupName,
         String l3IsolationDomainName, String internalNetworkName, UpdateAdministrativeState body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateAdministrativeStateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, l3IsolationDomainName, internalNetworkName, contentType,
-            accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, l3IsolationDomainName, internalNetworkName,
+            APPLICATION_JSON, APPLICATION_JSON, body, context);
     }
 
     /**
@@ -1004,13 +964,9 @@ public final class InternalNetworksClientImpl implements InternalNetworksClient 
     private Mono<Response<Flux<ByteBuffer>>> updateBgpAdministrativeStateWithResponseAsync(String resourceGroupName,
         String l3IsolationDomainName, String internalNetworkName,
         InternalNetworkUpdateBgpAdministrativeStateRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.updateBgpAdministrativeState(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, l3IsolationDomainName,
-                internalNetworkName, contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.updateBgpAdministrativeState(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, l3IsolationDomainName,
+            internalNetworkName, APPLICATION_JSON, APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -1050,11 +1006,9 @@ public final class InternalNetworksClientImpl implements InternalNetworksClient 
     private Response<BinaryData> updateBgpAdministrativeStateWithResponse(String resourceGroupName,
         String l3IsolationDomainName, String internalNetworkName,
         InternalNetworkUpdateBgpAdministrativeStateRequest body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateBgpAdministrativeStateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, l3IsolationDomainName, internalNetworkName, contentType,
-            accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, l3IsolationDomainName, internalNetworkName,
+            APPLICATION_JSON, APPLICATION_JSON, body, context);
     }
 
     /**
@@ -1161,13 +1115,11 @@ public final class InternalNetworksClientImpl implements InternalNetworksClient 
     private Mono<Response<Flux<ByteBuffer>>> updateStaticRouteBfdAdministrativeStateWithResponseAsync(
         String resourceGroupName, String l3IsolationDomainName, String internalNetworkName,
         UpdateAdministrativeState body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.updateStaticRouteBfdAdministrativeState(this.client.getEndpoint(),
+        return withContext(
+            context -> service.updateStaticRouteBfdAdministrativeState(this.client.getEndpoint(),
                 this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, l3IsolationDomainName,
-                internalNetworkName, contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                internalNetworkName, APPLICATION_JSON, APPLICATION_JSON, body, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1205,11 +1157,9 @@ public final class InternalNetworksClientImpl implements InternalNetworksClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateStaticRouteBfdAdministrativeStateWithResponse(String resourceGroupName,
         String l3IsolationDomainName, String internalNetworkName, UpdateAdministrativeState body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateStaticRouteBfdAdministrativeStateSync(this.client.getEndpoint(),
             this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, l3IsolationDomainName,
-            internalNetworkName, contentType, accept, body, context);
+            internalNetworkName, APPLICATION_JSON, APPLICATION_JSON, body, context);
     }
 
     /**
@@ -1309,13 +1259,9 @@ public final class InternalNetworksClientImpl implements InternalNetworksClient 
     private Mono<Response<Flux<ByteBuffer>>> updateBfdAdministrativeStateWithResponseAsync(String resourceGroupName,
         String l3IsolationDomainName, String internalNetworkName,
         InternalNetworkUpdateBfdAdministrativeStateRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.updateBfdAdministrativeState(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, l3IsolationDomainName,
-                internalNetworkName, contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.updateBfdAdministrativeState(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, l3IsolationDomainName,
+            internalNetworkName, APPLICATION_JSON, APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -1355,11 +1301,9 @@ public final class InternalNetworksClientImpl implements InternalNetworksClient 
     private Response<BinaryData> updateBfdAdministrativeStateWithResponse(String resourceGroupName,
         String l3IsolationDomainName, String internalNetworkName,
         InternalNetworkUpdateBfdAdministrativeStateRequest body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateBfdAdministrativeStateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, l3IsolationDomainName, internalNetworkName, contentType,
-            accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, l3IsolationDomainName, internalNetworkName,
+            APPLICATION_JSON, APPLICATION_JSON, body, context);
     }
 
     /**
@@ -1461,13 +1405,11 @@ public final class InternalNetworksClientImpl implements InternalNetworksClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<InternalNetworkInner>> listByL3IsolationDomainNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByL3IsolationDomainNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<InternalNetworkInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByL3IsolationDomainNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1497,10 +1439,8 @@ public final class InternalNetworksClientImpl implements InternalNetworksClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<InternalNetworkInner> listByL3IsolationDomainNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<InternalNetworksList> res
-            = service.listByL3IsolationDomainNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByL3IsolationDomainNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

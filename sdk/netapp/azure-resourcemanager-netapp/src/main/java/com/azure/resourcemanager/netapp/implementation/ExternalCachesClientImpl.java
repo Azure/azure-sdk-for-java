@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.netapp.implementation;
 
+import static com.azure.resourcemanager.netapp.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.netapp.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.netapp.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,12 +23,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.logging.ClientLogger;
 import com.azure.resourcemanager.netapp.fluent.ExternalCachesClient;
 import com.azure.resourcemanager.netapp.fluent.models.ExternalCacheInner;
@@ -126,6 +128,20 @@ public final class ExternalCachesClientImpl implements ExternalCachesClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
     /**
      * Get the External Cache.
      * 
@@ -142,36 +158,25 @@ public final class ExternalCachesClientImpl implements ExternalCachesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ExternalCacheInner>> getWithResponseAsync(String resourceGroupName,
         String externalClusterName, String externalSvmName, String externalCacheResourceName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(externalClusterName, "externalClusterName")) != null) {
+            return Mono.error(validationError);
         }
-        if (externalClusterName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter externalClusterName is required and cannot be null."));
+        if ((validationError = validateNotNull(externalSvmName, "externalSvmName")) != null) {
+            return Mono.error(validationError);
         }
-        if (externalSvmName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter externalSvmName is required and cannot be null."));
+        if ((validationError = validateNotNull(externalCacheResourceName, "externalCacheResourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (externalCacheResourceName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter externalCacheResourceName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, externalClusterName, externalSvmName,
-                externalCacheResourceName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, externalClusterName, externalSvmName,
+            externalCacheResourceName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -198,36 +203,25 @@ public final class ExternalCachesClientImpl implements ExternalCachesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ExternalCacheInner> getWithResponse(String resourceGroupName, String externalClusterName,
         String externalSvmName, String externalCacheResourceName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(externalClusterName, "externalClusterName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (externalClusterName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter externalClusterName is required and cannot be null."));
+        if ((validationError = validateNotNull(externalSvmName, "externalSvmName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (externalSvmName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter externalSvmName is required and cannot be null."));
+        if ((validationError = validateNotNull(externalCacheResourceName, "externalCacheResourceName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (externalCacheResourceName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter externalCacheResourceName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, externalClusterName, externalSvmName, externalCacheResourceName, accept, context);
+            resourceGroupName, externalClusterName, externalSvmName, externalCacheResourceName, APPLICATION_JSON,
+            context);
     }
 
     @Override
@@ -253,34 +247,25 @@ public final class ExternalCachesClientImpl implements ExternalCachesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ExternalCacheInner>> listByParentSinglePageAsync(String resourceGroupName,
         String externalClusterName, String externalSvmName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(externalClusterName, "externalClusterName")) != null) {
+            return Mono.error(validationError);
         }
-        if (externalClusterName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter externalClusterName is required and cannot be null."));
+        if ((validationError = validateNotNull(externalSvmName, "externalSvmName")) != null) {
+            return Mono.error(validationError);
         }
-        if (externalSvmName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter externalSvmName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByParent(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, externalClusterName, externalSvmName, accept,
-                context))
-            .<PagedResponse<ExternalCacheInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByParent(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, externalClusterName, externalSvmName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -308,23 +293,6 @@ public final class ExternalCachesClientImpl implements ExternalCachesClient {
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param externalClusterName The name of the ExternalCluster.
      * @param externalSvmName The name of the ExternalSvm.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ExternalCache list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ExternalCacheInner> listByParentSinglePage(String resourceGroupName,
-        String externalClusterName, String externalSvmName) {
-        return listByParentSinglePage(resourceGroupName, externalClusterName, externalSvmName, Context.NONE);
-    }
-
-    /**
-     * List all External Caches under an External SVM.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param externalClusterName The name of the ExternalCluster.
-     * @param externalSvmName The name of the ExternalSvm.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -334,34 +302,23 @@ public final class ExternalCachesClientImpl implements ExternalCachesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ExternalCacheInner> listByParentSinglePage(String resourceGroupName,
         String externalClusterName, String externalSvmName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(externalClusterName, "externalClusterName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (externalClusterName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter externalClusterName is required and cannot be null."));
+        if ((validationError = validateNotNull(externalSvmName, "externalSvmName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (externalSvmName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter externalSvmName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         Response<ExternalCacheListResult> res = service.listByParentSync(this.client.getEndpoint(),
             this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, externalClusterName,
-            externalSvmName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            externalSvmName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -392,19 +349,17 @@ public final class ExternalCachesClientImpl implements ExternalCachesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ExternalCacheInner>> listByParentNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByParentNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ExternalCacheInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByParentNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -433,20 +388,16 @@ public final class ExternalCachesClientImpl implements ExternalCachesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ExternalCacheInner> listByParentNextSinglePage(String nextLink, Context context) {
-        if (nextLink == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        final String accept = "application/json";
         Response<ExternalCacheListResult> res
-            = service.listByParentNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByParentNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     private static final ClientLogger LOGGER = new ClientLogger(ExternalCachesClientImpl.class);

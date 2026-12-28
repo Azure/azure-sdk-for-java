@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.management.SubResource;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -26,6 +25,11 @@ public final class ApplicationGatewayOnDemandProbe implements JsonSerializable<A
      * Host name to send the probe to.
      */
     private String host;
+
+    /*
+     * Server name indication for TLS protocol probe.
+     */
+    private String serverNameIndication;
 
     /*
      * Relative path of probe. Valid path starts from '/'. Probe is sent to <Protocol>://<host>:<port><path>.
@@ -48,6 +52,11 @@ public final class ApplicationGatewayOnDemandProbe implements JsonSerializable<A
      * false.
      */
     private Boolean enableProbeProxyProtocolHeader;
+
+    /*
+     * Whether to pick server name indication from the backend settings for Tls protocol. Default value is true.
+     */
+    private Boolean pickServerNameIndicationFromBackendSettings;
 
     /*
      * Criterion for classifying a healthy probe response.
@@ -107,6 +116,26 @@ public final class ApplicationGatewayOnDemandProbe implements JsonSerializable<A
      */
     public ApplicationGatewayOnDemandProbe withHost(String host) {
         this.host = host;
+        return this;
+    }
+
+    /**
+     * Get the serverNameIndication property: Server name indication for TLS protocol probe.
+     * 
+     * @return the serverNameIndication value.
+     */
+    public String serverNameIndication() {
+        return this.serverNameIndication;
+    }
+
+    /**
+     * Set the serverNameIndication property: Server name indication for TLS protocol probe.
+     * 
+     * @param serverNameIndication the serverNameIndication value to set.
+     * @return the ApplicationGatewayOnDemandProbe object itself.
+     */
+    public ApplicationGatewayOnDemandProbe withServerNameIndication(String serverNameIndication) {
+        this.serverNameIndication = serverNameIndication;
         return this;
     }
 
@@ -200,6 +229,29 @@ public final class ApplicationGatewayOnDemandProbe implements JsonSerializable<A
     }
 
     /**
+     * Get the pickServerNameIndicationFromBackendSettings property: Whether to pick server name indication from the
+     * backend settings for Tls protocol. Default value is true.
+     * 
+     * @return the pickServerNameIndicationFromBackendSettings value.
+     */
+    public Boolean pickServerNameIndicationFromBackendSettings() {
+        return this.pickServerNameIndicationFromBackendSettings;
+    }
+
+    /**
+     * Set the pickServerNameIndicationFromBackendSettings property: Whether to pick server name indication from the
+     * backend settings for Tls protocol. Default value is true.
+     * 
+     * @param pickServerNameIndicationFromBackendSettings the pickServerNameIndicationFromBackendSettings value to set.
+     * @return the ApplicationGatewayOnDemandProbe object itself.
+     */
+    public ApplicationGatewayOnDemandProbe
+        withPickServerNameIndicationFromBackendSettings(Boolean pickServerNameIndicationFromBackendSettings) {
+        this.pickServerNameIndicationFromBackendSettings = pickServerNameIndicationFromBackendSettings;
+        return this;
+    }
+
+    /**
      * Get the match property: Criterion for classifying a healthy probe response.
      * 
      * @return the match value.
@@ -282,10 +334,13 @@ public final class ApplicationGatewayOnDemandProbe implements JsonSerializable<A
         jsonWriter.writeStartObject();
         jsonWriter.writeStringField("protocol", this.protocol == null ? null : this.protocol.toString());
         jsonWriter.writeStringField("host", this.host);
+        jsonWriter.writeStringField("serverNameIndication", this.serverNameIndication);
         jsonWriter.writeStringField("path", this.path);
         jsonWriter.writeNumberField("timeout", this.timeout);
         jsonWriter.writeBooleanField("pickHostNameFromBackendHttpSettings", this.pickHostnameFromBackendHttpSettings);
         jsonWriter.writeBooleanField("enableProbeProxyProtocolHeader", this.enableProbeProxyProtocolHeader);
+        jsonWriter.writeBooleanField("pickServerNameIndicationFromBackendSettings",
+            this.pickServerNameIndicationFromBackendSettings);
         jsonWriter.writeJsonField("match", this.match);
         jsonWriter.writeJsonField("backendAddressPool", this.backendAddressPool);
         jsonWriter.writeJsonField("backendHttpSettings", this.backendHttpSettings);
@@ -301,18 +356,15 @@ public final class ApplicationGatewayOnDemandProbe implements JsonSerializable<A
      * @throws IOException If an error occurs while reading the ApplicationGatewayOnDemandProbe.
      */
     public static ApplicationGatewayOnDemandProbe fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ApplicationGatewayOnDemandProbe deserializedApplicationGatewayOnDemandProbe
-                = new ApplicationGatewayOnDemandProbe();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ApplicationGatewayOnDemandProbe::new, (deserializedApplicationGatewayOnDemandProbe, fieldName, reader) -> {
                 if ("protocol".equals(fieldName)) {
                     deserializedApplicationGatewayOnDemandProbe.protocol
                         = ApplicationGatewayProtocol.fromString(reader.getString());
                 } else if ("host".equals(fieldName)) {
                     deserializedApplicationGatewayOnDemandProbe.host = reader.getString();
+                } else if ("serverNameIndication".equals(fieldName)) {
+                    deserializedApplicationGatewayOnDemandProbe.serverNameIndication = reader.getString();
                 } else if ("path".equals(fieldName)) {
                     deserializedApplicationGatewayOnDemandProbe.path = reader.getString();
                 } else if ("timeout".equals(fieldName)) {
@@ -322,6 +374,9 @@ public final class ApplicationGatewayOnDemandProbe implements JsonSerializable<A
                         = reader.getNullable(JsonReader::getBoolean);
                 } else if ("enableProbeProxyProtocolHeader".equals(fieldName)) {
                     deserializedApplicationGatewayOnDemandProbe.enableProbeProxyProtocolHeader
+                        = reader.getNullable(JsonReader::getBoolean);
+                } else if ("pickServerNameIndicationFromBackendSettings".equals(fieldName)) {
+                    deserializedApplicationGatewayOnDemandProbe.pickServerNameIndicationFromBackendSettings
                         = reader.getNullable(JsonReader::getBoolean);
                 } else if ("match".equals(fieldName)) {
                     deserializedApplicationGatewayOnDemandProbe.match
@@ -333,9 +388,6 @@ public final class ApplicationGatewayOnDemandProbe implements JsonSerializable<A
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedApplicationGatewayOnDemandProbe;
-        });
+            });
     }
 }

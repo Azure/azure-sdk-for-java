@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.datafactory.implementation;
 
+import static com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -22,7 +24,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.datafactory.fluent.PipelineRunsClient;
 import com.azure.resourcemanager.datafactory.fluent.models.PipelineRunInner;
 import com.azure.resourcemanager.datafactory.fluent.models.PipelineRunsQueryResponseInner;
@@ -116,6 +117,8 @@ public final class PipelineRunsClientImpl implements PipelineRunsClient {
             @PathParam("runId") String runId, @QueryParam("isRecursive") Boolean isRecursive, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Query pipeline runs in the factory based on input filter conditions.
      * 
@@ -130,13 +133,9 @@ public final class PipelineRunsClientImpl implements PipelineRunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<PipelineRunsQueryResponseInner>> queryByFactoryWithResponseAsync(String resourceGroupName,
         String factoryName, RunFilterParameters filterParameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.queryByFactory(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, factoryName, contentType, accept, filterParameters,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.queryByFactory(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, factoryName, APPLICATION_JSON, APPLICATION_JSON,
+            filterParameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -161,11 +160,9 @@ public final class PipelineRunsClientImpl implements PipelineRunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<PipelineRunsQueryResponseInner> queryByFactoryWithResponse(String resourceGroupName,
         String factoryName, RunFilterParameters filterParameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.queryByFactorySync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, factoryName, contentType, accept, filterParameters,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, factoryName, APPLICATION_JSON, APPLICATION_JSON,
+            filterParameters, context);
     }
 
     @Override
@@ -189,11 +186,10 @@ public final class PipelineRunsClientImpl implements PipelineRunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<PipelineRunInner>> getWithResponseAsync(String resourceGroupName, String factoryName,
         String runId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, factoryName, runId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, factoryName, runId, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -217,9 +213,8 @@ public final class PipelineRunsClientImpl implements PipelineRunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<PipelineRunInner> getWithResponse(String resourceGroupName, String factoryName, String runId,
         Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, factoryName, runId, accept, context);
+            resourceGroupName, factoryName, runId, APPLICATION_JSON, context);
     }
 
     @Override
@@ -243,10 +238,10 @@ public final class PipelineRunsClientImpl implements PipelineRunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> cancelWithResponseAsync(String resourceGroupName, String factoryName, String runId,
         Boolean isRecursive) {
-        return FluxUtil
-            .withContext(context -> service.cancel(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, factoryName, runId, isRecursive, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.cancel(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, factoryName, runId, isRecursive, context),
+            () -> this.client.getContext());
     }
 
     /**

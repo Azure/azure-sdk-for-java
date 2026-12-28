@@ -7,7 +7,6 @@ package com.azure.resourcemanager.security.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -93,12 +92,8 @@ public final class IoTSeverityMetrics implements JsonSerializable<IoTSeverityMet
      * @throws IOException If an error occurs while reading the IoTSeverityMetrics.
      */
     public static IoTSeverityMetrics fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            IoTSeverityMetrics deserializedIoTSeverityMetrics = new IoTSeverityMetrics();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.security.implementation.ResourceManagerUtils.readObject(jsonReader,
+            IoTSeverityMetrics::new, (deserializedIoTSeverityMetrics, fieldName, reader) -> {
                 if ("high".equals(fieldName)) {
                     deserializedIoTSeverityMetrics.high = reader.getNullable(JsonReader::getLong);
                 } else if ("medium".equals(fieldName)) {
@@ -108,9 +103,6 @@ public final class IoTSeverityMetrics implements JsonSerializable<IoTSeverityMet
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedIoTSeverityMetrics;
-        });
+            });
     }
 }

@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.enclave.implementation;
 
+import static com.azure.resourcemanager.enclave.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.enclave.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,14 +27,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.enclave.fluent.CommunityEndpointsClient;
@@ -232,6 +233,26 @@ public final class CommunityEndpointsClientImpl implements CommunityEndpointsCli
             @BodyParam("application/json") ApprovalDeletionCallbackRequest body, Context context);
 
         @Headers({ "Content-Type: application/json" })
+        @Post("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Mission/communities/{communityName}/communityEndpoints/{communityEndpointName}/sync")
+        @ExpectedResponses({ 200, 202 })
+        @UnexpectedResponseExceptionType(ManagementException.class)
+        Mono<Response<Flux<ByteBuffer>>> sync(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
+            @PathParam("resourceGroupName") String resourceGroupName, @PathParam("communityName") String communityName,
+            @PathParam("communityEndpointName") String communityEndpointName, @HeaderParam("Accept") String accept,
+            Context context);
+
+        @Headers({ "Content-Type: application/json" })
+        @Post("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Mission/communities/{communityName}/communityEndpoints/{communityEndpointName}/sync")
+        @ExpectedResponses({ 200, 202 })
+        @UnexpectedResponseExceptionType(ManagementException.class)
+        Response<BinaryData> syncSync(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
+            @PathParam("resourceGroupName") String resourceGroupName, @PathParam("communityName") String communityName,
+            @PathParam("communityEndpointName") String communityEndpointName, @HeaderParam("Accept") String accept,
+            Context context);
+
+        @Headers({ "Content-Type: application/json" })
         @Get("{nextLink}")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
@@ -264,6 +285,8 @@ public final class CommunityEndpointsClientImpl implements CommunityEndpointsCli
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a CommunityEndpointResource.
      * 
@@ -278,10 +301,9 @@ public final class CommunityEndpointsClientImpl implements CommunityEndpointsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CommunityEndpointResourceInner>> getWithResponseAsync(String resourceGroupName,
         String communityName, String communityEndpointName) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, communityName, communityEndpointName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, communityName, communityEndpointName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -306,9 +328,8 @@ public final class CommunityEndpointsClientImpl implements CommunityEndpointsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CommunityEndpointResourceInner> getWithResponse(String resourceGroupName, String communityName,
         String communityEndpointName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, communityName, communityEndpointName, accept, context);
+            resourceGroupName, communityName, communityEndpointName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -333,13 +354,9 @@ public final class CommunityEndpointsClientImpl implements CommunityEndpointsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String communityName, String communityEndpointName, CommunityEndpointResourceInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, communityName, communityEndpointName, contentType,
-                accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, communityName, communityEndpointName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -377,11 +394,9 @@ public final class CommunityEndpointsClientImpl implements CommunityEndpointsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String communityName,
         String communityEndpointName, CommunityEndpointResourceInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, communityName, communityEndpointName, contentType,
-            accept, resource, context);
+            this.client.getSubscriptionId(), resourceGroupName, communityName, communityEndpointName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -475,13 +490,9 @@ public final class CommunityEndpointsClientImpl implements CommunityEndpointsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String communityName,
         String communityEndpointName, CommunityEndpointPatchModel properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, communityName, communityEndpointName, contentType,
-                accept, properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, communityName, communityEndpointName, APPLICATION_JSON,
+            APPLICATION_JSON, properties, context), () -> this.client.getContext());
     }
 
     /**
@@ -518,11 +529,9 @@ public final class CommunityEndpointsClientImpl implements CommunityEndpointsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String communityName,
         String communityEndpointName, CommunityEndpointPatchModel properties, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, communityName, communityEndpointName, contentType,
-            accept, properties, context);
+            this.client.getSubscriptionId(), resourceGroupName, communityName, communityEndpointName, APPLICATION_JSON,
+            APPLICATION_JSON, properties, context);
     }
 
     /**
@@ -615,10 +624,10 @@ public final class CommunityEndpointsClientImpl implements CommunityEndpointsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String communityName,
         String communityEndpointName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, communityName, communityEndpointName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, communityName, communityEndpointName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -737,14 +746,12 @@ public final class CommunityEndpointsClientImpl implements CommunityEndpointsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CommunityEndpointResourceInner>>
         listByCommunityResourceSinglePageAsync(String resourceGroupName, String communityName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByCommunityResource(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, communityName, accept, context))
-            .<PagedResponse<CommunityEndpointResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByCommunityResource(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, communityName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -769,22 +776,6 @@ public final class CommunityEndpointsClientImpl implements CommunityEndpointsCli
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param communityName The name of the communityResource Resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a CommunityEndpointResource list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<CommunityEndpointResourceInner> listByCommunityResourceSinglePage(String resourceGroupName,
-        String communityName) {
-        return listByCommunityResourceSinglePage(resourceGroupName, communityName, Context.NONE);
-    }
-
-    /**
-     * List CommunityEndpointResource resources by CommunityResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param communityName The name of the communityResource Resource.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -794,12 +785,10 @@ public final class CommunityEndpointsClientImpl implements CommunityEndpointsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<CommunityEndpointResourceInner> listByCommunityResourceSinglePage(String resourceGroupName,
         String communityName, Context context) {
-        final String accept = "application/json";
         Response<CommunityEndpointResourceListResult> res
             = service.listByCommunityResourceSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, communityName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, communityName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -830,13 +819,12 @@ public final class CommunityEndpointsClientImpl implements CommunityEndpointsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CommunityEndpointResourceInner>>
         listBySubscriptionSinglePageAsync(String communityName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listBySubscription(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), communityName, accept, context))
-            .<PagedResponse<CommunityEndpointResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listBySubscription(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), communityName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -858,20 +846,6 @@ public final class CommunityEndpointsClientImpl implements CommunityEndpointsCli
      * List CommunityEndpointResource resources by subscription ID.
      * 
      * @param communityName The name of the communityResource Resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a CommunityEndpointResource list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<CommunityEndpointResourceInner> listBySubscriptionSinglePage(String communityName) {
-        return listBySubscriptionSinglePage(communityName, Context.NONE);
-    }
-
-    /**
-     * List CommunityEndpointResource resources by subscription ID.
-     * 
-     * @param communityName The name of the communityResource Resource.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -881,11 +855,9 @@ public final class CommunityEndpointsClientImpl implements CommunityEndpointsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<CommunityEndpointResourceInner> listBySubscriptionSinglePage(String communityName,
         Context context) {
-        final String accept = "application/json";
         Response<CommunityEndpointResourceListResult> res = service.listBySubscriptionSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), communityName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), communityName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -917,13 +889,9 @@ public final class CommunityEndpointsClientImpl implements CommunityEndpointsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> handleApprovalCreationWithResponseAsync(String resourceGroupName,
         String communityName, String communityEndpointName, ApprovalCallbackRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.handleApprovalCreation(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, communityName,
-                communityEndpointName, contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.handleApprovalCreation(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, communityName,
+            communityEndpointName, APPLICATION_JSON, APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -961,11 +929,9 @@ public final class CommunityEndpointsClientImpl implements CommunityEndpointsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> handleApprovalCreationWithResponse(String resourceGroupName, String communityName,
         String communityEndpointName, ApprovalCallbackRequest body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.handleApprovalCreationSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, communityName, communityEndpointName, contentType,
-            accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, communityName, communityEndpointName, APPLICATION_JSON,
+            APPLICATION_JSON, body, context);
     }
 
     /**
@@ -1059,13 +1025,9 @@ public final class CommunityEndpointsClientImpl implements CommunityEndpointsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> handleApprovalDeletionWithResponseAsync(String resourceGroupName,
         String communityName, String communityEndpointName, ApprovalDeletionCallbackRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.handleApprovalDeletion(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, communityName,
-                communityEndpointName, contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.handleApprovalDeletion(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, communityName,
+            communityEndpointName, APPLICATION_JSON, APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -1103,11 +1065,9 @@ public final class CommunityEndpointsClientImpl implements CommunityEndpointsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> handleApprovalDeletionWithResponse(String resourceGroupName, String communityName,
         String communityEndpointName, ApprovalDeletionCallbackRequest body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.handleApprovalDeletionSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, communityName, communityEndpointName, contentType,
-            accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, communityName, communityEndpointName, APPLICATION_JSON,
+            APPLICATION_JSON, body, context);
     }
 
     /**
@@ -1187,6 +1147,132 @@ public final class CommunityEndpointsClientImpl implements CommunityEndpointsCli
     }
 
     /**
+     * Triggers a manual re-sync of community endpoint connections to all configured sync destinations.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param communityName The name of the communityResource Resource.
+     * @param communityEndpointName The name of the Community Endpoint Resource.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return communityEndpoint Model Resource along with {@link Response} on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<Response<Flux<ByteBuffer>>> syncWithResponseAsync(String resourceGroupName, String communityName,
+        String communityEndpointName) {
+        return withContext(context -> service.sync(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, communityName, communityEndpointName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
+    }
+
+    /**
+     * Triggers a manual re-sync of community endpoint connections to all configured sync destinations.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param communityName The name of the communityResource Resource.
+     * @param communityEndpointName The name of the Community Endpoint Resource.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return communityEndpoint Model Resource along with {@link Response}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Response<BinaryData> syncWithResponse(String resourceGroupName, String communityName,
+        String communityEndpointName) {
+        return syncWithResponse(resourceGroupName, communityName, communityEndpointName, Context.NONE);
+    }
+
+    /**
+     * Triggers a manual re-sync of community endpoint connections to all configured sync destinations.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param communityName The name of the communityResource Resource.
+     * @param communityEndpointName The name of the Community Endpoint Resource.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return communityEndpoint Model Resource along with {@link Response}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Response<BinaryData> syncWithResponse(String resourceGroupName, String communityName,
+        String communityEndpointName, Context context) {
+        return service.syncSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+            resourceGroupName, communityName, communityEndpointName, APPLICATION_JSON, context);
+    }
+
+    /**
+     * Triggers a manual re-sync of community endpoint connections to all configured sync destinations.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param communityName The name of the communityResource Resource.
+     * @param communityEndpointName The name of the Community Endpoint Resource.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of communityEndpoint Model Resource.
+     */
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    private PollerFlux<PollResult<CommunityEndpointResourceInner>, CommunityEndpointResourceInner>
+        beginSyncAsync(String resourceGroupName, String communityName, String communityEndpointName) {
+        Mono<Response<Flux<ByteBuffer>>> mono
+            = syncWithResponseAsync(resourceGroupName, communityName, communityEndpointName);
+        return this.client.<CommunityEndpointResourceInner, CommunityEndpointResourceInner>getLroResult(mono,
+            this.client.getHttpPipeline(), CommunityEndpointResourceInner.class, CommunityEndpointResourceInner.class,
+            this.client.getContext());
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public SyncPoller<PollResult<CommunityEndpointResourceInner>, CommunityEndpointResourceInner>
+        beginSync(String resourceGroupName, String communityName, String communityEndpointName) {
+        return beginSync(resourceGroupName, communityName, communityEndpointName, Context.NONE);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public SyncPoller<PollResult<CommunityEndpointResourceInner>, CommunityEndpointResourceInner>
+        beginSync(String resourceGroupName, String communityName, String communityEndpointName, Context context) {
+        Response<BinaryData> response
+            = syncWithResponse(resourceGroupName, communityName, communityEndpointName, context);
+        return this.client.<CommunityEndpointResourceInner, CommunityEndpointResourceInner>getLroResult(response,
+            CommunityEndpointResourceInner.class, CommunityEndpointResourceInner.class, context);
+    }
+
+    /**
+     * Triggers a manual re-sync of community endpoint connections to all configured sync destinations.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param communityName The name of the communityResource Resource.
+     * @param communityEndpointName The name of the Community Endpoint Resource.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return communityEndpoint Model Resource on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<CommunityEndpointResourceInner> syncAsync(String resourceGroupName, String communityName,
+        String communityEndpointName) {
+        return beginSyncAsync(resourceGroupName, communityName, communityEndpointName).last()
+            .flatMap(this.client::getLroFinalResultOrError);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public CommunityEndpointResourceInner sync(String resourceGroupName, String communityName,
+        String communityEndpointName) {
+        return sync(resourceGroupName, communityName, communityEndpointName, Context.NONE);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public CommunityEndpointResourceInner sync(String resourceGroupName, String communityName,
+        String communityEndpointName, Context context) {
+        return this.client
+            .getLroFinalResultOrError(beginSync(resourceGroupName, communityName, communityEndpointName, context));
+    }
+
+    /**
      * Get the next page of items.
      * 
      * @param nextLink The URL to get the next list of items.
@@ -1199,13 +1285,11 @@ public final class CommunityEndpointsClientImpl implements CommunityEndpointsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CommunityEndpointResourceInner>>
         listByCommunityResourceNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByCommunityResourceNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<CommunityEndpointResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByCommunityResourceNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1235,11 +1319,9 @@ public final class CommunityEndpointsClientImpl implements CommunityEndpointsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<CommunityEndpointResourceInner> listByCommunityResourceNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<CommunityEndpointResourceListResult> res
-            = service.listByCommunityResourceNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByCommunityResourceNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -1254,13 +1336,10 @@ public final class CommunityEndpointsClientImpl implements CommunityEndpointsCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CommunityEndpointResourceInner>> listBySubscriptionNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<CommunityEndpointResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1290,10 +1369,8 @@ public final class CommunityEndpointsClientImpl implements CommunityEndpointsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<CommunityEndpointResourceInner> listBySubscriptionNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<CommunityEndpointResourceListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

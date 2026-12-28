@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservices.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -68,12 +67,8 @@ public final class UserIdentity implements JsonSerializable<UserIdentity> {
      * @throws IOException If an error occurs while reading the UserIdentity.
      */
     public static UserIdentity fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            UserIdentity deserializedUserIdentity = new UserIdentity();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservices.implementation.ResourceManagerUtils.readObject(jsonReader,
+            UserIdentity::new, (deserializedUserIdentity, fieldName, reader) -> {
                 if ("principalId".equals(fieldName)) {
                     deserializedUserIdentity.principalId = reader.getString();
                 } else if ("clientId".equals(fieldName)) {
@@ -81,9 +76,6 @@ public final class UserIdentity implements JsonSerializable<UserIdentity> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedUserIdentity;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.machinelearning.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -153,12 +152,8 @@ public final class Collection implements JsonSerializable<Collection> {
      * @throws IOException If an error occurs while reading the Collection.
      */
     public static Collection fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            Collection deserializedCollection = new Collection();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.machinelearning.implementation.ResourceManagerUtils.readObject(jsonReader,
+            Collection::new, (deserializedCollection, fieldName, reader) -> {
                 if ("clientId".equals(fieldName)) {
                     deserializedCollection.clientId = reader.getString();
                 } else if ("dataCollectionMode".equals(fieldName)) {
@@ -170,9 +165,6 @@ public final class Collection implements JsonSerializable<Collection> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCollection;
-        });
+            });
     }
 }

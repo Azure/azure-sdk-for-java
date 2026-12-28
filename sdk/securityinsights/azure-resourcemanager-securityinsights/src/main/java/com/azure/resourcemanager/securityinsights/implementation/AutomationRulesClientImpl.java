@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.securityinsights.implementation;
 
+import static com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,12 +25,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.securityinsights.fluent.AutomationRulesClient;
 import com.azure.resourcemanager.securityinsights.fluent.models.AutomationRuleInner;
 import com.azure.resourcemanager.securityinsights.implementation.models.AutomationRulesList;
@@ -158,6 +159,8 @@ public final class AutomationRulesClientImpl implements AutomationRulesClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets the automation rule.
      * 
@@ -172,11 +175,9 @@ public final class AutomationRulesClientImpl implements AutomationRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AutomationRuleInner>> getWithResponseAsync(String resourceGroupName, String workspaceName,
         String automationRuleId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, automationRuleId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, automationRuleId, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -201,9 +202,8 @@ public final class AutomationRulesClientImpl implements AutomationRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AutomationRuleInner> getWithResponse(String resourceGroupName, String workspaceName,
         String automationRuleId, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, workspaceName, automationRuleId, accept, context);
+            resourceGroupName, workspaceName, automationRuleId, APPLICATION_JSON, context);
     }
 
     @Override
@@ -228,12 +228,9 @@ public final class AutomationRulesClientImpl implements AutomationRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AutomationRuleInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String workspaceName, String automationRuleId, AutomationRuleInner automationRuleToUpsert) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, automationRuleId, accept,
-                automationRuleToUpsert, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, automationRuleId, APPLICATION_JSON,
+            automationRuleToUpsert, context), () -> this.client.getContext());
     }
 
     /**
@@ -260,9 +257,8 @@ public final class AutomationRulesClientImpl implements AutomationRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AutomationRuleInner> createOrUpdateWithResponse(String resourceGroupName, String workspaceName,
         String automationRuleId, AutomationRuleInner automationRuleToUpsert, Context context) {
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, automationRuleId, accept,
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, automationRuleId, APPLICATION_JSON,
             automationRuleToUpsert, context);
     }
 
@@ -288,11 +284,9 @@ public final class AutomationRulesClientImpl implements AutomationRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Object>> deleteWithResponseAsync(String resourceGroupName, String workspaceName,
         String automationRuleId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, automationRuleId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, automationRuleId, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -316,9 +310,9 @@ public final class AutomationRulesClientImpl implements AutomationRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Object> deleteWithResponse(String resourceGroupName, String workspaceName, String automationRuleId,
         Context context) {
-        final String accept = "application/json";
         return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, automationRuleId, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, automationRuleId, APPLICATION_JSON,
+            context);
     }
 
     @Override
@@ -340,13 +334,12 @@ public final class AutomationRulesClientImpl implements AutomationRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AutomationRuleInner>> listSinglePageAsync(String resourceGroupName,
         String workspaceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, accept, context))
-            .<PagedResponse<AutomationRuleInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, workspaceName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -370,21 +363,6 @@ public final class AutomationRulesClientImpl implements AutomationRulesClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param workspaceName The name of the monitor workspace.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all automation rules along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<AutomationRuleInner> listSinglePage(String resourceGroupName, String workspaceName) {
-        return listSinglePage(resourceGroupName, workspaceName, Context.NONE);
-    }
-
-    /**
-     * Gets all automation rules.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the monitor workspace.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -394,11 +372,9 @@ public final class AutomationRulesClientImpl implements AutomationRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AutomationRuleInner> listSinglePage(String resourceGroupName, String workspaceName,
         Context context) {
-        final String accept = "application/json";
         Response<AutomationRulesList> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -425,11 +401,10 @@ public final class AutomationRulesClientImpl implements AutomationRulesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AutomationRuleInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<AutomationRuleInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -458,9 +433,8 @@ public final class AutomationRulesClientImpl implements AutomationRulesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AutomationRuleInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
-        Response<AutomationRulesList> res = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<AutomationRulesList> res
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

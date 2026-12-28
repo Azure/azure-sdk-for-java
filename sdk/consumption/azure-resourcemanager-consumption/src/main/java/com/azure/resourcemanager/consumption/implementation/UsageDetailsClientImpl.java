@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.consumption.implementation;
 
+import static com.azure.resourcemanager.consumption.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.consumption.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,12 +22,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.consumption.fluent.UsageDetailsClient;
 import com.azure.resourcemanager.consumption.fluent.models.UsageDetailInner;
 import com.azure.resourcemanager.consumption.implementation.models.UsageDetailsListResult;
@@ -98,6 +99,8 @@ public final class UsageDetailsClientImpl implements UsageDetailsClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Lists the usage details for the defined scope. Usage details are available via this API only for May 1, 2014 or
      * later.
@@ -130,13 +133,12 @@ public final class UsageDetailsClientImpl implements UsageDetailsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<UsageDetailInner>> listSinglePageAsync(String scope, String expand, String filter,
         String skiptoken, Integer top, Metrictype metric) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(), scope, expand,
-                filter, skiptoken, top, metric, accept, context))
-            .<PagedResponse<UsageDetailInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), scope, expand, filter, skiptoken, top,
+                    metric, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -224,40 +226,6 @@ public final class UsageDetailsClientImpl implements UsageDetailsClient {
      * a starting point to use for subsequent calls.
      * @param top May be used to limit the number of results to the most recent N usageDetails.
      * @param metric Allows to select different type of cost/usage records.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return result of listing usage details along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<UsageDetailInner> listSinglePage(String scope, String expand, String filter, String skiptoken,
-        Integer top, Metrictype metric) {
-        return listSinglePage(scope, expand, filter, skiptoken, top, metric, Context.NONE);
-    }
-
-    /**
-     * Lists the usage details for the defined scope. Usage details are available via this API only for May 1, 2014 or
-     * later.
-     * 
-     * **Note:Microsoft will be retiring the Consumption Usage Details API at some point in the future. We do not
-     * recommend that you take a new dependency on this API. Please use the Cost Details API instead. We will notify
-     * customers once a date for retirement has been determined.For Learn more,see [Generate Cost Details Report -
-     * Create
-     * Operation](https://learn.microsoft.com/en-us/rest/api/cost-management/generate-cost-details-report/create-operation?tabs=HTTP)**.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param expand May be used to expand the properties/additionalInfo or properties/meterDetails within a list of
-     * usage details. By default, these fields are not included when listing usage details.
-     * @param filter May be used to filter usageDetails by properties/resourceGroup, properties/resourceName,
-     * properties/resourceId, properties/chargeType, properties/reservationId, properties/publisherType or tags. The
-     * filter supports 'eq', 'lt', 'gt', 'le', 'ge', and 'and'. It does not currently support 'ne', 'or', or 'not'. Tag
-     * filter is a key value pair string where key and value is separated by a colon (:). PublisherType Filter accepts
-     * two values azure and marketplace and it is currently supported for Web Direct Offer Type.
-     * @param skiptoken Skiptoken is only used if a previous operation returned a partial result. If a previous response
-     * contains a nextLink element, the value of the nextLink element will include a skiptoken parameter that specifies
-     * a starting point to use for subsequent calls.
-     * @param top May be used to limit the number of results to the most recent N usageDetails.
-     * @param metric Allows to select different type of cost/usage records.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -267,11 +235,9 @@ public final class UsageDetailsClientImpl implements UsageDetailsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<UsageDetailInner> listSinglePage(String scope, String expand, String filter, String skiptoken,
         Integer top, Metrictype metric, Context context) {
-        final String accept = "application/json";
         Response<UsageDetailsListResult> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            scope, expand, filter, skiptoken, top, metric, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            scope, expand, filter, skiptoken, top, metric, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -305,11 +271,10 @@ public final class UsageDetailsClientImpl implements UsageDetailsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<UsageDetailInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<UsageDetailInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -338,10 +303,8 @@ public final class UsageDetailsClientImpl implements UsageDetailsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<UsageDetailInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<UsageDetailsListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

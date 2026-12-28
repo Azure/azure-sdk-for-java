@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -20,13 +19,6 @@ public final class ClusterUpgradeSettings implements JsonSerializable<ClusterUpg
      * Settings for overrides.
      */
     private UpgradeOverrideSettings overrideSettings;
-
-    /*
-     * Settings for upgrade gating on upgrades in this managed cluster. Health signals are `HealthSignal` custom
-     * resources published by monitoring components running in the cluster. Setting `enabled` to `true` here is a
-     * cluster-wide opt-in that applies to all agent pool upgrades in this cluster; an agent pool cannot opt out of it.
-     */
-    private UpgradeGateSettings upgradeGateSettings;
 
     /**
      * Creates an instance of ClusterUpgradeSettings class.
@@ -55,32 +47,6 @@ public final class ClusterUpgradeSettings implements JsonSerializable<ClusterUpg
     }
 
     /**
-     * Get the upgradeGateSettings property: Settings for upgrade gating on upgrades in this managed cluster. Health
-     * signals are `HealthSignal` custom resources published by monitoring components running in the cluster. Setting
-     * `enabled` to `true` here is a cluster-wide opt-in that applies to all agent pool upgrades in this cluster; an
-     * agent pool cannot opt out of it.
-     * 
-     * @return the upgradeGateSettings value.
-     */
-    public UpgradeGateSettings upgradeGateSettings() {
-        return this.upgradeGateSettings;
-    }
-
-    /**
-     * Set the upgradeGateSettings property: Settings for upgrade gating on upgrades in this managed cluster. Health
-     * signals are `HealthSignal` custom resources published by monitoring components running in the cluster. Setting
-     * `enabled` to `true` here is a cluster-wide opt-in that applies to all agent pool upgrades in this cluster; an
-     * agent pool cannot opt out of it.
-     * 
-     * @param upgradeGateSettings the upgradeGateSettings value to set.
-     * @return the ClusterUpgradeSettings object itself.
-     */
-    public ClusterUpgradeSettings withUpgradeGateSettings(UpgradeGateSettings upgradeGateSettings) {
-        this.upgradeGateSettings = upgradeGateSettings;
-        return this;
-    }
-
-    /**
      * Validates the instance.
      * 
      * @throws IllegalArgumentException thrown if the instance is not valid.
@@ -88,9 +54,6 @@ public final class ClusterUpgradeSettings implements JsonSerializable<ClusterUpg
     public void validate() {
         if (overrideSettings() != null) {
             overrideSettings().validate();
-        }
-        if (upgradeGateSettings() != null) {
-            upgradeGateSettings().validate();
         }
     }
 
@@ -101,7 +64,6 @@ public final class ClusterUpgradeSettings implements JsonSerializable<ClusterUpg
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
         jsonWriter.writeJsonField("overrideSettings", this.overrideSettings);
-        jsonWriter.writeJsonField("upgradeGateSettings", this.upgradeGateSettings);
         return jsonWriter.writeEndObject();
     }
 
@@ -114,22 +76,13 @@ public final class ClusterUpgradeSettings implements JsonSerializable<ClusterUpg
      * @throws IOException If an error occurs while reading the ClusterUpgradeSettings.
      */
     public static ClusterUpgradeSettings fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ClusterUpgradeSettings deserializedClusterUpgradeSettings = new ClusterUpgradeSettings();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ClusterUpgradeSettings::new, (deserializedClusterUpgradeSettings, fieldName, reader) -> {
                 if ("overrideSettings".equals(fieldName)) {
                     deserializedClusterUpgradeSettings.overrideSettings = UpgradeOverrideSettings.fromJson(reader);
-                } else if ("upgradeGateSettings".equals(fieldName)) {
-                    deserializedClusterUpgradeSettings.upgradeGateSettings = UpgradeGateSettings.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedClusterUpgradeSettings;
-        });
+            });
     }
 }

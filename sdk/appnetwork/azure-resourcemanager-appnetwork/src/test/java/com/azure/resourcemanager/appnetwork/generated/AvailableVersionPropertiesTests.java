@@ -12,13 +12,12 @@ public final class AvailableVersionPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AvailableVersionProperties model = BinaryData.fromString(
-            "{\"kubernetesVersion\":\"ptkoenkoukn\",\"fullyManagedVersions\":{\"releaseChannels\":[{\"releaseChannel\":\"dwtiukbldngkp\",\"version\":\"cipazyxoegukgjnp\"},{\"releaseChannel\":\"ucgygevqz\",\"version\":\"typmrbpizcdrqjsd\"},{\"releaseChannel\":\"ydnfyhxdeoejz\",\"version\":\"cwif\"}]},\"selfManagedVersions\":{\"versions\":[{\"version\":\"ttgzfbis\",\"upgrades\":[\"bkh\",\"jdeyeamdpha\",\"alpbuxwgipwhon\",\"wkgshwa\"]},{\"version\":\"kix\",\"upgrades\":[\"injep\"]}]},\"provisioningState\":\"Canceled\"}")
+            "{\"kubernetesVersion\":\"ucgygevqz\",\"fullyManagedVersions\":{\"releaseChannels\":[{\"releaseChannel\":\"yp\",\"version\":\"rbpizc\"},{\"releaseChannel\":\"r\",\"version\":\"j\"},{\"releaseChannel\":\"dpydn\",\"version\":\"yhxdeoejzicwi\"},{\"releaseChannel\":\"sjttgzfbish\",\"version\":\"bkh\"}]},\"selfManagedVersions\":{\"versions\":[{\"version\":\"deyeamdphagalpbu\",\"upgrades\":[\"gipwhonowkg\",\"hwankixzbinjepu\",\"tmryw\"]},{\"version\":\"uzoqft\",\"upgrades\":[\"qzrnkcqvyxlwhz\",\"sicohoqqnwvlry\",\"vwhheunmmqhgyx\",\"konocu\"]},{\"version\":\"oklyaxuconuq\",\"upgrades\":[\"fkbey\"]}]},\"provisioningState\":\"Updating\"}")
             .toObject(AvailableVersionProperties.class);
-        Assertions.assertEquals("ptkoenkoukn", model.kubernetesVersion());
-        Assertions.assertEquals("dwtiukbldngkp",
-            model.fullyManagedVersions().releaseChannels().get(0).releaseChannel());
-        Assertions.assertEquals("cipazyxoegukgjnp", model.fullyManagedVersions().releaseChannels().get(0).version());
-        Assertions.assertEquals("ttgzfbis", model.selfManagedVersions().versions().get(0).version());
-        Assertions.assertEquals("bkh", model.selfManagedVersions().versions().get(0).upgrades().get(0));
+        Assertions.assertEquals("ucgygevqz", model.kubernetesVersion());
+        Assertions.assertEquals("yp", model.fullyManagedVersions().releaseChannels().get(0).releaseChannel());
+        Assertions.assertEquals("rbpizc", model.fullyManagedVersions().releaseChannels().get(0).version());
+        Assertions.assertEquals("deyeamdphagalpbu", model.selfManagedVersions().versions().get(0).version());
+        Assertions.assertEquals("gipwhonowkg", model.selfManagedVersions().versions().get(0).upgrades().get(0));
     }
 }

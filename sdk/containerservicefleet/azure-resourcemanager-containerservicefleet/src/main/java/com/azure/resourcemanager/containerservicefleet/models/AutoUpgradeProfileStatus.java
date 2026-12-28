@@ -9,7 +9,6 @@ import com.azure.core.management.exception.ManagementError;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -117,12 +116,8 @@ public final class AutoUpgradeProfileStatus implements JsonSerializable<AutoUpgr
      * @throws IOException If an error occurs while reading the AutoUpgradeProfileStatus.
      */
     public static AutoUpgradeProfileStatus fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AutoUpgradeProfileStatus deserializedAutoUpgradeProfileStatus = new AutoUpgradeProfileStatus();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerservicefleet.implementation.ResourceManagerUtils.readObject(
+            jsonReader, AutoUpgradeProfileStatus::new, (deserializedAutoUpgradeProfileStatus, fieldName, reader) -> {
                 if ("lastTriggeredAt".equals(fieldName)) {
                     deserializedAutoUpgradeProfileStatus.lastTriggeredAt = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
@@ -139,9 +134,6 @@ public final class AutoUpgradeProfileStatus implements JsonSerializable<AutoUpgr
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAutoUpgradeProfileStatus;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerinstance.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -103,12 +102,8 @@ public final class ContainerExecRequest implements JsonSerializable<ContainerExe
      * @throws IOException If an error occurs while reading the ContainerExecRequest.
      */
     public static ContainerExecRequest fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ContainerExecRequest deserializedContainerExecRequest = new ContainerExecRequest();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerinstance.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ContainerExecRequest::new, (deserializedContainerExecRequest, fieldName, reader) -> {
                 if ("command".equals(fieldName)) {
                     deserializedContainerExecRequest.command = reader.getString();
                 } else if ("terminalSize".equals(fieldName)) {
@@ -116,9 +111,6 @@ public final class ContainerExecRequest implements JsonSerializable<ContainerExe
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedContainerExecRequest;
-        });
+            });
     }
 }

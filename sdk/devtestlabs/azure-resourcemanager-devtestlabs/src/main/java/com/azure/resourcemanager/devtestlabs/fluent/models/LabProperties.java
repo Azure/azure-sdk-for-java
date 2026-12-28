@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.devtestlabs.models.EnvironmentPermission;
 import com.azure.resourcemanager.devtestlabs.models.LabAnnouncementProperties;
@@ -450,12 +449,8 @@ public final class LabProperties implements JsonSerializable<LabProperties> {
      * @throws IOException If an error occurs while reading the LabProperties.
      */
     public static LabProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            LabProperties deserializedLabProperties = new LabProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.devtestlabs.implementation.ResourceManagerUtils.readObject(jsonReader,
+            LabProperties::new, (deserializedLabProperties, fieldName, reader) -> {
                 if ("defaultStorageAccount".equals(fieldName)) {
                     deserializedLabProperties.defaultStorageAccount = reader.getString();
                 } else if ("defaultPremiumStorageAccount".equals(fieldName)) {
@@ -506,9 +501,6 @@ public final class LabProperties implements JsonSerializable<LabProperties> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedLabProperties;
-        });
+            });
     }
 }

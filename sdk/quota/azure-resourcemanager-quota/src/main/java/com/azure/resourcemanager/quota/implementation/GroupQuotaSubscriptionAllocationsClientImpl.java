@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.quota.implementation;
 
+import static com.azure.resourcemanager.quota.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.quota.fluent.GroupQuotaSubscriptionAllocationsClient;
 import com.azure.resourcemanager.quota.fluent.models.SubscriptionQuotaAllocationsListInner;
 import reactor.core.publisher.Mono;
@@ -78,6 +79,8 @@ public final class GroupQuotaSubscriptionAllocationsClientImpl implements GroupQ
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets all the quota allocated to a subscription for the specified resource provider and location for resource
      * names passed in $filter=resourceName eq {SKU}. This will include the GroupQuota and total quota allocated to the
@@ -98,12 +101,9 @@ public final class GroupQuotaSubscriptionAllocationsClientImpl implements GroupQ
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SubscriptionQuotaAllocationsListInner>> listWithResponseAsync(String managementGroupId,
         String groupQuotaName, String resourceProviderName, String location) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(), managementGroupId,
-                    this.client.getSubscriptionId(), groupQuotaName, resourceProviderName, location, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
+            managementGroupId, this.client.getSubscriptionId(), groupQuotaName, resourceProviderName, location,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -133,9 +133,8 @@ public final class GroupQuotaSubscriptionAllocationsClientImpl implements GroupQ
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SubscriptionQuotaAllocationsListInner> listWithResponse(String managementGroupId,
         String groupQuotaName, String resourceProviderName, String location, Context context) {
-        final String accept = "application/json";
         return service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), managementGroupId,
-            this.client.getSubscriptionId(), groupQuotaName, resourceProviderName, location, accept, context);
+            this.client.getSubscriptionId(), groupQuotaName, resourceProviderName, location, APPLICATION_JSON, context);
     }
 
     @Override

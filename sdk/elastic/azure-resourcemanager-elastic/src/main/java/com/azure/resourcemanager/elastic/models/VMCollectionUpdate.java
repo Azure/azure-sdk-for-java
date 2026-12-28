@@ -7,7 +7,6 @@ package com.azure.resourcemanager.elastic.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,12 +91,8 @@ public final class VMCollectionUpdate implements JsonSerializable<VMCollectionUp
      * @throws IOException If an error occurs while reading the VMCollectionUpdate.
      */
     public static VMCollectionUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VMCollectionUpdate deserializedVMCollectionUpdate = new VMCollectionUpdate();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.elastic.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VMCollectionUpdate::new, (deserializedVMCollectionUpdate, fieldName, reader) -> {
                 if ("vmResourceId".equals(fieldName)) {
                     deserializedVMCollectionUpdate.vmResourceId = reader.getString();
                 } else if ("operationName".equals(fieldName)) {
@@ -105,9 +100,6 @@ public final class VMCollectionUpdate implements JsonSerializable<VMCollectionUp
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVMCollectionUpdate;
-        });
+            });
     }
 }

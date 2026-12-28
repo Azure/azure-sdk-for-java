@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.consumption.implementation;
 
+import static com.azure.resourcemanager.consumption.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.consumption.fluent.BalancesClient;
 import com.azure.resourcemanager.consumption.fluent.models.BalanceInner;
 import reactor.core.publisher.Mono;
@@ -91,6 +92,8 @@ public final class BalancesClientImpl implements BalancesClient {
             Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets the balances for a scope by billingAccountId. Balances are available via this API only for May 1, 2014 or
      * later.
@@ -104,11 +107,8 @@ public final class BalancesClientImpl implements BalancesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<BalanceInner>> getByBillingAccountWithResponseAsync(String billingAccountId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByBillingAccount(this.client.getEndpoint(), this.client.getApiVersion(),
-                billingAccountId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getByBillingAccount(this.client.getEndpoint(),
+            this.client.getApiVersion(), billingAccountId, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -129,9 +129,8 @@ public final class BalancesClientImpl implements BalancesClient {
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BalanceInner> getByBillingAccountWithResponse(String billingAccountId, Context context) {
-        final String accept = "application/json";
         return service.getByBillingAccountSync(this.client.getEndpoint(), this.client.getApiVersion(), billingAccountId,
-            accept, context);
+            APPLICATION_JSON, context);
     }
 
     @Override
@@ -155,11 +154,10 @@ public final class BalancesClientImpl implements BalancesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<BalanceInner>> getForBillingPeriodByBillingAccountWithResponseAsync(String billingAccountId,
         String billingPeriodName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getForBillingPeriodByBillingAccount(this.client.getEndpoint(),
-                this.client.getApiVersion(), billingAccountId, billingPeriodName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getForBillingPeriodByBillingAccount(this.client.getEndpoint(),
+                this.client.getApiVersion(), billingAccountId, billingPeriodName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -184,9 +182,8 @@ public final class BalancesClientImpl implements BalancesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BalanceInner> getForBillingPeriodByBillingAccountWithResponse(String billingAccountId,
         String billingPeriodName, Context context) {
-        final String accept = "application/json";
         return service.getForBillingPeriodByBillingAccountSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            billingAccountId, billingPeriodName, accept, context);
+            billingAccountId, billingPeriodName, APPLICATION_JSON, context);
     }
 
     @Override

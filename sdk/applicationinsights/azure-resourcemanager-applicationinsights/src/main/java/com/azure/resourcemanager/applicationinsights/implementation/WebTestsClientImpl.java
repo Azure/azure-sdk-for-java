@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.applicationinsights.implementation;
 
+import static com.azure.resourcemanager.applicationinsights.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.applicationinsights.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,12 +26,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.applicationinsights.fluent.WebTestsClient;
 import com.azure.resourcemanager.applicationinsights.fluent.models.WebTestInner;
 import com.azure.resourcemanager.applicationinsights.implementation.models.WebTestListResult;
@@ -237,6 +238,10 @@ public final class WebTestsClientImpl implements WebTestsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String TWO_ZERO_TWO_TWO_ZERO_SIX_ONE_FIVE = "2022-06-15";
+
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a specific Application Insights web test definition.
      * 
@@ -251,12 +256,10 @@ public final class WebTestsClientImpl implements WebTestsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<WebTestInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String webTestName) {
-        final String apiVersion = "2022-06-15";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, webTestName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_TWO_ZERO_SIX_ONE_FIVE,
+                this.client.getSubscriptionId(), resourceGroupName, webTestName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -279,10 +282,8 @@ public final class WebTestsClientImpl implements WebTestsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<WebTestInner> getByResourceGroupWithResponse(String resourceGroupName, String webTestName,
         Context context) {
-        final String apiVersion = "2022-06-15";
-        final String accept = "application/json";
-        return service.getByResourceGroupSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, webTestName, accept, context);
+        return service.getByResourceGroupSync(this.client.getEndpoint(), TWO_ZERO_TWO_TWO_ZERO_SIX_ONE_FIVE,
+            this.client.getSubscriptionId(), resourceGroupName, webTestName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -307,14 +308,9 @@ public final class WebTestsClientImpl implements WebTestsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<WebTestInner>> createOrUpdateWithResponseAsync(String resourceGroupName, String webTestName,
         WebTestInner webTestDefinition) {
-        final String apiVersion = "2022-06-15";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, webTestName, contentType, accept, webTestDefinition,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(),
+            TWO_ZERO_TWO_TWO_ZERO_SIX_ONE_FIVE, this.client.getSubscriptionId(), resourceGroupName, webTestName,
+            APPLICATION_JSON, APPLICATION_JSON, webTestDefinition, context), () -> this.client.getContext());
     }
 
     /**
@@ -340,11 +336,9 @@ public final class WebTestsClientImpl implements WebTestsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<WebTestInner> createOrUpdateWithResponse(String resourceGroupName, String webTestName,
         WebTestInner webTestDefinition, Context context) {
-        final String apiVersion = "2022-06-15";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, webTestName, contentType, accept, webTestDefinition, context);
+        return service.createOrUpdateSync(this.client.getEndpoint(), TWO_ZERO_TWO_TWO_ZERO_SIX_ONE_FIVE,
+            this.client.getSubscriptionId(), resourceGroupName, webTestName, APPLICATION_JSON, APPLICATION_JSON,
+            webTestDefinition, context);
     }
 
     @Override
@@ -368,14 +362,9 @@ public final class WebTestsClientImpl implements WebTestsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<WebTestInner>> updateTagsWithResponseAsync(String resourceGroupName, String webTestName,
         TagsResource webTestTags) {
-        final String apiVersion = "2022-06-15";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.updateTags(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                    resourceGroupName, webTestName, contentType, accept, webTestTags, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.updateTags(this.client.getEndpoint(), TWO_ZERO_TWO_TWO_ZERO_SIX_ONE_FIVE,
+            this.client.getSubscriptionId(), resourceGroupName, webTestName, APPLICATION_JSON, APPLICATION_JSON,
+            webTestTags, context), () -> this.client.getContext());
     }
 
     /**
@@ -399,11 +388,9 @@ public final class WebTestsClientImpl implements WebTestsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<WebTestInner> updateTagsWithResponse(String resourceGroupName, String webTestName,
         TagsResource webTestTags, Context context) {
-        final String apiVersion = "2022-06-15";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateTagsSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, webTestName, contentType, accept, webTestTags, context);
+        return service.updateTagsSync(this.client.getEndpoint(), TWO_ZERO_TWO_TWO_ZERO_SIX_ONE_FIVE,
+            this.client.getSubscriptionId(), resourceGroupName, webTestName, APPLICATION_JSON, APPLICATION_JSON,
+            webTestTags, context);
     }
 
     @Override
@@ -424,11 +411,10 @@ public final class WebTestsClientImpl implements WebTestsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String webTestName) {
-        final String apiVersion = "2022-06-15";
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, webTestName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_TWO_ZERO_SIX_ONE_FIVE,
+                this.client.getSubscriptionId(), resourceGroupName, webTestName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -449,9 +435,8 @@ public final class WebTestsClientImpl implements WebTestsClient {
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String resourceGroupName, String webTestName, Context context) {
-        final String apiVersion = "2022-06-15";
-        return service.deleteSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, webTestName, context);
+        return service.deleteSync(this.client.getEndpoint(), TWO_ZERO_TWO_TWO_ZERO_SIX_ONE_FIVE,
+            this.client.getSubscriptionId(), resourceGroupName, webTestName, context);
     }
 
     @Override
@@ -472,14 +457,12 @@ public final class WebTestsClientImpl implements WebTestsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<WebTestInner>> listByResourceGroupSinglePageAsync(String resourceGroupName) {
-        final String apiVersion = "2022-06-15";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, accept, context))
-            .<PagedResponse<WebTestInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_TWO_ZERO_SIX_ONE_FIVE,
+                    this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -502,21 +485,6 @@ public final class WebTestsClientImpl implements WebTestsClient {
      * Get all Application Insights web tests defined for the specified resource group.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all Application Insights web tests defined for the specified resource group along with
-     * {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<WebTestInner> listByResourceGroupSinglePage(String resourceGroupName) {
-        return listByResourceGroupSinglePage(resourceGroupName, Context.NONE);
-    }
-
-    /**
-     * Get all Application Insights web tests defined for the specified resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -526,12 +494,10 @@ public final class WebTestsClientImpl implements WebTestsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<WebTestInner> listByResourceGroupSinglePage(String resourceGroupName, Context context) {
-        final String apiVersion = "2022-06-15";
-        final String accept = "application/json";
-        Response<WebTestListResult> res = service.listByResourceGroupSync(this.client.getEndpoint(), apiVersion,
-            this.client.getSubscriptionId(), resourceGroupName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<WebTestListResult> res
+            = service.listByResourceGroupSync(this.client.getEndpoint(), TWO_ZERO_TWO_TWO_ZERO_SIX_ONE_FIVE,
+                this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -557,14 +523,12 @@ public final class WebTestsClientImpl implements WebTestsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<WebTestInner>> listSinglePageAsync() {
-        final String apiVersion = "2022-06-15";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                accept, context))
-            .<PagedResponse<WebTestInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), TWO_ZERO_TWO_TWO_ZERO_SIX_ONE_FIVE, this.client.getSubscriptionId(),
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -583,19 +547,6 @@ public final class WebTestsClientImpl implements WebTestsClient {
     /**
      * Get all Application Insights web test definitions for the specified subscription.
      * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all Application Insights web test definitions for the specified subscription along with
-     * {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<WebTestInner> listSinglePage() {
-        return listSinglePage(Context.NONE);
-    }
-
-    /**
-     * Get all Application Insights web test definitions for the specified subscription.
-     * 
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -605,12 +556,9 @@ public final class WebTestsClientImpl implements WebTestsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<WebTestInner> listSinglePage(Context context) {
-        final String apiVersion = "2022-06-15";
-        final String accept = "application/json";
-        Response<WebTestListResult> res
-            = service.listSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<WebTestListResult> res = service.listSync(this.client.getEndpoint(),
+            TWO_ZERO_TWO_TWO_ZERO_SIX_ONE_FIVE, this.client.getSubscriptionId(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -639,14 +587,12 @@ public final class WebTestsClientImpl implements WebTestsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<WebTestInner>> listByComponentSinglePageAsync(String componentName,
         String resourceGroupName) {
-        final String apiVersion = "2022-06-15";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByComponent(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), componentName, resourceGroupName, accept, context))
-            .<PagedResponse<WebTestInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByComponent(this.client.getEndpoint(), TWO_ZERO_TWO_TWO_ZERO_SIX_ONE_FIVE,
+                    this.client.getSubscriptionId(), componentName, resourceGroupName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -671,21 +617,6 @@ public final class WebTestsClientImpl implements WebTestsClient {
      * 
      * @param componentName The name of the Application Insights component resource.
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all Application Insights web tests defined for the specified component along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<WebTestInner> listByComponentSinglePage(String componentName, String resourceGroupName) {
-        return listByComponentSinglePage(componentName, resourceGroupName, Context.NONE);
-    }
-
-    /**
-     * Get all Application Insights web tests defined for the specified component.
-     * 
-     * @param componentName The name of the Application Insights component resource.
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -695,12 +626,10 @@ public final class WebTestsClientImpl implements WebTestsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<WebTestInner> listByComponentSinglePage(String componentName, String resourceGroupName,
         Context context) {
-        final String apiVersion = "2022-06-15";
-        final String accept = "application/json";
-        Response<WebTestListResult> res = service.listByComponentSync(this.client.getEndpoint(), apiVersion,
-            this.client.getSubscriptionId(), componentName, resourceGroupName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<WebTestListResult> res
+            = service.listByComponentSync(this.client.getEndpoint(), TWO_ZERO_TWO_TWO_ZERO_SIX_ONE_FIVE,
+                this.client.getSubscriptionId(), componentName, resourceGroupName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -729,13 +658,10 @@ public final class WebTestsClientImpl implements WebTestsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<WebTestInner>> listByResourceGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<WebTestInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -766,11 +692,9 @@ public final class WebTestsClientImpl implements WebTestsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<WebTestInner> listByResourceGroupNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<WebTestListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -785,11 +709,10 @@ public final class WebTestsClientImpl implements WebTestsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<WebTestInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<WebTestInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -820,10 +743,9 @@ public final class WebTestsClientImpl implements WebTestsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<WebTestInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
-        Response<WebTestListResult> res = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<WebTestListResult> res
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -838,12 +760,10 @@ public final class WebTestsClientImpl implements WebTestsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<WebTestInner>> listByComponentNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByComponentNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<WebTestInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByComponentNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -872,10 +792,8 @@ public final class WebTestsClientImpl implements WebTestsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<WebTestInner> listByComponentNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<WebTestListResult> res
-            = service.listByComponentNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByComponentNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

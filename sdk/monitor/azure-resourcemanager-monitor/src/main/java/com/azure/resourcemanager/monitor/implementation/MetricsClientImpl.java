@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.monitor.implementation;
 
+import static com.azure.resourcemanager.monitor.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.monitor.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -22,7 +25,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.monitor.fluent.MetricsClient;
 import com.azure.resourcemanager.monitor.fluent.models.ResponseInner;
 import com.azure.resourcemanager.monitor.models.MetricResultType;
@@ -111,29 +113,39 @@ public final class MetricsClientImpl implements MetricsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String TWO_ZERO_TWO_FOUR_ZERO_TWO_ZERO_ONE = "2024-02-01";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ResponseInner>> listAtSubscriptionScopeWithResponseAsync(String region, String timespan,
         Duration interval, String metricnames, String aggregation, Integer top, String orderBy, String filter,
         MetricResultType resultType, String metricnamespace, Boolean autoAdjustTimegrain, Boolean validateDimensions,
         String rollupby) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(region, "region")) != null) {
+            return Mono.error(validationError);
         }
-        if (region == null) {
-            return Mono.error(new IllegalArgumentException("Parameter region is required and cannot be null."));
-        }
-        final String apiVersion = "2024-02-01";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listAtSubscriptionScope(this.client.getEndpoint(), apiVersion,
-            this.client.getSubscriptionId(), region, timespan, interval, metricnames, aggregation, top, orderBy, filter,
-            resultType, metricnamespace, autoAdjustTimegrain, validateDimensions, rollupby, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listAtSubscriptionScope(this.client.getEndpoint(),
+            TWO_ZERO_TWO_FOUR_ZERO_TWO_ZERO_ONE, this.client.getSubscriptionId(), region, timespan, interval,
+            metricnames, aggregation, top, orderBy, filter, resultType, metricnamespace, autoAdjustTimegrain,
+            validateDimensions, rollupby, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -184,23 +196,17 @@ public final class MetricsClientImpl implements MetricsClient {
         Duration interval, String metricnames, String aggregation, Integer top, String orderBy, String filter,
         MetricResultType resultType, String metricnamespace, Boolean autoAdjustTimegrain, Boolean validateDimensions,
         String rollupby, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(region, "region")) != null) {
+            return Mono.error(validationError);
         }
-        if (region == null) {
-            return Mono.error(new IllegalArgumentException("Parameter region is required and cannot be null."));
-        }
-        final String apiVersion = "2024-02-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listAtSubscriptionScope(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            region, timespan, interval, metricnames, aggregation, top, orderBy, filter, resultType, metricnamespace,
-            autoAdjustTimegrain, validateDimensions, rollupby, accept, context);
+        return service.listAtSubscriptionScope(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ZERO_TWO_ZERO_ONE,
+            this.client.getSubscriptionId(), region, timespan, interval, metricnames, aggregation, top, orderBy, filter,
+            resultType, metricnamespace, autoAdjustTimegrain, validateDimensions, rollupby, APPLICATION_JSON, context);
     }
 
     @Override
@@ -260,28 +266,20 @@ public final class MetricsClientImpl implements MetricsClient {
         Duration interval, String metricnames, String aggregation, Integer top, String orderBy, String filter,
         MetricResultType resultType, String metricnamespace, Boolean autoAdjustTimegrain, Boolean validateDimensions,
         String rollupby, SubscriptionScopeMetricsRequestBodyParameters body) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        if (region == null) {
-            return Mono.error(new IllegalArgumentException("Parameter region is required and cannot be null."));
+        if ((validationError = validateNotNull(region, "region")) != null) {
+            return Mono.error(validationError);
         }
         if (body != null) {
             body.validate();
         }
-        final String apiVersion = "2024-02-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listAtSubscriptionScopePost(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), region, timespan, interval, metricnames, aggregation, top, orderBy,
-                filter, resultType, metricnamespace, autoAdjustTimegrain, validateDimensions, rollupby, accept, body,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listAtSubscriptionScopePost(this.client.getEndpoint(),
+            TWO_ZERO_TWO_FOUR_ZERO_TWO_ZERO_ONE, this.client.getSubscriptionId(), region, timespan, interval,
+            metricnames, aggregation, top, orderBy, filter, resultType, metricnamespace, autoAdjustTimegrain,
+            validateDimensions, rollupby, APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -334,26 +332,21 @@ public final class MetricsClientImpl implements MetricsClient {
         Duration interval, String metricnames, String aggregation, Integer top, String orderBy, String filter,
         MetricResultType resultType, String metricnamespace, Boolean autoAdjustTimegrain, Boolean validateDimensions,
         String rollupby, SubscriptionScopeMetricsRequestBodyParameters body, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        if (region == null) {
-            return Mono.error(new IllegalArgumentException("Parameter region is required and cannot be null."));
+        if ((validationError = validateNotNull(region, "region")) != null) {
+            return Mono.error(validationError);
         }
         if (body != null) {
             body.validate();
         }
-        final String apiVersion = "2024-02-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listAtSubscriptionScopePost(this.client.getEndpoint(), apiVersion,
+        return service.listAtSubscriptionScopePost(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ZERO_TWO_ZERO_ONE,
             this.client.getSubscriptionId(), region, timespan, interval, metricnames, aggregation, top, orderBy, filter,
-            resultType, metricnamespace, autoAdjustTimegrain, validateDimensions, rollupby, accept, body, context);
+            resultType, metricnamespace, autoAdjustTimegrain, validateDimensions, rollupby, APPLICATION_JSON, body,
+            context);
     }
 
     @Override
@@ -414,20 +407,18 @@ public final class MetricsClientImpl implements MetricsClient {
     public Mono<Response<ResponseInner>> listWithResponseAsync(String resourceUri, String timespan, Duration interval,
         String metricnames, String aggregation, Integer top, String orderBy, String filter, ResultType resultType,
         String metricnamespace, Boolean autoAdjustTimegrain, Boolean validateDimensions, String rollupby) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceUri == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceUri is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceUri, "resourceUri")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2024-02-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), apiVersion, resourceUri, timespan, interval,
-                metricnames, aggregation, top, orderBy, filter, resultType, metricnamespace, autoAdjustTimegrain,
-                validateDimensions, rollupby, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.list(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ZERO_TWO_ZERO_ONE, resourceUri,
+                timespan, interval, metricnames, aggregation, top, orderBy, filter, resultType, metricnamespace,
+                autoAdjustTimegrain, validateDimensions, rollupby, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -478,19 +469,17 @@ public final class MetricsClientImpl implements MetricsClient {
         String metricnames, String aggregation, Integer top, String orderBy, String filter, ResultType resultType,
         String metricnamespace, Boolean autoAdjustTimegrain, Boolean validateDimensions, String rollupby,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceUri == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceUri is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceUri, "resourceUri")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2024-02-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.list(this.client.getEndpoint(), apiVersion, resourceUri, timespan, interval, metricnames,
-            aggregation, top, orderBy, filter, resultType, metricnamespace, autoAdjustTimegrain, validateDimensions,
-            rollupby, accept, context);
+        return service.list(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ZERO_TWO_ZERO_ONE, resourceUri, timespan,
+            interval, metricnames, aggregation, top, orderBy, filter, resultType, metricnamespace, autoAdjustTimegrain,
+            validateDimensions, rollupby, APPLICATION_JSON, context);
     }
 
     @Override

@@ -7,7 +7,6 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -79,11 +78,8 @@ public final class SingleVectorFieldResult implements JsonSerializable<SingleVec
      */
     @Generated
     public static SingleVectorFieldResult fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SingleVectorFieldResult deserializedSingleVectorFieldResult = new SingleVectorFieldResult();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.search.documents.implementation.ClientUtils.readObject(jsonReader,
+            SingleVectorFieldResult::new, (deserializedSingleVectorFieldResult, fieldName, reader) -> {
                 if ("searchScore".equals(fieldName)) {
                     deserializedSingleVectorFieldResult.searchScore = reader.getNullable(JsonReader::getDouble);
                 } else if ("vectorSimilarity".equals(fieldName)) {
@@ -91,8 +87,6 @@ public final class SingleVectorFieldResult implements JsonSerializable<SingleVec
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedSingleVectorFieldResult;
-        });
+            });
     }
 }

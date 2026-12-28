@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.cosmos.implementation;
 
+import static com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,7 +27,6 @@ import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.cosmos.fluent.ThroughputPoolAccountsClient;
@@ -98,36 +100,36 @@ public final class ThroughputPoolAccountsClientImpl implements ThroughputPoolAcc
             @PathParam("throughputPoolAccountName") String throughputPoolAccountName, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ThroughputPoolAccountResourceInner>> getWithResponseAsync(String resourceGroupName,
         String throughputPoolName, String throughputPoolAccountName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(throughputPoolName, "throughputPoolName")) != null) {
+            return Mono.error(validationError);
         }
-        if (throughputPoolName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter throughputPoolName is required and cannot be null."));
+        if ((validationError = validateNotNull(throughputPoolAccountName, "throughputPoolAccountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (throughputPoolAccountName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter throughputPoolAccountName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, throughputPoolName, throughputPoolAccountName,
-                accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, throughputPoolName, throughputPoolAccountName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -146,30 +148,22 @@ public final class ThroughputPoolAccountsClientImpl implements ThroughputPoolAcc
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ThroughputPoolAccountResourceInner>> getWithResponseAsync(String resourceGroupName,
         String throughputPoolName, String throughputPoolAccountName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(throughputPoolName, "throughputPoolName")) != null) {
+            return Mono.error(validationError);
         }
-        if (throughputPoolName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter throughputPoolName is required and cannot be null."));
+        if ((validationError = validateNotNull(throughputPoolAccountName, "throughputPoolAccountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (throughputPoolAccountName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter throughputPoolAccountName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.get(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, throughputPoolName, throughputPoolAccountName, accept, context);
+            resourceGroupName, throughputPoolName, throughputPoolAccountName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -199,38 +193,27 @@ public final class ThroughputPoolAccountsClientImpl implements ThroughputPoolAcc
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> createWithResponseAsync(String resourceGroupName, String throughputPoolName,
         String throughputPoolAccountName, ThroughputPoolAccountResourceInner body) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(throughputPoolName, "throughputPoolName")) != null) {
+            return Mono.error(validationError);
         }
-        if (throughputPoolName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter throughputPoolName is required and cannot be null."));
+        if ((validationError = validateNotNull(throughputPoolAccountName, "throughputPoolAccountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (throughputPoolAccountName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter throughputPoolAccountName is required and cannot be null."));
-        }
-        if (body == null) {
-            return Mono.error(new IllegalArgumentException("Parameter body is required and cannot be null."));
+        if ((validationError = validateNotNull(body, "body")) != null) {
+            return Mono.error(validationError);
         } else {
             body.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, throughputPoolName, throughputPoolAccountName,
-                contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, throughputPoolName, throughputPoolAccountName,
+            APPLICATION_JSON, APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -252,36 +235,28 @@ public final class ThroughputPoolAccountsClientImpl implements ThroughputPoolAcc
     private Mono<Response<Flux<ByteBuffer>>> createWithResponseAsync(String resourceGroupName,
         String throughputPoolName, String throughputPoolAccountName, ThroughputPoolAccountResourceInner body,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(throughputPoolName, "throughputPoolName")) != null) {
+            return Mono.error(validationError);
         }
-        if (throughputPoolName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter throughputPoolName is required and cannot be null."));
+        if ((validationError = validateNotNull(throughputPoolAccountName, "throughputPoolAccountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (throughputPoolAccountName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter throughputPoolAccountName is required and cannot be null."));
-        }
-        if (body == null) {
-            return Mono.error(new IllegalArgumentException("Parameter body is required and cannot be null."));
+        if ((validationError = validateNotNull(body, "body")) != null) {
+            return Mono.error(validationError);
         } else {
             body.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.create(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, throughputPoolName, throughputPoolAccountName, contentType, accept, body, context);
+            resourceGroupName, throughputPoolName, throughputPoolAccountName, APPLICATION_JSON, APPLICATION_JSON, body,
+            context);
     }
 
     @Override
@@ -387,29 +362,22 @@ public final class ThroughputPoolAccountsClientImpl implements ThroughputPoolAcc
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String throughputPoolName,
         String throughputPoolAccountName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(throughputPoolName, "throughputPoolName")) != null) {
+            return Mono.error(validationError);
         }
-        if (throughputPoolName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter throughputPoolName is required and cannot be null."));
+        if ((validationError = validateNotNull(throughputPoolAccountName, "throughputPoolAccountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (throughputPoolAccountName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter throughputPoolAccountName is required and cannot be null."));
-        }
-        return FluxUtil.withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, throughputPoolName, throughputPoolAccountName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, throughputPoolName, throughputPoolAccountName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -427,25 +395,18 @@ public final class ThroughputPoolAccountsClientImpl implements ThroughputPoolAcc
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String throughputPoolName, String throughputPoolAccountName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(throughputPoolName, "throughputPoolName")) != null) {
+            return Mono.error(validationError);
         }
-        if (throughputPoolName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter throughputPoolName is required and cannot be null."));
-        }
-        if (throughputPoolAccountName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter throughputPoolAccountName is required and cannot be null."));
+        if ((validationError = validateNotNull(throughputPoolAccountName, "throughputPoolAccountName")) != null) {
+            return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
         return service.delete(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),

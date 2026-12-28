@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.consumption.implementation;
 
+import static com.azure.resourcemanager.consumption.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.consumption.fluent.ReservationRecommendationDetailsClient;
 import com.azure.resourcemanager.consumption.fluent.models.ReservationRecommendationDetailsModelInner;
 import com.azure.resourcemanager.consumption.models.LookBackPeriod;
@@ -85,6 +86,8 @@ public final class ReservationRecommendationDetailsClientImpl implements Reserva
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Details of a reservation recommendation for what-if analysis of reserved instances.
      * 
@@ -113,11 +116,10 @@ public final class ReservationRecommendationDetailsClientImpl implements Reserva
     private Mono<Response<ReservationRecommendationDetailsModelInner>> getWithResponseAsync(String resourceScope,
         Scope scope, String region, Term term, LookBackPeriod lookBackPeriod, String product, String filter,
         String managementGroupId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), resourceScope,
-                scope, region, term, lookBackPeriod, product, filter, managementGroupId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), resourceScope, scope, region,
+                term, lookBackPeriod, product, filter, managementGroupId, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -154,9 +156,8 @@ public final class ReservationRecommendationDetailsClientImpl implements Reserva
     public Response<ReservationRecommendationDetailsModelInner> getWithResponse(String resourceScope, Scope scope,
         String region, Term term, LookBackPeriod lookBackPeriod, String product, String filter,
         String managementGroupId, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceScope, scope, region,
-            term, lookBackPeriod, product, filter, managementGroupId, accept, context);
+            term, lookBackPeriod, product, filter, managementGroupId, APPLICATION_JSON, context);
     }
 
     @Override

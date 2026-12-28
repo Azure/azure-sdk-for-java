@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -143,11 +142,8 @@ public final class KnowledgeSourceFile implements JsonSerializable<KnowledgeSour
      */
     @Generated
     public static KnowledgeSourceFile fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            KnowledgeSourceFile deserializedKnowledgeSourceFile = new KnowledgeSourceFile();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.search.documents.implementation.ClientUtils.readObject(jsonReader, KnowledgeSourceFile::new,
+            (deserializedKnowledgeSourceFile, fieldName, reader) -> {
                 if ("fileId".equals(fieldName)) {
                     deserializedKnowledgeSourceFile.fileId = reader.getString();
                 } else if ("fileName".equals(fieldName)) {
@@ -175,9 +171,7 @@ public final class KnowledgeSourceFile implements JsonSerializable<KnowledgeSour
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedKnowledgeSourceFile;
-        });
+            });
     }
 
     /*

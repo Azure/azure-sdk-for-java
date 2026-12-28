@@ -7,7 +7,6 @@ package com.azure.resourcemanager.deviceregistry.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -93,12 +92,8 @@ public final class DiscoveredMessagingEndpoints implements JsonSerializable<Disc
      * @throws IOException If an error occurs while reading the DiscoveredMessagingEndpoints.
      */
     public static DiscoveredMessagingEndpoints fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DiscoveredMessagingEndpoints deserializedDiscoveredMessagingEndpoints = new DiscoveredMessagingEndpoints();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.deviceregistry.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DiscoveredMessagingEndpoints::new, (deserializedDiscoveredMessagingEndpoints, fieldName, reader) -> {
                 if ("inbound".equals(fieldName)) {
                     Map<String, DiscoveredInboundEndpoints> inbound
                         = reader.readMap(reader1 -> DiscoveredInboundEndpoints.fromJson(reader1));
@@ -108,9 +103,6 @@ public final class DiscoveredMessagingEndpoints implements JsonSerializable<Disc
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDiscoveredMessagingEndpoints;
-        });
+            });
     }
 }

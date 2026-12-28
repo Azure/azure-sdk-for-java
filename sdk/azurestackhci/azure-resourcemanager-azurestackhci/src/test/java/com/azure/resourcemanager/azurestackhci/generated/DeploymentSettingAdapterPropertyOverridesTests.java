@@ -11,23 +11,23 @@ import org.junit.jupiter.api.Assertions;
 public final class DeploymentSettingAdapterPropertyOverridesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        DeploymentSettingAdapterPropertyOverrides model = BinaryData
-            .fromString("{\"jumboPacket\":\"doaon\",\"networkDirect\":\"jcntuj\",\"networkDirectTechnology\":\"c\"}")
+        DeploymentSettingAdapterPropertyOverrides model = BinaryData.fromString(
+            "{\"jumboPacket\":\"gebdunygaeq\",\"networkDirect\":\"bqfatpxllrxcyjmo\",\"networkDirectTechnology\":\"su\"}")
             .toObject(DeploymentSettingAdapterPropertyOverrides.class);
-        Assertions.assertEquals("doaon", model.jumboPacket());
-        Assertions.assertEquals("jcntuj", model.networkDirect());
-        Assertions.assertEquals("c", model.networkDirectTechnology());
+        Assertions.assertEquals("gebdunygaeq", model.jumboPacket());
+        Assertions.assertEquals("bqfatpxllrxcyjmo", model.networkDirect());
+        Assertions.assertEquals("su", model.networkDirectTechnology());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         DeploymentSettingAdapterPropertyOverrides model
-            = new DeploymentSettingAdapterPropertyOverrides().withJumboPacket("doaon")
-                .withNetworkDirect("jcntuj")
-                .withNetworkDirectTechnology("c");
+            = new DeploymentSettingAdapterPropertyOverrides().withJumboPacket("gebdunygaeq")
+                .withNetworkDirect("bqfatpxllrxcyjmo")
+                .withNetworkDirectTechnology("su");
         model = BinaryData.fromObject(model).toObject(DeploymentSettingAdapterPropertyOverrides.class);
-        Assertions.assertEquals("doaon", model.jumboPacket());
-        Assertions.assertEquals("jcntuj", model.networkDirect());
-        Assertions.assertEquals("c", model.networkDirectTechnology());
+        Assertions.assertEquals("gebdunygaeq", model.jumboPacket());
+        Assertions.assertEquals("bqfatpxllrxcyjmo", model.networkDirect());
+        Assertions.assertEquals("su", model.networkDirectTechnology());
     }
 }

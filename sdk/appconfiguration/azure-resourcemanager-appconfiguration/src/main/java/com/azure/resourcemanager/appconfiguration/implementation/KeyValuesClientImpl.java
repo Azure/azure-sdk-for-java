@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.appconfiguration.implementation;
 
+import static com.azure.resourcemanager.appconfiguration.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -25,7 +27,6 @@ import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.appconfiguration.fluent.KeyValuesClient;
@@ -127,6 +128,8 @@ public final class KeyValuesClientImpl implements KeyValuesClient {
             Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets the properties of the specified key-value. NOTE: This operation is intended for use in ARM Template
      * deployments. For all other scenarios involving App Configuration key-values the data plane API should be used
@@ -145,11 +148,9 @@ public final class KeyValuesClientImpl implements KeyValuesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<KeyValueInner>> getWithResponseAsync(String resourceGroupName, String configStoreName,
         String keyValueName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, configStoreName, keyValueName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, configStoreName, keyValueName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -176,9 +177,8 @@ public final class KeyValuesClientImpl implements KeyValuesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<KeyValueInner> getWithResponse(String resourceGroupName, String configStoreName,
         String keyValueName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, configStoreName, keyValueName, accept, context);
+            resourceGroupName, configStoreName, keyValueName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -205,13 +205,9 @@ public final class KeyValuesClientImpl implements KeyValuesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<KeyValueInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String configStoreName, String keyValueName, KeyValueInner keyValueParameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, configStoreName, keyValueName, contentType, accept,
-                keyValueParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, configStoreName, keyValueName, APPLICATION_JSON,
+            APPLICATION_JSON, keyValueParameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -239,11 +235,9 @@ public final class KeyValuesClientImpl implements KeyValuesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<KeyValueInner> createOrUpdateWithResponse(String resourceGroupName, String configStoreName,
         String keyValueName, KeyValueInner keyValueParameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, configStoreName, keyValueName, contentType, accept,
-            keyValueParameters, context);
+            this.client.getSubscriptionId(), resourceGroupName, configStoreName, keyValueName, APPLICATION_JSON,
+            APPLICATION_JSON, keyValueParameters, context);
     }
 
     @Override
@@ -270,10 +264,10 @@ public final class KeyValuesClientImpl implements KeyValuesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String configStoreName,
         String keyValueName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, configStoreName, keyValueName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, configStoreName, keyValueName, context),
+            () -> this.client.getContext());
     }
 
     /**

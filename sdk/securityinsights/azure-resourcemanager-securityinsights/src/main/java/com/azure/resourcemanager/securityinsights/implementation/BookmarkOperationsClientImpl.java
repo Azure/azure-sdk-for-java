@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.securityinsights.implementation;
 
+import static com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.securityinsights.fluent.BookmarkOperationsClient;
 import com.azure.resourcemanager.securityinsights.fluent.models.BookmarkExpandResponseInner;
 import com.azure.resourcemanager.securityinsights.models.BookmarkExpandParameters;
@@ -79,6 +80,8 @@ public final class BookmarkOperationsClientImpl implements BookmarkOperationsCli
             Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Expand an bookmark.
      * 
@@ -95,13 +98,9 @@ public final class BookmarkOperationsClientImpl implements BookmarkOperationsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<BookmarkExpandResponseInner>> expandWithResponseAsync(String resourceGroupName,
         String workspaceName, String bookmarkId, BookmarkExpandParameters parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.expand(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, bookmarkId, contentType, accept,
-                parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.expand(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, bookmarkId, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -127,11 +126,9 @@ public final class BookmarkOperationsClientImpl implements BookmarkOperationsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BookmarkExpandResponseInner> expandWithResponse(String resourceGroupName, String workspaceName,
         String bookmarkId, BookmarkExpandParameters parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.expandSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, bookmarkId, contentType, accept,
-            parameters, context);
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, bookmarkId, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context);
     }
 
     @Override

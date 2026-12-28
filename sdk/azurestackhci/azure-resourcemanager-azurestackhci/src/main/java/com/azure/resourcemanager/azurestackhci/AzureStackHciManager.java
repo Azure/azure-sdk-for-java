@@ -27,6 +27,7 @@ import com.azure.core.util.logging.ClientLogger;
 import com.azure.resourcemanager.azurestackhci.fluent.AzureStackHciManagementClient;
 import com.azure.resourcemanager.azurestackhci.implementation.ArcSettingsImpl;
 import com.azure.resourcemanager.azurestackhci.implementation.AzureStackHciManagementClientBuilder;
+import com.azure.resourcemanager.azurestackhci.implementation.CapacitySettingsImpl;
 import com.azure.resourcemanager.azurestackhci.implementation.ClusterJobsImpl;
 import com.azure.resourcemanager.azurestackhci.implementation.ClustersImpl;
 import com.azure.resourcemanager.azurestackhci.implementation.DeploymentSettingsImpl;
@@ -36,6 +37,8 @@ import com.azure.resourcemanager.azurestackhci.implementation.EdgeMachineDeploym
 import com.azure.resourcemanager.azurestackhci.implementation.EdgeMachineDiskJobsImpl;
 import com.azure.resourcemanager.azurestackhci.implementation.EdgeMachineDiskPrivilegedJobsImpl;
 import com.azure.resourcemanager.azurestackhci.implementation.EdgeMachineDisksImpl;
+import com.azure.resourcemanager.azurestackhci.implementation.EdgeMachineGpuJobsImpl;
+import com.azure.resourcemanager.azurestackhci.implementation.EdgeMachineGpusImpl;
 import com.azure.resourcemanager.azurestackhci.implementation.EdgeMachineJobsImpl;
 import com.azure.resourcemanager.azurestackhci.implementation.EdgeMachineNetworkAdapterJobsImpl;
 import com.azure.resourcemanager.azurestackhci.implementation.EdgeMachineNetworkAdaptersImpl;
@@ -55,6 +58,7 @@ import com.azure.resourcemanager.azurestackhci.implementation.UpdateSummariesOpe
 import com.azure.resourcemanager.azurestackhci.implementation.UpdatesImpl;
 import com.azure.resourcemanager.azurestackhci.implementation.ValidatedSolutionRecipesImpl;
 import com.azure.resourcemanager.azurestackhci.models.ArcSettings;
+import com.azure.resourcemanager.azurestackhci.models.CapacitySettings;
 import com.azure.resourcemanager.azurestackhci.models.ClusterJobs;
 import com.azure.resourcemanager.azurestackhci.models.Clusters;
 import com.azure.resourcemanager.azurestackhci.models.DeploymentSettings;
@@ -64,6 +68,8 @@ import com.azure.resourcemanager.azurestackhci.models.EdgeMachineDeploymentSetti
 import com.azure.resourcemanager.azurestackhci.models.EdgeMachineDiskJobs;
 import com.azure.resourcemanager.azurestackhci.models.EdgeMachineDiskPrivilegedJobs;
 import com.azure.resourcemanager.azurestackhci.models.EdgeMachineDisks;
+import com.azure.resourcemanager.azurestackhci.models.EdgeMachineGpuJobs;
+import com.azure.resourcemanager.azurestackhci.models.EdgeMachineGpus;
 import com.azure.resourcemanager.azurestackhci.models.EdgeMachineJobs;
 import com.azure.resourcemanager.azurestackhci.models.EdgeMachineNetworkAdapterJobs;
 import com.azure.resourcemanager.azurestackhci.models.EdgeMachineNetworkAdapters;
@@ -132,6 +138,12 @@ public final class AzureStackHciManager {
     private OwnershipVouchers ownershipVouchers;
 
     private ClusterJobs clusterJobs;
+
+    private CapacitySettings capacitySettings;
+
+    private EdgeMachineGpus edgeMachineGpus;
+
+    private EdgeMachineGpuJobs edgeMachineGpuJobs;
 
     private EdgeMachineNetworkAdapters edgeMachineNetworkAdapters;
 
@@ -594,6 +606,42 @@ public final class AzureStackHciManager {
             this.clusterJobs = new ClusterJobsImpl(clientObject.getClusterJobs(), this);
         }
         return clusterJobs;
+    }
+
+    /**
+     * Gets the resource collection API of CapacitySettings. It manages CapacitySetting.
+     * 
+     * @return Resource collection API of CapacitySettings.
+     */
+    public CapacitySettings capacitySettings() {
+        if (this.capacitySettings == null) {
+            this.capacitySettings = new CapacitySettingsImpl(clientObject.getCapacitySettings(), this);
+        }
+        return capacitySettings;
+    }
+
+    /**
+     * Gets the resource collection API of EdgeMachineGpus. It manages EdgeMachineGpu.
+     * 
+     * @return Resource collection API of EdgeMachineGpus.
+     */
+    public EdgeMachineGpus edgeMachineGpus() {
+        if (this.edgeMachineGpus == null) {
+            this.edgeMachineGpus = new EdgeMachineGpusImpl(clientObject.getEdgeMachineGpus(), this);
+        }
+        return edgeMachineGpus;
+    }
+
+    /**
+     * Gets the resource collection API of EdgeMachineGpuJobs. It manages EdgeMachineGpuJob.
+     * 
+     * @return Resource collection API of EdgeMachineGpuJobs.
+     */
+    public EdgeMachineGpuJobs edgeMachineGpuJobs() {
+        if (this.edgeMachineGpuJobs == null) {
+            this.edgeMachineGpuJobs = new EdgeMachineGpuJobsImpl(clientObject.getEdgeMachineGpuJobs(), this);
+        }
+        return edgeMachineGpuJobs;
     }
 
     /**

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.managednetworkfabric.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -67,22 +66,15 @@ public final class OptionBLayer3PrefixLimitPatchProperties
      * @throws IOException If an error occurs while reading the OptionBLayer3PrefixLimitPatchProperties.
      */
     public static OptionBLayer3PrefixLimitPatchProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            OptionBLayer3PrefixLimitPatchProperties deserializedOptionBLayer3PrefixLimitPatchProperties
-                = new OptionBLayer3PrefixLimitPatchProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.managednetworkfabric.implementation.ResourceManagerUtils.readObject(jsonReader,
+            OptionBLayer3PrefixLimitPatchProperties::new,
+            (deserializedOptionBLayer3PrefixLimitPatchProperties, fieldName, reader) -> {
                 if ("maximumRoutes".equals(fieldName)) {
                     deserializedOptionBLayer3PrefixLimitPatchProperties.maximumRoutes
                         = reader.getNullable(JsonReader::getInt);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedOptionBLayer3PrefixLimitPatchProperties;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -102,12 +101,8 @@ public final class VirtualHubRoute implements JsonSerializable<VirtualHubRoute> 
      * @throws IOException If an error occurs while reading the VirtualHubRoute.
      */
     public static VirtualHubRoute fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VirtualHubRoute deserializedVirtualHubRoute = new VirtualHubRoute();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VirtualHubRoute::new, (deserializedVirtualHubRoute, fieldName, reader) -> {
                 if ("addressPrefixes".equals(fieldName)) {
                     List<String> addressPrefixes = reader.readArray(reader1 -> reader1.getString());
                     deserializedVirtualHubRoute.addressPrefixes = addressPrefixes;
@@ -116,9 +111,6 @@ public final class VirtualHubRoute implements JsonSerializable<VirtualHubRoute> 
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVirtualHubRoute;
-        });
+            });
     }
 }

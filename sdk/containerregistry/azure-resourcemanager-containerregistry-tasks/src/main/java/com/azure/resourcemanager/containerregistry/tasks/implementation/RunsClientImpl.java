@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.containerregistry.tasks.implementation;
 
+import static com.azure.resourcemanager.containerregistry.tasks.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.containerregistry.tasks.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -22,12 +25,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.containerregistry.tasks.fluent.RunsClient;
 import com.azure.resourcemanager.containerregistry.tasks.fluent.models.RunGetLogResultInner;
 import com.azure.resourcemanager.containerregistry.tasks.fluent.models.RunInner;
@@ -175,6 +176,8 @@ public final class RunsClientImpl implements RunsClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets the detailed information for a given run.
      * 
@@ -189,11 +192,10 @@ public final class RunsClientImpl implements RunsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<RunInner>> getWithResponseAsync(String resourceGroupName, String registryName, String runId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, registryName, runId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, registryName, runId, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -217,9 +219,8 @@ public final class RunsClientImpl implements RunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<RunInner> getWithResponse(String resourceGroupName, String registryName, String runId,
         Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, registryName, runId, accept, context);
+            resourceGroupName, registryName, runId, APPLICATION_JSON, context);
     }
 
     @Override
@@ -243,13 +244,9 @@ public final class RunsClientImpl implements RunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<RunInner>> updateWithResponseAsync(String resourceGroupName, String registryName,
         String runId, RunUpdateParameters runUpdateParameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, registryName, runId, contentType, accept,
-                runUpdateParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, registryName, runId, APPLICATION_JSON, APPLICATION_JSON,
+            runUpdateParameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -275,10 +272,8 @@ public final class RunsClientImpl implements RunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<RunInner> updateWithResponse(String resourceGroupName, String registryName, String runId,
         RunUpdateParameters runUpdateParameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, registryName, runId, contentType, accept,
+            this.client.getSubscriptionId(), resourceGroupName, registryName, runId, APPLICATION_JSON, APPLICATION_JSON,
             runUpdateParameters, context);
     }
 
@@ -305,13 +300,12 @@ public final class RunsClientImpl implements RunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<RunInner>> listSinglePageAsync(String resourceGroupName, String registryName,
         String filter, Integer top) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, registryName, filter, top, accept, context))
-            .<PagedResponse<RunInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, registryName, filter, top, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -359,25 +353,6 @@ public final class RunsClientImpl implements RunsClient {
      * @param filter The runs filter to apply on the operation. Arithmetic operators are not supported. The allowed
      * string function is 'contains'. All logical operators except 'Not', 'Has', 'All' are allowed.
      * @param top $top is supported for get list of runs, which limits the maximum number of runs to return.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all the runs for a registry along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<RunInner> listSinglePage(String resourceGroupName, String registryName, String filter,
-        Integer top) {
-        return listSinglePage(resourceGroupName, registryName, filter, top, Context.NONE);
-    }
-
-    /**
-     * Gets all the runs for a registry.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param registryName The name of the Registry.
-     * @param filter The runs filter to apply on the operation. Arithmetic operators are not supported. The allowed
-     * string function is 'contains'. All logical operators except 'Not', 'Has', 'All' are allowed.
-     * @param top $top is supported for get list of runs, which limits the maximum number of runs to return.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -387,11 +362,9 @@ public final class RunsClientImpl implements RunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<RunInner> listSinglePage(String resourceGroupName, String registryName, String filter,
         Integer top, Context context) {
-        final String accept = "application/json";
         Response<RunListResult> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, registryName, filter, top, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getSubscriptionId(), resourceGroupName, registryName, filter, top, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -424,11 +397,10 @@ public final class RunsClientImpl implements RunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<RunGetLogResultInner>> getLogSasUrlWithResponseAsync(String resourceGroupName,
         String registryName, String runId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getLogSasUrl(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, registryName, runId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getLogSasUrl(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, registryName, runId, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -452,9 +424,8 @@ public final class RunsClientImpl implements RunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<RunGetLogResultInner> getLogSasUrlWithResponse(String resourceGroupName, String registryName,
         String runId, Context context) {
-        final String accept = "application/json";
         return service.getLogSasUrlSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, registryName, runId, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, registryName, runId, APPLICATION_JSON, context);
     }
 
     @Override
@@ -476,10 +447,10 @@ public final class RunsClientImpl implements RunsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> cancelWithResponseAsync(String resourceGroupName, String registryName, String runId) {
-        return FluxUtil
-            .withContext(context -> service.cancel(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, registryName, runId, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.cancel(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, registryName, runId, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -523,11 +494,10 @@ public final class RunsClientImpl implements RunsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<RunInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<RunInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -556,9 +526,8 @@ public final class RunsClientImpl implements RunsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<RunInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
-        Response<RunListResult> res = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<RunListResult> res
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

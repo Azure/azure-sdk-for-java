@@ -59,22 +59,22 @@ public class ThinClientResourceTokenE2ETest extends ThinClientTestBase {
             this.databaseId,
             new CosmosUserProperties().setId(this.userId));
 
-        this.itemPermission = user.createPermission(
+        this.itemPermission = executeControlPlaneWithRetry(() -> user.createPermission(
             new CosmosPermissionProperties()
                 .setId("item-" + UUID.randomUUID())
                 .setPermissionMode(PermissionMode.READ)
                 .setContainerName(this.container.getId())
                 .setResourcePath(ContainerChildResourceType.ITEM, this.itemId)
                 .setResourcePartitionKey(new PartitionKey(this.partitionKeyValue)),
-            null).block().getProperties();
+            null).block()).getProperties();
 
-        this.containerPermission = user.createPermission(
+        this.containerPermission = executeControlPlaneWithRetry(() -> user.createPermission(
             new CosmosPermissionProperties()
                 .setId("container-" + UUID.randomUUID())
                 .setPermissionMode(PermissionMode.READ)
                 .setContainerName(this.container.getId())
                 .setResourcePartitionKey(new PartitionKey(this.partitionKeyValue)),
-            null).block().getProperties();
+            null).block()).getProperties();
     }
 
     @Test(groups = "thinclient", timeOut = TIMEOUT)

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.machinelearning.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,12 +91,8 @@ public final class AutoPauseProperties implements JsonSerializable<AutoPauseProp
      * @throws IOException If an error occurs while reading the AutoPauseProperties.
      */
     public static AutoPauseProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AutoPauseProperties deserializedAutoPauseProperties = new AutoPauseProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.machinelearning.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AutoPauseProperties::new, (deserializedAutoPauseProperties, fieldName, reader) -> {
                 if ("delayInMinutes".equals(fieldName)) {
                     deserializedAutoPauseProperties.delayInMinutes = reader.getNullable(JsonReader::getInt);
                 } else if ("enabled".equals(fieldName)) {
@@ -105,9 +100,6 @@ public final class AutoPauseProperties implements JsonSerializable<AutoPauseProp
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAutoPauseProperties;
-        });
+            });
     }
 }

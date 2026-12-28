@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.securityinsights.implementation;
 
+import static com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.securityinsights.fluent.ResourceProvidersClient;
 import com.azure.resourcemanager.securityinsights.fluent.models.EnrichmentDomainWhoisInner;
 import com.azure.resourcemanager.securityinsights.fluent.models.EnrichmentIpGeodataInner;
@@ -102,6 +103,8 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
             Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get geodata for a single IP address.
      * 
@@ -117,13 +120,9 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<EnrichmentIpGeodataInner>> listGeodataByIpWithResponseAsync(String resourceGroupName,
         String workspaceName, EnrichmentType enrichmentType, EnrichmentIpAddressBody ipAddressBody) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listGeodataByIp(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, enrichmentType, contentType, accept,
-                ipAddressBody, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listGeodataByIp(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, enrichmentType, APPLICATION_JSON,
+            APPLICATION_JSON, ipAddressBody, context), () -> this.client.getContext());
     }
 
     /**
@@ -149,11 +148,9 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<EnrichmentIpGeodataInner> listGeodataByIpWithResponse(String resourceGroupName,
         String workspaceName, EnrichmentType enrichmentType, EnrichmentIpAddressBody ipAddressBody, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.listGeodataByIpSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, enrichmentType, contentType, accept,
-            ipAddressBody, context);
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, enrichmentType, APPLICATION_JSON,
+            APPLICATION_JSON, ipAddressBody, context);
     }
 
     @Override
@@ -180,13 +177,9 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<EnrichmentDomainWhoisInner>> listWhoisByDomainWithResponseAsync(String resourceGroupName,
         String workspaceName, EnrichmentType enrichmentType, EnrichmentDomainBody domainBody) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listWhoisByDomain(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, enrichmentType, contentType, accept,
-                domainBody, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listWhoisByDomain(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, enrichmentType, APPLICATION_JSON,
+            APPLICATION_JSON, domainBody, context), () -> this.client.getContext());
     }
 
     /**
@@ -212,11 +205,9 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<EnrichmentDomainWhoisInner> listWhoisByDomainWithResponse(String resourceGroupName,
         String workspaceName, EnrichmentType enrichmentType, EnrichmentDomainBody domainBody, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.listWhoisByDomainSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, enrichmentType, contentType, accept,
-            domainBody, context);
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, enrichmentType, APPLICATION_JSON,
+            APPLICATION_JSON, domainBody, context);
     }
 
     @Override

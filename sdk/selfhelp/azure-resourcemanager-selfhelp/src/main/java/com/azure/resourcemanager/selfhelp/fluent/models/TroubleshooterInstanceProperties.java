@@ -7,7 +7,6 @@ package com.azure.resourcemanager.selfhelp.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.selfhelp.models.Step;
 import com.azure.resourcemanager.selfhelp.models.TroubleshooterProvisioningState;
@@ -124,13 +123,9 @@ public final class TroubleshooterInstanceProperties implements JsonSerializable<
      * @throws IOException If an error occurs while reading the TroubleshooterInstanceProperties.
      */
     public static TroubleshooterInstanceProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            TroubleshooterInstanceProperties deserializedTroubleshooterInstanceProperties
-                = new TroubleshooterInstanceProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.selfhelp.implementation.ResourceManagerUtils.readObject(jsonReader,
+            TroubleshooterInstanceProperties::new,
+            (deserializedTroubleshooterInstanceProperties, fieldName, reader) -> {
                 if ("solutionId".equals(fieldName)) {
                     deserializedTroubleshooterInstanceProperties.solutionId = reader.getString();
                 } else if ("parameters".equals(fieldName)) {
@@ -145,9 +140,6 @@ public final class TroubleshooterInstanceProperties implements JsonSerializable<
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedTroubleshooterInstanceProperties;
-        });
+            });
     }
 }

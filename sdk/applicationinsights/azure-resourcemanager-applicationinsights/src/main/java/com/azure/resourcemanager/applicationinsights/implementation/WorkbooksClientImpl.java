@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.applicationinsights.implementation;
 
+import static com.azure.resourcemanager.applicationinsights.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.applicationinsights.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,11 +26,9 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.applicationinsights.fluent.WorkbooksClient;
 import com.azure.resourcemanager.applicationinsights.fluent.models.WorkbookInner;
 import com.azure.resourcemanager.applicationinsights.implementation.models.WorkbooksListResult;
@@ -276,6 +277,10 @@ public final class WorkbooksClientImpl implements WorkbooksClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String TWO_ZERO_TWO_THREE_ZERO_SIX_ZERO_ONE = "2023-06-01";
+
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a single workbook by its resourceName.
      * 
@@ -292,12 +297,9 @@ public final class WorkbooksClientImpl implements WorkbooksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<WorkbookInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String resourceName, Boolean canFetchContent) {
-        final String apiVersion = "2023-06-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, resourceName, canFetchContent, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getByResourceGroup(this.client.getEndpoint(),
+            TWO_ZERO_TWO_THREE_ZERO_SIX_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, resourceName,
+            canFetchContent, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -321,10 +323,9 @@ public final class WorkbooksClientImpl implements WorkbooksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<WorkbookInner> getByResourceGroupWithResponse(String resourceGroupName, String resourceName,
         Boolean canFetchContent, Context context) {
-        final String apiVersion = "2023-06-01";
-        final String accept = "application/json";
-        return service.getByResourceGroupSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, resourceName, canFetchContent, accept, context);
+        return service.getByResourceGroupSync(this.client.getEndpoint(), TWO_ZERO_TWO_THREE_ZERO_SIX_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, canFetchContent, APPLICATION_JSON,
+            context);
     }
 
     @Override
@@ -350,14 +351,9 @@ public final class WorkbooksClientImpl implements WorkbooksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<WorkbookInner>> createOrUpdateWithResponseAsync(String resourceGroupName, String resourceName,
         WorkbookInner workbookProperties, String sourceId) {
-        final String apiVersion = "2023-06-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, resourceName, sourceId, contentType, accept,
-                workbookProperties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(),
+            TWO_ZERO_TWO_THREE_ZERO_SIX_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, resourceName,
+            sourceId, APPLICATION_JSON, APPLICATION_JSON, workbookProperties, context), () -> this.client.getContext());
     }
 
     /**
@@ -383,11 +379,9 @@ public final class WorkbooksClientImpl implements WorkbooksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<WorkbookInner> createOrUpdateWithResponse(String resourceGroupName, String resourceName,
         WorkbookInner workbookProperties, String sourceId, Context context) {
-        final String apiVersion = "2023-06-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, resourceName, sourceId, contentType, accept, workbookProperties, context);
+        return service.createOrUpdateSync(this.client.getEndpoint(), TWO_ZERO_TWO_THREE_ZERO_SIX_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, sourceId, APPLICATION_JSON,
+            APPLICATION_JSON, workbookProperties, context);
     }
 
     @Override
@@ -414,13 +408,9 @@ public final class WorkbooksClientImpl implements WorkbooksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<WorkbookInner>> updateWithResponseAsync(String resourceGroupName, String resourceName,
         String sourceId, WorkbookUpdateParameters workbookUpdateParameters) {
-        final String apiVersion = "2023-06-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.update(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                    resourceGroupName, resourceName, sourceId, accept, workbookUpdateParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), TWO_ZERO_TWO_THREE_ZERO_SIX_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, sourceId, APPLICATION_JSON,
+            workbookUpdateParameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -445,10 +435,9 @@ public final class WorkbooksClientImpl implements WorkbooksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<WorkbookInner> updateWithResponse(String resourceGroupName, String resourceName, String sourceId,
         WorkbookUpdateParameters workbookUpdateParameters, Context context) {
-        final String apiVersion = "2023-06-01";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, resourceName, sourceId, accept, workbookUpdateParameters, context);
+        return service.updateSync(this.client.getEndpoint(), TWO_ZERO_TWO_THREE_ZERO_SIX_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, sourceId, APPLICATION_JSON,
+            workbookUpdateParameters, context);
     }
 
     @Override
@@ -472,11 +461,10 @@ public final class WorkbooksClientImpl implements WorkbooksClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String resourceName) {
-        final String apiVersion = "2023-06-01";
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, resourceName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_THREE_ZERO_SIX_ZERO_ONE,
+                this.client.getSubscriptionId(), resourceGroupName, resourceName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -497,9 +485,8 @@ public final class WorkbooksClientImpl implements WorkbooksClient {
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String resourceGroupName, String resourceName, Context context) {
-        final String apiVersion = "2023-06-01";
-        return service.deleteSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, resourceName, context);
+        return service.deleteSync(this.client.getEndpoint(), TWO_ZERO_TWO_THREE_ZERO_SIX_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, context);
     }
 
     @Override
@@ -524,19 +511,17 @@ public final class WorkbooksClientImpl implements WorkbooksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<WorkbookInner>> listSinglePageAsync(CategoryType category, List<String> tags,
         Boolean canFetchContent) {
-        final String apiVersion = "2023-06-01";
-        final String accept = "application/json";
         String tagsConverted = (tags == null)
             ? null
             : tags.stream()
                 .map(paramItemValue -> Objects.toString(paramItemValue, ""))
                 .collect(Collectors.joining(","));
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                category, tagsConverted, canFetchContent, accept, context))
-            .<PagedResponse<WorkbookInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), TWO_ZERO_TWO_THREE_ZERO_SIX_ZERO_ONE, this.client.getSubscriptionId(),
+                    category, tagsConverted, canFetchContent, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -583,24 +568,6 @@ public final class WorkbooksClientImpl implements WorkbooksClient {
      * @param tags Tags presents on each workbook returned.
      * @param canFetchContent Flag indicating whether or not to return the full content for each applicable workbook. If
      * false, only return summary content for workbooks.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws WorkbookErrorDefinitionException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all Workbooks defined within a specified subscription and category along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<WorkbookInner> listSinglePage(CategoryType category, List<String> tags,
-        Boolean canFetchContent) {
-        return listSinglePage(category, tags, canFetchContent, Context.NONE);
-    }
-
-    /**
-     * Get all Workbooks defined within a specified subscription and category.
-     * 
-     * @param category Category of workbook to return.
-     * @param tags Tags presents on each workbook returned.
-     * @param canFetchContent Flag indicating whether or not to return the full content for each applicable workbook. If
-     * false, only return summary content for workbooks.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws WorkbookErrorDefinitionException thrown if the request is rejected by server.
@@ -610,17 +577,15 @@ public final class WorkbooksClientImpl implements WorkbooksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<WorkbookInner> listSinglePage(CategoryType category, List<String> tags,
         Boolean canFetchContent, Context context) {
-        final String apiVersion = "2023-06-01";
-        final String accept = "application/json";
         String tagsConverted = (tags == null)
             ? null
             : tags.stream()
                 .map(paramItemValue -> Objects.toString(paramItemValue, ""))
                 .collect(Collectors.joining(","));
-        Response<WorkbooksListResult> res = service.listSync(this.client.getEndpoint(), apiVersion,
-            this.client.getSubscriptionId(), category, tagsConverted, canFetchContent, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<WorkbooksListResult> res
+            = service.listSync(this.client.getEndpoint(), TWO_ZERO_TWO_THREE_ZERO_SIX_ZERO_ONE,
+                this.client.getSubscriptionId(), category, tagsConverted, canFetchContent, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -653,14 +618,12 @@ public final class WorkbooksClientImpl implements WorkbooksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<WorkbookInner>> revisionsListSinglePageAsync(String resourceGroupName,
         String resourceName) {
-        final String apiVersion = "2023-06-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.revisionsList(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, resourceName, accept, context))
-            .<PagedResponse<WorkbookInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .revisionsList(this.client.getEndpoint(), TWO_ZERO_TWO_THREE_ZERO_SIX_ZERO_ONE,
+                    this.client.getSubscriptionId(), resourceGroupName, resourceName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -684,21 +647,6 @@ public final class WorkbooksClientImpl implements WorkbooksClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param resourceName The name of the workbook resource. The value must be an UUID.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws WorkbookErrorDefinitionException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the revisions for the workbook defined by its resourceName along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<WorkbookInner> revisionsListSinglePage(String resourceGroupName, String resourceName) {
-        return revisionsListSinglePage(resourceGroupName, resourceName, Context.NONE);
-    }
-
-    /**
-     * Get the revisions for the workbook defined by its resourceName.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the workbook resource. The value must be an UUID.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws WorkbookErrorDefinitionException thrown if the request is rejected by server.
@@ -708,12 +656,10 @@ public final class WorkbooksClientImpl implements WorkbooksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<WorkbookInner> revisionsListSinglePage(String resourceGroupName, String resourceName,
         Context context) {
-        final String apiVersion = "2023-06-01";
-        final String accept = "application/json";
-        Response<WorkbooksListResult> res = service.revisionsListSync(this.client.getEndpoint(), apiVersion,
-            this.client.getSubscriptionId(), resourceGroupName, resourceName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<WorkbooksListResult> res
+            = service.revisionsListSync(this.client.getEndpoint(), TWO_ZERO_TWO_THREE_ZERO_SIX_ZERO_ONE,
+                this.client.getSubscriptionId(), resourceGroupName, resourceName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -744,12 +690,9 @@ public final class WorkbooksClientImpl implements WorkbooksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<WorkbookInner>> revisionGetWithResponseAsync(String resourceGroupName, String resourceName,
         String revisionId) {
-        final String apiVersion = "2023-06-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.revisionGet(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, resourceName, revisionId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.revisionGet(this.client.getEndpoint(),
+            TWO_ZERO_TWO_THREE_ZERO_SIX_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, resourceName,
+            revisionId, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -773,10 +716,8 @@ public final class WorkbooksClientImpl implements WorkbooksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<WorkbookInner> revisionGetWithResponse(String resourceGroupName, String resourceName,
         String revisionId, Context context) {
-        final String apiVersion = "2023-06-01";
-        final String accept = "application/json";
-        return service.revisionGetSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, resourceName, revisionId, accept, context);
+        return service.revisionGetSync(this.client.getEndpoint(), TWO_ZERO_TWO_THREE_ZERO_SIX_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, revisionId, APPLICATION_JSON, context);
     }
 
     @Override
@@ -803,20 +744,18 @@ public final class WorkbooksClientImpl implements WorkbooksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<WorkbookInner>> listByResourceGroupSinglePageAsync(String resourceGroupName,
         CategoryType category, List<String> tags, String sourceId, Boolean canFetchContent) {
-        final String apiVersion = "2023-06-01";
-        final String accept = "application/json";
         String tagsConverted = (tags == null)
             ? null
             : tags.stream()
                 .map(paramItemValue -> Objects.toString(paramItemValue, ""))
                 .collect(Collectors.joining(","));
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, category, tagsConverted, sourceId, canFetchContent,
-                accept, context))
-            .<PagedResponse<WorkbookInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_THREE_ZERO_SIX_ZERO_ONE,
+                    this.client.getSubscriptionId(), resourceGroupName, category, tagsConverted, sourceId,
+                    canFetchContent, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -872,27 +811,6 @@ public final class WorkbooksClientImpl implements WorkbooksClient {
      * @param sourceId Azure Resource Id that will fetch all linked workbooks.
      * @param canFetchContent Flag indicating whether or not to return the full content for each applicable workbook. If
      * false, only return summary content for workbooks.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws WorkbookErrorDefinitionException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all Workbooks defined within a specified resource group and category along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<WorkbookInner> listByResourceGroupSinglePage(String resourceGroupName, CategoryType category,
-        List<String> tags, String sourceId, Boolean canFetchContent) {
-        return listByResourceGroupSinglePage(resourceGroupName, category, tags, sourceId, canFetchContent,
-            Context.NONE);
-    }
-
-    /**
-     * Get all Workbooks defined within a specified resource group and category.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param category Category of workbook to return.
-     * @param tags Tags presents on each workbook returned.
-     * @param sourceId Azure Resource Id that will fetch all linked workbooks.
-     * @param canFetchContent Flag indicating whether or not to return the full content for each applicable workbook. If
-     * false, only return summary content for workbooks.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws WorkbookErrorDefinitionException thrown if the request is rejected by server.
@@ -902,18 +820,15 @@ public final class WorkbooksClientImpl implements WorkbooksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<WorkbookInner> listByResourceGroupSinglePage(String resourceGroupName, CategoryType category,
         List<String> tags, String sourceId, Boolean canFetchContent, Context context) {
-        final String apiVersion = "2023-06-01";
-        final String accept = "application/json";
         String tagsConverted = (tags == null)
             ? null
             : tags.stream()
                 .map(paramItemValue -> Objects.toString(paramItemValue, ""))
                 .collect(Collectors.joining(","));
-        Response<WorkbooksListResult> res
-            = service.listByResourceGroupSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, category, tagsConverted, sourceId, canFetchContent, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<WorkbooksListResult> res = service.listByResourceGroupSync(this.client.getEndpoint(),
+            TWO_ZERO_TWO_THREE_ZERO_SIX_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, category,
+            tagsConverted, sourceId, canFetchContent, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -946,13 +861,10 @@ public final class WorkbooksClientImpl implements WorkbooksClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<WorkbookInner>> listBySubscriptionNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<WorkbookInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -981,11 +893,9 @@ public final class WorkbooksClientImpl implements WorkbooksClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<WorkbookInner> listBySubscriptionNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<WorkbooksListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -1000,12 +910,10 @@ public final class WorkbooksClientImpl implements WorkbooksClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<WorkbookInner>> revisionsListNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.revisionsListNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<WorkbookInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.revisionsListNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1034,11 +942,9 @@ public final class WorkbooksClientImpl implements WorkbooksClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<WorkbookInner> revisionsListNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<WorkbooksListResult> res
-            = service.revisionsListNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.revisionsListNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -1053,13 +959,10 @@ public final class WorkbooksClientImpl implements WorkbooksClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<WorkbookInner>> listByResourceGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<WorkbookInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1088,10 +991,8 @@ public final class WorkbooksClientImpl implements WorkbooksClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<WorkbookInner> listByResourceGroupNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<WorkbooksListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

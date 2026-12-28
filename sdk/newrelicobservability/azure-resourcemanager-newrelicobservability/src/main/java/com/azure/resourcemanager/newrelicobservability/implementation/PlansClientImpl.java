@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.newrelicobservability.implementation;
 
+import static com.azure.resourcemanager.newrelicobservability.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.newrelicobservability.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,12 +22,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.newrelicobservability.fluent.PlansClient;
 import com.azure.resourcemanager.newrelicobservability.fluent.models.PlanDataResourceInner;
 import com.azure.resourcemanager.newrelicobservability.implementation.models.PlanDataListResponse;
@@ -94,6 +95,8 @@ public final class PlansClientImpl implements PlansClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Lists the plans data linked to your organization, providing an overview of the available plans.
      * 
@@ -107,13 +110,12 @@ public final class PlansClientImpl implements PlansClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<PlanDataResourceInner>> listSinglePageAsync(String accountId, String organizationId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), accountId, organizationId, accept, context))
-            .<PagedResponse<PlanDataResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    accountId, organizationId, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -152,21 +154,6 @@ public final class PlansClientImpl implements PlansClient {
      * 
      * @param accountId Account Id.
      * @param organizationId Organization Id.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return response of get all plan data Operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<PlanDataResourceInner> listSinglePage(String accountId, String organizationId) {
-        return listSinglePage(accountId, organizationId, Context.NONE);
-    }
-
-    /**
-     * Lists the plans data linked to your organization, providing an overview of the available plans.
-     * 
-     * @param accountId Account Id.
-     * @param organizationId Organization Id.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -176,11 +163,9 @@ public final class PlansClientImpl implements PlansClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<PlanDataResourceInner> listSinglePage(String accountId, String organizationId,
         Context context) {
-        final String accept = "application/json";
         Response<PlanDataListResponse> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), accountId, organizationId, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getSubscriptionId(), accountId, organizationId, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -210,11 +195,10 @@ public final class PlansClientImpl implements PlansClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<PlanDataResourceInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<PlanDataResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -243,9 +227,8 @@ public final class PlansClientImpl implements PlansClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<PlanDataResourceInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
-        Response<PlanDataListResponse> res = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<PlanDataListResponse> res
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

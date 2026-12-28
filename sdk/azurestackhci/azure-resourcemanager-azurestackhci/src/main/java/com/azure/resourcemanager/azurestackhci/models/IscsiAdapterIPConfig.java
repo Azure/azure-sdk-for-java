@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -146,12 +145,8 @@ public final class IscsiAdapterIPConfig implements JsonSerializable<IscsiAdapter
      * @throws IOException If an error occurs while reading the IscsiAdapterIPConfig.
      */
     public static IscsiAdapterIPConfig fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            IscsiAdapterIPConfig deserializedIscsiAdapterIPConfig = new IscsiAdapterIPConfig();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.readObject(jsonReader,
+            IscsiAdapterIPConfig::new, (deserializedIscsiAdapterIPConfig, fieldName, reader) -> {
                 if ("networkAdapterName".equals(fieldName)) {
                     deserializedIscsiAdapterIPConfig.networkAdapterName = reader.getString();
                 } else if ("vlanId".equals(fieldName)) {
@@ -165,9 +160,6 @@ public final class IscsiAdapterIPConfig implements JsonSerializable<IscsiAdapter
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedIscsiAdapterIPConfig;
-        });
+            });
     }
 }

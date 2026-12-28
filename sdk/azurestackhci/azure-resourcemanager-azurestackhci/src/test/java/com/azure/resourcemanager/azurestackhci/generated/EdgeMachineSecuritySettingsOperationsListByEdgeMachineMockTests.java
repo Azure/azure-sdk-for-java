@@ -21,7 +21,7 @@ public final class EdgeMachineSecuritySettingsOperationsListByEdgeMachineMockTes
     @Test
     public void testListByEdgeMachine() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"provisioningState\":\"Deleting\",\"securityComplianceStatus\":{\"fipsStatus\":\"Compliant\",\"secureBootStatus\":\"NonCompliant\",\"encryptionAtRestStatus\":\"Pending\",\"seLinuxPolicyStatus\":\"Pending\",\"securityBaselineStatus\":\"Pending\"},\"registrationTimestamp\":\"2021-05-01T16:52:54Z\",\"lastSyncTimestamp\":\"2021-06-13T02:33:51Z\"},\"id\":\"fzoidy\",\"name\":\"eprevcjukfal\",\"type\":\"ceechc\"}]}";
+            = "{\"value\":[{\"properties\":{\"provisioningState\":\"Disconnected\",\"securityComplianceStatus\":{\"fipsStatus\":\"Compliant\",\"secureBootStatus\":\"Pending\",\"encryptionAtRestStatus\":\"NonCompliant\",\"seLinuxPolicyStatus\":\"Compliant\",\"securityBaselineStatus\":\"NonCompliant\"},\"registrationTimestamp\":\"2021-06-29T22:29:21Z\",\"lastSyncTimestamp\":\"2021-04-27T16:12:17Z\"},\"id\":\"hyyqxckdlxjp\",\"name\":\"s\",\"type\":\"dno\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,7 +31,7 @@ public final class EdgeMachineSecuritySettingsOperationsListByEdgeMachineMockTes
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<EdgeMachineSecuritySettings> response = manager.edgeMachineSecuritySettingsOperations()
-            .listByEdgeMachine("p", "mkqbylbbnjldicq", com.azure.core.util.Context.NONE);
+            .listByEdgeMachine("bqysbee", "pqbvvaerszsufz", com.azure.core.util.Context.NONE);
 
     }
 }

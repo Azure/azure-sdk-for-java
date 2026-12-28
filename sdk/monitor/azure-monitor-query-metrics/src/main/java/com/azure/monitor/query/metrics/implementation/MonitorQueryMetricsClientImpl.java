@@ -183,6 +183,8 @@ public final class MonitorQueryMetricsClientImpl {
             @BodyParam("application/json") BinaryData batchRequest, RequestOptions requestOptions, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Lists the metric values for multiple resources.
      * <p><strong>Query Parameters</strong></p>
@@ -306,14 +308,12 @@ public final class MonitorQueryMetricsClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> queryResourcesWithResponseAsync(String subscriptionId, String metricNamespace,
         List<String> metricNames, BinaryData batchRequest, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         String metricNamesConverted = metricNames.stream()
             .map(paramItemValue -> Objects.toString(paramItemValue, ""))
             .collect(Collectors.joining(","));
-        return FluxUtil.withContext(
-            context -> service.queryResources(this.getEndpoint(), this.getServiceVersion().getVersion(), subscriptionId,
-                metricNamespace, metricNamesConverted, contentType, accept, batchRequest, requestOptions, context));
+        return FluxUtil.withContext(context -> service.queryResources(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), subscriptionId, metricNamespace, metricNamesConverted,
+            APPLICATION_JSON, APPLICATION_JSON, batchRequest, requestOptions, context));
     }
 
     /**
@@ -439,12 +439,11 @@ public final class MonitorQueryMetricsClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> queryResourcesWithResponse(String subscriptionId, String metricNamespace,
         List<String> metricNames, BinaryData batchRequest, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         String metricNamesConverted = metricNames.stream()
             .map(paramItemValue -> Objects.toString(paramItemValue, ""))
             .collect(Collectors.joining(","));
         return service.queryResourcesSync(this.getEndpoint(), this.getServiceVersion().getVersion(), subscriptionId,
-            metricNamespace, metricNamesConverted, contentType, accept, batchRequest, requestOptions, Context.NONE);
+            metricNamespace, metricNamesConverted, APPLICATION_JSON, APPLICATION_JSON, batchRequest, requestOptions,
+            Context.NONE);
     }
 }

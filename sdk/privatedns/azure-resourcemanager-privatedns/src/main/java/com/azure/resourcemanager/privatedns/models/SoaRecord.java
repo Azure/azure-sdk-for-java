@@ -7,7 +7,6 @@ package com.azure.resourcemanager.privatedns.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -232,12 +231,8 @@ public final class SoaRecord implements JsonSerializable<SoaRecord> {
      * @throws IOException If an error occurs while reading the SoaRecord.
      */
     public static SoaRecord fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SoaRecord deserializedSoaRecord = new SoaRecord();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.privatedns.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SoaRecord::new, (deserializedSoaRecord, fieldName, reader) -> {
                 if ("host".equals(fieldName)) {
                     deserializedSoaRecord.host = reader.getString();
                 } else if ("email".equals(fieldName)) {
@@ -255,9 +250,6 @@ public final class SoaRecord implements JsonSerializable<SoaRecord> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSoaRecord;
-        });
+            });
     }
 }

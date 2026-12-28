@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datafactory.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -131,12 +130,8 @@ public final class SqlUpsertSettings implements JsonSerializable<SqlUpsertSettin
      * @throws IOException If an error occurs while reading the SqlUpsertSettings.
      */
     public static SqlUpsertSettings fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SqlUpsertSettings deserializedSqlUpsertSettings = new SqlUpsertSettings();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SqlUpsertSettings::new, (deserializedSqlUpsertSettings, fieldName, reader) -> {
                 if ("useTempDB".equals(fieldName)) {
                     deserializedSqlUpsertSettings.useTempDB = reader.readUntyped();
                 } else if ("interimSchemaName".equals(fieldName)) {
@@ -146,9 +141,6 @@ public final class SqlUpsertSettings implements JsonSerializable<SqlUpsertSettin
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSqlUpsertSettings;
-        });
+            });
     }
 }

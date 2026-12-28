@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.applicationinsights.implementation;
 
+import static com.azure.resourcemanager.applicationinsights.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -22,7 +24,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.applicationinsights.fluent.ProactiveDetectionConfigurationsClient;
 import com.azure.resourcemanager.applicationinsights.fluent.models.ApplicationInsightsComponentProactiveDetectionConfigurationInner;
 import java.util.List;
@@ -127,6 +128,10 @@ public final class ProactiveDetectionConfigurationsClientImpl implements Proacti
             Context context);
     }
 
+    private static final String TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE = "2015-05-01";
+
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets a list of ProactiveDetection configurations of an Application Insights component.
      * 
@@ -141,12 +146,10 @@ public final class ProactiveDetectionConfigurationsClientImpl implements Proacti
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<List<ApplicationInsightsComponentProactiveDetectionConfigurationInner>>>
         listWithResponseAsync(String resourceGroupName, String resourceName) {
-        final String apiVersion = "2015-05-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, resourceName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.list(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE,
+                this.client.getSubscriptionId(), resourceGroupName, resourceName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -170,10 +173,8 @@ public final class ProactiveDetectionConfigurationsClientImpl implements Proacti
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<List<ApplicationInsightsComponentProactiveDetectionConfigurationInner>>
         listWithResponse(String resourceGroupName, String resourceName, Context context) {
-        final String apiVersion = "2015-05-01";
-        final String accept = "application/json";
-        return service.listSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, resourceName, accept, context);
+        return service.listSync(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -199,12 +200,10 @@ public final class ProactiveDetectionConfigurationsClientImpl implements Proacti
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ApplicationInsightsComponentProactiveDetectionConfigurationInner>>
         getWithResponseAsync(String resourceGroupName, String resourceName, String configurationId) {
-        final String apiVersion = "2015-05-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), apiVersion, resourceGroupName,
-                this.client.getSubscriptionId(), resourceName, configurationId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE, resourceGroupName,
+                this.client.getSubscriptionId(), resourceName, configurationId, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -230,10 +229,8 @@ public final class ProactiveDetectionConfigurationsClientImpl implements Proacti
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ApplicationInsightsComponentProactiveDetectionConfigurationInner>
         getWithResponse(String resourceGroupName, String resourceName, String configurationId, Context context) {
-        final String apiVersion = "2015-05-01";
-        final String accept = "application/json";
-        return service.getSync(this.client.getEndpoint(), apiVersion, resourceGroupName,
-            this.client.getSubscriptionId(), resourceName, configurationId, accept, context);
+        return service.getSync(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE, resourceGroupName,
+            this.client.getSubscriptionId(), resourceName, configurationId, APPLICATION_JSON, context);
     }
 
     @Override
@@ -262,14 +259,9 @@ public final class ProactiveDetectionConfigurationsClientImpl implements Proacti
     private Mono<Response<ApplicationInsightsComponentProactiveDetectionConfigurationInner>> updateWithResponseAsync(
         String resourceGroupName, String resourceName, String configurationId,
         ApplicationInsightsComponentProactiveDetectionConfigurationInner proactiveDetectionProperties) {
-        final String apiVersion = "2015-05-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), apiVersion, resourceGroupName,
-                this.client.getSubscriptionId(), resourceName, configurationId, contentType, accept,
-                proactiveDetectionProperties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE,
+            resourceGroupName, this.client.getSubscriptionId(), resourceName, configurationId, APPLICATION_JSON,
+            APPLICATION_JSON, proactiveDetectionProperties, context), () -> this.client.getContext());
     }
 
     /**
@@ -300,11 +292,8 @@ public final class ProactiveDetectionConfigurationsClientImpl implements Proacti
         String resourceGroupName, String resourceName, String configurationId,
         ApplicationInsightsComponentProactiveDetectionConfigurationInner proactiveDetectionProperties,
         Context context) {
-        final String apiVersion = "2015-05-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), apiVersion, resourceGroupName,
-            this.client.getSubscriptionId(), resourceName, configurationId, contentType, accept,
+        return service.updateSync(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE, resourceGroupName,
+            this.client.getSubscriptionId(), resourceName, configurationId, APPLICATION_JSON, APPLICATION_JSON,
             proactiveDetectionProperties, context);
     }
 

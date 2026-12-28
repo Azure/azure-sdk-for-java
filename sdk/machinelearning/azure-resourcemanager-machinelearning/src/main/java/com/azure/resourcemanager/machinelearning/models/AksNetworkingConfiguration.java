@@ -7,7 +7,6 @@ package com.azure.resourcemanager.machinelearning.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -152,12 +151,8 @@ public final class AksNetworkingConfiguration implements JsonSerializable<AksNet
      * @throws IOException If an error occurs while reading the AksNetworkingConfiguration.
      */
     public static AksNetworkingConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AksNetworkingConfiguration deserializedAksNetworkingConfiguration = new AksNetworkingConfiguration();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.machinelearning.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AksNetworkingConfiguration::new, (deserializedAksNetworkingConfiguration, fieldName, reader) -> {
                 if ("subnetId".equals(fieldName)) {
                     deserializedAksNetworkingConfiguration.subnetId = reader.getString();
                 } else if ("serviceCidr".equals(fieldName)) {
@@ -169,9 +164,6 @@ public final class AksNetworkingConfiguration implements JsonSerializable<AksNet
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAksNetworkingConfiguration;
-        });
+            });
     }
 }

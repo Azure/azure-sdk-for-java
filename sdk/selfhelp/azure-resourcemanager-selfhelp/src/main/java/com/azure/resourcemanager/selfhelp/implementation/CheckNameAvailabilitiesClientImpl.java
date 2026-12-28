@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.selfhelp.implementation;
 
+import static com.azure.resourcemanager.selfhelp.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -21,7 +23,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.selfhelp.fluent.CheckNameAvailabilitiesClient;
 import com.azure.resourcemanager.selfhelp.fluent.models.CheckNameAvailabilityResponseInner;
 import com.azure.resourcemanager.selfhelp.models.CheckNameAvailabilityRequest;
@@ -78,6 +79,8 @@ public final class CheckNameAvailabilitiesClientImpl implements CheckNameAvailab
             @BodyParam("application/json") CheckNameAvailabilityRequest checkNameAvailabilityRequest, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * This API is used to check the uniqueness of a resource name used for a diagnostic, troubleshooter or solutions.
      * 
@@ -92,11 +95,8 @@ public final class CheckNameAvailabilitiesClientImpl implements CheckNameAvailab
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CheckNameAvailabilityResponseInner>> checkAvailabilityWithResponseAsync(String scope,
         CheckNameAvailabilityRequest checkNameAvailabilityRequest) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.checkAvailability(this.client.getEndpoint(), this.client.getApiVersion(),
-                scope, accept, checkNameAvailabilityRequest, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.checkAvailability(this.client.getEndpoint(), this.client.getApiVersion(),
+            scope, APPLICATION_JSON, checkNameAvailabilityRequest, context), () -> this.client.getContext());
     }
 
     /**
@@ -120,9 +120,8 @@ public final class CheckNameAvailabilitiesClientImpl implements CheckNameAvailab
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CheckNameAvailabilityResponseInner> checkAvailabilityWithResponse(String scope,
         CheckNameAvailabilityRequest checkNameAvailabilityRequest, Context context) {
-        final String accept = "application/json";
-        return service.checkAvailabilitySync(this.client.getEndpoint(), this.client.getApiVersion(), scope, accept,
-            checkNameAvailabilityRequest, context);
+        return service.checkAvailabilitySync(this.client.getEndpoint(), this.client.getApiVersion(), scope,
+            APPLICATION_JSON, checkNameAvailabilityRequest, context);
     }
 
     @Override

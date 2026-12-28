@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cosmos.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.cosmos.fluent.models.CassandraViewGetResultsInner;
 import java.io.IOException;
@@ -82,12 +81,8 @@ public final class CassandraViewListResult implements JsonSerializable<Cassandra
      * @throws IOException If an error occurs while reading the CassandraViewListResult.
      */
     public static CassandraViewListResult fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CassandraViewListResult deserializedCassandraViewListResult = new CassandraViewListResult();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CassandraViewListResult::new, (deserializedCassandraViewListResult, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<CassandraViewGetResultsInner> value
                         = reader.readArray(reader1 -> CassandraViewGetResultsInner.fromJson(reader1));
@@ -97,9 +92,6 @@ public final class CassandraViewListResult implements JsonSerializable<Cassandra
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCassandraViewListResult;
-        });
+            });
     }
 }

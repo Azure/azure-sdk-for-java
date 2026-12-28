@@ -7,7 +7,6 @@ package com.azure.resourcemanager.trafficmanager.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.trafficmanager.models.AlwaysServe;
 import com.azure.resourcemanager.trafficmanager.models.EndpointMonitorStatus;
@@ -470,12 +469,8 @@ public final class EndpointProperties implements JsonSerializable<EndpointProper
      * @throws IOException If an error occurs while reading the EndpointProperties.
      */
     public static EndpointProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            EndpointProperties deserializedEndpointProperties = new EndpointProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.trafficmanager.implementation.ResourceManagerUtils.readObject(jsonReader,
+            EndpointProperties::new, (deserializedEndpointProperties, fieldName, reader) -> {
                 if ("targetResourceId".equals(fieldName)) {
                     deserializedEndpointProperties.targetResourceId = reader.getString();
                 } else if ("target".equals(fieldName)) {
@@ -513,9 +508,6 @@ public final class EndpointProperties implements JsonSerializable<EndpointProper
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedEndpointProperties;
-        });
+            });
     }
 }

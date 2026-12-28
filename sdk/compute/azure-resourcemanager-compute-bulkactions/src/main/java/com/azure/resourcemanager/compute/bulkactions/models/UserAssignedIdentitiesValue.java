@@ -7,7 +7,6 @@ package com.azure.resourcemanager.compute.bulkactions.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -68,12 +67,8 @@ public final class UserAssignedIdentitiesValue implements JsonSerializable<UserA
      * @throws IOException If an error occurs while reading the UserAssignedIdentitiesValue.
      */
     public static UserAssignedIdentitiesValue fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            UserAssignedIdentitiesValue deserializedUserAssignedIdentitiesValue = new UserAssignedIdentitiesValue();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.compute.bulkactions.implementation.ResourceManagerUtils.readObject(jsonReader,
+            UserAssignedIdentitiesValue::new, (deserializedUserAssignedIdentitiesValue, fieldName, reader) -> {
                 if ("principalId".equals(fieldName)) {
                     deserializedUserAssignedIdentitiesValue.principalId = reader.getString();
                 } else if ("clientId".equals(fieldName)) {
@@ -81,9 +76,6 @@ public final class UserAssignedIdentitiesValue implements JsonSerializable<UserA
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedUserAssignedIdentitiesValue;
-        });
+            });
     }
 }

@@ -4,6 +4,8 @@
 
 package com.azure.messaging.webpubsub.chat.implementation;
 
+import static com.azure.messaging.webpubsub.chat.implementation.ClientUtils.createPagedResponse;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -31,7 +33,6 @@ import com.azure.core.http.policy.UserAgentPolicy;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.RequestOptions;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
@@ -900,6 +901,12 @@ public final class WebPubSubChatServiceClientImpl {
             Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
+    private static final String APPLICATION_MERGE_PATCH_JSON = "application/merge-patch+json";
+
+    private static final String TWO_ZERO_TWO_FOUR_ONE_TWO_ZERO_ONE = "2024-12-01";
+
     /**
      * Get conversation information.
      * <p><strong>Response Body Schema</strong></p>
@@ -925,9 +932,9 @@ public final class WebPubSubChatServiceClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getConversationWithResponseAsync(String conversationId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.getConversation(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), this.getHub(), conversationId, accept, requestOptions, context));
+        return FluxUtil
+            .withContext(context -> service.getConversation(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                this.getHub(), conversationId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -954,9 +961,8 @@ public final class WebPubSubChatServiceClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getConversationWithResponse(String conversationId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getConversationSync(this.getEndpoint(), this.getServiceVersion().getVersion(), this.getHub(),
-            conversationId, accept, requestOptions, Context.NONE);
+            conversationId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -1003,12 +1009,11 @@ public final class WebPubSubChatServiceClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listMessagesSinglePageAsync(String conversationId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listMessages(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                this.getHub(), conversationId, accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+                this.getHub(), conversationId, APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -1122,11 +1127,10 @@ public final class WebPubSubChatServiceClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listMessagesSinglePage(String conversationId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res = service.listMessagesSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            this.getHub(), conversationId, accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+            this.getHub(), conversationId, APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -1319,11 +1323,9 @@ public final class WebPubSubChatServiceClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> updateMessageWithResponseAsync(String conversationId, String messageId,
         BinaryData message, RequestOptions requestOptions) {
-        final String contentType = "application/merge-patch+json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.updateMessage(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                this.getHub(), conversationId, messageId, contentType, accept, message, requestOptions, context));
+        return FluxUtil.withContext(context -> service.updateMessage(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), this.getHub(), conversationId, messageId,
+            APPLICATION_MERGE_PATCH_JSON, APPLICATION_JSON, message, requestOptions, context));
     }
 
     /**
@@ -1389,10 +1391,9 @@ public final class WebPubSubChatServiceClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> updateMessageWithResponse(String conversationId, String messageId, BinaryData message,
         RequestOptions requestOptions) {
-        final String contentType = "application/merge-patch+json";
-        final String accept = "application/json";
         return service.updateMessageSync(this.getEndpoint(), this.getServiceVersion().getVersion(), this.getHub(),
-            conversationId, messageId, contentType, accept, message, requestOptions, Context.NONE);
+            conversationId, messageId, APPLICATION_MERGE_PATCH_JSON, APPLICATION_JSON, message, requestOptions,
+            Context.NONE);
     }
 
     /**
@@ -1429,12 +1430,11 @@ public final class WebPubSubChatServiceClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listRolesSinglePageAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listRoles(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                this.getHub(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+                this.getHub(), APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -1530,11 +1530,10 @@ public final class WebPubSubChatServiceClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listRolesSinglePage(RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res = service.listRolesSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            this.getHub(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+            this.getHub(), APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -1623,9 +1622,8 @@ public final class WebPubSubChatServiceClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getRoleWithResponseAsync(String roleName, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getRole(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), this.getHub(), roleName, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), this.getHub(), roleName, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -1654,9 +1652,8 @@ public final class WebPubSubChatServiceClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getRoleWithResponse(String roleName, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getRoleSync(this.getEndpoint(), this.getServiceVersion().getVersion(), this.getHub(), roleName,
-            accept, requestOptions, Context.NONE);
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -1719,11 +1716,9 @@ public final class WebPubSubChatServiceClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> createOrReplaceRoleWithResponseAsync(String roleName, BinaryData role,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil.withContext(
             context -> service.createOrReplaceRole(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                this.getHub(), roleName, contentType, accept, role, requestOptions, context));
+                this.getHub(), roleName, APPLICATION_JSON, APPLICATION_JSON, role, requestOptions, context));
     }
 
     /**
@@ -1785,10 +1780,8 @@ public final class WebPubSubChatServiceClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> createOrReplaceRoleWithResponse(String roleName, BinaryData role,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrReplaceRoleSync(this.getEndpoint(), this.getServiceVersion().getVersion(), this.getHub(),
-            roleName, contentType, accept, role, requestOptions, Context.NONE);
+            roleName, APPLICATION_JSON, APPLICATION_JSON, role, requestOptions, Context.NONE);
     }
 
     /**
@@ -1878,12 +1871,11 @@ public final class WebPubSubChatServiceClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listRoomsSinglePageAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listRooms(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                this.getHub(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+                this.getHub(), APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -1977,11 +1969,10 @@ public final class WebPubSubChatServiceClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listRoomsSinglePage(RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res = service.listRoomsSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            this.getHub(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+            this.getHub(), APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -2099,11 +2090,9 @@ public final class WebPubSubChatServiceClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> createOrReplaceRoomWithResponseAsync(String roomId, BinaryData room,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil.withContext(
             context -> service.createOrReplaceRoom(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                this.getHub(), roomId, contentType, accept, room, requestOptions, context));
+                this.getHub(), roomId, APPLICATION_JSON, APPLICATION_JSON, room, requestOptions, context));
     }
 
     /**
@@ -2162,10 +2151,8 @@ public final class WebPubSubChatServiceClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> createOrReplaceRoomWithResponse(String roomId, BinaryData room,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrReplaceRoomSync(this.getEndpoint(), this.getServiceVersion().getVersion(), this.getHub(),
-            roomId, contentType, accept, room, requestOptions, Context.NONE);
+            roomId, APPLICATION_JSON, APPLICATION_JSON, room, requestOptions, Context.NONE);
     }
 
     /**
@@ -2193,9 +2180,8 @@ public final class WebPubSubChatServiceClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getRoomWithResponseAsync(String roomId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getRoom(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), this.getHub(), roomId, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), this.getHub(), roomId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -2223,9 +2209,8 @@ public final class WebPubSubChatServiceClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getRoomWithResponse(String roomId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getRoomSync(this.getEndpoint(), this.getServiceVersion().getVersion(), this.getHub(), roomId,
-            accept, requestOptions, Context.NONE);
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -2319,12 +2304,11 @@ public final class WebPubSubChatServiceClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listTopicsSinglePageAsync(String roomId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listTopics(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                this.getHub(), roomId, accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+                this.getHub(), roomId, APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -2426,11 +2410,10 @@ public final class WebPubSubChatServiceClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listTopicsSinglePage(String roomId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res = service.listTopicsSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            this.getHub(), roomId, accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+            this.getHub(), roomId, APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -2559,11 +2542,9 @@ public final class WebPubSubChatServiceClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> createOrReplaceTopicWithResponseAsync(String roomId, String topicId,
         BinaryData topic, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil.withContext(
             context -> service.createOrReplaceTopic(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                this.getHub(), roomId, topicId, contentType, accept, topic, requestOptions, context));
+                this.getHub(), roomId, topicId, APPLICATION_JSON, APPLICATION_JSON, topic, requestOptions, context));
     }
 
     /**
@@ -2629,10 +2610,8 @@ public final class WebPubSubChatServiceClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> createOrReplaceTopicWithResponse(String roomId, String topicId, BinaryData topic,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrReplaceTopicSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            this.getHub(), roomId, topicId, contentType, accept, topic, requestOptions, Context.NONE);
+            this.getHub(), roomId, topicId, APPLICATION_JSON, APPLICATION_JSON, topic, requestOptions, Context.NONE);
     }
 
     /**
@@ -2665,9 +2644,9 @@ public final class WebPubSubChatServiceClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getTopicWithResponseAsync(String roomId, String topicId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.getTopic(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), this.getHub(), roomId, topicId, accept, requestOptions, context));
+        return FluxUtil
+            .withContext(context -> service.getTopic(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                this.getHub(), roomId, topicId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -2699,9 +2678,8 @@ public final class WebPubSubChatServiceClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getTopicWithResponse(String roomId, String topicId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getTopicSync(this.getEndpoint(), this.getServiceVersion().getVersion(), this.getHub(), roomId,
-            topicId, accept, requestOptions, Context.NONE);
+            topicId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -2763,11 +2741,9 @@ public final class WebPubSubChatServiceClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> updateTopicWithResponseAsync(String roomId, String topicId, BinaryData topic,
         RequestOptions requestOptions) {
-        final String contentType = "application/merge-patch+json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.updateTopic(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                this.getHub(), roomId, topicId, contentType, accept, topic, requestOptions, context));
+        return FluxUtil.withContext(
+            context -> service.updateTopic(this.getEndpoint(), this.getServiceVersion().getVersion(), this.getHub(),
+                roomId, topicId, APPLICATION_MERGE_PATCH_JSON, APPLICATION_JSON, topic, requestOptions, context));
     }
 
     /**
@@ -2829,10 +2805,8 @@ public final class WebPubSubChatServiceClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> updateTopicWithResponse(String roomId, String topicId, BinaryData topic,
         RequestOptions requestOptions) {
-        final String contentType = "application/merge-patch+json";
-        final String accept = "application/json";
         return service.updateTopicSync(this.getEndpoint(), this.getServiceVersion().getVersion(), this.getHub(), roomId,
-            topicId, contentType, accept, topic, requestOptions, Context.NONE);
+            topicId, APPLICATION_MERGE_PATCH_JSON, APPLICATION_JSON, topic, requestOptions, Context.NONE);
     }
 
     /**
@@ -2925,12 +2899,11 @@ public final class WebPubSubChatServiceClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listRoomMembersSinglePageAsync(String roomId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listRoomMembers(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                this.getHub(), roomId, accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+                this.getHub(), roomId, APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -3024,11 +2997,11 @@ public final class WebPubSubChatServiceClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listRoomMembersSinglePage(String roomId, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        Response<BinaryData> res = service.listRoomMembersSync(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), this.getHub(), roomId, accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+        Response<BinaryData> res
+            = service.listRoomMembersSync(this.getEndpoint(), this.getServiceVersion().getVersion(), this.getHub(),
+                roomId, APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -3144,11 +3117,9 @@ public final class WebPubSubChatServiceClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> createOrReplaceRoomMemberWithResponseAsync(String roomId, String userId,
         BinaryData member, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil.withContext(
             context -> service.createOrReplaceRoomMember(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                this.getHub(), roomId, userId, contentType, accept, member, requestOptions, context));
+                this.getHub(), roomId, userId, APPLICATION_JSON, APPLICATION_JSON, member, requestOptions, context));
     }
 
     /**
@@ -3205,10 +3176,8 @@ public final class WebPubSubChatServiceClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> createOrReplaceRoomMemberWithResponse(String roomId, String userId, BinaryData member,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrReplaceRoomMemberSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            this.getHub(), roomId, userId, contentType, accept, member, requestOptions, Context.NONE);
+            this.getHub(), roomId, userId, APPLICATION_JSON, APPLICATION_JSON, member, requestOptions, Context.NONE);
     }
 
     /**
@@ -3301,12 +3270,11 @@ public final class WebPubSubChatServiceClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listUsersSinglePageAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listUsers(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                this.getHub(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+                this.getHub(), APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -3400,11 +3368,10 @@ public final class WebPubSubChatServiceClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listUsersSinglePage(RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res = service.listUsersSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            this.getHub(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+            this.getHub(), APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -3496,9 +3463,8 @@ public final class WebPubSubChatServiceClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getUserWithResponseAsync(String userId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getUser(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), this.getHub(), userId, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), this.getHub(), userId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -3531,9 +3497,8 @@ public final class WebPubSubChatServiceClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getUserWithResponse(String userId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getUserSync(this.getEndpoint(), this.getServiceVersion().getVersion(), this.getHub(), userId,
-            accept, requestOptions, Context.NONE);
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -3595,11 +3560,9 @@ public final class WebPubSubChatServiceClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> createOrReplaceUserWithResponseAsync(String userId, BinaryData user,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil.withContext(
             context -> service.createOrReplaceUser(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                this.getHub(), userId, contentType, accept, user, requestOptions, context));
+                this.getHub(), userId, APPLICATION_JSON, APPLICATION_JSON, user, requestOptions, context));
     }
 
     /**
@@ -3660,10 +3623,8 @@ public final class WebPubSubChatServiceClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> createOrReplaceUserWithResponse(String userId, BinaryData user,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrReplaceUserSync(this.getEndpoint(), this.getServiceVersion().getVersion(), this.getHub(),
-            userId, contentType, accept, user, requestOptions, Context.NONE);
+            userId, APPLICATION_JSON, APPLICATION_JSON, user, requestOptions, Context.NONE);
     }
 
     /**
@@ -3755,12 +3716,11 @@ public final class WebPubSubChatServiceClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listRoomsForUserSinglePageAsync(String userId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listRoomsForUser(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                this.getHub(), userId, accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+                this.getHub(), userId, APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -3856,11 +3816,11 @@ public final class WebPubSubChatServiceClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listRoomsForUserSinglePage(String userId, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        Response<BinaryData> res = service.listRoomsForUserSync(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), this.getHub(), userId, accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+        Response<BinaryData> res
+            = service.listRoomsForUserSync(this.getEndpoint(), this.getServiceVersion().getVersion(), this.getHub(),
+                userId, APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -3956,10 +3916,8 @@ public final class WebPubSubChatServiceClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> generateClientTokenWithResponseAsync(String hub, RequestOptions requestOptions) {
-        final String apiVersion = "2024-12-01";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.generateClientToken(this.getEndpoint(), hub, apiVersion, accept,
-            requestOptions, context));
+        return FluxUtil.withContext(context -> service.generateClientToken(this.getEndpoint(), hub,
+            TWO_ZERO_TWO_FOUR_ONE_TWO_ZERO_ONE, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -3994,10 +3952,8 @@ public final class WebPubSubChatServiceClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> generateClientTokenWithResponse(String hub, RequestOptions requestOptions) {
-        final String apiVersion = "2024-12-01";
-        final String accept = "application/json";
-        return service.generateClientTokenSync(this.getEndpoint(), hub, apiVersion, accept, requestOptions,
-            Context.NONE);
+        return service.generateClientTokenSync(this.getEndpoint(), hub, TWO_ZERO_TWO_FOUR_ONE_TWO_ZERO_ONE,
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -4033,12 +3989,11 @@ public final class WebPubSubChatServiceClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listMessagesNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
-            .withContext(
-                context -> service.listMessagesNext(nextLink, this.getEndpoint(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+            .withContext(context -> service.listMessagesNext(nextLink, this.getEndpoint(), APPLICATION_JSON,
+                requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -4072,11 +4027,10 @@ public final class WebPubSubChatServiceClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listMessagesNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        Response<BinaryData> res
-            = service.listMessagesNextSync(nextLink, this.getEndpoint(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+        Response<BinaryData> res = service.listMessagesNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON,
+            requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -4109,12 +4063,10 @@ public final class WebPubSubChatServiceClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listRolesNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listRolesNext(nextLink, this.getEndpoint(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+        return FluxUtil.withContext(
+            context -> service.listRolesNext(nextLink, this.getEndpoint(), APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -4145,11 +4097,10 @@ public final class WebPubSubChatServiceClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listRolesNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res
-            = service.listRolesNextSync(nextLink, this.getEndpoint(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+            = service.listRolesNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -4181,12 +4132,10 @@ public final class WebPubSubChatServiceClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listRoomsNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listRoomsNext(nextLink, this.getEndpoint(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+        return FluxUtil.withContext(
+            context -> service.listRoomsNext(nextLink, this.getEndpoint(), APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -4216,11 +4165,10 @@ public final class WebPubSubChatServiceClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listRoomsNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res
-            = service.listRoomsNextSync(nextLink, this.getEndpoint(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+            = service.listRoomsNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -4255,12 +4203,10 @@ public final class WebPubSubChatServiceClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listTopicsNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listTopicsNext(nextLink, this.getEndpoint(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+        return FluxUtil.withContext(
+            context -> service.listTopicsNext(nextLink, this.getEndpoint(), APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -4293,11 +4239,10 @@ public final class WebPubSubChatServiceClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listTopicsNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res
-            = service.listTopicsNextSync(nextLink, this.getEndpoint(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+            = service.listTopicsNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -4327,12 +4272,11 @@ public final class WebPubSubChatServiceClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listRoomMembersNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
-            .withContext(
-                context -> service.listRoomMembersNext(nextLink, this.getEndpoint(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+            .withContext(context -> service.listRoomMembersNext(nextLink, this.getEndpoint(), APPLICATION_JSON,
+                requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -4361,11 +4305,10 @@ public final class WebPubSubChatServiceClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listRoomMembersNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        Response<BinaryData> res
-            = service.listRoomMembersNextSync(nextLink, this.getEndpoint(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+        Response<BinaryData> res = service.listRoomMembersNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON,
+            requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -4397,12 +4340,10 @@ public final class WebPubSubChatServiceClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listUsersNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listUsersNext(nextLink, this.getEndpoint(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+        return FluxUtil.withContext(
+            context -> service.listUsersNext(nextLink, this.getEndpoint(), APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -4432,11 +4373,10 @@ public final class WebPubSubChatServiceClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listUsersNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res
-            = service.listUsersNextSync(nextLink, this.getEndpoint(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+            = service.listUsersNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -4468,12 +4408,11 @@ public final class WebPubSubChatServiceClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listRoomsForUserNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
-            .withContext(
-                context -> service.listRoomsForUserNext(nextLink, this.getEndpoint(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+            .withContext(context -> service.listRoomsForUserNext(nextLink, this.getEndpoint(), APPLICATION_JSON,
+                requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -4503,11 +4442,10 @@ public final class WebPubSubChatServiceClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listRoomsForUserNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        Response<BinaryData> res
-            = service.listRoomsForUserNextSync(nextLink, this.getEndpoint(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+        Response<BinaryData> res = service.listRoomsForUserNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON,
+            requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     private List<BinaryData> getValues(BinaryData binaryData, String... path) {

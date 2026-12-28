@@ -7,7 +7,6 @@ package com.azure.resourcemanager.consumption.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.consumption.fluent.models.ModernReservationTransactionInner;
 import java.io.IOException;
@@ -71,13 +70,9 @@ public final class ModernReservationTransactionsListResult
      * @throws IOException If an error occurs while reading the ModernReservationTransactionsListResult.
      */
     public static ModernReservationTransactionsListResult fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ModernReservationTransactionsListResult deserializedModernReservationTransactionsListResult
-                = new ModernReservationTransactionsListResult();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.consumption.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ModernReservationTransactionsListResult::new,
+            (deserializedModernReservationTransactionsListResult, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<ModernReservationTransactionInner> value
                         = reader.readArray(reader1 -> ModernReservationTransactionInner.fromJson(reader1));
@@ -87,9 +82,6 @@ public final class ModernReservationTransactionsListResult
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedModernReservationTransactionsListResult;
-        });
+            });
     }
 }

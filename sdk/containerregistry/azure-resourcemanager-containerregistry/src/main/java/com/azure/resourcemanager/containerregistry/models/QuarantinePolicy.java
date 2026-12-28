@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerregistry.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -74,20 +73,13 @@ public final class QuarantinePolicy implements JsonSerializable<QuarantinePolicy
      * @throws IOException If an error occurs while reading the QuarantinePolicy.
      */
     public static QuarantinePolicy fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            QuarantinePolicy deserializedQuarantinePolicy = new QuarantinePolicy();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerregistry.implementation.ResourceManagerUtils.readObject(jsonReader,
+            QuarantinePolicy::new, (deserializedQuarantinePolicy, fieldName, reader) -> {
                 if ("status".equals(fieldName)) {
                     deserializedQuarantinePolicy.status = PolicyStatus.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedQuarantinePolicy;
-        });
+            });
     }
 }

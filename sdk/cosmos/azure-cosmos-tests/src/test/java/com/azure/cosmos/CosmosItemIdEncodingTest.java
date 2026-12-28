@@ -8,8 +8,18 @@ package com.azure.cosmos;
 
 import com.azure.cosmos.implementation.Configs;
 import com.azure.cosmos.implementation.HttpConstants;
+import com.azure.cosmos.implementation.OperationType;
+import com.azure.cosmos.implementation.RxDocumentServiceRequest;
 import com.azure.cosmos.implementation.Utils;
+import com.azure.cosmos.implementation.directconnectivity.ReflectionUtils;
+import com.azure.cosmos.implementation.directconnectivity.TransportClient;
+import com.azure.cosmos.implementation.directconnectivity.Uri;
+import com.azure.cosmos.models.CosmosBatch;
+import com.azure.cosmos.models.CosmosBatchResponse;
+import com.azure.cosmos.models.CosmosBulkOperationResponse;
+import com.azure.cosmos.models.CosmosBulkOperations;
 import com.azure.cosmos.models.CosmosContainerProperties;
+import com.azure.cosmos.models.CosmosItemOperation;
 import com.azure.cosmos.models.CosmosItemRequestOptions;
 import com.azure.cosmos.models.CosmosItemResponse;
 import com.azure.cosmos.models.CosmosQueryRequestOptions;
@@ -26,20 +36,30 @@ import com.fasterxml.jackson.core.json.JsonReadFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.assertj.core.api.Fail;
+import org.testng.SkipException;
 import org.testng.annotations.AfterClass;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Factory;
 import org.testng.annotations.Test;
 import reactor.core.Exceptions;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Signal;
 
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.fail;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.spy;
 
 public class CosmosItemIdEncodingTest extends TestSuiteBase {
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper().configure(
@@ -49,6 +69,9 @@ public class CosmosItemIdEncodingTest extends TestSuiteBase {
 
     private CosmosClient client;
     private CosmosContainer container;
+    private CosmosAsyncContainer asyncContainer;
+    private TransportClient originalTransportClient;
+    private final List<String> batchRequestBodies = new CopyOnWriteArrayList<>();
 
     @Factory(dataProvider = "clientBuildersWithDirectSessionIncludeComputeGateway")
     public CosmosItemIdEncodingTest(CosmosClientBuilder clientBuilder) {
@@ -64,8 +87,8 @@ public class CosmosItemIdEncodingTest extends TestSuiteBase {
         try {
             this.client = getClientBuilder().buildClient();
             getSharedCosmosDatabase(this.client.asyncClient()).createContainer(containerProperties).block();
-            CosmosAsyncContainer asyncContainer =
-                getSharedCosmosDatabase(this.client.asyncClient()).getContainer(containerProperties.getId());
+            this.asyncContainer = getSharedCosmosDatabase(this.client.asyncClient())
+                .getContainer(containerProperties.getId());
             this.container = client
                 .getDatabase(asyncContainer.getDatabase().getId())
                 .getContainer(asyncContainer.getId());
@@ -82,15 +105,175 @@ public class CosmosItemIdEncodingTest extends TestSuiteBase {
 
         logger.info("Finished creating separate container {} for ItemIdEncoding tests to prevent leaving " +
             "any left-overs with weird encoded ids in the shared container.", containerProperties.getId());
+
+        if (client.asyncClient().getConnectionPolicy().getConnectionMode() == ConnectionMode.DIRECT) {
+            originalTransportClient = ReflectionUtils.getTransportClient(client);
+            TransportClient capturingTransportClient = spy(originalTransportClient);
+            doAnswer(invocation -> {
+                RxDocumentServiceRequest request = invocation.getArgument(1);
+                if (request.getOperationType() == OperationType.Batch) {
+                    batchRequestBodies.add(new String(request.getContentAsByteArray(), StandardCharsets.UTF_8));
+                }
+                return originalTransportClient.invokeResourceOperationAsync(invocation.getArgument(0), request);
+            }).when(capturingTransportClient).invokeResourceOperationAsync(any(Uri.class), any(RxDocumentServiceRequest.class));
+            ReflectionUtils.setTransportClient(client, capturingTransportClient);
+        }
     }
 
     @AfterClass(groups = { "emulator" }, timeOut = SHUTDOWN_TIMEOUT, alwaysRun = true)
     public void afterClass() {
         assertThat(this.client).isNotNull();
+        if (originalTransportClient != null) {
+            ReflectionUtils.setTransportClient(client, originalTransportClient);
+        }
         if (this.container != null) {
             container.delete();
         }
         this.client.close();
+    }
+
+    @Test(groups = { "emulator" }, timeOut = TIMEOUT)
+    public void bulkWritesRejectInvalidIdsWithoutDiscardingValidItems() {
+        String previousSetting = System.getProperty(Configs.PREVENT_INVALID_ID_CHARS);
+        try {
+            System.setProperty(Configs.PREVENT_INVALID_ID_CHARS, "false");
+            for (boolean upsert : new boolean[] { false, true }) {
+                String partitionId = UUID.randomUUID().toString();
+                PartitionKey partitionKey = new PartitionKey(partitionId);
+                String invalidId = partitionId + "/invalid";
+                CosmosItemOperation invalid = bulkWrite(upsert, invalidId, partitionId);
+                CosmosItemOperation valid = bulkWrite(upsert, partitionId, partitionId);
+                batchRequestBodies.clear();
+
+                List<CosmosBulkOperationResponse<String>> responses = asyncContainer
+                    .<String>executeBulkOperations(Flux.just(invalid, valid))
+                    .collectList().block(Duration.ofSeconds(30));
+
+                assertThat(responses).hasSize(2);
+                for (CosmosBulkOperationResponse<String> response : responses) {
+                    assertThat(response.getBatchContext()).isEqualTo(response.getOperation().getContext());
+                    if (response.getOperation() == invalid) {
+                        assertThat(response.getException()).isInstanceOfSatisfying(
+                            CosmosException.class, this::assertLocalInvalidId);
+                    } else {
+                        assertThat(response.getOperation()).isSameAs(valid);
+                        assertThat(response.getException()).isNull();
+                        assertThat(response.getResponse().isSuccessStatusCode()).isTrue();
+                    }
+                }
+                assertThat(container.readItem(partitionId, partitionKey, ObjectNode.class)
+                    .getItem().get("id").asText()).isEqualTo(partitionId);
+                if (originalTransportClient != null) {
+                    assertThat(batchRequestBodies).isNotEmpty().allSatisfy(body ->
+                        assertThat(body).doesNotContain(invalidId));
+                }
+            }
+        } finally {
+            restoreIdValidationSetting(previousSetting);
+        }
+    }
+
+    @Test(groups = { "emulator" }, timeOut = TIMEOUT)
+    public void transactionalWritesRejectInvalidIdsBeforeDispatchingAnyItems() {
+        String previousSetting = System.getProperty(Configs.PREVENT_INVALID_ID_CHARS);
+        try {
+            System.setProperty(Configs.PREVENT_INVALID_ID_CHARS, "false");
+            for (boolean upsert : new boolean[] { false, true }) {
+                String partitionId = UUID.randomUUID().toString();
+                PartitionKey partitionKey = new PartitionKey(partitionId);
+                batchRequestBodies.clear();
+                CosmosBatch control = CosmosBatch.createCosmosBatch(partitionKey);
+                control.createItemOperation(getDocumentDefinition(partitionId + "-control").put("mypk", partitionId));
+                assertThat(asyncContainer.executeCosmosBatch(control).block(Duration.ofSeconds(30))
+                    .isSuccessStatusCode()).isTrue();
+                if (originalTransportClient != null) {
+                    assertThat(batchRequestBodies).isNotEmpty();
+                }
+                batchRequestBodies.clear();
+
+                CosmosBatch batch = CosmosBatch.createCosmosBatch(partitionKey);
+                for (String id : new String[] { partitionId, partitionId + "/invalid", partitionId + "-last" }) {
+                    ObjectNode item = getDocumentDefinition(id).put("mypk", partitionId);
+                    if (upsert) {
+                        batch.upsertItemOperation(item);
+                    } else {
+                        batch.createItemOperation(item);
+                    }
+                }
+                assertThatThrownBy(() -> asyncContainer.executeCosmosBatch(batch).block(Duration.ofSeconds(30)))
+                    .isInstanceOfSatisfying(CosmosException.class, this::assertLocalInvalidId);
+                if (originalTransportClient != null) {
+                    assertThat(batchRequestBodies).isEmpty();
+                }
+                for (String id : new String[] { partitionId, partitionId + "-last" }) {
+                    assertThatThrownBy(() -> container.readItem(id, partitionKey, ObjectNode.class))
+                        .isInstanceOfSatisfying(CosmosException.class, error ->
+                            assertThat(error.getStatusCode()).isEqualTo(HttpConstants.StatusCodes.NOTFOUND));
+                }
+            }
+        } finally {
+            restoreIdValidationSetting(previousSetting);
+        }
+    }
+
+    @Test(groups = { "emulator" }, timeOut = TIMEOUT)
+    public void disabledIdValidationAllowsBulkAndBatchDispatch() {
+        if (originalTransportClient == null) {
+            throw new SkipException("Write dispatch observation requires Direct transport.");
+        }
+        String previousSetting = System.getProperty(Configs.PREVENT_INVALID_ID_CHARS);
+        try {
+            System.setProperty(Configs.PREVENT_INVALID_ID_CHARS, "true");
+            for (boolean upsert : new boolean[] { false, true }) {
+                String partitionId = UUID.randomUUID().toString();
+                String invalidId = partitionId + "/invalid";
+                batchRequestBodies.clear();
+                List<CosmosBulkOperationResponse<String>> responses = asyncContainer
+                    .<String>executeBulkOperations(Flux.just(bulkWrite(upsert, invalidId, partitionId)))
+                    .collectList().block(Duration.ofSeconds(30));
+                assertThat(responses).hasSize(1);
+                assertThat(batchRequestBodies).anySatisfy(body -> assertThat(body).contains(invalidId));
+                batchRequestBodies.clear();
+
+                CosmosBatch batch = CosmosBatch.createCosmosBatch(new PartitionKey(partitionId));
+                ObjectNode item = getDocumentDefinition(invalidId).put("mypk", partitionId);
+                if (upsert) {
+                    batch.upsertItemOperation(item);
+                } else {
+                    batch.createItemOperation(item);
+                }
+                // Disabling local validation permits dispatch, not necessarily service acceptance.
+                Signal<CosmosBatchResponse> outcome = asyncContainer.executeCosmosBatch(batch)
+                    .materialize().block(Duration.ofSeconds(30));
+                assertThat(outcome).isNotNull();
+                if (outcome.isOnError()) {
+                    assertThat(outcome.getThrowable()).isInstanceOf(CosmosException.class);
+                }
+                assertThat(batchRequestBodies).anySatisfy(body -> assertThat(body).contains(invalidId));
+            }
+        } finally {
+            restoreIdValidationSetting(previousSetting);
+        }
+    }
+
+    private CosmosItemOperation bulkWrite(boolean upsert, String id, String partitionId) {
+        ObjectNode item = getDocumentDefinition(id).put("mypk", partitionId);
+        return upsert
+            ? CosmosBulkOperations.getUpsertItemOperation(item, new PartitionKey(partitionId), id)
+            : CosmosBulkOperations.getCreateItemOperation(item, new PartitionKey(partitionId), id);
+    }
+
+    private void assertLocalInvalidId(CosmosException error) {
+        assertThat(error.getStatusCode()).isEqualTo(HttpConstants.StatusCodes.BADREQUEST);
+        assertThat(error.getSubStatusCode()).isEqualTo(HttpConstants.SubStatusCodes.INVALID_ID_VALUE);
+    }
+
+    private void restoreIdValidationSetting(String previousSetting) {
+        if (previousSetting == null) {
+            System.clearProperty(Configs.PREVENT_INVALID_ID_CHARS);
+        } else {
+            System.setProperty(Configs.PREVENT_INVALID_ID_CHARS, previousSetting);
+        }
     }
 
     @Test(groups = { "emulator" }, timeOut = TIMEOUT)

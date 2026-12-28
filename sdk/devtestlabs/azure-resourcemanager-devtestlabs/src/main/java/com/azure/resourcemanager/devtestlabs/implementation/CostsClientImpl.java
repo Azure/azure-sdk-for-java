@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.devtestlabs.implementation;
 
+import static com.azure.resourcemanager.devtestlabs.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -22,7 +24,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.devtestlabs.fluent.CostsClient;
 import com.azure.resourcemanager.devtestlabs.fluent.models.LabCostInner;
 import reactor.core.publisher.Mono;
@@ -97,6 +98,8 @@ public final class CostsClientImpl implements CostsClient {
             @HeaderParam("Accept") String accept, @BodyParam("application/json") LabCostInner labCost, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get cost.
      * 
@@ -112,11 +115,10 @@ public final class CostsClientImpl implements CostsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<LabCostInner>> getWithResponseAsync(String resourceGroupName, String labName, String name,
         String expand) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, labName, name, expand, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, labName, name, expand, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -141,9 +143,8 @@ public final class CostsClientImpl implements CostsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<LabCostInner> getWithResponse(String resourceGroupName, String labName, String name, String expand,
         Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, labName, name, expand, accept, context);
+            resourceGroupName, labName, name, expand, APPLICATION_JSON, context);
     }
 
     @Override
@@ -168,13 +169,9 @@ public final class CostsClientImpl implements CostsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<LabCostInner>> createOrUpdateWithResponseAsync(String resourceGroupName, String labName,
         String name, LabCostInner labCost) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, labName, name, contentType, accept, labCost,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, labName, name, APPLICATION_JSON, APPLICATION_JSON,
+            labCost, context), () -> this.client.getContext());
     }
 
     /**
@@ -200,10 +197,9 @@ public final class CostsClientImpl implements CostsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<LabCostInner> createOrUpdateWithResponse(String resourceGroupName, String labName, String name,
         LabCostInner labCost, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, labName, name, contentType, accept, labCost, context);
+            this.client.getSubscriptionId(), resourceGroupName, labName, name, APPLICATION_JSON, APPLICATION_JSON,
+            labCost, context);
     }
 
     @Override

@@ -7,7 +7,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Arrays;
@@ -214,11 +213,8 @@ public final class VectorSearch implements JsonSerializable<VectorSearch> {
      */
     @Generated
     public static VectorSearch fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VectorSearch deserializedVectorSearch = new VectorSearch();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.search.documents.implementation.ClientUtils.readObject(jsonReader, VectorSearch::new,
+            (deserializedVectorSearch, fieldName, reader) -> {
                 if ("profiles".equals(fieldName)) {
                     List<VectorSearchProfile> profiles
                         = reader.readArray(reader1 -> VectorSearchProfile.fromJson(reader1));
@@ -242,9 +238,7 @@ public final class VectorSearch implements JsonSerializable<VectorSearch> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedVectorSearch;
-        });
+            });
     }
 
     /*

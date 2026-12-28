@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.containerserviceaimanager.implementation;
 
+import static com.azure.resourcemanager.containerserviceaimanager.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.containerserviceaimanager.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,14 +25,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.containerserviceaimanager.fluent.ModelDeploymentsClient;
@@ -172,6 +173,8 @@ public final class ModelDeploymentsClientImpl implements ModelDeploymentsClient 
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a ModelDeployment.
      * 
@@ -187,12 +190,9 @@ public final class ModelDeploymentsClientImpl implements ModelDeploymentsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ModelDeploymentInner>> getWithResponseAsync(String resourceGroupName, String aiManagerName,
         String namespaceName, String modelDeploymentName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, aiManagerName, namespaceName, modelDeploymentName,
-                accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, aiManagerName, namespaceName, modelDeploymentName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -218,9 +218,8 @@ public final class ModelDeploymentsClientImpl implements ModelDeploymentsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ModelDeploymentInner> getWithResponse(String resourceGroupName, String aiManagerName,
         String namespaceName, String modelDeploymentName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, aiManagerName, namespaceName, modelDeploymentName, accept, context);
+            resourceGroupName, aiManagerName, namespaceName, modelDeploymentName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -258,13 +257,11 @@ public final class ModelDeploymentsClientImpl implements ModelDeploymentsClient 
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String aiManagerName, String namespaceName, String modelDeploymentName, ModelDeploymentInner resource,
         String ifMatch, String ifNoneMatch) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, ifMatch, ifNoneMatch, aiManagerName, namespaceName,
-                modelDeploymentName, contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                modelDeploymentName, APPLICATION_JSON, APPLICATION_JSON, resource, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -326,11 +323,9 @@ public final class ModelDeploymentsClientImpl implements ModelDeploymentsClient 
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String aiManagerName,
         String namespaceName, String modelDeploymentName, ModelDeploymentInner resource, String ifMatch,
         String ifNoneMatch, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, ifMatch, ifNoneMatch, aiManagerName, namespaceName,
-            modelDeploymentName, contentType, accept, resource, context);
+            modelDeploymentName, APPLICATION_JSON, APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -397,37 +392,6 @@ public final class ModelDeploymentsClientImpl implements ModelDeploymentsClient 
             namespaceName, modelDeploymentName, resource, ifMatch, ifNoneMatch);
         return this.client.<ModelDeploymentInner, ModelDeploymentInner>getLroResult(mono, this.client.getHttpPipeline(),
             ModelDeploymentInner.class, ModelDeploymentInner.class, this.client.getContext());
-    }
-
-    /**
-     * Create or update a `ModelDeployment`. This is a full-replace operation: any optional property omitted from the
-     * request body is reset to its default value, or cleared if it has no default. To safely modify a subset of fields,
-     * perform a GET, modify the returned resource, and PUT it back using the returned ETag via the `If-Match` header to
-     * avoid concurrent overwrites.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param aiManagerName The name of the AI Manager resource.
-     * @param namespaceName The name of the AI Manager namespace resource.
-     * @param modelDeploymentName The name of the model deployment resource.
-     * @param resource Resource create parameters.
-     * @param ifMatch The request should only proceed if an entity matches this string.
-     * @param ifNoneMatch The request should only proceed if no entity matches this string.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a running deployment of a model in an AI Manager namespace.
-     * 
-     * PUT (create or update) on this resource is a full replace: the request body
-     * represents the complete desired state, and any optional property omitted
-     * from the body is reset to its default value (or cleared, if it has no
-     * default).
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<ModelDeploymentInner>, ModelDeploymentInner> beginCreateOrUpdate(
-        String resourceGroupName, String aiManagerName, String namespaceName, String modelDeploymentName,
-        ModelDeploymentInner resource, String ifMatch, String ifNoneMatch) {
-        return beginCreateOrUpdate(resourceGroupName, aiManagerName, namespaceName, modelDeploymentName, resource,
-            ifMatch, ifNoneMatch, Context.NONE);
     }
 
     @Override
@@ -548,11 +512,9 @@ public final class ModelDeploymentsClientImpl implements ModelDeploymentsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String aiManagerName,
         String namespaceName, String modelDeploymentName, String ifMatch) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, ifMatch, aiManagerName, namespaceName,
-                modelDeploymentName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, ifMatch, aiManagerName, namespaceName,
+            modelDeploymentName, context), () -> this.client.getContext());
     }
 
     /**
@@ -639,25 +601,6 @@ public final class ModelDeploymentsClientImpl implements ModelDeploymentsClient 
             = deleteWithResponseAsync(resourceGroupName, aiManagerName, namespaceName, modelDeploymentName, ifMatch);
         return this.client.<Void, Void>getLroResult(mono, this.client.getHttpPipeline(), Void.class, Void.class,
             this.client.getContext());
-    }
-
-    /**
-     * Delete a ModelDeployment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param aiManagerName The name of the AI Manager resource.
-     * @param namespaceName The name of the AI Manager namespace resource.
-     * @param modelDeploymentName The name of the model deployment resource.
-     * @param ifMatch The request should only proceed if an entity matches this string.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String aiManagerName,
-        String namespaceName, String modelDeploymentName, String ifMatch) {
-        return beginDelete(resourceGroupName, aiManagerName, namespaceName, modelDeploymentName, ifMatch, Context.NONE);
     }
 
     @Override
@@ -748,14 +691,13 @@ public final class ModelDeploymentsClientImpl implements ModelDeploymentsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ModelDeploymentInner>> listByAIManagerNamespaceSinglePageAsync(String resourceGroupName,
         String aiManagerName, String namespaceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByAIManagerNamespace(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, aiManagerName, namespaceName, accept, context))
-            .<PagedResponse<ModelDeploymentInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByAIManagerNamespace(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, aiManagerName, namespaceName, APPLICATION_JSON,
+                    context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -783,23 +725,6 @@ public final class ModelDeploymentsClientImpl implements ModelDeploymentsClient 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param aiManagerName The name of the AI Manager resource.
      * @param namespaceName The name of the AI Manager namespace resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ModelDeployment list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ModelDeploymentInner> listByAIManagerNamespaceSinglePage(String resourceGroupName,
-        String aiManagerName, String namespaceName) {
-        return listByAIManagerNamespaceSinglePage(resourceGroupName, aiManagerName, namespaceName, Context.NONE);
-    }
-
-    /**
-     * List ModelDeployment resources by AIManagerNamespace.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param aiManagerName The name of the AI Manager resource.
-     * @param namespaceName The name of the AI Manager namespace resource.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -809,12 +734,10 @@ public final class ModelDeploymentsClientImpl implements ModelDeploymentsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ModelDeploymentInner> listByAIManagerNamespaceSinglePage(String resourceGroupName,
         String aiManagerName, String namespaceName, Context context) {
-        final String accept = "application/json";
-        Response<ModelDeploymentListResult> res
-            = service.listByAIManagerNamespaceSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, aiManagerName, namespaceName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<ModelDeploymentListResult> res = service.listByAIManagerNamespaceSync(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, aiManagerName,
+            namespaceName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -845,13 +768,11 @@ public final class ModelDeploymentsClientImpl implements ModelDeploymentsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ModelDeploymentInner>> listByAIManagerNamespaceNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByAIManagerNamespaceNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ModelDeploymentInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByAIManagerNamespaceNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -881,10 +802,8 @@ public final class ModelDeploymentsClientImpl implements ModelDeploymentsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ModelDeploymentInner> listByAIManagerNamespaceNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<ModelDeploymentListResult> res
-            = service.listByAIManagerNamespaceNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByAIManagerNamespaceNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

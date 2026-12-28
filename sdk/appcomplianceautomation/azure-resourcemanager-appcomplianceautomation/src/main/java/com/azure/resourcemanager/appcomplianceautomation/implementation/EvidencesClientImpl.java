@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.appcomplianceautomation.implementation;
 
+import static com.azure.resourcemanager.appcomplianceautomation.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.appcomplianceautomation.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,12 +26,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.appcomplianceautomation.fluent.EvidencesClient;
 import com.azure.resourcemanager.appcomplianceautomation.fluent.models.EvidenceFileDownloadResponseInner;
 import com.azure.resourcemanager.appcomplianceautomation.fluent.models.EvidenceResourceInner;
@@ -177,6 +178,8 @@ public final class EvidencesClientImpl implements EvidencesClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get the evidence metadata.
      * 
@@ -189,11 +192,8 @@ public final class EvidencesClientImpl implements EvidencesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<EvidenceResourceInner>> getWithResponseAsync(String reportName, String evidenceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), reportName,
-                evidenceName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), reportName,
+            evidenceName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -214,9 +214,8 @@ public final class EvidencesClientImpl implements EvidencesClient {
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<EvidenceResourceInner> getWithResponse(String reportName, String evidenceName, Context context) {
-        final String accept = "application/json";
-        return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), reportName, evidenceName, accept,
-            context);
+        return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), reportName, evidenceName,
+            APPLICATION_JSON, context);
     }
 
     @Override
@@ -242,12 +241,9 @@ public final class EvidencesClientImpl implements EvidencesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<EvidenceResourceInner>> createOrUpdateWithResponseAsync(String reportName,
         String evidenceName, EvidenceResourceInner properties, String offerGuid, String reportCreatorTenantId) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                offerGuid, reportCreatorTenantId, reportName, evidenceName, contentType, accept, properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            offerGuid, reportCreatorTenantId, reportName, evidenceName, APPLICATION_JSON, APPLICATION_JSON, properties,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -274,10 +270,8 @@ public final class EvidencesClientImpl implements EvidencesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<EvidenceResourceInner> createOrUpdateWithResponse(String reportName, String evidenceName,
         EvidenceResourceInner properties, String offerGuid, String reportCreatorTenantId, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(), offerGuid,
-            reportCreatorTenantId, reportName, evidenceName, contentType, accept, properties, context);
+            reportCreatorTenantId, reportName, evidenceName, APPLICATION_JSON, APPLICATION_JSON, properties, context);
     }
 
     @Override
@@ -302,10 +296,8 @@ public final class EvidencesClientImpl implements EvidencesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String reportName, String evidenceName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(), reportName,
-                evidenceName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(), reportName,
+            evidenceName, context), () -> this.client.getContext());
     }
 
     /**
@@ -357,13 +349,12 @@ public final class EvidencesClientImpl implements EvidencesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<EvidenceResourceInner>> listByReportSinglePageAsync(String reportName, String skipToken,
         Integer top, String select, String filter, String orderby, String offerGuid, String reportCreatorTenantId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByReport(this.client.getEndpoint(), this.client.getApiVersion(),
-                skipToken, top, select, filter, orderby, offerGuid, reportCreatorTenantId, reportName, accept, context))
-            .<PagedResponse<EvidenceResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByReport(this.client.getEndpoint(), this.client.getApiVersion(), skipToken, top, select, filter,
+                    orderby, offerGuid, reportCreatorTenantId, reportName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -424,30 +415,6 @@ public final class EvidencesClientImpl implements EvidencesClient {
      * @param orderby OData order by query option.
      * @param offerGuid The offerGuid which mapping to the reports.
      * @param reportCreatorTenantId The tenant id of the report creator.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a EvidenceResource list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<EvidenceResourceInner> listByReportSinglePage(String reportName, String skipToken,
-        Integer top, String select, String filter, String orderby, String offerGuid, String reportCreatorTenantId) {
-        return listByReportSinglePage(reportName, skipToken, top, select, filter, orderby, offerGuid,
-            reportCreatorTenantId, Context.NONE);
-    }
-
-    /**
-     * Returns a paginated list of evidences for a specified report.
-     * 
-     * @param reportName Report Name.
-     * @param skipToken Skip over when retrieving results.
-     * @param top Number of elements to return when retrieving results.
-     * @param select OData Select statement. Limits the properties on each entry to just those requested, e.g.
-     * ?$select=reportName,id.
-     * @param filter The filter to apply on the operation.
-     * @param orderby OData order by query option.
-     * @param offerGuid The offerGuid which mapping to the reports.
-     * @param reportCreatorTenantId The tenant id of the report creator.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -458,12 +425,10 @@ public final class EvidencesClientImpl implements EvidencesClient {
     private PagedResponse<EvidenceResourceInner> listByReportSinglePage(String reportName, String skipToken,
         Integer top, String select, String filter, String orderby, String offerGuid, String reportCreatorTenantId,
         Context context) {
-        final String accept = "application/json";
         Response<EvidenceResourceListResult> res
             = service.listByReportSync(this.client.getEndpoint(), this.client.getApiVersion(), skipToken, top, select,
-                filter, orderby, offerGuid, reportCreatorTenantId, reportName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                filter, orderby, offerGuid, reportCreatorTenantId, reportName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -503,12 +468,9 @@ public final class EvidencesClientImpl implements EvidencesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<EvidenceFileDownloadResponseInner>> downloadWithResponseAsync(String reportName,
         String evidenceName, EvidenceFileDownloadRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.download(this.client.getEndpoint(), this.client.getApiVersion(), reportName,
-                evidenceName, contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.download(this.client.getEndpoint(), this.client.getApiVersion(),
+            reportName, evidenceName, APPLICATION_JSON, APPLICATION_JSON, body, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -534,10 +496,8 @@ public final class EvidencesClientImpl implements EvidencesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<EvidenceFileDownloadResponseInner> downloadWithResponse(String reportName, String evidenceName,
         EvidenceFileDownloadRequest body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.downloadSync(this.client.getEndpoint(), this.client.getApiVersion(), reportName, evidenceName,
-            contentType, accept, body, context);
+            APPLICATION_JSON, APPLICATION_JSON, body, context);
     }
 
     @Override
@@ -559,12 +519,10 @@ public final class EvidencesClientImpl implements EvidencesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<EvidenceResourceInner>> listByReportNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByReportNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<EvidenceResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByReportNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -593,10 +551,8 @@ public final class EvidencesClientImpl implements EvidencesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<EvidenceResourceInner> listByReportNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<EvidenceResourceListResult> res
-            = service.listByReportNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByReportNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

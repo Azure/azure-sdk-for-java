@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.postgresqlflexibleserver.implementation;
 
+import static com.azure.resourcemanager.postgresqlflexibleserver.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -23,7 +25,6 @@ import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.postgresqlflexibleserver.fluent.ServerThreatProtectionSettingsClient;
@@ -88,16 +89,15 @@ public final class ServerThreatProtectionSettingsClientImpl implements ServerThr
             @BodyParam("application/json") AdvancedThreatProtectionSettingsModelInner parameters, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName, String serverName,
         ThreatProtectionName threatProtectionName, AdvancedThreatProtectionSettingsModelInner parameters) {
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, serverName, threatProtectionName, contentType,
-                parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, serverName, threatProtectionName, APPLICATION_JSON,
+            parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -136,9 +136,8 @@ public final class ServerThreatProtectionSettingsClientImpl implements ServerThr
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String serverName,
         ThreatProtectionName threatProtectionName, AdvancedThreatProtectionSettingsModelInner parameters,
         Context context) {
-        final String contentType = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, serverName, threatProtectionName, contentType,
+            this.client.getSubscriptionId(), resourceGroupName, serverName, threatProtectionName, APPLICATION_JSON,
             parameters, context);
     }
 

@@ -71,26 +71,26 @@ public class AppConfigurationStoreSelectsTest {
 
         String[] results = selects.getLabelFilter(new ArrayList<>());
         assertEquals(2, results.length);
-        assertEquals("test", results[0]);
-        assertEquals("dev", results[1]);
+        assertEquals("dev", results[0]);
+        assertEquals("test", results[1]);
         selects.validateAndInit();
 
         selects.setLabelFilter("dev,,test");
 
         results = selects.getLabelFilter(new ArrayList<>());
         assertEquals(3, results.length);
-        assertEquals("test", results[0]);
+        assertEquals("dev", results[0]);
         assertEquals("\0", results[1]);
-        assertEquals("dev", results[2]);
+        assertEquals("test", results[2]);
         selects.validateAndInit();
 
         selects.setLabelFilter("dev,\0,test");
 
         results = selects.getLabelFilter(new ArrayList<>());
         assertEquals(3, results.length);
-        assertEquals("test", results[0]);
+        assertEquals("dev", results[0]);
         assertEquals("\0", results[1]);
-        assertEquals("dev", results[2]);
+        assertEquals("test", results[2]);
         selects.validateAndInit();
     }
 
@@ -100,8 +100,8 @@ public class AppConfigurationStoreSelectsTest {
 
         String[] results = selects.getLabelFilter(new ArrayList<>());
         assertEquals(2, results.length);
-        assertEquals("\0", results[0]);
-        assertEquals("v1", results[1]);
+        assertEquals("v1", results[0]);
+        assertEquals("\0", results[1]);
         selects.validateAndInit();
     }
 

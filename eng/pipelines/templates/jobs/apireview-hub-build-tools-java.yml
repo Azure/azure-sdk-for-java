@@ -38,3 +38,9 @@ jobs:
             arguments: >-
               -BinOutputDirectory "$(BinOutputDirectory)"
             pwsh: true
+        - task: CopyFiles@2
+          displayName: Stage Maven mirror settings from the Java tooling ref
+          inputs:
+            SourceFolder: $(LanguageToolsSourceDirectory)
+            Contents: eng/settings.xml
+            TargetFolder: $(BinOutputDirectory)

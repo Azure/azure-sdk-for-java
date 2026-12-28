@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -372,13 +371,9 @@ public final class LegacyReservationTransactionProperties
      * @throws IOException If an error occurs while reading the LegacyReservationTransactionProperties.
      */
     public static LegacyReservationTransactionProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            LegacyReservationTransactionProperties deserializedLegacyReservationTransactionProperties
-                = new LegacyReservationTransactionProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.consumption.implementation.ResourceManagerUtils.readObject(jsonReader,
+            LegacyReservationTransactionProperties::new,
+            (deserializedLegacyReservationTransactionProperties, fieldName, reader) -> {
                 if ("eventDate".equals(fieldName)) {
                     deserializedLegacyReservationTransactionProperties.eventDate = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
@@ -434,9 +429,6 @@ public final class LegacyReservationTransactionProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedLegacyReservationTransactionProperties;
-        });
+            });
     }
 }

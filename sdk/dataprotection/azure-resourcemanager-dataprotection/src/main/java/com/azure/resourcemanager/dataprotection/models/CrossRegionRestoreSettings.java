@@ -7,7 +7,6 @@ package com.azure.resourcemanager.dataprotection.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -66,21 +65,14 @@ public final class CrossRegionRestoreSettings implements JsonSerializable<CrossR
      * @throws IOException If an error occurs while reading the CrossRegionRestoreSettings.
      */
     public static CrossRegionRestoreSettings fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CrossRegionRestoreSettings deserializedCrossRegionRestoreSettings = new CrossRegionRestoreSettings();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.dataprotection.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CrossRegionRestoreSettings::new, (deserializedCrossRegionRestoreSettings, fieldName, reader) -> {
                 if ("state".equals(fieldName)) {
                     deserializedCrossRegionRestoreSettings.state
                         = CrossRegionRestoreState.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCrossRegionRestoreSettings;
-        });
+            });
     }
 }

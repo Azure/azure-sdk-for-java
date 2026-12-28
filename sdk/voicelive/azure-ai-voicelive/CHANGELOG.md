@@ -10,6 +10,12 @@
 
 ### Other Changes
 
+## 1.1.2 (2026-12-22)
+
+### Bugs Fixed
+
+- Limit MCP tool definitions in telemetry to the tool type and server label.
+
 ## 1.1.1 (2026-10-23)
 
 ### Bugs Fixed

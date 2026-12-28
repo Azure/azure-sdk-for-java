@@ -7,7 +7,6 @@ package com.azure.resourcemanager.monitor.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -78,21 +77,14 @@ public final class ScheduledQueryRuleCriteria implements JsonSerializable<Schedu
      * @throws IOException If an error occurs while reading the ScheduledQueryRuleCriteria.
      */
     public static ScheduledQueryRuleCriteria fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ScheduledQueryRuleCriteria deserializedScheduledQueryRuleCriteria = new ScheduledQueryRuleCriteria();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.monitor.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ScheduledQueryRuleCriteria::new, (deserializedScheduledQueryRuleCriteria, fieldName, reader) -> {
                 if ("allOf".equals(fieldName)) {
                     List<Condition> allOf = reader.readArray(reader1 -> Condition.fromJson(reader1));
                     deserializedScheduledQueryRuleCriteria.allOf = allOf;
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedScheduledQueryRuleCriteria;
-        });
+            });
     }
 }

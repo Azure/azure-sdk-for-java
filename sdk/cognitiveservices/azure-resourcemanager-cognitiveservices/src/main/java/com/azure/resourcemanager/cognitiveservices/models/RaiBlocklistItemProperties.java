@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cognitiveservices.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,12 +91,8 @@ public final class RaiBlocklistItemProperties implements JsonSerializable<RaiBlo
      * @throws IOException If an error occurs while reading the RaiBlocklistItemProperties.
      */
     public static RaiBlocklistItemProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RaiBlocklistItemProperties deserializedRaiBlocklistItemProperties = new RaiBlocklistItemProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RaiBlocklistItemProperties::new, (deserializedRaiBlocklistItemProperties, fieldName, reader) -> {
                 if ("pattern".equals(fieldName)) {
                     deserializedRaiBlocklistItemProperties.pattern = reader.getString();
                 } else if ("isRegex".equals(fieldName)) {
@@ -105,9 +100,6 @@ public final class RaiBlocklistItemProperties implements JsonSerializable<RaiBlo
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRaiBlocklistItemProperties;
-        });
+            });
     }
 }

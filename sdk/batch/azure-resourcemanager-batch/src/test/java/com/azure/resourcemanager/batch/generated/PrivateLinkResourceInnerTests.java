@@ -12,8 +12,8 @@ public final class PrivateLinkResourceInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         PrivateLinkResourceInner model = BinaryData.fromString(
-            "{\"properties\":{\"groupId\":\"xytxhpzxbz\",\"requiredMembers\":[\"abgl\",\"uhxwtctyqiklbbov\",\"lwzbhvgyugu\"],\"requiredZoneNames\":[\"mkfssxqukkfplgm\",\"sxnkjzkdeslpvlo\",\"wiyighxpkdw\"]},\"etag\":\"aiuebbaumnyqu\",\"tags\":{\"hsmtxpsiebtfhvp\":\"eojnabc\"},\"id\":\"apskrdqm\",\"name\":\"jjdhtld\",\"type\":\"kyzxuutk\"}")
+            "{\"properties\":{\"groupId\":\"yq\",\"requiredMembers\":[\"uujqgidokgjljyo\",\"gvcl\"],\"requiredZoneNames\":[\"sncghkjeszz\",\"bijhtxfvgxbf\",\"mxnehmp\"]},\"etag\":\"cxgod\",\"tags\":{\"pukgriwflzlfb\":\"qkkrb\",\"qzahmgkbrp\":\"zpuzycisp\"},\"id\":\"dhibnuq\",\"name\":\"kpikadrgvt\",\"type\":\"agnb\"}")
             .toObject(PrivateLinkResourceInner.class);
-        Assertions.assertEquals("eojnabc", model.tags().get("hsmtxpsiebtfhvp"));
+        Assertions.assertEquals("qkkrb", model.tags().get("pukgriwflzlfb"));
     }
 }

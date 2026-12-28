@@ -7,7 +7,6 @@ package com.azure.resourcemanager.networkcloud.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -96,12 +95,8 @@ public final class FeatureStatus implements JsonSerializable<FeatureStatus> {
      * @throws IOException If an error occurs while reading the FeatureStatus.
      */
     public static FeatureStatus fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            FeatureStatus deserializedFeatureStatus = new FeatureStatus();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.networkcloud.implementation.ResourceManagerUtils.readObject(jsonReader,
+            FeatureStatus::new, (deserializedFeatureStatus, fieldName, reader) -> {
                 if ("detailedStatus".equals(fieldName)) {
                     deserializedFeatureStatus.detailedStatus = FeatureDetailedStatus.fromString(reader.getString());
                 } else if ("detailedStatusMessage".equals(fieldName)) {
@@ -113,9 +108,6 @@ public final class FeatureStatus implements JsonSerializable<FeatureStatus> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedFeatureStatus;
-        });
+            });
     }
 }

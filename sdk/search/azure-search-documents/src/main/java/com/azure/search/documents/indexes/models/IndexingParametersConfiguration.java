@@ -7,7 +7,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.LinkedHashMap;
@@ -675,13 +674,8 @@ public final class IndexingParametersConfiguration implements JsonSerializable<I
      */
     @Generated
     public static IndexingParametersConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            IndexingParametersConfiguration deserializedIndexingParametersConfiguration
-                = new IndexingParametersConfiguration();
-            Map<String, Object> additionalProperties = null;
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.search.documents.implementation.ClientUtils.readObject(jsonReader,
+            IndexingParametersConfiguration::new, (deserializedIndexingParametersConfiguration, fieldName, reader) -> {
                 if ("parsingMode".equals(fieldName)) {
                     deserializedIndexingParametersConfiguration.parsingMode
                         = BlobIndexerParsingMode.fromString(reader.getString());
@@ -734,15 +728,13 @@ public final class IndexingParametersConfiguration implements JsonSerializable<I
                     deserializedIndexingParametersConfiguration.refreshAllAcls
                         = reader.getNullable(JsonReader::getBoolean);
                 } else {
-                    if (additionalProperties == null) {
-                        additionalProperties = new LinkedHashMap<>();
+                    if (deserializedIndexingParametersConfiguration.additionalProperties == null) {
+                        deserializedIndexingParametersConfiguration.additionalProperties = new LinkedHashMap<>();
                     }
-                    additionalProperties.put(fieldName, reader.readUntyped());
+                    deserializedIndexingParametersConfiguration.additionalProperties.put(fieldName,
+                        reader.readUntyped());
                 }
-            }
-            deserializedIndexingParametersConfiguration.additionalProperties = additionalProperties;
-            return deserializedIndexingParametersConfiguration;
-        });
+            });
     }
 
     /*

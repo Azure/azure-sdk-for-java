@@ -7,7 +7,6 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -112,11 +111,8 @@ public final class GraphQueryEvidenceConfidence implements JsonSerializable<Grap
      */
     @Generated
     public static GraphQueryEvidenceConfidence fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            GraphQueryEvidenceConfidence deserializedGraphQueryEvidenceConfidence = new GraphQueryEvidenceConfidence();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.search.documents.implementation.ClientUtils.readObject(jsonReader,
+            GraphQueryEvidenceConfidence::new, (deserializedGraphQueryEvidenceConfidence, fieldName, reader) -> {
                 if ("edge".equals(fieldName)) {
                     deserializedGraphQueryEvidenceConfidence.edge = reader.getNullable(JsonReader::getDouble);
                 } else if ("subject".equals(fieldName)) {
@@ -128,8 +124,6 @@ public final class GraphQueryEvidenceConfidence implements JsonSerializable<Grap
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedGraphQueryEvidenceConfidence;
-        });
+            });
     }
 }

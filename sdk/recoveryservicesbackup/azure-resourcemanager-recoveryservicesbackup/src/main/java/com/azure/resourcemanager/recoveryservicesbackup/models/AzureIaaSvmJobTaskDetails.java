@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.Duration;
@@ -168,12 +167,8 @@ public final class AzureIaaSvmJobTaskDetails implements JsonSerializable<AzureIa
      * @throws IOException If an error occurs while reading the AzureIaaSvmJobTaskDetails.
      */
     public static AzureIaaSvmJobTaskDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AzureIaaSvmJobTaskDetails deserializedAzureIaaSvmJobTaskDetails = new AzureIaaSvmJobTaskDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicesbackup.implementation.ResourceManagerUtils.readObject(
+            jsonReader, AzureIaaSvmJobTaskDetails::new, (deserializedAzureIaaSvmJobTaskDetails, fieldName, reader) -> {
                 if ("taskId".equals(fieldName)) {
                     deserializedAzureIaaSvmJobTaskDetails.taskId = reader.getString();
                 } else if ("startTime".equals(fieldName)) {
@@ -197,9 +192,6 @@ public final class AzureIaaSvmJobTaskDetails implements JsonSerializable<AzureIa
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAzureIaaSvmJobTaskDetails;
-        });
+            });
     }
 }

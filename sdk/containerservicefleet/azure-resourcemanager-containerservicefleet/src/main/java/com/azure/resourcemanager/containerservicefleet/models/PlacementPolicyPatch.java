@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerservicefleet.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -145,12 +144,8 @@ public final class PlacementPolicyPatch implements JsonSerializable<PlacementPol
      * @throws IOException If an error occurs while reading the PlacementPolicyPatch.
      */
     public static PlacementPolicyPatch fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PlacementPolicyPatch deserializedPlacementPolicyPatch = new PlacementPolicyPatch();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerservicefleet.implementation.ResourceManagerUtils.readObject(
+            jsonReader, PlacementPolicyPatch::new, (deserializedPlacementPolicyPatch, fieldName, reader) -> {
                 if ("placementType".equals(fieldName)) {
                     deserializedPlacementPolicyPatch.placementType = PlacementType.fromString(reader.getString());
                 } else if ("clusterNames".equals(fieldName)) {
@@ -164,9 +159,6 @@ public final class PlacementPolicyPatch implements JsonSerializable<PlacementPol
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPlacementPolicyPatch;
-        });
+            });
     }
 }

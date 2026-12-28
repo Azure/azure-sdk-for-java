@@ -7,7 +7,6 @@ package com.azure.resourcemanager.storage.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -103,12 +102,8 @@ public final class ChangeFeed implements JsonSerializable<ChangeFeed> {
      * @throws IOException If an error occurs while reading the ChangeFeed.
      */
     public static ChangeFeed fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ChangeFeed deserializedChangeFeed = new ChangeFeed();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ChangeFeed::new, (deserializedChangeFeed, fieldName, reader) -> {
                 if ("enabled".equals(fieldName)) {
                     deserializedChangeFeed.enabled = reader.getNullable(JsonReader::getBoolean);
                 } else if ("retentionInDays".equals(fieldName)) {
@@ -116,9 +111,6 @@ public final class ChangeFeed implements JsonSerializable<ChangeFeed> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedChangeFeed;
-        });
+            });
     }
 }

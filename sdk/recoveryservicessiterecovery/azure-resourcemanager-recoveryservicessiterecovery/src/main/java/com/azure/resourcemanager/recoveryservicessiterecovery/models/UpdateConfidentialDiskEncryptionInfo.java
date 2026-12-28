@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicessiterecovery.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -81,22 +80,15 @@ public final class UpdateConfidentialDiskEncryptionInfo
      * @throws IOException If an error occurs while reading the UpdateConfidentialDiskEncryptionInfo.
      */
     public static UpdateConfidentialDiskEncryptionInfo fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            UpdateConfidentialDiskEncryptionInfo deserializedUpdateConfidentialDiskEncryptionInfo
-                = new UpdateConfidentialDiskEncryptionInfo();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicessiterecovery.implementation.ResourceManagerUtils.readObject(
+            jsonReader, UpdateConfidentialDiskEncryptionInfo::new,
+            (deserializedUpdateConfidentialDiskEncryptionInfo, fieldName, reader) -> {
                 if ("recoveryTargetConfidentialDiskEncryptionSetId".equals(fieldName)) {
                     deserializedUpdateConfidentialDiskEncryptionInfo.recoveryTargetConfidentialDiskEncryptionSetId
                         = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedUpdateConfidentialDiskEncryptionInfo;
-        });
+            });
     }
 }

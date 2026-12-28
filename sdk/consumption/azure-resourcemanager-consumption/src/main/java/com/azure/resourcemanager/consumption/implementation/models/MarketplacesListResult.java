@@ -7,7 +7,6 @@ package com.azure.resourcemanager.consumption.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.consumption.fluent.models.MarketplaceInner;
 import java.io.IOException;
@@ -71,12 +70,8 @@ public final class MarketplacesListResult implements JsonSerializable<Marketplac
      * @throws IOException If an error occurs while reading the MarketplacesListResult.
      */
     public static MarketplacesListResult fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MarketplacesListResult deserializedMarketplacesListResult = new MarketplacesListResult();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.consumption.implementation.ResourceManagerUtils.readObject(jsonReader,
+            MarketplacesListResult::new, (deserializedMarketplacesListResult, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<MarketplaceInner> value = reader.readArray(reader1 -> MarketplaceInner.fromJson(reader1));
                     deserializedMarketplacesListResult.value = value;
@@ -85,9 +80,6 @@ public final class MarketplacesListResult implements JsonSerializable<Marketplac
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMarketplacesListResult;
-        });
+            });
     }
 }

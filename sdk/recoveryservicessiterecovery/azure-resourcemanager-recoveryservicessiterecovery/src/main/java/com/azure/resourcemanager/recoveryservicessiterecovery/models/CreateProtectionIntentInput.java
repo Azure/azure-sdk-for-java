@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicessiterecovery.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -77,21 +76,15 @@ public final class CreateProtectionIntentInput implements JsonSerializable<Creat
      * @throws IOException If an error occurs while reading the CreateProtectionIntentInput.
      */
     public static CreateProtectionIntentInput fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CreateProtectionIntentInput deserializedCreateProtectionIntentInput = new CreateProtectionIntentInput();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicessiterecovery.implementation.ResourceManagerUtils.readObject(
+            jsonReader, CreateProtectionIntentInput::new,
+            (deserializedCreateProtectionIntentInput, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     deserializedCreateProtectionIntentInput.properties
                         = CreateProtectionIntentProperties.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCreateProtectionIntentInput;
-        });
+            });
     }
 }

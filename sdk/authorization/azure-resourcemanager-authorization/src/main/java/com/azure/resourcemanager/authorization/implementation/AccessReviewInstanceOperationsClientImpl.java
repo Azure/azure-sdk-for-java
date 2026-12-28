@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.authorization.implementation;
 
+import static com.azure.resourcemanager.authorization.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.authorization.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Headers;
 import com.azure.core.annotation.Host;
@@ -19,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.authorization.fluent.AccessReviewInstanceOperationsClient;
 import reactor.core.publisher.Mono;
 
@@ -101,29 +103,35 @@ public final class AccessReviewInstanceOperationsClientImpl implements AccessRev
             Context context);
     }
 
+    private static final String TWO_ZERO_TWO_ONE_ONE_TWO_ZERO_ONE_PREVIEW = "2021-12-01-preview";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> stopWithResponseAsync(String scheduleDefinitionId, String id) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(scheduleDefinitionId, "scheduleDefinitionId")) != null) {
+            return Mono.error(validationError);
         }
-        if (scheduleDefinitionId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter scheduleDefinitionId is required and cannot be null."));
+        if ((validationError = validateNotNull(id, "id")) != null) {
+            return Mono.error(validationError);
         }
-        if (id == null) {
-            return Mono.error(new IllegalArgumentException("Parameter id is required and cannot be null."));
-        }
-        final String apiVersion = "2021-12-01-preview";
-        return FluxUtil
-            .withContext(context -> service.stop(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                scheduleDefinitionId, id, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.stop(this.client.getEndpoint(), TWO_ZERO_TWO_ONE_ONE_TWO_ZERO_ONE_PREVIEW,
+            this.client.getSubscriptionId(), scheduleDefinitionId, id, context), () -> this.client.getContext());
     }
 
     /**
@@ -139,25 +147,19 @@ public final class AccessReviewInstanceOperationsClientImpl implements AccessRev
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> stopWithResponseAsync(String scheduleDefinitionId, String id, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(scheduleDefinitionId, "scheduleDefinitionId")) != null) {
+            return Mono.error(validationError);
         }
-        if (scheduleDefinitionId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter scheduleDefinitionId is required and cannot be null."));
+        if ((validationError = validateNotNull(id, "id")) != null) {
+            return Mono.error(validationError);
         }
-        if (id == null) {
-            return Mono.error(new IllegalArgumentException("Parameter id is required and cannot be null."));
-        }
-        final String apiVersion = "2021-12-01-preview";
         context = this.client.mergeContext(context);
-        return service.stop(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            scheduleDefinitionId, id, context);
+        return service.stop(this.client.getEndpoint(), TWO_ZERO_TWO_ONE_ONE_TWO_ZERO_ONE_PREVIEW,
+            this.client.getSubscriptionId(), scheduleDefinitionId, id, context);
     }
 
     @Override
@@ -181,26 +183,20 @@ public final class AccessReviewInstanceOperationsClientImpl implements AccessRev
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> resetDecisionsWithResponseAsync(String scheduleDefinitionId, String id) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(scheduleDefinitionId, "scheduleDefinitionId")) != null) {
+            return Mono.error(validationError);
         }
-        if (scheduleDefinitionId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter scheduleDefinitionId is required and cannot be null."));
+        if ((validationError = validateNotNull(id, "id")) != null) {
+            return Mono.error(validationError);
         }
-        if (id == null) {
-            return Mono.error(new IllegalArgumentException("Parameter id is required and cannot be null."));
-        }
-        final String apiVersion = "2021-12-01-preview";
-        return FluxUtil
-            .withContext(context -> service.resetDecisions(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), scheduleDefinitionId, id, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.resetDecisions(this.client.getEndpoint(), TWO_ZERO_TWO_ONE_ONE_TWO_ZERO_ONE_PREVIEW,
+                this.client.getSubscriptionId(), scheduleDefinitionId, id, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -217,25 +213,19 @@ public final class AccessReviewInstanceOperationsClientImpl implements AccessRev
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> resetDecisionsWithResponseAsync(String scheduleDefinitionId, String id,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(scheduleDefinitionId, "scheduleDefinitionId")) != null) {
+            return Mono.error(validationError);
         }
-        if (scheduleDefinitionId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter scheduleDefinitionId is required and cannot be null."));
+        if ((validationError = validateNotNull(id, "id")) != null) {
+            return Mono.error(validationError);
         }
-        if (id == null) {
-            return Mono.error(new IllegalArgumentException("Parameter id is required and cannot be null."));
-        }
-        final String apiVersion = "2021-12-01-preview";
         context = this.client.mergeContext(context);
-        return service.resetDecisions(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            scheduleDefinitionId, id, context);
+        return service.resetDecisions(this.client.getEndpoint(), TWO_ZERO_TWO_ONE_ONE_TWO_ZERO_ONE_PREVIEW,
+            this.client.getSubscriptionId(), scheduleDefinitionId, id, context);
     }
 
     @Override
@@ -259,26 +249,20 @@ public final class AccessReviewInstanceOperationsClientImpl implements AccessRev
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> applyDecisionsWithResponseAsync(String scheduleDefinitionId, String id) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(scheduleDefinitionId, "scheduleDefinitionId")) != null) {
+            return Mono.error(validationError);
         }
-        if (scheduleDefinitionId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter scheduleDefinitionId is required and cannot be null."));
+        if ((validationError = validateNotNull(id, "id")) != null) {
+            return Mono.error(validationError);
         }
-        if (id == null) {
-            return Mono.error(new IllegalArgumentException("Parameter id is required and cannot be null."));
-        }
-        final String apiVersion = "2021-12-01-preview";
-        return FluxUtil
-            .withContext(context -> service.applyDecisions(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), scheduleDefinitionId, id, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.applyDecisions(this.client.getEndpoint(), TWO_ZERO_TWO_ONE_ONE_TWO_ZERO_ONE_PREVIEW,
+                this.client.getSubscriptionId(), scheduleDefinitionId, id, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -295,25 +279,19 @@ public final class AccessReviewInstanceOperationsClientImpl implements AccessRev
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> applyDecisionsWithResponseAsync(String scheduleDefinitionId, String id,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(scheduleDefinitionId, "scheduleDefinitionId")) != null) {
+            return Mono.error(validationError);
         }
-        if (scheduleDefinitionId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter scheduleDefinitionId is required and cannot be null."));
+        if ((validationError = validateNotNull(id, "id")) != null) {
+            return Mono.error(validationError);
         }
-        if (id == null) {
-            return Mono.error(new IllegalArgumentException("Parameter id is required and cannot be null."));
-        }
-        final String apiVersion = "2021-12-01-preview";
         context = this.client.mergeContext(context);
-        return service.applyDecisions(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            scheduleDefinitionId, id, context);
+        return service.applyDecisions(this.client.getEndpoint(), TWO_ZERO_TWO_ONE_ONE_TWO_ZERO_ONE_PREVIEW,
+            this.client.getSubscriptionId(), scheduleDefinitionId, id, context);
     }
 
     @Override
@@ -337,26 +315,20 @@ public final class AccessReviewInstanceOperationsClientImpl implements AccessRev
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> sendRemindersWithResponseAsync(String scheduleDefinitionId, String id) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(scheduleDefinitionId, "scheduleDefinitionId")) != null) {
+            return Mono.error(validationError);
         }
-        if (scheduleDefinitionId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter scheduleDefinitionId is required and cannot be null."));
+        if ((validationError = validateNotNull(id, "id")) != null) {
+            return Mono.error(validationError);
         }
-        if (id == null) {
-            return Mono.error(new IllegalArgumentException("Parameter id is required and cannot be null."));
-        }
-        final String apiVersion = "2021-12-01-preview";
-        return FluxUtil
-            .withContext(context -> service.sendReminders(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), scheduleDefinitionId, id, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.sendReminders(this.client.getEndpoint(), TWO_ZERO_TWO_ONE_ONE_TWO_ZERO_ONE_PREVIEW,
+                this.client.getSubscriptionId(), scheduleDefinitionId, id, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -373,25 +345,19 @@ public final class AccessReviewInstanceOperationsClientImpl implements AccessRev
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> sendRemindersWithResponseAsync(String scheduleDefinitionId, String id,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(scheduleDefinitionId, "scheduleDefinitionId")) != null) {
+            return Mono.error(validationError);
         }
-        if (scheduleDefinitionId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter scheduleDefinitionId is required and cannot be null."));
+        if ((validationError = validateNotNull(id, "id")) != null) {
+            return Mono.error(validationError);
         }
-        if (id == null) {
-            return Mono.error(new IllegalArgumentException("Parameter id is required and cannot be null."));
-        }
-        final String apiVersion = "2021-12-01-preview";
         context = this.client.mergeContext(context);
-        return service.sendReminders(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            scheduleDefinitionId, id, context);
+        return service.sendReminders(this.client.getEndpoint(), TWO_ZERO_TWO_ONE_ONE_TWO_ZERO_ONE_PREVIEW,
+            this.client.getSubscriptionId(), scheduleDefinitionId, id, context);
     }
 
     @Override
@@ -415,22 +381,20 @@ public final class AccessReviewInstanceOperationsClientImpl implements AccessRev
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> acceptRecommendationsWithResponseAsync(String scheduleDefinitionId, String id) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        if (scheduleDefinitionId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter scheduleDefinitionId is required and cannot be null."));
+        if ((validationError = validateNotNull(scheduleDefinitionId, "scheduleDefinitionId")) != null) {
+            return Mono.error(validationError);
         }
-        if (id == null) {
-            return Mono.error(new IllegalArgumentException("Parameter id is required and cannot be null."));
+        if ((validationError = validateNotNull(id, "id")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2021-12-01-preview";
-        return FluxUtil
-            .withContext(context -> service.acceptRecommendations(this.client.getEndpoint(), apiVersion,
-                scheduleDefinitionId, id, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.acceptRecommendations(this.client.getEndpoint(),
+                TWO_ZERO_TWO_ONE_ONE_TWO_ZERO_ONE_PREVIEW, scheduleDefinitionId, id, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -447,20 +411,19 @@ public final class AccessReviewInstanceOperationsClientImpl implements AccessRev
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> acceptRecommendationsWithResponseAsync(String scheduleDefinitionId, String id,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        if (scheduleDefinitionId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter scheduleDefinitionId is required and cannot be null."));
+        if ((validationError = validateNotNull(scheduleDefinitionId, "scheduleDefinitionId")) != null) {
+            return Mono.error(validationError);
         }
-        if (id == null) {
-            return Mono.error(new IllegalArgumentException("Parameter id is required and cannot be null."));
+        if ((validationError = validateNotNull(id, "id")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2021-12-01-preview";
         context = this.client.mergeContext(context);
-        return service.acceptRecommendations(this.client.getEndpoint(), apiVersion, scheduleDefinitionId, id, context);
+        return service.acceptRecommendations(this.client.getEndpoint(), TWO_ZERO_TWO_ONE_ONE_TWO_ZERO_ONE_PREVIEW,
+            scheduleDefinitionId, id, context);
     }
 
     @Override

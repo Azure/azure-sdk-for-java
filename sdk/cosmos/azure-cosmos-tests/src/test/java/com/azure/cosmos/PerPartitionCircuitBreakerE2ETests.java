@@ -22,6 +22,7 @@ import com.azure.cosmos.implementation.TestConfigurations;
 import com.azure.cosmos.implementation.Utils;
 import com.azure.cosmos.implementation.caches.RxCollectionCache;
 import com.azure.cosmos.implementation.caches.RxPartitionKeyRangeCache;
+import com.azure.cosmos.implementation.clienttelemetry.TagName;
 import com.azure.cosmos.implementation.perPartitionCircuitBreaker.ConsecutiveExceptionBasedCircuitBreaker;
 import com.azure.cosmos.implementation.perPartitionCircuitBreaker.GlobalPartitionEndpointManagerForPerPartitionCircuitBreaker;
 import com.azure.cosmos.implementation.perPartitionCircuitBreaker.LocationHealthStatus;
@@ -60,6 +61,8 @@ import com.azure.cosmos.test.faultinjection.FaultInjectionRule;
 import com.azure.cosmos.test.faultinjection.FaultInjectionRuleBuilder;
 import com.azure.cosmos.test.faultinjection.FaultInjectionServerErrorResult;
 import com.azure.cosmos.test.faultinjection.FaultInjectionServerErrorType;
+import io.micrometer.core.instrument.Meter;
+import io.micrometer.core.instrument.Tags;
 import org.testng.SkipException;
 import org.testng.annotations.AfterClass;
 import org.testng.annotations.AfterMethod;
@@ -3699,6 +3702,8 @@ public class PerPartitionCircuitBreakerE2ETests extends FaultInjectionTestBase {
             }
         }
 
+        FailoverMetricsTestHelper metrics = new FailoverMetricsTestHelper();
+        clientBuilder.clientTelemetryConfig(metrics.createTelemetryConfig());
         CosmosAsyncClient client = clientBuilder.buildAsyncClient();
 
         validateNonEmptyString(this.sharedAsyncDatabaseId);
@@ -3896,8 +3901,18 @@ public class PerPartitionCircuitBreakerE2ETests extends FaultInjectionTestBase {
                 // Ensure circuit breaker has kicked in before fail back
                 assertThat(hasReachedCircuitBreakingThreshold).isTrue();
 
-                logger.info("Sleep for 90 seconds to allow Unavailable partitions to be HealthyTentative");
-                Thread.sleep(90_000);
+                logger.info("Wait 90 seconds to verify PPCB gauge and allow Unavailable partitions to be HealthyTentative");
+                long waitStartMillis = System.currentTimeMillis();
+                if (expectedRegionCountWithFailures < preferredRegions.size()) {
+                    metrics.awaitAtLeastOneFailedOverPartition(client, container);
+                    long remainingMillis = 90_000L - (System.currentTimeMillis() - waitStartMillis);
+                    if (remainingMillis > 0) {
+                        Thread.sleep(remainingMillis);
+                    }
+                } else {
+                    Thread.sleep(90_000);
+                    metrics.assertFailedOverPartitionsZeroOrAbsent(client, container);
+                }
 
                 for (int i = operationIterationCountInFailureFlow + 1; i <= operationIterationCountInFailureFlow + operationIterationCountInRecoveryFlow; i++) {
 
@@ -3956,6 +3971,10 @@ public class PerPartitionCircuitBreakerE2ETests extends FaultInjectionTestBase {
                     }
                 }
             }
+
+            safeClose(client);
+            client = null;
+            metrics.assertNoFailedOverPartitionsGauge();
         } catch (InterruptedException ex) {
             fail("InterruptedException should not have been thrown!");
         } catch (Exception ex) {
@@ -3964,6 +3983,7 @@ public class PerPartitionCircuitBreakerE2ETests extends FaultInjectionTestBase {
         } finally {
             System.clearProperty("COSMOS.PARTITION_LEVEL_CIRCUIT_BREAKER_CONFIG");
             safeClose(client);
+            metrics.close();
         }
     }
 
@@ -6279,9 +6299,10 @@ public class PerPartitionCircuitBreakerE2ETests extends FaultInjectionTestBase {
         }
 
         CosmosAsyncClient asyncClient = null;
+        FailoverMetricsTestHelper metrics = new FailoverMetricsTestHelper();
 
         try {
-            asyncClient = clientBuilder.buildAsyncClient();
+            asyncClient = clientBuilder.clientTelemetryConfig(metrics.createTelemetryConfig()).buildAsyncClient();
 
             CosmosAsyncContainer container = asyncClient
                 .getDatabase(this.sharedAsyncDatabaseId)
@@ -6289,7 +6310,15 @@ public class PerPartitionCircuitBreakerE2ETests extends FaultInjectionTestBase {
 
             // Bootstrap: create a test item
             TestObject testObject = TestObject.create();
-            container.createItem(testObject, new PartitionKey(testObject.getId()), new CosmosItemRequestOptions()).block();
+            CosmosItemResponse<TestObject> created = container
+                .createItem(testObject, new PartitionKey(testObject.getId()), new CosmosItemRequestOptions()).block();
+            String partitionKeyRangeId = created.getDiagnostics().getClientSideRequestStatistics().stream()
+                .flatMap(statistics -> statistics.getResponseStatisticsList().stream())
+                .map(statistics -> statistics.getStoreResult().getStoreResponseDiagnostics().getPartitionKeyRangeId())
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("Created item must have partition range diagnostics"));
+            assertThat(partitionKeyRangeId).isNotBlank().isNotEqualTo("NONE");
+            Map<Meter.Id, Double> baseline = metrics.snapshotRequestCounts();
 
             // Step 1: Inject 503 (ServiceUnavailable) into the first preferred region for READ_ITEM
             FaultInjectionCondition faultCondition = new FaultInjectionConditionBuilder()
@@ -6340,11 +6369,177 @@ public class PerPartitionCircuitBreakerE2ETests extends FaultInjectionTestBase {
                     secondRegionCanonicalLower, nonCanonicalRegions)
                 .isTrue();
 
+            Tags partitionTags = Tags.of(TagName.PartitionKeyRangeId.toString(), partitionKeyRangeId,
+                TagName.RequestOperationType.toString(), "Document/Read");
+            metrics.assertRequestCountIncreased(ConnectionMode.DIRECT,
+                partitionTags.and(TagName.RegionName.toString(), firstRegionCanonicalLower)
+                    .and(TagName.RequestStatusCode.toString(), "503/" + HttpConstants.SubStatusCodes.SERVER_GENERATED_503),
+                baseline);
+            metrics.assertRequestCountIncreased(ConnectionMode.DIRECT,
+                partitionTags.and(TagName.RegionName.toString(), secondRegionCanonicalLower)
+                    .and(TagName.RequestStatusCode.toString(), "200/0"),
+                baseline);
+            metrics.awaitFailedOverPartitions(asyncClient, container, 1);
+
         } finally {
             System.clearProperty("COSMOS.PARTITION_LEVEL_CIRCUIT_BREAKER_CONFIG");
             if (asyncClient != null) {
                 asyncClient.close();
             }
+            metrics.close();
+        }
+    }
+
+    @Test(groups = {"circuit-breaker-misc-direct", "circuit-breaker-misc-gateway", "fi-thinclient-multi-master"}, timeOut = 6 * TIMEOUT)
+    public void ppcbFailedOverPartitionsGaugeTracksFailoverAndRecovery() {
+        if (this.writeRegions == null || this.writeRegions.size() <= 1) {
+            throw new SkipException("Test requires multi-region account");
+        }
+
+        String firstRegionCanonicalLower = this.writeRegions.get(0).toLowerCase(Locale.ROOT);
+        String secondRegionCanonicalLower = this.writeRegions.get(1).toLowerCase(Locale.ROOT);
+
+        CosmosClientBuilder clientBuilder = getClientBuilder()
+            .multipleWriteRegionsEnabled(true)
+            .preferredRegions(this.writeRegions);
+
+        ConnectionMode mode = ReflectionUtils.getConnectionPolicy(clientBuilder).getConnectionMode();
+        boolean thinClient = Boolean.TRUE.equals(Configs.isThinClientEnabled()) && Configs.isHttp2Enabled();
+        if (mode == ConnectionMode.DIRECT && !Boolean.FALSE.equals(Configs.isThinClientEnabled()) && Configs.isHttp2Enabled()) {
+            throw new SkipException("DIRECT mode is not supported with thin client");
+        }
+
+        CosmosAsyncClient asyncClient = null;
+        FailoverMetricsTestHelper metrics = new FailoverMetricsTestHelper();
+        try {
+            System.setProperty(
+                "COSMOS.PARTITION_LEVEL_CIRCUIT_BREAKER_CONFIG",
+                "{\"isPartitionLevelCircuitBreakerEnabled\": true, "
+                    + "\"circuitBreakerType\": \"CONSECUTIVE_EXCEPTION_COUNT_BASED\","
+                    + "\"consecutiveExceptionCountToleratedForReads\": 10,"
+                    + "\"consecutiveExceptionCountToleratedForWrites\": 5,"
+                    + "}");
+            asyncClient = clientBuilder.clientTelemetryConfig(metrics.createTelemetryConfig()).buildAsyncClient();
+
+            CosmosAsyncContainer containerA = asyncClient
+                .getDatabase(this.sharedAsyncDatabaseId)
+                .getContainer(this.sharedMultiPartitionAsyncContainerIdWhereIdIsPartitionKey);
+            CosmosAsyncContainer containerB = asyncClient
+                .getDatabase(this.sharedAsyncDatabaseId)
+                .getContainer(this.singlePartitionAsyncContainerId);
+
+            TestObject itemA = TestObject.create();
+            TestObject itemB = TestObject.create();
+            containerA.createItem(itemA, new PartitionKey(itemA.getId()), new CosmosItemRequestOptions()).block();
+            containerB.createItem(itemB, new PartitionKey(itemB.getId()), new CosmosItemRequestOptions()).block();
+
+            // Inject 503 into containerA only and verify its gauge increments while containerB stays absent.
+            FaultInjectionCondition faultCondition = new FaultInjectionConditionBuilder()
+                .connectionType(evaluateFaultInjectionConnectionType(mode))
+                .region(this.writeRegions.get(0))
+                .operationType(FaultInjectionOperationType.READ_ITEM)
+                .build();
+
+            FaultInjectionRule ruleA = new FaultInjectionRuleBuilder("ppcb-gauge-acceptance-a-" + UUID.randomUUID())
+                .condition(faultCondition)
+                .result(FaultInjectionResultBuilders.getResultBuilder(FaultInjectionServerErrorType.SERVICE_UNAVAILABLE).build())
+                .hitLimit(15)
+                .build();
+
+            CosmosFaultInjectionHelper.configureFaultInjectionRules(containerA, Arrays.asList(ruleA)).block();
+
+            CosmosItemResponse<TestObject> failoverReadA = triggerPpcbReadFailover(
+                containerA, itemA, firstRegionCanonicalLower, secondRegionCanonicalLower, mode, thinClient);
+            assertExpectedTransportDiagnostics(failoverReadA, mode, thinClient);
+
+            metrics.awaitFailedOverPartitions(asyncClient, containerA, 1);
+            metrics.assertNoFailedOverPartitionsGauge(asyncClient, containerB);
+            metrics.assertFailedOverPartitionsGaugeCount(1);
+
+            // Inject 503 into containerB on the same client and verify independent per-container gauges.
+            FaultInjectionRule ruleB = new FaultInjectionRuleBuilder("ppcb-gauge-acceptance-b-" + UUID.randomUUID())
+                .condition(faultCondition)
+                .result(FaultInjectionResultBuilders.getResultBuilder(FaultInjectionServerErrorType.SERVICE_UNAVAILABLE).build())
+                .hitLimit(15)
+                .build();
+
+            CosmosFaultInjectionHelper.configureFaultInjectionRules(containerB, Arrays.asList(ruleB)).block();
+
+            CosmosItemResponse<TestObject> failoverReadB = triggerPpcbReadFailover(
+                containerB, itemB, firstRegionCanonicalLower, secondRegionCanonicalLower, mode, thinClient);
+            assertExpectedTransportDiagnostics(failoverReadB, mode, thinClient);
+
+            metrics.awaitFailedOverPartitions(asyncClient, containerA, 1);
+            metrics.awaitFailedOverPartitions(asyncClient, containerB, 1);
+            metrics.assertFailedOverPartitionsGaugeCount(2);
+
+            // Both containers recover to 0 and stay registered until client close.
+            metrics.awaitFailedOverPartitions(asyncClient, containerA, 0);
+            metrics.awaitFailedOverPartitions(asyncClient, containerB, 0);
+            metrics.assertFailedOverPartitionsGaugeCount(2);
+
+            asyncClient.close();
+            asyncClient = null;
+            metrics.assertNoFailedOverPartitionsGauge();
+        } finally {
+            System.clearProperty("COSMOS.PARTITION_LEVEL_CIRCUIT_BREAKER_CONFIG");
+            if (asyncClient != null) {
+                asyncClient.close();
+            }
+            metrics.close();
+        }
+    }
+
+    private static CosmosItemResponse<TestObject> triggerPpcbReadFailover(
+        CosmosAsyncContainer container,
+        TestObject item,
+        String firstRegionCanonicalLower,
+        String secondRegionCanonicalLower,
+        ConnectionMode mode,
+        boolean thinClient) {
+
+        for (int i = 0; i < 20; i++) {
+            CosmosItemRequestOptions readOptions = new CosmosItemRequestOptions();
+            readOptions.setCosmosEndToEndOperationLatencyPolicyConfig(NO_END_TO_END_TIMEOUT);
+
+            CosmosItemResponse<TestObject> readResponse = container
+                .readItem(item.getId(), new PartitionKey(item.getId()), readOptions, TestObject.class)
+                .block();
+            assertThat(readResponse).isNotNull();
+            assertThat(readResponse.getStatusCode()).isEqualTo(200);
+
+            CosmosDiagnosticsContext ctx = readResponse.getDiagnostics().getDiagnosticsContext();
+            if (ctx.getContactedRegionNames().contains(secondRegionCanonicalLower)
+                && !ctx.getContactedRegionNames().contains(firstRegionCanonicalLower)) {
+                return readResponse;
+            }
+        }
+
+        throw new AssertionError(String.format(
+            "PPCB should route reads to %s in mode %s (thinClient=%s) for container %s",
+            secondRegionCanonicalLower, mode, thinClient, container.getId()));
+    }
+
+    private static void assertExpectedTransportDiagnostics(
+        CosmosItemResponse<TestObject> failoverRead,
+        ConnectionMode mode,
+        boolean thinClient) {
+
+        if (mode == ConnectionMode.DIRECT) {
+            assertThat(failoverRead.getDiagnostics().getClientSideRequestStatistics())
+                .flatExtracting(ClientSideRequestStatistics::getResponseStatisticsList)
+                .isNotEmpty();
+        } else if (thinClient) {
+            assertThinClientEndpointUsed(failoverRead.getDiagnostics().getDiagnosticsContext());
+        } else {
+            assertThat(failoverRead.getDiagnostics().getClientSideRequestStatistics())
+                .flatExtracting(ClientSideRequestStatistics::getGatewayStatisticsList)
+                .filteredOn(stat -> stat.getResourceType() == ResourceType.Document && stat.getStatusCode() < 300)
+                .isNotEmpty()
+                .allSatisfy(stat -> {
+                    int port = java.net.URI.create(stat.getEndpoint()).getPort();
+                    assertThat(port).as("Compute Gateway document endpoint").isIn(-1, 443);
+                });
         }
     }
 }

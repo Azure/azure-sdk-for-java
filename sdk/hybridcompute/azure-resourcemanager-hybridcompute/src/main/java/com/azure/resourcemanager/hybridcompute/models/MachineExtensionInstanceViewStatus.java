@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -174,13 +173,9 @@ public final class MachineExtensionInstanceViewStatus implements JsonSerializabl
      * @throws IOException If an error occurs while reading the MachineExtensionInstanceViewStatus.
      */
     public static MachineExtensionInstanceViewStatus fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MachineExtensionInstanceViewStatus deserializedMachineExtensionInstanceViewStatus
-                = new MachineExtensionInstanceViewStatus();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.hybridcompute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            MachineExtensionInstanceViewStatus::new,
+            (deserializedMachineExtensionInstanceViewStatus, fieldName, reader) -> {
                 if ("code".equals(fieldName)) {
                     deserializedMachineExtensionInstanceViewStatus.code = reader.getString();
                 } else if ("level".equals(fieldName)) {
@@ -196,9 +191,6 @@ public final class MachineExtensionInstanceViewStatus implements JsonSerializabl
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMachineExtensionInstanceViewStatus;
-        });
+            });
     }
 }

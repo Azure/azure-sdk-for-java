@@ -7,7 +7,6 @@ package com.azure.resourcemanager.workloadorchestration.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -16,6 +15,11 @@ import java.io.IOException;
  */
 @Immutable
 public final class DynamicSchemaProperties implements JsonSerializable<DynamicSchemaProperties> {
+    /*
+     * Display name of the dynamic schema
+     */
+    private String displayName;
+
     /*
      * Type of configuration
      */
@@ -35,6 +39,15 @@ public final class DynamicSchemaProperties implements JsonSerializable<DynamicSc
      * Creates an instance of DynamicSchemaProperties class.
      */
     public DynamicSchemaProperties() {
+    }
+
+    /**
+     * Get the displayName property: Display name of the dynamic schema.
+     * 
+     * @return the displayName value.
+     */
+    public String displayName() {
+        return this.displayName;
     }
 
     /**
@@ -82,13 +95,11 @@ public final class DynamicSchemaProperties implements JsonSerializable<DynamicSc
      * @throws IOException If an error occurs while reading the DynamicSchemaProperties.
      */
     public static DynamicSchemaProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DynamicSchemaProperties deserializedDynamicSchemaProperties = new DynamicSchemaProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
-                if ("configurationType".equals(fieldName)) {
+        return com.azure.resourcemanager.workloadorchestration.implementation.ResourceManagerUtils.readObject(
+            jsonReader, DynamicSchemaProperties::new, (deserializedDynamicSchemaProperties, fieldName, reader) -> {
+                if ("displayName".equals(fieldName)) {
+                    deserializedDynamicSchemaProperties.displayName = reader.getString();
+                } else if ("configurationType".equals(fieldName)) {
                     deserializedDynamicSchemaProperties.configurationType
                         = ConfigurationType.fromString(reader.getString());
                 } else if ("configurationModel".equals(fieldName)) {
@@ -100,9 +111,6 @@ public final class DynamicSchemaProperties implements JsonSerializable<DynamicSc
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDynamicSchemaProperties;
-        });
+            });
     }
 }

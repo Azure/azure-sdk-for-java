@@ -7,7 +7,6 @@ package com.azure.resourcemanager.networksecurity.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -68,12 +67,8 @@ public final class ClusterAssociationStatus implements JsonSerializable<ClusterA
      * @throws IOException If an error occurs while reading the ClusterAssociationStatus.
      */
     public static ClusterAssociationStatus fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ClusterAssociationStatus deserializedClusterAssociationStatus = new ClusterAssociationStatus();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.networksecurity.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ClusterAssociationStatus::new, (deserializedClusterAssociationStatus, fieldName, reader) -> {
                 if ("code".equals(fieldName)) {
                     deserializedClusterAssociationStatus.code = reader.getString();
                 } else if ("message".equals(fieldName)) {
@@ -81,9 +76,6 @@ public final class ClusterAssociationStatus implements JsonSerializable<ClusterA
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedClusterAssociationStatus;
-        });
+            });
     }
 }

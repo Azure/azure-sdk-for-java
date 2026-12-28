@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicesbackup.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -120,12 +119,8 @@ public final class MoveRPAcrossTiersRequest implements JsonSerializable<MoveRPAc
      * @throws IOException If an error occurs while reading the MoveRPAcrossTiersRequest.
      */
     public static MoveRPAcrossTiersRequest fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MoveRPAcrossTiersRequest deserializedMoveRPAcrossTiersRequest = new MoveRPAcrossTiersRequest();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicesbackup.implementation.ResourceManagerUtils.readObject(
+            jsonReader, MoveRPAcrossTiersRequest::new, (deserializedMoveRPAcrossTiersRequest, fieldName, reader) -> {
                 if ("objectType".equals(fieldName)) {
                     deserializedMoveRPAcrossTiersRequest.objectType = reader.getString();
                 } else if ("sourceTierType".equals(fieldName)) {
@@ -137,9 +132,6 @@ public final class MoveRPAcrossTiersRequest implements JsonSerializable<MoveRPAc
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMoveRPAcrossTiersRequest;
-        });
+            });
     }
 }

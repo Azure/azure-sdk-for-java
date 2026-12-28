@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.imagebuilder.implementation;
 
+import static com.azure.resourcemanager.imagebuilder.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.imagebuilder.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,14 +27,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.imagebuilder.fluent.VirtualMachineImageTemplatesClient;
@@ -311,6 +312,8 @@ public final class VirtualMachineImageTemplatesClientImpl implements VirtualMach
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get information about a virtual machine image template.
      * 
@@ -325,11 +328,10 @@ public final class VirtualMachineImageTemplatesClientImpl implements VirtualMach
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ImageTemplateInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String imageTemplateName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, imageTemplateName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, imageTemplateName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -352,9 +354,8 @@ public final class VirtualMachineImageTemplatesClientImpl implements VirtualMach
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ImageTemplateInner> getByResourceGroupWithResponse(String resourceGroupName,
         String imageTemplateName, Context context) {
-        final String accept = "application/json";
         return service.getByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, imageTemplateName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, imageTemplateName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -378,13 +379,9 @@ public final class VirtualMachineImageTemplatesClientImpl implements VirtualMach
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String imageTemplateName, ImageTemplateInner parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, imageTemplateName, contentType, accept, parameters,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, imageTemplateName, APPLICATION_JSON, APPLICATION_JSON,
+            parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -421,11 +418,9 @@ public final class VirtualMachineImageTemplatesClientImpl implements VirtualMach
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String imageTemplateName,
         ImageTemplateInner parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, imageTemplateName, contentType, accept, parameters,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, imageTemplateName, APPLICATION_JSON, APPLICATION_JSON,
+            parameters, context);
     }
 
     /**
@@ -515,13 +510,9 @@ public final class VirtualMachineImageTemplatesClientImpl implements VirtualMach
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String imageTemplateName,
         ImageTemplateUpdateParameters parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, imageTemplateName, contentType, accept, parameters,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, imageTemplateName, APPLICATION_JSON, APPLICATION_JSON,
+            parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -558,11 +549,9 @@ public final class VirtualMachineImageTemplatesClientImpl implements VirtualMach
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String imageTemplateName,
         ImageTemplateUpdateParameters parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, imageTemplateName, contentType, accept, parameters,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, imageTemplateName, APPLICATION_JSON, APPLICATION_JSON,
+            parameters, context);
     }
 
     /**
@@ -649,10 +638,10 @@ public final class VirtualMachineImageTemplatesClientImpl implements VirtualMach
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String imageTemplateName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, imageTemplateName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, imageTemplateName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -759,13 +748,12 @@ public final class VirtualMachineImageTemplatesClientImpl implements VirtualMach
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ImageTemplateInner>> listByResourceGroupSinglePageAsync(String resourceGroupName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accept, context))
-            .<PagedResponse<ImageTemplateInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -788,21 +776,6 @@ public final class VirtualMachineImageTemplatesClientImpl implements VirtualMach
      * Gets information about the VM image templates associated with the specified resource group.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return information about the VM image templates associated with the specified resource group along with
-     * {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ImageTemplateInner> listByResourceGroupSinglePage(String resourceGroupName) {
-        return listByResourceGroupSinglePage(resourceGroupName, Context.NONE);
-    }
-
-    /**
-     * Gets information about the VM image templates associated with the specified resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -812,11 +785,9 @@ public final class VirtualMachineImageTemplatesClientImpl implements VirtualMach
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ImageTemplateInner> listByResourceGroupSinglePage(String resourceGroupName, Context context) {
-        final String accept = "application/json";
         Response<ImageTemplateListResult> res = service.listByResourceGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -842,13 +813,12 @@ public final class VirtualMachineImageTemplatesClientImpl implements VirtualMach
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ImageTemplateInner>> listSinglePageAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), accept, context))
-            .<PagedResponse<ImageTemplateInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -867,19 +837,6 @@ public final class VirtualMachineImageTemplatesClientImpl implements VirtualMach
     /**
      * Gets information about the VM image templates associated with the subscription.
      * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return information about the VM image templates associated with the subscription along with
-     * {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ImageTemplateInner> listSinglePage() {
-        return listSinglePage(Context.NONE);
-    }
-
-    /**
-     * Gets information about the VM image templates associated with the subscription.
-     * 
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -889,11 +846,9 @@ public final class VirtualMachineImageTemplatesClientImpl implements VirtualMach
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ImageTemplateInner> listSinglePage(Context context) {
-        final String accept = "application/json";
         Response<ImageTemplateListResult> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getSubscriptionId(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -920,10 +875,10 @@ public final class VirtualMachineImageTemplatesClientImpl implements VirtualMach
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> runWithResponseAsync(String resourceGroupName, String imageTemplateName) {
-        return FluxUtil
-            .withContext(context -> service.run(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, imageTemplateName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.run(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, imageTemplateName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1030,10 +985,10 @@ public final class VirtualMachineImageTemplatesClientImpl implements VirtualMach
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> cancelWithResponseAsync(String resourceGroupName,
         String imageTemplateName) {
-        return FluxUtil
-            .withContext(context -> service.cancel(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, imageTemplateName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.cancel(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, imageTemplateName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1143,11 +1098,9 @@ public final class VirtualMachineImageTemplatesClientImpl implements VirtualMach
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<RunOutputInner>> getRunOutputWithResponseAsync(String resourceGroupName,
         String imageTemplateName, String runOutputName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getRunOutput(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, imageTemplateName, runOutputName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getRunOutput(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, imageTemplateName, runOutputName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -1173,9 +1126,9 @@ public final class VirtualMachineImageTemplatesClientImpl implements VirtualMach
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<RunOutputInner> getRunOutputWithResponse(String resourceGroupName, String imageTemplateName,
         String runOutputName, Context context) {
-        final String accept = "application/json";
         return service.getRunOutputSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, imageTemplateName, runOutputName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, imageTemplateName, runOutputName, APPLICATION_JSON,
+            context);
     }
 
     @Override
@@ -1198,13 +1151,12 @@ public final class VirtualMachineImageTemplatesClientImpl implements VirtualMach
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<RunOutputInner>> listRunOutputsSinglePageAsync(String resourceGroupName,
         String imageTemplateName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listRunOutputs(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, imageTemplateName, accept, context))
-            .<PagedResponse<RunOutputInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listRunOutputs(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, imageTemplateName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1228,21 +1180,6 @@ public final class VirtualMachineImageTemplatesClientImpl implements VirtualMach
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param imageTemplateName The name of the image Template.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the result of List run outputs operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<RunOutputInner> listRunOutputsSinglePage(String resourceGroupName, String imageTemplateName) {
-        return listRunOutputsSinglePage(resourceGroupName, imageTemplateName, Context.NONE);
-    }
-
-    /**
-     * List all run outputs for the specified Image Template resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param imageTemplateName The name of the image Template.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1252,12 +1189,10 @@ public final class VirtualMachineImageTemplatesClientImpl implements VirtualMach
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<RunOutputInner> listRunOutputsSinglePage(String resourceGroupName, String imageTemplateName,
         Context context) {
-        final String accept = "application/json";
         Response<RunOutputCollection> res
             = service.listRunOutputsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, imageTemplateName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, imageTemplateName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -1286,13 +1221,10 @@ public final class VirtualMachineImageTemplatesClientImpl implements VirtualMach
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ImageTemplateInner>> listByResourceGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ImageTemplateInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1323,11 +1255,9 @@ public final class VirtualMachineImageTemplatesClientImpl implements VirtualMach
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ImageTemplateInner> listByResourceGroupNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ImageTemplateListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -1342,11 +1272,10 @@ public final class VirtualMachineImageTemplatesClientImpl implements VirtualMach
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ImageTemplateInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ImageTemplateInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1377,11 +1306,9 @@ public final class VirtualMachineImageTemplatesClientImpl implements VirtualMach
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ImageTemplateInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ImageTemplateListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -1396,12 +1323,10 @@ public final class VirtualMachineImageTemplatesClientImpl implements VirtualMach
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<RunOutputInner>> listRunOutputsNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listRunOutputsNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<RunOutputInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listRunOutputsNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1430,10 +1355,8 @@ public final class VirtualMachineImageTemplatesClientImpl implements VirtualMach
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<RunOutputInner> listRunOutputsNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<RunOutputCollection> res
-            = service.listRunOutputsNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listRunOutputsNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.hybridcompute.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -145,12 +144,8 @@ public final class Disk implements JsonSerializable<Disk> {
      * @throws IOException If an error occurs while reading the Disk.
      */
     public static Disk fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            Disk deserializedDisk = new Disk();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.hybridcompute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            Disk::new, (deserializedDisk, fieldName, reader) -> {
                 if ("path".equals(fieldName)) {
                     deserializedDisk.path = reader.getString();
                 } else if ("diskType".equals(fieldName)) {
@@ -168,9 +163,6 @@ public final class Disk implements JsonSerializable<Disk> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDisk;
-        });
+            });
     }
 }

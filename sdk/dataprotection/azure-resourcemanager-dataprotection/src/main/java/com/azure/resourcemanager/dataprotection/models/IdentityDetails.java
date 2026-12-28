@@ -7,7 +7,6 @@ package com.azure.resourcemanager.dataprotection.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,12 +91,8 @@ public final class IdentityDetails implements JsonSerializable<IdentityDetails> 
      * @throws IOException If an error occurs while reading the IdentityDetails.
      */
     public static IdentityDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            IdentityDetails deserializedIdentityDetails = new IdentityDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.dataprotection.implementation.ResourceManagerUtils.readObject(jsonReader,
+            IdentityDetails::new, (deserializedIdentityDetails, fieldName, reader) -> {
                 if ("useSystemAssignedIdentity".equals(fieldName)) {
                     deserializedIdentityDetails.useSystemAssignedIdentity = reader.getNullable(JsonReader::getBoolean);
                 } else if ("userAssignedIdentityArmUrl".equals(fieldName)) {
@@ -105,9 +100,6 @@ public final class IdentityDetails implements JsonSerializable<IdentityDetails> 
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedIdentityDetails;
-        });
+            });
     }
 }

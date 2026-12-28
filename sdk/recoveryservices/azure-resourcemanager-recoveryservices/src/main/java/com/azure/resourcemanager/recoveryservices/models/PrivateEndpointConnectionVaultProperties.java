@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservices.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -115,13 +114,9 @@ public final class PrivateEndpointConnectionVaultProperties
      * @throws IOException If an error occurs while reading the PrivateEndpointConnectionVaultProperties.
      */
     public static PrivateEndpointConnectionVaultProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PrivateEndpointConnectionVaultProperties deserializedPrivateEndpointConnectionVaultProperties
-                = new PrivateEndpointConnectionVaultProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservices.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PrivateEndpointConnectionVaultProperties::new,
+            (deserializedPrivateEndpointConnectionVaultProperties, fieldName, reader) -> {
                 if ("id".equals(fieldName)) {
                     deserializedPrivateEndpointConnectionVaultProperties.id = reader.getString();
                 } else if ("properties".equals(fieldName)) {
@@ -136,9 +131,6 @@ public final class PrivateEndpointConnectionVaultProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPrivateEndpointConnectionVaultProperties;
-        });
+            });
     }
 }

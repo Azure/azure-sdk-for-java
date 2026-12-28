@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appcontainers.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.appcontainers.models.ContainerAppsFunctionState;
 import java.io.IOException;
@@ -112,13 +111,8 @@ public final class ContainerAppsFunctionProperties implements JsonSerializable<C
      * @throws IOException If an error occurs while reading the ContainerAppsFunctionProperties.
      */
     public static ContainerAppsFunctionProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ContainerAppsFunctionProperties deserializedContainerAppsFunctionProperties
-                = new ContainerAppsFunctionProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ContainerAppsFunctionProperties::new, (deserializedContainerAppsFunctionProperties, fieldName, reader) -> {
                 if ("invokeUrlTemplate".equals(fieldName)) {
                     deserializedContainerAppsFunctionProperties.invokeUrlTemplate = reader.getString();
                 } else if ("triggerType".equals(fieldName)) {
@@ -133,9 +127,6 @@ public final class ContainerAppsFunctionProperties implements JsonSerializable<C
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedContainerAppsFunctionProperties;
-        });
+            });
     }
 }

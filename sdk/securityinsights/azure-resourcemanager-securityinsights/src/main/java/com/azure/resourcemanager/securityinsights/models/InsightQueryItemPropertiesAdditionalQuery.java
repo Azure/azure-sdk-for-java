@@ -7,7 +7,6 @@ package com.azure.resourcemanager.securityinsights.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -71,13 +70,9 @@ public final class InsightQueryItemPropertiesAdditionalQuery
      * @throws IOException If an error occurs while reading the InsightQueryItemPropertiesAdditionalQuery.
      */
     public static InsightQueryItemPropertiesAdditionalQuery fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            InsightQueryItemPropertiesAdditionalQuery deserializedInsightQueryItemPropertiesAdditionalQuery
-                = new InsightQueryItemPropertiesAdditionalQuery();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.readObject(jsonReader,
+            InsightQueryItemPropertiesAdditionalQuery::new,
+            (deserializedInsightQueryItemPropertiesAdditionalQuery, fieldName, reader) -> {
                 if ("query".equals(fieldName)) {
                     deserializedInsightQueryItemPropertiesAdditionalQuery.query = reader.getString();
                 } else if ("text".equals(fieldName)) {
@@ -85,9 +80,6 @@ public final class InsightQueryItemPropertiesAdditionalQuery
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedInsightQueryItemPropertiesAdditionalQuery;
-        });
+            });
     }
 }

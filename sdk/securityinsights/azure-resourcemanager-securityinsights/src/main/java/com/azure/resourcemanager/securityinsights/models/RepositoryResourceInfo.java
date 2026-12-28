@@ -7,7 +7,6 @@ package com.azure.resourcemanager.securityinsights.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -94,12 +93,8 @@ public final class RepositoryResourceInfo implements JsonSerializable<Repository
      * @throws IOException If an error occurs while reading the RepositoryResourceInfo.
      */
     public static RepositoryResourceInfo fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RepositoryResourceInfo deserializedRepositoryResourceInfo = new RepositoryResourceInfo();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RepositoryResourceInfo::new, (deserializedRepositoryResourceInfo, fieldName, reader) -> {
                 if ("webhook".equals(fieldName)) {
                     deserializedRepositoryResourceInfo.webhook = Webhook.fromJson(reader);
                 } else if ("gitHubResourceInfo".equals(fieldName)) {
@@ -110,9 +105,6 @@ public final class RepositoryResourceInfo implements JsonSerializable<Repository
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRepositoryResourceInfo;
-        });
+            });
     }
 }

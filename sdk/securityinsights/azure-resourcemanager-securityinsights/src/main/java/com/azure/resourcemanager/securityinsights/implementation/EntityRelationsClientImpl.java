@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.securityinsights.implementation;
 
+import static com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.securityinsights.fluent.EntityRelationsClient;
 import com.azure.resourcemanager.securityinsights.fluent.models.RelationInner;
 import reactor.core.publisher.Mono;
@@ -78,6 +79,8 @@ public final class EntityRelationsClientImpl implements EntityRelationsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets an entity relation.
      * 
@@ -93,12 +96,9 @@ public final class EntityRelationsClientImpl implements EntityRelationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<RelationInner>> getRelationWithResponseAsync(String resourceGroupName, String workspaceName,
         String entityId, String relationName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getRelation(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, entityId, relationName, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getRelation(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, entityId, relationName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -124,9 +124,9 @@ public final class EntityRelationsClientImpl implements EntityRelationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<RelationInner> getRelationWithResponse(String resourceGroupName, String workspaceName,
         String entityId, String relationName, Context context) {
-        final String accept = "application/json";
         return service.getRelationSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, entityId, relationName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, entityId, relationName, APPLICATION_JSON,
+            context);
     }
 
     @Override

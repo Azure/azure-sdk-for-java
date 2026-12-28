@@ -7,7 +7,6 @@ package com.azure.resourcemanager.iotfirmwaredefense.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -70,12 +69,8 @@ public final class PairedKey implements JsonSerializable<PairedKey> {
      * @throws IOException If an error occurs while reading the PairedKey.
      */
     public static PairedKey fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PairedKey deserializedPairedKey = new PairedKey();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.iotfirmwaredefense.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PairedKey::new, (deserializedPairedKey, fieldName, reader) -> {
                 if ("pairedKeyId".equals(fieldName)) {
                     deserializedPairedKey.pairedKeyId = reader.getString();
                 } else if ("type".equals(fieldName)) {
@@ -83,9 +78,6 @@ public final class PairedKey implements JsonSerializable<PairedKey> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPairedKey;
-        });
+            });
     }
 }

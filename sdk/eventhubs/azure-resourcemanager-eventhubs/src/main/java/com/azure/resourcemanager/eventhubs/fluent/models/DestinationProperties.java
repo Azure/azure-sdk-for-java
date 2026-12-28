@@ -7,7 +7,6 @@ package com.azure.resourcemanager.eventhubs.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Objects;
@@ -212,12 +211,8 @@ public final class DestinationProperties implements JsonSerializable<Destination
      * @throws IOException If an error occurs while reading the DestinationProperties.
      */
     public static DestinationProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DestinationProperties deserializedDestinationProperties = new DestinationProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.eventhubs.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DestinationProperties::new, (deserializedDestinationProperties, fieldName, reader) -> {
                 if ("storageAccountResourceId".equals(fieldName)) {
                     deserializedDestinationProperties.storageAccountResourceId = reader.getString();
                 } else if ("blobContainer".equals(fieldName)) {
@@ -234,9 +229,6 @@ public final class DestinationProperties implements JsonSerializable<Destination
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDestinationProperties;
-        });
+            });
     }
 }

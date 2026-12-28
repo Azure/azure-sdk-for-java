@@ -7,7 +7,6 @@ package com.azure.resourcemanager.confluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -66,20 +65,13 @@ public final class StreamGovernanceConfig implements JsonSerializable<StreamGove
      * @throws IOException If an error occurs while reading the StreamGovernanceConfig.
      */
     public static StreamGovernanceConfig fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            StreamGovernanceConfig deserializedStreamGovernanceConfig = new StreamGovernanceConfig();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.confluent.implementation.ResourceManagerUtils.readObject(jsonReader,
+            StreamGovernanceConfig::new, (deserializedStreamGovernanceConfig, fieldName, reader) -> {
                 if ("package".equals(fieldName)) {
                     deserializedStreamGovernanceConfig.packageProperty = Package.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedStreamGovernanceConfig;
-        });
+            });
     }
 }

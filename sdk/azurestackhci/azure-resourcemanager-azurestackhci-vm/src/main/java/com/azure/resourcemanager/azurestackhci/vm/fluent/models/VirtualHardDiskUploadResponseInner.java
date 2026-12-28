@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.vm.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.azurestackhci.vm.models.VirtualHardDiskUploadStatus;
 import java.io.IOException;
@@ -18,7 +17,7 @@ import java.io.IOException;
 @Immutable
 public final class VirtualHardDiskUploadResponseInner implements JsonSerializable<VirtualHardDiskUploadResponseInner> {
     /*
-     * The ARM ID for a Virtual Hard Disk.
+     * The Azure Resource ID for a Virtual Hard Disk.
      */
     private String virtualHardDiskId;
 
@@ -34,7 +33,7 @@ public final class VirtualHardDiskUploadResponseInner implements JsonSerializabl
     }
 
     /**
-     * Get the virtualHardDiskId property: The ARM ID for a Virtual Hard Disk.
+     * Get the virtualHardDiskId property: The Azure Resource ID for a Virtual Hard Disk.
      * 
      * @return the virtualHardDiskId value.
      */
@@ -71,13 +70,9 @@ public final class VirtualHardDiskUploadResponseInner implements JsonSerializabl
      * @throws IOException If an error occurs while reading the VirtualHardDiskUploadResponseInner.
      */
     public static VirtualHardDiskUploadResponseInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VirtualHardDiskUploadResponseInner deserializedVirtualHardDiskUploadResponseInner
-                = new VirtualHardDiskUploadResponseInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.vm.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VirtualHardDiskUploadResponseInner::new,
+            (deserializedVirtualHardDiskUploadResponseInner, fieldName, reader) -> {
                 if ("virtualHardDiskId".equals(fieldName)) {
                     deserializedVirtualHardDiskUploadResponseInner.virtualHardDiskId = reader.getString();
                 } else if ("uploadStatus".equals(fieldName)) {
@@ -86,9 +81,6 @@ public final class VirtualHardDiskUploadResponseInner implements JsonSerializabl
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVirtualHardDiskUploadResponseInner;
-        });
+            });
     }
 }

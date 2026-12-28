@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -123,12 +122,8 @@ public final class BookmarkExpandParameters implements JsonSerializable<Bookmark
      * @throws IOException If an error occurs while reading the BookmarkExpandParameters.
      */
     public static BookmarkExpandParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            BookmarkExpandParameters deserializedBookmarkExpandParameters = new BookmarkExpandParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.readObject(jsonReader,
+            BookmarkExpandParameters::new, (deserializedBookmarkExpandParameters, fieldName, reader) -> {
                 if ("endTime".equals(fieldName)) {
                     deserializedBookmarkExpandParameters.endTime = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
@@ -140,9 +135,6 @@ public final class BookmarkExpandParameters implements JsonSerializable<Bookmark
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedBookmarkExpandParameters;
-        });
+            });
     }
 }

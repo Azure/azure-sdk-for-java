@@ -7,7 +7,6 @@ package com.azure.resourcemanager.compute.recommender.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.compute.recommender.models.PlacementScore;
 import com.azure.resourcemanager.compute.recommender.models.ResourceSize;
@@ -15,7 +14,7 @@ import java.io.IOException;
 import java.util.List;
 
 /**
- * ComputePlacementScores API response.
+ * The results of scoring placement for regular virtual machines.
  */
 @Immutable
 public final class ComputePlacementScoresResponseInner
@@ -41,8 +40,7 @@ public final class ComputePlacementScoresResponseInner
     private Boolean availabilityZones;
 
     /*
-     * A placement score indicating the likelihood of successfully allocating the specified Spot VM(s), as well as the
-     * expected lifetimes of the Spot VM(s) after allocation.
+     * Placement scores indicating the likelihood of successfully allocating the specified regular virtual machines.
      */
     private List<PlacementScore> placementScores;
 
@@ -89,8 +87,8 @@ public final class ComputePlacementScoresResponseInner
     }
 
     /**
-     * Get the placementScores property: A placement score indicating the likelihood of successfully allocating the
-     * specified Spot VM(s), as well as the expected lifetimes of the Spot VM(s) after allocation.
+     * Get the placementScores property: Placement scores indicating the likelihood of successfully allocating the
+     * specified regular virtual machines.
      * 
      * @return the placementScores value.
      */
@@ -123,13 +121,9 @@ public final class ComputePlacementScoresResponseInner
      * @throws IOException If an error occurs while reading the ComputePlacementScoresResponseInner.
      */
     public static ComputePlacementScoresResponseInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ComputePlacementScoresResponseInner deserializedComputePlacementScoresResponseInner
-                = new ComputePlacementScoresResponseInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.compute.recommender.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ComputePlacementScoresResponseInner::new,
+            (deserializedComputePlacementScoresResponseInner, fieldName, reader) -> {
                 if ("desiredLocations".equals(fieldName)) {
                     List<String> desiredLocations = reader.readArray(reader1 -> reader1.getString());
                     deserializedComputePlacementScoresResponseInner.desiredLocations = desiredLocations;
@@ -149,9 +143,6 @@ public final class ComputePlacementScoresResponseInner
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedComputePlacementScoresResponseInner;
-        });
+            });
     }
 }

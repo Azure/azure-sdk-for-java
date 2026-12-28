@@ -7,7 +7,6 @@ package com.azure.resourcemanager.machinelearning.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -118,12 +117,8 @@ public final class HDInsightProperties implements JsonSerializable<HDInsightProp
      * @throws IOException If an error occurs while reading the HDInsightProperties.
      */
     public static HDInsightProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            HDInsightProperties deserializedHDInsightProperties = new HDInsightProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.machinelearning.implementation.ResourceManagerUtils.readObject(jsonReader,
+            HDInsightProperties::new, (deserializedHDInsightProperties, fieldName, reader) -> {
                 if ("sshPort".equals(fieldName)) {
                     deserializedHDInsightProperties.sshPort = reader.getNullable(JsonReader::getInt);
                 } else if ("address".equals(fieldName)) {
@@ -134,9 +129,6 @@ public final class HDInsightProperties implements JsonSerializable<HDInsightProp
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedHDInsightProperties;
-        });
+            });
     }
 }

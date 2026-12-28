@@ -7,7 +7,6 @@ package com.azure.resourcemanager.security.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.security.fluent.models.AutoProvisioningSettingInner;
 import java.io.IOException;
@@ -82,12 +81,8 @@ public final class AutoProvisioningSettingList implements JsonSerializable<AutoP
      * @throws IOException If an error occurs while reading the AutoProvisioningSettingList.
      */
     public static AutoProvisioningSettingList fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AutoProvisioningSettingList deserializedAutoProvisioningSettingList = new AutoProvisioningSettingList();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.security.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AutoProvisioningSettingList::new, (deserializedAutoProvisioningSettingList, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<AutoProvisioningSettingInner> value
                         = reader.readArray(reader1 -> AutoProvisioningSettingInner.fromJson(reader1));
@@ -97,9 +92,6 @@ public final class AutoProvisioningSettingList implements JsonSerializable<AutoP
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAutoProvisioningSettingList;
-        });
+            });
     }
 }

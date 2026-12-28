@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appcontainers.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -172,12 +171,8 @@ public final class OpenIdConnectConfig implements JsonSerializable<OpenIdConnect
      * @throws IOException If an error occurs while reading the OpenIdConnectConfig.
      */
     public static OpenIdConnectConfig fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            OpenIdConnectConfig deserializedOpenIdConnectConfig = new OpenIdConnectConfig();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.readObject(jsonReader,
+            OpenIdConnectConfig::new, (deserializedOpenIdConnectConfig, fieldName, reader) -> {
                 if ("authorizationEndpoint".equals(fieldName)) {
                     deserializedOpenIdConnectConfig.authorizationEndpoint = reader.getString();
                 } else if ("tokenEndpoint".equals(fieldName)) {
@@ -191,9 +186,6 @@ public final class OpenIdConnectConfig implements JsonSerializable<OpenIdConnect
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedOpenIdConnectConfig;
-        });
+            });
     }
 }

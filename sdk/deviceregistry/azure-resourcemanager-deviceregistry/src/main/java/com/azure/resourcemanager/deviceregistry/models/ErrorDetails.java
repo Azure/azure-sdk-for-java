@@ -7,7 +7,6 @@ package com.azure.resourcemanager.deviceregistry.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -99,12 +98,8 @@ public final class ErrorDetails implements JsonSerializable<ErrorDetails> {
      * @throws IOException If an error occurs while reading the ErrorDetails.
      */
     public static ErrorDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ErrorDetails deserializedErrorDetails = new ErrorDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.deviceregistry.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ErrorDetails::new, (deserializedErrorDetails, fieldName, reader) -> {
                 if ("code".equals(fieldName)) {
                     deserializedErrorDetails.code = reader.getString();
                 } else if ("message".equals(fieldName)) {
@@ -116,9 +111,6 @@ public final class ErrorDetails implements JsonSerializable<ErrorDetails> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedErrorDetails;
-        });
+            });
     }
 }

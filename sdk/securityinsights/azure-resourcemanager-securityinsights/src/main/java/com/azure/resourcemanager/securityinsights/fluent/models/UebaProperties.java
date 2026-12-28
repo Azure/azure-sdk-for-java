@@ -7,7 +7,6 @@ package com.azure.resourcemanager.securityinsights.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.securityinsights.models.UebaDataSources;
 import java.io.IOException;
@@ -69,12 +68,8 @@ public final class UebaProperties implements JsonSerializable<UebaProperties> {
      * @throws IOException If an error occurs while reading the UebaProperties.
      */
     public static UebaProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            UebaProperties deserializedUebaProperties = new UebaProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.readObject(jsonReader,
+            UebaProperties::new, (deserializedUebaProperties, fieldName, reader) -> {
                 if ("dataSources".equals(fieldName)) {
                     List<UebaDataSources> dataSources
                         = reader.readArray(reader1 -> UebaDataSources.fromString(reader1.getString()));
@@ -82,9 +77,6 @@ public final class UebaProperties implements JsonSerializable<UebaProperties> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedUebaProperties;
-        });
+            });
     }
 }

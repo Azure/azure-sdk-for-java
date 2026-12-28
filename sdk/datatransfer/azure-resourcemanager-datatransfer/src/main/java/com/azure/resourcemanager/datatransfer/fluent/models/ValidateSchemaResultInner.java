@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datatransfer.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.datatransfer.models.ValidateSchemaStatus;
 import java.io.IOException;
@@ -72,12 +71,8 @@ public final class ValidateSchemaResultInner implements JsonSerializable<Validat
      * @throws IOException If an error occurs while reading the ValidateSchemaResultInner.
      */
     public static ValidateSchemaResultInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ValidateSchemaResultInner deserializedValidateSchemaResultInner = new ValidateSchemaResultInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datatransfer.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ValidateSchemaResultInner::new, (deserializedValidateSchemaResultInner, fieldName, reader) -> {
                 if ("status".equals(fieldName)) {
                     deserializedValidateSchemaResultInner.status = ValidateSchemaStatus.fromString(reader.getString());
                 } else if ("message".equals(fieldName)) {
@@ -85,9 +80,6 @@ public final class ValidateSchemaResultInner implements JsonSerializable<Validat
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedValidateSchemaResultInner;
-        });
+            });
     }
 }

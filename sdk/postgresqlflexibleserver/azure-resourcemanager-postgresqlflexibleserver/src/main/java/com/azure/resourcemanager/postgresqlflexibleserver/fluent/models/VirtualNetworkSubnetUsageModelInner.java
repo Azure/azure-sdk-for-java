@@ -7,7 +7,6 @@ package com.azure.resourcemanager.postgresqlflexibleserver.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.postgresqlflexibleserver.models.DelegatedSubnetUsage;
 import java.io.IOException;
@@ -85,13 +84,9 @@ public final class VirtualNetworkSubnetUsageModelInner
      * @throws IOException If an error occurs while reading the VirtualNetworkSubnetUsageModelInner.
      */
     public static VirtualNetworkSubnetUsageModelInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VirtualNetworkSubnetUsageModelInner deserializedVirtualNetworkSubnetUsageModelInner
-                = new VirtualNetworkSubnetUsageModelInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.postgresqlflexibleserver.implementation.ResourceManagerUtils.readObject(
+            jsonReader, VirtualNetworkSubnetUsageModelInner::new,
+            (deserializedVirtualNetworkSubnetUsageModelInner, fieldName, reader) -> {
                 if ("delegatedSubnetsUsage".equals(fieldName)) {
                     List<DelegatedSubnetUsage> delegatedSubnetsUsage
                         = reader.readArray(reader1 -> DelegatedSubnetUsage.fromJson(reader1));
@@ -103,9 +98,6 @@ public final class VirtualNetworkSubnetUsageModelInner
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVirtualNetworkSubnetUsageModelInner;
-        });
+            });
     }
 }

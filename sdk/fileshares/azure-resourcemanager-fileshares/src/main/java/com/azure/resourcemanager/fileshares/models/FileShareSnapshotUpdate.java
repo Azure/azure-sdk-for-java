@@ -7,7 +7,6 @@ package com.azure.resourcemanager.fileshares.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -66,20 +65,13 @@ public final class FileShareSnapshotUpdate implements JsonSerializable<FileShare
      * @throws IOException If an error occurs while reading the FileShareSnapshotUpdate.
      */
     public static FileShareSnapshotUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            FileShareSnapshotUpdate deserializedFileShareSnapshotUpdate = new FileShareSnapshotUpdate();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.fileshares.implementation.ResourceManagerUtils.readObject(jsonReader,
+            FileShareSnapshotUpdate::new, (deserializedFileShareSnapshotUpdate, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     deserializedFileShareSnapshotUpdate.properties = FileShareSnapshotUpdateProperties.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedFileShareSnapshotUpdate;
-        });
+            });
     }
 }

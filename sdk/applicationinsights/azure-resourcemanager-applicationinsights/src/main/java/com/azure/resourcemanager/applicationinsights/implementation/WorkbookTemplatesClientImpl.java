@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.applicationinsights.implementation;
 
+import static com.azure.resourcemanager.applicationinsights.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.applicationinsights.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,12 +26,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.applicationinsights.fluent.WorkbookTemplatesClient;
 import com.azure.resourcemanager.applicationinsights.fluent.models.WorkbookTemplateInner;
 import com.azure.resourcemanager.applicationinsights.implementation.models.WorkbookTemplatesListResult;
@@ -178,6 +179,10 @@ public final class WorkbookTemplatesClientImpl implements WorkbookTemplatesClien
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String TWO_ZERO_TWO_ZERO_ONE_ONE_TWO_ZERO = "2020-11-20";
+
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a single workbook template by its resourceName.
      * 
@@ -192,12 +197,10 @@ public final class WorkbookTemplatesClientImpl implements WorkbookTemplatesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<WorkbookTemplateInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String resourceName) {
-        final String apiVersion = "2020-11-20";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, resourceName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_ZERO_ONE_ONE_TWO_ZERO,
+                this.client.getSubscriptionId(), resourceGroupName, resourceName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -220,10 +223,8 @@ public final class WorkbookTemplatesClientImpl implements WorkbookTemplatesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<WorkbookTemplateInner> getByResourceGroupWithResponse(String resourceGroupName, String resourceName,
         Context context) {
-        final String apiVersion = "2020-11-20";
-        final String accept = "application/json";
-        return service.getByResourceGroupSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, resourceName, accept, context);
+        return service.getByResourceGroupSync(this.client.getEndpoint(), TWO_ZERO_TWO_ZERO_ONE_ONE_TWO_ZERO,
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -247,14 +248,9 @@ public final class WorkbookTemplatesClientImpl implements WorkbookTemplatesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<WorkbookTemplateInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String resourceName, WorkbookTemplateInner workbookTemplateProperties) {
-        final String apiVersion = "2020-11-20";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, resourceName, contentType, accept,
-                workbookTemplateProperties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(),
+            TWO_ZERO_TWO_ZERO_ONE_ONE_TWO_ZERO, this.client.getSubscriptionId(), resourceGroupName, resourceName,
+            APPLICATION_JSON, APPLICATION_JSON, workbookTemplateProperties, context), () -> this.client.getContext());
     }
 
     /**
@@ -279,11 +275,9 @@ public final class WorkbookTemplatesClientImpl implements WorkbookTemplatesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<WorkbookTemplateInner> createOrUpdateWithResponse(String resourceGroupName, String resourceName,
         WorkbookTemplateInner workbookTemplateProperties, Context context) {
-        final String apiVersion = "2020-11-20";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, resourceName, contentType, accept, workbookTemplateProperties, context);
+        return service.createOrUpdateSync(this.client.getEndpoint(), TWO_ZERO_TWO_ZERO_ONE_ONE_TWO_ZERO,
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, APPLICATION_JSON, APPLICATION_JSON,
+            workbookTemplateProperties, context);
     }
 
     @Override
@@ -309,13 +303,9 @@ public final class WorkbookTemplatesClientImpl implements WorkbookTemplatesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<WorkbookTemplateInner>> updateWithResponseAsync(String resourceGroupName, String resourceName,
         WorkbookTemplateUpdateParameters workbookTemplateUpdateParameters) {
-        final String apiVersion = "2020-11-20";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.update(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                    resourceGroupName, resourceName, accept, workbookTemplateUpdateParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), TWO_ZERO_TWO_ZERO_ONE_ONE_TWO_ZERO,
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, APPLICATION_JSON,
+            workbookTemplateUpdateParameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -339,10 +329,9 @@ public final class WorkbookTemplatesClientImpl implements WorkbookTemplatesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<WorkbookTemplateInner> updateWithResponse(String resourceGroupName, String resourceName,
         WorkbookTemplateUpdateParameters workbookTemplateUpdateParameters, Context context) {
-        final String apiVersion = "2020-11-20";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, resourceName, accept, workbookTemplateUpdateParameters, context);
+        return service.updateSync(this.client.getEndpoint(), TWO_ZERO_TWO_ZERO_ONE_ONE_TWO_ZERO,
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, APPLICATION_JSON,
+            workbookTemplateUpdateParameters, context);
     }
 
     @Override
@@ -365,11 +354,10 @@ public final class WorkbookTemplatesClientImpl implements WorkbookTemplatesClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String resourceName) {
-        final String apiVersion = "2020-11-20";
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, resourceName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_ZERO_ONE_ONE_TWO_ZERO,
+                this.client.getSubscriptionId(), resourceGroupName, resourceName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -390,9 +378,8 @@ public final class WorkbookTemplatesClientImpl implements WorkbookTemplatesClien
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String resourceGroupName, String resourceName, Context context) {
-        final String apiVersion = "2020-11-20";
-        return service.deleteSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, resourceName, context);
+        return service.deleteSync(this.client.getEndpoint(), TWO_ZERO_TWO_ZERO_ONE_ONE_TWO_ZERO,
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, context);
     }
 
     @Override
@@ -413,14 +400,12 @@ public final class WorkbookTemplatesClientImpl implements WorkbookTemplatesClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<WorkbookTemplateInner>> listByResourceGroupSinglePageAsync(String resourceGroupName) {
-        final String apiVersion = "2020-11-20";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, accept, context))
-            .<PagedResponse<WorkbookTemplateInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_ZERO_ONE_ONE_TWO_ZERO,
+                    this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -443,20 +428,6 @@ public final class WorkbookTemplatesClientImpl implements WorkbookTemplatesClien
      * Get all Workbook templates defined within a specified resource group.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all Workbook templates defined within a specified resource group along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<WorkbookTemplateInner> listByResourceGroupSinglePage(String resourceGroupName) {
-        return listByResourceGroupSinglePage(resourceGroupName, Context.NONE);
-    }
-
-    /**
-     * Get all Workbook templates defined within a specified resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -466,12 +437,10 @@ public final class WorkbookTemplatesClientImpl implements WorkbookTemplatesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<WorkbookTemplateInner> listByResourceGroupSinglePage(String resourceGroupName,
         Context context) {
-        final String apiVersion = "2020-11-20";
-        final String accept = "application/json";
-        Response<WorkbookTemplatesListResult> res = service.listByResourceGroupSync(this.client.getEndpoint(),
-            apiVersion, this.client.getSubscriptionId(), resourceGroupName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<WorkbookTemplatesListResult> res
+            = service.listByResourceGroupSync(this.client.getEndpoint(), TWO_ZERO_TWO_ZERO_ONE_ONE_TWO_ZERO,
+                this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -499,13 +468,10 @@ public final class WorkbookTemplatesClientImpl implements WorkbookTemplatesClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<WorkbookTemplateInner>> listByResourceGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<WorkbookTemplateInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -534,10 +500,8 @@ public final class WorkbookTemplatesClientImpl implements WorkbookTemplatesClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<WorkbookTemplateInner> listByResourceGroupNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<WorkbookTemplatesListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

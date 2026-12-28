@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.security.implementation;
 
+import static com.azure.resourcemanager.security.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.security.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.security.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -22,12 +26,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.security.fluent.DefenderForStoragesClient;
 import com.azure.resourcemanager.security.fluent.models.DefenderForStorageSettingInner;
 import com.azure.resourcemanager.security.fluent.models.MalwareScanInner;
@@ -133,6 +135,14 @@ public final class DefenderForStoragesClientImpl implements DefenderForStoragesC
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String TWO_ZERO_TWO_FIVE_ZERO_NINE_ZERO_ONE_PREVIEW = "2025-09-01-preview";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
     /**
      * Gets the Defender for Storage settings for the specified storage account.
      * 
@@ -147,22 +157,19 @@ public final class DefenderForStoragesClientImpl implements DefenderForStoragesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DefenderForStorageSettingInner>> getWithResponseAsync(String resourceId,
         SettingName settingName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceId is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceId, "resourceId")) != null) {
+            return Mono.error(validationError);
         }
-        if (settingName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter settingName is required and cannot be null."));
+        if ((validationError = validateNotNull(settingName, "settingName")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2025-09-01-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.get(this.client.getEndpoint(), apiVersion, resourceId, settingName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(),
+            TWO_ZERO_TWO_FIVE_ZERO_NINE_ZERO_ONE_PREVIEW, resourceId, settingName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -180,20 +187,19 @@ public final class DefenderForStoragesClientImpl implements DefenderForStoragesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DefenderForStorageSettingInner>> getWithResponseAsync(String resourceId,
         SettingName settingName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceId is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceId, "resourceId")) != null) {
+            return Mono.error(validationError);
         }
-        if (settingName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter settingName is required and cannot be null."));
+        if ((validationError = validateNotNull(settingName, "settingName")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2025-09-01-preview";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), apiVersion, resourceId, settingName, accept, context);
+        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ZERO_NINE_ZERO_ONE_PREVIEW, resourceId,
+            settingName, APPLICATION_JSON, context);
     }
 
     /**
@@ -239,29 +245,25 @@ public final class DefenderForStoragesClientImpl implements DefenderForStoragesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DefenderForStorageSettingInner>> createWithResponseAsync(String resourceId,
         SettingName settingName, DefenderForStorageSettingInner defenderForStorageSetting) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceId is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceId, "resourceId")) != null) {
+            return Mono.error(validationError);
         }
-        if (settingName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter settingName is required and cannot be null."));
+        if ((validationError = validateNotNull(settingName, "settingName")) != null) {
+            return Mono.error(validationError);
         }
-        if (defenderForStorageSetting == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter defenderForStorageSetting is required and cannot be null."));
+        if ((validationError = validateNotNull(defenderForStorageSetting, "defenderForStorageSetting")) != null) {
+            return Mono.error(validationError);
         } else {
             defenderForStorageSetting.validate();
         }
-        final String apiVersion = "2025-09-01-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), apiVersion, resourceId, settingName,
-                contentType, accept, defenderForStorageSetting, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.create(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ZERO_NINE_ZERO_ONE_PREVIEW,
+                resourceId, settingName, APPLICATION_JSON, APPLICATION_JSON, defenderForStorageSetting, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -279,28 +281,24 @@ public final class DefenderForStoragesClientImpl implements DefenderForStoragesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DefenderForStorageSettingInner>> createWithResponseAsync(String resourceId,
         SettingName settingName, DefenderForStorageSettingInner defenderForStorageSetting, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceId is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceId, "resourceId")) != null) {
+            return Mono.error(validationError);
         }
-        if (settingName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter settingName is required and cannot be null."));
+        if ((validationError = validateNotNull(settingName, "settingName")) != null) {
+            return Mono.error(validationError);
         }
-        if (defenderForStorageSetting == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter defenderForStorageSetting is required and cannot be null."));
+        if ((validationError = validateNotNull(defenderForStorageSetting, "defenderForStorageSetting")) != null) {
+            return Mono.error(validationError);
         } else {
             defenderForStorageSetting.validate();
         }
-        final String apiVersion = "2025-09-01-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.create(this.client.getEndpoint(), apiVersion, resourceId, settingName, contentType, accept,
-            defenderForStorageSetting, context);
+        return service.create(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ZERO_NINE_ZERO_ONE_PREVIEW, resourceId,
+            settingName, APPLICATION_JSON, APPLICATION_JSON, defenderForStorageSetting, context);
     }
 
     /**
@@ -347,20 +345,19 @@ public final class DefenderForStoragesClientImpl implements DefenderForStoragesC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DefenderForStorageSettingInner>> listSinglePageAsync(String resourceId) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceId is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceId, "resourceId")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2025-09-01-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), apiVersion, resourceId, accept, context))
-            .<PagedResponse<DefenderForStorageSettingInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ZERO_NINE_ZERO_ONE_PREVIEW, resourceId,
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -377,19 +374,18 @@ public final class DefenderForStoragesClientImpl implements DefenderForStoragesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DefenderForStorageSettingInner>> listSinglePageAsync(String resourceId,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceId is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceId, "resourceId")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2025-09-01-preview";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.list(this.client.getEndpoint(), apiVersion, resourceId, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service
+            .list(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ZERO_NINE_ZERO_ONE_PREVIEW, resourceId, APPLICATION_JSON,
+                context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     /**
@@ -449,22 +445,19 @@ public final class DefenderForStoragesClientImpl implements DefenderForStoragesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<MalwareScanInner>> startMalwareScanWithResponseAsync(String resourceId,
         SettingName settingName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceId is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceId, "resourceId")) != null) {
+            return Mono.error(validationError);
         }
-        if (settingName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter settingName is required and cannot be null."));
+        if ((validationError = validateNotNull(settingName, "settingName")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2025-09-01-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.startMalwareScan(this.client.getEndpoint(), apiVersion, resourceId,
-                settingName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.startMalwareScan(this.client.getEndpoint(),
+            TWO_ZERO_TWO_FIVE_ZERO_NINE_ZERO_ONE_PREVIEW, resourceId, settingName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -483,21 +476,19 @@ public final class DefenderForStoragesClientImpl implements DefenderForStoragesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<MalwareScanInner>> startMalwareScanWithResponseAsync(String resourceId,
         SettingName settingName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceId is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceId, "resourceId")) != null) {
+            return Mono.error(validationError);
         }
-        if (settingName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter settingName is required and cannot be null."));
+        if ((validationError = validateNotNull(settingName, "settingName")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2025-09-01-preview";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.startMalwareScan(this.client.getEndpoint(), apiVersion, resourceId, settingName, accept,
-            context);
+        return service.startMalwareScan(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ZERO_NINE_ZERO_ONE_PREVIEW,
+            resourceId, settingName, APPLICATION_JSON, context);
     }
 
     /**
@@ -545,25 +536,22 @@ public final class DefenderForStoragesClientImpl implements DefenderForStoragesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<MalwareScanInner>> cancelMalwareScanWithResponseAsync(String resourceId,
         SettingName settingName, String scanId) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceId is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceId, "resourceId")) != null) {
+            return Mono.error(validationError);
         }
-        if (settingName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter settingName is required and cannot be null."));
+        if ((validationError = validateNotNull(settingName, "settingName")) != null) {
+            return Mono.error(validationError);
         }
-        if (scanId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scanId is required and cannot be null."));
+        if ((validationError = validateNotNull(scanId, "scanId")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2025-09-01-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.cancelMalwareScan(this.client.getEndpoint(), apiVersion, resourceId,
-                settingName, scanId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.cancelMalwareScan(this.client.getEndpoint(),
+            TWO_ZERO_TWO_FIVE_ZERO_NINE_ZERO_ONE_PREVIEW, resourceId, settingName, scanId, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -582,24 +570,22 @@ public final class DefenderForStoragesClientImpl implements DefenderForStoragesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<MalwareScanInner>> cancelMalwareScanWithResponseAsync(String resourceId,
         SettingName settingName, String scanId, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceId is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceId, "resourceId")) != null) {
+            return Mono.error(validationError);
         }
-        if (settingName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter settingName is required and cannot be null."));
+        if ((validationError = validateNotNull(settingName, "settingName")) != null) {
+            return Mono.error(validationError);
         }
-        if (scanId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scanId is required and cannot be null."));
+        if ((validationError = validateNotNull(scanId, "scanId")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2025-09-01-preview";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.cancelMalwareScan(this.client.getEndpoint(), apiVersion, resourceId, settingName, scanId, accept,
-            context);
+        return service.cancelMalwareScan(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ZERO_NINE_ZERO_ONE_PREVIEW,
+            resourceId, settingName, scanId, APPLICATION_JSON, context);
     }
 
     /**
@@ -647,25 +633,22 @@ public final class DefenderForStoragesClientImpl implements DefenderForStoragesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<MalwareScanInner>> getMalwareScanWithResponseAsync(String resourceId, SettingName settingName,
         String scanId) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceId is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceId, "resourceId")) != null) {
+            return Mono.error(validationError);
         }
-        if (settingName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter settingName is required and cannot be null."));
+        if ((validationError = validateNotNull(settingName, "settingName")) != null) {
+            return Mono.error(validationError);
         }
-        if (scanId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scanId is required and cannot be null."));
+        if ((validationError = validateNotNull(scanId, "scanId")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2025-09-01-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getMalwareScan(this.client.getEndpoint(), apiVersion, resourceId,
-                settingName, scanId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getMalwareScan(this.client.getEndpoint(),
+            TWO_ZERO_TWO_FIVE_ZERO_NINE_ZERO_ONE_PREVIEW, resourceId, settingName, scanId, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -684,24 +667,22 @@ public final class DefenderForStoragesClientImpl implements DefenderForStoragesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<MalwareScanInner>> getMalwareScanWithResponseAsync(String resourceId, SettingName settingName,
         String scanId, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceId is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceId, "resourceId")) != null) {
+            return Mono.error(validationError);
         }
-        if (settingName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter settingName is required and cannot be null."));
+        if ((validationError = validateNotNull(settingName, "settingName")) != null) {
+            return Mono.error(validationError);
         }
-        if (scanId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scanId is required and cannot be null."));
+        if ((validationError = validateNotNull(scanId, "scanId")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2025-09-01-preview";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.getMalwareScan(this.client.getEndpoint(), apiVersion, resourceId, settingName, scanId, accept,
-            context);
+        return service.getMalwareScan(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ZERO_NINE_ZERO_ONE_PREVIEW,
+            resourceId, settingName, scanId, APPLICATION_JSON, context);
     }
 
     /**
@@ -747,18 +728,17 @@ public final class DefenderForStoragesClientImpl implements DefenderForStoragesC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DefenderForStorageSettingInner>> listNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<DefenderForStorageSettingInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -775,17 +755,15 @@ public final class DefenderForStoragesClientImpl implements DefenderForStoragesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DefenderForStorageSettingInner>> listNextSinglePageAsync(String nextLink,
         Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

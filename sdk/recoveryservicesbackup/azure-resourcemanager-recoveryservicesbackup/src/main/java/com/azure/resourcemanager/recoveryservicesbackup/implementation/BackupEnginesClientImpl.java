@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.recoveryservicesbackup.implementation;
 
+import static com.azure.resourcemanager.recoveryservicesbackup.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.recoveryservicesbackup.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,12 +22,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.recoveryservicesbackup.fluent.BackupEnginesClient;
 import com.azure.resourcemanager.recoveryservicesbackup.fluent.models.BackupEngineBaseResourceInner;
 import com.azure.resourcemanager.recoveryservicesbackup.implementation.models.BackupEngineBaseResourceList;
@@ -119,6 +120,8 @@ public final class BackupEnginesClientImpl implements BackupEnginesClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Returns backup management server registered to Recovery Services Vault.
      * 
@@ -135,12 +138,9 @@ public final class BackupEnginesClientImpl implements BackupEnginesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<BackupEngineBaseResourceInner>> getWithResponseAsync(String vaultName,
         String resourceGroupName, String backupEngineName, String filter, String skipToken) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, vaultName, backupEngineName, filter, skipToken,
-                accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, vaultName, backupEngineName, filter, skipToken,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -167,9 +167,8 @@ public final class BackupEnginesClientImpl implements BackupEnginesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BackupEngineBaseResourceInner> getWithResponse(String vaultName, String resourceGroupName,
         String backupEngineName, String filter, String skipToken, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, vaultName, backupEngineName, filter, skipToken, accept, context);
+            resourceGroupName, vaultName, backupEngineName, filter, skipToken, APPLICATION_JSON, context);
     }
 
     @Override
@@ -197,13 +196,12 @@ public final class BackupEnginesClientImpl implements BackupEnginesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BackupEngineBaseResourceInner>> listSinglePageAsync(String vaultName,
         String resourceGroupName, String filter, String skipToken) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, vaultName, filter, skipToken, accept, context))
-            .<PagedResponse<BackupEngineBaseResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, vaultName, filter, skipToken, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -250,24 +248,6 @@ public final class BackupEnginesClientImpl implements BackupEnginesClient {
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param filter OData filter options.
      * @param skipToken skipToken Filter.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of BackupEngineBase resources along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<BackupEngineBaseResourceInner> listSinglePage(String vaultName, String resourceGroupName,
-        String filter, String skipToken) {
-        return listSinglePage(vaultName, resourceGroupName, filter, skipToken, Context.NONE);
-    }
-
-    /**
-     * Backup management servers registered to Recovery Services Vault. Returns a pageable list of servers.
-     * 
-     * @param vaultName The name of the VaultResource.
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param filter OData filter options.
-     * @param skipToken skipToken Filter.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -277,12 +257,10 @@ public final class BackupEnginesClientImpl implements BackupEnginesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BackupEngineBaseResourceInner> listSinglePage(String vaultName, String resourceGroupName,
         String filter, String skipToken, Context context) {
-        final String accept = "application/json";
         Response<BackupEngineBaseResourceList> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, vaultName, filter, skipToken, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                resourceGroupName, vaultName, filter, skipToken, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -313,11 +291,10 @@ public final class BackupEnginesClientImpl implements BackupEnginesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BackupEngineBaseResourceInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<BackupEngineBaseResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -346,10 +323,8 @@ public final class BackupEnginesClientImpl implements BackupEnginesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BackupEngineBaseResourceInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<BackupEngineBaseResourceList> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

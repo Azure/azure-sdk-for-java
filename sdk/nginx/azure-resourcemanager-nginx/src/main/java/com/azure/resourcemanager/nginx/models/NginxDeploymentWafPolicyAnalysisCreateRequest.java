@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -94,13 +93,9 @@ public final class NginxDeploymentWafPolicyAnalysisCreateRequest
      * @throws IOException If an error occurs while reading the NginxDeploymentWafPolicyAnalysisCreateRequest.
      */
     public static NginxDeploymentWafPolicyAnalysisCreateRequest fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NginxDeploymentWafPolicyAnalysisCreateRequest deserializedNginxDeploymentWafPolicyAnalysisCreateRequest
-                = new NginxDeploymentWafPolicyAnalysisCreateRequest();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.nginx.implementation.ResourceManagerUtils.readObject(jsonReader,
+            NginxDeploymentWafPolicyAnalysisCreateRequest::new,
+            (deserializedNginxDeploymentWafPolicyAnalysisCreateRequest, fieldName, reader) -> {
                 if ("content".equals(fieldName)) {
                     deserializedNginxDeploymentWafPolicyAnalysisCreateRequest.content = reader.getBinary();
                 } else if ("filepath".equals(fieldName)) {
@@ -108,9 +103,6 @@ public final class NginxDeploymentWafPolicyAnalysisCreateRequest
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNginxDeploymentWafPolicyAnalysisCreateRequest;
-        });
+            });
     }
 }

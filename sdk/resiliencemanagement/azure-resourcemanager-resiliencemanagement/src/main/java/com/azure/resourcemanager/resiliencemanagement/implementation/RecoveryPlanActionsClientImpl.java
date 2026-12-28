@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.resiliencemanagement.implementation;
 
+import static com.azure.resourcemanager.resiliencemanagement.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -23,7 +25,6 @@ import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.resiliencemanagement.fluent.RecoveryPlanActionsClient;
@@ -335,6 +336,8 @@ public final class RecoveryPlanActionsClientImpl implements RecoveryPlanActionsC
             @BodyParam("application/json") TestFailoverCleanupRequest body, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * This action finalizes the recovery orchestration plan, ensuring all necessary configurations are in place.
      * 
@@ -350,10 +353,8 @@ public final class RecoveryPlanActionsClientImpl implements RecoveryPlanActionsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> finalizeWithResponseAsync(String serviceGroupName, String operationId,
         String recoveryPlanName) {
-        return FluxUtil
-            .withContext(context -> service.finalize(this.client.getEndpoint(), serviceGroupName,
-                this.client.getApiVersion(), operationId, recoveryPlanName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.finalize(this.client.getEndpoint(), serviceGroupName,
+            this.client.getApiVersion(), operationId, recoveryPlanName, context), () -> this.client.getContext());
     }
 
     /**
@@ -481,12 +482,10 @@ public final class RecoveryPlanActionsClientImpl implements RecoveryPlanActionsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateResourcesWithResponseAsync(String serviceGroupName,
         String operationId, String recoveryPlanName, UpdateRecoveryResourcesRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.updateResources(this.client.getEndpoint(), serviceGroupName,
-                this.client.getApiVersion(), operationId, recoveryPlanName, contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.updateResources(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(),
+                operationId, recoveryPlanName, APPLICATION_JSON, APPLICATION_JSON, body, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -523,10 +522,8 @@ public final class RecoveryPlanActionsClientImpl implements RecoveryPlanActionsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateResourcesWithResponse(String serviceGroupName, String operationId,
         String recoveryPlanName, UpdateRecoveryResourcesRequest body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateResourcesSync(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(),
-            operationId, recoveryPlanName, contentType, accept, body, context);
+            operationId, recoveryPlanName, APPLICATION_JSON, APPLICATION_JSON, body, context);
     }
 
     /**
@@ -622,11 +619,10 @@ public final class RecoveryPlanActionsClientImpl implements RecoveryPlanActionsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> validateForOperationWithResponseAsync(String serviceGroupName,
         String operationId, String recoveryPlanName, ValidateForOperationRequest body) {
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.validateForOperation(this.client.getEndpoint(), serviceGroupName,
-                this.client.getApiVersion(), operationId, recoveryPlanName, contentType, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.validateForOperation(this.client.getEndpoint(), serviceGroupName,
+                this.client.getApiVersion(), operationId, recoveryPlanName, APPLICATION_JSON, body, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -667,9 +663,8 @@ public final class RecoveryPlanActionsClientImpl implements RecoveryPlanActionsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> validateForOperationWithResponse(String serviceGroupName, String operationId,
         String recoveryPlanName, ValidateForOperationRequest body, Context context) {
-        final String contentType = "application/json";
         return service.validateForOperationSync(this.client.getEndpoint(), serviceGroupName,
-            this.client.getApiVersion(), operationId, recoveryPlanName, contentType, body, context);
+            this.client.getApiVersion(), operationId, recoveryPlanName, APPLICATION_JSON, body, context);
     }
 
     /**
@@ -767,12 +762,9 @@ public final class RecoveryPlanActionsClientImpl implements RecoveryPlanActionsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> validateForFailoverWithResponseAsync(String serviceGroupName,
         String operationId, String recoveryPlanName, FailoverRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.validateForFailover(this.client.getEndpoint(), serviceGroupName,
-                this.client.getApiVersion(), operationId, recoveryPlanName, contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.validateForFailover(this.client.getEndpoint(), serviceGroupName,
+            this.client.getApiVersion(), operationId, recoveryPlanName, APPLICATION_JSON, APPLICATION_JSON, body,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -811,10 +803,8 @@ public final class RecoveryPlanActionsClientImpl implements RecoveryPlanActionsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> validateForFailoverWithResponse(String serviceGroupName, String operationId,
         String recoveryPlanName, FailoverRequest body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.validateForFailoverSync(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(),
-            operationId, recoveryPlanName, contentType, accept, body, context);
+            operationId, recoveryPlanName, APPLICATION_JSON, APPLICATION_JSON, body, context);
     }
 
     /**
@@ -917,11 +907,10 @@ public final class RecoveryPlanActionsClientImpl implements RecoveryPlanActionsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> validateForFailoverCommitWithResponseAsync(String serviceGroupName,
         String operationId, String recoveryPlanName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.validateForFailoverCommit(this.client.getEndpoint(), serviceGroupName,
-                this.client.getApiVersion(), operationId, recoveryPlanName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.validateForFailoverCommit(this.client.getEndpoint(), serviceGroupName,
+                this.client.getApiVersion(), operationId, recoveryPlanName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -958,9 +947,8 @@ public final class RecoveryPlanActionsClientImpl implements RecoveryPlanActionsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> validateForFailoverCommitWithResponse(String serviceGroupName, String operationId,
         String recoveryPlanName, Context context) {
-        final String accept = "application/json";
         return service.validateForFailoverCommitSync(this.client.getEndpoint(), serviceGroupName,
-            this.client.getApiVersion(), operationId, recoveryPlanName, accept, context);
+            this.client.getApiVersion(), operationId, recoveryPlanName, APPLICATION_JSON, context);
     }
 
     /**
@@ -1060,12 +1048,9 @@ public final class RecoveryPlanActionsClientImpl implements RecoveryPlanActionsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> validateForTestFailoverWithResponseAsync(String serviceGroupName,
         String operationId, String recoveryPlanName, FailoverRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.validateForTestFailover(this.client.getEndpoint(), serviceGroupName,
-                this.client.getApiVersion(), operationId, recoveryPlanName, contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.validateForTestFailover(this.client.getEndpoint(), serviceGroupName,
+            this.client.getApiVersion(), operationId, recoveryPlanName, APPLICATION_JSON, APPLICATION_JSON, body,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -1104,10 +1089,9 @@ public final class RecoveryPlanActionsClientImpl implements RecoveryPlanActionsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> validateForTestFailoverWithResponse(String serviceGroupName, String operationId,
         String recoveryPlanName, FailoverRequest body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.validateForTestFailoverSync(this.client.getEndpoint(), serviceGroupName,
-            this.client.getApiVersion(), operationId, recoveryPlanName, contentType, accept, body, context);
+            this.client.getApiVersion(), operationId, recoveryPlanName, APPLICATION_JSON, APPLICATION_JSON, body,
+            context);
     }
 
     /**
@@ -1210,11 +1194,10 @@ public final class RecoveryPlanActionsClientImpl implements RecoveryPlanActionsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> validateForTestFailoverCleanupWithResponseAsync(String serviceGroupName,
         String operationId, String recoveryPlanName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.validateForTestFailoverCleanup(this.client.getEndpoint(), serviceGroupName,
-                this.client.getApiVersion(), operationId, recoveryPlanName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.validateForTestFailoverCleanup(this.client.getEndpoint(), serviceGroupName,
+                this.client.getApiVersion(), operationId, recoveryPlanName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1252,9 +1235,8 @@ public final class RecoveryPlanActionsClientImpl implements RecoveryPlanActionsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> validateForTestFailoverCleanupWithResponse(String serviceGroupName, String operationId,
         String recoveryPlanName, Context context) {
-        final String accept = "application/json";
         return service.validateForTestFailoverCleanupSync(this.client.getEndpoint(), serviceGroupName,
-            this.client.getApiVersion(), operationId, recoveryPlanName, accept, context);
+            this.client.getApiVersion(), operationId, recoveryPlanName, APPLICATION_JSON, context);
     }
 
     /**
@@ -1354,11 +1336,10 @@ public final class RecoveryPlanActionsClientImpl implements RecoveryPlanActionsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> validateForReprotectWithResponseAsync(String serviceGroupName,
         String operationId, String recoveryPlanName, ReprotectRequest body) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.validateForReprotect(this.client.getEndpoint(), serviceGroupName,
-                this.client.getApiVersion(), operationId, recoveryPlanName, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.validateForReprotect(this.client.getEndpoint(), serviceGroupName,
+                this.client.getApiVersion(), operationId, recoveryPlanName, APPLICATION_JSON, body, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1397,9 +1378,8 @@ public final class RecoveryPlanActionsClientImpl implements RecoveryPlanActionsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> validateForReprotectWithResponse(String serviceGroupName, String operationId,
         String recoveryPlanName, ReprotectRequest body, Context context) {
-        final String accept = "application/json";
         return service.validateForReprotectSync(this.client.getEndpoint(), serviceGroupName,
-            this.client.getApiVersion(), operationId, recoveryPlanName, accept, body, context);
+            this.client.getApiVersion(), operationId, recoveryPlanName, APPLICATION_JSON, body, context);
     }
 
     /**
@@ -1451,27 +1431,6 @@ public final class RecoveryPlanActionsClientImpl implements RecoveryPlanActionsC
             .<ValidateForRecoveryOperationBaseResponseInner, ValidateForRecoveryOperationBaseResponseInner>getLroResult(
                 mono, this.client.getHttpPipeline(), ValidateForRecoveryOperationBaseResponseInner.class,
                 ValidateForRecoveryOperationBaseResponseInner.class, this.client.getContext());
-    }
-
-    /**
-     * This action checks if the recovery orchestration plan is eligible for reprotect operation, ensuring it meets the
-     * necessary criteria and provides a list of qualified and unqualified resources.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param operationId A GUID that represents the Long Running OperationId.
-     * @param recoveryPlanName The name of the recovery orchestration plan.
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of validateForRecoveryOperation post action response.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private
-        SyncPoller<PollResult<ValidateForRecoveryOperationBaseResponseInner>, ValidateForRecoveryOperationBaseResponseInner>
-        beginValidateForReprotect(String serviceGroupName, String operationId, String recoveryPlanName,
-            ReprotectRequest body) {
-        return beginValidateForReprotect(serviceGroupName, operationId, recoveryPlanName, body, Context.NONE);
     }
 
     @Override
@@ -1569,11 +1528,9 @@ public final class RecoveryPlanActionsClientImpl implements RecoveryPlanActionsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> checkReadinessWithResponseAsync(String serviceGroupName,
         String operationId, String recoveryPlanName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.checkReadiness(this.client.getEndpoint(), serviceGroupName,
-                this.client.getApiVersion(), operationId, recoveryPlanName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.checkReadiness(this.client.getEndpoint(), serviceGroupName,
+            this.client.getApiVersion(), operationId, recoveryPlanName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1610,9 +1567,8 @@ public final class RecoveryPlanActionsClientImpl implements RecoveryPlanActionsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> checkReadinessWithResponse(String serviceGroupName, String operationId,
         String recoveryPlanName, Context context) {
-        final String accept = "application/json";
         return service.checkReadinessSync(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(),
-            operationId, recoveryPlanName, accept, context);
+            operationId, recoveryPlanName, APPLICATION_JSON, context);
     }
 
     /**
@@ -1699,12 +1655,10 @@ public final class RecoveryPlanActionsClientImpl implements RecoveryPlanActionsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> failoverWithResponseAsync(String serviceGroupName, String operationId,
         String recoveryPlanName, FailoverRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.failover(this.client.getEndpoint(), serviceGroupName,
-                this.client.getApiVersion(), operationId, recoveryPlanName, contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.failover(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(),
+                operationId, recoveryPlanName, APPLICATION_JSON, APPLICATION_JSON, body, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1741,10 +1695,8 @@ public final class RecoveryPlanActionsClientImpl implements RecoveryPlanActionsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> failoverWithResponse(String serviceGroupName, String operationId,
         String recoveryPlanName, FailoverRequest body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.failoverSync(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(),
-            operationId, recoveryPlanName, contentType, accept, body, context);
+            operationId, recoveryPlanName, APPLICATION_JSON, APPLICATION_JSON, body, context);
     }
 
     /**
@@ -1837,11 +1789,9 @@ public final class RecoveryPlanActionsClientImpl implements RecoveryPlanActionsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> failoverCommitWithResponseAsync(String serviceGroupName,
         String operationId, String recoveryPlanName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.failoverCommit(this.client.getEndpoint(), serviceGroupName,
-                this.client.getApiVersion(), operationId, recoveryPlanName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.failoverCommit(this.client.getEndpoint(), serviceGroupName,
+            this.client.getApiVersion(), operationId, recoveryPlanName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1878,9 +1828,8 @@ public final class RecoveryPlanActionsClientImpl implements RecoveryPlanActionsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> failoverCommitWithResponse(String serviceGroupName, String operationId,
         String recoveryPlanName, Context context) {
-        final String accept = "application/json";
         return service.failoverCommitSync(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(),
-            operationId, recoveryPlanName, accept, context);
+            operationId, recoveryPlanName, APPLICATION_JSON, context);
     }
 
     /**
@@ -1972,11 +1921,9 @@ public final class RecoveryPlanActionsClientImpl implements RecoveryPlanActionsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> reprotectWithResponseAsync(String serviceGroupName, String operationId,
         String recoveryPlanName, ReprotectRequest body) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.reprotect(this.client.getEndpoint(), serviceGroupName,
-                this.client.getApiVersion(), operationId, recoveryPlanName, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.reprotect(this.client.getEndpoint(), serviceGroupName,
+            this.client.getApiVersion(), operationId, recoveryPlanName, APPLICATION_JSON, body, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2013,9 +1960,8 @@ public final class RecoveryPlanActionsClientImpl implements RecoveryPlanActionsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> reprotectWithResponse(String serviceGroupName, String operationId,
         String recoveryPlanName, ReprotectRequest body, Context context) {
-        final String accept = "application/json";
         return service.reprotectSync(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(),
-            operationId, recoveryPlanName, accept, body, context);
+            operationId, recoveryPlanName, APPLICATION_JSON, body, context);
     }
 
     /**
@@ -2061,24 +2007,6 @@ public final class RecoveryPlanActionsClientImpl implements RecoveryPlanActionsC
         return this.client.<RecoveryPlanActionBaseResponseInner, RecoveryPlanActionBaseResponseInner>getLroResult(mono,
             this.client.getHttpPipeline(), RecoveryPlanActionBaseResponseInner.class,
             RecoveryPlanActionBaseResponseInner.class, this.client.getContext());
-    }
-
-    /**
-     * This action triggers the reprotect operation on the recovery orchestration plan for the qualified resources.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param operationId A GUID that represents the Long Running OperationId.
-     * @param recoveryPlanName The name of the recovery orchestration plan.
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of recovery Orchestration Plan post action response.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<RecoveryPlanActionBaseResponseInner>, RecoveryPlanActionBaseResponseInner>
-        beginReprotect(String serviceGroupName, String operationId, String recoveryPlanName, ReprotectRequest body) {
-        return beginReprotect(serviceGroupName, operationId, recoveryPlanName, body, Context.NONE);
     }
 
     @Override
@@ -2170,12 +2098,10 @@ public final class RecoveryPlanActionsClientImpl implements RecoveryPlanActionsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> testFailoverWithResponseAsync(String serviceGroupName, String operationId,
         String recoveryPlanName, FailoverRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.testFailover(this.client.getEndpoint(), serviceGroupName,
-                this.client.getApiVersion(), operationId, recoveryPlanName, contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.testFailover(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(),
+                operationId, recoveryPlanName, APPLICATION_JSON, APPLICATION_JSON, body, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2212,10 +2138,8 @@ public final class RecoveryPlanActionsClientImpl implements RecoveryPlanActionsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> testFailoverWithResponse(String serviceGroupName, String operationId,
         String recoveryPlanName, FailoverRequest body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.testFailoverSync(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(),
-            operationId, recoveryPlanName, contentType, accept, body, context);
+            operationId, recoveryPlanName, APPLICATION_JSON, APPLICATION_JSON, body, context);
     }
 
     /**
@@ -2310,12 +2234,9 @@ public final class RecoveryPlanActionsClientImpl implements RecoveryPlanActionsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> testFailoverCleanupWithResponseAsync(String serviceGroupName,
         String operationId, String recoveryPlanName, TestFailoverCleanupRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.testFailoverCleanup(this.client.getEndpoint(), serviceGroupName,
-                this.client.getApiVersion(), operationId, recoveryPlanName, contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.testFailoverCleanup(this.client.getEndpoint(), serviceGroupName,
+            this.client.getApiVersion(), operationId, recoveryPlanName, APPLICATION_JSON, APPLICATION_JSON, body,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -2354,10 +2275,8 @@ public final class RecoveryPlanActionsClientImpl implements RecoveryPlanActionsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> testFailoverCleanupWithResponse(String serviceGroupName, String operationId,
         String recoveryPlanName, TestFailoverCleanupRequest body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.testFailoverCleanupSync(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(),
-            operationId, recoveryPlanName, contentType, accept, body, context);
+            operationId, recoveryPlanName, APPLICATION_JSON, APPLICATION_JSON, body, context);
     }
 
     /**

@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.resiliencemanagement.implementation;
 
+import static com.azure.resourcemanager.resiliencemanagement.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.resiliencemanagement.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,12 +22,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.resiliencemanagement.fluent.DrillRunResourcesClient;
 import com.azure.resourcemanager.resiliencemanagement.fluent.models.DrillRunResourceInner;
 import com.azure.resourcemanager.resiliencemanagement.implementation.models.DrillRunResourceListResult;
@@ -117,6 +118,8 @@ public final class DrillRunResourcesClientImpl implements DrillRunResourcesClien
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a DrillRunResource.
      * 
@@ -132,11 +135,9 @@ public final class DrillRunResourcesClientImpl implements DrillRunResourcesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DrillRunResourceInner>> getWithResponseAsync(String serviceGroupName, String drillName,
         String drillRunName, String drillRunResourceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), serviceGroupName,
-                this.client.getApiVersion(), drillName, drillRunName, drillRunResourceName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), serviceGroupName,
+            this.client.getApiVersion(), drillName, drillRunName, drillRunResourceName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -162,9 +163,8 @@ public final class DrillRunResourcesClientImpl implements DrillRunResourcesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DrillRunResourceInner> getWithResponse(String serviceGroupName, String drillName,
         String drillRunName, String drillRunResourceName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(), drillName,
-            drillRunName, drillRunResourceName, accept, context);
+            drillRunName, drillRunResourceName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -190,13 +190,12 @@ public final class DrillRunResourcesClientImpl implements DrillRunResourcesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DrillRunResourceInner>> listSinglePageAsync(String serviceGroupName, String drillName,
         String drillRunName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), serviceGroupName,
-                this.client.getApiVersion(), drillName, drillRunName, accept, context))
-            .<PagedResponse<DrillRunResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(), drillName, drillRunName,
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -222,23 +221,6 @@ public final class DrillRunResourcesClientImpl implements DrillRunResourcesClien
      * @param serviceGroupName The name of the service group.
      * @param drillName The name of the Drill.
      * @param drillRunName The name of the DrillRun (GUID).
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a DrillRunResource list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<DrillRunResourceInner> listSinglePage(String serviceGroupName, String drillName,
-        String drillRunName) {
-        return listSinglePage(serviceGroupName, drillName, drillRunName, Context.NONE);
-    }
-
-    /**
-     * List DrillRunResource resources by DrillRun.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param drillName The name of the Drill.
-     * @param drillRunName The name of the DrillRun (GUID).
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -248,11 +230,9 @@ public final class DrillRunResourcesClientImpl implements DrillRunResourcesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DrillRunResourceInner> listSinglePage(String serviceGroupName, String drillName,
         String drillRunName, Context context) {
-        final String accept = "application/json";
         Response<DrillRunResourceListResult> res = service.listSync(this.client.getEndpoint(), serviceGroupName,
-            this.client.getApiVersion(), drillName, drillRunName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), drillName, drillRunName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -281,11 +261,10 @@ public final class DrillRunResourcesClientImpl implements DrillRunResourcesClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DrillRunResourceInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<DrillRunResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -314,10 +293,8 @@ public final class DrillRunResourcesClientImpl implements DrillRunResourcesClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DrillRunResourceInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<DrillRunResourceListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

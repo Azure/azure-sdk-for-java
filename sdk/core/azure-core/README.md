@@ -66,7 +66,7 @@ add the direct dependency to your project as follows.
 <dependency>
     <groupId>com.azure</groupId>
     <artifactId>azure-core</artifactId>
-    <version>1.61.0</version>
+    <version>1.62.0</version>
 </dependency>
 ```
 [//]: # ({x-version-update-end})
@@ -243,11 +243,11 @@ locate the root issue. View the [logging][logging] documentation for guidance ab
 
 ### GraalVM Native Image
 
-Azure Core includes reachability metadata for GraalVM Native Image. Logging APIs and providers are initialized at
-application runtime so that the provider configured by the application or framework is selected correctly. Applications
-should not need Azure-specific build-time initialization arguments for `org.slf4j.LoggerFactory` or
-`com.azure.core.util.logging.ClientLogger`. Configuration specific to a logging provider remains the responsibility of
-the application or framework.
+Azure Core includes reachability metadata for GraalVM Native Image. It does not configure build-time class
+initialization (`--initialize-at-build-time`) for Azure Core, SLF4J/logging providers, or Jackson classes, so logging
+and serialization components initialize at application runtime according to the application or framework configuration.
+Azure Core's `native-image.properties` enables `-H:+AddAllCharsets` to support BOM-based UTF-32 decoding and arbitrary
+HTTP `Content-Type` charsets.
 
 #### HTTP Request and Response Logging
 

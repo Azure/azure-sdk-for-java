@@ -7,7 +7,6 @@ package com.azure.resourcemanager.consumption.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -68,12 +67,8 @@ public final class Reseller implements JsonSerializable<Reseller> {
      * @throws IOException If an error occurs while reading the Reseller.
      */
     public static Reseller fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            Reseller deserializedReseller = new Reseller();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.consumption.implementation.ResourceManagerUtils.readObject(jsonReader,
+            Reseller::new, (deserializedReseller, fieldName, reader) -> {
                 if ("resellerId".equals(fieldName)) {
                     deserializedReseller.resellerId = reader.getString();
                 } else if ("resellerDescription".equals(fieldName)) {
@@ -81,9 +76,6 @@ public final class Reseller implements JsonSerializable<Reseller> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedReseller;
-        });
+            });
     }
 }

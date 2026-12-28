@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -73,20 +72,13 @@ public final class Action implements JsonSerializable<Action> {
      */
     @Generated
     public static Action fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            Action deserializedAction = new Action();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.security.keyvault.certificates.implementation.ClientUtils.readObject(jsonReader, Action::new,
+            (deserializedAction, fieldName, reader) -> {
                 if ("action_type".equals(fieldName)) {
                     deserializedAction.actionType = CertificatePolicyAction.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAction;
-        });
+            });
     }
 }

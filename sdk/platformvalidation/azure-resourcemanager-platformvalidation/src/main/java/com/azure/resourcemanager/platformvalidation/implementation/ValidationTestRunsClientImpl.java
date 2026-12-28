@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.platformvalidation.implementation;
 
+import static com.azure.resourcemanager.platformvalidation.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.platformvalidation.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,12 +22,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.platformvalidation.fluent.ValidationTestRunsClient;
 import com.azure.resourcemanager.platformvalidation.fluent.models.ValidationTestRunInner;
 import com.azure.resourcemanager.platformvalidation.implementation.models.ValidationTestRunListResult;
@@ -129,6 +130,8 @@ public final class ValidationTestRunsClientImpl implements ValidationTestRunsCli
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a validation test run details.
      * 
@@ -146,12 +149,11 @@ public final class ValidationTestRunsClientImpl implements ValidationTestRunsCli
     private Mono<Response<ValidationTestRunInner>> getWithResponseAsync(String resourceGroupName,
         String cloudValidationName, String validationExecutionPlanName, String executionPlanRunName,
         String validationTestRunName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, cloudValidationName, validationExecutionPlanName,
-                executionPlanRunName, validationTestRunName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                executionPlanRunName, validationTestRunName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -179,10 +181,9 @@ public final class ValidationTestRunsClientImpl implements ValidationTestRunsCli
     public Response<ValidationTestRunInner> getWithResponse(String resourceGroupName, String cloudValidationName,
         String validationExecutionPlanName, String executionPlanRunName, String validationTestRunName,
         Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
             resourceGroupName, cloudValidationName, validationExecutionPlanName, executionPlanRunName,
-            validationTestRunName, accept, context);
+            validationTestRunName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -209,14 +210,13 @@ public final class ValidationTestRunsClientImpl implements ValidationTestRunsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ValidationTestRunInner>> listByExecutionPlanRunSinglePageAsync(String resourceGroupName,
         String cloudValidationName, String validationExecutionPlanName, String executionPlanRunName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByExecutionPlanRun(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, cloudValidationName,
-                validationExecutionPlanName, executionPlanRunName, accept, context))
-            .<PagedResponse<ValidationTestRunInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByExecutionPlanRun(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, cloudValidationName,
+                    validationExecutionPlanName, executionPlanRunName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -247,25 +247,6 @@ public final class ValidationTestRunsClientImpl implements ValidationTestRunsCli
      * @param cloudValidationName The name of the CloudValidation.
      * @param validationExecutionPlanName The name of the ValidationExecutionPlan.
      * @param executionPlanRunName The name of the ExecutionPlanRun.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ValidationTestRun list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ValidationTestRunInner> listByExecutionPlanRunSinglePage(String resourceGroupName,
-        String cloudValidationName, String validationExecutionPlanName, String executionPlanRunName) {
-        return listByExecutionPlanRunSinglePage(resourceGroupName, cloudValidationName, validationExecutionPlanName,
-            executionPlanRunName, Context.NONE);
-    }
-
-    /**
-     * List validation test runs for an execution plan run.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudValidationName The name of the CloudValidation.
-     * @param validationExecutionPlanName The name of the ValidationExecutionPlan.
-     * @param executionPlanRunName The name of the ExecutionPlanRun.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -275,12 +256,10 @@ public final class ValidationTestRunsClientImpl implements ValidationTestRunsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ValidationTestRunInner> listByExecutionPlanRunSinglePage(String resourceGroupName,
         String cloudValidationName, String validationExecutionPlanName, String executionPlanRunName, Context context) {
-        final String accept = "application/json";
         Response<ValidationTestRunListResult> res = service.listByExecutionPlanRunSync(this.client.getEndpoint(),
             this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, cloudValidationName,
-            validationExecutionPlanName, executionPlanRunName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            validationExecutionPlanName, executionPlanRunName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -312,13 +291,11 @@ public final class ValidationTestRunsClientImpl implements ValidationTestRunsCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ValidationTestRunInner>> listByExecutionPlanRunNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByExecutionPlanRunNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ValidationTestRunInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByExecutionPlanRunNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -348,10 +325,8 @@ public final class ValidationTestRunsClientImpl implements ValidationTestRunsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ValidationTestRunInner> listByExecutionPlanRunNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<ValidationTestRunListResult> res
-            = service.listByExecutionPlanRunNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByExecutionPlanRunNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

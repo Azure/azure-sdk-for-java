@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.postgresqlflexibleserver.implementation;
 
+import static com.azure.resourcemanager.postgresqlflexibleserver.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
 import com.azure.core.annotation.Headers;
@@ -19,7 +21,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.postgresqlflexibleserver.fluent.PrivateDnsZoneSuffixesClient;
 import reactor.core.publisher.Mono;
 
@@ -70,14 +71,14 @@ public final class PrivateDnsZoneSuffixesClientImpl implements PrivateDnsZoneSuf
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<String>> getWithResponseAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     @Override
@@ -89,8 +90,7 @@ public final class PrivateDnsZoneSuffixesClientImpl implements PrivateDnsZoneSuf
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<String> getWithResponse(Context context) {
-        final String accept = "application/json";
-        return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), accept, context);
+        return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), APPLICATION_JSON, context);
     }
 
     @Override
