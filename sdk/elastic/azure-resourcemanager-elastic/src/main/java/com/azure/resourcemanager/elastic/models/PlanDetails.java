@@ -7,7 +7,6 @@ package com.azure.resourcemanager.elastic.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -170,12 +169,8 @@ public final class PlanDetails implements JsonSerializable<PlanDetails> {
      * @throws IOException If an error occurs while reading the PlanDetails.
      */
     public static PlanDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PlanDetails deserializedPlanDetails = new PlanDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.elastic.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PlanDetails::new, (deserializedPlanDetails, fieldName, reader) -> {
                 if ("offerID".equals(fieldName)) {
                     deserializedPlanDetails.offerId = reader.getString();
                 } else if ("publisherID".equals(fieldName)) {
@@ -189,9 +184,6 @@ public final class PlanDetails implements JsonSerializable<PlanDetails> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPlanDetails;
-        });
+            });
     }
 }

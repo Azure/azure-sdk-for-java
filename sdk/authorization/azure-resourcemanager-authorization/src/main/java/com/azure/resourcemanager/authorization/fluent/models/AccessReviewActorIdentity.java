@@ -7,7 +7,6 @@ package com.azure.resourcemanager.authorization.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.authorization.models.AccessReviewActorIdentityType;
 import java.io.IOException;
@@ -105,12 +104,8 @@ public final class AccessReviewActorIdentity implements JsonSerializable<AccessR
      * @throws IOException If an error occurs while reading the AccessReviewActorIdentity.
      */
     public static AccessReviewActorIdentity fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AccessReviewActorIdentity deserializedAccessReviewActorIdentity = new AccessReviewActorIdentity();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.authorization.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AccessReviewActorIdentity::new, (deserializedAccessReviewActorIdentity, fieldName, reader) -> {
                 if ("principalId".equals(fieldName)) {
                     deserializedAccessReviewActorIdentity.principalId = reader.getString();
                 } else if ("principalType".equals(fieldName)) {
@@ -123,9 +118,6 @@ public final class AccessReviewActorIdentity implements JsonSerializable<AccessR
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAccessReviewActorIdentity;
-        });
+            });
     }
 }

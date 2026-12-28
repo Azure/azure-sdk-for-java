@@ -7,7 +7,6 @@ package com.azure.resourcemanager.managednetworkfabric.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -93,13 +92,9 @@ public final class AuthorizedTransceiverPatchProperties
      * @throws IOException If an error occurs while reading the AuthorizedTransceiverPatchProperties.
      */
     public static AuthorizedTransceiverPatchProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AuthorizedTransceiverPatchProperties deserializedAuthorizedTransceiverPatchProperties
-                = new AuthorizedTransceiverPatchProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.managednetworkfabric.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AuthorizedTransceiverPatchProperties::new,
+            (deserializedAuthorizedTransceiverPatchProperties, fieldName, reader) -> {
                 if ("vendor".equals(fieldName)) {
                     deserializedAuthorizedTransceiverPatchProperties.vendor = reader.getString();
                 } else if ("key".equals(fieldName)) {
@@ -107,9 +102,6 @@ public final class AuthorizedTransceiverPatchProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAuthorizedTransceiverPatchProperties;
-        });
+            });
     }
 }

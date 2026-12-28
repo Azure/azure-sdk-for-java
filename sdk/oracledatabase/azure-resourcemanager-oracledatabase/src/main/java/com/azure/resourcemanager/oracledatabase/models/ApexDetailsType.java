@@ -7,7 +7,6 @@ package com.azure.resourcemanager.oracledatabase.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -70,12 +69,8 @@ public final class ApexDetailsType implements JsonSerializable<ApexDetailsType> 
      * @throws IOException If an error occurs while reading the ApexDetailsType.
      */
     public static ApexDetailsType fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ApexDetailsType deserializedApexDetailsType = new ApexDetailsType();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.oracledatabase.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ApexDetailsType::new, (deserializedApexDetailsType, fieldName, reader) -> {
                 if ("apexVersion".equals(fieldName)) {
                     deserializedApexDetailsType.apexVersion = reader.getString();
                 } else if ("ordsVersion".equals(fieldName)) {
@@ -83,9 +78,6 @@ public final class ApexDetailsType implements JsonSerializable<ApexDetailsType> 
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedApexDetailsType;
-        });
+            });
     }
 }

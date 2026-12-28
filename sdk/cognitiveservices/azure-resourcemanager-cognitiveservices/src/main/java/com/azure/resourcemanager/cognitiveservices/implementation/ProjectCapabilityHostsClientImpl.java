@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.cognitiveservices.implementation;
 
+import static com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,14 +25,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.cognitiveservices.fluent.ProjectCapabilityHostsClient;
@@ -166,6 +167,8 @@ public final class ProjectCapabilityHostsClientImpl implements ProjectCapability
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get project capabilityHost.
      * 
@@ -181,12 +184,9 @@ public final class ProjectCapabilityHostsClientImpl implements ProjectCapability
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ProjectCapabilityHostInner>> getWithResponseAsync(String resourceGroupName,
         String accountName, String projectName, String capabilityHostName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, capabilityHostName,
-                accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, capabilityHostName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -208,39 +208,15 @@ public final class ProjectCapabilityHostsClientImpl implements ProjectCapability
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get project capabilityHost.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param capabilityHostName The name of the capability host associated with the Cognitive Services Resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return project capabilityHost along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ProjectCapabilityHostInner> getWithResponse(String resourceGroupName, String accountName,
         String projectName, String capabilityHostName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, accountName, projectName, capabilityHostName, accept, context);
+            resourceGroupName, accountName, projectName, capabilityHostName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get project capabilityHost.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param capabilityHostName The name of the capability host associated with the Cognitive Services Resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return project capabilityHost.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ProjectCapabilityHostInner get(String resourceGroupName, String accountName, String projectName,
         String capabilityHostName) {
@@ -265,13 +241,9 @@ public final class ProjectCapabilityHostsClientImpl implements ProjectCapability
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String accountName, String projectName, String capabilityHostName, ProjectCapabilityHostInner capabilityHost) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, capabilityHostName,
-                contentType, accept, capabilityHost, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, capabilityHostName,
+            APPLICATION_JSON, APPLICATION_JSON, capabilityHost, context), () -> this.client.getContext());
     }
 
     /**
@@ -290,11 +262,8 @@ public final class ProjectCapabilityHostsClientImpl implements ProjectCapability
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String accountName,
         String projectName, String capabilityHostName, ProjectCapabilityHostInner capabilityHost) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, capabilityHostName,
-            contentType, accept, capabilityHost, Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, accountName, projectName, capabilityHostName,
+            capabilityHost, Context.NONE);
     }
 
     /**
@@ -314,11 +283,9 @@ public final class ProjectCapabilityHostsClientImpl implements ProjectCapability
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String accountName,
         String projectName, String capabilityHostName, ProjectCapabilityHostInner capabilityHost, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, capabilityHostName,
-            contentType, accept, capabilityHost, context);
+            APPLICATION_JSON, APPLICATION_JSON, capabilityHost, context);
     }
 
     /**
@@ -346,45 +313,16 @@ public final class ProjectCapabilityHostsClientImpl implements ProjectCapability
             this.client.getContext());
     }
 
-    /**
-     * Create or update project capabilityHost.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param capabilityHostName The name of the capability host associated with the Cognitive Services Resource.
-     * @param capabilityHost CapabilityHost definition.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of azure Resource Manager resource envelope for Project
-     * CapabilityHost.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ProjectCapabilityHostInner>, ProjectCapabilityHostInner> beginCreateOrUpdate(
         String resourceGroupName, String accountName, String projectName, String capabilityHostName,
         ProjectCapabilityHostInner capabilityHost) {
-        Response<BinaryData> response = createOrUpdateWithResponse(resourceGroupName, accountName, projectName,
-            capabilityHostName, capabilityHost);
-        return this.client.<ProjectCapabilityHostInner, ProjectCapabilityHostInner>getLroResult(response,
-            ProjectCapabilityHostInner.class, ProjectCapabilityHostInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, accountName, projectName, capabilityHostName, capabilityHost,
+            Context.NONE);
     }
 
-    /**
-     * Create or update project capabilityHost.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param capabilityHostName The name of the capability host associated with the Cognitive Services Resource.
-     * @param capabilityHost CapabilityHost definition.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of azure Resource Manager resource envelope for Project
-     * CapabilityHost.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ProjectCapabilityHostInner>, ProjectCapabilityHostInner> beginCreateOrUpdate(
         String resourceGroupName, String accountName, String projectName, String capabilityHostName,
@@ -417,45 +355,20 @@ public final class ProjectCapabilityHostsClientImpl implements ProjectCapability
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create or update project capabilityHost.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param capabilityHostName The name of the capability host associated with the Cognitive Services Resource.
-     * @param capabilityHost CapabilityHost definition.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return azure Resource Manager resource envelope for Project CapabilityHost.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ProjectCapabilityHostInner createOrUpdate(String resourceGroupName, String accountName, String projectName,
         String capabilityHostName, ProjectCapabilityHostInner capabilityHost) {
-        return beginCreateOrUpdate(resourceGroupName, accountName, projectName, capabilityHostName, capabilityHost)
-            .getFinalResult();
+        return createOrUpdate(resourceGroupName, accountName, projectName, capabilityHostName, capabilityHost,
+            Context.NONE);
     }
 
-    /**
-     * Create or update project capabilityHost.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param capabilityHostName The name of the capability host associated with the Cognitive Services Resource.
-     * @param capabilityHost CapabilityHost definition.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return azure Resource Manager resource envelope for Project CapabilityHost.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ProjectCapabilityHostInner createOrUpdate(String resourceGroupName, String accountName, String projectName,
         String capabilityHostName, ProjectCapabilityHostInner capabilityHost, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, accountName, projectName, capabilityHostName, capabilityHost,
-            context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginCreateOrUpdate(resourceGroupName, accountName, projectName,
+            capabilityHostName, capabilityHost, context));
     }
 
     /**
@@ -473,9 +386,9 @@ public final class ProjectCapabilityHostsClientImpl implements ProjectCapability
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String accountName,
         String projectName, String capabilityHostName) {
-        return FluxUtil.withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, capabilityHostName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, capabilityHostName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -493,9 +406,7 @@ public final class ProjectCapabilityHostsClientImpl implements ProjectCapability
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String accountName, String projectName,
         String capabilityHostName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, capabilityHostName,
-            Context.NONE);
+        return deleteWithResponse(resourceGroupName, accountName, projectName, capabilityHostName, Context.NONE);
     }
 
     /**
@@ -539,39 +450,14 @@ public final class ProjectCapabilityHostsClientImpl implements ProjectCapability
             this.client.getContext());
     }
 
-    /**
-     * Delete project capabilityHost.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param capabilityHostName The name of the capability host associated with the Cognitive Services Resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String accountName,
         String projectName, String capabilityHostName) {
-        Response<BinaryData> response
-            = deleteWithResponse(resourceGroupName, accountName, projectName, capabilityHostName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, accountName, projectName, capabilityHostName, Context.NONE);
     }
 
-    /**
-     * Delete project capabilityHost.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param capabilityHostName The name of the capability host associated with the Cognitive Services Resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String accountName,
         String projectName, String capabilityHostName, Context context) {
@@ -599,38 +485,18 @@ public final class ProjectCapabilityHostsClientImpl implements ProjectCapability
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete project capabilityHost.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param capabilityHostName The name of the capability host associated with the Cognitive Services Resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String accountName, String projectName, String capabilityHostName) {
-        beginDelete(resourceGroupName, accountName, projectName, capabilityHostName).getFinalResult();
+        delete(resourceGroupName, accountName, projectName, capabilityHostName, Context.NONE);
     }
 
-    /**
-     * Delete project capabilityHost.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param capabilityHostName The name of the capability host associated with the Cognitive Services Resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String accountName, String projectName, String capabilityHostName,
         Context context) {
-        beginDelete(resourceGroupName, accountName, projectName, capabilityHostName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(
+            beginDelete(resourceGroupName, accountName, projectName, capabilityHostName, context));
     }
 
     /**
@@ -648,13 +514,12 @@ public final class ProjectCapabilityHostsClientImpl implements ProjectCapability
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ProjectCapabilityHostInner>> listSinglePageAsync(String resourceGroupName,
         String accountName, String projectName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, accept, context))
-            .<PagedResponse<ProjectCapabilityHostInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, accountName, projectName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -681,28 +546,6 @@ public final class ProjectCapabilityHostsClientImpl implements ProjectCapability
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param accountName The name of Cognitive Services account.
      * @param projectName The name of Cognitive Services account's project.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a paginated list of Project Capability Host entities along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ProjectCapabilityHostInner> listSinglePage(String resourceGroupName, String accountName,
-        String projectName) {
-        final String accept = "application/json";
-        Response<ProjectCapabilityHostResourceArmPaginatedResult> res
-            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, accountName, projectName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List capabilityHost.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -712,44 +555,20 @@ public final class ProjectCapabilityHostsClientImpl implements ProjectCapability
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ProjectCapabilityHostInner> listSinglePage(String resourceGroupName, String accountName,
         String projectName, Context context) {
-        final String accept = "application/json";
         Response<ProjectCapabilityHostResourceArmPaginatedResult> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, accountName, projectName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                resourceGroupName, accountName, projectName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List capabilityHost.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a paginated list of Project Capability Host entities as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ProjectCapabilityHostInner> list(String resourceGroupName, String accountName,
         String projectName) {
-        return new PagedIterable<>(() -> listSinglePage(resourceGroupName, accountName, projectName),
-            nextLink -> listNextSinglePage(nextLink));
+        return list(resourceGroupName, accountName, projectName, Context.NONE);
     }
 
-    /**
-     * List capabilityHost.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a paginated list of Project Capability Host entities as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ProjectCapabilityHostInner> list(String resourceGroupName, String accountName,
         String projectName, Context context) {
@@ -771,11 +590,10 @@ public final class ProjectCapabilityHostsClientImpl implements ProjectCapability
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ProjectCapabilityHostInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ProjectCapabilityHostInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -791,11 +609,7 @@ public final class ProjectCapabilityHostsClientImpl implements ProjectCapability
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ProjectCapabilityHostInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<ProjectCapabilityHostResourceArmPaginatedResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -812,10 +626,8 @@ public final class ProjectCapabilityHostsClientImpl implements ProjectCapability
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ProjectCapabilityHostInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ProjectCapabilityHostResourceArmPaginatedResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

@@ -13,11 +13,11 @@ import org.junit.jupiter.api.Assertions;
 public final class CheckElasticResourceAvailabilityResponseInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        CheckElasticResourceAvailabilityResponseInner model = BinaryData
-            .fromString("{\"isAvailable\":\"True\",\"reason\":\"Invalid\",\"message\":\"xubyjaffmmfblcqc\"}")
-            .toObject(CheckElasticResourceAvailabilityResponseInner.class);
+        CheckElasticResourceAvailabilityResponseInner model
+            = BinaryData.fromString("{\"isAvailable\":\"True\",\"reason\":\"Invalid\",\"message\":\"gkn\"}")
+                .toObject(CheckElasticResourceAvailabilityResponseInner.class);
         Assertions.assertEquals(CheckElasticResourceAvailabilityStatus.TRUE, model.isAvailable());
         Assertions.assertEquals(CheckElasticResourceAvailabilityReason.INVALID, model.reason());
-        Assertions.assertEquals("xubyjaffmmfblcqc", model.message());
+        Assertions.assertEquals("gkn", model.message());
     }
 }

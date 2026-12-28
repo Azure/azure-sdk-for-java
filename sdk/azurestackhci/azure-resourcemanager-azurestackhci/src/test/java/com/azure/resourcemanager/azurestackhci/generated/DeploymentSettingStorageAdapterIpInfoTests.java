@@ -11,23 +11,22 @@ import org.junit.jupiter.api.Assertions;
 public final class DeploymentSettingStorageAdapterIpInfoTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        DeploymentSettingStorageAdapterIpInfo model = BinaryData
-            .fromString("{\"physicalNode\":\"hewpusdsttwv\",\"ipv4Address\":\"vbbejdcng\",\"subnetMask\":\"m\"}")
-            .toObject(DeploymentSettingStorageAdapterIpInfo.class);
-        Assertions.assertEquals("hewpusdsttwv", model.physicalNode());
-        Assertions.assertEquals("vbbejdcng", model.ipv4Address());
-        Assertions.assertEquals("m", model.subnetMask());
+        DeploymentSettingStorageAdapterIpInfo model
+            = BinaryData.fromString("{\"physicalNode\":\"m\",\"ipv4Address\":\"rtuzqogs\",\"subnetMask\":\"nevfdnw\"}")
+                .toObject(DeploymentSettingStorageAdapterIpInfo.class);
+        Assertions.assertEquals("m", model.physicalNode());
+        Assertions.assertEquals("rtuzqogs", model.ipv4Address());
+        Assertions.assertEquals("nevfdnw", model.subnetMask());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        DeploymentSettingStorageAdapterIpInfo model
-            = new DeploymentSettingStorageAdapterIpInfo().withPhysicalNode("hewpusdsttwv")
-                .withIpv4Address("vbbejdcng")
-                .withSubnetMask("m");
+        DeploymentSettingStorageAdapterIpInfo model = new DeploymentSettingStorageAdapterIpInfo().withPhysicalNode("m")
+            .withIpv4Address("rtuzqogs")
+            .withSubnetMask("nevfdnw");
         model = BinaryData.fromObject(model).toObject(DeploymentSettingStorageAdapterIpInfo.class);
-        Assertions.assertEquals("hewpusdsttwv", model.physicalNode());
-        Assertions.assertEquals("vbbejdcng", model.ipv4Address());
-        Assertions.assertEquals("m", model.subnetMask());
+        Assertions.assertEquals("m", model.physicalNode());
+        Assertions.assertEquals("rtuzqogs", model.ipv4Address());
+        Assertions.assertEquals("nevfdnw", model.subnetMask());
     }
 }

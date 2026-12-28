@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.sql.models.ManagementOperationState;
 import java.io.IOException;
@@ -233,12 +232,8 @@ public final class ServerOperationProperties implements JsonSerializable<ServerO
      * @throws IOException If an error occurs while reading the ServerOperationProperties.
      */
     public static ServerOperationProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ServerOperationProperties deserializedServerOperationProperties = new ServerOperationProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ServerOperationProperties::new, (deserializedServerOperationProperties, fieldName, reader) -> {
                 if ("operation".equals(fieldName)) {
                     deserializedServerOperationProperties.operation = reader.getString();
                 } else if ("operationFriendlyName".equals(fieldName)) {
@@ -271,9 +266,6 @@ public final class ServerOperationProperties implements JsonSerializable<ServerO
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedServerOperationProperties;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -103,12 +102,8 @@ public final class ConnectivityCheckSettings implements JsonSerializable<Connect
      * @throws IOException If an error occurs while reading the ConnectivityCheckSettings.
      */
     public static ConnectivityCheckSettings fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ConnectivityCheckSettings deserializedConnectivityCheckSettings = new ConnectivityCheckSettings();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ConnectivityCheckSettings::new, (deserializedConnectivityCheckSettings, fieldName, reader) -> {
                 if ("generatePath".equals(fieldName)) {
                     deserializedConnectivityCheckSettings.generatePath = reader.getNullable(JsonReader::getBoolean);
                 } else if ("preferredIPVersion".equals(fieldName)) {
@@ -117,9 +112,6 @@ public final class ConnectivityCheckSettings implements JsonSerializable<Connect
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedConnectivityCheckSettings;
-        });
+            });
     }
 }

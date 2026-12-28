@@ -7,7 +7,6 @@ package com.azure.resourcemanager.elasticsan.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -119,12 +118,8 @@ public final class IscsiTargetInfo implements JsonSerializable<IscsiTargetInfo> 
      * @throws IOException If an error occurs while reading the IscsiTargetInfo.
      */
     public static IscsiTargetInfo fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            IscsiTargetInfo deserializedIscsiTargetInfo = new IscsiTargetInfo();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.elasticsan.implementation.ResourceManagerUtils.readObject(jsonReader,
+            IscsiTargetInfo::new, (deserializedIscsiTargetInfo, fieldName, reader) -> {
                 if ("targetIqn".equals(fieldName)) {
                     deserializedIscsiTargetInfo.targetIqn = reader.getString();
                 } else if ("targetPortalHostname".equals(fieldName)) {
@@ -138,9 +133,6 @@ public final class IscsiTargetInfo implements JsonSerializable<IscsiTargetInfo> 
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedIscsiTargetInfo;
-        });
+            });
     }
 }

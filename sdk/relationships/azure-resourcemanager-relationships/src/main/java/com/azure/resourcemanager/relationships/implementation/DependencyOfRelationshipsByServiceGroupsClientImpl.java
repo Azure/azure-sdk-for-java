@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.relationships.implementation;
 
+import static com.azure.resourcemanager.relationships.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.relationships.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,14 +25,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.relationships.fluent.DependencyOfRelationshipsByServiceGroupsClient;
@@ -156,6 +157,8 @@ public final class DependencyOfRelationshipsByServiceGroupsClientImpl
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a DependencyOfRelationship.
      * 
@@ -168,11 +171,8 @@ public final class DependencyOfRelationshipsByServiceGroupsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DependencyOfRelationshipInner>> getWithResponseAsync(String serviceGroupName, String name) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                serviceGroupName, name, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            serviceGroupName, name, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -190,35 +190,15 @@ public final class DependencyOfRelationshipsByServiceGroupsClientImpl
         return getWithResponseAsync(serviceGroupName, name).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a DependencyOfRelationship.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param name Name of dependencyOf relationship.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a DependencyOfRelationship along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DependencyOfRelationshipInner> getWithResponse(String serviceGroupName, String name,
         Context context) {
-        final String accept = "application/json";
-        return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), serviceGroupName, name, accept,
-            context);
+        return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), serviceGroupName, name,
+            APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a DependencyOfRelationship.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param name Name of dependencyOf relationship.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a DependencyOfRelationship.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DependencyOfRelationshipInner get(String serviceGroupName, String name) {
         return getWithResponse(serviceGroupName, name, Context.NONE).getValue();
@@ -239,12 +219,9 @@ public final class DependencyOfRelationshipsByServiceGroupsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String serviceGroupName, String name,
         DependencyOfRelationshipInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                serviceGroupName, name, contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            serviceGroupName, name, APPLICATION_JSON, APPLICATION_JSON, resource, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -261,10 +238,7 @@ public final class DependencyOfRelationshipsByServiceGroupsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String serviceGroupName, String name,
         DependencyOfRelationshipInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(), serviceGroupName,
-            name, contentType, accept, resource, Context.NONE);
+        return createOrUpdateWithResponse(serviceGroupName, name, resource, Context.NONE);
     }
 
     /**
@@ -282,10 +256,8 @@ public final class DependencyOfRelationshipsByServiceGroupsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String serviceGroupName, String name,
         DependencyOfRelationshipInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(), serviceGroupName,
-            name, contentType, accept, resource, context);
+            name, APPLICATION_JSON, APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -308,37 +280,14 @@ public final class DependencyOfRelationshipsByServiceGroupsClientImpl
             this.client.getContext());
     }
 
-    /**
-     * Create a DependencyOfRelationship.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param name Name of dependencyOf relationship.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of defines a dependencyOf relationship resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<DependencyOfRelationshipInner>, DependencyOfRelationshipInner>
         beginCreateOrUpdate(String serviceGroupName, String name, DependencyOfRelationshipInner resource) {
-        Response<BinaryData> response = createOrUpdateWithResponse(serviceGroupName, name, resource);
-        return this.client.<DependencyOfRelationshipInner, DependencyOfRelationshipInner>getLroResult(response,
-            DependencyOfRelationshipInner.class, DependencyOfRelationshipInner.class, Context.NONE);
+        return beginCreateOrUpdate(serviceGroupName, name, resource, Context.NONE);
     }
 
-    /**
-     * Create a DependencyOfRelationship.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param name Name of dependencyOf relationship.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of defines a dependencyOf relationship resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<DependencyOfRelationshipInner>, DependencyOfRelationshipInner> beginCreateOrUpdate(
         String serviceGroupName, String name, DependencyOfRelationshipInner resource, Context context) {
@@ -365,39 +314,18 @@ public final class DependencyOfRelationshipsByServiceGroupsClientImpl
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create a DependencyOfRelationship.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param name Name of dependencyOf relationship.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return defines a dependencyOf relationship resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DependencyOfRelationshipInner createOrUpdate(String serviceGroupName, String name,
         DependencyOfRelationshipInner resource) {
-        return beginCreateOrUpdate(serviceGroupName, name, resource).getFinalResult();
+        return createOrUpdate(serviceGroupName, name, resource, Context.NONE);
     }
 
-    /**
-     * Create a DependencyOfRelationship.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param name Name of dependencyOf relationship.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return defines a dependencyOf relationship resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DependencyOfRelationshipInner createOrUpdate(String serviceGroupName, String name,
         DependencyOfRelationshipInner resource, Context context) {
-        return beginCreateOrUpdate(serviceGroupName, name, resource, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginCreateOrUpdate(serviceGroupName, name, resource, context));
     }
 
     /**
@@ -412,10 +340,8 @@ public final class DependencyOfRelationshipsByServiceGroupsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String serviceGroupName, String name) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                serviceGroupName, name, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            serviceGroupName, name, context), () -> this.client.getContext());
     }
 
     /**
@@ -430,8 +356,7 @@ public final class DependencyOfRelationshipsByServiceGroupsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String serviceGroupName, String name) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(), serviceGroupName, name,
-            Context.NONE);
+        return deleteWithResponse(serviceGroupName, name, Context.NONE);
     }
 
     /**
@@ -468,33 +393,13 @@ public final class DependencyOfRelationshipsByServiceGroupsClientImpl
             this.client.getContext());
     }
 
-    /**
-     * Delete a DependencyOfRelationship.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param name Name of dependencyOf relationship.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String serviceGroupName, String name) {
-        Response<BinaryData> response = deleteWithResponse(serviceGroupName, name);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(serviceGroupName, name, Context.NONE);
     }
 
-    /**
-     * Delete a DependencyOfRelationship.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param name Name of dependencyOf relationship.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String serviceGroupName, String name, Context context) {
         Response<BinaryData> response = deleteWithResponse(serviceGroupName, name, context);
@@ -516,33 +421,16 @@ public final class DependencyOfRelationshipsByServiceGroupsClientImpl
         return beginDeleteAsync(serviceGroupName, name).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete a DependencyOfRelationship.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param name Name of dependencyOf relationship.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String serviceGroupName, String name) {
-        beginDelete(serviceGroupName, name).getFinalResult();
+        delete(serviceGroupName, name, Context.NONE);
     }
 
-    /**
-     * Delete a DependencyOfRelationship.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param name Name of dependencyOf relationship.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String serviceGroupName, String name, Context context) {
-        beginDelete(serviceGroupName, name, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(serviceGroupName, name, context));
     }
 
     /**
@@ -557,13 +445,12 @@ public final class DependencyOfRelationshipsByServiceGroupsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DependencyOfRelationshipInner>> listSinglePageAsync(String serviceGroupName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                serviceGroupName, accept, context))
-            .<PagedResponse<DependencyOfRelationshipInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), serviceGroupName, APPLICATION_JSON,
+                    context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -585,24 +472,6 @@ public final class DependencyOfRelationshipsByServiceGroupsClientImpl
      * List DependencyOfRelationship resources by scope.
      * 
      * @param serviceGroupName The name of the service group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a DependencyOfRelationship list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<DependencyOfRelationshipInner> listSinglePage(String serviceGroupName) {
-        final String accept = "application/json";
-        Response<DependencyOfRelationshipListResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), serviceGroupName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List DependencyOfRelationship resources by scope.
-     * 
-     * @param serviceGroupName The name of the service group.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -611,39 +480,18 @@ public final class DependencyOfRelationshipsByServiceGroupsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DependencyOfRelationshipInner> listSinglePage(String serviceGroupName, Context context) {
-        final String accept = "application/json";
         Response<DependencyOfRelationshipListResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), serviceGroupName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), serviceGroupName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List DependencyOfRelationship resources by scope.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a DependencyOfRelationship list operation as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DependencyOfRelationshipInner> list(String serviceGroupName) {
-        return new PagedIterable<>(() -> listSinglePage(serviceGroupName), nextLink -> listNextSinglePage(nextLink));
+        return list(serviceGroupName, Context.NONE);
     }
 
-    /**
-     * List DependencyOfRelationship resources by scope.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a DependencyOfRelationship list operation as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DependencyOfRelationshipInner> list(String serviceGroupName, Context context) {
         return new PagedIterable<>(() -> listSinglePage(serviceGroupName, context),
@@ -662,11 +510,10 @@ public final class DependencyOfRelationshipsByServiceGroupsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DependencyOfRelationshipInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<DependencyOfRelationshipInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -680,11 +527,7 @@ public final class DependencyOfRelationshipsByServiceGroupsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DependencyOfRelationshipInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<DependencyOfRelationshipListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -699,10 +542,8 @@ public final class DependencyOfRelationshipsByServiceGroupsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DependencyOfRelationshipInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<DependencyOfRelationshipListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

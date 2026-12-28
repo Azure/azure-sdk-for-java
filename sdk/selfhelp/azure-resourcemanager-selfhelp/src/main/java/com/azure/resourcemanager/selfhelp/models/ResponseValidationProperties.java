@@ -7,7 +7,6 @@ package com.azure.resourcemanager.selfhelp.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -116,12 +115,8 @@ public final class ResponseValidationProperties implements JsonSerializable<Resp
      * @throws IOException If an error occurs while reading the ResponseValidationProperties.
      */
     public static ResponseValidationProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ResponseValidationProperties deserializedResponseValidationProperties = new ResponseValidationProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.selfhelp.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ResponseValidationProperties::new, (deserializedResponseValidationProperties, fieldName, reader) -> {
                 if ("regex".equals(fieldName)) {
                     deserializedResponseValidationProperties.regex = reader.getString();
                 } else if ("validationScope".equals(fieldName)) {
@@ -136,9 +131,6 @@ public final class ResponseValidationProperties implements JsonSerializable<Resp
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedResponseValidationProperties;
-        });
+            });
     }
 }

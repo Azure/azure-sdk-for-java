@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.datatransfer.implementation;
 
+import static com.azure.resourcemanager.datatransfer.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -19,7 +21,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.datatransfer.fluent.AzureDataTransfersClient;
 import com.azure.resourcemanager.datatransfer.fluent.models.FlowProfilesListResultInner;
 import com.azure.resourcemanager.datatransfer.fluent.models.ListPipelineMetadataResultInner;
@@ -126,6 +127,8 @@ public final class AzureDataTransfersClientImpl implements AzureDataTransfersCli
             Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Retrieves the list of approved schemas available for Azure Data Transfer. This operation has reached end of life
      * support starting version 2025-05-30-preview. For schema support please create and use a FlowProfile resource.
@@ -139,12 +142,9 @@ public final class AzureDataTransfersClientImpl implements AzureDataTransfersCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SchemasListResultInner>>
         listApprovedSchemasWithResponseAsync(ListApprovedSchemasRequest pipeline) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listApprovedSchemas(this.client.getEndpoint(), this.client.getApiVersion(),
-                contentType, accept, pipeline, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listApprovedSchemas(this.client.getEndpoint(),
+            this.client.getApiVersion(), APPLICATION_JSON, APPLICATION_JSON, pipeline, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -162,36 +162,15 @@ public final class AzureDataTransfersClientImpl implements AzureDataTransfersCli
         return listApprovedSchemasWithResponseAsync(pipeline).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Retrieves the list of approved schemas available for Azure Data Transfer. This operation has reached end of life
-     * support starting version 2025-05-30-preview. For schema support please create and use a FlowProfile resource.
-     * 
-     * @param pipeline The request payload for listing approved schemas.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the schemas list result along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SchemasListResultInner> listApprovedSchemasWithResponse(ListApprovedSchemasRequest pipeline,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.listApprovedSchemasSync(this.client.getEndpoint(), this.client.getApiVersion(), contentType,
-            accept, pipeline, context);
+        return service.listApprovedSchemasSync(this.client.getEndpoint(), this.client.getApiVersion(), APPLICATION_JSON,
+            APPLICATION_JSON, pipeline, context);
     }
 
-    /**
-     * Retrieves the list of approved schemas available for Azure Data Transfer. This operation has reached end of life
-     * support starting version 2025-05-30-preview. For schema support please create and use a FlowProfile resource.
-     * 
-     * @param pipeline The request payload for listing approved schemas.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the schemas list result.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SchemasListResultInner listApprovedSchemas(ListApprovedSchemasRequest pipeline) {
         return listApprovedSchemasWithResponse(pipeline, Context.NONE).getValue();
@@ -209,12 +188,8 @@ public final class AzureDataTransfersClientImpl implements AzureDataTransfersCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<FlowProfilesListResultInner>>
         listFlowProfilesWithResponseAsync(ListFlowProfilesRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listFlowProfiles(this.client.getEndpoint(), this.client.getApiVersion(),
-                contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listFlowProfiles(this.client.getEndpoint(), this.client.getApiVersion(),
+            APPLICATION_JSON, APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -231,34 +206,15 @@ public final class AzureDataTransfersClientImpl implements AzureDataTransfersCli
         return listFlowProfilesWithResponseAsync(body).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Retrieves a list of FlowProfile resources associated with a specified pipeline.
-     * 
-     * @param body The request body.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the flow profiles list result along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<FlowProfilesListResultInner> listFlowProfilesWithResponse(ListFlowProfilesRequest body,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.listFlowProfilesSync(this.client.getEndpoint(), this.client.getApiVersion(), contentType, accept,
-            body, context);
+        return service.listFlowProfilesSync(this.client.getEndpoint(), this.client.getApiVersion(), APPLICATION_JSON,
+            APPLICATION_JSON, body, context);
     }
 
-    /**
-     * Retrieves a list of FlowProfile resources associated with a specified pipeline.
-     * 
-     * @param body The request body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the flow profiles list result.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public FlowProfilesListResultInner listFlowProfiles(ListFlowProfilesRequest body) {
         return listFlowProfilesWithResponse(body, Context.NONE).getValue();
@@ -277,12 +233,8 @@ public final class AzureDataTransfersClientImpl implements AzureDataTransfersCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ValidateSchemaResultInner>> validateSchemaWithResponseAsync(Schema schema) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.validateSchema(this.client.getEndpoint(), this.client.getApiVersion(),
-                contentType, accept, schema, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.validateSchema(this.client.getEndpoint(), this.client.getApiVersion(),
+            APPLICATION_JSON, APPLICATION_JSON, schema, context), () -> this.client.getContext());
     }
 
     /**
@@ -301,37 +253,14 @@ public final class AzureDataTransfersClientImpl implements AzureDataTransfersCli
         return validateSchemaWithResponseAsync(schema).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Validates the structure and content of a schema for use in Azure Data Transfer. This operation has reached end of
-     * life support starting version 2025-05-30-preview. For schema support please create and use a FlowProfile
-     * resource.
-     * 
-     * @param schema The request body.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return result of the schema validation along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ValidateSchemaResultInner> validateSchemaWithResponse(Schema schema, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.validateSchemaSync(this.client.getEndpoint(), this.client.getApiVersion(), contentType, accept,
-            schema, context);
+        return service.validateSchemaSync(this.client.getEndpoint(), this.client.getApiVersion(), APPLICATION_JSON,
+            APPLICATION_JSON, schema, context);
     }
 
-    /**
-     * Validates the structure and content of a schema for use in Azure Data Transfer. This operation has reached end of
-     * life support starting version 2025-05-30-preview. For schema support please create and use a FlowProfile
-     * resource.
-     * 
-     * @param schema The request body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return result of the schema validation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ValidateSchemaResultInner validateSchema(Schema schema) {
         return validateSchemaWithResponse(schema, Context.NONE).getValue();
@@ -350,12 +279,9 @@ public final class AzureDataTransfersClientImpl implements AzureDataTransfersCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ListPipelineMetadataResultInner>>
         listPipelineMetadataWithResponseAsync(ListPipelineMetadataRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listPipelineMetadata(this.client.getEndpoint(), this.client.getApiVersion(),
-                contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listPipelineMetadata(this.client.getEndpoint(),
+            this.client.getApiVersion(), APPLICATION_JSON, APPLICATION_JSON, body, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -373,35 +299,15 @@ public final class AzureDataTransfersClientImpl implements AzureDataTransfersCli
         return listPipelineMetadataWithResponseAsync(body).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Retrieves the pipeline metadata associated with a specified pipeline.
-     * 
-     * @param body The request body.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return defines the response body for retrieving Pipeline metadata for a provided pipeline along with
-     * {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ListPipelineMetadataResultInner> listPipelineMetadataWithResponse(ListPipelineMetadataRequest body,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.listPipelineMetadataSync(this.client.getEndpoint(), this.client.getApiVersion(), contentType,
-            accept, body, context);
+        return service.listPipelineMetadataSync(this.client.getEndpoint(), this.client.getApiVersion(),
+            APPLICATION_JSON, APPLICATION_JSON, body, context);
     }
 
-    /**
-     * Retrieves the pipeline metadata associated with a specified pipeline.
-     * 
-     * @param body The request body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return defines the response body for retrieving Pipeline metadata for a provided pipeline.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ListPipelineMetadataResultInner listPipelineMetadata(ListPipelineMetadataRequest body) {
         return listPipelineMetadataWithResponse(body, Context.NONE).getValue();

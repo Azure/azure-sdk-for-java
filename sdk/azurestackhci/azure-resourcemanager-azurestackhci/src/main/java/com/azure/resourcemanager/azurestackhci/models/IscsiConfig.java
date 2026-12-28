@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -118,12 +117,8 @@ public final class IscsiConfig implements JsonSerializable<IscsiConfig> {
      * @throws IOException If an error occurs while reading the IscsiConfig.
      */
     public static IscsiConfig fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            IscsiConfig deserializedIscsiConfig = new IscsiConfig();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.readObject(jsonReader,
+            IscsiConfig::new, (deserializedIscsiConfig, fieldName, reader) -> {
                 if ("iScsiNetworkConfig".equals(fieldName)) {
                     deserializedIscsiConfig.iScsiNetworkConfig = IscsiNetworkConfig.fromJson(reader);
                 } else if ("chapSettings".equals(fieldName)) {
@@ -133,9 +128,6 @@ public final class IscsiConfig implements JsonSerializable<IscsiConfig> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedIscsiConfig;
-        });
+            });
     }
 }

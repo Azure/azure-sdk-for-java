@@ -7,7 +7,6 @@ package com.azure.resourcemanager.iotoperations.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -94,12 +93,8 @@ public final class InstanceFeature implements JsonSerializable<InstanceFeature> 
      * @throws IOException If an error occurs while reading the InstanceFeature.
      */
     public static InstanceFeature fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            InstanceFeature deserializedInstanceFeature = new InstanceFeature();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.iotoperations.implementation.ResourceManagerUtils.readObject(jsonReader,
+            InstanceFeature::new, (deserializedInstanceFeature, fieldName, reader) -> {
                 if ("mode".equals(fieldName)) {
                     deserializedInstanceFeature.mode = InstanceFeatureMode.fromString(reader.getString());
                 } else if ("settings".equals(fieldName)) {
@@ -109,9 +104,6 @@ public final class InstanceFeature implements JsonSerializable<InstanceFeature> 
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedInstanceFeature;
-        });
+            });
     }
 }

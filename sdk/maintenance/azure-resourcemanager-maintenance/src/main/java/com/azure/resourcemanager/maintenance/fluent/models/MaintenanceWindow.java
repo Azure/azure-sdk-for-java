@@ -7,7 +7,6 @@ package com.azure.resourcemanager.maintenance.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -222,12 +221,8 @@ public final class MaintenanceWindow implements JsonSerializable<MaintenanceWind
      * @throws IOException If an error occurs while reading the MaintenanceWindow.
      */
     public static MaintenanceWindow fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MaintenanceWindow deserializedMaintenanceWindow = new MaintenanceWindow();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.maintenance.implementation.ResourceManagerUtils.readObject(jsonReader,
+            MaintenanceWindow::new, (deserializedMaintenanceWindow, fieldName, reader) -> {
                 if ("startDateTime".equals(fieldName)) {
                     deserializedMaintenanceWindow.startDateTime = reader.getString();
                 } else if ("expirationDateTime".equals(fieldName)) {
@@ -241,9 +236,6 @@ public final class MaintenanceWindow implements JsonSerializable<MaintenanceWind
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMaintenanceWindow;
-        });
+            });
     }
 }

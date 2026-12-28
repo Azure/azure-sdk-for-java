@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -227,12 +226,8 @@ public final class ArtifactInstallProperties implements JsonSerializable<Artifac
      * @throws IOException If an error occurs while reading the ArtifactInstallProperties.
      */
     public static ArtifactInstallProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ArtifactInstallProperties deserializedArtifactInstallProperties = new ArtifactInstallProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.devtestlabs.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ArtifactInstallProperties::new, (deserializedArtifactInstallProperties, fieldName, reader) -> {
                 if ("artifactId".equals(fieldName)) {
                     deserializedArtifactInstallProperties.artifactId = reader.getString();
                 } else if ("artifactTitle".equals(fieldName)) {
@@ -253,9 +248,6 @@ public final class ArtifactInstallProperties implements JsonSerializable<Artifac
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedArtifactInstallProperties;
-        });
+            });
     }
 }

@@ -5,8 +5,6 @@ package com.azure.spring.cloud.appconfiguration.config.implementation;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -23,6 +21,9 @@ import com.azure.data.appconfiguration.models.SecretReferenceConfigurationSettin
 import com.azure.data.appconfiguration.models.SettingSelector;
 import com.azure.security.keyvault.secrets.models.KeyVaultSecret;
 import static com.azure.spring.cloud.appconfiguration.config.implementation.AppConfigurationConstants.FEATURE_FLAG_CONTENT_TYPE;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Azure App Configuration PropertySource unique per Store Label(Profile) combo.
@@ -44,9 +45,19 @@ class AppConfigurationApplicationSettingPropertySource extends AppConfigurationP
 
     private final List<String> tagsFilter;
 
+    protected List<ConfigurationSetting> featureFlagsList = new ArrayList<>();
+
+    private static final String SNAPSHOT_REF_CONTENT_TYPE = "application/json; profile=\"https://azconfig.io/mime-profiles/snapshot-ref\"; charset=utf-8";
+
+    private static final String SNAPSHOT_NAME_PROPERTY = "snapshot_name";
+
+    private static final ObjectMapper MAPPER = new ObjectMapper();
+
+    protected final FeatureFlagClient featureFlagClient;
+
     AppConfigurationApplicationSettingPropertySource(String name, AppConfigurationReplicaClient replicaClient,
         AppConfigurationKeyVaultClientFactory keyVaultClientFactory, String keyFilter, String[] labelFilters,
-        List<String> tagsFilter) {
+        List<String> tagsFilter, FeatureFlagClient featureFlagClient) {
         // The context alone does not uniquely define a PropertySource, append storeName
         // and label to uniquely define a PropertySource
         super(name + getLabelName(labelFilters), replicaClient);
@@ -54,6 +65,7 @@ class AppConfigurationApplicationSettingPropertySource extends AppConfigurationP
         this.keyFilter = keyFilter;
         this.labelFilters = labelFilters;
         this.tagsFilter = tagsFilter;
+        this.featureFlagClient = featureFlagClient;
     }
 
     /**
@@ -65,16 +77,12 @@ class AppConfigurationApplicationSettingPropertySource extends AppConfigurationP
      * @throws InvalidConfigurationPropertyValueException thrown if fails to parse Json content type
      */
     @Override
-    public void initProperties(List<String> keyPrefixTrimValues, Context context) throws InvalidConfigurationPropertyValueException {
+    public void initProperties(List<String> keyPrefixTrimValues, Context context)
+        throws InvalidConfigurationPropertyValueException {
 
         replicaClient.getTracingInfo().resetAiConfigurationTracing();
 
-        List<String> labels = new ArrayList<>(Arrays.asList(labelFilters));
-
-        // Reverse labels so they have the right priority order.
-        Collections.reverse(labels);
-
-        for (String label : labels) {
+        for (String label : labelFilters) {
             SettingSelector settingSelector = new SettingSelector().setKeyFilter(keyFilter + "*").setLabelFilter(label);
 
             if (tagsFilter != null && !tagsFilter.isEmpty()) {
@@ -82,34 +90,117 @@ class AppConfigurationApplicationSettingPropertySource extends AppConfigurationP
             }
 
             // * for wildcard match
-            processConfigurationSettings(replicaClient.listSettings(settingSelector, context), settingSelector.getKeyFilter(),
-                keyPrefixTrimValues);
+            processConfigurationSettings(replicaClient.listSettings(settingSelector, context),
+                settingSelector.getKeyFilter(),
+                keyPrefixTrimValues, context);
         }
+
+        featureFlagClient.processFeatureFlags(featureFlagsList, replicaClient.getOriginClient());
     }
 
+    /**
+     * Resolves snapshot references, transforms settings in order, and updates AI configuration tracing.
+     *
+     * @param settings settings loaded for the current selector
+     * @param keyFilter selector key filter, including its trailing wildcard, used as the default trim prefix
+     * @param keyPrefixTrimValues ordered key prefixes to trim, or null to derive the prefix from the key filter
+     * @param context context propagated when resolving snapshot references
+     * @throws InvalidConfigurationPropertyValueException if a snapshot reference, JSON value, or secret URI is invalid
+     */
     protected void processConfigurationSettings(List<ConfigurationSetting> settings, String keyFilter,
-        List<String> keyPrefixTrimValues)
+        List<String> keyPrefixTrimValues, Context context)
         throws InvalidConfigurationPropertyValueException {
+        // First resolve snapshot references
+        settings = resolveSnapshotReferences(settings, context);
+
         for (ConfigurationSetting setting : settings) {
             replicaClient.getTracingInfo().updateAiConfigurationTracing(setting.getContentType());
             if (keyPrefixTrimValues == null && StringUtils.hasText(keyFilter)) {
                 keyPrefixTrimValues = new ArrayList<>();
                 keyPrefixTrimValues.add(keyFilter.substring(0, keyFilter.length() - 1));
             }
-            String key = trimKey(setting.getKey(), keyPrefixTrimValues);
+            processConfigurationSetting(setting, keyPrefixTrimValues);
+        }
+    }
 
-            if (setting instanceof SecretReferenceConfigurationSetting) {
-                handleKeyVaultReference(key, (SecretReferenceConfigurationSetting) setting);
-            } else if (setting instanceof FeatureFlagConfigurationSetting
-                && FEATURE_FLAG_CONTENT_TYPE.equals(setting.getContentType())) {
-                handleFeatureFlag(key, (FeatureFlagConfigurationSetting) setting, keyPrefixTrimValues);
-            } else if (StringUtils.hasText(setting.getContentType())
-                && JsonConfigurationParser.isJsonContentType(setting.getContentType())) {
-                handleJson(setting, keyPrefixTrimValues);
+    /**
+     * Trims a setting's key and stores its ordinary, flattened JSON, or resolved Key Vault value, or collects
+     * a snapshot feature flag for later processing. Existing properties with matching keys are overwritten.
+     * Retrieval, snapshot-reference resolution, and tracing remain the caller's responsibility.
+     *
+     * @param setting setting to transform
+     * @param keyPrefixTrimValues ordered key prefixes to trim, or null to leave prefixes intact
+     * @throws InvalidConfigurationPropertyValueException if a JSON value or secret URI is invalid
+     */
+    void processConfigurationSetting(ConfigurationSetting setting, List<String> keyPrefixTrimValues)
+        throws InvalidConfigurationPropertyValueException {
+        String key = trimKey(setting.getKey(), keyPrefixTrimValues);
+        if (setting instanceof SecretReferenceConfigurationSetting) {
+            handleKeyVaultReference(key, (SecretReferenceConfigurationSetting) setting);
+        } else if (setting instanceof FeatureFlagConfigurationSetting
+            && FEATURE_FLAG_CONTENT_TYPE.equals(setting.getContentType())) {
+            handleFeatureFlag(key, (FeatureFlagConfigurationSetting) setting, keyPrefixTrimValues);
+        } else if (StringUtils.hasText(setting.getContentType())
+            && JsonConfigurationParser.isJsonContentType(setting.getContentType())) {
+            handleJson(setting, keyPrefixTrimValues);
+        } else {
+            properties.put(key, setting.getValue());
+        }
+    }
+
+    private List<ConfigurationSetting> resolveSnapshotReferences(List<ConfigurationSetting> settings, Context context)
+        throws InvalidConfigurationPropertyValueException {
+        List<ConfigurationSetting> resolvedSettings = new ArrayList<>();
+        for (ConfigurationSetting setting : settings) {
+            if (SNAPSHOT_REF_CONTENT_TYPE.equals(setting.getContentType())) {
+                String snapshotName = parseSnapshotName(setting);
+                replicaClient.getTracingInfo().setUsesSnapshotReference();
+                try {
+                    for (ConfigurationSetting resolvedSetting : replicaClient.listSettingSnapshot(snapshotName, context)) {
+                        if (!FEATURE_FLAG_CONTENT_TYPE.equals(resolvedSetting.getContentType())) {
+                            resolvedSettings.add(resolvedSetting);
+                        }
+                    }
+                } catch (com.azure.core.exception.HttpResponseException e) {
+                    if (e.getResponse() == null || e.getResponse().getStatusCode() != 404) {
+                        throw e;
+                    }
+                } finally {
+                    replicaClient.getTracingInfo().resetUsesSnapshotReference();
+                }
+            } else if (setting instanceof FeatureFlagConfigurationSetting) {
+                // Feature flags are only supported when loading a snapshot directly.
+                LOGGER.warn("Feature Flag {} with key {} is being ignored when loading application settings.",
+                    setting.getLabel(), setting.getKey());
             } else {
-                properties.put(key, setting.getValue());
+                resolvedSettings.add(setting);
             }
         }
+        return resolvedSettings;
+    }
+
+    private static String parseSnapshotName(ConfigurationSetting setting)
+        throws InvalidConfigurationPropertyValueException {
+        if (!StringUtils.hasText(setting.getValue())) {
+            throw invalidSnapshotReference(setting);
+        }
+        try {
+            JsonNode snapshotReference = MAPPER.readTree(setting.getValue());
+            JsonNode snapshotName = snapshotReference == null ? null : snapshotReference.get(SNAPSHOT_NAME_PROPERTY);
+            if (snapshotName == null || !snapshotName.isString()
+                || !StringUtils.hasText(snapshotName.stringValue())) {
+                throw invalidSnapshotReference(setting);
+            }
+            return snapshotName.stringValue();
+        } catch (JacksonException e) {
+            throw invalidSnapshotReference(setting);
+        }
+    }
+
+    private static InvalidConfigurationPropertyValueException invalidSnapshotReference(
+        ConfigurationSetting setting) {
+        return new InvalidConfigurationPropertyValueException(setting.getKey(), "<Redacted>",
+            "Expected a JSON object containing a non-empty string property named 'snapshot_name'.");
     }
 
     /**
@@ -119,7 +210,7 @@ class AppConfigurationApplicationSettingPropertySource extends AppConfigurationP
      * @param secretReference {"uri": "&lt;your-vault-url&gt;/secret/&lt;secret&gt;/&lt;version&gt;"}
      * @throws InvalidConfigurationPropertyValueException
      */
-    private void handleKeyVaultReference(String key, SecretReferenceConfigurationSetting secretReference)
+    protected void handleKeyVaultReference(String key, SecretReferenceConfigurationSetting secretReference)
         throws InvalidConfigurationPropertyValueException {
         // Parsing Key Vault Reference for URI
         try {
@@ -138,10 +229,11 @@ class AppConfigurationApplicationSettingPropertySource extends AppConfigurationP
 
     void handleFeatureFlag(String key, FeatureFlagConfigurationSetting setting, List<String> trimStrings)
         throws InvalidConfigurationPropertyValueException {
-        // Feature Flags aren't loaded as configuration, but are loaded as feature flags when loading a snapshot.
+        // Feature Flags are only part of this if they come from a snapshot
+        featureFlagsList.add(setting);
     }
 
-    private void handleJson(ConfigurationSetting setting, List<String> keyPrefixTrimValues)
+    protected void handleJson(ConfigurationSetting setting, List<String> keyPrefixTrimValues)
         throws InvalidConfigurationPropertyValueException {
         Map<String, Object> jsonSettings = JsonConfigurationParser.parseJsonSetting(setting);
         for (Entry<String, Object> jsonSetting : jsonSettings.entrySet()) {
@@ -150,7 +242,7 @@ class AppConfigurationApplicationSettingPropertySource extends AppConfigurationP
         }
     }
 
-    private String trimKey(String key, List<String> trimStrings) {
+    protected String trimKey(String key, List<String> trimStrings) {
         key = key.trim();
         if (trimStrings != null) {
             for (String trim : trimStrings) {

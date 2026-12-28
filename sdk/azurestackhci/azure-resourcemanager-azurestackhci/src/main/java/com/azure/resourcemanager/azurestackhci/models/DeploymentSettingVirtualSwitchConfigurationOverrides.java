@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -95,13 +94,9 @@ public final class DeploymentSettingVirtualSwitchConfigurationOverrides
      */
     public static DeploymentSettingVirtualSwitchConfigurationOverrides fromJson(JsonReader jsonReader)
         throws IOException {
-        return jsonReader.readObject(reader -> {
-            DeploymentSettingVirtualSwitchConfigurationOverrides deserializedDeploymentSettingVirtualSwitchConfigurationOverrides
-                = new DeploymentSettingVirtualSwitchConfigurationOverrides();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DeploymentSettingVirtualSwitchConfigurationOverrides::new,
+            (deserializedDeploymentSettingVirtualSwitchConfigurationOverrides, fieldName, reader) -> {
                 if ("enableIov".equals(fieldName)) {
                     deserializedDeploymentSettingVirtualSwitchConfigurationOverrides.enableIov = reader.getString();
                 } else if ("loadBalancingAlgorithm".equals(fieldName)) {
@@ -110,9 +105,6 @@ public final class DeploymentSettingVirtualSwitchConfigurationOverrides
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDeploymentSettingVirtualSwitchConfigurationOverrides;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.monitor.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.monitor.fluent.models.ScheduledQueryRuleProperties;
 import java.io.IOException;
@@ -550,13 +549,8 @@ public final class ScheduledQueryRuleResourcePatch implements JsonSerializable<S
      * @throws IOException If an error occurs while reading the ScheduledQueryRuleResourcePatch.
      */
     public static ScheduledQueryRuleResourcePatch fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ScheduledQueryRuleResourcePatch deserializedScheduledQueryRuleResourcePatch
-                = new ScheduledQueryRuleResourcePatch();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.monitor.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ScheduledQueryRuleResourcePatch::new, (deserializedScheduledQueryRuleResourcePatch, fieldName, reader) -> {
                 if ("identity".equals(fieldName)) {
                     deserializedScheduledQueryRuleResourcePatch.identity = Identity.fromJson(reader);
                 } else if ("tags".equals(fieldName)) {
@@ -568,9 +562,6 @@ public final class ScheduledQueryRuleResourcePatch implements JsonSerializable<S
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedScheduledQueryRuleResourcePatch;
-        });
+            });
     }
 }

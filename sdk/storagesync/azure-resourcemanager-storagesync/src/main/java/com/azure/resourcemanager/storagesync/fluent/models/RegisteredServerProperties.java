@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.storagesync.models.RegisteredServerAgentVersionStatus;
 import com.azure.resourcemanager.storagesync.models.ServerAuthType;
@@ -445,12 +444,8 @@ public final class RegisteredServerProperties implements JsonSerializable<Regist
      * @throws IOException If an error occurs while reading the RegisteredServerProperties.
      */
     public static RegisteredServerProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RegisteredServerProperties deserializedRegisteredServerProperties = new RegisteredServerProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storagesync.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RegisteredServerProperties::new, (deserializedRegisteredServerProperties, fieldName, reader) -> {
                 if ("serverCertificate".equals(fieldName)) {
                     deserializedRegisteredServerProperties.serverCertificate = reader.getString();
                 } else if ("agentVersion".equals(fieldName)) {
@@ -512,9 +507,6 @@ public final class RegisteredServerProperties implements JsonSerializable<Regist
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRegisteredServerProperties;
-        });
+            });
     }
 }

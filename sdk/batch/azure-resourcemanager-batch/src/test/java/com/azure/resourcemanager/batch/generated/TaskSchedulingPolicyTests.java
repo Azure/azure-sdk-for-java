@@ -13,19 +13,18 @@ import org.junit.jupiter.api.Assertions;
 public final class TaskSchedulingPolicyTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        TaskSchedulingPolicy model
-            = BinaryData.fromString("{\"jobDefaultOrder\":\"CreationTime\",\"nodeFillType\":\"Pack\"}")
-                .toObject(TaskSchedulingPolicy.class);
-        Assertions.assertEquals(JobDefaultOrder.CREATION_TIME, model.jobDefaultOrder());
+        TaskSchedulingPolicy model = BinaryData.fromString("{\"jobDefaultOrder\":\"None\",\"nodeFillType\":\"Pack\"}")
+            .toObject(TaskSchedulingPolicy.class);
+        Assertions.assertEquals(JobDefaultOrder.NONE, model.jobDefaultOrder());
         Assertions.assertEquals(ComputeNodeFillType.PACK, model.nodeFillType());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        TaskSchedulingPolicy model = new TaskSchedulingPolicy().withJobDefaultOrder(JobDefaultOrder.CREATION_TIME)
+        TaskSchedulingPolicy model = new TaskSchedulingPolicy().withJobDefaultOrder(JobDefaultOrder.NONE)
             .withNodeFillType(ComputeNodeFillType.PACK);
         model = BinaryData.fromObject(model).toObject(TaskSchedulingPolicy.class);
-        Assertions.assertEquals(JobDefaultOrder.CREATION_TIME, model.jobDefaultOrder());
+        Assertions.assertEquals(JobDefaultOrder.NONE, model.jobDefaultOrder());
         Assertions.assertEquals(ComputeNodeFillType.PACK, model.nodeFillType());
     }
 }

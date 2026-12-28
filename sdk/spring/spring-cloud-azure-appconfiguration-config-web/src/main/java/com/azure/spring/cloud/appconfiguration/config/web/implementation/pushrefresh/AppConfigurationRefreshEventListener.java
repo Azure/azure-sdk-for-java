@@ -2,17 +2,16 @@
 // Licensed under the MIT License.
 package com.azure.spring.cloud.appconfiguration.config.web.implementation.pushrefresh;
 
+import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationListener;
-import org.springframework.lang.NonNull;
 
 import com.azure.spring.cloud.appconfiguration.config.AppConfigurationRefresh;
 
 /**
  * Listens for AppConfigurationRefreshEvents and sets the App Configuration watch interval to zero.
  */
-@SuppressWarnings("deprecation")
 public final class AppConfigurationRefreshEventListener implements ApplicationListener<AppConfigurationRefreshEvent> {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(AppConfigurationRefreshEventListener.class);

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.redhatopenshifthcp.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -77,12 +76,8 @@ public final class ClusterResourceStatus implements JsonSerializable<ClusterReso
      * @throws IOException If an error occurs while reading the ClusterResourceStatus.
      */
     public static ClusterResourceStatus fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ClusterResourceStatus deserializedClusterResourceStatus = new ClusterResourceStatus();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.redhatopenshifthcp.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ClusterResourceStatus::new, (deserializedClusterResourceStatus, fieldName, reader) -> {
                 if ("conditions".equals(fieldName)) {
                     List<Condition> conditions = reader.readArray(reader1 -> Condition.fromJson(reader1));
                     deserializedClusterResourceStatus.conditions = conditions;
@@ -93,9 +88,6 @@ public final class ClusterResourceStatus implements JsonSerializable<ClusterReso
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedClusterResourceStatus;
-        });
+            });
     }
 }

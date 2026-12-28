@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservices.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -85,13 +84,9 @@ public final class ClientDiscoveryForLogSpecification implements JsonSerializabl
      * @throws IOException If an error occurs while reading the ClientDiscoveryForLogSpecification.
      */
     public static ClientDiscoveryForLogSpecification fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ClientDiscoveryForLogSpecification deserializedClientDiscoveryForLogSpecification
-                = new ClientDiscoveryForLogSpecification();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservices.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ClientDiscoveryForLogSpecification::new,
+            (deserializedClientDiscoveryForLogSpecification, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedClientDiscoveryForLogSpecification.name = reader.getString();
                 } else if ("displayName".equals(fieldName)) {
@@ -101,9 +96,6 @@ public final class ClientDiscoveryForLogSpecification implements JsonSerializabl
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedClientDiscoveryForLogSpecification;
-        });
+            });
     }
 }

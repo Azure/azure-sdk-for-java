@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cognitiveservices.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -144,12 +143,8 @@ public final class TrafficRoutingRule implements JsonSerializable<TrafficRouting
      * @throws IOException If an error occurs while reading the TrafficRoutingRule.
      */
     public static TrafficRoutingRule fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            TrafficRoutingRule deserializedTrafficRoutingRule = new TrafficRoutingRule();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.readObject(jsonReader,
+            TrafficRoutingRule::new, (deserializedTrafficRoutingRule, fieldName, reader) -> {
                 if ("ruleId".equals(fieldName)) {
                     deserializedTrafficRoutingRule.ruleId = reader.getString();
                 } else if ("description".equals(fieldName)) {
@@ -161,9 +156,6 @@ public final class TrafficRoutingRule implements JsonSerializable<TrafficRouting
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedTrafficRoutingRule;
-        });
+            });
     }
 }

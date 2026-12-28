@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.powerbidedicated.implementation;
 
+import static com.azure.resourcemanager.powerbidedicated.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.powerbidedicated.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,12 +26,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.powerbidedicated.fluent.AutoScaleVCoresClient;
 import com.azure.resourcemanager.powerbidedicated.fluent.models.AutoScaleVCoreInner;
 import com.azure.resourcemanager.powerbidedicated.implementation.models.AutoScaleVCoreListResult;
@@ -206,6 +207,8 @@ public final class AutoScaleVCoresClientImpl implements AutoScaleVCoresClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets details about the specified auto scale v-core.
      * 
@@ -220,11 +223,10 @@ public final class AutoScaleVCoresClientImpl implements AutoScaleVCoresClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AutoScaleVCoreInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String vcoreName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, vcoreName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, vcoreName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -243,35 +245,15 @@ public final class AutoScaleVCoresClientImpl implements AutoScaleVCoresClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets details about the specified auto scale v-core.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vcoreName The name of the auto scale v-core. It must be a minimum of 3 characters, and a maximum of 63.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return details about the specified auto scale v-core along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AutoScaleVCoreInner> getByResourceGroupWithResponse(String resourceGroupName, String vcoreName,
         Context context) {
-        final String accept = "application/json";
         return service.getByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, vcoreName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, vcoreName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets details about the specified auto scale v-core.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vcoreName The name of the auto scale v-core. It must be a minimum of 3 characters, and a maximum of 63.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return details about the specified auto scale v-core.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AutoScaleVCoreInner getByResourceGroup(String resourceGroupName, String vcoreName) {
         return getByResourceGroupWithResponse(resourceGroupName, vcoreName, Context.NONE).getValue();
@@ -292,13 +274,9 @@ public final class AutoScaleVCoresClientImpl implements AutoScaleVCoresClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AutoScaleVCoreInner>> createWithResponseAsync(String resourceGroupName, String vcoreName,
         AutoScaleVCoreInner vCoreParameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, vcoreName, contentType, accept, vCoreParameters,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, vcoreName, APPLICATION_JSON, APPLICATION_JSON,
+            vCoreParameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -319,39 +297,16 @@ public final class AutoScaleVCoresClientImpl implements AutoScaleVCoresClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Provisions the specified auto scale v-core based on the configuration specified in the request.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vcoreName The name of the auto scale v-core. It must be a minimum of 3 characters, and a maximum of 63.
-     * @param vCoreParameters Contains the information used to provision the auto scale v-core.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return represents an instance of an auto scale v-core resource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AutoScaleVCoreInner> createWithResponse(String resourceGroupName, String vcoreName,
         AutoScaleVCoreInner vCoreParameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, vcoreName, contentType, accept, vCoreParameters,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, vcoreName, APPLICATION_JSON, APPLICATION_JSON,
+            vCoreParameters, context);
     }
 
-    /**
-     * Provisions the specified auto scale v-core based on the configuration specified in the request.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vcoreName The name of the auto scale v-core. It must be a minimum of 3 characters, and a maximum of 63.
-     * @param vCoreParameters Contains the information used to provision the auto scale v-core.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return represents an instance of an auto scale v-core resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AutoScaleVCoreInner create(String resourceGroupName, String vcoreName, AutoScaleVCoreInner vCoreParameters) {
         return createWithResponse(resourceGroupName, vcoreName, vCoreParameters, Context.NONE).getValue();
@@ -372,13 +327,9 @@ public final class AutoScaleVCoresClientImpl implements AutoScaleVCoresClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AutoScaleVCoreInner>> updateWithResponseAsync(String resourceGroupName, String vcoreName,
         AutoScaleVCoreUpdateParameters vCoreUpdateParameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, vcoreName, contentType, accept,
-                vCoreUpdateParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, vcoreName, APPLICATION_JSON, APPLICATION_JSON,
+            vCoreUpdateParameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -399,39 +350,16 @@ public final class AutoScaleVCoresClientImpl implements AutoScaleVCoresClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Updates the current state of the specified auto scale v-core.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vcoreName The name of the auto scale v-core. It must be a minimum of 3 characters, and a maximum of 63.
-     * @param vCoreUpdateParameters Request object that contains the updated information for the auto scale v-core.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return represents an instance of an auto scale v-core resource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AutoScaleVCoreInner> updateWithResponse(String resourceGroupName, String vcoreName,
         AutoScaleVCoreUpdateParameters vCoreUpdateParameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, vcoreName, contentType, accept, vCoreUpdateParameters,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, vcoreName, APPLICATION_JSON, APPLICATION_JSON,
+            vCoreUpdateParameters, context);
     }
 
-    /**
-     * Updates the current state of the specified auto scale v-core.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vcoreName The name of the auto scale v-core. It must be a minimum of 3 characters, and a maximum of 63.
-     * @param vCoreUpdateParameters Request object that contains the updated information for the auto scale v-core.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return represents an instance of an auto scale v-core resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AutoScaleVCoreInner update(String resourceGroupName, String vcoreName,
         AutoScaleVCoreUpdateParameters vCoreUpdateParameters) {
@@ -450,10 +378,10 @@ public final class AutoScaleVCoresClientImpl implements AutoScaleVCoresClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String vcoreName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, vcoreName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, vcoreName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -471,32 +399,14 @@ public final class AutoScaleVCoresClientImpl implements AutoScaleVCoresClient {
         return deleteWithResponseAsync(resourceGroupName, vcoreName).flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Deletes the specified auto scale v-core.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vcoreName The name of the auto scale v-core. It must be a minimum of 3 characters, and a maximum of 63.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String resourceGroupName, String vcoreName, Context context) {
         return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, vcoreName, context);
     }
 
-    /**
-     * Deletes the specified auto scale v-core.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vcoreName The name of the auto scale v-core. It must be a minimum of 3 characters, and a maximum of 63.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String vcoreName) {
         deleteWithResponse(resourceGroupName, vcoreName, Context.NONE);
@@ -514,13 +424,12 @@ public final class AutoScaleVCoresClientImpl implements AutoScaleVCoresClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AutoScaleVCoreInner>> listByResourceGroupSinglePageAsync(String resourceGroupName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accept, context))
-            .<PagedResponse<AutoScaleVCoreInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -542,24 +451,6 @@ public final class AutoScaleVCoresClientImpl implements AutoScaleVCoresClient {
      * Gets all the auto scale v-cores for the given resource group.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all the auto scale v-cores for the given resource group along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<AutoScaleVCoreInner> listByResourceGroupSinglePage(String resourceGroupName) {
-        final String accept = "application/json";
-        Response<AutoScaleVCoreListResult> res = service.listByResourceGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Gets all the auto scale v-cores for the given resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -569,38 +460,18 @@ public final class AutoScaleVCoresClientImpl implements AutoScaleVCoresClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AutoScaleVCoreInner> listByResourceGroupSinglePage(String resourceGroupName,
         Context context) {
-        final String accept = "application/json";
         Response<AutoScaleVCoreListResult> res = service.listByResourceGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Gets all the auto scale v-cores for the given resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all the auto scale v-cores for the given resource group as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AutoScaleVCoreInner> listByResourceGroup(String resourceGroupName) {
-        return new PagedIterable<>(() -> listByResourceGroupSinglePage(resourceGroupName),
-            nextLink -> listByResourceGroupNextSinglePage(nextLink));
+        return listByResourceGroup(resourceGroupName, Context.NONE);
     }
 
-    /**
-     * Gets all the auto scale v-cores for the given resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all the auto scale v-cores for the given resource group as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AutoScaleVCoreInner> listByResourceGroup(String resourceGroupName, Context context) {
         return new PagedIterable<>(() -> listByResourceGroupSinglePage(resourceGroupName, context),
@@ -617,13 +488,12 @@ public final class AutoScaleVCoresClientImpl implements AutoScaleVCoresClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AutoScaleVCoreInner>> listSinglePageAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), accept, context))
-            .<PagedResponse<AutoScaleVCoreInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -642,22 +512,6 @@ public final class AutoScaleVCoresClientImpl implements AutoScaleVCoresClient {
     /**
      * Lists all the auto scale v-cores for the given subscription.
      * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an array of auto scale v-core resources along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<AutoScaleVCoreInner> listSinglePage() {
-        final String accept = "application/json";
-        Response<AutoScaleVCoreListResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Lists all the auto scale v-cores for the given subscription.
-     * 
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -666,34 +520,18 @@ public final class AutoScaleVCoresClientImpl implements AutoScaleVCoresClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AutoScaleVCoreInner> listSinglePage(Context context) {
-        final String accept = "application/json";
         Response<AutoScaleVCoreListResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Lists all the auto scale v-cores for the given subscription.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an array of auto scale v-core resources as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AutoScaleVCoreInner> list() {
-        return new PagedIterable<>(() -> listSinglePage(), nextLink -> listBySubscriptionNextSinglePage(nextLink));
+        return list(Context.NONE);
     }
 
-    /**
-     * Lists all the auto scale v-cores for the given subscription.
-     * 
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an array of auto scale v-core resources as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AutoScaleVCoreInner> list(Context context) {
         return new PagedIterable<>(() -> listSinglePage(context),
@@ -712,13 +550,10 @@ public final class AutoScaleVCoresClientImpl implements AutoScaleVCoresClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AutoScaleVCoreInner>> listByResourceGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<AutoScaleVCoreInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -732,11 +567,7 @@ public final class AutoScaleVCoresClientImpl implements AutoScaleVCoresClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AutoScaleVCoreInner> listByResourceGroupNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<AutoScaleVCoreListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByResourceGroupNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -751,11 +582,9 @@ public final class AutoScaleVCoresClientImpl implements AutoScaleVCoresClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AutoScaleVCoreInner> listByResourceGroupNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<AutoScaleVCoreListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -770,13 +599,10 @@ public final class AutoScaleVCoresClientImpl implements AutoScaleVCoresClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AutoScaleVCoreInner>> listBySubscriptionNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<AutoScaleVCoreInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -790,11 +616,7 @@ public final class AutoScaleVCoresClientImpl implements AutoScaleVCoresClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AutoScaleVCoreInner> listBySubscriptionNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<AutoScaleVCoreListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listBySubscriptionNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -809,10 +631,8 @@ public final class AutoScaleVCoresClientImpl implements AutoScaleVCoresClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AutoScaleVCoreInner> listBySubscriptionNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<AutoScaleVCoreListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

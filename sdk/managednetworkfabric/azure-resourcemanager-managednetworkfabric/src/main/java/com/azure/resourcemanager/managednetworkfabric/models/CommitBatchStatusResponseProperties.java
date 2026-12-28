@@ -7,7 +7,6 @@ package com.azure.resourcemanager.managednetworkfabric.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -87,13 +86,9 @@ public final class CommitBatchStatusResponseProperties
      * @throws IOException If an error occurs while reading the CommitBatchStatusResponseProperties.
      */
     public static CommitBatchStatusResponseProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CommitBatchStatusResponseProperties deserializedCommitBatchStatusResponseProperties
-                = new CommitBatchStatusResponseProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.managednetworkfabric.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CommitBatchStatusResponseProperties::new,
+            (deserializedCommitBatchStatusResponseProperties, fieldName, reader) -> {
                 if ("commitBatchId".equals(fieldName)) {
                     deserializedCommitBatchStatusResponseProperties.commitBatchId = reader.getString();
                 } else if ("commitBatchState".equals(fieldName)) {
@@ -105,9 +100,6 @@ public final class CommitBatchStatusResponseProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCommitBatchStatusResponseProperties;
-        });
+            });
     }
 }

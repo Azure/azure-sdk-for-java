@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.commvaultcontentstore.implementation;
 
+import static com.azure.resourcemanager.commvaultcontentstore.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.commvaultcontentstore.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -21,12 +24,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.commvaultcontentstore.fluent.ProtectedItemsClient;
 import com.azure.resourcemanager.commvaultcontentstore.fluent.models.ProtectedItemInner;
 import com.azure.resourcemanager.commvaultcontentstore.fluent.models.RestorePointsInner;
@@ -178,6 +179,8 @@ public final class ProtectedItemsClientImpl implements ProtectedItemsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a ProtectedItem.
      * 
@@ -195,12 +198,9 @@ public final class ProtectedItemsClientImpl implements ProtectedItemsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ProtectedItemInner>> getWithResponseAsync(String resourceGroupName, String cloudAccountName,
         String protectionGroupName, String protectedItemName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, protectionGroupName,
-                protectedItemName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, protectionGroupName,
+            protectedItemName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -224,43 +224,15 @@ public final class ProtectedItemsClientImpl implements ProtectedItemsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a ProtectedItem.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudAccountName Name of the Cloud Account resource.
-     * @param protectionGroupName Name of the ProtectionGroup resource.
-     * @param protectedItemName The protectedItem Id, name of 2 protected items can be same under a PG if they belong to
-     * different resource group or even different data source types VM/DB/AKS, etc; and name is mandatory in Azure
-     * Typespec, hence using name parameter for id in Commvault In case of Vm it will be vmGuid.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a ProtectedItem along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ProtectedItemInner> getWithResponse(String resourceGroupName, String cloudAccountName,
         String protectionGroupName, String protectedItemName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, cloudAccountName, protectionGroupName, protectedItemName, accept, context);
+            resourceGroupName, cloudAccountName, protectionGroupName, protectedItemName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a ProtectedItem.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudAccountName Name of the Cloud Account resource.
-     * @param protectionGroupName Name of the ProtectionGroup resource.
-     * @param protectedItemName The protectedItem Id, name of 2 protected items can be same under a PG if they belong to
-     * different resource group or even different data source types VM/DB/AKS, etc; and name is mandatory in Azure
-     * Typespec, hence using name parameter for id in Commvault In case of Vm it will be vmGuid.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a ProtectedItem.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ProtectedItemInner get(String resourceGroupName, String cloudAccountName, String protectionGroupName,
         String protectedItemName) {
@@ -283,14 +255,13 @@ public final class ProtectedItemsClientImpl implements ProtectedItemsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ProtectedItemInner>> listByProtectionGroupSinglePageAsync(String resourceGroupName,
         String cloudAccountName, String protectionGroupName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByProtectionGroup(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, cloudAccountName,
-                protectionGroupName, accept, context))
-            .<PagedResponse<ProtectedItemInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByProtectionGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, protectionGroupName,
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -318,28 +289,6 @@ public final class ProtectedItemsClientImpl implements ProtectedItemsClient {
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param cloudAccountName Name of the Cloud Account resource.
      * @param protectionGroupName Name of the ProtectionGroup resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ProtectedItem list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ProtectedItemInner> listByProtectionGroupSinglePage(String resourceGroupName,
-        String cloudAccountName, String protectionGroupName) {
-        final String accept = "application/json";
-        Response<ProtectedItemListResult> res = service.listByProtectionGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, cloudAccountName,
-            protectionGroupName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List ProtectedItem resources by ProtectionGroup.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudAccountName Name of the Cloud Account resource.
-     * @param protectionGroupName Name of the ProtectionGroup resource.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -349,45 +298,20 @@ public final class ProtectedItemsClientImpl implements ProtectedItemsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ProtectedItemInner> listByProtectionGroupSinglePage(String resourceGroupName,
         String cloudAccountName, String protectionGroupName, Context context) {
-        final String accept = "application/json";
         Response<ProtectedItemListResult> res = service.listByProtectionGroupSync(this.client.getEndpoint(),
             this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, cloudAccountName,
-            protectionGroupName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            protectionGroupName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List ProtectedItem resources by ProtectionGroup.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudAccountName Name of the Cloud Account resource.
-     * @param protectionGroupName Name of the ProtectionGroup resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ProtectedItem list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ProtectedItemInner> listByProtectionGroup(String resourceGroupName, String cloudAccountName,
         String protectionGroupName) {
-        return new PagedIterable<>(
-            () -> listByProtectionGroupSinglePage(resourceGroupName, cloudAccountName, protectionGroupName),
-            nextLink -> listByProtectionGroupNextSinglePage(nextLink));
+        return listByProtectionGroup(resourceGroupName, cloudAccountName, protectionGroupName, Context.NONE);
     }
 
-    /**
-     * List ProtectedItem resources by ProtectionGroup.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudAccountName Name of the Cloud Account resource.
-     * @param protectionGroupName Name of the ProtectionGroup resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ProtectedItem list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ProtectedItemInner> listByProtectionGroup(String resourceGroupName, String cloudAccountName,
         String protectionGroupName, Context context) {
@@ -413,12 +337,9 @@ public final class ProtectedItemsClientImpl implements ProtectedItemsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<RestorePointsInner>> getRestorePointsWithResponseAsync(String resourceGroupName,
         String cloudAccountName, String protectionGroupName, String protectedItemName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getRestorePoints(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, protectionGroupName,
-                protectedItemName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getRestorePoints(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, protectionGroupName,
+            protectedItemName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -442,44 +363,16 @@ public final class ProtectedItemsClientImpl implements ProtectedItemsClient {
             protectedItemName).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Limits used for creation of resources.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudAccountName Name of the Cloud Account resource.
-     * @param protectionGroupName Name of the ProtectionGroup resource.
-     * @param protectedItemName The protectedItem Id, name of 2 protected items can be same under a PG if they belong to
-     * different resource group or even different data source types VM/DB/AKS, etc; and name is mandatory in Azure
-     * Typespec, hence using name parameter for id in Commvault In case of Vm it will be vmGuid.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return restore points of a Protected Item along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<RestorePointsInner> getRestorePointsWithResponse(String resourceGroupName, String cloudAccountName,
         String protectionGroupName, String protectedItemName, Context context) {
-        final String accept = "application/json";
         return service.getRestorePointsSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, protectionGroupName,
-            protectedItemName, accept, context);
+            protectedItemName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Limits used for creation of resources.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudAccountName Name of the Cloud Account resource.
-     * @param protectionGroupName Name of the ProtectionGroup resource.
-     * @param protectedItemName The protectedItem Id, name of 2 protected items can be same under a PG if they belong to
-     * different resource group or even different data source types VM/DB/AKS, etc; and name is mandatory in Azure
-     * Typespec, hence using name parameter for id in Commvault In case of Vm it will be vmGuid.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return restore points of a Protected Item.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RestorePointsInner getRestorePoints(String resourceGroupName, String cloudAccountName,
         String protectionGroupName, String protectedItemName) {
@@ -507,13 +400,11 @@ public final class ProtectedItemsClientImpl implements ProtectedItemsClient {
     private Mono<Response<RestoreProtectionItemResponseInner>> restoreWithResponseAsync(String resourceGroupName,
         String cloudAccountName, String protectionGroupName, String protectedItemName,
         RestoreProtectionItemRequest request) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.restore(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.restore(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, protectionGroupName,
-                protectedItemName, contentType, accept, request, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                protectedItemName, APPLICATION_JSON, APPLICATION_JSON, request, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -538,48 +429,17 @@ public final class ProtectedItemsClientImpl implements ProtectedItemsClient {
             request).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Restore resource for a protected item.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudAccountName Name of the Cloud Account resource.
-     * @param protectionGroupName Name of the ProtectionGroup resource.
-     * @param protectedItemName The protectedItem Id, name of 2 protected items can be same under a PG if they belong to
-     * different resource group or even different data source types VM/DB/AKS, etc; and name is mandatory in Azure
-     * Typespec, hence using name parameter for id in Commvault In case of Vm it will be vmGuid.
-     * @param request The body type of the operation request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return restore resource response for a Protected Item along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<RestoreProtectionItemResponseInner> restoreWithResponse(String resourceGroupName,
         String cloudAccountName, String protectionGroupName, String protectedItemName,
         RestoreProtectionItemRequest request, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.restoreSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, protectionGroupName,
-            protectedItemName, contentType, accept, request, context);
+            protectedItemName, APPLICATION_JSON, APPLICATION_JSON, request, context);
     }
 
-    /**
-     * Restore resource for a protected item.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudAccountName Name of the Cloud Account resource.
-     * @param protectionGroupName Name of the ProtectionGroup resource.
-     * @param protectedItemName The protectedItem Id, name of 2 protected items can be same under a PG if they belong to
-     * different resource group or even different data source types VM/DB/AKS, etc; and name is mandatory in Azure
-     * Typespec, hence using name parameter for id in Commvault In case of Vm it will be vmGuid.
-     * @param request The body type of the operation request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return restore resource response for a Protected Item.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RestoreProtectionItemResponseInner restore(String resourceGroupName, String cloudAccountName,
         String protectionGroupName, String protectedItemName, RestoreProtectionItemRequest request) {
@@ -599,13 +459,10 @@ public final class ProtectedItemsClientImpl implements ProtectedItemsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ProtectedItemInner>> listByProtectionGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByProtectionGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ProtectedItemInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByProtectionGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -619,11 +476,7 @@ public final class ProtectedItemsClientImpl implements ProtectedItemsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ProtectedItemInner> listByProtectionGroupNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<ProtectedItemListResult> res
-            = service.listByProtectionGroupNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByProtectionGroupNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -638,10 +491,8 @@ public final class ProtectedItemsClientImpl implements ProtectedItemsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ProtectedItemInner> listByProtectionGroupNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ProtectedItemListResult> res
-            = service.listByProtectionGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByProtectionGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

@@ -21,7 +21,7 @@ public final class BatchAccountsListOutboundNetworkDependenciesEndpointsMockTest
     @Test
     public void testListOutboundNetworkDependenciesEndpoints() throws Exception {
         String responseStr
-            = "{\"value\":[{\"category\":\"os\",\"endpoints\":[{\"domainName\":\"ivfcdisyirnx\",\"description\":\"czexrxzbujrtrhqv\",\"endpointDetails\":[{\"port\":1039920222}]}]}]}";
+            = "{\"value\":[{\"category\":\"sjhoiftxfkfwegpr\",\"endpoints\":[{\"domainName\":\"llu\",\"description\":\"iqtgdqoh\",\"endpointDetails\":[{\"port\":951220413},{\"port\":804941182},{\"port\":2048272060},{\"port\":908971345}]},{\"domainName\":\"wbralllibphbqzm\",\"description\":\"aka\",\"endpointDetails\":[{\"port\":993535160},{\"port\":1129885411},{\"port\":1728557454}]},{\"domainName\":\"ha\",\"description\":\"ylhjlm\",\"endpointDetails\":[{\"port\":1274087303}]}]}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,7 +31,7 @@ public final class BatchAccountsListOutboundNetworkDependenciesEndpointsMockTest
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<OutboundEnvironmentEndpoint> response = manager.batchAccounts()
-            .listOutboundNetworkDependenciesEndpoints("eufuqyrxpdlcgql", "ismjqfrddgamqu",
+            .listOutboundNetworkDependenciesEndpoints("oajvgcxtxjcs", "eafidltugsresm",
                 com.azure.core.util.Context.NONE);
 
     }

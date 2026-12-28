@@ -7,7 +7,6 @@ package com.azure.resourcemanager.authorization.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -108,12 +107,8 @@ public final class Principal implements JsonSerializable<Principal> {
      * @throws IOException If an error occurs while reading the Principal.
      */
     public static Principal fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            Principal deserializedPrincipal = new Principal();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.authorization.implementation.ResourceManagerUtils.readObject(jsonReader,
+            Principal::new, (deserializedPrincipal, fieldName, reader) -> {
                 if ("id".equals(fieldName)) {
                     deserializedPrincipal.id = reader.getString();
                 } else if ("displayName".equals(fieldName)) {
@@ -125,9 +120,6 @@ public final class Principal implements JsonSerializable<Principal> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPrincipal;
-        });
+            });
     }
 }

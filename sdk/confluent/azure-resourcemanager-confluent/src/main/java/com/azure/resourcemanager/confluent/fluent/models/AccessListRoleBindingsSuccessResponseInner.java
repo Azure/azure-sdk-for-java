@@ -7,7 +7,6 @@ package com.azure.resourcemanager.confluent.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.confluent.models.ConfluentListMetadata;
 import java.io.IOException;
@@ -88,13 +87,9 @@ public final class AccessListRoleBindingsSuccessResponseInner
      * @throws IOException If an error occurs while reading the AccessListRoleBindingsSuccessResponseInner.
      */
     public static AccessListRoleBindingsSuccessResponseInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AccessListRoleBindingsSuccessResponseInner deserializedAccessListRoleBindingsSuccessResponseInner
-                = new AccessListRoleBindingsSuccessResponseInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.confluent.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AccessListRoleBindingsSuccessResponseInner::new,
+            (deserializedAccessListRoleBindingsSuccessResponseInner, fieldName, reader) -> {
                 if ("kind".equals(fieldName)) {
                     deserializedAccessListRoleBindingsSuccessResponseInner.kind = reader.getString();
                 } else if ("metadata".equals(fieldName)) {
@@ -107,9 +102,6 @@ public final class AccessListRoleBindingsSuccessResponseInner
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAccessListRoleBindingsSuccessResponseInner;
-        });
+            });
     }
 }

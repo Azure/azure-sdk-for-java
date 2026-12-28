@@ -12,14 +12,14 @@ public final class SelfManagedUpgradeProfileUpdateTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SelfManagedUpgradeProfileUpdate model
-            = BinaryData.fromString("{\"version\":\"q\"}").toObject(SelfManagedUpgradeProfileUpdate.class);
-        Assertions.assertEquals("q", model.version());
+            = BinaryData.fromString("{\"version\":\"zrvqdr\"}").toObject(SelfManagedUpgradeProfileUpdate.class);
+        Assertions.assertEquals("zrvqdr", model.version());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        SelfManagedUpgradeProfileUpdate model = new SelfManagedUpgradeProfileUpdate().withVersion("q");
+        SelfManagedUpgradeProfileUpdate model = new SelfManagedUpgradeProfileUpdate().withVersion("zrvqdr");
         model = BinaryData.fromObject(model).toObject(SelfManagedUpgradeProfileUpdate.class);
-        Assertions.assertEquals("q", model.version());
+        Assertions.assertEquals("zrvqdr", model.version());
     }
 }

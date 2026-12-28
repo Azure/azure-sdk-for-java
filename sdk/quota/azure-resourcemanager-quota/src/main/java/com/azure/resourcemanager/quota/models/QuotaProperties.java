@@ -7,7 +7,6 @@ package com.azure.resourcemanager.quota.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -200,12 +199,8 @@ public final class QuotaProperties implements JsonSerializable<QuotaProperties> 
      * @throws IOException If an error occurs while reading the QuotaProperties.
      */
     public static QuotaProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            QuotaProperties deserializedQuotaProperties = new QuotaProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.quota.implementation.ResourceManagerUtils.readObject(jsonReader,
+            QuotaProperties::new, (deserializedQuotaProperties, fieldName, reader) -> {
                 if ("limit".equals(fieldName)) {
                     deserializedQuotaProperties.limit = LimitJsonObject.fromJson(reader);
                 } else if ("unit".equals(fieldName)) {
@@ -223,9 +218,6 @@ public final class QuotaProperties implements JsonSerializable<QuotaProperties> 
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedQuotaProperties;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.elasticsan.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -94,12 +93,8 @@ public final class SkuLocationInfo implements JsonSerializable<SkuLocationInfo> 
      * @throws IOException If an error occurs while reading the SkuLocationInfo.
      */
     public static SkuLocationInfo fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SkuLocationInfo deserializedSkuLocationInfo = new SkuLocationInfo();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.elasticsan.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SkuLocationInfo::new, (deserializedSkuLocationInfo, fieldName, reader) -> {
                 if ("location".equals(fieldName)) {
                     deserializedSkuLocationInfo.location = reader.getString();
                 } else if ("zones".equals(fieldName)) {
@@ -111,9 +106,6 @@ public final class SkuLocationInfo implements JsonSerializable<SkuLocationInfo> 
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSkuLocationInfo;
-        });
+            });
     }
 }

@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -86,13 +85,9 @@ public final class CloudTieringVolumeFreeSpacePolicyStatus
      * @throws IOException If an error occurs while reading the CloudTieringVolumeFreeSpacePolicyStatus.
      */
     public static CloudTieringVolumeFreeSpacePolicyStatus fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CloudTieringVolumeFreeSpacePolicyStatus deserializedCloudTieringVolumeFreeSpacePolicyStatus
-                = new CloudTieringVolumeFreeSpacePolicyStatus();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storagesync.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CloudTieringVolumeFreeSpacePolicyStatus::new,
+            (deserializedCloudTieringVolumeFreeSpacePolicyStatus, fieldName, reader) -> {
                 if ("lastUpdatedTimestamp".equals(fieldName)) {
                     deserializedCloudTieringVolumeFreeSpacePolicyStatus.lastUpdatedTimestamp = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
@@ -105,9 +100,6 @@ public final class CloudTieringVolumeFreeSpacePolicyStatus
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCloudTieringVolumeFreeSpacePolicyStatus;
-        });
+            });
     }
 }

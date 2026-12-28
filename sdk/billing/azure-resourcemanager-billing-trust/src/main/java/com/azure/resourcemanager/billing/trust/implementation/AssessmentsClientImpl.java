@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.billing.trust.implementation;
 
+import static com.azure.resourcemanager.billing.trust.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.billing.trust.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.billing.trust.fluent.AssessmentsClient;
@@ -176,6 +177,8 @@ public final class AssessmentsClientImpl implements AssessmentsClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a Assessment.
      * 
@@ -187,11 +190,8 @@ public final class AssessmentsClientImpl implements AssessmentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AssessmentInner>> getWithResponseAsync(String resourceUri) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-                accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -208,31 +208,14 @@ public final class AssessmentsClientImpl implements AssessmentsClient {
         return getWithResponseAsync(resourceUri).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a Assessment.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a Assessment along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AssessmentInner> getWithResponse(String resourceUri, Context context) {
-        final String accept = "application/json";
-        return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, accept, context);
+        return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, APPLICATION_JSON,
+            context);
     }
 
-    /**
-     * Get a Assessment.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a Assessment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AssessmentInner get(String resourceUri) {
         return getWithResponse(resourceUri, Context.NONE).getValue();
@@ -252,12 +235,8 @@ public final class AssessmentsClientImpl implements AssessmentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceUri,
         AssessmentInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                resourceUri, contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            resourceUri, APPLICATION_JSON, APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -273,10 +252,7 @@ public final class AssessmentsClientImpl implements AssessmentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceUri, AssessmentInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-            contentType, accept, resource, Context.NONE);
+        return createOrUpdateWithResponse(resourceUri, resource, Context.NONE);
     }
 
     /**
@@ -294,10 +270,8 @@ public final class AssessmentsClientImpl implements AssessmentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceUri, AssessmentInner resource,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-            contentType, accept, resource, context);
+            APPLICATION_JSON, APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -319,37 +293,14 @@ public final class AssessmentsClientImpl implements AssessmentsClient {
             AssessmentInner.class, AssessmentInner.class, this.client.getContext());
     }
 
-    /**
-     * Create or update an Assessment. Long-running operation — returns 200 (replace) or 201 (create) with the
-     * `Azure-AsyncOperation` polling header on both responses.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a billing trust assessment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<AssessmentInner>, AssessmentInner> beginCreateOrUpdate(String resourceUri,
         AssessmentInner resource) {
-        Response<BinaryData> response = createOrUpdateWithResponse(resourceUri, resource);
-        return this.client.<AssessmentInner, AssessmentInner>getLroResult(response, AssessmentInner.class,
-            AssessmentInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceUri, resource, Context.NONE);
     }
 
-    /**
-     * Create or update an Assessment. Long-running operation — returns 200 (replace) or 201 (create) with the
-     * `Azure-AsyncOperation` polling header on both responses.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a billing trust assessment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<AssessmentInner>, AssessmentInner> beginCreateOrUpdate(String resourceUri,
         AssessmentInner resource, Context context) {
@@ -374,37 +325,16 @@ public final class AssessmentsClientImpl implements AssessmentsClient {
         return beginCreateOrUpdateAsync(resourceUri, resource).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create or update an Assessment. Long-running operation — returns 200 (replace) or 201 (create) with the
-     * `Azure-AsyncOperation` polling header on both responses.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a billing trust assessment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AssessmentInner createOrUpdate(String resourceUri, AssessmentInner resource) {
-        return beginCreateOrUpdate(resourceUri, resource).getFinalResult();
+        return createOrUpdate(resourceUri, resource, Context.NONE);
     }
 
-    /**
-     * Create or update an Assessment. Long-running operation — returns 200 (replace) or 201 (create) with the
-     * `Azure-AsyncOperation` polling header on both responses.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a billing trust assessment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AssessmentInner createOrUpdate(String resourceUri, AssessmentInner resource, Context context) {
-        return beginCreateOrUpdate(resourceUri, resource, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginCreateOrUpdate(resourceUri, resource, context));
     }
 
     /**
@@ -419,10 +349,9 @@ public final class AssessmentsClientImpl implements AssessmentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceUri) {
-        return FluxUtil
-            .withContext(
-                context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -437,7 +366,7 @@ public final class AssessmentsClientImpl implements AssessmentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceUri) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, Context.NONE);
+        return deleteWithResponse(resourceUri, Context.NONE);
     }
 
     /**
@@ -473,33 +402,13 @@ public final class AssessmentsClientImpl implements AssessmentsClient {
             this.client.getContext());
     }
 
-    /**
-     * Delete an assessment. Long-running operation — returns 202 + 204 + default with `Azure-AsyncOperation`
-     * (preferred) and `Location` polling headers.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceUri) {
-        Response<BinaryData> response = deleteWithResponse(resourceUri);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceUri, Context.NONE);
     }
 
-    /**
-     * Delete an assessment. Long-running operation — returns 202 + 204 + default with `Azure-AsyncOperation`
-     * (preferred) and `Location` polling headers.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceUri, Context context) {
         Response<BinaryData> response = deleteWithResponse(resourceUri, context);
@@ -521,33 +430,16 @@ public final class AssessmentsClientImpl implements AssessmentsClient {
         return beginDeleteAsync(resourceUri).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete an assessment. Long-running operation — returns 202 + 204 + default with `Azure-AsyncOperation`
-     * (preferred) and `Location` polling headers.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceUri) {
-        beginDelete(resourceUri).getFinalResult();
+        delete(resourceUri, Context.NONE);
     }
 
-    /**
-     * Delete an assessment. Long-running operation — returns 202 + 204 + default with `Azure-AsyncOperation`
-     * (preferred) and `Location` polling headers.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceUri, Context context) {
-        beginDelete(resourceUri, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(resourceUri, context));
     }
 
     /**
@@ -562,13 +454,11 @@ public final class AssessmentsClientImpl implements AssessmentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AssessmentInner>> listSinglePageAsync(String resourceUri) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-                accept, context))
-            .<PagedResponse<AssessmentInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -589,24 +479,6 @@ public final class AssessmentsClientImpl implements AssessmentsClient {
      * List Assessment resources by parent.
      * 
      * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Assessment list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<AssessmentInner> listSinglePage(String resourceUri) {
-        final String accept = "application/json";
-        Response<AssessmentListResult> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            resourceUri, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List Assessment resources by parent.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -615,37 +487,18 @@ public final class AssessmentsClientImpl implements AssessmentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AssessmentInner> listSinglePage(String resourceUri, Context context) {
-        final String accept = "application/json";
-        Response<AssessmentListResult> res
-            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<AssessmentListResult> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
+            resourceUri, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List Assessment resources by parent.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Assessment list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AssessmentInner> list(String resourceUri) {
-        return new PagedIterable<>(() -> listSinglePage(resourceUri), nextLink -> listNextSinglePage(nextLink));
+        return list(resourceUri, Context.NONE);
     }
 
-    /**
-     * List Assessment resources by parent.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Assessment list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AssessmentInner> list(String resourceUri, Context context) {
         return new PagedIterable<>(() -> listSinglePage(resourceUri, context),
@@ -664,11 +517,8 @@ public final class AssessmentsClientImpl implements AssessmentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<GenerateUploadTokenResponseInner>> listUploadTokenWithResponseAsync(String resourceUri) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listUploadToken(this.client.getEndpoint(), this.client.getApiVersion(),
-                resourceUri, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listUploadToken(this.client.getEndpoint(), this.client.getApiVersion(),
+            resourceUri, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -686,32 +536,14 @@ public final class AssessmentsClientImpl implements AssessmentsClient {
         return listUploadTokenWithResponseAsync(resourceUri).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Request a time-bound, principal-bound upload token for supplemental document uploads.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return response containing an upload token for supplemental document uploads along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<GenerateUploadTokenResponseInner> listUploadTokenWithResponse(String resourceUri, Context context) {
-        final String accept = "application/json";
-        return service.listUploadTokenSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, accept,
-            context);
+        return service.listUploadTokenSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
+            APPLICATION_JSON, context);
     }
 
-    /**
-     * Request a time-bound, principal-bound upload token for supplemental document uploads.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return response containing an upload token for supplemental document uploads.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public GenerateUploadTokenResponseInner listUploadToken(String resourceUri) {
         return listUploadTokenWithResponse(resourceUri, Context.NONE).getValue();
@@ -729,11 +561,10 @@ public final class AssessmentsClientImpl implements AssessmentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AssessmentInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<AssessmentInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -747,11 +578,7 @@ public final class AssessmentsClientImpl implements AssessmentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AssessmentInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<AssessmentListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -766,9 +593,8 @@ public final class AssessmentsClientImpl implements AssessmentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AssessmentInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
-        Response<AssessmentListResult> res = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<AssessmentListResult> res
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

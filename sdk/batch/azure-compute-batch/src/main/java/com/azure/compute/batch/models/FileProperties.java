@@ -156,7 +156,8 @@ public final class FileProperties implements JsonSerializable<FileProperties> {
                     lastModified = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else if ("contentLength".equals(fieldName)) {
-                    contentLength = reader.getNullable(nonNullReader -> Long.parseLong(nonNullReader.getString()));
+                    contentLength
+                        = Long.parseLong(com.azure.compute.batch.implementation.ClientUtils.readEncodedInteger(reader));
                 } else if ("creationTime".equals(fieldName)) {
                     creationTime = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.resiliencemanagement.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -106,12 +105,8 @@ public final class DrillResourceAttentionReason implements JsonSerializable<Dril
      * @throws IOException If an error occurs while reading the DrillResourceAttentionReason.
      */
     public static DrillResourceAttentionReason fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DrillResourceAttentionReason deserializedDrillResourceAttentionReason = new DrillResourceAttentionReason();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.resiliencemanagement.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DrillResourceAttentionReason::new, (deserializedDrillResourceAttentionReason, fieldName, reader) -> {
                 if ("faultRbacOnTargetResource".equals(fieldName)) {
                     deserializedDrillResourceAttentionReason.faultRbacOnTargetResource
                         = RBACState.fromString(reader.getString());
@@ -128,9 +123,6 @@ public final class DrillResourceAttentionReason implements JsonSerializable<Dril
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDrillResourceAttentionReason;
-        });
+            });
     }
 }

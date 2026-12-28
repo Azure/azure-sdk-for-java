@@ -7,7 +7,6 @@ package com.azure.resourcemanager.servicebus.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.servicebus.models.ProvisioningStateDR;
 import com.azure.resourcemanager.servicebus.models.RoleDisasterRecovery;
@@ -149,13 +148,8 @@ public final class ArmDisasterRecoveryProperties implements JsonSerializable<Arm
      * @throws IOException If an error occurs while reading the ArmDisasterRecoveryProperties.
      */
     public static ArmDisasterRecoveryProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ArmDisasterRecoveryProperties deserializedArmDisasterRecoveryProperties
-                = new ArmDisasterRecoveryProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.servicebus.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ArmDisasterRecoveryProperties::new, (deserializedArmDisasterRecoveryProperties, fieldName, reader) -> {
                 if ("provisioningState".equals(fieldName)) {
                     deserializedArmDisasterRecoveryProperties.provisioningState
                         = ProvisioningStateDR.fromString(reader.getString());
@@ -172,9 +166,6 @@ public final class ArmDisasterRecoveryProperties implements JsonSerializable<Arm
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedArmDisasterRecoveryProperties;
-        });
+            });
     }
 }

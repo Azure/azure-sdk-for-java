@@ -9,7 +9,6 @@ import com.azure.core.management.exception.ManagementError;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.hybridcompute.models.AvailablePatchCountByClassification;
 import com.azure.resourcemanager.hybridcompute.models.OsType;
@@ -196,13 +195,8 @@ public final class MachineAssessPatchesResultInner implements JsonSerializable<M
      * @throws IOException If an error occurs while reading the MachineAssessPatchesResultInner.
      */
     public static MachineAssessPatchesResultInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MachineAssessPatchesResultInner deserializedMachineAssessPatchesResultInner
-                = new MachineAssessPatchesResultInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.hybridcompute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            MachineAssessPatchesResultInner::new, (deserializedMachineAssessPatchesResultInner, fieldName, reader) -> {
                 if ("status".equals(fieldName)) {
                     deserializedMachineAssessPatchesResultInner.status
                         = PatchOperationStatus.fromString(reader.getString());
@@ -233,9 +227,6 @@ public final class MachineAssessPatchesResultInner implements JsonSerializable<M
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMachineAssessPatchesResultInner;
-        });
+            });
     }
 }

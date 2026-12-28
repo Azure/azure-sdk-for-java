@@ -10,6 +10,24 @@
 
 ### Other Changes
 
+## 2.63.3 (2026-12-11)
+
+### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-resourcemanager-authorization` from `2.54.1` to version `2.54.2`.
+- Upgraded `azure-resourcemanager-msi` from `2.55.1` to version `2.55.2`.
+- Upgraded `azure-resourcemanager-resources` from `2.56.1` to version `2.56.2`.
+- Upgraded `azure-resourcemanager-network` from `2.64.0` to version `2.64.1`.
+- Upgraded `azure-resourcemanager-storage` from `2.60.1` to version `2.60.2`.
+
+## 2.63.2 (2026-12-02)
+
+### Features Added
+
+- Package API versions: Compute to `2026-04-01`, ComputeDisk to `2026-03-02`, ComputeGallery to `2026-03-03`, and ComputeSku to `2021-07-01`.
+
 ## 2.63.1 (2026-11-02)
 
 ### Other Changes

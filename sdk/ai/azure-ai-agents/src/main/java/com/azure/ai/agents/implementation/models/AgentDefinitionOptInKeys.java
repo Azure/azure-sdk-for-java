@@ -9,6 +9,11 @@ package com.azure.ai.agents.implementation.models;
  */
 public enum AgentDefinitionOptInKeys {
     /**
+     * Enum value A2AAgents=V1Preview.
+     */
+    A2A_AGENTS_V1_PREVIEW("A2AAgents=V1Preview"),
+
+    /**
      * Enum value WorkflowAgents=V1Preview.
      */
     WORKFLOW_AGENTS_V1_PREVIEW("WorkflowAgents=V1Preview"),
@@ -42,6 +47,11 @@ public enum AgentDefinitionOptInKeys {
      * Enum value Skills=V1Preview.
      */
     SKILLS_V1_PREVIEW("Skills=V1Preview"),
+
+    /**
+     * Egress credential rules for hosted agents.
+     */
+    EGRESS_CREDENTIAL_RULES_V1_PREVIEW("EgressCredentialRules=V1Preview"),
 
     /**
      * The Microsoft Copilot V1 preview feature opt-in.

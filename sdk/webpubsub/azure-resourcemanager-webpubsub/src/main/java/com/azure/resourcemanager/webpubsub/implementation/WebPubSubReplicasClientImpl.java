@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.webpubsub.implementation;
 
+import static com.azure.resourcemanager.webpubsub.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.webpubsub.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,14 +27,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.webpubsub.fluent.WebPubSubReplicasClient;
@@ -200,6 +201,8 @@ public final class WebPubSubReplicasClientImpl implements WebPubSubReplicasClien
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get the replica and its properties.
      * 
@@ -214,11 +217,9 @@ public final class WebPubSubReplicasClientImpl implements WebPubSubReplicasClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ReplicaInner>> getWithResponseAsync(String resourceGroupName, String resourceName,
         String replicaName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, resourceName, replicaName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, replicaName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -238,37 +239,15 @@ public final class WebPubSubReplicasClientImpl implements WebPubSubReplicasClien
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get the replica and its properties.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the resource.
-     * @param replicaName The name of the replica.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the replica and its properties along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ReplicaInner> getWithResponse(String resourceGroupName, String resourceName, String replicaName,
         Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, resourceName, replicaName, accept, context);
+            resourceGroupName, resourceName, replicaName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get the replica and its properties.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the resource.
-     * @param replicaName The name of the replica.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the replica and its properties.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ReplicaInner get(String resourceGroupName, String resourceName, String replicaName) {
         return getWithResponse(resourceGroupName, resourceName, replicaName, Context.NONE).getValue();
@@ -290,13 +269,9 @@ public final class WebPubSubReplicasClientImpl implements WebPubSubReplicasClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String resourceName, String replicaName, ReplicaInner parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, resourceName, replicaName, contentType, accept,
-                parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, replicaName, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -314,11 +289,7 @@ public final class WebPubSubReplicasClientImpl implements WebPubSubReplicasClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String resourceName,
         String replicaName, ReplicaInner parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, resourceName, replicaName, contentType, accept,
-            parameters, Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, resourceName, replicaName, parameters, Context.NONE);
     }
 
     /**
@@ -337,11 +308,9 @@ public final class WebPubSubReplicasClientImpl implements WebPubSubReplicasClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String resourceName,
         String replicaName, ReplicaInner parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, resourceName, replicaName, contentType, accept,
-            parameters, context);
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, replicaName, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context);
     }
 
     /**
@@ -365,40 +334,14 @@ public final class WebPubSubReplicasClientImpl implements WebPubSubReplicasClien
             ReplicaInner.class, ReplicaInner.class, this.client.getContext());
     }
 
-    /**
-     * Create or update a replica.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the resource.
-     * @param replicaName The name of the replica.
-     * @param parameters Parameters for the create or update operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a class represent a replica resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ReplicaInner>, ReplicaInner> beginCreateOrUpdate(String resourceGroupName,
         String resourceName, String replicaName, ReplicaInner parameters) {
-        Response<BinaryData> response
-            = createOrUpdateWithResponse(resourceGroupName, resourceName, replicaName, parameters);
-        return this.client.<ReplicaInner, ReplicaInner>getLroResult(response, ReplicaInner.class, ReplicaInner.class,
-            Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, resourceName, replicaName, parameters, Context.NONE);
     }
 
-    /**
-     * Create or update a replica.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the resource.
-     * @param replicaName The name of the replica.
-     * @param parameters Parameters for the create or update operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a class represent a replica resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ReplicaInner>, ReplicaInner> beginCreateOrUpdate(String resourceGroupName,
         String resourceName, String replicaName, ReplicaInner parameters, Context context) {
@@ -427,41 +370,19 @@ public final class WebPubSubReplicasClientImpl implements WebPubSubReplicasClien
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create or update a replica.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the resource.
-     * @param replicaName The name of the replica.
-     * @param parameters Parameters for the create or update operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a class represent a replica resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ReplicaInner createOrUpdate(String resourceGroupName, String resourceName, String replicaName,
         ReplicaInner parameters) {
-        return beginCreateOrUpdate(resourceGroupName, resourceName, replicaName, parameters).getFinalResult();
+        return createOrUpdate(resourceGroupName, resourceName, replicaName, parameters, Context.NONE);
     }
 
-    /**
-     * Create or update a replica.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the resource.
-     * @param replicaName The name of the replica.
-     * @param parameters Parameters for the create or update operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a class represent a replica resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ReplicaInner createOrUpdate(String resourceGroupName, String resourceName, String replicaName,
         ReplicaInner parameters, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, resourceName, replicaName, parameters, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginCreateOrUpdate(resourceGroupName, resourceName, replicaName, parameters, context));
     }
 
     /**
@@ -480,13 +401,9 @@ public final class WebPubSubReplicasClientImpl implements WebPubSubReplicasClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String resourceName,
         String replicaName, ReplicaInner parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, resourceName, replicaName, contentType, accept,
-                parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, replicaName, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -504,11 +421,7 @@ public final class WebPubSubReplicasClientImpl implements WebPubSubReplicasClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String resourceName, String replicaName,
         ReplicaInner parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, resourceName, replicaName, contentType, accept,
-            parameters, Context.NONE);
+        return updateWithResponse(resourceGroupName, resourceName, replicaName, parameters, Context.NONE);
     }
 
     /**
@@ -527,11 +440,9 @@ public final class WebPubSubReplicasClientImpl implements WebPubSubReplicasClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String resourceName, String replicaName,
         ReplicaInner parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, resourceName, replicaName, contentType, accept,
-            parameters, context);
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, replicaName, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context);
     }
 
     /**
@@ -555,39 +466,14 @@ public final class WebPubSubReplicasClientImpl implements WebPubSubReplicasClien
             ReplicaInner.class, ReplicaInner.class, this.client.getContext());
     }
 
-    /**
-     * Operation to update an exiting replica.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the resource.
-     * @param replicaName The name of the replica.
-     * @param parameters Parameters for the update operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a class represent a replica resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ReplicaInner>, ReplicaInner> beginUpdate(String resourceGroupName, String resourceName,
         String replicaName, ReplicaInner parameters) {
-        Response<BinaryData> response = updateWithResponse(resourceGroupName, resourceName, replicaName, parameters);
-        return this.client.<ReplicaInner, ReplicaInner>getLroResult(response, ReplicaInner.class, ReplicaInner.class,
-            Context.NONE);
+        return beginUpdate(resourceGroupName, resourceName, replicaName, parameters, Context.NONE);
     }
 
-    /**
-     * Operation to update an exiting replica.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the resource.
-     * @param replicaName The name of the replica.
-     * @param parameters Parameters for the update operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a class represent a replica resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ReplicaInner>, ReplicaInner> beginUpdate(String resourceGroupName, String resourceName,
         String replicaName, ReplicaInner parameters, Context context) {
@@ -616,41 +502,19 @@ public final class WebPubSubReplicasClientImpl implements WebPubSubReplicasClien
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Operation to update an exiting replica.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the resource.
-     * @param replicaName The name of the replica.
-     * @param parameters Parameters for the update operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a class represent a replica resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ReplicaInner update(String resourceGroupName, String resourceName, String replicaName,
         ReplicaInner parameters) {
-        return beginUpdate(resourceGroupName, resourceName, replicaName, parameters).getFinalResult();
+        return update(resourceGroupName, resourceName, replicaName, parameters, Context.NONE);
     }
 
-    /**
-     * Operation to update an exiting replica.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the resource.
-     * @param replicaName The name of the replica.
-     * @param parameters Parameters for the update operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a class represent a replica resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ReplicaInner update(String resourceGroupName, String resourceName, String replicaName,
         ReplicaInner parameters, Context context) {
-        return beginUpdate(resourceGroupName, resourceName, replicaName, parameters, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginUpdate(resourceGroupName, resourceName, replicaName, parameters, context));
     }
 
     /**
@@ -667,10 +531,10 @@ public final class WebPubSubReplicasClientImpl implements WebPubSubReplicasClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String resourceName,
         String replicaName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, resourceName, replicaName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, resourceName, replicaName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -689,18 +553,7 @@ public final class WebPubSubReplicasClientImpl implements WebPubSubReplicasClien
         return deleteWithResponseAsync(resourceGroupName, resourceName, replicaName).flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Operation to delete a replica.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the resource.
-     * @param replicaName The name of the replica.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String resourceGroupName, String resourceName, String replicaName,
         Context context) {
@@ -708,16 +561,7 @@ public final class WebPubSubReplicasClientImpl implements WebPubSubReplicasClien
             this.client.getSubscriptionId(), resourceGroupName, resourceName, replicaName, context);
     }
 
-    /**
-     * Operation to delete a replica.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the resource.
-     * @param replicaName The name of the replica.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String resourceName, String replicaName) {
         deleteWithResponse(resourceGroupName, resourceName, replicaName, Context.NONE);
@@ -736,13 +580,12 @@ public final class WebPubSubReplicasClientImpl implements WebPubSubReplicasClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ReplicaInner>> listSinglePageAsync(String resourceGroupName, String resourceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, resourceName, accept, context))
-            .<PagedResponse<ReplicaInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, resourceName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -766,25 +609,6 @@ public final class WebPubSubReplicasClientImpl implements WebPubSubReplicasClien
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param resourceName The name of the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged collection of Replica items along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ReplicaInner> listSinglePage(String resourceGroupName, String resourceName) {
-        final String accept = "application/json";
-        Response<ReplicaList> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, resourceName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List all replicas belong to this resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the resource.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -793,40 +617,18 @@ public final class WebPubSubReplicasClientImpl implements WebPubSubReplicasClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ReplicaInner> listSinglePage(String resourceGroupName, String resourceName, Context context) {
-        final String accept = "application/json";
         Response<ReplicaList> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, resourceName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List all replicas belong to this resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged collection of Replica items as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ReplicaInner> list(String resourceGroupName, String resourceName) {
-        return new PagedIterable<>(() -> listSinglePage(resourceGroupName, resourceName),
-            nextLink -> listNextSinglePage(nextLink));
+        return list(resourceGroupName, resourceName, Context.NONE);
     }
 
-    /**
-     * List all replicas belong to this resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged collection of Replica items as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ReplicaInner> list(String resourceGroupName, String resourceName, Context context) {
         return new PagedIterable<>(() -> listSinglePage(resourceGroupName, resourceName, context),
@@ -847,10 +649,10 @@ public final class WebPubSubReplicasClientImpl implements WebPubSubReplicasClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> restartWithResponseAsync(String resourceGroupName, String resourceName,
         String replicaName) {
-        return FluxUtil
-            .withContext(context -> service.restart(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, resourceName, replicaName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.restart(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, resourceName, replicaName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -867,8 +669,7 @@ public final class WebPubSubReplicasClientImpl implements WebPubSubReplicasClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> restartWithResponse(String resourceGroupName, String resourceName,
         String replicaName) {
-        return service.restartSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, resourceName, replicaName, Context.NONE);
+        return restartWithResponse(resourceGroupName, resourceName, replicaName, Context.NONE);
     }
 
     /**
@@ -909,36 +710,14 @@ public final class WebPubSubReplicasClientImpl implements WebPubSubReplicasClien
             this.client.getContext());
     }
 
-    /**
-     * Operation to restart a replica.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the resource.
-     * @param replicaName The name of the replica.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginRestart(String resourceGroupName, String resourceName,
         String replicaName) {
-        Response<BinaryData> response = restartWithResponse(resourceGroupName, resourceName, replicaName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginRestart(resourceGroupName, resourceName, replicaName, Context.NONE);
     }
 
-    /**
-     * Operation to restart a replica.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the resource.
-     * @param replicaName The name of the replica.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginRestart(String resourceGroupName, String resourceName,
         String replicaName, Context context) {
@@ -963,35 +742,16 @@ public final class WebPubSubReplicasClientImpl implements WebPubSubReplicasClien
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Operation to restart a replica.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the resource.
-     * @param replicaName The name of the replica.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void restart(String resourceGroupName, String resourceName, String replicaName) {
-        beginRestart(resourceGroupName, resourceName, replicaName).getFinalResult();
+        restart(resourceGroupName, resourceName, replicaName, Context.NONE);
     }
 
-    /**
-     * Operation to restart a replica.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the resource.
-     * @param replicaName The name of the replica.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void restart(String resourceGroupName, String resourceName, String replicaName, Context context) {
-        beginRestart(resourceGroupName, resourceName, replicaName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginRestart(resourceGroupName, resourceName, replicaName, context));
     }
 
     /**
@@ -1006,11 +766,10 @@ public final class WebPubSubReplicasClientImpl implements WebPubSubReplicasClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ReplicaInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ReplicaInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1024,10 +783,7 @@ public final class WebPubSubReplicasClientImpl implements WebPubSubReplicasClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ReplicaInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<ReplicaList> res = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1042,9 +798,8 @@ public final class WebPubSubReplicasClientImpl implements WebPubSubReplicasClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ReplicaInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
-        Response<ReplicaList> res = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<ReplicaList> res
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

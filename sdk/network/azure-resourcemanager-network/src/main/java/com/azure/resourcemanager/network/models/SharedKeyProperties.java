@@ -7,7 +7,6 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -114,12 +113,8 @@ public final class SharedKeyProperties implements JsonSerializable<SharedKeyProp
      * @throws IOException If an error occurs while reading the SharedKeyProperties.
      */
     public static SharedKeyProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SharedKeyProperties deserializedSharedKeyProperties = new SharedKeyProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SharedKeyProperties::new, (deserializedSharedKeyProperties, fieldName, reader) -> {
                 if ("sharedKey".equals(fieldName)) {
                     deserializedSharedKeyProperties.sharedKey = reader.getString();
                 } else if ("sharedKeyLength".equals(fieldName)) {
@@ -130,9 +125,6 @@ public final class SharedKeyProperties implements JsonSerializable<SharedKeyProp
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSharedKeyProperties;
-        });
+            });
     }
 }

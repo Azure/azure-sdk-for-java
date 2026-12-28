@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.BinaryData;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -130,12 +129,8 @@ public final class ResourceReference implements JsonSerializable<ResourceReferen
      * @throws IOException If an error occurs while reading the ResourceReference.
      */
     public static ResourceReference fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ResourceReference deserializedResourceReference = new ResourceReference();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.resources.deployments.implementation.ResourceManagerUtils
+            .readObject(jsonReader, ResourceReference::new, (deserializedResourceReference, fieldName, reader) -> {
                 if ("id".equals(fieldName)) {
                     deserializedResourceReference.id = reader.getString();
                 } else if ("extension".equals(fieldName)) {
@@ -153,9 +148,6 @@ public final class ResourceReference implements JsonSerializable<ResourceReferen
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedResourceReference;
-        });
+            });
     }
 }

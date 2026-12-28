@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -218,12 +217,8 @@ public final class AzureStorageInfoValue implements JsonSerializable<AzureStorag
      * @throws IOException If an error occurs while reading the AzureStorageInfoValue.
      */
     public static AzureStorageInfoValue fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AzureStorageInfoValue deserializedAzureStorageInfoValue = new AzureStorageInfoValue();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AzureStorageInfoValue::new, (deserializedAzureStorageInfoValue, fieldName, reader) -> {
                 if ("type".equals(fieldName)) {
                     deserializedAzureStorageInfoValue.type = AzureStorageType.fromString(reader.getString());
                 } else if ("accountName".equals(fieldName)) {
@@ -241,9 +236,6 @@ public final class AzureStorageInfoValue implements JsonSerializable<AzureStorag
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAzureStorageInfoValue;
-        });
+            });
     }
 }

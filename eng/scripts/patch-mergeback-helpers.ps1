@@ -76,41 +76,6 @@ function Get-ChangelogEntry {
     }
 }
 
-function Resolve-PatchDependencyVersions {
-    param(
-        [Parameter(Mandatory = $true)][string]$ChangelogContent,
-        [Parameter(Mandatory = $true)][object]$Entry
-    )
-
-    $normalizedChangelog = $ChangelogContent -replace "`r`n", "`n"
-    $normalizedEntry = ($Entry.Content -replace "`r`n", "`n").TrimEnd()
-    $entryIndex = $normalizedChangelog.IndexOf($normalizedEntry, [System.StringComparison]::Ordinal)
-    if ($entryIndex -lt 0) {
-        throw "Patch entry '$($Entry.Version)' was not found in its source changelog."
-    }
-
-    $history = $normalizedChangelog.Substring($entryIndex + $normalizedEntry.Length)
-    $dependencyPattern = '(?m)^- Upgraded `(?<dependency>[^`]+)` from `(?<from>[^`]+)` to version `(?<to>[^`]+)`\.$'
-
-    return [regex]::Replace($normalizedEntry, $dependencyPattern, {
-        param($match)
-
-        $dependency = [regex]::Escape($match.Groups['dependency'].Value)
-        $historyPattern = "(?m)^- Upgraded ``$dependency`` from ``[^``]+`` to version ``(?<to>[^``]+)``\.$"
-        $previousUpgrade = [regex]::Match($history, $historyPattern)
-        if (-not $previousUpgrade.Success) {
-            return $match.Value
-        }
-
-        $previousVersion = $previousUpgrade.Groups['to'].Value
-        if ($previousVersion -eq $match.Groups['from'].Value) {
-            return $match.Value
-        }
-
-        return "- Upgraded ``$($match.Groups['dependency'].Value)`` from ``$previousVersion`` to version ``$($match.Groups['to'].Value)``."
-    })
-}
-
 function New-PatchChangelogContent {
     param([Parameter(Mandatory = $true)][object[]]$Entries)
 
@@ -123,6 +88,11 @@ function New-PatchChangelogContent {
     $lines.Add('')
 
     foreach ($entry in $Entries | Sort-Object Path) {
+        $content = ($entry.Content -replace "`r`n", "`n").TrimEnd()
+        if ($content -match '(?m)^- Upgraded `(?<dependency>[^`]+)` from `(?<version>[^`]+)` to version `\k<version>`\.$') {
+            throw "Patch changelog for '$($entry.Artifact)' ($($entry.Version)) lists '$($Matches.dependency)' as upgraded from and to '$($Matches.version)'."
+        }
+
         $metadata = [ordered]@{
             artifact = $entry.Artifact
             path = $entry.Path.Replace('\', '/')
@@ -131,7 +101,7 @@ function New-PatchChangelogContent {
 
         $lines.Add($script:PatchChangelogStartMarker)
         $lines.Add($metadata)
-        $lines.Add($entry.Content.TrimEnd())
+        $lines.Add($content)
         $lines.Add($script:PatchChangelogEndMarker)
         $lines.Add('')
     }
@@ -292,9 +262,12 @@ function Add-PatchChangelogEntry {
         return $Content
     }
 
-    $headingMatches = [regex]::Matches($Content, '(?m)^##\s+(?<version>\S+)\s+\([^)]+\)\s*$')
+    $headingMatches = [regex]::Matches($Content, '(?m)^##\s+(?<version>\S+)\s+\((?<status>[^)]+)\)\s*$')
     $insertIndex = $Content.Length
     foreach ($heading in $headingMatches) {
+        if ($heading.Groups['status'].Value -eq 'Unreleased') {
+            continue
+        }
         $headingVersion = $heading.Groups['version'].Value
         try {
             if ((Compare-PatchVersion -Left $headingVersion -Right $Entry.Version) -lt 0) {

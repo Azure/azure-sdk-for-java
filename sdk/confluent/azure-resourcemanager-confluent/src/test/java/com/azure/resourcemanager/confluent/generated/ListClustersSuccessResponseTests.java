@@ -13,37 +13,37 @@ public final class ListClustersSuccessResponseTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ListClustersSuccessResponse model = BinaryData.fromString(
-            "{\"value\":[{\"kind\":\"vtcqaqtdo\",\"properties\":{\"metadata\":{\"self\":\"xv\",\"resourceName\":\"xyslqbh\",\"createdTimestamp\":\"xoblytkbl\",\"updatedTimestamp\":\"ewwwfbkrvrnsv\",\"deletedTimestamp\":\"q\"},\"spec\":{\"name\":\"xc\",\"availability\":\"bfovasrruvwbhsq\",\"cloud\":\"ubcgjbirxb\",\"zone\":\"bsrfbj\",\"package\":\"ESSENTIALS\",\"region\":\"ssotftpv\",\"kafkaBootstrapEndpoint\":\"bexilzznfqqnv\",\"httpEndpoint\":\"mqtaruoujmkcjh\",\"apiEndpoint\":\"ytjrybnwjewgdr\",\"config\":{\"kind\":\"vnaenqpehindoyg\"},\"environment\":{\"id\":\"thnzd\",\"environment\":\"sl\",\"related\":\"ayqigynduhav\",\"resourceName\":\"lkthu\"},\"network\":{\"id\":\"olbgycduiertgccy\",\"environment\":\"aolps\",\"related\":\"qlfmmdnbb\",\"resourceName\":\"zpswiydmc\"},\"byok\":{\"id\":\"zdxss\",\"related\":\"bzmnvdfznud\",\"resourceName\":\"dvxzbncblylpst\"}},\"status\":{\"phase\":\"hxsrzdzucersc\",\"cku\":42562338}},\"id\":\"evfiwjmygt\",\"name\":\"sslswtmweriof\",\"type\":\"pyqs\"}],\"nextLink\":\"wab\"}")
+            "{\"value\":[{\"kind\":\"aaabjyvayff\",\"properties\":{\"metadata\":{\"self\":\"rtuzqogs\",\"resourceName\":\"nevfdnw\",\"createdTimestamp\":\"mewzsyyc\",\"updatedTimestamp\":\"zsoibjudpfrxtr\",\"deletedTimestamp\":\"zvaytdwkqbr\"},\"spec\":{\"name\":\"paxh\",\"availability\":\"iilivpdtiirqtd\",\"cloud\":\"axoruzfgsquy\",\"zone\":\"rxxle\",\"package\":\"ADVANCED\",\"region\":\"mxjezwlw\",\"kafkaBootstrapEndpoint\":\"xuqlcvydypat\",\"httpEndpoint\":\"oa\",\"apiEndpoint\":\"kniod\",\"config\":{\"kind\":\"ebwnujhe\"},\"environment\":{\"id\":\"bvdkcrodtjin\",\"environment\":\"jlfltkacjvefkdlf\",\"related\":\"kggkfpa\",\"resourceName\":\"owpulpq\"},\"network\":{\"id\":\"lsyxkqjnsjervt\",\"environment\":\"gxsds\",\"related\":\"e\",\"resourceName\":\"sbzkf\"},\"byok\":{\"id\":\"yvpnqicvinvkjj\",\"related\":\"xrbuukzclew\",\"resourceName\":\"mlwpazt\"}},\"status\":{\"phase\":\"fn\",\"cku\":2098727625}},\"id\":\"yfzqwhxxbu\",\"name\":\"qa\",\"type\":\"zfeqztppri\"},{\"kind\":\"xorjaltolmncwsob\",\"properties\":{\"metadata\":{\"self\":\"dbnw\",\"resourceName\":\"fhucqdpfuv\",\"createdTimestamp\":\"sbjjc\",\"updatedTimestamp\":\"vxb\",\"deletedTimestamp\":\"vudutncor\"},\"spec\":{\"name\":\"xqtvcofu\",\"availability\":\"lvkgju\",\"cloud\":\"dknnqvsazn\",\"zone\":\"tor\",\"package\":\"ADVANCED\",\"region\":\"sahmky\",\"kafkaBootstrapEndpoint\":\"rauwjuetaebu\",\"httpEndpoint\":\"vdmovsmzlxwabm\",\"apiEndpoint\":\"efkifr\",\"config\":{\"kind\":\"u\"},\"environment\":{\"id\":\"mqlgk\",\"environment\":\"tndoaongbjc\",\"related\":\"ujitcjedftww\",\"resourceName\":\"zkoj\"},\"network\":{\"id\":\"pzfoqoui\",\"environment\":\"bxarzgszufoxci\",\"related\":\"p\",\"resourceName\":\"oamciodh\"},\"byok\":{\"id\":\"zxkhnzbonlwnto\",\"related\":\"okdwb\",\"resourceName\":\"kszzcmrvexztv\"}},\"status\":{\"phase\":\"gsfraoyzkoow\",\"cku\":1422593899}},\"id\":\"guxawqaldsyuuxi\",\"name\":\"erqf\",\"type\":\"bw\"},{\"kind\":\"nkbykutwpfhp\",\"properties\":{\"metadata\":{\"self\":\"r\",\"resourceName\":\"dsnfdsdoakgtdl\",\"createdTimestamp\":\"kzevdlhewpusds\",\"updatedTimestamp\":\"wvogvbbejdc\",\"deletedTimestamp\":\"qqmoaku\"},\"spec\":{\"name\":\"jzrwrdgrtw\",\"availability\":\"nuuzkopbm\",\"cloud\":\"rfdwoyu\",\"zone\":\"ziuiefozbhdm\",\"package\":\"ESSENTIALS\",\"region\":\"zqhof\",\"kafkaBootstrapEndpoint\":\"maequiahxicslfa\",\"httpEndpoint\":\"z\",\"apiEndpoint\":\"yylhalnswhccsp\",\"config\":{\"kind\":\"ivwitqscywugg\"},\"environment\":{\"id\":\"uhczbwemh\",\"environment\":\"rsbrgzdwm\",\"related\":\"eypqwdxggicccn\",\"resourceName\":\"huexmk\"},\"network\":{\"id\":\"stvlzywemhzrnc\",\"environment\":\"tclusiypbsfgy\",\"related\":\"uslfead\",\"resourceName\":\"gq\"},\"byok\":{\"id\":\"hejhzisx\",\"related\":\"pelol\",\"resourceName\":\"vk\"}},\"status\":{\"phase\":\"qvujzraehtwdwrf\",\"cku\":575939452}},\"id\":\"byrcdlbhshfwp\",\"name\":\"acstwityk\",\"type\":\"evxccedcp\"}],\"nextLink\":\"dyodnwzxltj\"}")
             .toObject(ListClustersSuccessResponse.class);
-        Assertions.assertEquals("vtcqaqtdo", model.value().get(0).kind());
-        Assertions.assertEquals("xv", model.value().get(0).metadata().self());
-        Assertions.assertEquals("xyslqbh", model.value().get(0).metadata().resourceName());
-        Assertions.assertEquals("xoblytkbl", model.value().get(0).metadata().createdTimestamp());
-        Assertions.assertEquals("ewwwfbkrvrnsv", model.value().get(0).metadata().updatedTimestamp());
-        Assertions.assertEquals("q", model.value().get(0).metadata().deletedTimestamp());
-        Assertions.assertEquals("xc", model.value().get(0).spec().name());
-        Assertions.assertEquals("bfovasrruvwbhsq", model.value().get(0).spec().availability());
-        Assertions.assertEquals("ubcgjbirxb", model.value().get(0).spec().cloud());
-        Assertions.assertEquals("bsrfbj", model.value().get(0).spec().zone());
-        Assertions.assertEquals(Package.ESSENTIALS, model.value().get(0).spec().packageProperty());
-        Assertions.assertEquals("ssotftpv", model.value().get(0).spec().region());
-        Assertions.assertEquals("bexilzznfqqnv", model.value().get(0).spec().kafkaBootstrapEndpoint());
-        Assertions.assertEquals("mqtaruoujmkcjh", model.value().get(0).spec().httpEndpoint());
-        Assertions.assertEquals("ytjrybnwjewgdr", model.value().get(0).spec().apiEndpoint());
-        Assertions.assertEquals("vnaenqpehindoyg", model.value().get(0).spec().config().kind());
-        Assertions.assertEquals("thnzd", model.value().get(0).spec().environment().id());
-        Assertions.assertEquals("sl", model.value().get(0).spec().environment().environment());
-        Assertions.assertEquals("ayqigynduhav", model.value().get(0).spec().environment().related());
-        Assertions.assertEquals("lkthu", model.value().get(0).spec().environment().resourceName());
-        Assertions.assertEquals("olbgycduiertgccy", model.value().get(0).spec().network().id());
-        Assertions.assertEquals("aolps", model.value().get(0).spec().network().environment());
-        Assertions.assertEquals("qlfmmdnbb", model.value().get(0).spec().network().related());
-        Assertions.assertEquals("zpswiydmc", model.value().get(0).spec().network().resourceName());
-        Assertions.assertEquals("zdxss", model.value().get(0).spec().byok().id());
-        Assertions.assertEquals("bzmnvdfznud", model.value().get(0).spec().byok().related());
-        Assertions.assertEquals("dvxzbncblylpst", model.value().get(0).spec().byok().resourceName());
-        Assertions.assertEquals("hxsrzdzucersc", model.value().get(0).status().phase());
-        Assertions.assertEquals(42562338, model.value().get(0).status().cku());
-        Assertions.assertEquals("wab", model.nextLink());
+        Assertions.assertEquals("aaabjyvayff", model.value().get(0).kind());
+        Assertions.assertEquals("rtuzqogs", model.value().get(0).metadata().self());
+        Assertions.assertEquals("nevfdnw", model.value().get(0).metadata().resourceName());
+        Assertions.assertEquals("mewzsyyc", model.value().get(0).metadata().createdTimestamp());
+        Assertions.assertEquals("zsoibjudpfrxtr", model.value().get(0).metadata().updatedTimestamp());
+        Assertions.assertEquals("zvaytdwkqbr", model.value().get(0).metadata().deletedTimestamp());
+        Assertions.assertEquals("paxh", model.value().get(0).spec().name());
+        Assertions.assertEquals("iilivpdtiirqtd", model.value().get(0).spec().availability());
+        Assertions.assertEquals("axoruzfgsquy", model.value().get(0).spec().cloud());
+        Assertions.assertEquals("rxxle", model.value().get(0).spec().zone());
+        Assertions.assertEquals(Package.ADVANCED, model.value().get(0).spec().packageProperty());
+        Assertions.assertEquals("mxjezwlw", model.value().get(0).spec().region());
+        Assertions.assertEquals("xuqlcvydypat", model.value().get(0).spec().kafkaBootstrapEndpoint());
+        Assertions.assertEquals("oa", model.value().get(0).spec().httpEndpoint());
+        Assertions.assertEquals("kniod", model.value().get(0).spec().apiEndpoint());
+        Assertions.assertEquals("ebwnujhe", model.value().get(0).spec().config().kind());
+        Assertions.assertEquals("bvdkcrodtjin", model.value().get(0).spec().environment().id());
+        Assertions.assertEquals("jlfltkacjvefkdlf", model.value().get(0).spec().environment().environment());
+        Assertions.assertEquals("kggkfpa", model.value().get(0).spec().environment().related());
+        Assertions.assertEquals("owpulpq", model.value().get(0).spec().environment().resourceName());
+        Assertions.assertEquals("lsyxkqjnsjervt", model.value().get(0).spec().network().id());
+        Assertions.assertEquals("gxsds", model.value().get(0).spec().network().environment());
+        Assertions.assertEquals("e", model.value().get(0).spec().network().related());
+        Assertions.assertEquals("sbzkf", model.value().get(0).spec().network().resourceName());
+        Assertions.assertEquals("yvpnqicvinvkjj", model.value().get(0).spec().byok().id());
+        Assertions.assertEquals("xrbuukzclew", model.value().get(0).spec().byok().related());
+        Assertions.assertEquals("mlwpazt", model.value().get(0).spec().byok().resourceName());
+        Assertions.assertEquals("fn", model.value().get(0).status().phase());
+        Assertions.assertEquals(2098727625, model.value().get(0).status().cku());
+        Assertions.assertEquals("dyodnwzxltj", model.nextLink());
     }
 }

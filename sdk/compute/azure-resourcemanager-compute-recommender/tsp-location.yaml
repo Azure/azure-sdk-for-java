@@ -1,4 +1,4 @@
 directory: specification/compute/resource-manager/Microsoft.Compute/Recommender
-commit: 397bf665c4d649b98bcfaf239c4b0a526301a03a
+commit: 07dc4c52e66a1fea817e2a96a0f3281eab8f7d12
 repo: Azure/azure-rest-api-specs
 additionalDirectories: 

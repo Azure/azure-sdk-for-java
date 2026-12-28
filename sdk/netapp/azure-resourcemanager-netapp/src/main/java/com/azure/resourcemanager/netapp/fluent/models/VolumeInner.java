@@ -17,7 +17,6 @@ import com.azure.resourcemanager.netapp.models.AvsDataStore;
 import com.azure.resourcemanager.netapp.models.BreakthroughMode;
 import com.azure.resourcemanager.netapp.models.CoolAccessRetrievalPolicy;
 import com.azure.resourcemanager.netapp.models.CoolAccessTieringPolicy;
-import com.azure.resourcemanager.netapp.models.EnableSubvolumes;
 import com.azure.resourcemanager.netapp.models.EncryptionKeySource;
 import com.azure.resourcemanager.netapp.models.FileAccessLogs;
 import com.azure.resourcemanager.netapp.models.LargeVolumeType;
@@ -35,6 +34,7 @@ import com.azure.resourcemanager.netapp.models.VolumeNamespaceProperties;
 import com.azure.resourcemanager.netapp.models.VolumePropertiesDataProtection;
 import com.azure.resourcemanager.netapp.models.VolumePropertiesExportPolicy;
 import com.azure.resourcemanager.netapp.models.VolumeStorageToNetworkProximity;
+import com.azure.resourcemanager.netapp.models.WorkloadApplicationType;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
@@ -1352,31 +1352,6 @@ public final class VolumeInner extends Resource {
     }
 
     /**
-     * Get the enableSubvolumes property: Flag indicating whether subvolume operations are enabled on the volume
-     * Deprecated. Subvolume operations and this flag will be removed in a future API version.
-     * 
-     * @return the enableSubvolumes value.
-     */
-    public EnableSubvolumes enableSubvolumes() {
-        return this.innerProperties() == null ? null : this.innerProperties().enableSubvolumes();
-    }
-
-    /**
-     * Set the enableSubvolumes property: Flag indicating whether subvolume operations are enabled on the volume
-     * Deprecated. Subvolume operations and this flag will be removed in a future API version.
-     * 
-     * @param enableSubvolumes the enableSubvolumes value to set.
-     * @return the VolumeInner object itself.
-     */
-    public VolumeInner withEnableSubvolumes(EnableSubvolumes enableSubvolumes) {
-        if (this.innerProperties() == null) {
-            this.innerProperties = new VolumeProperties();
-        }
-        this.innerProperties().withEnableSubvolumes(enableSubvolumes);
-        return this;
-    }
-
-    /**
      * Get the provisionedAvailabilityZone property: The availability zone where the volume is provisioned. This refers
      * to the logical availability zone where the volume resides.
      * 
@@ -1524,6 +1499,29 @@ public final class VolumeInner extends Resource {
             this.innerProperties = new VolumeProperties();
         }
         this.innerProperties().withGeoNamespaceProperties(geoNamespaceProperties);
+        return this;
+    }
+
+    /**
+     * Get the workloadApplicationType property: Specifies the workload application type.
+     * 
+     * @return the workloadApplicationType value.
+     */
+    public WorkloadApplicationType workloadApplicationType() {
+        return this.innerProperties() == null ? null : this.innerProperties().workloadApplicationType();
+    }
+
+    /**
+     * Set the workloadApplicationType property: Specifies the workload application type.
+     * 
+     * @param workloadApplicationType the workloadApplicationType value to set.
+     * @return the VolumeInner object itself.
+     */
+    public VolumeInner withWorkloadApplicationType(WorkloadApplicationType workloadApplicationType) {
+        if (this.innerProperties() == null) {
+            this.innerProperties = new VolumeProperties();
+        }
+        this.innerProperties().withWorkloadApplicationType(workloadApplicationType);
         return this;
     }
 

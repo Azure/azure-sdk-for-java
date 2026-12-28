@@ -18,13 +18,11 @@ import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Base64;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.TreeMap;
 import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
@@ -44,9 +42,11 @@ import com.azure.spring.cloud.appconfiguration.config.implementation.feature.ent
 import com.azure.spring.cloud.appconfiguration.config.implementation.feature.entity.Variant;
 import com.azure.spring.cloud.appconfiguration.config.implementation.http.policy.FeatureFlagTracing;
 import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.MapperFeature;
 import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.SerializationFeature;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
@@ -88,12 +88,9 @@ class FeatureFlagClient {
             keyFilter = FEATURE_FLAG_PREFIX + customKeyFilter;
         }
 
-        List<String> labels = new ArrayList<>(Arrays.asList(labelFilter));
-        Collections.reverse(labels);
-
         Context featureFlagContext = context.addData("FeatureFlagTracing", tracing);
 
-        for (String label : labels) {
+        for (String label : labelFilter) {
             SettingSelector settingSelector = new SettingSelector().setKeyFilter(keyFilter).setLabelFilter(label);
 
             if (tagsFilter != null && !tagsFilter.isEmpty()) {
@@ -107,8 +104,13 @@ class FeatureFlagClient {
     }
 
     WatchedConfigurationSettings processFeatureFlags(WatchedConfigurationSettings features, String endpoint) {
+        processFeatureFlags(features.getConfigurationSettings(), endpoint);
+        return features;
+    }
+
+    void processFeatureFlags(List<ConfigurationSetting> features, String endpoint) {
         // Reading In Features
-        for (ConfigurationSetting setting : features.getConfigurationSettings()) {
+        for (ConfigurationSetting setting : features) {
             if (setting instanceof FeatureFlagConfigurationSetting
                 && FEATURE_FLAG_CONTENT_TYPE.equals(setting.getContentType())) {
                 FeatureFlagConfigurationSetting featureFlag = (FeatureFlagConfigurationSetting) setting;
@@ -121,7 +123,6 @@ class FeatureFlagClient {
                 }
             }
         }
-        return features;
     }
 
     /**
@@ -297,8 +298,9 @@ class FeatureFlagClient {
         if (variantsNode != null && variantsNode.isArray()) {
             variantsNode.forEach(variantNode -> {
                 if (variantNode.isObject()) {
-                    Map<String, Object> variantMap = new LinkedHashMap<>();
-                    variantNode.properties().iterator().forEachRemaining(entry -> variantMap.put(entry.getKey(), entry.getValue()));
+                    Map<String, Object> variantMap = CASE_INSENSITIVE_MAPPER.convertValue(variantNode,
+                        new TypeReference<Map<String, Object>>() {
+                        });
                     variantsValue.add(variantMap);
                 }
             });
@@ -312,10 +314,9 @@ class FeatureFlagClient {
             for (Map<String, Object> variant : sortedVariants) {
                 allocationId.append(Base64.getEncoder().encodeToString(((String) variant.get("name")).getBytes(StandardCharsets.UTF_8))).append(",");
                 Object configValue = variant.get("configuration_value");
-                if (configValue instanceof Map) {
-                    @SuppressWarnings("unchecked")
-                    Map<String, Object> configMap = (Map<String, Object>) configValue;
-                    allocationId.append(new TreeMap<>(configMap).toString());
+                if (configValue != null) {
+                    allocationId.append(CASE_INSENSITIVE_MAPPER.writer()
+                        .with(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS).writeValueAsString(configValue));
                 }
                 allocationId.append(";");
             }

@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.compute.implementation;
 
+import static com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -21,12 +25,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.compute.fluent.DiskRestorePointsClient;
@@ -126,52 +128,45 @@ public final class DiskRestorePointsClientImpl implements DiskRestorePointsClien
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    /**
-     * Get disk restorePoint resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param restorePointCollectionName The name of the restore point collection that the disk restore point belongs.
-     * @param vmRestorePointName The name of the vm restore point that the disk disk restore point belongs.
-     * @param diskRestorePointName The name of the DiskRestorePoint.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return disk restorePoint resource along with {@link Response} on successful completion of {@link Mono}.
-     */
+    private static final String TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_TWO = "2026-03-02";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<DiskRestorePointInner>> getWithResponseAsync(String resourceGroupName,
         String restorePointCollectionName, String vmRestorePointName, String diskRestorePointName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(restorePointCollectionName, "restorePointCollectionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (restorePointCollectionName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter restorePointCollectionName is required and cannot be null."));
+        if ((validationError = validateNotNull(vmRestorePointName, "vmRestorePointName")) != null) {
+            return Mono.error(validationError);
         }
-        if (vmRestorePointName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter vmRestorePointName is required and cannot be null."));
+        if ((validationError = validateNotNull(diskRestorePointName, "diskRestorePointName")) != null) {
+            return Mono.error(validationError);
         }
-        if (diskRestorePointName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter diskRestorePointName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-02";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, restorePointCollectionName, vmRestorePointName, diskRestorePointName, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_TWO,
+            this.client.getSubscriptionId(), resourceGroupName, restorePointCollectionName, vmRestorePointName,
+            diskRestorePointName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -190,49 +185,29 @@ public final class DiskRestorePointsClientImpl implements DiskRestorePointsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DiskRestorePointInner>> getWithResponseAsync(String resourceGroupName,
         String restorePointCollectionName, String vmRestorePointName, String diskRestorePointName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(restorePointCollectionName, "restorePointCollectionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (restorePointCollectionName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter restorePointCollectionName is required and cannot be null."));
+        if ((validationError = validateNotNull(vmRestorePointName, "vmRestorePointName")) != null) {
+            return Mono.error(validationError);
         }
-        if (vmRestorePointName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter vmRestorePointName is required and cannot be null."));
+        if ((validationError = validateNotNull(diskRestorePointName, "diskRestorePointName")) != null) {
+            return Mono.error(validationError);
         }
-        if (diskRestorePointName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter diskRestorePointName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-02";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-            restorePointCollectionName, vmRestorePointName, diskRestorePointName, accept, context);
+        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_TWO,
+            this.client.getSubscriptionId(), resourceGroupName, restorePointCollectionName, vmRestorePointName,
+            diskRestorePointName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get disk restorePoint resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param restorePointCollectionName The name of the restore point collection that the disk restore point belongs.
-     * @param vmRestorePointName The name of the vm restore point that the disk disk restore point belongs.
-     * @param diskRestorePointName The name of the DiskRestorePoint.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return disk restorePoint resource on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<DiskRestorePointInner> getAsync(String resourceGroupName, String restorePointCollectionName,
         String vmRestorePointName, String diskRestorePointName) {
@@ -240,19 +215,7 @@ public final class DiskRestorePointsClientImpl implements DiskRestorePointsClien
             diskRestorePointName).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get disk restorePoint resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param restorePointCollectionName The name of the restore point collection that the disk restore point belongs.
-     * @param vmRestorePointName The name of the vm restore point that the disk disk restore point belongs.
-     * @param diskRestorePointName The name of the DiskRestorePoint.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return disk restorePoint resource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DiskRestorePointInner> getWithResponse(String resourceGroupName, String restorePointCollectionName,
         String vmRestorePointName, String diskRestorePointName, Context context) {
@@ -260,18 +223,7 @@ public final class DiskRestorePointsClientImpl implements DiskRestorePointsClien
             diskRestorePointName, context).block();
     }
 
-    /**
-     * Get disk restorePoint resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param restorePointCollectionName The name of the restore point collection that the disk restore point belongs.
-     * @param vmRestorePointName The name of the vm restore point that the disk disk restore point belongs.
-     * @param diskRestorePointName The name of the DiskRestorePoint.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return disk restorePoint resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DiskRestorePointInner get(String resourceGroupName, String restorePointCollectionName,
         String vmRestorePointName, String diskRestorePointName) {
@@ -294,35 +246,26 @@ public final class DiskRestorePointsClientImpl implements DiskRestorePointsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DiskRestorePointInner>> listByRestorePointSinglePageAsync(String resourceGroupName,
         String restorePointCollectionName, String vmRestorePointName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(restorePointCollectionName, "restorePointCollectionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (restorePointCollectionName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter restorePointCollectionName is required and cannot be null."));
+        if ((validationError = validateNotNull(vmRestorePointName, "vmRestorePointName")) != null) {
+            return Mono.error(validationError);
         }
-        if (vmRestorePointName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter vmRestorePointName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-02";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByRestorePoint(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, restorePointCollectionName, vmRestorePointName,
-                accept, context))
-            .<PagedResponse<DiskRestorePointInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByRestorePoint(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_TWO,
+                    this.client.getSubscriptionId(), resourceGroupName, restorePointCollectionName, vmRestorePointName,
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -341,47 +284,28 @@ public final class DiskRestorePointsClientImpl implements DiskRestorePointsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DiskRestorePointInner>> listByRestorePointSinglePageAsync(String resourceGroupName,
         String restorePointCollectionName, String vmRestorePointName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(restorePointCollectionName, "restorePointCollectionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (restorePointCollectionName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter restorePointCollectionName is required and cannot be null."));
+        if ((validationError = validateNotNull(vmRestorePointName, "vmRestorePointName")) != null) {
+            return Mono.error(validationError);
         }
-        if (vmRestorePointName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter vmRestorePointName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-02";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
-            .listByRestorePoint(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, restorePointCollectionName, vmRestorePointName, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+            .listByRestorePoint(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_TWO,
+                this.client.getSubscriptionId(), resourceGroupName, restorePointCollectionName, vmRestorePointName,
+                APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    /**
-     * Lists diskRestorePoints under a vmRestorePoint.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param restorePointCollectionName The name of the restore point collection that the disk restore point belongs.
-     * @param vmRestorePointName The name of the vm restore point that the disk disk restore point belongs.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the List Disk Restore Points operation response as paginated response with {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<DiskRestorePointInner> listByRestorePointAsync(String resourceGroupName,
         String restorePointCollectionName, String vmRestorePointName) {
@@ -409,17 +333,7 @@ public final class DiskRestorePointsClientImpl implements DiskRestorePointsClien
             vmRestorePointName, context), nextLink -> listByRestorePointNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * Lists diskRestorePoints under a vmRestorePoint.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param restorePointCollectionName The name of the restore point collection that the disk restore point belongs.
-     * @param vmRestorePointName The name of the vm restore point that the disk disk restore point belongs.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the List Disk Restore Points operation response as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DiskRestorePointInner> listByRestorePoint(String resourceGroupName,
         String restorePointCollectionName, String vmRestorePointName) {
@@ -427,18 +341,7 @@ public final class DiskRestorePointsClientImpl implements DiskRestorePointsClien
             listByRestorePointAsync(resourceGroupName, restorePointCollectionName, vmRestorePointName));
     }
 
-    /**
-     * Lists diskRestorePoints under a vmRestorePoint.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param restorePointCollectionName The name of the restore point collection that the disk restore point belongs.
-     * @param vmRestorePointName The name of the vm restore point that the disk disk restore point belongs.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the List Disk Restore Points operation response as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DiskRestorePointInner> listByRestorePoint(String resourceGroupName,
         String restorePointCollectionName, String vmRestorePointName, Context context) {
@@ -446,61 +349,37 @@ public final class DiskRestorePointsClientImpl implements DiskRestorePointsClien
             listByRestorePointAsync(resourceGroupName, restorePointCollectionName, vmRestorePointName, context));
     }
 
-    /**
-     * Grants access to a diskRestorePoint.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param restorePointCollectionName The name of the restore point collection that the disk restore point belongs.
-     * @param vmRestorePointName The name of the vm restore point that the disk disk restore point belongs.
-     * @param diskRestorePointName The name of the DiskRestorePoint.
-     * @param grantAccessData Access data object supplied in the body of the get disk access operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a disk access SAS uri along with {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> grantAccessWithResponseAsync(String resourceGroupName,
         String restorePointCollectionName, String vmRestorePointName, String diskRestorePointName,
         GrantAccessData grantAccessData) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(restorePointCollectionName, "restorePointCollectionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (restorePointCollectionName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter restorePointCollectionName is required and cannot be null."));
+        if ((validationError = validateNotNull(vmRestorePointName, "vmRestorePointName")) != null) {
+            return Mono.error(validationError);
         }
-        if (vmRestorePointName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter vmRestorePointName is required and cannot be null."));
+        if ((validationError = validateNotNull(diskRestorePointName, "diskRestorePointName")) != null) {
+            return Mono.error(validationError);
         }
-        if (diskRestorePointName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter diskRestorePointName is required and cannot be null."));
-        }
-        if (grantAccessData == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter grantAccessData is required and cannot be null."));
+        if ((validationError = validateNotNull(grantAccessData, "grantAccessData")) != null) {
+            return Mono.error(validationError);
         } else {
             grantAccessData.validate();
         }
-        final String apiVersion = "2026-03-02";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.grantAccess(this.client.getEndpoint(), apiVersion,
+        return withContext(
+            context -> service.grantAccess(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_TWO,
                 this.client.getSubscriptionId(), resourceGroupName, restorePointCollectionName, vmRestorePointName,
-                diskRestorePointName, contentType, accept, grantAccessData, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                diskRestorePointName, APPLICATION_JSON, APPLICATION_JSON, grantAccessData, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -521,58 +400,34 @@ public final class DiskRestorePointsClientImpl implements DiskRestorePointsClien
     private Mono<Response<Flux<ByteBuffer>>> grantAccessWithResponseAsync(String resourceGroupName,
         String restorePointCollectionName, String vmRestorePointName, String diskRestorePointName,
         GrantAccessData grantAccessData, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(restorePointCollectionName, "restorePointCollectionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (restorePointCollectionName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter restorePointCollectionName is required and cannot be null."));
+        if ((validationError = validateNotNull(vmRestorePointName, "vmRestorePointName")) != null) {
+            return Mono.error(validationError);
         }
-        if (vmRestorePointName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter vmRestorePointName is required and cannot be null."));
+        if ((validationError = validateNotNull(diskRestorePointName, "diskRestorePointName")) != null) {
+            return Mono.error(validationError);
         }
-        if (diskRestorePointName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter diskRestorePointName is required and cannot be null."));
-        }
-        if (grantAccessData == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter grantAccessData is required and cannot be null."));
+        if ((validationError = validateNotNull(grantAccessData, "grantAccessData")) != null) {
+            return Mono.error(validationError);
         } else {
             grantAccessData.validate();
         }
-        final String apiVersion = "2026-03-02";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.grantAccess(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, restorePointCollectionName, vmRestorePointName, diskRestorePointName, contentType,
-            accept, grantAccessData, context);
+        return service.grantAccess(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_TWO,
+            this.client.getSubscriptionId(), resourceGroupName, restorePointCollectionName, vmRestorePointName,
+            diskRestorePointName, APPLICATION_JSON, APPLICATION_JSON, grantAccessData, context);
     }
 
-    /**
-     * Grants access to a diskRestorePoint.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param restorePointCollectionName The name of the restore point collection that the disk restore point belongs.
-     * @param vmRestorePointName The name of the vm restore point that the disk disk restore point belongs.
-     * @param diskRestorePointName The name of the DiskRestorePoint.
-     * @param grantAccessData Access data object supplied in the body of the get disk access operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of a disk access SAS uri.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<AccessUriInner>, AccessUriInner> beginGrantAccessAsync(String resourceGroupName,
         String restorePointCollectionName, String vmRestorePointName, String diskRestorePointName,
@@ -608,19 +463,7 @@ public final class DiskRestorePointsClientImpl implements DiskRestorePointsClien
             AccessUriInner.class, AccessUriInner.class, context);
     }
 
-    /**
-     * Grants access to a diskRestorePoint.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param restorePointCollectionName The name of the restore point collection that the disk restore point belongs.
-     * @param vmRestorePointName The name of the vm restore point that the disk disk restore point belongs.
-     * @param diskRestorePointName The name of the DiskRestorePoint.
-     * @param grantAccessData Access data object supplied in the body of the get disk access operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a disk access SAS uri.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<AccessUriInner>, AccessUriInner> beginGrantAccess(String resourceGroupName,
         String restorePointCollectionName, String vmRestorePointName, String diskRestorePointName,
@@ -631,20 +474,7 @@ public final class DiskRestorePointsClientImpl implements DiskRestorePointsClien
             .getSyncPoller();
     }
 
-    /**
-     * Grants access to a diskRestorePoint.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param restorePointCollectionName The name of the restore point collection that the disk restore point belongs.
-     * @param vmRestorePointName The name of the vm restore point that the disk disk restore point belongs.
-     * @param diskRestorePointName The name of the DiskRestorePoint.
-     * @param grantAccessData Access data object supplied in the body of the get disk access operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a disk access SAS uri.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<AccessUriInner>, AccessUriInner> beginGrantAccess(String resourceGroupName,
         String restorePointCollectionName, String vmRestorePointName, String diskRestorePointName,
@@ -655,19 +485,7 @@ public final class DiskRestorePointsClientImpl implements DiskRestorePointsClien
             .getSyncPoller();
     }
 
-    /**
-     * Grants access to a diskRestorePoint.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param restorePointCollectionName The name of the restore point collection that the disk restore point belongs.
-     * @param vmRestorePointName The name of the vm restore point that the disk disk restore point belongs.
-     * @param diskRestorePointName The name of the DiskRestorePoint.
-     * @param grantAccessData Access data object supplied in the body of the get disk access operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a disk access SAS uri on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<AccessUriInner> grantAccessAsync(String resourceGroupName, String restorePointCollectionName,
         String vmRestorePointName, String diskRestorePointName, GrantAccessData grantAccessData) {
@@ -696,19 +514,7 @@ public final class DiskRestorePointsClientImpl implements DiskRestorePointsClien
             diskRestorePointName, grantAccessData, context).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Grants access to a diskRestorePoint.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param restorePointCollectionName The name of the restore point collection that the disk restore point belongs.
-     * @param vmRestorePointName The name of the vm restore point that the disk disk restore point belongs.
-     * @param diskRestorePointName The name of the DiskRestorePoint.
-     * @param grantAccessData Access data object supplied in the body of the get disk access operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a disk access SAS uri.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AccessUriInner grantAccess(String resourceGroupName, String restorePointCollectionName,
         String vmRestorePointName, String diskRestorePointName, GrantAccessData grantAccessData) {
@@ -716,20 +522,7 @@ public final class DiskRestorePointsClientImpl implements DiskRestorePointsClien
             grantAccessData).block();
     }
 
-    /**
-     * Grants access to a diskRestorePoint.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param restorePointCollectionName The name of the restore point collection that the disk restore point belongs.
-     * @param vmRestorePointName The name of the vm restore point that the disk disk restore point belongs.
-     * @param diskRestorePointName The name of the DiskRestorePoint.
-     * @param grantAccessData Access data object supplied in the body of the get disk access operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a disk access SAS uri.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AccessUriInner grantAccess(String resourceGroupName, String restorePointCollectionName,
         String vmRestorePointName, String diskRestorePointName, GrantAccessData grantAccessData, Context context) {
@@ -737,51 +530,30 @@ public final class DiskRestorePointsClientImpl implements DiskRestorePointsClien
             grantAccessData, context).block();
     }
 
-    /**
-     * Revokes access to a diskRestorePoint.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param restorePointCollectionName The name of the restore point collection that the disk restore point belongs.
-     * @param vmRestorePointName The name of the vm restore point that the disk disk restore point belongs.
-     * @param diskRestorePointName The name of the DiskRestorePoint.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> revokeAccessWithResponseAsync(String resourceGroupName,
         String restorePointCollectionName, String vmRestorePointName, String diskRestorePointName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(restorePointCollectionName, "restorePointCollectionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (restorePointCollectionName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter restorePointCollectionName is required and cannot be null."));
+        if ((validationError = validateNotNull(vmRestorePointName, "vmRestorePointName")) != null) {
+            return Mono.error(validationError);
         }
-        if (vmRestorePointName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter vmRestorePointName is required and cannot be null."));
+        if ((validationError = validateNotNull(diskRestorePointName, "diskRestorePointName")) != null) {
+            return Mono.error(validationError);
         }
-        if (diskRestorePointName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter diskRestorePointName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-02";
-        return FluxUtil
-            .withContext(
-                context -> service.revokeAccess(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                    resourceGroupName, restorePointCollectionName, vmRestorePointName, diskRestorePointName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.revokeAccess(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_TWO, this.client.getSubscriptionId(), resourceGroupName,
+            restorePointCollectionName, vmRestorePointName, diskRestorePointName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -800,48 +572,29 @@ public final class DiskRestorePointsClientImpl implements DiskRestorePointsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> revokeAccessWithResponseAsync(String resourceGroupName,
         String restorePointCollectionName, String vmRestorePointName, String diskRestorePointName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(restorePointCollectionName, "restorePointCollectionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (restorePointCollectionName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter restorePointCollectionName is required and cannot be null."));
+        if ((validationError = validateNotNull(vmRestorePointName, "vmRestorePointName")) != null) {
+            return Mono.error(validationError);
         }
-        if (vmRestorePointName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter vmRestorePointName is required and cannot be null."));
+        if ((validationError = validateNotNull(diskRestorePointName, "diskRestorePointName")) != null) {
+            return Mono.error(validationError);
         }
-        if (diskRestorePointName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter diskRestorePointName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-02";
         context = this.client.mergeContext(context);
-        return service.revokeAccess(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, restorePointCollectionName, vmRestorePointName, diskRestorePointName, context);
+        return service.revokeAccess(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_TWO,
+            this.client.getSubscriptionId(), resourceGroupName, restorePointCollectionName, vmRestorePointName,
+            diskRestorePointName, context);
     }
 
-    /**
-     * Revokes access to a diskRestorePoint.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param restorePointCollectionName The name of the restore point collection that the disk restore point belongs.
-     * @param vmRestorePointName The name of the vm restore point that the disk disk restore point belongs.
-     * @param diskRestorePointName The name of the DiskRestorePoint.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginRevokeAccessAsync(String resourceGroupName,
         String restorePointCollectionName, String vmRestorePointName, String diskRestorePointName) {
@@ -874,18 +627,7 @@ public final class DiskRestorePointsClientImpl implements DiskRestorePointsClien
             context);
     }
 
-    /**
-     * Revokes access to a diskRestorePoint.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param restorePointCollectionName The name of the restore point collection that the disk restore point belongs.
-     * @param vmRestorePointName The name of the vm restore point that the disk disk restore point belongs.
-     * @param diskRestorePointName The name of the DiskRestorePoint.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginRevokeAccess(String resourceGroupName,
         String restorePointCollectionName, String vmRestorePointName, String diskRestorePointName) {
@@ -895,19 +637,7 @@ public final class DiskRestorePointsClientImpl implements DiskRestorePointsClien
             .getSyncPoller();
     }
 
-    /**
-     * Revokes access to a diskRestorePoint.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param restorePointCollectionName The name of the restore point collection that the disk restore point belongs.
-     * @param vmRestorePointName The name of the vm restore point that the disk disk restore point belongs.
-     * @param diskRestorePointName The name of the DiskRestorePoint.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginRevokeAccess(String resourceGroupName,
         String restorePointCollectionName, String vmRestorePointName, String diskRestorePointName, Context context) {
@@ -917,18 +647,7 @@ public final class DiskRestorePointsClientImpl implements DiskRestorePointsClien
             .getSyncPoller();
     }
 
-    /**
-     * Revokes access to a diskRestorePoint.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param restorePointCollectionName The name of the restore point collection that the disk restore point belongs.
-     * @param vmRestorePointName The name of the vm restore point that the disk disk restore point belongs.
-     * @param diskRestorePointName The name of the DiskRestorePoint.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> revokeAccessAsync(String resourceGroupName, String restorePointCollectionName,
         String vmRestorePointName, String diskRestorePointName) {
@@ -956,17 +675,7 @@ public final class DiskRestorePointsClientImpl implements DiskRestorePointsClien
             diskRestorePointName, context).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Revokes access to a diskRestorePoint.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param restorePointCollectionName The name of the restore point collection that the disk restore point belongs.
-     * @param vmRestorePointName The name of the vm restore point that the disk disk restore point belongs.
-     * @param diskRestorePointName The name of the DiskRestorePoint.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void revokeAccess(String resourceGroupName, String restorePointCollectionName, String vmRestorePointName,
         String diskRestorePointName) {
@@ -974,18 +683,7 @@ public final class DiskRestorePointsClientImpl implements DiskRestorePointsClien
             .block();
     }
 
-    /**
-     * Revokes access to a diskRestorePoint.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param restorePointCollectionName The name of the restore point collection that the disk restore point belongs.
-     * @param vmRestorePointName The name of the vm restore point that the disk disk restore point belongs.
-     * @param diskRestorePointName The name of the DiskRestorePoint.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void revokeAccess(String resourceGroupName, String restorePointCollectionName, String vmRestorePointName,
         String diskRestorePointName, Context context) {
@@ -1005,20 +703,17 @@ public final class DiskRestorePointsClientImpl implements DiskRestorePointsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DiskRestorePointInner>> listByRestorePointNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByRestorePointNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<DiskRestorePointInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByRestorePointNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1035,17 +730,15 @@ public final class DiskRestorePointsClientImpl implements DiskRestorePointsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DiskRestorePointInner>> listByRestorePointNextSinglePageAsync(String nextLink,
         Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listByRestorePointNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listByRestorePointNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

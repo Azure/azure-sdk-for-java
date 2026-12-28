@@ -7,7 +7,6 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -110,13 +109,8 @@ public final class GalleryImageVersionUefiSettings implements JsonSerializable<G
      * @throws IOException If an error occurs while reading the GalleryImageVersionUefiSettings.
      */
     public static GalleryImageVersionUefiSettings fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            GalleryImageVersionUefiSettings deserializedGalleryImageVersionUefiSettings
-                = new GalleryImageVersionUefiSettings();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            GalleryImageVersionUefiSettings::new, (deserializedGalleryImageVersionUefiSettings, fieldName, reader) -> {
                 if ("signatureTemplateNames".equals(fieldName)) {
                     List<UefiSignatureTemplateName> signatureTemplateNames
                         = reader.readArray(reader1 -> UefiSignatureTemplateName.fromString(reader1.getString()));
@@ -127,9 +121,6 @@ public final class GalleryImageVersionUefiSettings implements JsonSerializable<G
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedGalleryImageVersionUefiSettings;
-        });
+            });
     }
 }

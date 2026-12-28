@@ -7,7 +7,6 @@ package com.azure.resourcemanager.networkcloud.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -94,12 +93,8 @@ public final class RacksPatchProperties implements JsonSerializable<RacksPatchPr
      * @throws IOException If an error occurs while reading the RacksPatchProperties.
      */
     public static RacksPatchProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RacksPatchProperties deserializedRacksPatchProperties = new RacksPatchProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.networkcloud.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RacksPatchProperties::new, (deserializedRacksPatchProperties, fieldName, reader) -> {
                 if ("rackLocation".equals(fieldName)) {
                     deserializedRacksPatchProperties.rackLocation = reader.getString();
                 } else if ("rackSerialNumber".equals(fieldName)) {
@@ -107,9 +102,6 @@ public final class RacksPatchProperties implements JsonSerializable<RacksPatchPr
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRacksPatchProperties;
-        });
+            });
     }
 }

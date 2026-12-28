@@ -9,7 +9,7 @@ package com.azure.resourcemanager.azurestackhci.generated;
  */
 public final class EdgeMachineDiskJobsListSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineDiskJobs_List.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineDiskJobs_List.json
      */
     /**
      * Sample code: EdgeMachineDiskJobs_List.

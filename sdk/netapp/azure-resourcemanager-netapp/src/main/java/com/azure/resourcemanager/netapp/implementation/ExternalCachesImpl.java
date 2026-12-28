@@ -49,9 +49,7 @@ public final class ExternalCachesImpl implements ExternalCaches {
 
     public PagedIterable<ExternalCache> listByParent(String resourceGroupName, String externalClusterName,
         String externalSvmName) {
-        PagedIterable<ExternalCacheInner> inner
-            = this.serviceClient().listByParent(resourceGroupName, externalClusterName, externalSvmName);
-        return ResourceManagerUtils.mapPage(inner, inner1 -> new ExternalCacheImpl(inner1, this.manager()));
+        return this.listByParent(resourceGroupName, externalClusterName, externalSvmName, Context.NONE);
     }
 
     public PagedIterable<ExternalCache> listByParent(String resourceGroupName, String externalClusterName,

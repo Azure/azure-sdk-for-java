@@ -11,27 +11,59 @@ import com.nimbusds.jose.jwk.JWK;
 import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jose.util.Base64URL;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.autoconfigure.AutoConfigurations;
-import org.springframework.boot.http.converter.autoconfigure.HttpMessageConvertersAutoConfiguration;
-import org.springframework.boot.restclient.autoconfigure.RestTemplateAutoConfiguration;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.boot.restclient.RestClientCustomizer;
+import org.springframework.boot.restclient.RestTemplateBuilder;
+import org.springframework.boot.restclient.autoconfigure.RestClientBuilderConfigurer;
 import org.springframework.boot.test.context.runner.WebApplicationContextRunner;
 import org.springframework.core.convert.converter.Converter;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.http.MediaType;
+import org.springframework.http.client.ClientHttpRequestFactory;
+import org.springframework.mock.http.client.MockClientHttpResponse;
+import org.springframework.security.authentication.TestingAuthenticationToken;
 import org.springframework.security.oauth2.client.JwtBearerOAuth2AuthorizedClientProvider;
+import org.springframework.security.oauth2.client.OAuth2AuthorizationContext;
+import org.springframework.security.oauth2.client.OAuth2AuthorizedClient;
+import org.springframework.security.oauth2.client.RefreshTokenOAuth2AuthorizedClientProvider;
 import org.springframework.security.oauth2.client.endpoint.JwtBearerGrantRequest;
 import org.springframework.security.oauth2.client.endpoint.OAuth2AccessTokenResponseClient;
+import org.springframework.security.oauth2.client.endpoint.OAuth2AuthorizationCodeGrantRequest;
 import org.springframework.security.oauth2.client.endpoint.RestClientJwtBearerTokenResponseClient;
 import org.springframework.security.oauth2.client.registration.ClientRegistration;
 import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.security.oauth2.client.web.OAuth2AuthorizedClientRepository;
+import org.springframework.security.oauth2.core.AuthorizationGrantType;
+import org.springframework.security.oauth2.core.OAuth2AccessToken;
+import org.springframework.security.oauth2.core.OAuth2AuthorizationException;
+import org.springframework.security.oauth2.core.OAuth2RefreshToken;
+import org.springframework.security.oauth2.core.endpoint.OAuth2AccessTokenResponse;
+import org.springframework.security.oauth2.core.endpoint.OAuth2AuthorizationExchange;
+import org.springframework.security.oauth2.core.endpoint.OAuth2AuthorizationRequest;
+import org.springframework.security.oauth2.core.endpoint.OAuth2AuthorizationResponse;
 import org.springframework.security.oauth2.core.endpoint.OAuth2ParameterNames;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.util.MultiValueMap;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.RestClient;
 
+import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import java.util.Arrays;
+import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static com.azure.spring.cloud.autoconfigure.implementation.aad.RestTemplateTestUtil.assertRestTemplateWellConfigured;
+import static com.azure.spring.cloud.autoconfigure.implementation.aad.RestTemplateTestUtil.assertTokenClientRequestFactories;
+import static com.azure.spring.cloud.autoconfigure.implementation.aad.RestTemplateTestUtil.authorizationCodeTokenClient;
+import static com.azure.spring.cloud.autoconfigure.implementation.aad.WebApplicationContextRunnerUtils.aadHttpAutoConfigurations;
+import static com.azure.spring.cloud.autoconfigure.implementation.aad.configuration.RestTemplateProxyCustomizerTestConfiguration.FACTORY;
+import static com.azure.spring.cloud.autoconfigure.implementation.aad.WebApplicationContextRunnerUtils.modernHttpWebApplicationContextRunner;
 import static com.azure.spring.cloud.autoconfigure.implementation.aad.WebApplicationContextRunnerUtils.oauthClientAndResourceServerRunner;
 import static com.azure.spring.cloud.autoconfigure.implementation.aad.WebApplicationContextRunnerUtils.resourceServerContextRunner;
 import static com.azure.spring.cloud.autoconfigure.implementation.aad.WebApplicationContextRunnerUtils.resourceServerWithOboContextRunner;
@@ -43,15 +75,18 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.content;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.header;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
 class AadOAuth2ClientConfigurationTests {
 
     @Test
     void testWithoutAnyPropertiesSet() {
         new WebApplicationContextRunner()
-            .withConfiguration(AutoConfigurations.of(
-                HttpMessageConvertersAutoConfiguration.class,
-                RestTemplateAutoConfiguration.class))
+            .withConfiguration(aadHttpAutoConfigurations())
             .withUserConfiguration(AadOAuth2ClientConfiguration.class)
             .run(context -> {
                 assertThat(context).doesNotHaveBean(AadAuthenticationProperties.class);
@@ -221,6 +256,130 @@ class AadOAuth2ClientConfigurationTests {
                 assertThat(parameters).containsEntry("requested_token_use", Arrays.asList("on_behalf_of"));
                 assertThat(parameters).containsKey(OAuth2ParameterNames.CLIENT_ASSERTION_TYPE);
                 verify(jwkResolver).resolve(clientRepository.findByRegistrationId("graph"));
+            });
+    }
+
+    @ParameterizedTest(name = "Boot RestTemplateBuilder present: {0}")
+    @ValueSource(booleans = {false, true})
+    @SuppressWarnings("removal")
+    void tokenClientsUseModernTransportWithOrWithoutBootRestTemplateBuilder(boolean withLegacyHttpBeans) {
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        ClientHttpRequestFactory factory = (ClientHttpRequestFactory) ReflectionTestUtils.getField(builder, "requestFactory");
+        String tokenUri = "https://example.test/token";
+        String authorizationUri = "https://example.test/authorize";
+        String redirectUri = "https://app.example.test/login/oauth2/code/graph";
+        ClientRegistration registration = ClientRegistration.withRegistrationId("graph").clientId("test-client")
+            .clientSecret("test-secret").authorizationGrantType(AuthorizationGrantType.AUTHORIZATION_CODE)
+            .authorizationUri(authorizationUri).tokenUri(tokenUri).redirectUri(redirectUri).scope("User.Read").build();
+        OAuth2AuthorizationRequest request = OAuth2AuthorizationRequest.authorizationCode()
+            .authorizationUri(authorizationUri).clientId(registration.getClientId()).redirectUri(redirectUri).build();
+        OAuth2AuthorizationResponse authorization = OAuth2AuthorizationResponse.success("test-code").redirectUri(redirectUri).build();
+        OAuth2AuthorizationCodeGrantRequest grant = new OAuth2AuthorizationCodeGrantRequest(registration,
+            new OAuth2AuthorizationExchange(request, authorization));
+        server.expect(requestTo(tokenUri))
+            .andExpect(header("X-Token-Transport", "modern"))
+            .andExpect(content().formDataContains(Map.of(
+                "grant_type", "authorization_code", "code", "test-code", "scope", "User.Read")))
+            .andRespond(withSuccess("{\"access_token\":\"test-token\",\"token_type\":\"Bearer\"}", MediaType.APPLICATION_JSON));
+        server.expect(requestTo(tokenUri))
+            .andRespond(withStatus(HttpStatus.BAD_REQUEST).contentType(MediaType.APPLICATION_JSON)
+                .body("{\"error\":\"invalid_grant\"}"));
+
+        WebApplicationContextRunner runner = withLegacyHttpBeans
+            ? webApplicationContextRunner() : modernHttpWebApplicationContextRunner();
+        AtomicInteger successHandlerCalls = new AtomicInteger();
+        runner.withBean(RestClientCustomizer.class, () -> b -> b.requestFactory(factory)
+                .defaultHeader("X-Token-Transport", "modern")
+                .defaultStatusHandler(HttpStatusCode::is2xxSuccessful,
+                    (httpRequest, httpResponse) -> successHandlerCalls.incrementAndGet())
+                .defaultStatusHandler(HttpStatusCode::is4xxClientError, (httpRequest, httpResponse) -> {
+                    throw new IllegalStateException("Generic 4xx handler intercepted the OAuth2 error");
+                }))
+            .run(context -> {
+                assertThat(context).hasNotFailed();
+                if (withLegacyHttpBeans) {
+                    assertThat(context).hasSingleBean(RestTemplateBuilder.class);
+                } else {
+                    assertThat(context).doesNotHaveBean(RestTemplateBuilder.class);
+                }
+                assertTokenClientRequestFactories(context, factory);
+                var client = authorizationCodeTokenClient(context);
+                OAuth2AccessTokenResponse response = client.getTokenResponse(grant);
+                assertThat(response).isNotNull();
+                assertThat(response.getAccessToken().getTokenValue()).isEqualTo("test-token");
+                assertThat(successHandlerCalls.get()).isEqualTo(1);
+
+                OAuth2AuthorizationException error = assertThrows(OAuth2AuthorizationException.class,
+                    () -> client.getTokenResponse(grant));
+                assertThat(error.getError().getErrorCode()).isEqualTo("invalid_grant");
+                server.verify();
+            });
+    }
+
+    @Test
+    void refreshTokenClientPreservesOAuthErrorsWhenConfigurerReplacesBuilder() {
+        RestClient.Builder replacement = RestClient.builder()
+            .defaultStatusHandler(HttpStatusCode::is4xxClientError, (request, response) -> {
+                throw new HttpClientErrorException(response.getStatusCode());
+            })
+            .requestInterceptor((request, body, execution) -> {
+                request.getHeaders().add("X-Token-Transport", "replacement");
+                return execution.execute(request, body);
+            });
+        MockRestServiceServer server = MockRestServiceServer.bindTo(replacement).build();
+        String tokenUri = "https://example.test/token";
+        ClientRegistration registration = ClientRegistration.withRegistrationId("graph").clientId("test-client")
+            .clientSecret("test-secret").authorizationGrantType(AuthorizationGrantType.AUTHORIZATION_CODE)
+            .authorizationUri("https://example.test/authorize").tokenUri(tokenUri)
+            .redirectUri("https://app.example.test/login/oauth2/code/graph").build();
+        Instant issuedAt = Instant.now().minusSeconds(120);
+        OAuth2AccessToken expiredToken
+            = new OAuth2AccessToken(OAuth2AccessToken.TokenType.BEARER, "expired", issuedAt, issuedAt.plusSeconds(60));
+        OAuth2AuthorizedClient expiredClient = new OAuth2AuthorizedClient(registration, "test-user", expiredToken,
+            new OAuth2RefreshToken("test-refresh-token", issuedAt));
+        OAuth2AuthorizationContext authorization = OAuth2AuthorizationContext.withAuthorizedClient(expiredClient)
+            .principal(new TestingAuthenticationToken("test-user", null)).build();
+        MockClientHttpResponse invalidGrant = spy(new MockClientHttpResponse(
+            "{\"error\":\"invalid_grant\"}".getBytes(StandardCharsets.UTF_8), HttpStatus.BAD_REQUEST));
+        invalidGrant.getHeaders().setContentType(MediaType.APPLICATION_JSON);
+
+        server.expect(requestTo(tokenUri)).andExpect(header("X-Token-Transport", "replacement"))
+            .andExpect(content().formDataContains(Map.of("grant_type", "refresh_token", "refresh_token", "test-refresh-token")))
+            .andRespond(withSuccess("{\"access_token\":\"refreshed\",\"token_type\":\"Bearer\"}", MediaType.APPLICATION_JSON));
+        server.expect(requestTo(tokenUri)).andExpect(header("X-Token-Transport", "replacement"))
+            .andRespond(request -> invalidGrant);
+        server.expect(requestTo(tokenUri)).andRespond(withStatus(HttpStatus.BAD_REQUEST)
+            .contentType(MediaType.APPLICATION_JSON).body("{\"error\":\"invalid_grant\"}"));
+
+        modernHttpWebApplicationContextRunner()
+            .withBean(RestClientBuilderConfigurer.class, () -> new RestClientBuilderConfigurer() {
+                @Override
+                public RestClient.Builder configure(RestClient.Builder builder) {
+                    return replacement;
+                }
+            })
+            .run(context -> {
+                var provider = context.getBean(RefreshTokenOAuth2AuthorizedClientProvider.class);
+                assertThat(provider.authorize(authorization).getAccessToken().getTokenValue()).isEqualTo("refreshed");
+                OAuth2AuthorizationException error = assertThrows(OAuth2AuthorizationException.class,
+                    () -> provider.authorize(authorization));
+                assertThat(error.getError().getErrorCode()).isEqualTo("invalid_grant");
+                verify(invalidGrant).close();
+                assertThrows(HttpClientErrorException.class,
+                    () -> replacement.build().post().uri(tokenUri).retrieve().toBodilessEntity());
+                server.verify();
+            });
+    }
+
+    @Test
+    @SuppressWarnings("removal")
+    void tokenClientsRetainAnExplicitRestTemplateBuilder() {
+        webApplicationContextRunner()
+            .withBean(RestTemplateBuilder.class, () -> new RestTemplateBuilder().requestFactory(() -> FACTORY))
+            .run(context -> {
+                assertThat(context).hasNotFailed();
+                assertRestTemplateWellConfigured(context);
             });
     }
 

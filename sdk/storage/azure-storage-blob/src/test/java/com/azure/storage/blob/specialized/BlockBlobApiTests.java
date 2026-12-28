@@ -1457,6 +1457,35 @@ public class BlockBlobApiTests extends BlobTestBase {
         TestUtils.assertArraysEqual(DATA.getDefaultBytes(), os.toByteArray());
     }
 
+    @RequiredServiceVersion(clazz = BlobServiceVersion.class, min = "2020-04-08")
+    @ParameterizedTest
+    @MethodSource("commitBlockListMetadataSupplier")
+    public void uploadFromUrlMetadata(String key1, String value1, String key2, String value2) {
+        Map<String, String> metadata = new HashMap<>();
+        if (key1 != null) {
+            metadata.put(key1, value1);
+        }
+        if (key2 != null) {
+            metadata.put(key2, value2);
+        }
+        BlobClient sourceBlob
+            = primaryBlobServiceClient.getBlobContainerClient(containerName).getBlobClient(generateBlobName());
+        sourceBlob.upload(DATA.getDefaultInputStream(), DATA.getDefaultDataSize());
+        String sas = sourceBlob.generateSas(new BlobServiceSasSignatureValues(testResourceNamer.now().plusDays(1),
+            new BlobContainerSasPermission().setReadPermission(true)));
+        if (blockBlobClient.exists()) {
+            blockBlobClient.delete();
+        }
+
+        BlobUploadFromUrlOptions options
+            = new BlobUploadFromUrlOptions(sourceBlob.getBlobUrl() + "?" + sas).setMetadata(metadata);
+        blockBlobClient.uploadFromUrlWithResponse(options, null, null);
+
+        Response<BlobProperties> response = blockBlobClient.getPropertiesWithResponse(null, null, null);
+        assertResponseStatusCode(response, 200);
+        assertEquals(metadata, response.getValue().getMetadata());
+    }
+
     @RequiredServiceVersion(clazz = BlobServiceVersion.class, min = "2024-08-04")
     @Test
     public void uploadFromUrlSourceErrorAndStatusCode() {
@@ -1532,6 +1561,7 @@ public class BlockBlobApiTests extends BlobTestBase {
                     new BlobRequestConditions().setIfMatch(destinationPropertiesBefore.getETag()))
                 .setSourceRequestConditions(new BlobRequestConditions().setIfMatch(sourceProperties.getETag()))
                 .setHeaders(new BlobHttpHeaders().setContentType("text"))
+                .setMetadata(Collections.singletonMap("newkey", "newvalue"))
                 .setTier(AccessTier.COOL);
         Response<BlockBlobItem> response = blockBlobClient.uploadFromUrlWithResponse(options, null, null);
         BlobProperties destinationProperties = blobClient.getProperties();
@@ -1550,6 +1580,7 @@ public class BlockBlobApiTests extends BlobTestBase {
         TestUtils.assertArraysEqual(DATA.getDefaultBytes(), os.toByteArray());
         assertEquals("en-GB", destinationProperties.getContentLanguage());
         assertEquals("text", destinationProperties.getContentType());
+        assertEquals("newvalue", destinationProperties.getMetadata().get("newkey"));
         assertEquals(AccessTier.COOL, destinationProperties.getAccessTier());
     }
 

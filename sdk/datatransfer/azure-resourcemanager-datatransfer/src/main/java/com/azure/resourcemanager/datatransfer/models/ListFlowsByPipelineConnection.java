@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datatransfer.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.datatransfer.fluent.models.FlowInner;
 import java.io.IOException;
@@ -72,13 +71,8 @@ public final class ListFlowsByPipelineConnection implements JsonSerializable<Lis
      * @throws IOException If an error occurs while reading the ListFlowsByPipelineConnection.
      */
     public static ListFlowsByPipelineConnection fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ListFlowsByPipelineConnection deserializedListFlowsByPipelineConnection
-                = new ListFlowsByPipelineConnection();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datatransfer.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ListFlowsByPipelineConnection::new, (deserializedListFlowsByPipelineConnection, fieldName, reader) -> {
                 if ("id".equals(fieldName)) {
                     deserializedListFlowsByPipelineConnection.id = reader.getString();
                 } else if ("flows".equals(fieldName)) {
@@ -87,9 +81,6 @@ public final class ListFlowsByPipelineConnection implements JsonSerializable<Lis
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedListFlowsByPipelineConnection;
-        });
+            });
     }
 }

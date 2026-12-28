@@ -13,12 +13,13 @@ public final class ListPrivateEndpointConnectionsResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ListPrivateEndpointConnectionsResult model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"provisioningState\":\"Creating\",\"privateEndpoint\":{\"id\":\"khfxobbcswsrt\"},\"groupIds\":[\"plrbpbewtghf\",\"blcg\",\"xzvlvqhjkbegib\",\"nmxiebwwaloayqc\"],\"privateLinkServiceConnectionState\":{\"status\":\"Pending\",\"description\":\"zjuzgwyz\",\"actionsRequired\":\"txon\"}},\"etag\":\"ts\",\"tags\":{\"uvriuhprwm\":\"cbpwxqpsrknft\",\"bexrmcq\":\"yvxqtayriwwroy\",\"e\":\"bycnojvkn\",\"zhpvgqzcjrvxd\":\"qsgzvahapj\"},\"id\":\"lmwlxkvugfhzo\",\"name\":\"awjvzunluthnnp\",\"type\":\"nxipeil\"},{\"properties\":{\"provisioningState\":\"Cancelled\",\"privateEndpoint\":{\"id\":\"jxdultskzbbtdzu\"},\"groupIds\":[\"ekg\"],\"privateLinkServiceConnectionState\":{\"status\":\"Pending\",\"description\":\"uh\",\"actionsRequired\":\"p\"}},\"etag\":\"jyofdxluusdtto\",\"tags\":{\"smv\":\"boekqvkel\",\"aln\":\"xwyjsflhhc\"},\"id\":\"xisxyawjoyaqcsl\",\"name\":\"jpkiidzyexznelix\",\"type\":\"nr\"}],\"nextLink\":\"folhbnxknal\"}")
+            "{\"value\":[{\"properties\":{\"provisioningState\":\"Failed\",\"privateEndpoint\":{\"id\":\"sbj\"},\"groupIds\":[\"qugxywpmueefjzwf\"],\"privateLinkServiceConnectionState\":{\"status\":\"Approved\",\"description\":\"jidsuyonobglaoc\",\"actionsRequired\":\"tcc\"}},\"etag\":\"yudxytlmoy\",\"tags\":{\"qj\":\"wfudwpzntxhdzhl\",\"bkyvp\":\"hckfrlhrx\",\"uzbpzkafku\":\"ca\",\"rnwb\":\"b\"},\"id\":\"hhseyv\",\"name\":\"us\",\"type\":\"tslhspkdeem\"}],\"nextLink\":\"fm\"}")
             .toObject(ListPrivateEndpointConnectionsResult.class);
-        Assertions.assertEquals("cbpwxqpsrknft", model.value().get(0).tags().get("uvriuhprwm"));
-        Assertions.assertEquals(PrivateLinkServiceConnectionStatus.PENDING,
+        Assertions.assertEquals("wfudwpzntxhdzhl", model.value().get(0).tags().get("qj"));
+        Assertions.assertEquals(PrivateLinkServiceConnectionStatus.APPROVED,
             model.value().get(0).privateLinkServiceConnectionState().status());
-        Assertions.assertEquals("zjuzgwyz", model.value().get(0).privateLinkServiceConnectionState().description());
-        Assertions.assertEquals("folhbnxknal", model.nextLink());
+        Assertions.assertEquals("jidsuyonobglaoc",
+            model.value().get(0).privateLinkServiceConnectionState().description());
+        Assertions.assertEquals("fm", model.nextLink());
     }
 }

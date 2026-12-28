@@ -7,7 +7,6 @@ package com.azure.resourcemanager.security.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -123,13 +122,9 @@ public final class GetSensitivitySettingsResponsePropertiesMipInformation
      */
     public static GetSensitivitySettingsResponsePropertiesMipInformation fromJson(JsonReader jsonReader)
         throws IOException {
-        return jsonReader.readObject(reader -> {
-            GetSensitivitySettingsResponsePropertiesMipInformation deserializedGetSensitivitySettingsResponsePropertiesMipInformation
-                = new GetSensitivitySettingsResponsePropertiesMipInformation();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.security.implementation.ResourceManagerUtils.readObject(jsonReader,
+            GetSensitivitySettingsResponsePropertiesMipInformation::new,
+            (deserializedGetSensitivitySettingsResponsePropertiesMipInformation, fieldName, reader) -> {
                 if ("mipIntegrationStatus".equals(fieldName)) {
                     deserializedGetSensitivitySettingsResponsePropertiesMipInformation.mipIntegrationStatus
                         = MipIntegrationStatus.fromString(reader.getString());
@@ -148,9 +143,6 @@ public final class GetSensitivitySettingsResponsePropertiesMipInformation
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedGetSensitivitySettingsResponsePropertiesMipInformation;
-        });
+            });
     }
 }

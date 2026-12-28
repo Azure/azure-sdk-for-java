@@ -7,7 +7,6 @@ package com.azure.resourcemanager.deviceregistry.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -66,20 +65,13 @@ public final class PolicyUpdateProperties implements JsonSerializable<PolicyUpda
      * @throws IOException If an error occurs while reading the PolicyUpdateProperties.
      */
     public static PolicyUpdateProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PolicyUpdateProperties deserializedPolicyUpdateProperties = new PolicyUpdateProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.deviceregistry.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PolicyUpdateProperties::new, (deserializedPolicyUpdateProperties, fieldName, reader) -> {
                 if ("certificate".equals(fieldName)) {
                     deserializedPolicyUpdateProperties.certificate = CertificateConfiguration.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPolicyUpdateProperties;
-        });
+            });
     }
 }

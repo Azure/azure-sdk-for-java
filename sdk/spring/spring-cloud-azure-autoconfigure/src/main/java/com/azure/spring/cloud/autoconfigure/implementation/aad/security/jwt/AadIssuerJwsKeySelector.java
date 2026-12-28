@@ -15,13 +15,15 @@ import com.nimbusds.jose.util.ResourceRetriever;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.proc.JWTClaimsSetAwareJWSKeySelector;
 import org.springframework.boot.restclient.RestTemplateBuilder;
-import org.springframework.web.client.RestOperations;
+import org.springframework.web.client.RestClient;
 
+import java.net.URI;
 import java.net.URL;
 import java.security.Key;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
 
 import static com.azure.spring.cloud.autoconfigure.implementation.aad.utils.AadRestTemplateCreator.createRestTemplate;
 
@@ -34,18 +36,41 @@ public class AadIssuerJwsKeySelector implements JWTClaimsSetAwareJWSKeySelector<
     private final AadTrustedIssuerRepository trustedIssuerRepo;
     private final Map<String, JWSKeySelector<SecurityContext>> selectors = new ConcurrentHashMap<>();
 
-    private final RestOperations restOperations;
+    private final Function<URI, Map<String, Object>> discoveryRequest;
 
     private final ResourceRetriever resourceRetriever;
     /**
      * Creates a new instance of {@link AadIssuerJwsKeySelector}.
      *
+     * @param restTemplateBuilder the legacy discovery client builder
      * @param trustedIssuerRepo the AAD trusted issuer repository
+     * @param resourceRetriever the retriever for JWK set requests
      */
+    @SuppressWarnings("removal")
     public AadIssuerJwsKeySelector(RestTemplateBuilder restTemplateBuilder,
                                    AadTrustedIssuerRepository trustedIssuerRepo,
                                    ResourceRetriever resourceRetriever) {
-        this.restOperations = createRestTemplate(restTemplateBuilder);
+        this(AadJwtDecoderProviderConfiguration.withRestOperations(createRestTemplate(restTemplateBuilder)),
+            trustedIssuerRepo, resourceRetriever);
+    }
+
+    /**
+     * Creates a key selector that performs discovery through {@link RestClient}.
+     *
+     * @param restClient the discovery client
+     * @param trustedIssuerRepo the AAD trusted issuer repository
+     * @param resourceRetriever the retriever for JWK set requests
+     * @return the configured key selector
+     */
+    public static AadIssuerJwsKeySelector withRestClient(RestClient restClient,
+        AadTrustedIssuerRepository trustedIssuerRepo, ResourceRetriever resourceRetriever) {
+        return new AadIssuerJwsKeySelector(AadJwtDecoderProviderConfiguration.withRestClient(restClient),
+            trustedIssuerRepo, resourceRetriever);
+    }
+
+    private AadIssuerJwsKeySelector(Function<URI, Map<String, Object>> discoveryRequest,
+        AadTrustedIssuerRepository trustedIssuerRepo, ResourceRetriever resourceRetriever) {
+        this.discoveryRequest = discoveryRequest;
         this.trustedIssuerRepo = trustedIssuerRepo;
         this.resourceRetriever = resourceRetriever;
     }
@@ -64,7 +89,7 @@ public class AadIssuerJwsKeySelector implements JWTClaimsSetAwareJWSKeySelector<
     @SuppressWarnings("deprecation")
     private JWSKeySelector<SecurityContext> fromIssuer(String issuer) {
         Map<String, Object> configurationForOidcIssuerLocation = AadJwtDecoderProviderConfiguration
-            .getConfigurationForOidcIssuerLocation(restOperations, getOidcIssuerLocation(issuer));
+            .getConfigurationForOidcIssuerLocation(discoveryRequest, getOidcIssuerLocation(issuer));
         String uri = configurationForOidcIssuerLocation.get("jwks_uri").toString();
         try {
             JWKSource<SecurityContext> jwkSource = new RemoteJWKSet<>(new URL(uri), resourceRetriever);

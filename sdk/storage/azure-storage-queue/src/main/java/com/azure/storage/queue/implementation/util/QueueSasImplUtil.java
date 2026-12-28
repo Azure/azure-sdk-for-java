@@ -12,6 +12,7 @@ import com.azure.storage.common.implementation.StorageImplUtils;
 import com.azure.storage.common.implementation.TimeAndFormat;
 import com.azure.storage.common.sas.SasIpRange;
 import com.azure.storage.common.sas.SasProtocol;
+import com.azure.storage.common.implementation.SasStringToSignBuilder;
 import com.azure.storage.queue.QueueServiceVersion;
 import com.azure.storage.queue.models.UserDelegationKey;
 import com.azure.storage.queue.sas.QueueSasPermission;
@@ -207,27 +208,34 @@ public class QueueSasImplUtil {
     }
 
     private String stringToSign(String canonicalName) {
-        return String.join("\n", this.permissions == null ? "" : this.permissions,
-            this.startTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.startTime),
-            this.expiryTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.expiryTime), canonicalName,
-            this.identifier == null ? "" : this.identifier, this.sasIpRange == null ? "" : this.sasIpRange.toString(),
-            this.protocol == null ? "" : protocol.toString(), VERSION == null ? "" : VERSION);
+        return new SasStringToSignBuilder().add("permissions", this.permissions)
+            .add("startTime", this.startTime)
+            .add("expiryTime", this.expiryTime)
+            .add("resourceName", canonicalName)
+            .add("identifier", this.identifier)
+            .add("sasIpRange", this.sasIpRange)
+            .add("protocol", this.protocol)
+            .add("version", VERSION)
+            .build();
     }
 
     private String stringToSign(final UserDelegationKey key, String canonicalName) {
-        return String.join("\n", this.permissions == null ? "" : this.permissions,
-            this.startTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.startTime),
-            this.expiryTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.expiryTime), canonicalName,
-            key.getSignedObjectId() == null ? "" : key.getSignedObjectId(),
-            key.getSignedTenantId() == null ? "" : key.getSignedTenantId(),
-            key.getSignedStart() == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(key.getSignedStart()),
-            key.getSignedExpiry() == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(key.getSignedExpiry()),
-            key.getSignedService() == null ? "" : key.getSignedService(),
-            key.getSignedVersion() == null ? "" : key.getSignedVersion(),
-            key.getSignedDelegatedUserTenantId() == null ? "" : key.getSignedDelegatedUserTenantId(),
-            this.delegatedUserObjectId == null ? "" : this.delegatedUserObjectId,
-            this.sasIpRange == null ? "" : this.sasIpRange.toString(),
-            this.protocol == null ? "" : this.protocol.toString(), VERSION);
+        return new SasStringToSignBuilder().add("permissions", this.permissions)
+            .add("startTime", this.startTime)
+            .add("expiryTime", this.expiryTime)
+            .add("resourceName", canonicalName)
+            .add("signedObjectId", key.getSignedObjectId())
+            .add("signedTenantId", key.getSignedTenantId())
+            .add("signedStart", key.getSignedStart())
+            .add("signedExpiry", key.getSignedExpiry())
+            .add("signedService", key.getSignedService())
+            .add("signedVersion", key.getSignedVersion())
+            .add("signedDelegatedUserTenantId", key.getSignedDelegatedUserTenantId())
+            .add("delegatedUserObjectId", this.delegatedUserObjectId)
+            .add("sasIpRange", this.sasIpRange)
+            .add("protocol", this.protocol)
+            .add("version", VERSION)
+            .build();
     }
 
 }

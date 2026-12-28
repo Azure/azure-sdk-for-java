@@ -22,7 +22,7 @@ public final class DatabasesListByServerMockTests {
     @Test
     public void testListByServer() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"charset\":\"gjiuqhibto\",\"collation\":\"pqwjedm\"},\"id\":\"r\",\"name\":\"x\",\"type\":\"ewpktvqy\"}]}";
+            = "{\"value\":[{\"properties\":{\"charset\":\"rhv\",\"collation\":\"laiwdcxsmlzzh\"},\"id\":\"txetlgydl\",\"name\":\"qvlnnpxybafiqgea\",\"type\":\"rbgjekglkl\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,9 +32,9 @@ public final class DatabasesListByServerMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<Database> response
-            = manager.databases().listByServer("dkvgfabuiyjibuzp", "dugneiknp", com.azure.core.util.Context.NONE);
+            = manager.databases().listByServer("dwv", "phcnzqtpj", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("gjiuqhibto", response.iterator().next().charset());
-        Assertions.assertEquals("pqwjedm", response.iterator().next().collation());
+        Assertions.assertEquals("rhv", response.iterator().next().charset());
+        Assertions.assertEquals("laiwdcxsmlzzh", response.iterator().next().collation());
     }
 }

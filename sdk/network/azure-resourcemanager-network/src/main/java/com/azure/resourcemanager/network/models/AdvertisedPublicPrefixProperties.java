@@ -7,7 +7,6 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -140,13 +139,9 @@ public final class AdvertisedPublicPrefixProperties implements JsonSerializable<
      * @throws IOException If an error occurs while reading the AdvertisedPublicPrefixProperties.
      */
     public static AdvertisedPublicPrefixProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AdvertisedPublicPrefixProperties deserializedAdvertisedPublicPrefixProperties
-                = new AdvertisedPublicPrefixProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AdvertisedPublicPrefixProperties::new,
+            (deserializedAdvertisedPublicPrefixProperties, fieldName, reader) -> {
                 if ("prefix".equals(fieldName)) {
                     deserializedAdvertisedPublicPrefixProperties.prefix = reader.getString();
                 } else if ("validationId".equals(fieldName)) {
@@ -159,9 +154,6 @@ public final class AdvertisedPublicPrefixProperties implements JsonSerializable<
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAdvertisedPublicPrefixProperties;
-        });
+            });
     }
 }

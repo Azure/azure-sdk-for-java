@@ -7,7 +7,6 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -66,19 +65,14 @@ public final class FileSearchToolResource implements JsonSerializable<FileSearch
      */
     @Generated
     public static FileSearchToolResource fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            FileSearchToolResource deserializedFileSearchToolResource = new FileSearchToolResource();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.ai.openai.assistants.implementation.ClientUtils.readObject(jsonReader,
+            FileSearchToolResource::new, (deserializedFileSearchToolResource, fieldName, reader) -> {
                 if ("vector_store_ids".equals(fieldName)) {
                     List<String> vectorStoreIds = reader.readArray(reader1 -> reader1.getString());
                     deserializedFileSearchToolResource.vectorStoreIds = vectorStoreIds;
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedFileSearchToolResource;
-        });
+            });
     }
 }

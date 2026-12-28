@@ -7,7 +7,6 @@ package com.azure.resourcemanager.deviceprovisioningservices.implementation.mode
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.deviceprovisioningservices.fluent.models.GroupIdInformationInner;
 import java.io.IOException;
@@ -57,12 +56,8 @@ public final class PrivateLinkResources implements JsonSerializable<PrivateLinkR
      * @throws IOException If an error occurs while reading the PrivateLinkResources.
      */
     public static PrivateLinkResources fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PrivateLinkResources deserializedPrivateLinkResources = new PrivateLinkResources();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.deviceprovisioningservices.implementation.ResourceManagerUtils.readObject(
+            jsonReader, PrivateLinkResources::new, (deserializedPrivateLinkResources, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<GroupIdInformationInner> value
                         = reader.readArray(reader1 -> GroupIdInformationInner.fromJson(reader1));
@@ -70,9 +65,6 @@ public final class PrivateLinkResources implements JsonSerializable<PrivateLinkR
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPrivateLinkResources;
-        });
+            });
     }
 }

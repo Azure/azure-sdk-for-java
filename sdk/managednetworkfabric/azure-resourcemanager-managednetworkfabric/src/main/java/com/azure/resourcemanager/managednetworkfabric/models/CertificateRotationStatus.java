@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -115,12 +114,8 @@ public final class CertificateRotationStatus implements JsonSerializable<Certifi
      * @throws IOException If an error occurs while reading the CertificateRotationStatus.
      */
     public static CertificateRotationStatus fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CertificateRotationStatus deserializedCertificateRotationStatus = new CertificateRotationStatus();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.managednetworkfabric.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CertificateRotationStatus::new, (deserializedCertificateRotationStatus, fieldName, reader) -> {
                 if ("expireTime".equals(fieldName)) {
                     deserializedCertificateRotationStatus.expireTime = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
@@ -138,9 +133,6 @@ public final class CertificateRotationStatus implements JsonSerializable<Certifi
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCertificateRotationStatus;
-        });
+            });
     }
 }

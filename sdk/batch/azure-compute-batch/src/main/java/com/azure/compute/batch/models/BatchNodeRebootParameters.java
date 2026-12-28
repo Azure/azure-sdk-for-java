@@ -7,7 +7,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -76,19 +75,14 @@ public final class BatchNodeRebootParameters implements JsonSerializable<BatchNo
      */
     @Generated
     public static BatchNodeRebootParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            BatchNodeRebootParameters deserializedBatchNodeRebootParameters = new BatchNodeRebootParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.compute.batch.implementation.ClientUtils.readObject(jsonReader, BatchNodeRebootParameters::new,
+            (deserializedBatchNodeRebootParameters, fieldName, reader) -> {
                 if ("nodeRebootOption".equals(fieldName)) {
                     deserializedBatchNodeRebootParameters.nodeRebootKind
                         = BatchNodeRebootKind.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedBatchNodeRebootParameters;
-        });
+            });
     }
 }

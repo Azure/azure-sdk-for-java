@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cognitiveservices.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.cognitiveservices.fluent.models.RaiBlocklistItemInner;
 import java.io.IOException;
@@ -72,12 +71,8 @@ public final class RaiBlockListItemsResult implements JsonSerializable<RaiBlockL
      * @throws IOException If an error occurs while reading the RaiBlockListItemsResult.
      */
     public static RaiBlockListItemsResult fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RaiBlockListItemsResult deserializedRaiBlockListItemsResult = new RaiBlockListItemsResult();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RaiBlockListItemsResult::new, (deserializedRaiBlockListItemsResult, fieldName, reader) -> {
                 if ("nextLink".equals(fieldName)) {
                     deserializedRaiBlockListItemsResult.nextLink = reader.getString();
                 } else if ("value".equals(fieldName)) {
@@ -87,9 +82,6 @@ public final class RaiBlockListItemsResult implements JsonSerializable<RaiBlockL
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRaiBlockListItemsResult;
-        });
+            });
     }
 }

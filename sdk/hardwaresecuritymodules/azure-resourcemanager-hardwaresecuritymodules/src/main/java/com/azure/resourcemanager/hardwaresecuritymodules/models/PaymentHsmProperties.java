@@ -7,7 +7,6 @@ package com.azure.resourcemanager.hardwaresecuritymodules.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -100,12 +99,8 @@ public final class PaymentHsmProperties implements JsonSerializable<PaymentHsmPr
      * @throws IOException If an error occurs while reading the PaymentHsmProperties.
      */
     public static PaymentHsmProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PaymentHsmProperties deserializedPaymentHsmProperties = new PaymentHsmProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.hardwaresecuritymodules.implementation.ResourceManagerUtils.readObject(
+            jsonReader, PaymentHsmProperties::new, (deserializedPaymentHsmProperties, fieldName, reader) -> {
                 if ("appFqdn".equals(fieldName)) {
                     deserializedPaymentHsmProperties.appFqdn = reader.getString();
                 } else if ("mgmtFqdn".equals(fieldName)) {
@@ -117,9 +112,6 @@ public final class PaymentHsmProperties implements JsonSerializable<PaymentHsmPr
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPaymentHsmProperties;
-        });
+            });
     }
 }

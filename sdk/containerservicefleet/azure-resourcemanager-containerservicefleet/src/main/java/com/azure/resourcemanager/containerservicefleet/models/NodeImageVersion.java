@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerservicefleet.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -55,20 +54,13 @@ public final class NodeImageVersion implements JsonSerializable<NodeImageVersion
      * @throws IOException If an error occurs while reading the NodeImageVersion.
      */
     public static NodeImageVersion fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NodeImageVersion deserializedNodeImageVersion = new NodeImageVersion();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerservicefleet.implementation.ResourceManagerUtils
+            .readObject(jsonReader, NodeImageVersion::new, (deserializedNodeImageVersion, fieldName, reader) -> {
                 if ("version".equals(fieldName)) {
                     deserializedNodeImageVersion.version = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNodeImageVersion;
-        });
+            });
     }
 }

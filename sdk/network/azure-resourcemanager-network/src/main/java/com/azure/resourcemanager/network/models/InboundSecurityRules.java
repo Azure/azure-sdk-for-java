@@ -7,7 +7,6 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -46,6 +45,13 @@ public final class InboundSecurityRules implements JsonSerializable<InboundSecur
      * Public IP name in case of Permanent Rule type & Interface Name in case of Auto Expire Rule type
      */
     private List<String> appliesOn;
+
+    /*
+     * Configuration of the Internet Ingress load-balancing rule for a managed Network Virtual Appliance. Supported only
+     * when the enclosing ruleType is Permanent; supplying this configuration for AutoExpire rules is rejected with HTTP
+     * 400 Bad Request. When omitted on create or update, Default distribution and a 5-minute idle timeout are used.
+     */
+    private NetworkVirtualApplianceLoadBalancerConfiguration loadBalancerConfiguration;
 
     /**
      * Creates an instance of InboundSecurityRules class.
@@ -178,11 +184,41 @@ public final class InboundSecurityRules implements JsonSerializable<InboundSecur
     }
 
     /**
+     * Get the loadBalancerConfiguration property: Configuration of the Internet Ingress load-balancing rule for a
+     * managed Network Virtual Appliance. Supported only when the enclosing ruleType is Permanent; supplying this
+     * configuration for AutoExpire rules is rejected with HTTP 400 Bad Request. When omitted on create or update,
+     * Default distribution and a 5-minute idle timeout are used.
+     * 
+     * @return the loadBalancerConfiguration value.
+     */
+    public NetworkVirtualApplianceLoadBalancerConfiguration loadBalancerConfiguration() {
+        return this.loadBalancerConfiguration;
+    }
+
+    /**
+     * Set the loadBalancerConfiguration property: Configuration of the Internet Ingress load-balancing rule for a
+     * managed Network Virtual Appliance. Supported only when the enclosing ruleType is Permanent; supplying this
+     * configuration for AutoExpire rules is rejected with HTTP 400 Bad Request. When omitted on create or update,
+     * Default distribution and a 5-minute idle timeout are used.
+     * 
+     * @param loadBalancerConfiguration the loadBalancerConfiguration value to set.
+     * @return the InboundSecurityRules object itself.
+     */
+    public InboundSecurityRules
+        withLoadBalancerConfiguration(NetworkVirtualApplianceLoadBalancerConfiguration loadBalancerConfiguration) {
+        this.loadBalancerConfiguration = loadBalancerConfiguration;
+        return this;
+    }
+
+    /**
      * Validates the instance.
      * 
      * @throws IllegalArgumentException thrown if the instance is not valid.
      */
     public void validate() {
+        if (loadBalancerConfiguration() != null) {
+            loadBalancerConfiguration().validate();
+        }
     }
 
     /**
@@ -198,6 +234,7 @@ public final class InboundSecurityRules implements JsonSerializable<InboundSecur
         jsonWriter.writeArrayField("destinationPortRanges", this.destinationPortRanges,
             (writer, element) -> writer.writeString(element));
         jsonWriter.writeArrayField("appliesOn", this.appliesOn, (writer, element) -> writer.writeString(element));
+        jsonWriter.writeJsonField("loadBalancerConfiguration", this.loadBalancerConfiguration);
         return jsonWriter.writeEndObject();
     }
 
@@ -210,12 +247,8 @@ public final class InboundSecurityRules implements JsonSerializable<InboundSecur
      * @throws IOException If an error occurs while reading the InboundSecurityRules.
      */
     public static InboundSecurityRules fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            InboundSecurityRules deserializedInboundSecurityRules = new InboundSecurityRules();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            InboundSecurityRules::new, (deserializedInboundSecurityRules, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedInboundSecurityRules.name = reader.getString();
                 } else if ("protocol".equals(fieldName)) {
@@ -231,12 +264,12 @@ public final class InboundSecurityRules implements JsonSerializable<InboundSecur
                 } else if ("appliesOn".equals(fieldName)) {
                     List<String> appliesOn = reader.readArray(reader1 -> reader1.getString());
                     deserializedInboundSecurityRules.appliesOn = appliesOn;
+                } else if ("loadBalancerConfiguration".equals(fieldName)) {
+                    deserializedInboundSecurityRules.loadBalancerConfiguration
+                        = NetworkVirtualApplianceLoadBalancerConfiguration.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedInboundSecurityRules;
-        });
+            });
     }
 }

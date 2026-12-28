@@ -7,7 +7,6 @@ package com.azure.resourcemanager.iotoperations.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,12 +91,8 @@ public final class TlsProperties implements JsonSerializable<TlsProperties> {
      * @throws IOException If an error occurs while reading the TlsProperties.
      */
     public static TlsProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            TlsProperties deserializedTlsProperties = new TlsProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.iotoperations.implementation.ResourceManagerUtils.readObject(jsonReader,
+            TlsProperties::new, (deserializedTlsProperties, fieldName, reader) -> {
                 if ("mode".equals(fieldName)) {
                     deserializedTlsProperties.mode = OperationalMode.fromString(reader.getString());
                 } else if ("trustedCaCertificateConfigMapRef".equals(fieldName)) {
@@ -105,9 +100,6 @@ public final class TlsProperties implements JsonSerializable<TlsProperties> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedTlsProperties;
-        });
+            });
     }
 }

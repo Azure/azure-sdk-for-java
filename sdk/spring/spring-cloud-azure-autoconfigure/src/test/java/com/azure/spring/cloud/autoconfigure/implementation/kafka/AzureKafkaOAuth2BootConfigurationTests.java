@@ -12,18 +12,23 @@ import com.azure.spring.cloud.autoconfigure.implementation.context.properties.Az
 import com.azure.spring.cloud.core.credential.AzureCredentialResolver;
 import com.azure.spring.cloud.service.implementation.kafka.KafkaOAuth2AuthenticateCallbackHandler;
 import com.azure.spring.cloud.service.implementation.passwordless.AzurePasswordlessProperties;
+import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.common.config.types.Password;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.kafka.autoconfigure.KafkaAutoConfiguration;
+import org.springframework.boot.kafka.autoconfigure.KafkaConnectionDetails;
 import org.springframework.boot.kafka.autoconfigure.KafkaProperties;
 import org.springframework.boot.test.context.FilteredClassLoader;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.context.ApplicationContext;
+import org.springframework.kafka.core.ConsumerFactory;
 import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.kafka.core.ProducerFactory;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import static org.apache.kafka.common.config.SaslConfigs.SASL_JAAS_CONFIG;
@@ -34,6 +39,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SuppressWarnings("unchecked")
 class AzureKafkaOAuth2BootConfigurationTests extends AbstractAzureKafkaOAuth2AutoConfigurationTests<KafkaProperties, KafkaPropertiesBeanPostProcessor> {
+
+    private static final String CLUSTER_CHECK = "metadata.cluster.check.enable";
 
     AzureKafkaOAuth2BootConfigurationTests() {
         super(new KafkaPropertiesBeanPostProcessor());
@@ -55,6 +62,47 @@ class AzureKafkaOAuth2BootConfigurationTests extends AbstractAzureKafkaOAuth2Aut
     @Override
     protected ApplicationContextRunner getContextRunnerWithoutEventHubsURL() {
         return this.contextRunnerWithoutEventHubsURL;
+    }
+
+    @Test
+    void defaultsClusterCheckOnlyForFactoryUsingEventHubsConnectionDetails() {
+        getContextRunnerWithEventHubsURL()
+            .withBean(KafkaConnectionDetails.class, () -> new KafkaConnectionDetails() {
+                @Override
+                public List<String> getBootstrapServers() {
+                    return List.of("kafka.example.com:9093");
+                }
+
+                @Override
+                public Configuration getConsumer() {
+                    return Configuration.of(List.of("myehnamespace.servicebus.windows.net:9093"), null, null);
+                }
+            })
+            .run(context -> {
+                assertThat(context).hasNotFailed();
+                ConsumerFactory<?, ?> consumerFactory = context.getBean(ConsumerFactory.class);
+                if (ConsumerConfig.configNames().contains(CLUSTER_CHECK)) {
+                    assertThat(consumerFactory.getConfigurationProperties()).containsEntry(CLUSTER_CHECK, false);
+                } else {
+                    assertThat(consumerFactory.getConfigurationProperties()).doesNotContainKey(CLUSTER_CHECK);
+                }
+                assertThat(context.getBean(ProducerFactory.class).getConfigurationProperties())
+                    .doesNotContainKey(CLUSTER_CHECK);
+            });
+    }
+
+    @Test
+    void keepsExplicitClusterCheckAtBothBootPropertyLevels() {
+        getContextRunnerWithEventHubsURL()
+            .withPropertyValues("spring.kafka.properties[" + CLUSTER_CHECK + "]=true",
+                "spring.kafka.producer.properties[" + CLUSTER_CHECK + "]=false")
+            .run(context -> {
+                assertThat(context).hasNotFailed();
+                assertThat(context.getBean(ConsumerFactory.class).getConfigurationProperties())
+                    .containsEntry(CLUSTER_CHECK, "true");
+                assertThat(context.getBean(ProducerFactory.class).getConfigurationProperties())
+                    .containsEntry(CLUSTER_CHECK, "false");
+            });
     }
 
     @Test

@@ -13,19 +13,18 @@ public final class AdHocBackupRuleOptionsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AdHocBackupRuleOptions model = BinaryData
-            .fromString(
-                "{\"ruleName\":\"njeaseipheofloke\",\"triggerOption\":{\"retentionTagOverride\":\"ienjbdlwtgr\"}}")
+            .fromString("{\"ruleName\":\"uhcdhm\",\"triggerOption\":{\"retentionTagOverride\":\"alaexqpvfadmwsrc\"}}")
             .toObject(AdHocBackupRuleOptions.class);
-        Assertions.assertEquals("njeaseipheofloke", model.ruleName());
-        Assertions.assertEquals("ienjbdlwtgr", model.triggerOption().retentionTagOverride());
+        Assertions.assertEquals("uhcdhm", model.ruleName());
+        Assertions.assertEquals("alaexqpvfadmwsrc", model.triggerOption().retentionTagOverride());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        AdHocBackupRuleOptions model = new AdHocBackupRuleOptions().withRuleName("njeaseipheofloke")
-            .withTriggerOption(new AdhocBackupTriggerOption().withRetentionTagOverride("ienjbdlwtgr"));
+        AdHocBackupRuleOptions model = new AdHocBackupRuleOptions().withRuleName("uhcdhm")
+            .withTriggerOption(new AdhocBackupTriggerOption().withRetentionTagOverride("alaexqpvfadmwsrc"));
         model = BinaryData.fromObject(model).toObject(AdHocBackupRuleOptions.class);
-        Assertions.assertEquals("njeaseipheofloke", model.ruleName());
-        Assertions.assertEquals("ienjbdlwtgr", model.triggerOption().retentionTagOverride());
+        Assertions.assertEquals("uhcdhm", model.ruleName());
+        Assertions.assertEquals("alaexqpvfadmwsrc", model.triggerOption().retentionTagOverride());
     }
 }

@@ -29,6 +29,7 @@ import org.junit.jupiter.api.Test;
 import java.io.IOException;
 import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.concurrent.TimeoutException;
 
@@ -114,7 +115,7 @@ public class FileTests extends BatchClientTestBase {
                 = setPlaybackSyncPollerPollInterval(SyncAsyncExtension.execute(() -> batchClient.beginDeleteJob(jobId),
                     () -> Mono.fromCallable(() -> batchAsyncClient.beginDeleteJob(jobId).getSyncPoller())));
 
-            deletePoller.waitForCompletion();
+            deletePoller.waitForCompletion(Duration.ofMinutes(10));
         } catch (Exception e) {
             System.err.println("Cleanup failed for job: " + jobId);
             e.printStackTrace();
@@ -201,7 +202,7 @@ public class FileTests extends BatchClientTestBase {
                 = setPlaybackSyncPollerPollInterval(SyncAsyncExtension.execute(() -> batchClient.beginDeleteJob(jobId),
                     () -> Mono.fromCallable(() -> batchAsyncClient.beginDeleteJob(jobId).getSyncPoller())));
 
-            deletePoller.waitForCompletion();
+            deletePoller.waitForCompletion(Duration.ofMinutes(10));
         } catch (Exception e) {
             System.err.println("Cleanup failed for job: " + jobId);
             e.printStackTrace();

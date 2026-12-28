@@ -13,7 +13,7 @@ public final class SecuritySettingInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SecuritySettingInner model = BinaryData.fromString(
-            "{\"properties\":{\"securedCoreComplianceAssignment\":\"Audit\",\"wdacComplianceAssignment\":\"Audit\",\"smbEncryptionForIntraClusterTrafficComplianceAssignment\":\"Audit\",\"securityComplianceStatus\":{\"securedCoreCompliance\":\"NonCompliant\",\"wdacCompliance\":\"NonCompliant\",\"dataAtRestEncrypted\":\"NonCompliant\",\"dataInTransitProtected\":\"NonCompliant\",\"lastUpdated\":\"2021-07-23T01:12:37Z\"},\"provisioningState\":\"InProgress\"},\"id\":\"rye\",\"name\":\"ylmbkzudni\",\"type\":\"rfih\"}")
+            "{\"properties\":{\"securedCoreComplianceAssignment\":\"Audit\",\"wdacComplianceAssignment\":\"Audit\",\"smbEncryptionForIntraClusterTrafficComplianceAssignment\":\"Audit\",\"securityComplianceStatus\":{\"securedCoreCompliance\":\"NonCompliant\",\"wdacCompliance\":\"NonCompliant\",\"dataAtRestEncrypted\":\"Compliant\",\"dataInTransitProtected\":\"Compliant\",\"lastUpdated\":\"2021-04-01T16:00:34Z\"},\"provisioningState\":\"Accepted\"},\"id\":\"ntsj\",\"name\":\"qrsxyp\",\"type\":\"uuuybnchrsziz\"}")
             .toObject(SecuritySettingInner.class);
         Assertions.assertEquals(ComplianceAssignmentType.AUDIT, model.securedCoreComplianceAssignment());
         Assertions.assertEquals(ComplianceAssignmentType.AUDIT, model.wdacComplianceAssignment());

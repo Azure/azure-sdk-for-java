@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.Duration;
@@ -132,12 +131,8 @@ public final class FeedbackProperties implements JsonSerializable<FeedbackProper
      * @throws IOException If an error occurs while reading the FeedbackProperties.
      */
     public static FeedbackProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            FeedbackProperties deserializedFeedbackProperties = new FeedbackProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.iothub.implementation.ResourceManagerUtils.readObject(jsonReader,
+            FeedbackProperties::new, (deserializedFeedbackProperties, fieldName, reader) -> {
                 if ("lockDurationAsIso8601".equals(fieldName)) {
                     deserializedFeedbackProperties.lockDurationAsIso8601
                         = reader.getNullable(nonNullReader -> Duration.parse(nonNullReader.getString()));
@@ -149,9 +144,6 @@ public final class FeedbackProperties implements JsonSerializable<FeedbackProper
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedFeedbackProperties;
-        });
+            });
     }
 }

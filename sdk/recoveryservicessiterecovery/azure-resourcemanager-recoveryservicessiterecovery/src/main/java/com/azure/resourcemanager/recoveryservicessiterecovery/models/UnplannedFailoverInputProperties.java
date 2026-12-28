@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicessiterecovery.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -130,13 +129,9 @@ public final class UnplannedFailoverInputProperties implements JsonSerializable<
      * @throws IOException If an error occurs while reading the UnplannedFailoverInputProperties.
      */
     public static UnplannedFailoverInputProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            UnplannedFailoverInputProperties deserializedUnplannedFailoverInputProperties
-                = new UnplannedFailoverInputProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicessiterecovery.implementation.ResourceManagerUtils.readObject(
+            jsonReader, UnplannedFailoverInputProperties::new,
+            (deserializedUnplannedFailoverInputProperties, fieldName, reader) -> {
                 if ("failoverDirection".equals(fieldName)) {
                     deserializedUnplannedFailoverInputProperties.failoverDirection = reader.getString();
                 } else if ("sourceSiteOperations".equals(fieldName)) {
@@ -147,9 +142,6 @@ public final class UnplannedFailoverInputProperties implements JsonSerializable<
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedUnplannedFailoverInputProperties;
-        });
+            });
     }
 }

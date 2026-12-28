@@ -7,7 +7,6 @@ package com.azure.resourcemanager.hybridcompute.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.hybridcompute.models.GatewayType;
 import com.azure.resourcemanager.hybridcompute.models.ProvisioningState;
@@ -167,12 +166,8 @@ public final class GatewayProperties implements JsonSerializable<GatewayProperti
      * @throws IOException If an error occurs while reading the GatewayProperties.
      */
     public static GatewayProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            GatewayProperties deserializedGatewayProperties = new GatewayProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.hybridcompute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            GatewayProperties::new, (deserializedGatewayProperties, fieldName, reader) -> {
                 if ("provisioningState".equals(fieldName)) {
                     deserializedGatewayProperties.provisioningState = ProvisioningState.fromString(reader.getString());
                 } else if ("gatewayId".equals(fieldName)) {
@@ -190,9 +185,6 @@ public final class GatewayProperties implements JsonSerializable<GatewayProperti
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedGatewayProperties;
-        });
+            });
     }
 }

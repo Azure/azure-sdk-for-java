@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.selfhelp.implementation;
 
+import static com.azure.resourcemanager.selfhelp.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -24,7 +26,6 @@ import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.selfhelp.fluent.SimplifiedSolutionsClient;
@@ -106,6 +107,8 @@ public final class SimplifiedSolutionsClientImpl implements SimplifiedSolutionsC
             Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get the simplified Solutions using the applicable solutionResourceName while creating the simplified Solutions.
      * 
@@ -120,11 +123,8 @@ public final class SimplifiedSolutionsClientImpl implements SimplifiedSolutionsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SimplifiedSolutionsResourceInner>> getWithResponseAsync(String scope,
         String simplifiedSolutionsResourceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), scope,
-                simplifiedSolutionsResourceName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), scope,
+            simplifiedSolutionsResourceName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -144,37 +144,15 @@ public final class SimplifiedSolutionsClientImpl implements SimplifiedSolutionsC
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get the simplified Solutions using the applicable solutionResourceName while creating the simplified Solutions.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param simplifiedSolutionsResourceName Simplified Solutions Resource Name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the simplified Solutions using the applicable solutionResourceName while creating the simplified
-     * Solutions along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SimplifiedSolutionsResourceInner> getWithResponse(String scope,
         String simplifiedSolutionsResourceName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), scope,
-            simplifiedSolutionsResourceName, accept, context);
+            simplifiedSolutionsResourceName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get the simplified Solutions using the applicable solutionResourceName while creating the simplified Solutions.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param simplifiedSolutionsResourceName Simplified Solutions Resource Name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the simplified Solutions using the applicable solutionResourceName while creating the simplified
-     * Solutions.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SimplifiedSolutionsResourceInner get(String scope, String simplifiedSolutionsResourceName) {
         return getWithResponse(scope, simplifiedSolutionsResourceName, Context.NONE).getValue();
@@ -198,11 +176,10 @@ public final class SimplifiedSolutionsClientImpl implements SimplifiedSolutionsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createWithResponseAsync(String scope,
         String simplifiedSolutionsResourceName, SimplifiedSolutionsResourceInner simplifiedSolutionsRequestBody) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(), scope,
-                simplifiedSolutionsResourceName, accept, simplifiedSolutionsRequestBody, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(), scope,
+                simplifiedSolutionsResourceName, APPLICATION_JSON, simplifiedSolutionsRequestBody, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -223,9 +200,7 @@ public final class SimplifiedSolutionsClientImpl implements SimplifiedSolutionsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createWithResponse(String scope, String simplifiedSolutionsResourceName,
         SimplifiedSolutionsResourceInner simplifiedSolutionsRequestBody) {
-        final String accept = "application/json";
-        return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(), scope,
-            simplifiedSolutionsResourceName, accept, simplifiedSolutionsRequestBody, Context.NONE);
+        return createWithResponse(scope, simplifiedSolutionsResourceName, simplifiedSolutionsRequestBody, Context.NONE);
     }
 
     /**
@@ -247,9 +222,8 @@ public final class SimplifiedSolutionsClientImpl implements SimplifiedSolutionsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createWithResponse(String scope, String simplifiedSolutionsResourceName,
         SimplifiedSolutionsResourceInner simplifiedSolutionsRequestBody, Context context) {
-        final String accept = "application/json";
         return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(), scope,
-            simplifiedSolutionsResourceName, accept, simplifiedSolutionsRequestBody, context);
+            simplifiedSolutionsResourceName, APPLICATION_JSON, simplifiedSolutionsRequestBody, context);
     }
 
     /**
@@ -303,71 +277,15 @@ public final class SimplifiedSolutionsClientImpl implements SimplifiedSolutionsC
             SimplifiedSolutionsResourceInner.class, this.client.getContext());
     }
 
-    /**
-     * Creates Simplified Solutions for an Azure subscription using 'solutionId' from Discovery Solutions as the input.
-     * &lt;br/&gt;&lt;br/&gt; Simplified Solutions API makes the consumption of solutions APIs easier while still
-     * providing access to the same powerful solutions rendered in Solutions API. With Simplified Solutions, users don't
-     * have to worry about stitching together the article using replacement maps and can use the content in the API
-     * response to directly render as HTML content.&lt;br/&gt;.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param simplifiedSolutionsResourceName Simplified Solutions Resource Name.
-     * @param simplifiedSolutionsRequestBody The required request body for simplified Solutions resource creation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of simplified Solutions response.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<PollResult<SimplifiedSolutionsResourceInner>, SimplifiedSolutionsResourceInner> beginCreate(
-        String scope, String simplifiedSolutionsResourceName,
-        SimplifiedSolutionsResourceInner simplifiedSolutionsRequestBody) {
-        Response<BinaryData> response
-            = createWithResponse(scope, simplifiedSolutionsResourceName, simplifiedSolutionsRequestBody);
-        return this.client.<SimplifiedSolutionsResourceInner, SimplifiedSolutionsResourceInner>getLroResult(response,
-            SimplifiedSolutionsResourceInner.class, SimplifiedSolutionsResourceInner.class, Context.NONE);
-    }
-
-    /**
-     * Creates Simplified Solutions for an Azure subscription using 'solutionId' from Discovery Solutions as the input.
-     * &lt;br/&gt;&lt;br/&gt; Simplified Solutions API makes the consumption of solutions APIs easier while still
-     * providing access to the same powerful solutions rendered in Solutions API. With Simplified Solutions, users don't
-     * have to worry about stitching together the article using replacement maps and can use the content in the API
-     * response to directly render as HTML content.&lt;br/&gt;.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param simplifiedSolutionsResourceName Simplified Solutions Resource Name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of simplified Solutions response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<SimplifiedSolutionsResourceInner>, SimplifiedSolutionsResourceInner>
         beginCreate(String scope, String simplifiedSolutionsResourceName) {
         final SimplifiedSolutionsResourceInner simplifiedSolutionsRequestBody = null;
-        Response<BinaryData> response
-            = createWithResponse(scope, simplifiedSolutionsResourceName, simplifiedSolutionsRequestBody);
-        return this.client.<SimplifiedSolutionsResourceInner, SimplifiedSolutionsResourceInner>getLroResult(response,
-            SimplifiedSolutionsResourceInner.class, SimplifiedSolutionsResourceInner.class, Context.NONE);
+        return beginCreate(scope, simplifiedSolutionsResourceName, simplifiedSolutionsRequestBody, Context.NONE);
     }
 
-    /**
-     * Creates Simplified Solutions for an Azure subscription using 'solutionId' from Discovery Solutions as the input.
-     * &lt;br/&gt;&lt;br/&gt; Simplified Solutions API makes the consumption of solutions APIs easier while still
-     * providing access to the same powerful solutions rendered in Solutions API. With Simplified Solutions, users don't
-     * have to worry about stitching together the article using replacement maps and can use the content in the API
-     * response to directly render as HTML content.&lt;br/&gt;.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param simplifiedSolutionsResourceName Simplified Solutions Resource Name.
-     * @param simplifiedSolutionsRequestBody The required request body for simplified Solutions resource creation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of simplified Solutions response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<SimplifiedSolutionsResourceInner>, SimplifiedSolutionsResourceInner> beginCreate(
         String scope, String simplifiedSolutionsResourceName,
@@ -421,46 +339,18 @@ public final class SimplifiedSolutionsClientImpl implements SimplifiedSolutionsC
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Creates Simplified Solutions for an Azure subscription using 'solutionId' from Discovery Solutions as the input.
-     * &lt;br/&gt;&lt;br/&gt; Simplified Solutions API makes the consumption of solutions APIs easier while still
-     * providing access to the same powerful solutions rendered in Solutions API. With Simplified Solutions, users don't
-     * have to worry about stitching together the article using replacement maps and can use the content in the API
-     * response to directly render as HTML content.&lt;br/&gt;.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param simplifiedSolutionsResourceName Simplified Solutions Resource Name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return simplified Solutions response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SimplifiedSolutionsResourceInner create(String scope, String simplifiedSolutionsResourceName) {
         final SimplifiedSolutionsResourceInner simplifiedSolutionsRequestBody = null;
-        return beginCreate(scope, simplifiedSolutionsResourceName, simplifiedSolutionsRequestBody).getFinalResult();
+        return create(scope, simplifiedSolutionsResourceName, simplifiedSolutionsRequestBody, Context.NONE);
     }
 
-    /**
-     * Creates Simplified Solutions for an Azure subscription using 'solutionId' from Discovery Solutions as the input.
-     * &lt;br/&gt;&lt;br/&gt; Simplified Solutions API makes the consumption of solutions APIs easier while still
-     * providing access to the same powerful solutions rendered in Solutions API. With Simplified Solutions, users don't
-     * have to worry about stitching together the article using replacement maps and can use the content in the API
-     * response to directly render as HTML content.&lt;br/&gt;.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param simplifiedSolutionsResourceName Simplified Solutions Resource Name.
-     * @param simplifiedSolutionsRequestBody The required request body for simplified Solutions resource creation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return simplified Solutions response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SimplifiedSolutionsResourceInner create(String scope, String simplifiedSolutionsResourceName,
         SimplifiedSolutionsResourceInner simplifiedSolutionsRequestBody, Context context) {
-        return beginCreate(scope, simplifiedSolutionsResourceName, simplifiedSolutionsRequestBody, context)
-            .getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginCreate(scope, simplifiedSolutionsResourceName, simplifiedSolutionsRequestBody, context));
     }
 }

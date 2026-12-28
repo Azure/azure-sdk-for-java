@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.appservice.models.CustomDomainStatus;
 import java.io.IOException;
@@ -123,13 +122,9 @@ public final class StaticSiteCustomDomainOverviewArmResourceProperties
      */
     public static StaticSiteCustomDomainOverviewArmResourceProperties fromJson(JsonReader jsonReader)
         throws IOException {
-        return jsonReader.readObject(reader -> {
-            StaticSiteCustomDomainOverviewArmResourceProperties deserializedStaticSiteCustomDomainOverviewArmResourceProperties
-                = new StaticSiteCustomDomainOverviewArmResourceProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            StaticSiteCustomDomainOverviewArmResourceProperties::new,
+            (deserializedStaticSiteCustomDomainOverviewArmResourceProperties, fieldName, reader) -> {
                 if ("domainName".equals(fieldName)) {
                     deserializedStaticSiteCustomDomainOverviewArmResourceProperties.domainName = reader.getString();
                 } else if ("createdOn".equals(fieldName)) {
@@ -146,9 +141,6 @@ public final class StaticSiteCustomDomainOverviewArmResourceProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedStaticSiteCustomDomainOverviewArmResourceProperties;
-        });
+            });
     }
 }

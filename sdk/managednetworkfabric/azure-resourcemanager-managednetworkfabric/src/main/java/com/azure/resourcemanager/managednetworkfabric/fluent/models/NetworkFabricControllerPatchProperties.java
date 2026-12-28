@@ -7,7 +7,6 @@ package com.azure.resourcemanager.managednetworkfabric.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.managednetworkfabric.models.ExpressRouteConnectionInformation;
 import java.io.IOException;
@@ -109,13 +108,9 @@ public final class NetworkFabricControllerPatchProperties
      * @throws IOException If an error occurs while reading the NetworkFabricControllerPatchProperties.
      */
     public static NetworkFabricControllerPatchProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NetworkFabricControllerPatchProperties deserializedNetworkFabricControllerPatchProperties
-                = new NetworkFabricControllerPatchProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.managednetworkfabric.implementation.ResourceManagerUtils.readObject(jsonReader,
+            NetworkFabricControllerPatchProperties::new,
+            (deserializedNetworkFabricControllerPatchProperties, fieldName, reader) -> {
                 if ("infrastructureExpressRouteConnections".equals(fieldName)) {
                     List<ExpressRouteConnectionInformation> infrastructureExpressRouteConnections
                         = reader.readArray(reader1 -> ExpressRouteConnectionInformation.fromJson(reader1));
@@ -129,9 +124,6 @@ public final class NetworkFabricControllerPatchProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNetworkFabricControllerPatchProperties;
-        });
+            });
     }
 }

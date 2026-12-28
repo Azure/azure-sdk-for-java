@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.appcontainers.implementation;
 
+import static com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,7 +24,6 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.appcontainers.fluent.ManagedEnvironmentsStoragesClient;
 import com.azure.resourcemanager.appcontainers.fluent.models.ManagedEnvironmentStorageInner;
 import com.azure.resourcemanager.appcontainers.fluent.models.ManagedEnvironmentStoragesCollectionInner;
@@ -142,6 +143,8 @@ public final class ManagedEnvironmentsStoragesClientImpl implements ManagedEnvir
             Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get storage for a managedEnvironment.
      * 
@@ -156,11 +159,9 @@ public final class ManagedEnvironmentsStoragesClientImpl implements ManagedEnvir
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ManagedEnvironmentStorageInner>> getWithResponseAsync(String resourceGroupName,
         String environmentName, String storageName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, environmentName, storageName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, environmentName, storageName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -181,37 +182,15 @@ public final class ManagedEnvironmentsStoragesClientImpl implements ManagedEnvir
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get storage for a managedEnvironment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the Environment.
-     * @param storageName Name of the storage.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return storage for a managedEnvironment along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ManagedEnvironmentStorageInner> getWithResponse(String resourceGroupName, String environmentName,
         String storageName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, environmentName, storageName, accept, context);
+            resourceGroupName, environmentName, storageName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get storage for a managedEnvironment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the Environment.
-     * @param storageName Name of the storage.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return storage for a managedEnvironment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ManagedEnvironmentStorageInner get(String resourceGroupName, String environmentName, String storageName) {
         return getWithResponse(resourceGroupName, environmentName, storageName, Context.NONE).getValue();
@@ -233,13 +212,9 @@ public final class ManagedEnvironmentsStoragesClientImpl implements ManagedEnvir
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ManagedEnvironmentStorageInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String environmentName, String storageName, ManagedEnvironmentStorageInner storageEnvelope) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, environmentName, storageName, contentType, accept,
-                storageEnvelope, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, environmentName, storageName, APPLICATION_JSON,
+            APPLICATION_JSON, storageEnvelope, context), () -> this.client.getContext());
     }
 
     /**
@@ -261,41 +236,16 @@ public final class ManagedEnvironmentsStoragesClientImpl implements ManagedEnvir
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Create or update storage for a managedEnvironment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the Environment.
-     * @param storageName Name of the storage.
-     * @param storageEnvelope Configuration details of storage.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return storage resource for managedEnvironment along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ManagedEnvironmentStorageInner> createOrUpdateWithResponse(String resourceGroupName,
         String environmentName, String storageName, ManagedEnvironmentStorageInner storageEnvelope, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, environmentName, storageName, contentType, accept,
-            storageEnvelope, context);
+            this.client.getSubscriptionId(), resourceGroupName, environmentName, storageName, APPLICATION_JSON,
+            APPLICATION_JSON, storageEnvelope, context);
     }
 
-    /**
-     * Create or update storage for a managedEnvironment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the Environment.
-     * @param storageName Name of the storage.
-     * @param storageEnvelope Configuration details of storage.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return storage resource for managedEnvironment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ManagedEnvironmentStorageInner createOrUpdate(String resourceGroupName, String environmentName,
         String storageName, ManagedEnvironmentStorageInner storageEnvelope) {
@@ -317,10 +267,10 @@ public final class ManagedEnvironmentsStoragesClientImpl implements ManagedEnvir
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String environmentName,
         String storageName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, environmentName, storageName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, environmentName, storageName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -340,18 +290,7 @@ public final class ManagedEnvironmentsStoragesClientImpl implements ManagedEnvir
             .flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Delete storage for a managedEnvironment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the Environment.
-     * @param storageName Name of the storage.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String resourceGroupName, String environmentName, String storageName,
         Context context) {
@@ -359,16 +298,7 @@ public final class ManagedEnvironmentsStoragesClientImpl implements ManagedEnvir
             this.client.getSubscriptionId(), resourceGroupName, environmentName, storageName, context);
     }
 
-    /**
-     * Delete storage for a managedEnvironment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the Environment.
-     * @param storageName Name of the storage.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String environmentName, String storageName) {
         deleteWithResponse(resourceGroupName, environmentName, storageName, Context.NONE);
@@ -388,11 +318,10 @@ public final class ManagedEnvironmentsStoragesClientImpl implements ManagedEnvir
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ManagedEnvironmentStoragesCollectionInner>> listWithResponseAsync(String resourceGroupName,
         String environmentName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, environmentName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, environmentName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -412,35 +341,15 @@ public final class ManagedEnvironmentsStoragesClientImpl implements ManagedEnvir
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get all storages for a managedEnvironment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the Environment.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all storages for a managedEnvironment along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ManagedEnvironmentStoragesCollectionInner> listWithResponse(String resourceGroupName,
         String environmentName, Context context) {
-        final String accept = "application/json";
         return service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, environmentName, accept, context);
+            resourceGroupName, environmentName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get all storages for a managedEnvironment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the Environment.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all storages for a managedEnvironment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ManagedEnvironmentStoragesCollectionInner list(String resourceGroupName, String environmentName) {
         return listWithResponse(resourceGroupName, environmentName, Context.NONE).getValue();

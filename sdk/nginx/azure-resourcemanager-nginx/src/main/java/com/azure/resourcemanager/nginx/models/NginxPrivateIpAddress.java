@@ -7,7 +7,6 @@ package com.azure.resourcemanager.nginx.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -120,12 +119,8 @@ public final class NginxPrivateIpAddress implements JsonSerializable<NginxPrivat
      * @throws IOException If an error occurs while reading the NginxPrivateIpAddress.
      */
     public static NginxPrivateIpAddress fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NginxPrivateIpAddress deserializedNginxPrivateIpAddress = new NginxPrivateIpAddress();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.nginx.implementation.ResourceManagerUtils.readObject(jsonReader,
+            NginxPrivateIpAddress::new, (deserializedNginxPrivateIpAddress, fieldName, reader) -> {
                 if ("privateIPAddress".equals(fieldName)) {
                     deserializedNginxPrivateIpAddress.privateIpAddress = reader.getString();
                 } else if ("privateIPAllocationMethod".equals(fieldName)) {
@@ -136,9 +131,6 @@ public final class NginxPrivateIpAddress implements JsonSerializable<NginxPrivat
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNginxPrivateIpAddress;
-        });
+            });
     }
 }

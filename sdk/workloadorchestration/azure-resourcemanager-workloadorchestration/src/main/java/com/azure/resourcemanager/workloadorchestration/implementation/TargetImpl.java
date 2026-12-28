@@ -102,10 +102,7 @@ public final class TargetImpl implements Target, Target.Definition, Target.Updat
     }
 
     public Target create() {
-        this.innerObject = serviceManager.serviceClient()
-            .getTargets()
-            .createOrUpdate(resourceGroupName, targetName, this.innerModel(), Context.NONE);
-        return this;
+        return this.create(Context.NONE);
     }
 
     public Target create(Context context) {
@@ -128,10 +125,7 @@ public final class TargetImpl implements Target, Target.Definition, Target.Updat
     }
 
     public Target apply() {
-        this.innerObject = serviceManager.serviceClient()
-            .getTargets()
-            .update(resourceGroupName, targetName, updateProperties, Context.NONE);
-        return this;
+        return this.apply(Context.NONE);
     }
 
     public Target apply(Context context) {
@@ -154,11 +148,7 @@ public final class TargetImpl implements Target, Target.Definition, Target.Updat
     }
 
     public Target refresh() {
-        this.innerObject = serviceManager.serviceClient()
-            .getTargets()
-            .getByResourceGroupWithResponse(resourceGroupName, targetName, Context.NONE)
-            .getValue();
-        return this;
+        return this.refresh(Context.NONE);
     }
 
     public Target refresh(Context context) {
@@ -224,6 +214,14 @@ public final class TargetImpl implements Target, Target.Definition, Target.Updat
     public SolutionVersion updateExternalValidationStatus(UpdateExternalValidationStatusParameter body,
         Context context) {
         return serviceManager.targets().updateExternalValidationStatus(resourceGroupName, targetName, body, context);
+    }
+
+    public SolutionVersion unstageSolutionVersion(SolutionVersionParameter body) {
+        return serviceManager.targets().unstageSolutionVersion(resourceGroupName, targetName, body);
+    }
+
+    public SolutionVersion unstageSolutionVersion(SolutionVersionParameter body, Context context) {
+        return serviceManager.targets().unstageSolutionVersion(resourceGroupName, targetName, body, context);
     }
 
     public TargetImpl withRegion(Region location) {

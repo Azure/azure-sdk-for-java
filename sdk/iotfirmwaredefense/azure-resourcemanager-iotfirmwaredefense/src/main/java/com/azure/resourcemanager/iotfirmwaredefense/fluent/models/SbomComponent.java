@@ -7,7 +7,6 @@ package com.azure.resourcemanager.iotfirmwaredefense.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.iotfirmwaredefense.models.ProvisioningState;
 import java.io.IOException;
@@ -132,12 +131,8 @@ public final class SbomComponent implements JsonSerializable<SbomComponent> {
      * @throws IOException If an error occurs while reading the SbomComponent.
      */
     public static SbomComponent fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SbomComponent deserializedSbomComponent = new SbomComponent();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.iotfirmwaredefense.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SbomComponent::new, (deserializedSbomComponent, fieldName, reader) -> {
                 if ("componentId".equals(fieldName)) {
                     deserializedSbomComponent.componentId = reader.getString();
                 } else if ("componentName".equals(fieldName)) {
@@ -154,9 +149,6 @@ public final class SbomComponent implements JsonSerializable<SbomComponent> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSbomComponent;
-        });
+            });
     }
 }

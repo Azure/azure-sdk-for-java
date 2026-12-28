@@ -7,7 +7,6 @@ package com.azure.resourcemanager.netapp.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -126,12 +125,8 @@ public final class HourlySchedule implements JsonSerializable<HourlySchedule> {
      * @throws IOException If an error occurs while reading the HourlySchedule.
      */
     public static HourlySchedule fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            HourlySchedule deserializedHourlySchedule = new HourlySchedule();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.netapp.implementation.ResourceManagerUtils.readObject(jsonReader,
+            HourlySchedule::new, (deserializedHourlySchedule, fieldName, reader) -> {
                 if ("snapshotsToKeep".equals(fieldName)) {
                     deserializedHourlySchedule.snapshotsToKeep = reader.getNullable(JsonReader::getInt);
                 } else if ("minute".equals(fieldName)) {
@@ -141,9 +136,6 @@ public final class HourlySchedule implements JsonSerializable<HourlySchedule> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedHourlySchedule;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.iotoperations.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -118,12 +117,8 @@ public final class SelfCheck implements JsonSerializable<SelfCheck> {
      * @throws IOException If an error occurs while reading the SelfCheck.
      */
     public static SelfCheck fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SelfCheck deserializedSelfCheck = new SelfCheck();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.iotoperations.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SelfCheck::new, (deserializedSelfCheck, fieldName, reader) -> {
                 if ("mode".equals(fieldName)) {
                     deserializedSelfCheck.mode = OperationalMode.fromString(reader.getString());
                 } else if ("intervalSeconds".equals(fieldName)) {
@@ -133,9 +128,6 @@ public final class SelfCheck implements JsonSerializable<SelfCheck> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSelfCheck;
-        });
+            });
     }
 }

@@ -11,17 +11,17 @@ import org.junit.jupiter.api.Assertions;
 public final class SbePartnerPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        SbePartnerProperties model = BinaryData.fromString("{\"name\":\"ahhxvrh\",\"value\":\"kwpjgwwspughftqs\"}")
+        SbePartnerProperties model = BinaryData.fromString("{\"name\":\"z\",\"value\":\"msweypqwdxggicc\"}")
             .toObject(SbePartnerProperties.class);
-        Assertions.assertEquals("ahhxvrh", model.name());
-        Assertions.assertEquals("kwpjgwwspughftqs", model.value());
+        Assertions.assertEquals("z", model.name());
+        Assertions.assertEquals("msweypqwdxggicc", model.value());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        SbePartnerProperties model = new SbePartnerProperties().withName("ahhxvrh").withValue("kwpjgwwspughftqs");
+        SbePartnerProperties model = new SbePartnerProperties().withName("z").withValue("msweypqwdxggicc");
         model = BinaryData.fromObject(model).toObject(SbePartnerProperties.class);
-        Assertions.assertEquals("ahhxvrh", model.name());
-        Assertions.assertEquals("kwpjgwwspughftqs", model.value());
+        Assertions.assertEquals("z", model.name());
+        Assertions.assertEquals("msweypqwdxggicc", model.value());
     }
 }

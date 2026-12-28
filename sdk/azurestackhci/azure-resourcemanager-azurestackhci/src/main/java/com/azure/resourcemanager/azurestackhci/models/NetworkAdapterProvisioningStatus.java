@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -68,13 +67,9 @@ public final class NetworkAdapterProvisioningStatus implements JsonSerializable<
      * @throws IOException If an error occurs while reading the NetworkAdapterProvisioningStatus.
      */
     public static NetworkAdapterProvisioningStatus fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NetworkAdapterProvisioningStatus deserializedNetworkAdapterProvisioningStatus
-                = new NetworkAdapterProvisioningStatus();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.readObject(jsonReader,
+            NetworkAdapterProvisioningStatus::new,
+            (deserializedNetworkAdapterProvisioningStatus, fieldName, reader) -> {
                 if ("operationId".equals(fieldName)) {
                     deserializedNetworkAdapterProvisioningStatus.operationId = reader.getString();
                 } else if ("status".equals(fieldName)) {
@@ -83,9 +78,6 @@ public final class NetworkAdapterProvisioningStatus implements JsonSerializable<
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNetworkAdapterProvisioningStatus;
-        });
+            });
     }
 }

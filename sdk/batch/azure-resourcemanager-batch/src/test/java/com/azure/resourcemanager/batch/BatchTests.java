@@ -21,11 +21,11 @@ import com.azure.resourcemanager.batch.models.AutoStorageBaseProperties;
 import com.azure.resourcemanager.batch.models.BatchAccount;
 import com.azure.resourcemanager.batch.models.BatchAccountKeys;
 import com.azure.resourcemanager.batch.models.BatchAccountRegenerateKeyParameters;
-import com.azure.resourcemanager.batch.models.ComputeNodeDeallocationOption;
 import com.azure.resourcemanager.batch.models.DeploymentConfiguration;
 import com.azure.resourcemanager.batch.models.FixedScaleSettings;
 import com.azure.resourcemanager.batch.models.ImageReference;
 import com.azure.resourcemanager.batch.models.Pool;
+import com.azure.resourcemanager.batch.models.RequestedComputeNodeDeallocationOption;
 import com.azure.resourcemanager.batch.models.ScaleSettings;
 import com.azure.resourcemanager.batch.models.VirtualMachineConfiguration;
 import com.azure.resourcemanager.resources.ResourceManager;
@@ -285,7 +285,7 @@ public class BatchTests extends TestProxyTestBase {
                     .withFixedScale(new FixedScaleSettings().withResizeTimeout(Duration.parse("PT8M"))
                         .withTargetDedicatedNodes(1)
                         .withTargetLowPriorityNodes(1)
-                        .withNodeDeallocationOption(ComputeNodeDeallocationOption.TASK_COMPLETION)))
+                        .withNodeDeallocationOption(RequestedComputeNodeDeallocationOption.TASK_COMPLETION)))
                 .withVmSize("Standard_D1")
                 .create();
             // @embedmeEnd
@@ -293,7 +293,7 @@ public class BatchTests extends TestProxyTestBase {
             Assertions.assertEquals(poolDisplayName, pool.displayName());
             Assertions.assertNull(pool.scaleSettings().autoScale());
             Assertions.assertEquals(pool.scaleSettings().fixedScale().nodeDeallocationOption(),
-                ComputeNodeDeallocationOption.TASK_COMPLETION);
+                RequestedComputeNodeDeallocationOption.TASK_COMPLETION);
         } finally {
             if (pool != null) {
                 batchManager.pools().deleteById(pool.id());

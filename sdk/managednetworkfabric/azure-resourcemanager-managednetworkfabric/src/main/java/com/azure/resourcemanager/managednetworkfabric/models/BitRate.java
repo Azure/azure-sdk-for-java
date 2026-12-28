@@ -7,7 +7,6 @@ package com.azure.resourcemanager.managednetworkfabric.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,12 +91,8 @@ public final class BitRate implements JsonSerializable<BitRate> {
      * @throws IOException If an error occurs while reading the BitRate.
      */
     public static BitRate fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            BitRate deserializedBitRate = new BitRate();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.managednetworkfabric.implementation.ResourceManagerUtils.readObject(jsonReader,
+            BitRate::new, (deserializedBitRate, fieldName, reader) -> {
                 if ("rate".equals(fieldName)) {
                     deserializedBitRate.rate = reader.getNullable(JsonReader::getLong);
                 } else if ("unit".equals(fieldName)) {
@@ -105,9 +100,6 @@ public final class BitRate implements JsonSerializable<BitRate> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedBitRate;
-        });
+            });
     }
 }

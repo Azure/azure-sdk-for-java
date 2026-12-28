@@ -7,7 +7,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.servicebus.implementation.DurationSerializer;
 import com.azure.resourcemanager.servicebus.models.EntityStatus;
@@ -479,11 +478,8 @@ public final class SBTopicProperties implements JsonSerializable<SBTopicProperti
      * @throws IOException If an error occurs while reading the SBTopicProperties.
      */
     public static SBTopicProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SBTopicProperties deserializedSBTopicProperties = new SBTopicProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.resourcemanager.servicebus.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SBTopicProperties::new, (deserializedSBTopicProperties, fieldName, reader) -> {
                 if ("sizeInBytes".equals(fieldName)) {
                     deserializedSBTopicProperties.sizeInBytes = reader.getNullable(JsonReader::getLong);
                 } else if ("createdAt".equals(fieldName)) {
@@ -530,8 +526,6 @@ public final class SBTopicProperties implements JsonSerializable<SBTopicProperti
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedSBTopicProperties;
-        });
+            });
     }
 }

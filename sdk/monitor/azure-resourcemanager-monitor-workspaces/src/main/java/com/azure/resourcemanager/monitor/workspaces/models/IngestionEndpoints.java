@@ -7,7 +7,6 @@ package com.azure.resourcemanager.monitor.workspaces.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -54,20 +53,13 @@ public final class IngestionEndpoints implements JsonSerializable<IngestionEndpo
      * @throws IOException If an error occurs while reading the IngestionEndpoints.
      */
     public static IngestionEndpoints fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            IngestionEndpoints deserializedIngestionEndpoints = new IngestionEndpoints();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.monitor.workspaces.implementation.ResourceManagerUtils.readObject(jsonReader,
+            IngestionEndpoints::new, (deserializedIngestionEndpoints, fieldName, reader) -> {
                 if ("metrics".equals(fieldName)) {
                     deserializedIngestionEndpoints.metrics = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedIngestionEndpoints;
-        });
+            });
     }
 }

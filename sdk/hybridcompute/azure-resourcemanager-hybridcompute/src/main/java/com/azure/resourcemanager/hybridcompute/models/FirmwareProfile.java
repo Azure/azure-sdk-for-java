@@ -7,7 +7,6 @@ package com.azure.resourcemanager.hybridcompute.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -68,12 +67,8 @@ public final class FirmwareProfile implements JsonSerializable<FirmwareProfile> 
      * @throws IOException If an error occurs while reading the FirmwareProfile.
      */
     public static FirmwareProfile fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            FirmwareProfile deserializedFirmwareProfile = new FirmwareProfile();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.hybridcompute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            FirmwareProfile::new, (deserializedFirmwareProfile, fieldName, reader) -> {
                 if ("serialNumber".equals(fieldName)) {
                     deserializedFirmwareProfile.serialNumber = reader.getString();
                 } else if ("type".equals(fieldName)) {
@@ -81,9 +76,6 @@ public final class FirmwareProfile implements JsonSerializable<FirmwareProfile> 
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedFirmwareProfile;
-        });
+            });
     }
 }

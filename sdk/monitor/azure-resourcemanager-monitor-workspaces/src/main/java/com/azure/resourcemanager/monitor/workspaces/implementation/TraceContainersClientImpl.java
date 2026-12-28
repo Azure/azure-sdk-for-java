@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.monitor.workspaces.implementation;
 
+import static com.azure.resourcemanager.monitor.workspaces.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.monitor.workspaces.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,14 +25,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.monitor.workspaces.fluent.TraceContainersClient;
@@ -168,6 +169,8 @@ public final class TraceContainersClientImpl implements TraceContainersClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets the trace container for an Azure Monitor Workspace.
      * 
@@ -182,11 +185,9 @@ public final class TraceContainersClientImpl implements TraceContainersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<TraceContainerResourceInner>> getWithResponseAsync(String resourceGroupName,
         String azureMonitorWorkspaceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -205,35 +206,15 @@ public final class TraceContainersClientImpl implements TraceContainersClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets the trace container for an Azure Monitor Workspace.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param azureMonitorWorkspaceName The name of the Azure Monitor Workspace. The name is case insensitive.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the trace container for an Azure Monitor Workspace along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<TraceContainerResourceInner> getWithResponse(String resourceGroupName,
         String azureMonitorWorkspaceName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, azureMonitorWorkspaceName, accept, context);
+            resourceGroupName, azureMonitorWorkspaceName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets the trace container for an Azure Monitor Workspace.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param azureMonitorWorkspaceName The name of the Azure Monitor Workspace. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the trace container for an Azure Monitor Workspace.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public TraceContainerResourceInner get(String resourceGroupName, String azureMonitorWorkspaceName) {
         return getWithResponse(resourceGroupName, azureMonitorWorkspaceName, Context.NONE).getValue();
@@ -256,13 +237,9 @@ public final class TraceContainersClientImpl implements TraceContainersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String azureMonitorWorkspaceName, TraceContainerResourceInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName, contentType, accept,
-                resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -281,11 +258,7 @@ public final class TraceContainersClientImpl implements TraceContainersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String azureMonitorWorkspaceName,
         TraceContainerResourceInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName, contentType, accept,
-            resource, Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, azureMonitorWorkspaceName, resource, Context.NONE);
     }
 
     /**
@@ -305,11 +278,9 @@ public final class TraceContainersClientImpl implements TraceContainersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String azureMonitorWorkspaceName,
         TraceContainerResourceInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName, contentType, accept,
-            resource, context);
+            this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -335,42 +306,14 @@ public final class TraceContainersClientImpl implements TraceContainersClient {
             this.client.getContext());
     }
 
-    /**
-     * Creates or replaces the trace container for an Azure Monitor Workspace. Modeled as a long-running operation (200
-     * + 201); the service may complete synchronously by returning a terminal provisioningState, or track progress via
-     * Azure-AsyncOperation.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param azureMonitorWorkspaceName The name of the Azure Monitor Workspace. The name is case insensitive.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the trace container for an Azure Monitor Workspace.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<TraceContainerResourceInner>, TraceContainerResourceInner> beginCreateOrUpdate(
         String resourceGroupName, String azureMonitorWorkspaceName, TraceContainerResourceInner resource) {
-        Response<BinaryData> response
-            = createOrUpdateWithResponse(resourceGroupName, azureMonitorWorkspaceName, resource);
-        return this.client.<TraceContainerResourceInner, TraceContainerResourceInner>getLroResult(response,
-            TraceContainerResourceInner.class, TraceContainerResourceInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, azureMonitorWorkspaceName, resource, Context.NONE);
     }
 
-    /**
-     * Creates or replaces the trace container for an Azure Monitor Workspace. Modeled as a long-running operation (200
-     * + 201); the service may complete synchronously by returning a terminal provisioningState, or track progress via
-     * Azure-AsyncOperation.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param azureMonitorWorkspaceName The name of the Azure Monitor Workspace. The name is case insensitive.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the trace container for an Azure Monitor Workspace.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<TraceContainerResourceInner>, TraceContainerResourceInner> beginCreateOrUpdate(
         String resourceGroupName, String azureMonitorWorkspaceName, TraceContainerResourceInner resource,
@@ -401,43 +344,19 @@ public final class TraceContainersClientImpl implements TraceContainersClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Creates or replaces the trace container for an Azure Monitor Workspace. Modeled as a long-running operation (200
-     * + 201); the service may complete synchronously by returning a terminal provisioningState, or track progress via
-     * Azure-AsyncOperation.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param azureMonitorWorkspaceName The name of the Azure Monitor Workspace. The name is case insensitive.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the trace container for an Azure Monitor Workspace.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public TraceContainerResourceInner createOrUpdate(String resourceGroupName, String azureMonitorWorkspaceName,
         TraceContainerResourceInner resource) {
-        return beginCreateOrUpdate(resourceGroupName, azureMonitorWorkspaceName, resource).getFinalResult();
+        return createOrUpdate(resourceGroupName, azureMonitorWorkspaceName, resource, Context.NONE);
     }
 
-    /**
-     * Creates or replaces the trace container for an Azure Monitor Workspace. Modeled as a long-running operation (200
-     * + 201); the service may complete synchronously by returning a terminal provisioningState, or track progress via
-     * Azure-AsyncOperation.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param azureMonitorWorkspaceName The name of the Azure Monitor Workspace. The name is case insensitive.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the trace container for an Azure Monitor Workspace.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public TraceContainerResourceInner createOrUpdate(String resourceGroupName, String azureMonitorWorkspaceName,
         TraceContainerResourceInner resource, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, azureMonitorWorkspaceName, resource, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginCreateOrUpdate(resourceGroupName, azureMonitorWorkspaceName, resource, context));
     }
 
     /**
@@ -452,10 +371,10 @@ public final class TraceContainersClientImpl implements TraceContainersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String azureMonitorWorkspaceName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -473,17 +392,7 @@ public final class TraceContainersClientImpl implements TraceContainersClient {
         return deleteWithResponseAsync(resourceGroupName, azureMonitorWorkspaceName).flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Deletes the trace container for an Azure Monitor Workspace.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param azureMonitorWorkspaceName The name of the Azure Monitor Workspace. The name is case insensitive.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String resourceGroupName, String azureMonitorWorkspaceName,
         Context context) {
@@ -491,15 +400,7 @@ public final class TraceContainersClientImpl implements TraceContainersClient {
             this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName, context);
     }
 
-    /**
-     * Deletes the trace container for an Azure Monitor Workspace.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param azureMonitorWorkspaceName The name of the Azure Monitor Workspace. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String azureMonitorWorkspaceName) {
         deleteWithResponse(resourceGroupName, azureMonitorWorkspaceName, Context.NONE);
@@ -519,14 +420,13 @@ public final class TraceContainersClientImpl implements TraceContainersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<TraceContainerResourceInner>>
         listByAzureMonitorWorkspaceSinglePageAsync(String resourceGroupName, String azureMonitorWorkspaceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByAzureMonitorWorkspace(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName, accept, context))
-            .<PagedResponse<TraceContainerResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByAzureMonitorWorkspace(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName, APPLICATION_JSON,
+                    context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -552,27 +452,6 @@ public final class TraceContainersClientImpl implements TraceContainersClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param azureMonitorWorkspaceName The name of the Azure Monitor Workspace. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a TraceContainerResource list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<TraceContainerResourceInner> listByAzureMonitorWorkspaceSinglePage(String resourceGroupName,
-        String azureMonitorWorkspaceName) {
-        final String accept = "application/json";
-        Response<TraceContainerResourceListResult> res
-            = service.listByAzureMonitorWorkspaceSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Lists trace containers for an Azure Monitor Workspace.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param azureMonitorWorkspaceName The name of the Azure Monitor Workspace. The name is case insensitive.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -582,43 +461,20 @@ public final class TraceContainersClientImpl implements TraceContainersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<TraceContainerResourceInner> listByAzureMonitorWorkspaceSinglePage(String resourceGroupName,
         String azureMonitorWorkspaceName, Context context) {
-        final String accept = "application/json";
-        Response<TraceContainerResourceListResult> res
-            = service.listByAzureMonitorWorkspaceSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<TraceContainerResourceListResult> res = service.listByAzureMonitorWorkspaceSync(
+            this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName,
+            azureMonitorWorkspaceName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Lists trace containers for an Azure Monitor Workspace.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param azureMonitorWorkspaceName The name of the Azure Monitor Workspace. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a TraceContainerResource list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<TraceContainerResourceInner> listByAzureMonitorWorkspace(String resourceGroupName,
         String azureMonitorWorkspaceName) {
-        return new PagedIterable<>(
-            () -> listByAzureMonitorWorkspaceSinglePage(resourceGroupName, azureMonitorWorkspaceName),
-            nextLink -> listByAzureMonitorWorkspaceNextSinglePage(nextLink));
+        return listByAzureMonitorWorkspace(resourceGroupName, azureMonitorWorkspaceName, Context.NONE);
     }
 
-    /**
-     * Lists trace containers for an Azure Monitor Workspace.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param azureMonitorWorkspaceName The name of the Azure Monitor Workspace. The name is case insensitive.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a TraceContainerResource list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<TraceContainerResourceInner> listByAzureMonitorWorkspace(String resourceGroupName,
         String azureMonitorWorkspaceName, Context context) {
@@ -640,12 +496,11 @@ public final class TraceContainersClientImpl implements TraceContainersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<TraceContainerResourceInner>>
         listByAzureMonitorWorkspaceNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.listByAzureMonitorWorkspaceNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<TraceContainerResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByAzureMonitorWorkspaceNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -659,11 +514,7 @@ public final class TraceContainersClientImpl implements TraceContainersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<TraceContainerResourceInner> listByAzureMonitorWorkspaceNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<TraceContainerResourceListResult> res
-            = service.listByAzureMonitorWorkspaceNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByAzureMonitorWorkspaceNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -679,10 +530,8 @@ public final class TraceContainersClientImpl implements TraceContainersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<TraceContainerResourceInner> listByAzureMonitorWorkspaceNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
-        Response<TraceContainerResourceListResult> res
-            = service.listByAzureMonitorWorkspaceNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<TraceContainerResourceListResult> res = service.listByAzureMonitorWorkspaceNextSync(nextLink,
+            this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

@@ -11,18 +11,17 @@ import org.junit.jupiter.api.Assertions;
 public final class IscsiTargetPortalAddressTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        IscsiTargetPortalAddress model = BinaryData.fromString("{\"ipAddress\":\"rn\",\"nextHop\":\"ocjnzdaiovrbhr\"}")
+        IscsiTargetPortalAddress model = BinaryData.fromString("{\"ipAddress\":\"quksx\",\"nextHop\":\"nsgofunsw\"}")
             .toObject(IscsiTargetPortalAddress.class);
-        Assertions.assertEquals("rn", model.ipAddress());
-        Assertions.assertEquals("ocjnzdaiovrbhr", model.nextHop());
+        Assertions.assertEquals("quksx", model.ipAddress());
+        Assertions.assertEquals("nsgofunsw", model.nextHop());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        IscsiTargetPortalAddress model
-            = new IscsiTargetPortalAddress().withIpAddress("rn").withNextHop("ocjnzdaiovrbhr");
+        IscsiTargetPortalAddress model = new IscsiTargetPortalAddress().withIpAddress("quksx").withNextHop("nsgofunsw");
         model = BinaryData.fromObject(model).toObject(IscsiTargetPortalAddress.class);
-        Assertions.assertEquals("rn", model.ipAddress());
-        Assertions.assertEquals("ocjnzdaiovrbhr", model.nextHop());
+        Assertions.assertEquals("quksx", model.ipAddress());
+        Assertions.assertEquals("nsgofunsw", model.nextHop());
     }
 }

@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.batch.models.PackageState;
 import java.io.IOException;
@@ -30,12 +29,16 @@ public final class ApplicationPackageProperties implements JsonSerializable<Appl
     private String format;
 
     /*
-     * The URL for the application package in Azure Storage.
+     * The URL for the application package in Azure Storage. This property is only returned for the PUT application
+     * package (create or update) operation. For the GET application package and POST activate application package
+     * operations, this property is not populated.
      */
     private String storageUrl;
 
     /*
-     * The UTC time at which the Azure Storage URL will expire.
+     * The UTC time at which the Azure Storage URL will expire. This property is only returned for the PUT application
+     * package (create or update) operation. For the GET application package and POST activate application package
+     * operations, this property is not populated.
      */
     private OffsetDateTime storageUrlExpiry;
 
@@ -69,7 +72,9 @@ public final class ApplicationPackageProperties implements JsonSerializable<Appl
     }
 
     /**
-     * Get the storageUrl property: The URL for the application package in Azure Storage.
+     * Get the storageUrl property: The URL for the application package in Azure Storage. This property is only returned
+     * for the PUT application package (create or update) operation. For the GET application package and POST activate
+     * application package operations, this property is not populated.
      * 
      * @return the storageUrl value.
      */
@@ -78,7 +83,9 @@ public final class ApplicationPackageProperties implements JsonSerializable<Appl
     }
 
     /**
-     * Get the storageUrlExpiry property: The UTC time at which the Azure Storage URL will expire.
+     * Get the storageUrlExpiry property: The UTC time at which the Azure Storage URL will expire. This property is only
+     * returned for the PUT application package (create or update) operation. For the GET application package and POST
+     * activate application package operations, this property is not populated.
      * 
      * @return the storageUrlExpiry value.
      */
@@ -121,12 +128,8 @@ public final class ApplicationPackageProperties implements JsonSerializable<Appl
      * @throws IOException If an error occurs while reading the ApplicationPackageProperties.
      */
     public static ApplicationPackageProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ApplicationPackageProperties deserializedApplicationPackageProperties = new ApplicationPackageProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.batch.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ApplicationPackageProperties::new, (deserializedApplicationPackageProperties, fieldName, reader) -> {
                 if ("state".equals(fieldName)) {
                     deserializedApplicationPackageProperties.state = PackageState.fromString(reader.getString());
                 } else if ("format".equals(fieldName)) {
@@ -142,9 +145,6 @@ public final class ApplicationPackageProperties implements JsonSerializable<Appl
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedApplicationPackageProperties;
-        });
+            });
     }
 }

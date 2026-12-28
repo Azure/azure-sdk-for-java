@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -110,13 +109,8 @@ public final class QuotaTierUpgradeEligibilityInfo implements JsonSerializable<Q
      * @throws IOException If an error occurs while reading the QuotaTierUpgradeEligibilityInfo.
      */
     public static QuotaTierUpgradeEligibilityInfo fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            QuotaTierUpgradeEligibilityInfo deserializedQuotaTierUpgradeEligibilityInfo
-                = new QuotaTierUpgradeEligibilityInfo();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.readObject(jsonReader,
+            QuotaTierUpgradeEligibilityInfo::new, (deserializedQuotaTierUpgradeEligibilityInfo, fieldName, reader) -> {
                 if ("nextTierName".equals(fieldName)) {
                     deserializedQuotaTierUpgradeEligibilityInfo.nextTierName = reader.getString();
                 } else if ("upgradeAvailabilityStatus".equals(fieldName)) {
@@ -130,9 +124,6 @@ public final class QuotaTierUpgradeEligibilityInfo implements JsonSerializable<Q
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedQuotaTierUpgradeEligibilityInfo;
-        });
+            });
     }
 }

@@ -3,10 +3,35 @@
 ## 12.34.0-beta.2 (Unreleased)
 
 ### Features Added
+- Added support for service version 2026-12-06.
 
 ### Breaking Changes
 
+- SAS generation now throws `IllegalArgumentException` if a signed field, such as a file path, contains a line feed (`\n`).
+- File and directory rename operations now treat percent-encoded-looking source paths literally instead of decoding
+  them. For example, a client path of `a%20b` now renames the literal `a%20b` resource, not `a b`.
+  Applications that supplied pre-encoded source paths, including through `ShareFileClientBuilder.endpoint`, must
+  instead supply the raw path using `resourcePath("a b")`, `getFileClient("a b")`, or `getDirectoryClient("a b")`.
+
 ### Bugs Fixed
+- Fixed `ShareFileAsyncClient.rename`/`renameWithResponse` and `ShareDirectoryAsyncClient.rename`/`renameWithResponse`
+  returning a client whose path was URL-encoded a second time, so paths containing `/` or characters that need
+  encoding addressed the wrong resource.
+- Fixed `ShareFileAsyncClient.beginCopy` throwing invalid-argument and unsupported-operation errors directly instead
+  of emitting them through the returned `PollerFlux`.
+- Fixed `ShareFileClient.beginCopy` and `ShareFileAsyncClient.beginCopy` sending a file permission without a
+  `PermissionCopyModeType`, which the service rejects. They now fail with `IllegalArgumentException` before sending the
+  request, as they already did for a file permission key or for `PermissionCopyModeType.SOURCE`.
+- Fixed `ShareFileClient` and `ShareFileAsyncClient` rename operations for files whose names contain a literal `%`.
+  Previously the source path was decoded before being encoded, so such renames could fail or move a different file
+  (for example, a file named `a%20b` was treated as `a b`). The source path is now encoded once, without decoding.
+- Fixed `ShareDirectoryClient` and `ShareDirectoryAsyncClient` rename operations for directories whose names contain
+  `#`, a `%` sequence, or non-ASCII characters. Previously the rename-source header was sent unencoded, so such
+  renames could fail or move a different directory. The source path is now URL-encoded in the header.
+- Fixed `createIfNotExists`, `createDirectoryIfNotExists`, and `createSubdirectoryIfNotExists` (and their `WithResponse`
+  variants) on `ShareAsyncClient` and `ShareDirectoryAsyncClient` treating every 409 as "already exists". Like the
+  synchronous clients, they now do so only for `ShareAlreadyExists` and `ResourceAlreadyExists`, and emit
+  `ShareStorageException` for other conflicts, such as `ShareBeingDeleted` or `ResourceTypeMismatch`.
 
 ### Other Changes
 
@@ -29,6 +54,16 @@
 #### Dependency Updates
 
 - Upgraded `azure-storage-common` from `12.36.2` to version `12.37.0-beta.1`.
+
+## 12.33.3 (2026-12-11)
+
+### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-core` from `1.61.0` to version `1.62.0`.
+- Upgraded `azure-core-http-netty` from `1.17.0` to version `1.18.0`.
+- Upgraded `azure-storage-common` from `12.36.2` to version `12.36.3`.
 
 ## 12.33.2 (2026-11-03)
 

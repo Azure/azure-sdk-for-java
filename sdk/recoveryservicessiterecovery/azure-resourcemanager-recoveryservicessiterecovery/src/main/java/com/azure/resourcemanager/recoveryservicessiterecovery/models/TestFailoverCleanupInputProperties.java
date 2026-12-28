@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicessiterecovery.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -74,21 +73,14 @@ public final class TestFailoverCleanupInputProperties implements JsonSerializabl
      * @throws IOException If an error occurs while reading the TestFailoverCleanupInputProperties.
      */
     public static TestFailoverCleanupInputProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            TestFailoverCleanupInputProperties deserializedTestFailoverCleanupInputProperties
-                = new TestFailoverCleanupInputProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicessiterecovery.implementation.ResourceManagerUtils.readObject(
+            jsonReader, TestFailoverCleanupInputProperties::new,
+            (deserializedTestFailoverCleanupInputProperties, fieldName, reader) -> {
                 if ("comments".equals(fieldName)) {
                     deserializedTestFailoverCleanupInputProperties.comments = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedTestFailoverCleanupInputProperties;
-        });
+            });
     }
 }

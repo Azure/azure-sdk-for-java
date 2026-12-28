@@ -6,6 +6,8 @@ package com.azure.resourcemanager.compute.workloadmanager.generated;
 
 import com.azure.core.util.BinaryData;
 import com.azure.resourcemanager.compute.workloadmanager.fluent.models.WorkloadSpaceInner;
+import com.azure.resourcemanager.compute.workloadmanager.models.SystemAssignedServiceIdentity;
+import com.azure.resourcemanager.compute.workloadmanager.models.SystemAssignedServiceIdentityType;
 import com.azure.resourcemanager.compute.workloadmanager.models.WorkloadSpaceProperties;
 import java.util.HashMap;
 import java.util.Map;
@@ -15,20 +17,23 @@ public final class WorkloadSpaceInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         WorkloadSpaceInner model = BinaryData.fromString(
-            "{\"properties\":{\"provisioningState\":\"Deleting\"},\"location\":\"uv\",\"tags\":{\"phrupidgsybbejhp\":\"pybczmehmtzopb\"},\"id\":\"oycmsxaobhdxbmt\",\"name\":\"ioq\",\"type\":\"zehtbmu\"}")
+            "{\"properties\":{\"provisioningState\":\"Deleting\",\"state\":\"PendingConfiguration\",\"operationStatus\":{\"kubernetesBinding\":{\"state\":\"Failed\",\"providerResourceId\":\"pybczmehmtzopb\",\"message\":\"h\"},\"serverlessBinding\":{\"state\":\"Pending\",\"providerResourceId\":\"dgs\",\"message\":\"bejhphoycmsxa\"},\"runtimeLink\":{\"state\":\"Failed\",\"providerResourceId\":\"xbmtqioqjz\",\"message\":\"tbmufpo\"},\"capabilities\":[{\"name\":\"izhwlrxy\",\"state\":\"Pending\",\"message\":\"oqijgkdmbpaz\"}]}},\"identity\":{\"principalId\":\"c\",\"tenantId\":\"pdznrbtcqqjnqgl\",\"type\":\"None\"},\"location\":\"nufo\",\"tags\":{\"f\":\"ywifsqesaag\",\"tsizntocipaoua\":\"glzlhjxrifkwmrv\"},\"id\":\"psqucmpoyf\",\"name\":\"kfo\",\"type\":\"knygjofjddeq\"}")
             .toObject(WorkloadSpaceInner.class);
-        Assertions.assertEquals("uv", model.location());
-        Assertions.assertEquals("pybczmehmtzopb", model.tags().get("phrupidgsybbejhp"));
+        Assertions.assertEquals("nufo", model.location());
+        Assertions.assertEquals("ywifsqesaag", model.tags().get("f"));
+        Assertions.assertEquals(SystemAssignedServiceIdentityType.NONE, model.identity().type());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        WorkloadSpaceInner model = new WorkloadSpaceInner().withLocation("uv")
-            .withTags(mapOf("phrupidgsybbejhp", "pybczmehmtzopb"))
-            .withProperties(new WorkloadSpaceProperties());
+        WorkloadSpaceInner model = new WorkloadSpaceInner().withLocation("nufo")
+            .withTags(mapOf("f", "ywifsqesaag", "tsizntocipaoua", "glzlhjxrifkwmrv"))
+            .withProperties(new WorkloadSpaceProperties())
+            .withIdentity(new SystemAssignedServiceIdentity().withType(SystemAssignedServiceIdentityType.NONE));
         model = BinaryData.fromObject(model).toObject(WorkloadSpaceInner.class);
-        Assertions.assertEquals("uv", model.location());
-        Assertions.assertEquals("pybczmehmtzopb", model.tags().get("phrupidgsybbejhp"));
+        Assertions.assertEquals("nufo", model.location());
+        Assertions.assertEquals("ywifsqesaag", model.tags().get("f"));
+        Assertions.assertEquals(SystemAssignedServiceIdentityType.NONE, model.identity().type());
     }
 
     // Use "Map.of" if available

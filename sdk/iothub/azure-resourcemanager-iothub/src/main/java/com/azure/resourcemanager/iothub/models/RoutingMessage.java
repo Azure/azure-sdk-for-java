@@ -7,7 +7,6 @@ package com.azure.resourcemanager.iothub.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -120,12 +119,8 @@ public final class RoutingMessage implements JsonSerializable<RoutingMessage> {
      * @throws IOException If an error occurs while reading the RoutingMessage.
      */
     public static RoutingMessage fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RoutingMessage deserializedRoutingMessage = new RoutingMessage();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.iothub.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RoutingMessage::new, (deserializedRoutingMessage, fieldName, reader) -> {
                 if ("body".equals(fieldName)) {
                     deserializedRoutingMessage.body = reader.getString();
                 } else if ("appProperties".equals(fieldName)) {
@@ -137,9 +132,6 @@ public final class RoutingMessage implements JsonSerializable<RoutingMessage> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRoutingMessage;
-        });
+            });
     }
 }

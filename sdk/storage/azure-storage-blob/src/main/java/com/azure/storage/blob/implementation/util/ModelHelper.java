@@ -11,6 +11,7 @@ import com.azure.core.http.RequestConditions;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.SimpleResponse;
 import com.azure.core.util.CoreUtils;
+import com.azure.core.util.FluxUtil;
 import com.azure.core.util.logging.ClientLogger;
 import com.azure.core.util.polling.LongRunningOperationStatus;
 import com.azure.storage.blob.BlobAsyncClient;
@@ -36,6 +37,7 @@ import com.azure.storage.blob.models.BlobCorsRule;
 import com.azure.storage.blob.models.BlobDownloadAsyncResponse;
 import com.azure.storage.blob.models.BlobDownloadHeaders;
 import com.azure.storage.blob.models.BlobDownloadResponse;
+import com.azure.storage.blob.models.BlobErrorCode;
 import com.azure.storage.blob.models.BlobItem;
 import com.azure.storage.blob.models.BlobLeaseRequestConditions;
 import com.azure.storage.blob.models.BlobProperties;
@@ -60,6 +62,8 @@ import com.azure.storage.blob.models.TaggedBlobItem;
 import com.azure.storage.common.Utility;
 import com.azure.storage.common.implementation.Constants;
 import com.azure.storage.common.implementation.StorageImplUtils;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
 
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
@@ -68,6 +72,7 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
 import java.net.URLEncoder;
+import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
@@ -118,6 +123,42 @@ public final class ModelHelper {
     static final String UNSUPPORTED_DATA_LOCALITY_WARNING
         = "Layout-aware routing was enabled, but this client does not support data locality. "
             + "The download will use the configured endpoint.";
+
+    private static final int DEFAULT_LISTING_BODY_BUFFER_SIZE = 8 * 1024;
+    private static final int MAX_LISTING_BODY_SIZE_HINT = 16 * Constants.MB;
+
+    /**
+     * Collects a blob listing response body into a byte array, presizing the buffer from the response's
+     * {@code Content-Length} when it is positive and no greater than 16 MiB.
+     * <p>
+     * The body stream is always consumed in full: the length is only a capacity hint, so a body that is longer or
+     * shorter than the header (including a {@code Content-Length} of 0) is returned with its actual size.
+     *
+     * @param body The response body stream.
+     * @param headers The response headers.
+     * @return A Mono which emits the bytes of the response body.
+     */
+    public static Mono<byte[]> collectListingResponseBody(Flux<ByteBuffer> body, HttpHeaders headers) {
+        return FluxUtil.collectBytesInByteBufferStream(body,
+            listingResponseBodyInitialCapacity(headers.getValue(HttpHeaderName.CONTENT_LENGTH)));
+    }
+
+    /*
+     * Ignore oversized hints rather than capping them: an inaccurate header should not force a large initial
+     * allocation. Both collectors can still grow as needed to read the full body.
+     */
+    static int listingResponseBodyInitialCapacity(String contentLength) {
+        if (contentLength == null) {
+            return DEFAULT_LISTING_BODY_BUFFER_SIZE;
+        }
+
+        try {
+            long length = Long.parseLong(contentLength.trim());
+            return length > 0 && length <= MAX_LISTING_BODY_SIZE_HINT ? (int) length : DEFAULT_LISTING_BODY_BUFFER_SIZE;
+        } catch (NumberFormatException ignored) {
+            return DEFAULT_LISTING_BODY_BUFFER_SIZE;
+        }
+    }
 
     /**
      * Determines whether the passed authority is IP style, that is, it is of the format {@code <host>:<port>}.
@@ -332,6 +373,23 @@ public final class ModelHelper {
             }
         }
         return false;
+    }
+
+    /**
+     * Determines whether a failure is a 409 Conflict that the service answered with the given error code.
+     *
+     * <p>The status code alone does not say why the service refused a request: it also answers 409 for reasons such as
+     * ContainerBeingDeleted or InvalidBlobType. Methods that treat a conflict as "already exists" use this so that
+     * other conflicts still fail.</p>
+     *
+     * @param throwable The failure.
+     * @param errorCode The error code of the conflict to match.
+     * @return Whether the failure is a {@link BlobStorageException} with status code 409 and the given error code.
+     */
+    public static boolean isConflictWithErrorCode(Throwable throwable, BlobErrorCode errorCode) {
+        return throwable instanceof BlobStorageException
+            && ((BlobStorageException) throwable).getStatusCode() == 409
+            && errorCode.equals(((BlobStorageException) throwable).getErrorCode());
     }
 
     /**
@@ -706,6 +764,17 @@ public final class ModelHelper {
         return headers.getContentRange() == null
             ? headers.getContentLength()
             : ChunkedDownloadUtils.extractTotalBlobLength(headers.getContentRange());
+    }
+
+    /**
+     * Gets the MD5 of the whole blob from download headers. A ranged response's Content-MD5 is absent, or covers only
+     * the range when range MD5 is requested, so the blob's MD5 comes from x-ms-blob-content-md5 instead.
+     *
+     * @param headers The download headers.
+     * @return The MD5 of the whole blob, or null if the blob has none.
+     */
+    public static byte[] getBlobContentMd5(BlobDownloadHeaders headers) {
+        return headers.getContentRange() == null ? headers.getContentMd5() : headers.getBlobContentMD5();
     }
 
     public static String tagsToString(Map<String, String> tags) {

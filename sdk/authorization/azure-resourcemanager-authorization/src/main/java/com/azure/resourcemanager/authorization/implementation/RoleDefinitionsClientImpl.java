@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.authorization.implementation;
 
+import static com.azure.resourcemanager.authorization.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.authorization.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.authorization.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,12 +26,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.authorization.fluent.RoleDefinitionsClient;
 import com.azure.resourcemanager.authorization.fluent.models.RoleDefinitionInner;
 import com.azure.resourcemanager.authorization.implementation.models.RoleDefinitionListResult;
@@ -119,35 +121,30 @@ public final class RoleDefinitionsClientImpl
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    /**
-     * Get role definition by ID (GUID).
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param roleDefinitionId The ID of the role definition.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return role definition by ID (GUID) along with {@link Response} on successful completion of {@link Mono}.
-     */
+    private static final String TWO_ZERO_TWO_TWO_ZERO_FIVE_ZERO_ONE_PREVIEW = "2022-05-01-preview";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<RoleDefinitionInner>> getWithResponseAsync(String scope, String roleDefinitionId) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (roleDefinitionId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter roleDefinitionId is required and cannot be null."));
+        if ((validationError = validateNotNull(roleDefinitionId, "roleDefinitionId")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2022-05-01-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.get(this.client.getEndpoint(), apiVersion, scope, roleDefinitionId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(),
+            TWO_ZERO_TWO_TWO_ZERO_FIVE_ZERO_ONE_PREVIEW, scope, roleDefinitionId, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -164,106 +161,62 @@ public final class RoleDefinitionsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<RoleDefinitionInner>> getWithResponseAsync(String scope, String roleDefinitionId,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (roleDefinitionId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter roleDefinitionId is required and cannot be null."));
+        if ((validationError = validateNotNull(roleDefinitionId, "roleDefinitionId")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2022-05-01-preview";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), apiVersion, scope, roleDefinitionId, accept, context);
+        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_TWO_ZERO_FIVE_ZERO_ONE_PREVIEW, scope,
+            roleDefinitionId, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get role definition by ID (GUID).
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param roleDefinitionId The ID of the role definition.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return role definition by ID (GUID) on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<RoleDefinitionInner> getAsync(String scope, String roleDefinitionId) {
         return getWithResponseAsync(scope, roleDefinitionId).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get role definition by ID (GUID).
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param roleDefinitionId The ID of the role definition.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return role definition by ID (GUID) along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<RoleDefinitionInner> getWithResponse(String scope, String roleDefinitionId, Context context) {
         return getWithResponseAsync(scope, roleDefinitionId, context).block();
     }
 
-    /**
-     * Get role definition by ID (GUID).
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param roleDefinitionId The ID of the role definition.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return role definition by ID (GUID).
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RoleDefinitionInner get(String scope, String roleDefinitionId) {
         return getWithResponse(scope, roleDefinitionId, Context.NONE).getValue();
     }
 
-    /**
-     * Creates or updates a role definition.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param roleDefinitionId The ID of the role definition.
-     * @param roleDefinition The values for the role definition.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return role definition along with {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<RoleDefinitionInner>> createOrUpdateWithResponseAsync(String scope, String roleDefinitionId,
         RoleDefinitionInner roleDefinition) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (roleDefinitionId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter roleDefinitionId is required and cannot be null."));
+        if ((validationError = validateNotNull(roleDefinitionId, "roleDefinitionId")) != null) {
+            return Mono.error(validationError);
         }
-        if (roleDefinition == null) {
-            return Mono.error(new IllegalArgumentException("Parameter roleDefinition is required and cannot be null."));
+        if ((validationError = validateNotNull(roleDefinition, "roleDefinition")) != null) {
+            return Mono.error(validationError);
         } else {
             roleDefinition.validate();
         }
-        final String apiVersion = "2022-05-01-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), apiVersion, scope,
-                roleDefinitionId, contentType, accept, roleDefinition, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_TWO_ZERO_FIVE_ZERO_ONE_PREVIEW,
+                scope, roleDefinitionId, APPLICATION_JSON, APPLICATION_JSON, roleDefinition, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -281,41 +234,27 @@ public final class RoleDefinitionsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<RoleDefinitionInner>> createOrUpdateWithResponseAsync(String scope, String roleDefinitionId,
         RoleDefinitionInner roleDefinition, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (roleDefinitionId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter roleDefinitionId is required and cannot be null."));
+        if ((validationError = validateNotNull(roleDefinitionId, "roleDefinitionId")) != null) {
+            return Mono.error(validationError);
         }
-        if (roleDefinition == null) {
-            return Mono.error(new IllegalArgumentException("Parameter roleDefinition is required and cannot be null."));
+        if ((validationError = validateNotNull(roleDefinition, "roleDefinition")) != null) {
+            return Mono.error(validationError);
         } else {
             roleDefinition.validate();
         }
-        final String apiVersion = "2022-05-01-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.createOrUpdate(this.client.getEndpoint(), apiVersion, scope, roleDefinitionId, contentType,
-            accept, roleDefinition, context);
+        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_TWO_ZERO_FIVE_ZERO_ONE_PREVIEW, scope,
+            roleDefinitionId, APPLICATION_JSON, APPLICATION_JSON, roleDefinition, context);
     }
 
-    /**
-     * Creates or updates a role definition.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param roleDefinitionId The ID of the role definition.
-     * @param roleDefinition The values for the role definition.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return role definition on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<RoleDefinitionInner> createOrUpdateAsync(String scope, String roleDefinitionId,
         RoleDefinitionInner roleDefinition) {
@@ -323,69 +262,36 @@ public final class RoleDefinitionsClientImpl
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Creates or updates a role definition.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param roleDefinitionId The ID of the role definition.
-     * @param roleDefinition The values for the role definition.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return role definition along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<RoleDefinitionInner> createOrUpdateWithResponse(String scope, String roleDefinitionId,
         RoleDefinitionInner roleDefinition, Context context) {
         return createOrUpdateWithResponseAsync(scope, roleDefinitionId, roleDefinition, context).block();
     }
 
-    /**
-     * Creates or updates a role definition.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param roleDefinitionId The ID of the role definition.
-     * @param roleDefinition The values for the role definition.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return role definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RoleDefinitionInner createOrUpdate(String scope, String roleDefinitionId,
         RoleDefinitionInner roleDefinition) {
         return createOrUpdateWithResponse(scope, roleDefinitionId, roleDefinition, Context.NONE).getValue();
     }
 
-    /**
-     * Deletes a role definition.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param roleDefinitionId The ID of the role definition.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return role definition along with {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<RoleDefinitionInner>> deleteWithResponseAsync(String scope, String roleDefinitionId) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (roleDefinitionId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter roleDefinitionId is required and cannot be null."));
+        if ((validationError = validateNotNull(roleDefinitionId, "roleDefinitionId")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2022-05-01-preview";
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.delete(this.client.getEndpoint(), apiVersion, scope, roleDefinitionId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(),
+            TWO_ZERO_TWO_TWO_ZERO_FIVE_ZERO_ONE_PREVIEW, scope, roleDefinitionId, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -402,64 +308,34 @@ public final class RoleDefinitionsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<RoleDefinitionInner>> deleteWithResponseAsync(String scope, String roleDefinitionId,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (roleDefinitionId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter roleDefinitionId is required and cannot be null."));
+        if ((validationError = validateNotNull(roleDefinitionId, "roleDefinitionId")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2022-05-01-preview";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), apiVersion, scope, roleDefinitionId, accept, context);
+        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_TWO_ZERO_FIVE_ZERO_ONE_PREVIEW, scope,
+            roleDefinitionId, APPLICATION_JSON, context);
     }
 
-    /**
-     * Deletes a role definition.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param roleDefinitionId The ID of the role definition.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return role definition on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<RoleDefinitionInner> deleteAsync(String scope, String roleDefinitionId) {
         return deleteWithResponseAsync(scope, roleDefinitionId).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Deletes a role definition.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param roleDefinitionId The ID of the role definition.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return role definition along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<RoleDefinitionInner> deleteWithResponse(String scope, String roleDefinitionId, Context context) {
         return deleteWithResponseAsync(scope, roleDefinitionId, context).block();
     }
 
-    /**
-     * Deletes a role definition.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param roleDefinitionId The ID of the role definition.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return role definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RoleDefinitionInner delete(String scope, String roleDefinitionId) {
         return deleteWithResponse(scope, roleDefinitionId, Context.NONE).getValue();
@@ -479,20 +355,19 @@ public final class RoleDefinitionsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<RoleDefinitionInner>> listSinglePageAsync(String scope, String filter) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2022-05-01-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), apiVersion, scope, filter, accept, context))
-            .<PagedResponse<RoleDefinitionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), TWO_ZERO_TWO_TWO_ZERO_FIVE_ZERO_ONE_PREVIEW, scope, filter,
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -510,46 +385,27 @@ public final class RoleDefinitionsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<RoleDefinitionInner>> listSinglePageAsync(String scope, String filter, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2022-05-01-preview";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.list(this.client.getEndpoint(), apiVersion, scope, filter, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service
+            .list(this.client.getEndpoint(), TWO_ZERO_TWO_TWO_ZERO_FIVE_ZERO_ONE_PREVIEW, scope, filter,
+                APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    /**
-     * Get all role definitions that are applicable at scope and above.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param filter The filter to apply on the operation. Use atScopeAndBelow filter to search below the given scope as
-     * well.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all role definitions that are applicable at scope and above as paginated response with {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<RoleDefinitionInner> listAsync(String scope, String filter) {
         return new PagedFlux<>(() -> listSinglePageAsync(scope, filter), nextLink -> listNextSinglePageAsync(nextLink));
     }
 
-    /**
-     * Get all role definitions that are applicable at scope and above.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all role definitions that are applicable at scope and above as paginated response with {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<RoleDefinitionInner> listAsync(String scope) {
         final String filter = null;
@@ -574,66 +430,32 @@ public final class RoleDefinitionsClientImpl
             nextLink -> listNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * Get all role definitions that are applicable at scope and above.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all role definitions that are applicable at scope and above as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<RoleDefinitionInner> list(String scope) {
         final String filter = null;
         return new PagedIterable<>(listAsync(scope, filter));
     }
 
-    /**
-     * Get all role definitions that are applicable at scope and above.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param filter The filter to apply on the operation. Use atScopeAndBelow filter to search below the given scope as
-     * well.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all role definitions that are applicable at scope and above as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<RoleDefinitionInner> list(String scope, String filter, Context context) {
         return new PagedIterable<>(listAsync(scope, filter, context));
     }
 
-    /**
-     * Gets a role definition by ID.
-     * 
-     * @param roleId The fully qualified role definition ID. Use the format,
-     * /subscriptions/{guid}/providers/Microsoft.Authorization/roleDefinitions/{roleDefinitionId} for subscription level
-     * role definitions, or /providers/Microsoft.Authorization/roleDefinitions/{roleDefinitionId} for tenant level role
-     * definitions.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a role definition by ID along with {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<RoleDefinitionInner>> getByIdWithResponseAsync(String roleId) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (roleId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter roleId is required and cannot be null."));
+        if ((validationError = validateNotNull(roleId, "roleId")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2022-05-01-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getById(this.client.getEndpoint(), apiVersion, roleId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getById(this.client.getEndpoint(),
+            TWO_ZERO_TWO_TWO_ZERO_FIVE_ZERO_ONE_PREVIEW, roleId, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -651,66 +473,31 @@ public final class RoleDefinitionsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<RoleDefinitionInner>> getByIdWithResponseAsync(String roleId, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (roleId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter roleId is required and cannot be null."));
+        if ((validationError = validateNotNull(roleId, "roleId")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2022-05-01-preview";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.getById(this.client.getEndpoint(), apiVersion, roleId, accept, context);
+        return service.getById(this.client.getEndpoint(), TWO_ZERO_TWO_TWO_ZERO_FIVE_ZERO_ONE_PREVIEW, roleId,
+            APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets a role definition by ID.
-     * 
-     * @param roleId The fully qualified role definition ID. Use the format,
-     * /subscriptions/{guid}/providers/Microsoft.Authorization/roleDefinitions/{roleDefinitionId} for subscription level
-     * role definitions, or /providers/Microsoft.Authorization/roleDefinitions/{roleDefinitionId} for tenant level role
-     * definitions.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a role definition by ID on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<RoleDefinitionInner> getByIdAsync(String roleId) {
         return getByIdWithResponseAsync(roleId).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets a role definition by ID.
-     * 
-     * @param roleId The fully qualified role definition ID. Use the format,
-     * /subscriptions/{guid}/providers/Microsoft.Authorization/roleDefinitions/{roleDefinitionId} for subscription level
-     * role definitions, or /providers/Microsoft.Authorization/roleDefinitions/{roleDefinitionId} for tenant level role
-     * definitions.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a role definition by ID along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<RoleDefinitionInner> getByIdWithResponse(String roleId, Context context) {
         return getByIdWithResponseAsync(roleId, context).block();
     }
 
-    /**
-     * Gets a role definition by ID.
-     * 
-     * @param roleId The fully qualified role definition ID. Use the format,
-     * /subscriptions/{guid}/providers/Microsoft.Authorization/roleDefinitions/{roleDefinitionId} for subscription level
-     * role definitions, or /providers/Microsoft.Authorization/roleDefinitions/{roleDefinitionId} for tenant level role
-     * definitions.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a role definition by ID.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RoleDefinitionInner getById(String roleId) {
         return getByIdWithResponse(roleId, Context.NONE).getValue();
@@ -728,18 +515,17 @@ public final class RoleDefinitionsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<RoleDefinitionInner>> listNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<RoleDefinitionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -755,17 +541,15 @@ public final class RoleDefinitionsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<RoleDefinitionInner>> listNextSinglePageAsync(String nextLink, Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

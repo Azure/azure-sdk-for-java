@@ -7,7 +7,6 @@ package com.azure.resourcemanager.powerbidedicated.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.powerbidedicated.fluent.models.AutoScaleVCoreMutableProperties;
 import java.io.IOException;
@@ -132,13 +131,8 @@ public final class AutoScaleVCoreUpdateParameters implements JsonSerializable<Au
      * @throws IOException If an error occurs while reading the AutoScaleVCoreUpdateParameters.
      */
     public static AutoScaleVCoreUpdateParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AutoScaleVCoreUpdateParameters deserializedAutoScaleVCoreUpdateParameters
-                = new AutoScaleVCoreUpdateParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.powerbidedicated.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AutoScaleVCoreUpdateParameters::new, (deserializedAutoScaleVCoreUpdateParameters, fieldName, reader) -> {
                 if ("sku".equals(fieldName)) {
                     deserializedAutoScaleVCoreUpdateParameters.sku = AutoScaleVCoreSku.fromJson(reader);
                 } else if ("tags".equals(fieldName)) {
@@ -150,9 +144,6 @@ public final class AutoScaleVCoreUpdateParameters implements JsonSerializable<Au
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAutoScaleVCoreUpdateParameters;
-        });
+            });
     }
 }

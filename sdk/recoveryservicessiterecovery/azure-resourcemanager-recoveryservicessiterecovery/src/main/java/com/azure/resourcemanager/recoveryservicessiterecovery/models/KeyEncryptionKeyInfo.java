@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicessiterecovery.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -100,12 +99,8 @@ public final class KeyEncryptionKeyInfo implements JsonSerializable<KeyEncryptio
      * @throws IOException If an error occurs while reading the KeyEncryptionKeyInfo.
      */
     public static KeyEncryptionKeyInfo fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            KeyEncryptionKeyInfo deserializedKeyEncryptionKeyInfo = new KeyEncryptionKeyInfo();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicessiterecovery.implementation.ResourceManagerUtils.readObject(
+            jsonReader, KeyEncryptionKeyInfo::new, (deserializedKeyEncryptionKeyInfo, fieldName, reader) -> {
                 if ("keyIdentifier".equals(fieldName)) {
                     deserializedKeyEncryptionKeyInfo.keyIdentifier = reader.getString();
                 } else if ("keyVaultResourceArmId".equals(fieldName)) {
@@ -113,9 +108,6 @@ public final class KeyEncryptionKeyInfo implements JsonSerializable<KeyEncryptio
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedKeyEncryptionKeyInfo;
-        });
+            });
     }
 }

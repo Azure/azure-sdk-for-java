@@ -7,7 +7,6 @@ package com.azure.resourcemanager.network.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -67,13 +66,8 @@ public final class ExpressRouteConnectionListInner implements JsonSerializable<E
      * @throws IOException If an error occurs while reading the ExpressRouteConnectionListInner.
      */
     public static ExpressRouteConnectionListInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ExpressRouteConnectionListInner deserializedExpressRouteConnectionListInner
-                = new ExpressRouteConnectionListInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ExpressRouteConnectionListInner::new, (deserializedExpressRouteConnectionListInner, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<ExpressRouteConnectionInner> value
                         = reader.readArray(reader1 -> ExpressRouteConnectionInner.fromJson(reader1));
@@ -81,9 +75,6 @@ public final class ExpressRouteConnectionListInner implements JsonSerializable<E
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedExpressRouteConnectionListInner;
-        });
+            });
     }
 }

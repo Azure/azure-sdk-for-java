@@ -21,7 +21,7 @@ public final class ElasticSnapshotsCreateOrUpdateMockTests {
     @Test
     public void testCreateOrUpdate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"provisioningState\":\"Succeeded\"},\"id\":\"maanea\",\"name\":\"htmhobcyanrf\",\"type\":\"qtvkh\"}";
+            = "{\"properties\":{\"provisioningState\":\"Succeeded\"},\"id\":\"d\",\"name\":\"agttpufpb\",\"type\":\"g\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,8 +31,8 @@ public final class ElasticSnapshotsCreateOrUpdateMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         ElasticSnapshot response = manager.elasticSnapshots()
-            .define("tvsnvl")
-            .withExistingElasticVolume("dlgyqixokwtjawh", "ag", "qfqqdlcvmyolc", "ymjc")
+            .define("si")
+            .withExistingElasticVolume("wiinjdllw", "tlepowavvqxua", "g", "qwulynkgfcfdru")
             .withProperties(new ElasticSnapshotProperties())
             .create();
 

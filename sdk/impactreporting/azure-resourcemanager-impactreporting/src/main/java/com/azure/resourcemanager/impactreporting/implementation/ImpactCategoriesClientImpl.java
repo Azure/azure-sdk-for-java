@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.impactreporting.implementation;
 
+import static com.azure.resourcemanager.impactreporting.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.impactreporting.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,12 +22,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.impactreporting.fluent.ImpactCategoriesClient;
 import com.azure.resourcemanager.impactreporting.fluent.models.ImpactCategoryInner;
 import com.azure.resourcemanager.impactreporting.implementation.models.ImpactCategoryListResult;
@@ -115,6 +116,8 @@ public final class ImpactCategoriesClientImpl implements ImpactCategoriesClient 
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a ImpactCategory.
      * 
@@ -126,11 +129,10 @@ public final class ImpactCategoriesClientImpl implements ImpactCategoriesClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ImpactCategoryInner>> getWithResponseAsync(String impactCategoryName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), impactCategoryName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), impactCategoryName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -147,32 +149,14 @@ public final class ImpactCategoriesClientImpl implements ImpactCategoriesClient 
         return getWithResponseAsync(impactCategoryName).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a ImpactCategory.
-     * 
-     * @param impactCategoryName Name of the impact category.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a ImpactCategory along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ImpactCategoryInner> getWithResponse(String impactCategoryName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            impactCategoryName, accept, context);
+            impactCategoryName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a ImpactCategory.
-     * 
-     * @param impactCategoryName Name of the impact category.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a ImpactCategory.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ImpactCategoryInner get(String impactCategoryName) {
         return getWithResponse(impactCategoryName, Context.NONE).getValue();
@@ -191,13 +175,12 @@ public final class ImpactCategoriesClientImpl implements ImpactCategoriesClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ImpactCategoryInner>> listSinglePageAsync(String resourceType, String categoryName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), categoryName, resourceType, accept, context))
-            .<PagedResponse<ImpactCategoryInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    categoryName, resourceType, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -237,26 +220,6 @@ public final class ImpactCategoriesClientImpl implements ImpactCategoriesClient 
      * 
      * @param resourceType Filter by resource type.
      * @param categoryName Filter by category name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ImpactCategory list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ImpactCategoryInner> listSinglePage(String resourceType, String categoryName) {
-        final String accept = "application/json";
-        Response<ImpactCategoryListResult> res
-            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                categoryName, resourceType, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List ImpactCategory resources by subscription.
-     * 
-     * @param resourceType Filter by resource type.
-     * @param categoryName Filter by category name.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -266,40 +229,20 @@ public final class ImpactCategoriesClientImpl implements ImpactCategoriesClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ImpactCategoryInner> listSinglePage(String resourceType, String categoryName,
         Context context) {
-        final String accept = "application/json";
-        Response<ImpactCategoryListResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), categoryName, resourceType, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<ImpactCategoryListResult> res
+            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                categoryName, resourceType, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List ImpactCategory resources by subscription.
-     * 
-     * @param resourceType Filter by resource type.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ImpactCategory list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ImpactCategoryInner> list(String resourceType) {
         final String categoryName = null;
-        return new PagedIterable<>(() -> listSinglePage(resourceType, categoryName),
-            nextLink -> listBySubscriptionNextSinglePage(nextLink));
+        return list(resourceType, categoryName, Context.NONE);
     }
 
-    /**
-     * List ImpactCategory resources by subscription.
-     * 
-     * @param resourceType Filter by resource type.
-     * @param categoryName Filter by category name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ImpactCategory list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ImpactCategoryInner> list(String resourceType, String categoryName, Context context) {
         return new PagedIterable<>(() -> listSinglePage(resourceType, categoryName, context),
@@ -318,13 +261,10 @@ public final class ImpactCategoriesClientImpl implements ImpactCategoriesClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ImpactCategoryInner>> listBySubscriptionNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ImpactCategoryInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -338,11 +278,7 @@ public final class ImpactCategoriesClientImpl implements ImpactCategoriesClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ImpactCategoryInner> listBySubscriptionNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<ImpactCategoryListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listBySubscriptionNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -357,10 +293,8 @@ public final class ImpactCategoriesClientImpl implements ImpactCategoriesClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ImpactCategoryInner> listBySubscriptionNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ImpactCategoryListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

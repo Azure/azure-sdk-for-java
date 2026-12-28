@@ -7,7 +7,6 @@ package com.azure.resourcemanager.hybridconnectivity.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,12 +91,8 @@ public final class GcpCloudProfile implements JsonSerializable<GcpCloudProfile> 
      * @throws IOException If an error occurs while reading the GcpCloudProfile.
      */
     public static GcpCloudProfile fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            GcpCloudProfile deserializedGcpCloudProfile = new GcpCloudProfile();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.hybridconnectivity.implementation.ResourceManagerUtils.readObject(jsonReader,
+            GcpCloudProfile::new, (deserializedGcpCloudProfile, fieldName, reader) -> {
                 if ("projectProperties".equals(fieldName)) {
                     deserializedGcpCloudProfile.projectProperties = GcpProjectProperties.fromJson(reader);
                 } else if ("organizationProperties".equals(fieldName)) {
@@ -105,9 +100,6 @@ public final class GcpCloudProfile implements JsonSerializable<GcpCloudProfile> 
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedGcpCloudProfile;
-        });
+            });
     }
 }

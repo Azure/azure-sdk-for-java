@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.securityinsights.implementation;
 
+import static com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.securityinsights.fluent.EntitiesGetTimelinesClient;
 import com.azure.resourcemanager.securityinsights.fluent.models.EntityTimelineResponseInner;
 import com.azure.resourcemanager.securityinsights.models.EntityTimelineParameters;
@@ -79,6 +80,8 @@ public final class EntitiesGetTimelinesClientImpl implements EntitiesGetTimeline
             Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Timeline for an entity.
      * 
@@ -95,13 +98,9 @@ public final class EntitiesGetTimelinesClientImpl implements EntitiesGetTimeline
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<EntityTimelineResponseInner>> listWithResponseAsync(String resourceGroupName,
         String workspaceName, String entityId, EntityTimelineParameters parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, entityId, contentType, accept,
-                parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, entityId, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -123,40 +122,15 @@ public final class EntitiesGetTimelinesClientImpl implements EntitiesGetTimeline
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Timeline for an entity.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the workspace.
-     * @param entityId entity ID.
-     * @param parameters The parameters required to execute an timeline operation on the given entity.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the entity timeline result operation response along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<EntityTimelineResponseInner> listWithResponse(String resourceGroupName, String workspaceName,
         String entityId, EntityTimelineParameters parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, workspaceName, entityId, contentType, accept, parameters, context);
+            resourceGroupName, workspaceName, entityId, APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
-    /**
-     * Timeline for an entity.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the workspace.
-     * @param entityId entity ID.
-     * @param parameters The parameters required to execute an timeline operation on the given entity.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the entity timeline result operation response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public EntityTimelineResponseInner list(String resourceGroupName, String workspaceName, String entityId,
         EntityTimelineParameters parameters) {

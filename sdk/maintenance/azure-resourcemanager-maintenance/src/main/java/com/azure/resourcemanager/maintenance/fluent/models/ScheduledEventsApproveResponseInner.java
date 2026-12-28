@@ -7,7 +7,6 @@ package com.azure.resourcemanager.maintenance.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -56,21 +55,14 @@ public final class ScheduledEventsApproveResponseInner
      * @throws IOException If an error occurs while reading the ScheduledEventsApproveResponseInner.
      */
     public static ScheduledEventsApproveResponseInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ScheduledEventsApproveResponseInner deserializedScheduledEventsApproveResponseInner
-                = new ScheduledEventsApproveResponseInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.maintenance.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ScheduledEventsApproveResponseInner::new,
+            (deserializedScheduledEventsApproveResponseInner, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     deserializedScheduledEventsApproveResponseInner.value = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedScheduledEventsApproveResponseInner;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cognitiveservices.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.LinkedHashMap;
@@ -332,13 +331,8 @@ public final class ApiProperties implements JsonSerializable<ApiProperties> {
      * @throws IOException If an error occurs while reading the ApiProperties.
      */
     public static ApiProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ApiProperties deserializedApiProperties = new ApiProperties();
-            Map<String, Object> additionalProperties = null;
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ApiProperties::new, (deserializedApiProperties, fieldName, reader) -> {
                 if ("qnaRuntimeEndpoint".equals(fieldName)) {
                     deserializedApiProperties.qnaRuntimeEndpoint = reader.getString();
                 } else if ("qnaAzureSearchEndpointKey".equals(fieldName)) {
@@ -360,16 +354,12 @@ public final class ApiProperties implements JsonSerializable<ApiProperties> {
                 } else if ("websiteName".equals(fieldName)) {
                     deserializedApiProperties.websiteName = reader.getString();
                 } else {
-                    if (additionalProperties == null) {
-                        additionalProperties = new LinkedHashMap<>();
+                    if (deserializedApiProperties.additionalProperties == null) {
+                        deserializedApiProperties.additionalProperties = new LinkedHashMap<>();
                     }
 
-                    additionalProperties.put(fieldName, reader.readUntyped());
+                    deserializedApiProperties.additionalProperties.put(fieldName, reader.readUntyped());
                 }
-            }
-            deserializedApiProperties.additionalProperties = additionalProperties;
-
-            return deserializedApiProperties;
-        });
+            });
     }
 }

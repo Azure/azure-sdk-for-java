@@ -7,7 +7,6 @@ package com.azure.resourcemanager.sql.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -76,12 +75,8 @@ public final class LogSizeCapability implements JsonSerializable<LogSizeCapabili
      * @throws IOException If an error occurs while reading the LogSizeCapability.
      */
     public static LogSizeCapability fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            LogSizeCapability deserializedLogSizeCapability = new LogSizeCapability();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
+            LogSizeCapability::new, (deserializedLogSizeCapability, fieldName, reader) -> {
                 if ("limit".equals(fieldName)) {
                     deserializedLogSizeCapability.limit = reader.getNullable(JsonReader::getInt);
                 } else if ("unit".equals(fieldName)) {
@@ -89,9 +84,6 @@ public final class LogSizeCapability implements JsonSerializable<LogSizeCapabili
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedLogSizeCapability;
-        });
+            });
     }
 }

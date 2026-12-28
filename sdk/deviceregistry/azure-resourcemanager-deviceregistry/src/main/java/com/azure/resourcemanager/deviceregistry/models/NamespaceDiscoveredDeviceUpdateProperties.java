@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.BinaryData;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -207,13 +206,9 @@ public final class NamespaceDiscoveredDeviceUpdateProperties
      * @throws IOException If an error occurs while reading the NamespaceDiscoveredDeviceUpdateProperties.
      */
     public static NamespaceDiscoveredDeviceUpdateProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NamespaceDiscoveredDeviceUpdateProperties deserializedNamespaceDiscoveredDeviceUpdateProperties
-                = new NamespaceDiscoveredDeviceUpdateProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.deviceregistry.implementation.ResourceManagerUtils.readObject(jsonReader,
+            NamespaceDiscoveredDeviceUpdateProperties::new,
+            (deserializedNamespaceDiscoveredDeviceUpdateProperties, fieldName, reader) -> {
                 if ("externalDeviceId".equals(fieldName)) {
                     deserializedNamespaceDiscoveredDeviceUpdateProperties.externalDeviceId = reader.getString();
                 } else if ("endpoints".equals(fieldName)) {
@@ -233,9 +228,6 @@ public final class NamespaceDiscoveredDeviceUpdateProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNamespaceDiscoveredDeviceUpdateProperties;
-        });
+            });
     }
 }

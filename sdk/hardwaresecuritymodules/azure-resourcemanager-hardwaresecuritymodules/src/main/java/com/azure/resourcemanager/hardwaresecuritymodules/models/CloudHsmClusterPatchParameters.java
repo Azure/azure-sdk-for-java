@@ -7,7 +7,6 @@ package com.azure.resourcemanager.hardwaresecuritymodules.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -93,13 +92,9 @@ public final class CloudHsmClusterPatchParameters implements JsonSerializable<Cl
      * @throws IOException If an error occurs while reading the CloudHsmClusterPatchParameters.
      */
     public static CloudHsmClusterPatchParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CloudHsmClusterPatchParameters deserializedCloudHsmClusterPatchParameters
-                = new CloudHsmClusterPatchParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.hardwaresecuritymodules.implementation.ResourceManagerUtils.readObject(
+            jsonReader, CloudHsmClusterPatchParameters::new,
+            (deserializedCloudHsmClusterPatchParameters, fieldName, reader) -> {
                 if ("tags".equals(fieldName)) {
                     Map<String, String> tags = reader.readMap(reader1 -> reader1.getString());
                     deserializedCloudHsmClusterPatchParameters.tags = tags;
@@ -108,9 +103,6 @@ public final class CloudHsmClusterPatchParameters implements JsonSerializable<Cl
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCloudHsmClusterPatchParameters;
-        });
+            });
     }
 }

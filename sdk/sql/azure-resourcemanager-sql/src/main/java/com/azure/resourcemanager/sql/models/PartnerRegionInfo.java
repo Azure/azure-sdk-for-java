@@ -7,7 +7,6 @@ package com.azure.resourcemanager.sql.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -88,12 +87,8 @@ public final class PartnerRegionInfo implements JsonSerializable<PartnerRegionIn
      * @throws IOException If an error occurs while reading the PartnerRegionInfo.
      */
     public static PartnerRegionInfo fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PartnerRegionInfo deserializedPartnerRegionInfo = new PartnerRegionInfo();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PartnerRegionInfo::new, (deserializedPartnerRegionInfo, fieldName, reader) -> {
                 if ("location".equals(fieldName)) {
                     deserializedPartnerRegionInfo.location = reader.getString();
                 } else if ("replicationRole".equals(fieldName)) {
@@ -102,9 +97,6 @@ public final class PartnerRegionInfo implements JsonSerializable<PartnerRegionIn
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPartnerRegionInfo;
-        });
+            });
     }
 }

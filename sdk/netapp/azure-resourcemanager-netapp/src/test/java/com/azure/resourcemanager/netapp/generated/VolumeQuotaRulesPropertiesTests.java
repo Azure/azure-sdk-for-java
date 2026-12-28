@@ -13,21 +13,21 @@ public final class VolumeQuotaRulesPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         VolumeQuotaRulesProperties model = BinaryData.fromString(
-            "{\"provisioningState\":\"Canceled\",\"quotaSizeInKiBs\":4169097582837090824,\"quotaType\":\"DefaultGroupQuota\",\"quotaTarget\":\"gamv\"}")
+            "{\"provisioningState\":\"Updating\",\"quotaSizeInKiBs\":4492012952865829049,\"quotaType\":\"DefaultUserQuota\",\"quotaTarget\":\"dkow\"}")
             .toObject(VolumeQuotaRulesProperties.class);
-        Assertions.assertEquals(4169097582837090824L, model.quotaSizeInKiBs());
-        Assertions.assertEquals(QuotaType.DEFAULT_GROUP_QUOTA, model.quotaType());
-        Assertions.assertEquals("gamv", model.quotaTarget());
+        Assertions.assertEquals(4492012952865829049L, model.quotaSizeInKiBs());
+        Assertions.assertEquals(QuotaType.DEFAULT_USER_QUOTA, model.quotaType());
+        Assertions.assertEquals("dkow", model.quotaTarget());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        VolumeQuotaRulesProperties model = new VolumeQuotaRulesProperties().withQuotaSizeInKiBs(4169097582837090824L)
-            .withQuotaType(QuotaType.DEFAULT_GROUP_QUOTA)
-            .withQuotaTarget("gamv");
+        VolumeQuotaRulesProperties model = new VolumeQuotaRulesProperties().withQuotaSizeInKiBs(4492012952865829049L)
+            .withQuotaType(QuotaType.DEFAULT_USER_QUOTA)
+            .withQuotaTarget("dkow");
         model = BinaryData.fromObject(model).toObject(VolumeQuotaRulesProperties.class);
-        Assertions.assertEquals(4169097582837090824L, model.quotaSizeInKiBs());
-        Assertions.assertEquals(QuotaType.DEFAULT_GROUP_QUOTA, model.quotaType());
-        Assertions.assertEquals("gamv", model.quotaTarget());
+        Assertions.assertEquals(4492012952865829049L, model.quotaSizeInKiBs());
+        Assertions.assertEquals(QuotaType.DEFAULT_USER_QUOTA, model.quotaType());
+        Assertions.assertEquals("dkow", model.quotaTarget());
     }
 }

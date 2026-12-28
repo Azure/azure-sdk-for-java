@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.cognitiveservices.implementation;
 
+import static com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,14 +25,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.cognitiveservices.fluent.AdapterDeploymentsClient;
@@ -169,6 +170,8 @@ public final class AdapterDeploymentsClientImpl implements AdapterDeploymentsCli
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets an adapter deployment by name.
      * 
@@ -183,10 +186,9 @@ public final class AdapterDeploymentsClientImpl implements AdapterDeploymentsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<AdapterDeploymentsGetResponse> getWithResponseAsync(String resourceGroupName, String accountName,
         String adapterDeploymentName) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, adapterDeploymentName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, accountName, adapterDeploymentName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -207,37 +209,15 @@ public final class AdapterDeploymentsClientImpl implements AdapterDeploymentsCli
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets an adapter deployment by name.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param adapterDeploymentName The account-unique adapter deployment name and inference identity.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an adapter deployment by name.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AdapterDeploymentsGetResponse getWithResponse(String resourceGroupName, String accountName,
         String adapterDeploymentName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, accountName, adapterDeploymentName, accept, context);
+            resourceGroupName, accountName, adapterDeploymentName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets an adapter deployment by name.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param adapterDeploymentName The account-unique adapter deployment name and inference identity.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an adapter deployment by name.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AdapterDeploymentInner get(String resourceGroupName, String accountName, String adapterDeploymentName) {
         return getWithResponse(resourceGroupName, accountName, adapterDeploymentName, Context.NONE).getValue();
@@ -270,13 +250,9 @@ public final class AdapterDeploymentsClientImpl implements AdapterDeploymentsCli
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String accountName, String adapterDeploymentName, AdapterDeploymentInner resource, String ifMatch,
         String ifNoneMatch) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, adapterDeploymentName, ifMatch,
-                ifNoneMatch, contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, accountName, adapterDeploymentName, ifMatch,
+            ifNoneMatch, APPLICATION_JSON, APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -305,11 +281,8 @@ public final class AdapterDeploymentsClientImpl implements AdapterDeploymentsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String accountName,
         String adapterDeploymentName, AdapterDeploymentInner resource, String ifMatch, String ifNoneMatch) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, adapterDeploymentName, ifMatch,
-            ifNoneMatch, contentType, accept, resource, Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, accountName, adapterDeploymentName, resource, ifMatch,
+            ifNoneMatch, Context.NONE);
     }
 
     /**
@@ -340,11 +313,9 @@ public final class AdapterDeploymentsClientImpl implements AdapterDeploymentsCli
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String accountName,
         String adapterDeploymentName, AdapterDeploymentInner resource, String ifMatch, String ifNoneMatch,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, accountName, adapterDeploymentName, ifMatch,
-            ifNoneMatch, contentType, accept, resource, context);
+            ifNoneMatch, APPLICATION_JSON, APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -414,95 +385,17 @@ public final class AdapterDeploymentsClientImpl implements AdapterDeploymentsCli
             this.client.getContext());
     }
 
-    /**
-     * Creates an adapter deployment or re-targets it to another compatible
-     * managed compute deployment. The source model ID is immutable.
-     * Returns 201 for a new adapter or 200 for an existing adapter, including retries.
-     * Either response may require polling while provisioning is in progress.
-     * After polling completes, retrieve the final resource from the original resource URL.
-     * Omit conditional headers to allow either creation or update.
-     * To create only when absent, send If-None-Match: *.
-     * To update only a matching version, send If-Match with the ETag returned by GET.
-     * Conditional requests, including retries, return 412 if the precondition is not met.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param adapterDeploymentName The account-unique adapter deployment name and inference identity.
-     * @param resource The complete adapter deployment resource to create or re-target.
-     * @param ifMatch Proceed only when the current adapter deployment ETag matches this value.
-     * @param ifNoneMatch Proceed only when no current adapter deployment ETag matches this value.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of an independently managed LoRA adapter attached to a managed compute
-     * deployment.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<PollResult<AdapterDeploymentInner>, AdapterDeploymentInner> beginCreateOrUpdate(
-        String resourceGroupName, String accountName, String adapterDeploymentName, AdapterDeploymentInner resource,
-        String ifMatch, String ifNoneMatch) {
-        Response<BinaryData> response = createOrUpdateWithResponse(resourceGroupName, accountName,
-            adapterDeploymentName, resource, ifMatch, ifNoneMatch);
-        return this.client.<AdapterDeploymentInner, AdapterDeploymentInner>getLroResult(response,
-            AdapterDeploymentInner.class, AdapterDeploymentInner.class, Context.NONE);
-    }
-
-    /**
-     * Creates an adapter deployment or re-targets it to another compatible
-     * managed compute deployment. The source model ID is immutable.
-     * Returns 201 for a new adapter or 200 for an existing adapter, including retries.
-     * Either response may require polling while provisioning is in progress.
-     * After polling completes, retrieve the final resource from the original resource URL.
-     * Omit conditional headers to allow either creation or update.
-     * To create only when absent, send If-None-Match: *.
-     * To update only a matching version, send If-Match with the ETag returned by GET.
-     * Conditional requests, including retries, return 412 if the precondition is not met.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param adapterDeploymentName The account-unique adapter deployment name and inference identity.
-     * @param resource The complete adapter deployment resource to create or re-target.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of an independently managed LoRA adapter attached to a managed compute
-     * deployment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<AdapterDeploymentInner>, AdapterDeploymentInner> beginCreateOrUpdate(
         String resourceGroupName, String accountName, String adapterDeploymentName, AdapterDeploymentInner resource) {
         final String ifMatch = null;
         final String ifNoneMatch = null;
-        Response<BinaryData> response = createOrUpdateWithResponse(resourceGroupName, accountName,
-            adapterDeploymentName, resource, ifMatch, ifNoneMatch);
-        return this.client.<AdapterDeploymentInner, AdapterDeploymentInner>getLroResult(response,
-            AdapterDeploymentInner.class, AdapterDeploymentInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, accountName, adapterDeploymentName, resource, ifMatch,
+            ifNoneMatch, Context.NONE);
     }
 
-    /**
-     * Creates an adapter deployment or re-targets it to another compatible
-     * managed compute deployment. The source model ID is immutable.
-     * Returns 201 for a new adapter or 200 for an existing adapter, including retries.
-     * Either response may require polling while provisioning is in progress.
-     * After polling completes, retrieve the final resource from the original resource URL.
-     * Omit conditional headers to allow either creation or update.
-     * To create only when absent, send If-None-Match: *.
-     * To update only a matching version, send If-Match with the ETag returned by GET.
-     * Conditional requests, including retries, return 412 if the precondition is not met.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param adapterDeploymentName The account-unique adapter deployment name and inference identity.
-     * @param resource The complete adapter deployment resource to create or re-target.
-     * @param ifMatch Proceed only when the current adapter deployment ETag matches this value.
-     * @param ifNoneMatch Proceed only when no current adapter deployment ETag matches this value.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of an independently managed LoRA adapter attached to a managed compute
-     * deployment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<AdapterDeploymentInner>, AdapterDeploymentInner> beginCreateOrUpdate(
         String resourceGroupName, String accountName, String adapterDeploymentName, AdapterDeploymentInner resource,
@@ -573,64 +466,23 @@ public final class AdapterDeploymentsClientImpl implements AdapterDeploymentsCli
             ifNoneMatch).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Creates an adapter deployment or re-targets it to another compatible
-     * managed compute deployment. The source model ID is immutable.
-     * Returns 201 for a new adapter or 200 for an existing adapter, including retries.
-     * Either response may require polling while provisioning is in progress.
-     * After polling completes, retrieve the final resource from the original resource URL.
-     * Omit conditional headers to allow either creation or update.
-     * To create only when absent, send If-None-Match: *.
-     * To update only a matching version, send If-Match with the ETag returned by GET.
-     * Conditional requests, including retries, return 412 if the precondition is not met.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param adapterDeploymentName The account-unique adapter deployment name and inference identity.
-     * @param resource The complete adapter deployment resource to create or re-target.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an independently managed LoRA adapter attached to a managed compute deployment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AdapterDeploymentInner createOrUpdate(String resourceGroupName, String accountName,
         String adapterDeploymentName, AdapterDeploymentInner resource) {
         final String ifMatch = null;
         final String ifNoneMatch = null;
-        return beginCreateOrUpdate(resourceGroupName, accountName, adapterDeploymentName, resource, ifMatch,
-            ifNoneMatch).getFinalResult();
+        return createOrUpdate(resourceGroupName, accountName, adapterDeploymentName, resource, ifMatch, ifNoneMatch,
+            Context.NONE);
     }
 
-    /**
-     * Creates an adapter deployment or re-targets it to another compatible
-     * managed compute deployment. The source model ID is immutable.
-     * Returns 201 for a new adapter or 200 for an existing adapter, including retries.
-     * Either response may require polling while provisioning is in progress.
-     * After polling completes, retrieve the final resource from the original resource URL.
-     * Omit conditional headers to allow either creation or update.
-     * To create only when absent, send If-None-Match: *.
-     * To update only a matching version, send If-Match with the ETag returned by GET.
-     * Conditional requests, including retries, return 412 if the precondition is not met.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param adapterDeploymentName The account-unique adapter deployment name and inference identity.
-     * @param resource The complete adapter deployment resource to create or re-target.
-     * @param ifMatch Proceed only when the current adapter deployment ETag matches this value.
-     * @param ifNoneMatch Proceed only when no current adapter deployment ETag matches this value.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an independently managed LoRA adapter attached to a managed compute deployment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AdapterDeploymentInner createOrUpdate(String resourceGroupName, String accountName,
         String adapterDeploymentName, AdapterDeploymentInner resource, String ifMatch, String ifNoneMatch,
         Context context) {
-        return beginCreateOrUpdate(resourceGroupName, accountName, adapterDeploymentName, resource, ifMatch,
-            ifNoneMatch, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginCreateOrUpdate(resourceGroupName, accountName,
+            adapterDeploymentName, resource, ifMatch, ifNoneMatch, context));
     }
 
     /**
@@ -647,13 +499,12 @@ public final class AdapterDeploymentsClientImpl implements AdapterDeploymentsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AdapterDeploymentInner>> listSinglePageAsync(String resourceGroupName,
         String accountName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, accept, context))
-            .<PagedResponse<AdapterDeploymentInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, accountName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -677,26 +528,6 @@ public final class AdapterDeploymentsClientImpl implements AdapterDeploymentsCli
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param accountName The name of Cognitive Services account.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a paginated collection of adapter deployments along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<AdapterDeploymentInner> listSinglePage(String resourceGroupName, String accountName) {
-        final String accept = "application/json";
-        Response<AdapterDeploymentListResult> res
-            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, accountName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Lists adapter deployments associated with the Cognitive Services account.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -706,41 +537,19 @@ public final class AdapterDeploymentsClientImpl implements AdapterDeploymentsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AdapterDeploymentInner> listSinglePage(String resourceGroupName, String accountName,
         Context context) {
-        final String accept = "application/json";
         Response<AdapterDeploymentListResult> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, accountName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                resourceGroupName, accountName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Lists adapter deployments associated with the Cognitive Services account.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a paginated collection of adapter deployments as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AdapterDeploymentInner> list(String resourceGroupName, String accountName) {
-        return new PagedIterable<>(() -> listSinglePage(resourceGroupName, accountName),
-            nextLink -> listNextSinglePage(nextLink));
+        return list(resourceGroupName, accountName, Context.NONE);
     }
 
-    /**
-     * Lists adapter deployments associated with the Cognitive Services account.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a paginated collection of adapter deployments as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AdapterDeploymentInner> list(String resourceGroupName, String accountName, Context context) {
         return new PagedIterable<>(() -> listSinglePage(resourceGroupName, accountName, context),
@@ -762,9 +571,9 @@ public final class AdapterDeploymentsClientImpl implements AdapterDeploymentsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String accountName,
         String adapterDeploymentName, String ifMatch) {
-        return FluxUtil.withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, adapterDeploymentName, ifMatch, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, accountName, adapterDeploymentName, ifMatch, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -782,9 +591,7 @@ public final class AdapterDeploymentsClientImpl implements AdapterDeploymentsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String accountName,
         String adapterDeploymentName, String ifMatch) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, adapterDeploymentName, ifMatch,
-            Context.NONE);
+        return deleteWithResponse(resourceGroupName, accountName, adapterDeploymentName, ifMatch, Context.NONE);
     }
 
     /**
@@ -849,59 +656,15 @@ public final class AdapterDeploymentsClientImpl implements AdapterDeploymentsCli
             this.client.getContext());
     }
 
-    /**
-     * Drains requests and deletes an adapter deployment and its serving snapshot.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param adapterDeploymentName The account-unique adapter deployment name and inference identity.
-     * @param ifMatch Proceed only when the current adapter deployment ETag matches this value.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String accountName,
-        String adapterDeploymentName, String ifMatch) {
-        Response<BinaryData> response
-            = deleteWithResponse(resourceGroupName, accountName, adapterDeploymentName, ifMatch);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
-    }
-
-    /**
-     * Drains requests and deletes an adapter deployment and its serving snapshot.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param adapterDeploymentName The account-unique adapter deployment name and inference identity.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String accountName,
         String adapterDeploymentName) {
         final String ifMatch = null;
-        Response<BinaryData> response
-            = deleteWithResponse(resourceGroupName, accountName, adapterDeploymentName, ifMatch);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, accountName, adapterDeploymentName, ifMatch, Context.NONE);
     }
 
-    /**
-     * Drains requests and deletes an adapter deployment and its serving snapshot.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param adapterDeploymentName The account-unique adapter deployment name and inference identity.
-     * @param ifMatch Proceed only when the current adapter deployment ETag matches this value.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String accountName,
         String adapterDeploymentName, String ifMatch, Context context) {
@@ -947,38 +710,19 @@ public final class AdapterDeploymentsClientImpl implements AdapterDeploymentsCli
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Drains requests and deletes an adapter deployment and its serving snapshot.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param adapterDeploymentName The account-unique adapter deployment name and inference identity.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String accountName, String adapterDeploymentName) {
         final String ifMatch = null;
-        beginDelete(resourceGroupName, accountName, adapterDeploymentName, ifMatch).getFinalResult();
+        delete(resourceGroupName, accountName, adapterDeploymentName, ifMatch, Context.NONE);
     }
 
-    /**
-     * Drains requests and deletes an adapter deployment and its serving snapshot.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param adapterDeploymentName The account-unique adapter deployment name and inference identity.
-     * @param ifMatch Proceed only when the current adapter deployment ETag matches this value.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String accountName, String adapterDeploymentName, String ifMatch,
         Context context) {
-        beginDelete(resourceGroupName, accountName, adapterDeploymentName, ifMatch, context).getFinalResult();
+        this.client.getLroFinalResultOrError(
+            beginDelete(resourceGroupName, accountName, adapterDeploymentName, ifMatch, context));
     }
 
     /**
@@ -993,11 +737,10 @@ public final class AdapterDeploymentsClientImpl implements AdapterDeploymentsCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AdapterDeploymentInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<AdapterDeploymentInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1011,11 +754,7 @@ public final class AdapterDeploymentsClientImpl implements AdapterDeploymentsCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AdapterDeploymentInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<AdapterDeploymentListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1030,10 +769,8 @@ public final class AdapterDeploymentsClientImpl implements AdapterDeploymentsCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AdapterDeploymentInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<AdapterDeploymentListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

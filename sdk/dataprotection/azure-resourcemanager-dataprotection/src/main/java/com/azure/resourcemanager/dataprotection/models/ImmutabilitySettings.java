@@ -7,7 +7,6 @@ package com.azure.resourcemanager.dataprotection.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,12 +91,8 @@ public final class ImmutabilitySettings implements JsonSerializable<Immutability
      * @throws IOException If an error occurs while reading the ImmutabilitySettings.
      */
     public static ImmutabilitySettings fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ImmutabilitySettings deserializedImmutabilitySettings = new ImmutabilitySettings();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.dataprotection.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ImmutabilitySettings::new, (deserializedImmutabilitySettings, fieldName, reader) -> {
                 if ("state".equals(fieldName)) {
                     deserializedImmutabilitySettings.state = ImmutabilityState.fromString(reader.getString());
                 } else if ("configuration".equals(fieldName)) {
@@ -105,9 +100,6 @@ public final class ImmutabilitySettings implements JsonSerializable<Immutability
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedImmutabilitySettings;
-        });
+            });
     }
 }

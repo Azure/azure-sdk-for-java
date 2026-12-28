@@ -7,7 +7,6 @@ package com.azure.resourcemanager.devtestlabs.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,13 +91,8 @@ public final class ArmTemplateParameterProperties implements JsonSerializable<Ar
      * @throws IOException If an error occurs while reading the ArmTemplateParameterProperties.
      */
     public static ArmTemplateParameterProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ArmTemplateParameterProperties deserializedArmTemplateParameterProperties
-                = new ArmTemplateParameterProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.devtestlabs.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ArmTemplateParameterProperties::new, (deserializedArmTemplateParameterProperties, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedArmTemplateParameterProperties.name = reader.getString();
                 } else if ("value".equals(fieldName)) {
@@ -106,9 +100,6 @@ public final class ArmTemplateParameterProperties implements JsonSerializable<Ar
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedArmTemplateParameterProperties;
-        });
+            });
     }
 }

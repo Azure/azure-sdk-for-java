@@ -7,7 +7,6 @@ package com.azure.resourcemanager.network.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.ApplicationGatewaySslCipherSuite;
 import com.azure.resourcemanager.network.models.ApplicationGatewaySslProtocol;
@@ -85,13 +84,9 @@ public final class ApplicationGatewaySslPredefinedPolicyPropertiesFormat
      */
     public static ApplicationGatewaySslPredefinedPolicyPropertiesFormat fromJson(JsonReader jsonReader)
         throws IOException {
-        return jsonReader.readObject(reader -> {
-            ApplicationGatewaySslPredefinedPolicyPropertiesFormat deserializedApplicationGatewaySslPredefinedPolicyPropertiesFormat
-                = new ApplicationGatewaySslPredefinedPolicyPropertiesFormat();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ApplicationGatewaySslPredefinedPolicyPropertiesFormat::new,
+            (deserializedApplicationGatewaySslPredefinedPolicyPropertiesFormat, fieldName, reader) -> {
                 if ("cipherSuites".equals(fieldName)) {
                     List<ApplicationGatewaySslCipherSuite> cipherSuites
                         = reader.readArray(reader1 -> ApplicationGatewaySslCipherSuite.fromString(reader1.getString()));
@@ -102,9 +97,6 @@ public final class ApplicationGatewaySslPredefinedPolicyPropertiesFormat
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedApplicationGatewaySslPredefinedPolicyPropertiesFormat;
-        });
+            });
     }
 }

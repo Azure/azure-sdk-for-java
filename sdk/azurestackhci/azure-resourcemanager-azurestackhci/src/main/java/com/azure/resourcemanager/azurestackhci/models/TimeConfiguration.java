@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -118,12 +117,8 @@ public final class TimeConfiguration implements JsonSerializable<TimeConfigurati
      * @throws IOException If an error occurs while reading the TimeConfiguration.
      */
     public static TimeConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            TimeConfiguration deserializedTimeConfiguration = new TimeConfiguration();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.readObject(jsonReader,
+            TimeConfiguration::new, (deserializedTimeConfiguration, fieldName, reader) -> {
                 if ("primaryTimeServer".equals(fieldName)) {
                     deserializedTimeConfiguration.primaryTimeServer = reader.getString();
                 } else if ("secondaryTimeServer".equals(fieldName)) {
@@ -133,9 +128,6 @@ public final class TimeConfiguration implements JsonSerializable<TimeConfigurati
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedTimeConfiguration;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Arrays;
@@ -119,11 +118,8 @@ public final class SemanticSearch implements JsonSerializable<SemanticSearch> {
      */
     @Generated
     public static SemanticSearch fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SemanticSearch deserializedSemanticSearch = new SemanticSearch();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.search.documents.implementation.ClientUtils.readObject(jsonReader, SemanticSearch::new,
+            (deserializedSemanticSearch, fieldName, reader) -> {
                 if ("defaultConfiguration".equals(fieldName)) {
                     deserializedSemanticSearch.defaultConfigurationName = reader.getString();
                 } else if ("configurations".equals(fieldName)) {
@@ -133,8 +129,6 @@ public final class SemanticSearch implements JsonSerializable<SemanticSearch> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedSemanticSearch;
-        });
+            });
     }
 }

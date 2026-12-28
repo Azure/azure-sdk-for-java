@@ -7,7 +7,6 @@ package com.azure.resourcemanager.avs.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.avs.models.AvailabilityProperties;
 import com.azure.resourcemanager.avs.models.DnsZoneType;
@@ -262,12 +261,8 @@ public final class PrivateCloudUpdateProperties implements JsonSerializable<Priv
      * @throws IOException If an error occurs while reading the PrivateCloudUpdateProperties.
      */
     public static PrivateCloudUpdateProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PrivateCloudUpdateProperties deserializedPrivateCloudUpdateProperties = new PrivateCloudUpdateProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.avs.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PrivateCloudUpdateProperties::new, (deserializedPrivateCloudUpdateProperties, fieldName, reader) -> {
                 if ("managementCluster".equals(fieldName)) {
                     deserializedPrivateCloudUpdateProperties.managementCluster = ManagementCluster.fromJson(reader);
                 } else if ("internet".equals(fieldName)) {
@@ -288,9 +283,6 @@ public final class PrivateCloudUpdateProperties implements JsonSerializable<Priv
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPrivateCloudUpdateProperties;
-        });
+            });
     }
 }

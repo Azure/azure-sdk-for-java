@@ -7,7 +7,6 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -166,12 +165,9 @@ public final class WebRestoreOperationFailedEventData implements JsonSerializabl
      */
     @Generated
     public static WebRestoreOperationFailedEventData fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            WebRestoreOperationFailedEventData deserializedWebRestoreOperationFailedEventData
-                = new WebRestoreOperationFailedEventData();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.messaging.eventgrid.systemevents.implementation.ClientUtils.readObject(jsonReader,
+            WebRestoreOperationFailedEventData::new,
+            (deserializedWebRestoreOperationFailedEventData, fieldName, reader) -> {
                 if ("appEventTypeDetail".equals(fieldName)) {
                     deserializedWebRestoreOperationFailedEventData.appEventTypeDetail
                         = AppEventTypeDetail.fromJson(reader);
@@ -190,8 +186,6 @@ public final class WebRestoreOperationFailedEventData implements JsonSerializabl
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedWebRestoreOperationFailedEventData;
-        });
+            });
     }
 }

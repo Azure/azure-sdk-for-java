@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.storagecache.models.AutoImportJobPropertiesStatusBlobSyncEvents;
 import com.azure.resourcemanager.storagecache.models.AutoImportJobState;
@@ -324,13 +323,8 @@ public final class AutoImportJobPropertiesStatus implements JsonSerializable<Aut
      * @throws IOException If an error occurs while reading the AutoImportJobPropertiesStatus.
      */
     public static AutoImportJobPropertiesStatus fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AutoImportJobPropertiesStatus deserializedAutoImportJobPropertiesStatus
-                = new AutoImportJobPropertiesStatus();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storagecache.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AutoImportJobPropertiesStatus::new, (deserializedAutoImportJobPropertiesStatus, fieldName, reader) -> {
                 if ("state".equals(fieldName)) {
                     deserializedAutoImportJobPropertiesStatus.state = AutoImportJobState.fromString(reader.getString());
                 } else if ("statusCode".equals(fieldName)) {
@@ -387,9 +381,6 @@ public final class AutoImportJobPropertiesStatus implements JsonSerializable<Aut
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAutoImportJobPropertiesStatus;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cosmos.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.cosmos.models.TableGetPropertiesOptions;
 import com.azure.resourcemanager.cosmos.models.TableGetPropertiesResource;
@@ -86,12 +85,8 @@ public final class TableGetProperties implements JsonSerializable<TableGetProper
      * @throws IOException If an error occurs while reading the TableGetProperties.
      */
     public static TableGetProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            TableGetProperties deserializedTableGetProperties = new TableGetProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.readObject(jsonReader,
+            TableGetProperties::new, (deserializedTableGetProperties, fieldName, reader) -> {
                 if ("resource".equals(fieldName)) {
                     deserializedTableGetProperties.resource = TableGetPropertiesResource.fromJson(reader);
                 } else if ("options".equals(fieldName)) {
@@ -99,9 +94,6 @@ public final class TableGetProperties implements JsonSerializable<TableGetProper
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedTableGetProperties;
-        });
+            });
     }
 }

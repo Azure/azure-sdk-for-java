@@ -7,7 +7,6 @@ package com.azure.resourcemanager.workloadorchestration.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,12 +91,8 @@ public final class TaskOption implements JsonSerializable<TaskOption> {
      * @throws IOException If an error occurs while reading the TaskOption.
      */
     public static TaskOption fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            TaskOption deserializedTaskOption = new TaskOption();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.workloadorchestration.implementation.ResourceManagerUtils
+            .readObject(jsonReader, TaskOption::new, (deserializedTaskOption, fieldName, reader) -> {
                 if ("concurrency".equals(fieldName)) {
                     deserializedTaskOption.concurrency = reader.getNullable(JsonReader::getInt);
                 } else if ("errorAction".equals(fieldName)) {
@@ -105,9 +100,6 @@ public final class TaskOption implements JsonSerializable<TaskOption> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedTaskOption;
-        });
+            });
     }
 }

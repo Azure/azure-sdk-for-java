@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicessiterecovery.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -152,13 +151,9 @@ public final class InMageAzureV2DiskInputDetails implements JsonSerializable<InM
      * @throws IOException If an error occurs while reading the InMageAzureV2DiskInputDetails.
      */
     public static InMageAzureV2DiskInputDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            InMageAzureV2DiskInputDetails deserializedInMageAzureV2DiskInputDetails
-                = new InMageAzureV2DiskInputDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicessiterecovery.implementation.ResourceManagerUtils.readObject(
+            jsonReader, InMageAzureV2DiskInputDetails::new,
+            (deserializedInMageAzureV2DiskInputDetails, fieldName, reader) -> {
                 if ("diskId".equals(fieldName)) {
                     deserializedInMageAzureV2DiskInputDetails.diskId = reader.getString();
                 } else if ("logStorageAccountId".equals(fieldName)) {
@@ -170,9 +165,6 @@ public final class InMageAzureV2DiskInputDetails implements JsonSerializable<InM
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedInMageAzureV2DiskInputDetails;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -221,12 +220,8 @@ public final class QosDefinition implements JsonSerializable<QosDefinition> {
      * @throws IOException If an error occurs while reading the QosDefinition.
      */
     public static QosDefinition fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            QosDefinition deserializedQosDefinition = new QosDefinition();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            QosDefinition::new, (deserializedQosDefinition, fieldName, reader) -> {
                 if ("markings".equals(fieldName)) {
                     List<Integer> markings = reader.readArray(reader1 -> reader1.getInt());
                     deserializedQosDefinition.markings = markings;
@@ -248,9 +243,6 @@ public final class QosDefinition implements JsonSerializable<QosDefinition> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedQosDefinition;
-        });
+            });
     }
 }

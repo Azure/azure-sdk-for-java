@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datafactory.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.LinkedHashMap;
@@ -205,13 +204,8 @@ public final class RecurrenceSchedule implements JsonSerializable<RecurrenceSche
      * @throws IOException If an error occurs while reading the RecurrenceSchedule.
      */
     public static RecurrenceSchedule fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RecurrenceSchedule deserializedRecurrenceSchedule = new RecurrenceSchedule();
-            Map<String, Object> additionalProperties = null;
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RecurrenceSchedule::new, (deserializedRecurrenceSchedule, fieldName, reader) -> {
                 if ("minutes".equals(fieldName)) {
                     List<Integer> minutes = reader.readArray(reader1 -> reader1.getInt());
                     deserializedRecurrenceSchedule.minutes = minutes;
@@ -229,16 +223,12 @@ public final class RecurrenceSchedule implements JsonSerializable<RecurrenceSche
                         = reader.readArray(reader1 -> RecurrenceScheduleOccurrence.fromJson(reader1));
                     deserializedRecurrenceSchedule.monthlyOccurrences = monthlyOccurrences;
                 } else {
-                    if (additionalProperties == null) {
-                        additionalProperties = new LinkedHashMap<>();
+                    if (deserializedRecurrenceSchedule.additionalProperties == null) {
+                        deserializedRecurrenceSchedule.additionalProperties = new LinkedHashMap<>();
                     }
 
-                    additionalProperties.put(fieldName, reader.readUntyped());
+                    deserializedRecurrenceSchedule.additionalProperties.put(fieldName, reader.readUntyped());
                 }
-            }
-            deserializedRecurrenceSchedule.additionalProperties = additionalProperties;
-
-            return deserializedRecurrenceSchedule;
-        });
+            });
     }
 }

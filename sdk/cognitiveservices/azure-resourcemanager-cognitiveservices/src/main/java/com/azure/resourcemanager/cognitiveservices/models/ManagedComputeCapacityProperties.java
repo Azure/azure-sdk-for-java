@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cognitiveservices.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -23,9 +22,26 @@ public final class ManagedComputeCapacityProperties implements JsonSerializable<
     private String acceleratorType;
 
     /*
+     * The capacity offer scope: Global or DataZone. Omitted for deployment-scoped results.
+     */
+    private String offerScope;
+
+    /*
+     * The identifier within the offer scope: an empty string for Global, or US or EU
+     * for DataZone. Omitted for deployment-scoped results.
+     */
+    private String scopeId;
+
+    /*
      * The number of available accelerators in the region.
      */
     private Integer availableAccelerators;
+
+    /*
+     * The total number of available accelerators summed across regions within the scope.
+     * Omitted for deployment-scoped results.
+     */
+    private Integer totalAvailableAccelerators;
 
     /*
      * Capacity information broken down by deployment size.
@@ -48,12 +64,42 @@ public final class ManagedComputeCapacityProperties implements JsonSerializable<
     }
 
     /**
+     * Get the offerScope property: The capacity offer scope: Global or DataZone. Omitted for deployment-scoped results.
+     * 
+     * @return the offerScope value.
+     */
+    public String offerScope() {
+        return this.offerScope;
+    }
+
+    /**
+     * Get the scopeId property: The identifier within the offer scope: an empty string for Global, or US or EU
+     * for DataZone. Omitted for deployment-scoped results.
+     * 
+     * @return the scopeId value.
+     */
+    public String scopeId() {
+        return this.scopeId;
+    }
+
+    /**
      * Get the availableAccelerators property: The number of available accelerators in the region.
      * 
      * @return the availableAccelerators value.
      */
     public Integer availableAccelerators() {
         return this.availableAccelerators;
+    }
+
+    /**
+     * Get the totalAvailableAccelerators property: The total number of available accelerators summed across regions
+     * within the scope.
+     * Omitted for deployment-scoped results.
+     * 
+     * @return the totalAvailableAccelerators value.
+     */
+    public Integer totalAvailableAccelerators() {
+        return this.totalAvailableAccelerators;
     }
 
     /**
@@ -83,17 +129,20 @@ public final class ManagedComputeCapacityProperties implements JsonSerializable<
      * @throws IOException If an error occurs while reading the ManagedComputeCapacityProperties.
      */
     public static ManagedComputeCapacityProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ManagedComputeCapacityProperties deserializedManagedComputeCapacityProperties
-                = new ManagedComputeCapacityProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ManagedComputeCapacityProperties::new,
+            (deserializedManagedComputeCapacityProperties, fieldName, reader) -> {
                 if ("acceleratorType".equals(fieldName)) {
                     deserializedManagedComputeCapacityProperties.acceleratorType = reader.getString();
+                } else if ("offerScope".equals(fieldName)) {
+                    deserializedManagedComputeCapacityProperties.offerScope = reader.getString();
+                } else if ("scopeId".equals(fieldName)) {
+                    deserializedManagedComputeCapacityProperties.scopeId = reader.getString();
                 } else if ("availableAccelerators".equals(fieldName)) {
                     deserializedManagedComputeCapacityProperties.availableAccelerators
+                        = reader.getNullable(JsonReader::getInt);
+                } else if ("totalAvailableAccelerators".equals(fieldName)) {
+                    deserializedManagedComputeCapacityProperties.totalAvailableAccelerators
                         = reader.getNullable(JsonReader::getInt);
                 } else if ("deploymentSizeCapacities".equals(fieldName)) {
                     List<DeploymentSizeCapacity> deploymentSizeCapacities
@@ -102,9 +151,6 @@ public final class ManagedComputeCapacityProperties implements JsonSerializable<
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedManagedComputeCapacityProperties;
-        });
+            });
     }
 }

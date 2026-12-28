@@ -7,7 +7,6 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -80,11 +79,8 @@ public final class TimeSeriesElement implements JsonSerializable<TimeSeriesEleme
      */
     @Generated
     public static TimeSeriesElement fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            TimeSeriesElement deserializedTimeSeriesElement = new TimeSeriesElement();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.developer.loadtesting.implementation.ClientUtils.readObject(jsonReader, TimeSeriesElement::new,
+            (deserializedTimeSeriesElement, fieldName, reader) -> {
                 if ("data".equals(fieldName)) {
                     List<MetricValue> data = reader.readArray(reader1 -> MetricValue.fromJson(reader1));
                     deserializedTimeSeriesElement.data = data;
@@ -95,8 +91,6 @@ public final class TimeSeriesElement implements JsonSerializable<TimeSeriesEleme
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedTimeSeriesElement;
-        });
+            });
     }
 }

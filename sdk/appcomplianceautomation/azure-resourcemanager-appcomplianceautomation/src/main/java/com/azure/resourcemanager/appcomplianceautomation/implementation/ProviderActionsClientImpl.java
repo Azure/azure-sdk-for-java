@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.appcomplianceautomation.implementation;
 
+import static com.azure.resourcemanager.appcomplianceautomation.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -21,7 +23,6 @@ import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.appcomplianceautomation.fluent.ProviderActionsClient;
@@ -168,6 +169,8 @@ public final class ProviderActionsClientImpl implements ProviderActionsClient {
             @BodyParam("application/json") ListInUseStorageAccountsRequest body, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Check if the given name is available for a report.
      * 
@@ -180,12 +183,9 @@ public final class ProviderActionsClientImpl implements ProviderActionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CheckNameAvailabilityResponseInner>>
         checkNameAvailabilityWithResponseAsync(CheckNameAvailabilityRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.checkNameAvailability(this.client.getEndpoint(),
-                this.client.getApiVersion(), contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.checkNameAvailability(this.client.getEndpoint(),
+            this.client.getApiVersion(), APPLICATION_JSON, APPLICATION_JSON, body, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -202,34 +202,15 @@ public final class ProviderActionsClientImpl implements ProviderActionsClient {
         return checkNameAvailabilityWithResponseAsync(body).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Check if the given name is available for a report.
-     * 
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the check availability result along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CheckNameAvailabilityResponseInner>
         checkNameAvailabilityWithResponse(CheckNameAvailabilityRequest body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.checkNameAvailabilitySync(this.client.getEndpoint(), this.client.getApiVersion(), contentType,
-            accept, body, context);
+        return service.checkNameAvailabilitySync(this.client.getEndpoint(), this.client.getApiVersion(),
+            APPLICATION_JSON, APPLICATION_JSON, body, context);
     }
 
-    /**
-     * Check if the given name is available for a report.
-     * 
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the check availability result.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CheckNameAvailabilityResponseInner checkNameAvailability(CheckNameAvailabilityRequest body) {
         return checkNameAvailabilityWithResponse(body, Context.NONE).getValue();
@@ -247,12 +228,8 @@ public final class ProviderActionsClientImpl implements ProviderActionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<GetCollectionCountResponseInner>>
         getCollectionCountWithResponseAsync(GetCollectionCountRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getCollectionCount(this.client.getEndpoint(), this.client.getApiVersion(),
-                contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getCollectionCount(this.client.getEndpoint(), this.client.getApiVersion(),
+            APPLICATION_JSON, APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -269,34 +246,15 @@ public final class ProviderActionsClientImpl implements ProviderActionsClient {
         return getCollectionCountWithResponseAsync(body).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get the count of reports.
-     * 
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the count of reports along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<GetCollectionCountResponseInner> getCollectionCountWithResponse(GetCollectionCountRequest body,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.getCollectionCountSync(this.client.getEndpoint(), this.client.getApiVersion(), contentType,
-            accept, body, context);
+        return service.getCollectionCountSync(this.client.getEndpoint(), this.client.getApiVersion(), APPLICATION_JSON,
+            APPLICATION_JSON, body, context);
     }
 
-    /**
-     * Get the count of reports.
-     * 
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the count of reports.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public GetCollectionCountResponseInner getCollectionCount(GetCollectionCountRequest body) {
         return getCollectionCountWithResponse(body, Context.NONE).getValue();
@@ -314,12 +272,8 @@ public final class ProviderActionsClientImpl implements ProviderActionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<GetOverviewStatusResponseInner>>
         getOverviewStatusWithResponseAsync(GetOverviewStatusRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getOverviewStatus(this.client.getEndpoint(), this.client.getApiVersion(),
-                contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getOverviewStatus(this.client.getEndpoint(), this.client.getApiVersion(),
+            APPLICATION_JSON, APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -336,34 +290,15 @@ public final class ProviderActionsClientImpl implements ProviderActionsClient {
         return getOverviewStatusWithResponseAsync(body).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get the resource overview status.
-     * 
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the resource overview status along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<GetOverviewStatusResponseInner> getOverviewStatusWithResponse(GetOverviewStatusRequest body,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.getOverviewStatusSync(this.client.getEndpoint(), this.client.getApiVersion(), contentType,
-            accept, body, context);
+        return service.getOverviewStatusSync(this.client.getEndpoint(), this.client.getApiVersion(), APPLICATION_JSON,
+            APPLICATION_JSON, body, context);
     }
 
-    /**
-     * Get the resource overview status.
-     * 
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the resource overview status.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public GetOverviewStatusResponseInner getOverviewStatus(GetOverviewStatusRequest body) {
         return getOverviewStatusWithResponse(body, Context.NONE).getValue();
@@ -380,12 +315,8 @@ public final class ProviderActionsClientImpl implements ProviderActionsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> onboardWithResponseAsync(OnboardRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.onboard(this.client.getEndpoint(), this.client.getApiVersion(), contentType,
-                accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.onboard(this.client.getEndpoint(), this.client.getApiVersion(),
+            APPLICATION_JSON, APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -399,10 +330,7 @@ public final class ProviderActionsClientImpl implements ProviderActionsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> onboardWithResponse(OnboardRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.onboardSync(this.client.getEndpoint(), this.client.getApiVersion(), contentType, accept, body,
-            Context.NONE);
+        return onboardWithResponse(body, Context.NONE);
     }
 
     /**
@@ -417,10 +345,8 @@ public final class ProviderActionsClientImpl implements ProviderActionsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> onboardWithResponse(OnboardRequest body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.onboardSync(this.client.getEndpoint(), this.client.getApiVersion(), contentType, accept, body,
-            context);
+        return service.onboardSync(this.client.getEndpoint(), this.client.getApiVersion(), APPLICATION_JSON,
+            APPLICATION_JSON, body, context);
     }
 
     /**
@@ -439,32 +365,13 @@ public final class ProviderActionsClientImpl implements ProviderActionsClient {
             OnboardResponseInner.class, OnboardResponseInner.class, this.client.getContext());
     }
 
-    /**
-     * Onboard given subscriptions to Microsoft.AppComplianceAutomation provider.
-     * 
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of success.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<OnboardResponseInner>, OnboardResponseInner> beginOnboard(OnboardRequest body) {
-        Response<BinaryData> response = onboardWithResponse(body);
-        return this.client.<OnboardResponseInner, OnboardResponseInner>getLroResult(response,
-            OnboardResponseInner.class, OnboardResponseInner.class, Context.NONE);
+        return beginOnboard(body, Context.NONE);
     }
 
-    /**
-     * Onboard given subscriptions to Microsoft.AppComplianceAutomation provider.
-     * 
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of success.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<OnboardResponseInner>, OnboardResponseInner> beginOnboard(OnboardRequest body,
         Context context) {
@@ -487,33 +394,16 @@ public final class ProviderActionsClientImpl implements ProviderActionsClient {
         return beginOnboardAsync(body).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Onboard given subscriptions to Microsoft.AppComplianceAutomation provider.
-     * 
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return success.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public OnboardResponseInner onboard(OnboardRequest body) {
-        return beginOnboard(body).getFinalResult();
+        return onboard(body, Context.NONE);
     }
 
-    /**
-     * Onboard given subscriptions to Microsoft.AppComplianceAutomation provider.
-     * 
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return success.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public OnboardResponseInner onboard(OnboardRequest body, Context context) {
-        return beginOnboard(body, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginOnboard(body, context));
     }
 
     /**
@@ -527,12 +417,8 @@ public final class ProviderActionsClientImpl implements ProviderActionsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> triggerEvaluationWithResponseAsync(TriggerEvaluationRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.triggerEvaluation(this.client.getEndpoint(), this.client.getApiVersion(),
-                contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.triggerEvaluation(this.client.getEndpoint(), this.client.getApiVersion(),
+            APPLICATION_JSON, APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -546,10 +432,7 @@ public final class ProviderActionsClientImpl implements ProviderActionsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> triggerEvaluationWithResponse(TriggerEvaluationRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.triggerEvaluationSync(this.client.getEndpoint(), this.client.getApiVersion(), contentType,
-            accept, body, Context.NONE);
+        return triggerEvaluationWithResponse(body, Context.NONE);
     }
 
     /**
@@ -564,10 +447,8 @@ public final class ProviderActionsClientImpl implements ProviderActionsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> triggerEvaluationWithResponse(TriggerEvaluationRequest body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.triggerEvaluationSync(this.client.getEndpoint(), this.client.getApiVersion(), contentType,
-            accept, body, context);
+        return service.triggerEvaluationSync(this.client.getEndpoint(), this.client.getApiVersion(), APPLICATION_JSON,
+            APPLICATION_JSON, body, context);
     }
 
     /**
@@ -588,33 +469,14 @@ public final class ProviderActionsClientImpl implements ProviderActionsClient {
             this.client.getContext());
     }
 
-    /**
-     * Trigger quick evaluation for the given subscriptions.
-     * 
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of trigger evaluation response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<TriggerEvaluationResponseInner>, TriggerEvaluationResponseInner>
         beginTriggerEvaluation(TriggerEvaluationRequest body) {
-        Response<BinaryData> response = triggerEvaluationWithResponse(body);
-        return this.client.<TriggerEvaluationResponseInner, TriggerEvaluationResponseInner>getLroResult(response,
-            TriggerEvaluationResponseInner.class, TriggerEvaluationResponseInner.class, Context.NONE);
+        return beginTriggerEvaluation(body, Context.NONE);
     }
 
-    /**
-     * Trigger quick evaluation for the given subscriptions.
-     * 
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of trigger evaluation response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<TriggerEvaluationResponseInner>, TriggerEvaluationResponseInner>
         beginTriggerEvaluation(TriggerEvaluationRequest body, Context context) {
@@ -637,33 +499,16 @@ public final class ProviderActionsClientImpl implements ProviderActionsClient {
         return beginTriggerEvaluationAsync(body).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Trigger quick evaluation for the given subscriptions.
-     * 
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return trigger evaluation response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public TriggerEvaluationResponseInner triggerEvaluation(TriggerEvaluationRequest body) {
-        return beginTriggerEvaluation(body).getFinalResult();
+        return triggerEvaluation(body, Context.NONE);
     }
 
-    /**
-     * Trigger quick evaluation for the given subscriptions.
-     * 
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return trigger evaluation response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public TriggerEvaluationResponseInner triggerEvaluation(TriggerEvaluationRequest body, Context context) {
-        return beginTriggerEvaluation(body, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginTriggerEvaluation(body, context));
     }
 
     /**
@@ -679,12 +524,9 @@ public final class ProviderActionsClientImpl implements ProviderActionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ListInUseStorageAccountsResponseInner>>
         listInUseStorageAccountsWithResponseAsync(ListInUseStorageAccountsRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listInUseStorageAccounts(this.client.getEndpoint(),
-                this.client.getApiVersion(), contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listInUseStorageAccounts(this.client.getEndpoint(),
+            this.client.getApiVersion(), APPLICATION_JSON, APPLICATION_JSON, body, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -702,34 +544,15 @@ public final class ProviderActionsClientImpl implements ProviderActionsClient {
         return listInUseStorageAccountsWithResponseAsync(body).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * List the storage accounts which are in use by related reports.
-     * 
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return parameters for listing in use storage accounts operation along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ListInUseStorageAccountsResponseInner>
         listInUseStorageAccountsWithResponse(ListInUseStorageAccountsRequest body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.listInUseStorageAccountsSync(this.client.getEndpoint(), this.client.getApiVersion(), contentType,
-            accept, body, context);
+        return service.listInUseStorageAccountsSync(this.client.getEndpoint(), this.client.getApiVersion(),
+            APPLICATION_JSON, APPLICATION_JSON, body, context);
     }
 
-    /**
-     * List the storage accounts which are in use by related reports.
-     * 
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return parameters for listing in use storage accounts operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ListInUseStorageAccountsResponseInner listInUseStorageAccounts(ListInUseStorageAccountsRequest body) {
         return listInUseStorageAccountsWithResponse(body, Context.NONE).getValue();

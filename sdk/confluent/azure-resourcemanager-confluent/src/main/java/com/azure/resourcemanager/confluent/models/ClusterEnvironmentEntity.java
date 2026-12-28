@@ -7,7 +7,6 @@ package com.azure.resourcemanager.confluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -100,12 +99,8 @@ public final class ClusterEnvironmentEntity implements JsonSerializable<ClusterE
      * @throws IOException If an error occurs while reading the ClusterEnvironmentEntity.
      */
     public static ClusterEnvironmentEntity fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ClusterEnvironmentEntity deserializedClusterEnvironmentEntity = new ClusterEnvironmentEntity();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.confluent.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ClusterEnvironmentEntity::new, (deserializedClusterEnvironmentEntity, fieldName, reader) -> {
                 if ("id".equals(fieldName)) {
                     deserializedClusterEnvironmentEntity.id = reader.getString();
                 } else if ("environment".equals(fieldName)) {
@@ -117,9 +112,6 @@ public final class ClusterEnvironmentEntity implements JsonSerializable<ClusterE
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedClusterEnvironmentEntity;
-        });
+            });
     }
 }

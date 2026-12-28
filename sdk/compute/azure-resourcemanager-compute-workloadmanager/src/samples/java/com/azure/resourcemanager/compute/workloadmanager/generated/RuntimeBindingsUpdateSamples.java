@@ -31,7 +31,7 @@ public final class RuntimeBindingsUpdateSamples {
             .withProperties(new RuntimeBindingUpdateProperties().withNetworkProfile(new RuntimeNetworkProfile()
                 .withSubnetResourceId(
                     "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-network/providers/Microsoft.Network/virtualNetworks/workload-vnet/subnets/execution")
-                .withEgressMode(EgressMode.CUSTOMER_MANAGED)))
+                .withEgressMode(EgressMode.SERVICE_MANAGED)))
             .apply();
     }
 }

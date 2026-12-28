@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appcontainers.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -149,12 +148,8 @@ public final class SessionRegistryCredentials implements JsonSerializable<Sessio
      * @throws IOException If an error occurs while reading the SessionRegistryCredentials.
      */
     public static SessionRegistryCredentials fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SessionRegistryCredentials deserializedSessionRegistryCredentials = new SessionRegistryCredentials();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SessionRegistryCredentials::new, (deserializedSessionRegistryCredentials, fieldName, reader) -> {
                 if ("server".equals(fieldName)) {
                     deserializedSessionRegistryCredentials.server = reader.getString();
                 } else if ("username".equals(fieldName)) {
@@ -166,9 +161,6 @@ public final class SessionRegistryCredentials implements JsonSerializable<Sessio
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSessionRegistryCredentials;
-        });
+            });
     }
 }

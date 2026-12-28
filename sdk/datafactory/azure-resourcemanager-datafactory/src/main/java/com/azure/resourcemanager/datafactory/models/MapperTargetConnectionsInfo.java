@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datafactory.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -148,12 +147,8 @@ public final class MapperTargetConnectionsInfo implements JsonSerializable<Mappe
      * @throws IOException If an error occurs while reading the MapperTargetConnectionsInfo.
      */
     public static MapperTargetConnectionsInfo fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MapperTargetConnectionsInfo deserializedMapperTargetConnectionsInfo = new MapperTargetConnectionsInfo();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
+            MapperTargetConnectionsInfo::new, (deserializedMapperTargetConnectionsInfo, fieldName, reader) -> {
                 if ("targetEntities".equals(fieldName)) {
                     List<MapperTable> targetEntities = reader.readArray(reader1 -> MapperTable.fromJson(reader1));
                     deserializedMapperTargetConnectionsInfo.targetEntities = targetEntities;
@@ -169,9 +164,6 @@ public final class MapperTargetConnectionsInfo implements JsonSerializable<Mappe
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMapperTargetConnectionsInfo;
-        });
+            });
     }
 }

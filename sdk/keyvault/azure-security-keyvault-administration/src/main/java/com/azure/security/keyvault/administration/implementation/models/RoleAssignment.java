@@ -8,7 +8,6 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -109,12 +108,8 @@ public final class RoleAssignment implements JsonSerializable<RoleAssignment> {
      */
     @Generated
     public static RoleAssignment fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RoleAssignment deserializedRoleAssignment = new RoleAssignment();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.security.keyvault.administration.implementation.ClientUtils.readObject(jsonReader,
+            RoleAssignment::new, (deserializedRoleAssignment, fieldName, reader) -> {
                 if ("id".equals(fieldName)) {
                     deserializedRoleAssignment.id = reader.getString();
                 } else if ("name".equals(fieldName)) {
@@ -126,9 +121,6 @@ public final class RoleAssignment implements JsonSerializable<RoleAssignment> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRoleAssignment;
-        });
+            });
     }
 }

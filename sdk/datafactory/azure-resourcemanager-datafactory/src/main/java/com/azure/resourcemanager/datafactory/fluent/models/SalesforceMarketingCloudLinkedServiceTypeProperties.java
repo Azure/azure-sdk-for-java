@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datafactory.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.datafactory.models.SecretBase;
 import java.io.IOException;
@@ -258,13 +257,9 @@ public final class SalesforceMarketingCloudLinkedServiceTypeProperties
      */
     public static SalesforceMarketingCloudLinkedServiceTypeProperties fromJson(JsonReader jsonReader)
         throws IOException {
-        return jsonReader.readObject(reader -> {
-            SalesforceMarketingCloudLinkedServiceTypeProperties deserializedSalesforceMarketingCloudLinkedServiceTypeProperties
-                = new SalesforceMarketingCloudLinkedServiceTypeProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SalesforceMarketingCloudLinkedServiceTypeProperties::new,
+            (deserializedSalesforceMarketingCloudLinkedServiceTypeProperties, fieldName, reader) -> {
                 if ("connectionProperties".equals(fieldName)) {
                     deserializedSalesforceMarketingCloudLinkedServiceTypeProperties.connectionProperties
                         = reader.readUntyped();
@@ -288,9 +283,6 @@ public final class SalesforceMarketingCloudLinkedServiceTypeProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSalesforceMarketingCloudLinkedServiceTypeProperties;
-        });
+            });
     }
 }

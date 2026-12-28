@@ -6,10 +6,14 @@ parameters:
   GPGExecutablePath: $(Pipeline.Workspace)/azure-sdk-build-tools/tools/gpg/bin/gpg.exe
   JavaRepoRoot: $(Pipeline.Workspace)/azure-sdk-for-java
   ShouldPublish: true
+  ArtifactsJson: ''
+  ThrottleLimit: 1
+  Condition: true
 
 steps:
   - task: PowerShell@2
     displayName: 'Publish to DevOps Feed ${{ parameters.RepositoryUrl }}'
+    condition: and(succeeded(), ${{ parameters.Condition }})
     inputs:
       pwsh: true
       workingDirectory: $(Agent.BuildDirectory)
@@ -23,4 +27,7 @@ steps:
         -RepositoryPassword $(System.AccessToken)
         -GPGExecutablePath ${{ parameters.GPGExecutablePath }}
         -ShouldPublish:$${{ parameters.ShouldPublish }}
+        -ThrottleLimit ${{ parameters.ThrottleLimit }}
         -InformationAction Continue
+    env:
+      MAVEN_PUBLISH_ARTIFACTS: ${{ parameters.ArtifactsJson }}

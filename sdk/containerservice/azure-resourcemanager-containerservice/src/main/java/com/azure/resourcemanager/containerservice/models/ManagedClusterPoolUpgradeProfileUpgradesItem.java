@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerservice.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -26,11 +25,6 @@ public final class ManagedClusterPoolUpgradeProfileUpgradesItem
      * Whether the Kubernetes version is currently in preview.
      */
     private Boolean isPreview;
-
-    /*
-     * Whether the Kubernetes version is out of support.
-     */
-    private Boolean isOutOfSupport;
 
     /**
      * Creates an instance of ManagedClusterPoolUpgradeProfileUpgradesItem class.
@@ -57,15 +51,6 @@ public final class ManagedClusterPoolUpgradeProfileUpgradesItem
     }
 
     /**
-     * Get the isOutOfSupport property: Whether the Kubernetes version is out of support.
-     * 
-     * @return the isOutOfSupport value.
-     */
-    public Boolean isOutOfSupport() {
-        return this.isOutOfSupport;
-    }
-
-    /**
      * Validates the instance.
      * 
      * @throws IllegalArgumentException thrown if the instance is not valid.
@@ -81,7 +66,6 @@ public final class ManagedClusterPoolUpgradeProfileUpgradesItem
         jsonWriter.writeStartObject();
         jsonWriter.writeStringField("kubernetesVersion", this.kubernetesVersion);
         jsonWriter.writeBooleanField("isPreview", this.isPreview);
-        jsonWriter.writeBooleanField("isOutOfSupport", this.isOutOfSupport);
         return jsonWriter.writeEndObject();
     }
 
@@ -94,27 +78,17 @@ public final class ManagedClusterPoolUpgradeProfileUpgradesItem
      * @throws IOException If an error occurs while reading the ManagedClusterPoolUpgradeProfileUpgradesItem.
      */
     public static ManagedClusterPoolUpgradeProfileUpgradesItem fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ManagedClusterPoolUpgradeProfileUpgradesItem deserializedManagedClusterPoolUpgradeProfileUpgradesItem
-                = new ManagedClusterPoolUpgradeProfileUpgradesItem();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ManagedClusterPoolUpgradeProfileUpgradesItem::new,
+            (deserializedManagedClusterPoolUpgradeProfileUpgradesItem, fieldName, reader) -> {
                 if ("kubernetesVersion".equals(fieldName)) {
                     deserializedManagedClusterPoolUpgradeProfileUpgradesItem.kubernetesVersion = reader.getString();
                 } else if ("isPreview".equals(fieldName)) {
                     deserializedManagedClusterPoolUpgradeProfileUpgradesItem.isPreview
                         = reader.getNullable(JsonReader::getBoolean);
-                } else if ("isOutOfSupport".equals(fieldName)) {
-                    deserializedManagedClusterPoolUpgradeProfileUpgradesItem.isOutOfSupport
-                        = reader.getNullable(JsonReader::getBoolean);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedManagedClusterPoolUpgradeProfileUpgradesItem;
-        });
+            });
     }
 }

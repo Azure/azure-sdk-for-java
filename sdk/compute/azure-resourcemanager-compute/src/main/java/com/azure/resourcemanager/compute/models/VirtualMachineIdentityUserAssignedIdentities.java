@@ -7,7 +7,6 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -77,13 +76,9 @@ public final class VirtualMachineIdentityUserAssignedIdentities
      * @throws IOException If an error occurs while reading the VirtualMachineIdentityUserAssignedIdentities.
      */
     public static VirtualMachineIdentityUserAssignedIdentities fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VirtualMachineIdentityUserAssignedIdentities deserializedVirtualMachineIdentityUserAssignedIdentities
-                = new VirtualMachineIdentityUserAssignedIdentities();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VirtualMachineIdentityUserAssignedIdentities::new,
+            (deserializedVirtualMachineIdentityUserAssignedIdentities, fieldName, reader) -> {
                 if ("principalId".equals(fieldName)) {
                     deserializedVirtualMachineIdentityUserAssignedIdentities.principalId = reader.getString();
                 } else if ("clientId".equals(fieldName)) {
@@ -91,9 +86,6 @@ public final class VirtualMachineIdentityUserAssignedIdentities
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVirtualMachineIdentityUserAssignedIdentities;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.managednetworkfabric.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -453,13 +452,9 @@ public final class ExternalNetworkPatchPropertiesOptionAProperties
      * @throws IOException If an error occurs while reading the ExternalNetworkPatchPropertiesOptionAProperties.
      */
     public static ExternalNetworkPatchPropertiesOptionAProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ExternalNetworkPatchPropertiesOptionAProperties deserializedExternalNetworkPatchPropertiesOptionAProperties
-                = new ExternalNetworkPatchPropertiesOptionAProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.managednetworkfabric.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ExternalNetworkPatchPropertiesOptionAProperties::new,
+            (deserializedExternalNetworkPatchPropertiesOptionAProperties, fieldName, reader) -> {
                 if ("primaryIpv4Prefix".equals(fieldName)) {
                     deserializedExternalNetworkPatchPropertiesOptionAProperties.primaryIpv4Prefix = reader.getString();
                 } else if ("primaryIpv6Prefix".equals(fieldName)) {
@@ -507,9 +502,6 @@ public final class ExternalNetworkPatchPropertiesOptionAProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedExternalNetworkPatchPropertiesOptionAProperties;
-        });
+            });
     }
 }

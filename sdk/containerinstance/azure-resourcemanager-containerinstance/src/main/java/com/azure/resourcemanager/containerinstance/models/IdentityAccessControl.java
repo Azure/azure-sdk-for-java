@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerinstance.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -100,12 +99,8 @@ public final class IdentityAccessControl implements JsonSerializable<IdentityAcc
      * @throws IOException If an error occurs while reading the IdentityAccessControl.
      */
     public static IdentityAccessControl fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            IdentityAccessControl deserializedIdentityAccessControl = new IdentityAccessControl();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerinstance.implementation.ResourceManagerUtils.readObject(jsonReader,
+            IdentityAccessControl::new, (deserializedIdentityAccessControl, fieldName, reader) -> {
                 if ("access".equals(fieldName)) {
                     deserializedIdentityAccessControl.access = IdentityAccessLevel.fromString(reader.getString());
                 } else if ("identity".equals(fieldName)) {
@@ -113,9 +108,6 @@ public final class IdentityAccessControl implements JsonSerializable<IdentityAcc
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedIdentityAccessControl;
-        });
+            });
     }
 }

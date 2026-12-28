@@ -7,7 +7,6 @@ package com.azure.resourcemanager.keyvault.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -198,12 +197,8 @@ public final class KeyAttributes implements JsonSerializable<KeyAttributes> {
      * @throws IOException If an error occurs while reading the KeyAttributes.
      */
     public static KeyAttributes fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            KeyAttributes deserializedKeyAttributes = new KeyAttributes();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.keyvault.implementation.ResourceManagerUtils.readObject(jsonReader,
+            KeyAttributes::new, (deserializedKeyAttributes, fieldName, reader) -> {
                 if ("enabled".equals(fieldName)) {
                     deserializedKeyAttributes.enabled = reader.getNullable(JsonReader::getBoolean);
                 } else if ("nbf".equals(fieldName)) {
@@ -221,9 +216,6 @@ public final class KeyAttributes implements JsonSerializable<KeyAttributes> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedKeyAttributes;
-        });
+            });
     }
 }

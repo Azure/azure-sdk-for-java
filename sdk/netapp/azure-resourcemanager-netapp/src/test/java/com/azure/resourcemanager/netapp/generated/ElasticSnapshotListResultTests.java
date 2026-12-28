@@ -12,8 +12,8 @@ public final class ElasticSnapshotListResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ElasticSnapshotListResult model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"provisioningState\":\"Patching\"},\"id\":\"zbgomfgbeg\",\"name\":\"qgleohibetnluank\",\"type\":\"rfxeeebtij\"},{\"properties\":{\"provisioningState\":\"Accepted\"},\"id\":\"mq\",\"name\":\"bqqxlaj\",\"type\":\"nw\"}],\"nextLink\":\"cevehjkuyxoafg\"}")
+            "{\"value\":[{\"properties\":{\"provisioningState\":\"Updating\"},\"id\":\"gbeglqgleo\",\"name\":\"i\",\"type\":\"etnluankrrfx\"},{\"properties\":{\"provisioningState\":\"Accepted\"},\"id\":\"ij\",\"name\":\"acvbmqz\",\"type\":\"qqxlajr\"},{\"properties\":{\"provisioningState\":\"Patching\"},\"id\":\"evehjkuyxoaf\",\"name\":\"aoqltfaey\",\"type\":\"inmfgvxirp\"}],\"nextLink\":\"riypoqeyhlqhyk\"}")
             .toObject(ElasticSnapshotListResult.class);
-        Assertions.assertEquals("cevehjkuyxoafg", model.nextLink());
+        Assertions.assertEquals("riypoqeyhlqhyk", model.nextLink());
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.batch.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.batch.fluent.models.BatchAccountUpdateProperties;
 import java.io.IOException;
@@ -258,12 +257,8 @@ public final class BatchAccountUpdateParameters implements JsonSerializable<Batc
      * @throws IOException If an error occurs while reading the BatchAccountUpdateParameters.
      */
     public static BatchAccountUpdateParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            BatchAccountUpdateParameters deserializedBatchAccountUpdateParameters = new BatchAccountUpdateParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.batch.implementation.ResourceManagerUtils.readObject(jsonReader,
+            BatchAccountUpdateParameters::new, (deserializedBatchAccountUpdateParameters, fieldName, reader) -> {
                 if ("tags".equals(fieldName)) {
                     Map<String, String> tags = reader.readMap(reader1 -> reader1.getString());
                     deserializedBatchAccountUpdateParameters.tags = tags;
@@ -275,9 +270,6 @@ public final class BatchAccountUpdateParameters implements JsonSerializable<Batc
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedBatchAccountUpdateParameters;
-        });
+            });
     }
 }

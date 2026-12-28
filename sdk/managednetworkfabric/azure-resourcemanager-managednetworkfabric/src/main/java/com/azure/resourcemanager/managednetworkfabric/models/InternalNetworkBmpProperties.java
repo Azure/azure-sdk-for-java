@@ -7,7 +7,6 @@ package com.azure.resourcemanager.managednetworkfabric.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -122,12 +121,8 @@ public final class InternalNetworkBmpProperties implements JsonSerializable<Inte
      * @throws IOException If an error occurs while reading the InternalNetworkBmpProperties.
      */
     public static InternalNetworkBmpProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            InternalNetworkBmpProperties deserializedInternalNetworkBmpProperties = new InternalNetworkBmpProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.managednetworkfabric.implementation.ResourceManagerUtils.readObject(jsonReader,
+            InternalNetworkBmpProperties::new, (deserializedInternalNetworkBmpProperties, fieldName, reader) -> {
                 if ("neighborIpExclusions".equals(fieldName)) {
                     List<String> neighborIpExclusions = reader.readArray(reader1 -> reader1.getString());
                     deserializedInternalNetworkBmpProperties.neighborIpExclusions = neighborIpExclusions;
@@ -140,9 +135,6 @@ public final class InternalNetworkBmpProperties implements JsonSerializable<Inte
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedInternalNetworkBmpProperties;
-        });
+            });
     }
 }

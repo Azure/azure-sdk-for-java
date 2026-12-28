@@ -8,7 +8,6 @@ import com.azure.spring.cloud.autoconfigure.implementation.aad.security.properti
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
-import org.springframework.boot.restclient.RestTemplateBuilder;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
@@ -33,7 +32,9 @@ class AadGraphClientTests {
         activeDirectoryGroups.add("Test_Group");
         AadAuthenticationProperties aadAuthenticationProperties = new AadAuthenticationProperties();
         aadAuthenticationProperties.getUserGroup().setAllowedGroupNames(activeDirectoryGroups);
-        client = new AadGraphClient("client", "pass", aadAuthenticationProperties, endpoints, new RestTemplateBuilder());
+        client = new AadGraphClient(aadAuthenticationProperties, endpoints, (url, headers) -> {
+            throw new AssertionError("Group mapping must not call Graph");
+        });
     }
 
     @Test

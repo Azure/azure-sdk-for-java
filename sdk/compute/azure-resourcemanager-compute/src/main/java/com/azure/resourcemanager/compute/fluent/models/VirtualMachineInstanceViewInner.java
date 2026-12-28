@@ -7,7 +7,6 @@ package com.azure.resourcemanager.compute.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.compute.models.BootDiagnosticsInstanceView;
 import com.azure.resourcemanager.compute.models.CapacityReservationType;
@@ -539,13 +538,8 @@ public final class VirtualMachineInstanceViewInner implements JsonSerializable<V
      * @throws IOException If an error occurs while reading the VirtualMachineInstanceViewInner.
      */
     public static VirtualMachineInstanceViewInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VirtualMachineInstanceViewInner deserializedVirtualMachineInstanceViewInner
-                = new VirtualMachineInstanceViewInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VirtualMachineInstanceViewInner::new, (deserializedVirtualMachineInstanceViewInner, fieldName, reader) -> {
                 if ("platformUpdateDomain".equals(fieldName)) {
                     deserializedVirtualMachineInstanceViewInner.platformUpdateDomain
                         = reader.getNullable(JsonReader::getInt);
@@ -602,9 +596,6 @@ public final class VirtualMachineInstanceViewInner implements JsonSerializable<V
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVirtualMachineInstanceViewInner;
-        });
+            });
     }
 }

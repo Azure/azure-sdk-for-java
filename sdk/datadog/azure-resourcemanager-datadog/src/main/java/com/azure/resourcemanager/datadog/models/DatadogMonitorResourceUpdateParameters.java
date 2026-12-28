@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datadog.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -120,13 +119,9 @@ public final class DatadogMonitorResourceUpdateParameters
      * @throws IOException If an error occurs while reading the DatadogMonitorResourceUpdateParameters.
      */
     public static DatadogMonitorResourceUpdateParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DatadogMonitorResourceUpdateParameters deserializedDatadogMonitorResourceUpdateParameters
-                = new DatadogMonitorResourceUpdateParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datadog.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DatadogMonitorResourceUpdateParameters::new,
+            (deserializedDatadogMonitorResourceUpdateParameters, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     deserializedDatadogMonitorResourceUpdateParameters.properties
                         = MonitorUpdateProperties.fromJson(reader);
@@ -138,9 +133,6 @@ public final class DatadogMonitorResourceUpdateParameters
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDatadogMonitorResourceUpdateParameters;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.trustedsigning.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -94,12 +93,8 @@ public final class CodeSigningAccountProperties implements JsonSerializable<Code
      * @throws IOException If an error occurs while reading the CodeSigningAccountProperties.
      */
     public static CodeSigningAccountProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CodeSigningAccountProperties deserializedCodeSigningAccountProperties = new CodeSigningAccountProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.trustedsigning.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CodeSigningAccountProperties::new, (deserializedCodeSigningAccountProperties, fieldName, reader) -> {
                 if ("accountUri".equals(fieldName)) {
                     deserializedCodeSigningAccountProperties.accountUri = reader.getString();
                 } else if ("sku".equals(fieldName)) {
@@ -110,9 +105,6 @@ public final class CodeSigningAccountProperties implements JsonSerializable<Code
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCodeSigningAccountProperties;
-        });
+            });
     }
 }

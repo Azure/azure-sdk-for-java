@@ -11,16 +11,16 @@ import org.junit.jupiter.api.Assertions;
 public final class CheckElasticVolumeFilePathAvailabilityRequestTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        CheckElasticVolumeFilePathAvailabilityRequest model = BinaryData.fromString("{\"filePath\":\"uagrttikteusqc\"}")
+        CheckElasticVolumeFilePathAvailabilityRequest model = BinaryData.fromString("{\"filePath\":\"f\"}")
             .toObject(CheckElasticVolumeFilePathAvailabilityRequest.class);
-        Assertions.assertEquals("uagrttikteusqc", model.filePath());
+        Assertions.assertEquals("f", model.filePath());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         CheckElasticVolumeFilePathAvailabilityRequest model
-            = new CheckElasticVolumeFilePathAvailabilityRequest().withFilePath("uagrttikteusqc");
+            = new CheckElasticVolumeFilePathAvailabilityRequest().withFilePath("f");
         model = BinaryData.fromObject(model).toObject(CheckElasticVolumeFilePathAvailabilityRequest.class);
-        Assertions.assertEquals("uagrttikteusqc", model.filePath());
+        Assertions.assertEquals("f", model.filePath());
     }
 }

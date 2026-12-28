@@ -7,7 +7,6 @@ package com.azure.resourcemanager.elasticsan.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -100,12 +99,8 @@ public final class DeleteRetentionPolicy implements JsonSerializable<DeleteReten
      * @throws IOException If an error occurs while reading the DeleteRetentionPolicy.
      */
     public static DeleteRetentionPolicy fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DeleteRetentionPolicy deserializedDeleteRetentionPolicy = new DeleteRetentionPolicy();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.elasticsan.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DeleteRetentionPolicy::new, (deserializedDeleteRetentionPolicy, fieldName, reader) -> {
                 if ("policyState".equals(fieldName)) {
                     deserializedDeleteRetentionPolicy.policyState = PolicyState.fromString(reader.getString());
                 } else if ("retentionPeriodDays".equals(fieldName)) {
@@ -113,9 +108,6 @@ public final class DeleteRetentionPolicy implements JsonSerializable<DeleteReten
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDeleteRetentionPolicy;
-        });
+            });
     }
 }

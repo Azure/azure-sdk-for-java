@@ -7,7 +7,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -39,7 +38,12 @@ public final class EvaluationDataGenerationJobOutputConfiguration
 
     /*
      * Controls how dataset outputs are written. If omitted, defaults to `overwrite` and creates the next dataset
-     * version using only newly generated rows.
+     * version using only newly generated rows. `merge` combines newly generated rows with the latest existing dataset
+     * version and de-duplicates trace rows. For conversation jobs, a newly generated conversation snapshot replaces the
+     * existing snapshot of the same conversation wholesale. The replacement snapshot may omit earlier turns outside the
+     * selected time window. Existing conversations without a newly generated replacement remain unchanged. Merging
+     * replaces whole conversation snapshots rather than unioning individual turns, so it does not retain every previous
+     * turn from the replaced snapshot.
      */
     @Generated
     private DataGenerationJobOutputWriteMode writeMode;
@@ -119,7 +123,12 @@ public final class EvaluationDataGenerationJobOutputConfiguration
 
     /**
      * Get the writeMode property: Controls how dataset outputs are written. If omitted, defaults to `overwrite` and
-     * creates the next dataset version using only newly generated rows.
+     * creates the next dataset version using only newly generated rows. `merge` combines newly generated rows with the
+     * latest existing dataset version and de-duplicates trace rows. For conversation jobs, a newly generated
+     * conversation snapshot replaces the existing snapshot of the same conversation wholesale. The replacement snapshot
+     * may omit earlier turns outside the selected time window. Existing conversations without a newly generated
+     * replacement remain unchanged. Merging replaces whole conversation snapshots rather than unioning individual
+     * turns, so it does not retain every previous turn from the replaced snapshot.
      *
      * @return the writeMode value.
      */
@@ -130,7 +139,12 @@ public final class EvaluationDataGenerationJobOutputConfiguration
 
     /**
      * Set the writeMode property: Controls how dataset outputs are written. If omitted, defaults to `overwrite` and
-     * creates the next dataset version using only newly generated rows.
+     * creates the next dataset version using only newly generated rows. `merge` combines newly generated rows with the
+     * latest existing dataset version and de-duplicates trace rows. For conversation jobs, a newly generated
+     * conversation snapshot replaces the existing snapshot of the same conversation wholesale. The replacement snapshot
+     * may omit earlier turns outside the selected time window. Existing conversations without a newly generated
+     * replacement remain unchanged. Merging replaces whole conversation snapshots rather than unioning individual
+     * turns, so it does not retain every previous turn from the replaced snapshot.
      *
      * @param writeMode the writeMode value to set.
      * @return the EvaluationDataGenerationJobOutputConfiguration object itself.
@@ -165,12 +179,9 @@ public final class EvaluationDataGenerationJobOutputConfiguration
      */
     @Generated
     public static EvaluationDataGenerationJobOutputConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            EvaluationDataGenerationJobOutputConfiguration deserializedEvaluationDataGenerationJobOutputConfiguration
-                = new EvaluationDataGenerationJobOutputConfiguration();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.ai.projects.implementation.ClientUtils.readObject(jsonReader,
+            EvaluationDataGenerationJobOutputConfiguration::new,
+            (deserializedEvaluationDataGenerationJobOutputConfiguration, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedEvaluationDataGenerationJobOutputConfiguration.name = reader.getString();
                 } else if ("description".equals(fieldName)) {
@@ -184,8 +195,6 @@ public final class EvaluationDataGenerationJobOutputConfiguration
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedEvaluationDataGenerationJobOutputConfiguration;
-        });
+            });
     }
 }

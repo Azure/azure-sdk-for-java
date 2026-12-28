@@ -11,7 +11,7 @@ public final class EdgeMachineStorageAdapterIpInfoTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         EdgeMachineStorageAdapterIpInfo model = BinaryData
-            .fromString("{\"physicalNode\":\"xmjbxcbccwkqmtxa\",\"ipv4Address\":\"qis\",\"subnetMask\":\"p\"}")
+            .fromString("{\"physicalNode\":\"uyqqaiosssc\",\"ipv4Address\":\"aifppuacvfyeowp\",\"subnetMask\":\"x\"}")
             .toObject(EdgeMachineStorageAdapterIpInfo.class);
     }
 }

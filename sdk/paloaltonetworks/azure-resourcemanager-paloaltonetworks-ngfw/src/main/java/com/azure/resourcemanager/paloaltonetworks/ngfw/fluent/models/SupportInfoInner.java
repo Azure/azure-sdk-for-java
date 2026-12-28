@@ -7,7 +7,6 @@ package com.azure.resourcemanager.paloaltonetworks.ngfw.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.BooleanEnum;
 import java.io.IOException;
@@ -224,12 +223,8 @@ public final class SupportInfoInner implements JsonSerializable<SupportInfoInner
      * @throws IOException If an error occurs while reading the SupportInfoInner.
      */
     public static SupportInfoInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SupportInfoInner deserializedSupportInfoInner = new SupportInfoInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.paloaltonetworks.ngfw.implementation.ResourceManagerUtils
+            .readObject(jsonReader, SupportInfoInner::new, (deserializedSupportInfoInner, fieldName, reader) -> {
                 if ("productSku".equals(fieldName)) {
                     deserializedSupportInfoInner.productSku = reader.getString();
                 } else if ("productSerial".equals(fieldName)) {
@@ -257,9 +252,6 @@ public final class SupportInfoInner implements JsonSerializable<SupportInfoInner
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSupportInfoInner;
-        });
+            });
     }
 }

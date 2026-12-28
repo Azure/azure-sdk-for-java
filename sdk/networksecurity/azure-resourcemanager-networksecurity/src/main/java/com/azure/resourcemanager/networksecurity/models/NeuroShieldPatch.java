@@ -7,7 +7,6 @@ package com.azure.resourcemanager.networksecurity.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,12 +91,8 @@ public final class NeuroShieldPatch implements JsonSerializable<NeuroShieldPatch
      * @throws IOException If an error occurs while reading the NeuroShieldPatch.
      */
     public static NeuroShieldPatch fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NeuroShieldPatch deserializedNeuroShieldPatch = new NeuroShieldPatch();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.networksecurity.implementation.ResourceManagerUtils.readObject(jsonReader,
+            NeuroShieldPatch::new, (deserializedNeuroShieldPatch, fieldName, reader) -> {
                 if ("tags".equals(fieldName)) {
                     deserializedNeuroShieldPatch.tags = NeuroShieldPatchTags.fromJson(reader);
                 } else if ("properties".equals(fieldName)) {
@@ -105,9 +100,6 @@ public final class NeuroShieldPatch implements JsonSerializable<NeuroShieldPatch
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNeuroShieldPatch;
-        });
+            });
     }
 }

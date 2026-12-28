@@ -11,6 +11,7 @@ import com.azure.core.management.profile.AzureProfile;
 import com.azure.core.models.AzureCloud;
 import com.azure.core.test.http.MockHttpResponse;
 import com.azure.resourcemanager.compute.workloadmanager.ComputeWorkloadManagerManager;
+import com.azure.resourcemanager.compute.workloadmanager.models.SystemAssignedServiceIdentityType;
 import com.azure.resourcemanager.compute.workloadmanager.models.WorkloadSpace;
 import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
@@ -22,7 +23,7 @@ public final class WorkloadSpacesListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"provisioningState\":\"Provisioning\"},\"location\":\"fbuhfmvfaxkffe\",\"tags\":{\"m\":\"hl\"},\"id\":\"zy\",\"name\":\"shxmzsbbzoggigrx\",\"type\":\"burvjxxjnspy\"}]}";
+            = "{\"value\":[{\"properties\":{\"provisioningState\":\"Provisioning\",\"state\":\"PendingConfiguration\",\"operationStatus\":{\"kubernetesBinding\":{\"state\":\"InProgress\",\"providerResourceId\":\"ytlmoyrxvwfud\",\"message\":\"zntxhdz\"},\"serverlessBinding\":{\"state\":\"Pending\",\"providerResourceId\":\"jbhckfrlhr\",\"message\":\"bkyvp\"},\"runtimeLink\":{\"state\":\"InProgress\",\"providerResourceId\":\"uzbpzkafku\",\"message\":\"crnwbmeh\"},\"capabilities\":[{\"name\":\"yvjusrtslhsp\",\"state\":\"InProgress\",\"message\":\"emaofmxagkvt\"},{\"name\":\"elmqk\",\"state\":\"Pending\",\"message\":\"hvljuahaquh\"},{\"name\":\"dhmdua\",\"state\":\"Failed\",\"message\":\"xqpvfadmw\"},{\"name\":\"rcrgvx\",\"state\":\"Failed\",\"message\":\"omzlfmi\"}]}},\"identity\":{\"principalId\":\"bnbbeldawkz\",\"tenantId\":\"liourqhak\",\"type\":\"SystemAssigned\"},\"location\":\"ashsfwxos\",\"tags\":{\"cjooxdjebwpucwwf\":\"xcug\"},\"id\":\"ovbvmeueciv\",\"name\":\"hzceuojgjrwjue\",\"type\":\"otwmcdyt\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,7 +34,9 @@ public final class WorkloadSpacesListMockTests {
 
         PagedIterable<WorkloadSpace> response = manager.workloadSpaces().list(com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("fbuhfmvfaxkffe", response.iterator().next().location());
-        Assertions.assertEquals("hl", response.iterator().next().tags().get("m"));
+        Assertions.assertEquals("ashsfwxos", response.iterator().next().location());
+        Assertions.assertEquals("xcug", response.iterator().next().tags().get("cjooxdjebwpucwwf"));
+        Assertions.assertEquals(SystemAssignedServiceIdentityType.SYSTEM_ASSIGNED,
+            response.iterator().next().identity().type());
     }
 }
