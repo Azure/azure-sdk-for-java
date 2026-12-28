@@ -1,6 +1,6 @@
 # Release History
 
-## 2.58.0-beta.1 (Unreleased)
+## 2.59.0-beta.1 (Unreleased)
 
 ### Features Added
 
@@ -9,6 +9,12 @@
 ### Bugs Fixed
 
 ### Other Changes
+
+## 2.58.0 (2026-12-17)
+
+### Bugs Fixed
+
+- Fixed App Service certificate imports from URLs. The download URL must use HTTPS.
 
 ## 2.57.2 (2026-12-11)
 

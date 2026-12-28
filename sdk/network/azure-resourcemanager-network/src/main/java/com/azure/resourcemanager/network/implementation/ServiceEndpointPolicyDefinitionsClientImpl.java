@@ -126,7 +126,7 @@ public final class ServiceEndpointPolicyDefinitionsClientImpl implements Service
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    private static final String TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE = "2026-05-01";
+    private static final String TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE = "2026-07-01";
 
     private static final String APPLICATION_JSON = "application/json";
 
@@ -160,7 +160,7 @@ public final class ServiceEndpointPolicyDefinitionsClientImpl implements Service
             = validateNotNull(serviceEndpointPolicyDefinitionName, "serviceEndpointPolicyDefinitionName")) != null) {
             return Mono.error(validationError);
         }
-        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, serviceEndpointPolicyName,
             serviceEndpointPolicyDefinitionName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
@@ -196,7 +196,7 @@ public final class ServiceEndpointPolicyDefinitionsClientImpl implements Service
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, serviceEndpointPolicyName,
             serviceEndpointPolicyDefinitionName, APPLICATION_JSON, context);
     }
@@ -251,7 +251,7 @@ public final class ServiceEndpointPolicyDefinitionsClientImpl implements Service
             serviceEndpointPolicyDefinitions.validate();
         }
         return withContext(context -> service.createOrUpdate(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
             serviceEndpointPolicyName, serviceEndpointPolicyDefinitionName, APPLICATION_JSON, APPLICATION_JSON,
             serviceEndpointPolicyDefinitions, context), () -> this.client.getContext());
     }
@@ -296,7 +296,7 @@ public final class ServiceEndpointPolicyDefinitionsClientImpl implements Service
             serviceEndpointPolicyDefinitions.validate();
         }
         context = this.client.mergeContext(context);
-        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, serviceEndpointPolicyName,
             serviceEndpointPolicyDefinitionName, APPLICATION_JSON, APPLICATION_JSON, serviceEndpointPolicyDefinitions,
             context);
@@ -437,7 +437,7 @@ public final class ServiceEndpointPolicyDefinitionsClientImpl implements Service
             = validateNotNull(serviceEndpointPolicyDefinitionName, "serviceEndpointPolicyDefinitionName")) != null) {
             return Mono.error(validationError);
         }
-        return withContext(context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return withContext(context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, serviceEndpointPolicyName,
             serviceEndpointPolicyDefinitionName, context), () -> this.client.getContext());
     }
@@ -473,7 +473,7 @@ public final class ServiceEndpointPolicyDefinitionsClientImpl implements Service
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, serviceEndpointPolicyName,
             serviceEndpointPolicyDefinitionName, context);
     }
@@ -598,7 +598,7 @@ public final class ServiceEndpointPolicyDefinitionsClientImpl implements Service
         }
         return withContext(
             context -> service
-                .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+                .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                     this.client.getSubscriptionId(), resourceGroupName, serviceEndpointPolicyName, APPLICATION_JSON,
                     context)
                 .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
@@ -631,7 +631,7 @@ public final class ServiceEndpointPolicyDefinitionsClientImpl implements Service
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, serviceEndpointPolicyName, APPLICATION_JSON, context)
             .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }

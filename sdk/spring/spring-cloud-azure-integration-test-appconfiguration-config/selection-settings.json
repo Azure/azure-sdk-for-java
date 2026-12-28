@@ -1,0 +1,12 @@
+[
+  { "key": "/application/selection.entries.shared", "label": "", "value": "unlabeled" },
+  { "key": "/application/selection.entries.unlabeled-only", "label": "", "value": "unlabeled-only" },
+  { "key": "/application/selection.entries.shared", "label": "selection-base", "value": "base" },
+  { "key": "/application/selection.entries.base-only", "label": "selection-base", "value": "base-only" },
+  { "key": "/application/selection.entries.shared", "label": "selection-override", "value": "override" },
+  { "key": "/application/selection.entries.override-only", "label": "selection-override", "value": "override-only" },
+  { "key": "/application/selection-first/selection.entries.shared", "label": "selection-base", "value": "first-select" },
+  { "key": "/application/selection-first/selection.entries.first-only", "label": "selection-base", "value": "first-only" },
+  { "key": "/application/selection-second/selection.entries.shared", "label": "selection-override", "value": "second-select" },
+  { "key": "/application/selection-second/selection.entries.second-only", "label": "selection-override", "value": "second-only" }
+]

@@ -4,8 +4,6 @@ extends:
   template: /eng/pipelines/templates/stages/archetype-sdk-tests.yml
   parameters:
     ServiceDirectory: keyvault-v2
-    TestResourceDirectories:
-      - keyvault-v2/test-resources
     TimeoutInMinutes: 240
     EnvVars:
       AZURE_LOG_LEVEL: 2

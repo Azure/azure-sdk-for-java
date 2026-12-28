@@ -14,7 +14,7 @@ import java.io.IOException;
 import java.util.List;
 
 /**
- * ComputePlacementScores API response.
+ * The results of scoring placement for regular virtual machines.
  */
 @Immutable
 public final class ComputePlacementScoresResponseInner
@@ -40,8 +40,7 @@ public final class ComputePlacementScoresResponseInner
     private Boolean availabilityZones;
 
     /*
-     * A placement score indicating the likelihood of successfully allocating the specified Spot VM(s), as well as the
-     * expected lifetimes of the Spot VM(s) after allocation.
+     * Placement scores indicating the likelihood of successfully allocating the specified regular virtual machines.
      */
     private List<PlacementScore> placementScores;
 
@@ -88,8 +87,8 @@ public final class ComputePlacementScoresResponseInner
     }
 
     /**
-     * Get the placementScores property: A placement score indicating the likelihood of successfully allocating the
-     * specified Spot VM(s), as well as the expected lifetimes of the Spot VM(s) after allocation.
+     * Get the placementScores property: Placement scores indicating the likelihood of successfully allocating the
+     * specified regular virtual machines.
      * 
      * @return the placementScores value.
      */

@@ -170,17 +170,37 @@ function Initialize-PRValidationYaml {
         [string]$RequirementsPath = (Join-Path $PSScriptRoot '..' 'pr-validation-requirements.psd1')
     )
 
+    $DependencyDirectory = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($DependencyDirectory)
     $requirement = Import-PowerShellDataFile -LiteralPath $RequirementsPath
-    $modulePath = Join-Path $DependencyDirectory $requirement.ModuleName $requirement.RequiredVersion `
-        "$($requirement.ModuleName).psd1"
+    $moduleDirectory = Join-Path $DependencyDirectory $requirement.ModuleName $requirement.RequiredVersion
+    $manifestName = "$($requirement.ModuleName).psd1"
+    $modulePath = Join-Path $moduleDirectory $manifestName
     if (-not (Test-Path -LiteralPath $modulePath -PathType Leaf)) {
-        # The shared installer uses an Azure feed. Restore the declared module publicly into this run's directory.
-        New-Item -ItemType Directory -Path $DependencyDirectory -Force | Out-Null
-        Save-Module -Name $requirement.ModuleName -RequiredVersion $requirement.RequiredVersion `
-            -Repository $requirement.Repository -Path $DependencyDirectory -Force -ErrorAction Stop
-    }
-    if (-not (Test-Path -LiteralPath $modulePath -PathType Leaf)) {
-        throw "Could not restore $($requirement.ModuleName) $($requirement.RequiredVersion)."
+        $packageId = [uri]::EscapeDataString($requirement.ModuleName)
+        $packageVersion = [uri]::EscapeDataString($requirement.RequiredVersion)
+        $packageUri = "$($requirement.PackageEndpoint)?id=$packageId&version=$packageVersion"
+        $stagingDirectory = Join-Path $DependencyDirectory ([guid]::NewGuid().ToString('N'))
+        try {
+            New-Item -ItemType Directory -Path $stagingDirectory -Force -ErrorAction Stop | Out-Null
+            $archive = Join-Path $stagingDirectory 'module.zip'
+            $stagedModule = Join-Path $stagingDirectory 'module'
+            Invoke-WebRequest -Uri $packageUri -OutFile $archive -ErrorAction Stop
+            Expand-Archive -LiteralPath $archive -DestinationPath $stagedModule -ErrorAction Stop
+            $manifest = Import-PowerShellDataFile -LiteralPath (Join-Path $stagedModule $manifestName) -ErrorAction Stop
+            if ($manifest.ModuleVersion -ne $requirement.RequiredVersion) {
+                throw "Downloaded manifest declares version '$($manifest.ModuleVersion)'."
+            }
+            New-Item -ItemType Directory -Path (Split-Path $moduleDirectory -Parent) -Force -ErrorAction Stop | Out-Null
+            [System.IO.Directory]::Move($stagedModule, $moduleDirectory)
+        }
+        catch {
+            throw "Could not restore $($requirement.ModuleName) $($requirement.RequiredVersion) from ${packageUri}: $($_.Exception.Message)"
+        }
+        finally {
+            if (Test-Path -LiteralPath $stagingDirectory) {
+                Remove-Item -LiteralPath $stagingDirectory -Recurse -Force -ErrorAction Stop
+            }
+        }
     }
     $separator = [System.IO.Path]::PathSeparator
     if ($DependencyDirectory -notin ($env:PSModulePath -split [regex]::Escape($separator))) {
@@ -402,10 +422,12 @@ function Invoke-PRChangeLogValidation {
         return $result
     }
 
-    Initialize-PRValidationYaml -DependencyDirectory (Join-Path $OutputDirectory 'modules')
     $previousSdkType = $env:SDKTYPE
     $previousGitHubActions = $env:GITHUB_ACTIONS
+    $failureContext = 'Changelog dependency setup failed'
     try {
+        Initialize-PRValidationYaml -DependencyDirectory (Join-Path $OutputDirectory 'modules')
+        $failureContext = 'Package discovery or validation failed'
         $env:SDKTYPE = $SdkType
         # PackageProps only populates ArtifactDetails in CI, including local parity runs.
         $env:GITHUB_ACTIONS = 'true'
@@ -460,7 +482,7 @@ function Invoke-PRChangeLogValidation {
     }
     catch {
         $result.Status = 'Failed'
-        $result.Messages += "Package discovery or validation failed: $($_.Exception.Message)"
+        $result.Messages += "${failureContext}: $($_.Exception.Message)"
         return $result
     }
     finally {

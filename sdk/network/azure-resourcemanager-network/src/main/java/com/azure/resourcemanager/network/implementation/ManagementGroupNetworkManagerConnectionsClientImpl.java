@@ -114,7 +114,7 @@ public final class ManagementGroupNetworkManagerConnectionsClientImpl
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    private static final String TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE = "2026-05-01";
+    private static final String TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE = "2026-07-01";
 
     private static final String APPLICATION_JSON = "application/json";
 
@@ -136,7 +136,7 @@ public final class ManagementGroupNetworkManagerConnectionsClientImpl
         if ((validationError = validateNotNull(networkManagerConnectionName, "networkManagerConnectionName")) != null) {
             return Mono.error(validationError);
         }
-        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             managementGroupId, networkManagerConnectionName, APPLICATION_JSON, context),
             () -> this.client.getContext());
     }
@@ -167,7 +167,7 @@ public final class ManagementGroupNetworkManagerConnectionsClientImpl
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, managementGroupId,
+        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, managementGroupId,
             networkManagerConnectionName, APPLICATION_JSON, context);
     }
 
@@ -211,7 +211,7 @@ public final class ManagementGroupNetworkManagerConnectionsClientImpl
             parameters.validate();
         }
         return withContext(context -> service.createOrUpdate(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, managementGroupId, networkManagerConnectionName, APPLICATION_JSON,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, managementGroupId, networkManagerConnectionName, APPLICATION_JSON,
             APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
@@ -247,8 +247,8 @@ public final class ManagementGroupNetworkManagerConnectionsClientImpl
             parameters.validate();
         }
         context = this.client.mergeContext(context);
-        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, managementGroupId,
-            networkManagerConnectionName, APPLICATION_JSON, APPLICATION_JSON, parameters, context);
+        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
+            managementGroupId, networkManagerConnectionName, APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
     @Override
@@ -288,7 +288,7 @@ public final class ManagementGroupNetworkManagerConnectionsClientImpl
         if ((validationError = validateNotNull(networkManagerConnectionName, "networkManagerConnectionName")) != null) {
             return Mono.error(validationError);
         }
-        return withContext(context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return withContext(context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             managementGroupId, networkManagerConnectionName, context), () -> this.client.getContext());
     }
 
@@ -317,7 +317,7 @@ public final class ManagementGroupNetworkManagerConnectionsClientImpl
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, managementGroupId,
+        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, managementGroupId,
             networkManagerConnectionName, context);
     }
 
@@ -368,8 +368,8 @@ public final class ManagementGroupNetworkManagerConnectionsClientImpl
         }
         return withContext(
             context -> service
-                .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, managementGroupId, top, skipToken,
-                    APPLICATION_JSON, context)
+                .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, managementGroupId, top,
+                    skipToken, APPLICATION_JSON, context)
                 .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
             () -> this.client.getContext());
     }
@@ -402,7 +402,7 @@ public final class ManagementGroupNetworkManagerConnectionsClientImpl
         }
         context = this.client.mergeContext(context);
         return service
-            .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, managementGroupId, top, skipToken,
+            .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, managementGroupId, top, skipToken,
                 APPLICATION_JSON, context)
             .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }

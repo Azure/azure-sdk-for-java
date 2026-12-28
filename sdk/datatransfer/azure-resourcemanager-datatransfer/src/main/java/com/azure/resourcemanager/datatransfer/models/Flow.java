@@ -244,8 +244,7 @@ public interface Flow {
     /**
      * The template for Flow update.
      */
-    interface Update
-        extends UpdateStages.WithTags, UpdateStages.WithProperties, UpdateStages.WithPlan, UpdateStages.WithIdentity {
+    interface Update extends UpdateStages.WithTags, UpdateStages.WithProperties, UpdateStages.WithIdentity {
         /**
          * Executes the update request.
          * 
@@ -284,25 +283,12 @@ public interface Flow {
          */
         interface WithProperties {
             /**
-             * Specifies the properties property: Properties of flow.
+             * Specifies the properties property: Properties of flows patch body..
              * 
-             * @param properties Properties of flow.
+             * @param properties Properties of flows patch body.
              * @return the next definition stage.
              */
-            Update withProperties(FlowPropertiesInner properties);
-        }
-
-        /**
-         * The stage of the Flow update allowing to specify plan.
-         */
-        interface WithPlan {
-            /**
-             * Specifies the plan property: Details of the resource plan..
-             * 
-             * @param plan Details of the resource plan.
-             * @return the next definition stage.
-             */
-            Update withPlan(Plan plan);
+            Update withProperties(FlowsPatchProperties properties);
         }
 
         /**

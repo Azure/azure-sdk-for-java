@@ -15,7 +15,6 @@ import com.azure.resourcemanager.datatransfer.fluent.models.PendingConnectionInn
 import com.azure.resourcemanager.datatransfer.fluent.models.PendingFlowInner;
 import com.azure.resourcemanager.datatransfer.models.Connection;
 import com.azure.resourcemanager.datatransfer.models.Connections;
-import com.azure.resourcemanager.datatransfer.models.ConnectionsPatch;
 import com.azure.resourcemanager.datatransfer.models.PendingConnection;
 import com.azure.resourcemanager.datatransfer.models.PendingFlow;
 import com.azure.resourcemanager.datatransfer.models.ResourceBody;
@@ -48,14 +47,6 @@ public final class ConnectionsImpl implements Connections {
         } else {
             return null;
         }
-    }
-
-    public void update(String resourceGroupName, String connectionName, ConnectionsPatch connection) {
-        this.update(resourceGroupName, connectionName, connection, Context.NONE);
-    }
-
-    public void update(String resourceGroupName, String connectionName, ConnectionsPatch connection, Context context) {
-        this.serviceClient().update(resourceGroupName, connectionName, connection, context);
     }
 
     public void deleteByResourceGroup(String resourceGroupName, String connectionName) {

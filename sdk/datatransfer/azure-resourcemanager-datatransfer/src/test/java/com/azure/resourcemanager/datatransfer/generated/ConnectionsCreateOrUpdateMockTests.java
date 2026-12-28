@@ -36,7 +36,7 @@ public final class ConnectionsCreateOrUpdateMockTests {
     @Test
     public void testCreateOrUpdate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"pipeline\":\"rswgkpjhboyikeb\",\"direction\":\"Receive\",\"justification\":\"slgwlokhueoij\",\"status\":\"Approved\",\"forceDisabledStatus\":[\"FlowTypeForceDisabled\",\"ConnectionForceDisabled\",\"FlowProfileForceDisabled\",\"FlowTypeForceDisabled\"],\"statusReason\":\"fgsyfejyvdw\",\"linkStatus\":\"Linked\",\"linkedConnectionId\":\"tpq\",\"flowTypes\":[\"Standard\",\"Standard\"],\"flowProfileList\":[{\"pipeline\":\"fgybmxs\",\"name\":\"xocuullojkpoyhgw\",\"replicationScenario\":\"Stream\",\"flowProfileId\":\"j\",\"status\":\"Disabled\",\"description\":\"dbdljz\"}],\"requirementId\":\"yrcvuqbsgzlrq\",\"remoteSubscriptionId\":\"jnqogdxwbsfpyx\",\"approver\":\"jlf\",\"pin\":\"cominxojjluxx\",\"dateSubmitted\":\"2021-03-15T07:18:09Z\",\"primaryContact\":\"zzdzzqjmuezayov\",\"secondaryContacts\":[\"qloto\",\"htvwtaz\",\"kcqwwxwjyofgwh\",\"kbtlwljssm\"],\"provisioningState\":\"Succeeded\",\"policies\":[\"dkpwolgisub\",\"bteogfg\",\"iijrykwlefksxq\"],\"schemas\":[{\"id\":\"fpxgnmqvz\",\"connectionId\":\"uyqqaiosssc\",\"status\":\"Approved\",\"name\":\"fppuacvfye\",\"content\":\"psfx\",\"direction\":\"Receive\",\"schemaUri\":\"soy\",\"schemaType\":\"Zip\"},{\"id\":\"tyqft\",\"connectionId\":\"hdpbo\",\"status\":\"Approved\",\"name\":\"kfvvdshxcde\",\"content\":\"uenygnxcg\",\"direction\":\"Send\",\"schemaUri\":\"nquktrfnslnlrxs\",\"schemaType\":\"Zip\"},{\"id\":\"rwntfm\",\"connectionId\":\"g\",\"status\":\"Approved\",\"name\":\"wnaz\",\"content\":\"rrdreyzjwhset\",\"direction\":\"Receive\",\"schemaUri\":\"z\",\"schemaType\":\"Xsd\"},{\"id\":\"uzu\",\"connectionId\":\"y\",\"status\":\"Approved\",\"name\":\"hyqqzzdcy\",\"content\":\"ystewfopa\",\"direction\":\"Receive\",\"schemaUri\":\"gbsqgpewqcfutmd\",\"schemaType\":\"Xsd\"}],\"schemaUris\":[\"lq\"],\"apiHostname\":\"kn\"},\"identity\":{\"principalId\":\"lctzeyowmndcovd\",\"tenantId\":\"qauxzan\",\"type\":\"None\",\"userAssignedIdentities\":{\"txudqyeme\":{\"principalId\":\"ruw\",\"clientId\":\"drbcp\"},\"nizerwg\":{\"principalId\":\"naucmcirtnee\",\"clientId\":\"jauwcgxefnohaitr\"},\"aud\":{\"principalId\":\"asmxubvfbngf\",\"clientId\":\"cefhpriylfmpzt\"},\"tmojhvrztnvgyshq\":{\"principalId\":\"hlcdc\",\"clientId\":\"regp\"}}},\"location\":\"grt\",\"tags\":{\"ykcfazz\":\"wjzl\",\"polwzrghsrlei\":\"jcayerzrransyby\"},\"id\":\"kfscjfncjwv\",\"name\":\"ag\",\"type\":\"qwtltngvmreupt\"}";
+            = "{\"properties\":{\"pipeline\":\"efy\",\"direction\":\"Send\",\"justification\":\"ititjnsxza\",\"status\":\"Rejected\",\"forceDisabledStatus\":[\"FlowProfileForceDisabled\",\"FlowTypeForceDisabled\"],\"statusReason\":\"uyx\",\"linkStatus\":\"Linked\",\"linkedConnectionId\":\"vmv\",\"flowTypes\":[\"DiskImages\",\"Data\",\"BasicFiles\",\"DiskImages\"],\"flowProfileList\":[{\"pipeline\":\"xeqbwp\",\"name\":\"tghyksarcdr\",\"replicationScenario\":\"Complex\",\"flowProfileId\":\"sluvlzladltxkpb\",\"status\":\"Disabled\",\"description\":\"v\"},{\"pipeline\":\"dqqjwkrhwzdano\",\"name\":\"isgglmvokat\",\"replicationScenario\":\"SoftwareArtifacts\",\"flowProfileId\":\"tjctibpvbkaeh\",\"status\":\"Obsolete\",\"description\":\"mzy\"},{\"pipeline\":\"dfwakwseivmak\",\"name\":\"hysowljuxlkbect\",\"replicationScenario\":\"Complex\",\"flowProfileId\":\"fjmskdchmaiu\",\"status\":\"Enabled\",\"description\":\"vlzw\"},{\"pipeline\":\"vgmfalkzazmgok\",\"name\":\"dgjqafkmkro\",\"replicationScenario\":\"SoftwareArtifacts\",\"flowProfileId\":\"rthqe\",\"status\":\"Obsolete\",\"description\":\"pqrtvaoznqni\"}],\"requirementId\":\"ezeagmceituuge\",\"remoteSubscriptionId\":\"fpjstlzmb\",\"approver\":\"yjdeolctaebfs\",\"pin\":\"ledjcustbvtqigd\",\"dateSubmitted\":\"2021-10-28T02:30:07Z\",\"primaryContact\":\"geafgfosehxlzsxe\",\"secondaryContacts\":[\"kkwa\"],\"provisioningState\":\"Succeeded\",\"policies\":[\"fjlpze\",\"toyrplixlajml\",\"pq\"],\"schemas\":[{\"id\":\"am\",\"connectionId\":\"wg\",\"status\":\"New\",\"name\":\"kek\",\"content\":\"kzwaqxofq\",\"direction\":\"Receive\",\"schemaUri\":\"iqbplvfidusz\",\"schemaType\":\"Xsd\"}],\"schemaUris\":[\"yj\",\"msfe\",\"x\"],\"apiHostname\":\"hpqadagrhrdicxdw\"},\"identity\":{\"principalId\":\"owxwyovcxjsgbip\",\"tenantId\":\"kdveksb\",\"type\":\"UserAssigned\",\"userAssignedIdentities\":{\"spyszekbhwl\":{\"principalId\":\"chvlscrdp\",\"clientId\":\"fdyjdu\"},\"qtaadusrexxfavsq\":{\"principalId\":\"aggkrehbfrn\",\"clientId\":\"bffljfiimreoag\"}}},\"location\":\"d\",\"tags\":{\"fmnlikpsims\":\"i\",\"hyqgsdrmmttjx\":\"eypofqpm\",\"wzm\":\"phgerhsmvgoh\"},\"id\":\"ilrixysf\",\"name\":\"imsqywwwmhk\",\"type\":\"uwaedrympmlqoi\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -46,94 +46,115 @@ public final class ConnectionsCreateOrUpdateMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         Connection response = manager.connections()
-            .define("ux")
-            .withRegion("nbafoctohzhaquvw")
-            .withExistingResourceGroup("ysowl")
-            .withTags(mapOf("rvqchoadhrsxqvzv", "gnvk", "ajglzrsubklr", "pabdsrg", "etjdvqydieqqkwa", "hjnlt",
-                "bibanbau", "uwdxvqzxoebwgj"))
-            .withProperties(new ConnectionProperties().withPipeline("bectvtfjmskdch")
-                .withDirection(Direction.RECEIVE)
-                .withJustification("bavlzwpvgmfalkz")
-                .withFlowTypes(Arrays.asList(FlowType.MISSION, FlowType.MISSION_OPAQUE_XML, FlowType.MESSAGING))
+            .define("mqimiymqru")
+            .withRegion("jw")
+            .withExistingResourceGroup("aqzi")
+            .withTags(mapOf("nqzocrdzg", "yj", "xdncaqtt", "zeunt", "gyrihlgm", "ekoifuvnyttzgi", "lkndrndpgfjodh",
+                "behlqtxnr"))
+            .withProperties(new ConnectionProperties().withPipeline("u")
+                .withDirection(Direction.SEND)
+                .withJustification("etasvvoqsbp")
+                .withFlowTypes(Arrays.asList(FlowType.STANDARD, FlowType.MESSAGING))
                 .withFlowProfileList(Arrays.asList(
-                    new FlowProfileMetadata().withPipeline("znq")
-                        .withName("ixiezeag")
-                        .withReplicationScenario(DataClassType.MESSAGING)
-                        .withFlowProfileId("eituugedhfpjs")
-                        .withStatus(FlowProfileStatus.DISABLED)
-                        .withDescription("zmblsyjdeol"),
-                    new FlowProfileMetadata().withPipeline("ta")
-                        .withName("bfsyrledjcustb")
+                    new FlowProfileMetadata().withPipeline("io")
+                        .withName("hlutixmqrudjizc")
                         .withReplicationScenario(DataClassType.COMPLEX)
-                        .withFlowProfileId("qigdx")
-                        .withStatus(FlowProfileStatus.ENABLED)
-                        .withDescription("sgeafgfosehx"),
-                    new FlowProfileMetadata().withPipeline("zsxezppkkwaae")
-                        .withName("k")
-                        .withReplicationScenario(DataClassType.STREAM)
-                        .withFlowProfileId("jlpzeqtoyrp")
+                        .withFlowProfileId("zmcrunfhiucnmfb")
                         .withStatus(FlowProfileStatus.DISABLED)
-                        .withDescription("xlaj")))
-                .withRequirementId("lpquevhamfow")
-                .withRemoteSubscriptionId("btmkekxpkzwaq")
-                .withPin("qbplvfiduszte")
-                .withPrimaryContact("jg")
-                .withSecondaryContacts(Arrays.asList("e", "x", "ihpq", "dagrhrdicxdw"))
-                .withPolicies(Arrays.asList("xwyovcxjsgbip"))
+                        .withDescription("aqktkrumzu"),
+                    new FlowProfileMetadata().withPipeline("dkyzbfvxov")
+                        .withName("kxiuxqggvqr")
+                        .withReplicationScenario(DataClassType.FILES)
+                        .withFlowProfileId("yhlwcjsqg")
+                        .withStatus(FlowProfileStatus.DISABLED)
+                        .withDescription("hffbxrq"),
+                    new FlowProfileMetadata().withPipeline("kijpeuqlsdxeqztv")
+                        .withName("wmwwmjswen")
+                        .withReplicationScenario(DataClassType.MESSAGING)
+                        .withFlowProfileId("wamec")
+                        .withStatus(FlowProfileStatus.DISABLED)
+                        .withDescription("qioulndhzyoeojht"),
+                    new FlowProfileMetadata().withPipeline("llhsvidmyt")
+                        .withName("l")
+                        .withReplicationScenario(DataClassType.COMPLEX)
+                        .withFlowProfileId("lxpnovyoanf")
+                        .withStatus(FlowProfileStatus.ENABLED)
+                        .withDescription("swqagywvtxigvjrk")))
+                .withRequirementId("gaeukyawohpm")
+                .withRemoteSubscriptionId("qnucs")
+                .withPin("azlsvbzfcpuo")
+                .withPrimaryContact("jcciklhsyek")
+                .withSecondaryContacts(Arrays.asList("enxolr", "yehqbeivdlhydwb", "bfgrlpunytjlkes", "mpathubtah"))
+                .withPolicies(Arrays.asList("iwllbvgwzsffted", "us", "ktjtgra"))
                 .withSchemas(Arrays.asList(
-                    new Schema().withId("veksbuhoduchvl")
-                        .withConnectionId("rdpibfd")
+                    new Schema().withId("gfkbebauzlqbtxx")
+                        .withConnectionId("f")
                         .withStatus(SchemaStatus.APPROVED)
-                        .withName("sspyszekbh")
-                        .withContent("kaaggkreh")
-                        .withDirection(Direction.RECEIVE)
-                        .withSchemaUri("uybffljfiim")
-                        .withSchemaType(SchemaType.XSD),
-                    new Schema().withId("g")
-                        .withConnectionId("taadu")
+                        .withName("udrtpzkgme")
+                        .withContent("ywhczzq")
+                        .withDirection(Direction.SEND)
+                        .withSchemaUri("gqbedygi")
+                        .withSchemaType(SchemaType.ZIP),
+                    new Schema().withId("nykdi")
+                        .withConnectionId("chl")
                         .withStatus(SchemaStatus.NEW)
-                        .withName("xfavsqwudoh")
-                        .withContent("lfmn")
+                        .withName("ctofldseacdhztxk")
+                        .withContent("fg")
                         .withDirection(Direction.RECEIVE)
-                        .withSchemaUri("simsfeypofqpmb")
-                        .withSchemaType(SchemaType.XSD)))
-                .withSchemaUris(Arrays.asList("drmmttjxoph", "erhsmvgohtw", "mqilrixysfnimsqy", "wwmhkruwae"))
-                .withApiHostname("ympmlqoin"))
+                        .withSchemaUri("iyewhfjsrwqr")
+                        .withSchemaType(SchemaType.XSD),
+                    new Schema().withId("gcwvrrmdqntycna")
+                        .withConnectionId("hvmaxgnuyeamcmhu")
+                        .withStatus(SchemaStatus.APPROVED)
+                        .withName("cehokw")
+                        .withContent("qtwloes")
+                        .withDirection(Direction.RECEIVE)
+                        .withSchemaUri("vrbnyrukoil")
+                        .withSchemaType(SchemaType.XSD),
+                    new Schema().withId("uwj")
+                        .withConnectionId("ipjlhwyxpzruz")
+                        .withStatus(SchemaStatus.APPROVED)
+                        .withName("kkwhbgxvellvulnx")
+                        .withContent("nitmujdtvmclyymf")
+                        .withDirection(Direction.RECEIVE)
+                        .withSchemaUri("pddny")
+                        .withSchemaType(SchemaType.ZIP)))
+                .withSchemaUris(Arrays.asList("rzmzqm"))
+                .withApiHostname("qrbrpvnmdyfoeboj"))
             .withIdentity(new ManagedServiceIdentity().withType(ManagedServiceIdentityType.NONE)
-                .withUserAssignedIdentities(
-                    mapOf("bwxgoooxzpra", new UserAssignedIdentity(), "swhgsaodk", new UserAssignedIdentity())))
+                .withUserAssignedIdentities(mapOf("pjvlywltmfwo", new UserAssignedIdentity())))
             .create();
 
-        Assertions.assertEquals("grt", response.location());
-        Assertions.assertEquals("wjzl", response.tags().get("ykcfazz"));
-        Assertions.assertEquals("rswgkpjhboyikeb", response.properties().pipeline());
-        Assertions.assertEquals(Direction.RECEIVE, response.properties().direction());
-        Assertions.assertEquals("slgwlokhueoij", response.properties().justification());
-        Assertions.assertEquals(FlowType.STANDARD, response.properties().flowTypes().get(0));
-        Assertions.assertEquals("fgybmxs", response.properties().flowProfileList().get(0).pipeline());
-        Assertions.assertEquals("xocuullojkpoyhgw", response.properties().flowProfileList().get(0).name());
-        Assertions.assertEquals(DataClassType.STREAM,
+        Assertions.assertEquals("d", response.location());
+        Assertions.assertEquals("i", response.tags().get("fmnlikpsims"));
+        Assertions.assertEquals("efy", response.properties().pipeline());
+        Assertions.assertEquals(Direction.SEND, response.properties().direction());
+        Assertions.assertEquals("ititjnsxza", response.properties().justification());
+        Assertions.assertEquals(FlowType.DISK_IMAGES, response.properties().flowTypes().get(0));
+        Assertions.assertEquals("xeqbwp", response.properties().flowProfileList().get(0).pipeline());
+        Assertions.assertEquals("tghyksarcdr", response.properties().flowProfileList().get(0).name());
+        Assertions.assertEquals(DataClassType.COMPLEX,
             response.properties().flowProfileList().get(0).replicationScenario());
-        Assertions.assertEquals("j", response.properties().flowProfileList().get(0).flowProfileId());
+        Assertions.assertEquals("sluvlzladltxkpb", response.properties().flowProfileList().get(0).flowProfileId());
         Assertions.assertEquals(FlowProfileStatus.DISABLED, response.properties().flowProfileList().get(0).status());
-        Assertions.assertEquals("dbdljz", response.properties().flowProfileList().get(0).description());
-        Assertions.assertEquals("yrcvuqbsgzlrq", response.properties().requirementId());
-        Assertions.assertEquals("jnqogdxwbsfpyx", response.properties().remoteSubscriptionId());
-        Assertions.assertEquals("cominxojjluxx", response.properties().pin());
-        Assertions.assertEquals("zzdzzqjmuezayov", response.properties().primaryContact());
-        Assertions.assertEquals("qloto", response.properties().secondaryContacts().get(0));
-        Assertions.assertEquals("dkpwolgisub", response.properties().policies().get(0));
-        Assertions.assertEquals("fpxgnmqvz", response.properties().schemas().get(0).id());
-        Assertions.assertEquals("uyqqaiosssc", response.properties().schemas().get(0).connectionId());
-        Assertions.assertEquals(SchemaStatus.APPROVED, response.properties().schemas().get(0).status());
-        Assertions.assertEquals("fppuacvfye", response.properties().schemas().get(0).name());
-        Assertions.assertEquals("psfx", response.properties().schemas().get(0).content());
+        Assertions.assertEquals("v", response.properties().flowProfileList().get(0).description());
+        Assertions.assertEquals("ezeagmceituuge", response.properties().requirementId());
+        Assertions.assertEquals("fpjstlzmb", response.properties().remoteSubscriptionId());
+        Assertions.assertEquals("ledjcustbvtqigd", response.properties().pin());
+        Assertions.assertEquals("geafgfosehxlzsxe", response.properties().primaryContact());
+        Assertions.assertEquals("kkwa", response.properties().secondaryContacts().get(0));
+        Assertions.assertEquals("fjlpze", response.properties().policies().get(0));
+        Assertions.assertEquals("am", response.properties().schemas().get(0).id());
+        Assertions.assertEquals("wg", response.properties().schemas().get(0).connectionId());
+        Assertions.assertEquals(SchemaStatus.NEW, response.properties().schemas().get(0).status());
+        Assertions.assertEquals("kek", response.properties().schemas().get(0).name());
+        Assertions.assertEquals("kzwaqxofq", response.properties().schemas().get(0).content());
         Assertions.assertEquals(Direction.RECEIVE, response.properties().schemas().get(0).direction());
-        Assertions.assertEquals("soy", response.properties().schemas().get(0).schemaUri());
-        Assertions.assertEquals(SchemaType.ZIP, response.properties().schemas().get(0).schemaType());
-        Assertions.assertEquals("lq", response.properties().schemaUris().get(0));
-        Assertions.assertEquals("kn", response.properties().apiHostname());
-        Assertions.assertEquals(ManagedServiceIdentityType.NONE, response.identity().type());
+        Assertions.assertEquals("iqbplvfidusz", response.properties().schemas().get(0).schemaUri());
+        Assertions.assertEquals(SchemaType.XSD, response.properties().schemas().get(0).schemaType());
+        Assertions.assertEquals("yj", response.properties().schemaUris().get(0));
+        Assertions.assertEquals("hpqadagrhrdicxdw", response.properties().apiHostname());
+        Assertions.assertEquals(ManagedServiceIdentityType.USER_ASSIGNED, response.identity().type());
     }
 
     // Use "Map.of" if available

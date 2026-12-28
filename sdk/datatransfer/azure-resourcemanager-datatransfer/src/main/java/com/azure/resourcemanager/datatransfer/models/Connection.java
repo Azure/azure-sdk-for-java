@@ -222,7 +222,7 @@ public interface Connection {
     /**
      * The template for Connection update.
      */
-    interface Update extends UpdateStages.WithTags, UpdateStages.WithProperties, UpdateStages.WithIdentity {
+    interface Update extends UpdateStages.WithTags, UpdateStages.WithIdentity {
         /**
          * Executes the update request.
          * 
@@ -254,19 +254,6 @@ public interface Connection {
              * @return the next definition stage.
              */
             Update withTags(Map<String, String> tags);
-        }
-
-        /**
-         * The stage of the Connection update allowing to specify properties.
-         */
-        interface WithProperties {
-            /**
-             * Specifies the properties property: Properties of connection.
-             * 
-             * @param properties Properties of connection.
-             * @return the next definition stage.
-             */
-            Update withProperties(ConnectionProperties properties);
         }
 
         /**

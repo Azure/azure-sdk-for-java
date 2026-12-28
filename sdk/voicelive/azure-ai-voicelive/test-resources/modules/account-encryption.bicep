@@ -1,0 +1,41 @@
+param accountName string
+param location string
+param virtualNetworkType string
+param encryptionStatus string
+param keyName string
+param keyVersion string
+param keyVaultId string
+param enableRbac bool
+
+resource account 'Microsoft.CognitiveServices/accounts@2026-11-01' = {
+  name: accountName
+  location: location
+  kind: 'AIServices'
+  sku: {
+    name: 'S0'
+  }
+  properties: {
+    customSubDomainName: toLower(accountName)
+    publicNetworkAccess: virtualNetworkType == 'Internal' ? 'Disabled' : 'Enabled'
+    networkAcls: {
+      defaultAction: virtualNetworkType == 'External' ? 'Deny' : 'Allow'
+      virtualNetworkRules: []
+      ipRules: []
+    }
+    ...(enableRbac ? {
+      identity: {
+        type: 'SystemAssigned'
+      }
+    } : {})
+    encryption: {
+      status: encryptionStatus
+      keySource: 'Microsoft.Keyvault'
+      keyVaultProperties: {
+        keyName: keyName
+        keyVersion: keyVersion
+        keyVaultUri: reference(keyVaultId, '2026-05-15').vaultUri
+        identityClientId: null
+      }
+    }
+  }
+}
