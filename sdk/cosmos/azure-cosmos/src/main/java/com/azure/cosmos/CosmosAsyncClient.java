@@ -27,6 +27,7 @@ import com.azure.cosmos.implementation.clienttelemetry.ClientMetricsDiagnosticsH
 import com.azure.cosmos.implementation.clienttelemetry.ClientTelemetry;
 import com.azure.cosmos.implementation.clienttelemetry.ClientTelemetryMetrics;
 import com.azure.cosmos.implementation.clienttelemetry.CosmosMeterOptions;
+import com.azure.cosmos.implementation.clienttelemetry.GatewayVersionMetrics;
 import com.azure.cosmos.implementation.clienttelemetry.MetricCategory;
 import com.azure.cosmos.implementation.clienttelemetry.TagName;
 import com.azure.cosmos.implementation.directconnectivity.rntbd.RntbdMetrics;
@@ -239,6 +240,15 @@ public final class CosmosAsyncClient implements Closeable {
                         this.accountTagValue,
                         this.asyncDocumentClient.getCollectionCache(),
                         effectiveTelemetryConfig));
+            }
+            try {
+                this.asyncDocumentClient.setGatewayVersionMetrics(GatewayVersionMetrics.create(
+                    this.clientMetricRegistrySnapshot,
+                    this.clientCorrelationTag,
+                    effectiveTelemetryConfig,
+                    this.asyncDocumentClient::isGatewayV2Active));
+            } catch (Throwable t) {
+                logger.warn("Could not initialize Gateway V2 enabled metric", t);
             }
             clientTelemetryConfigAccessor().setClientCorrelationTag(
                 effectiveTelemetryConfig,

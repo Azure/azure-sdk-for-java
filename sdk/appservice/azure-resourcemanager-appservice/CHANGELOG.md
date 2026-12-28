@@ -1,86 +1,20 @@
 # Release History
 
-## 2.58.0 (2026-11-06)
-
-- Package api-version 2026-08-01.
+## 2.59.0-beta.1 (Unreleased)
 
 ### Features Added
 
-* `models.NspResourceAssociation` was added
+### Breaking Changes
 
-* `models.AiIntegration` was added
+### Bugs Fixed
 
-* `models.NspProfileAccessRuleGranularFeature` was added
+### Other Changes
 
-* `models.NspProfileAccessRuleProperties` was added
+## 2.58.0 (2026-12-17)
 
-* `models.ServerFarmSiloResourceAllocation` was added
+### Bugs Fixed
 
-* `models.SiteSiloProperties` was added
-
-* `models.ServerFarmSiloVnetIntegration` was added
-
-* `models.SiloNetworkingOverride` was added
-
-* `models.NspProvisioningIssueProperties` was added
-
-* `models.NetworkSecurityPerimeter` was added
-
-* `models.StaticSitesOperationStatusProperties` was added
-
-* `models.AiGatewayTagsUpdate` was added
-
-* `models.PlatformReleaseChannel` was added
-
-* `models.NspProvisioningIssue` was added
-
-* `models.McpServerConfig` was added
-
-* `models.LastKnownGoodProperties` was added
-
-* `models.NetworkSecurityPerimeterConfigurationProperties` was added
-
-* `models.ManagedTrafficConfigProperties` was added
-
-* `models.ServerFarmSiloTagsUpdate` was added
-
-* `models.ServerFarmSiloSubnetIpAllocation` was added
-
-* `models.NspProfileAccessRule` was added
-
-* `models.ServerFarmSiloProperties` was added
-
-* `models.SiteSiloTagsUpdate` was added
-
-* `models.NspProfile` was added
-
-* `models.AiGatewayProperties` was added
-
-* `models.SiloFailOverMode` was added
-
-* `models.NspSubscription` was added
-
-* `models.SiloProvisioningState` was added
-
-* `models.EndpointTrafficConfig` was added
-
-* `models.McpSettings` was added
-
-* `models.SiteAuthInfo` was added
-
-#### `models.OutboundVnetRouting` was modified
-
-* `withManagedIdentityTraffic(java.lang.Boolean)` was added
-* `managedIdentityTraffic()` was added
-
-#### `models.TriggeredWebJobStatus` was modified
-
-* `RUNNING` was added
-* `ABORTED` was added
-
-#### `models.RuntimeName` was modified
-
-* `GO` was added
+- Fixed App Service certificate imports from URLs. The download URL must use HTTPS.
 
 ## 2.57.2 (2026-12-11)
 

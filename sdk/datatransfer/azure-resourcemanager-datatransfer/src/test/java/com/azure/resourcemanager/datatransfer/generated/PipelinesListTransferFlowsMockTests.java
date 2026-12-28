@@ -28,7 +28,7 @@ public final class PipelinesListTransferFlowsMockTests {
     @Test
     public void testListTransferFlows() throws Exception {
         String responseStr
-            = "{\"value\":[{\"id\":\"qaqbz\",\"status\":\"Disabled\",\"transferRole\":\"Source\",\"flowProfileName\":\"v\",\"remoteTransferFlowResourceId\":\"tbwbqamteuli\",\"dataResourceId\":\"lpkcvmwfauxxep\",\"requestor\":\"wbormcqmi\",\"pipeline\":\"ijqpkzfbojxjmcs\",\"dataClassType\":\"Stream\",\"tenantId\":\"ixvcpwnkwywzwo\"}]}";
+            = "{\"value\":[{\"id\":\"xbsfledynoj\",\"status\":\"AwaitingApproval\",\"transferRole\":\"Source\",\"flowProfileName\":\"bzkkd\",\"remoteTransferFlowResourceId\":\"hqsycljselp\",\"dataResourceId\":\"bafvafhlbylcc\",\"requestor\":\"vxrh\",\"pipeline\":\"d\",\"dataClassType\":\"SoftwareArtifacts\",\"tenantId\":\"ofpltdbm\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -37,23 +37,25 @@ public final class PipelinesListTransferFlowsMockTests {
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        PagedIterable<TransferFlowSummary> response = manager.pipelines()
-            .listTransferFlows("zjd", "r",
-                new ListTransferFlowsByPipelineRequestBody()
-                    .withFlows(new ListTransferFlowsRequestBody().withStatus(CommonTransferFlowStatus.REJECTED)
-                        .withDataClassTypes(
-                            Arrays.asList(DataClassType.API, DataClassType.MESSAGING, DataClassType.MESSAGING))),
-                com.azure.core.util.Context.NONE);
+        PagedIterable<TransferFlowSummary> response
+            = manager.pipelines()
+                .listTransferFlows("sqwjhqkbiwetpozy", "yqiq",
+                    new ListTransferFlowsByPipelineRequestBody()
+                        .withFlows(
+                            new ListTransferFlowsRequestBody().withStatus(CommonTransferFlowStatus.AWAITING_APPROVAL)
+                                .withDataClassTypes(Arrays.asList(DataClassType.SOFTWARE_ARTIFACTS,
+                                    DataClassType.COMPLEX, DataClassType.COMPLEX, DataClassType.FILES))),
+                    com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("qaqbz", response.iterator().next().id());
-        Assertions.assertEquals(CommonTransferFlowStatus.DISABLED, response.iterator().next().status());
+        Assertions.assertEquals("xbsfledynoj", response.iterator().next().id());
+        Assertions.assertEquals(CommonTransferFlowStatus.AWAITING_APPROVAL, response.iterator().next().status());
         Assertions.assertEquals(TransferRole.SOURCE, response.iterator().next().transferRole());
-        Assertions.assertEquals("v", response.iterator().next().flowProfileName());
-        Assertions.assertEquals("tbwbqamteuli", response.iterator().next().remoteTransferFlowResourceId());
-        Assertions.assertEquals("lpkcvmwfauxxep", response.iterator().next().dataResourceId());
-        Assertions.assertEquals("wbormcqmi", response.iterator().next().requestor());
-        Assertions.assertEquals("ijqpkzfbojxjmcs", response.iterator().next().pipeline());
-        Assertions.assertEquals(DataClassType.STREAM, response.iterator().next().dataClassType());
-        Assertions.assertEquals("ixvcpwnkwywzwo", response.iterator().next().tenantId());
+        Assertions.assertEquals("bzkkd", response.iterator().next().flowProfileName());
+        Assertions.assertEquals("hqsycljselp", response.iterator().next().remoteTransferFlowResourceId());
+        Assertions.assertEquals("bafvafhlbylcc", response.iterator().next().dataResourceId());
+        Assertions.assertEquals("vxrh", response.iterator().next().requestor());
+        Assertions.assertEquals("d", response.iterator().next().pipeline());
+        Assertions.assertEquals(DataClassType.SOFTWARE_ARTIFACTS, response.iterator().next().dataClassType());
+        Assertions.assertEquals("ofpltdbm", response.iterator().next().tenantId());
     }
 }

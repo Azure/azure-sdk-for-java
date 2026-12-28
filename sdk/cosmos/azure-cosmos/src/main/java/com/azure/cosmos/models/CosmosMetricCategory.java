@@ -131,8 +131,9 @@ public final class CosmosMetricCategory {
         EnumSet.of(MetricCategory.DirectRequests));
 
     /**
-     * The metrics in the system category emit metrics that reflect system-wide CPU and memory usage based on the same
-     * snapshots taken and logged in request diagnostics
+     * Metrics that do not depend on individual operations or requests. CPU load and available JVM memory
+     * use the same snapshots as request diagnostics. In contrast, {@link CosmosMetricName#GATEWAY_V2_ENABLED}
+     * reports whether each client can use Gateway V2 for eligible requests.
      */
     public static final CosmosMetricCategory SYSTEM = new CosmosMetricCategory(
         "System",

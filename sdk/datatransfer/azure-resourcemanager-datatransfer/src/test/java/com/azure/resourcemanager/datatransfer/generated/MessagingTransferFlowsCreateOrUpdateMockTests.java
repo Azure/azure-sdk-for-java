@@ -31,7 +31,7 @@ public final class MessagingTransferFlowsCreateOrUpdateMockTests {
     @Test
     public void testCreateOrUpdate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"pipeline\":\"bkpdjtaqhsmq\",\"flowId\":\"pdgonjhxs\",\"transferRole\":\"Destination\",\"remoteTransferFlowResourceId\":\"hmgpczqulpt\",\"status\":\"Disabled\",\"forceDisabledStatus\":[\"ConnectionForceDisabled\",\"PipelineForceDisabled\",\"FlowProfileForceDisabled\",\"FlowProfileForceDisabled\"],\"flowProfileName\":\"igqqbtimpkjblo\",\"provisioningState\":\"Succeeded\",\"messagingDataResourceId\":\"ihqhudsmusua\",\"consumerGroup\":\"jakx\",\"messagingOptions\":{\"billingTier\":\"Premium\",\"performancePriority\":\"Enabled\"}},\"identity\":{\"principalId\":\"nii\",\"tenantId\":\"x\",\"type\":\"None\",\"userAssignedIdentities\":{\"bgmgm\":{\"principalId\":\"os\",\"clientId\":\"gir\"},\"jogsyx\":{\"principalId\":\"orgmynltwmpftm\",\"clientId\":\"e\"}}},\"location\":\"tamfddrvlkpz\",\"tags\":{\"hkahmjedbiucvkh\":\"nrecchdidrm\",\"hu\":\"wmjpjbweunxcqrr\"},\"id\":\"oihppi\",\"name\":\"bxv\",\"type\":\"nzuz\"}";
+            = "{\"properties\":{\"pipeline\":\"yngsuxxcz\",\"flowId\":\"yqjoghdsa\",\"transferRole\":\"Source\",\"remoteTransferFlowResourceId\":\"janormovdxxu\",\"status\":\"AwaitingApproval\",\"forceDisabledStatus\":[\"ConnectionForceDisabled\",\"PipelineForceDisabled\",\"ConnectionForceDisabled\"],\"flowProfileName\":\"lu\",\"provisioningState\":\"Succeeded\",\"messagingDataResourceId\":\"mhdeeljslkyozdsf\",\"consumerGroup\":\"uegrh\",\"messagingOptions\":{\"billingTier\":\"BlobTransport\",\"performancePriority\":\"Enabled\"}},\"identity\":{\"principalId\":\"vxjnxv\",\"tenantId\":\"bfiobpnjodfc\",\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentities\":{\"inqbdnddbbozs\":{\"principalId\":\"mtqsmoxsazu\",\"clientId\":\"jgwecywnfyszzacz\"}}},\"location\":\"rmkjmyitrchwudlx\",\"tags\":{\"fmsibzoyrfgxkyd\":\"htpmnoejhq\",\"hl\":\"mypgfqvmty\",\"jpewpyjlfx\":\"kxp\"},\"id\":\"m\",\"name\":\"qcrzgeuqxbpia\",\"type\":\"w\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -41,35 +41,36 @@ public final class MessagingTransferFlowsCreateOrUpdateMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         MessagingTransferFlow response = manager.messagingTransferFlows()
-            .define("siflikyypzkgxf")
-            .withRegion("gnwdxz")
-            .withExistingResourceGroup("ytlbtlqhopxouvm")
-            .withProperties(new MessagingTransferFlowProperties().withPipeline("fmy")
+            .define("azrhxudd")
+            .withRegion("ihkkyowl")
+            .withExistingResourceGroup("iocuselqkr")
+            .withProperties(new MessagingTransferFlowProperties().withPipeline("mdtff")
                 .withTransferRole(TransferRole.SOURCE)
-                .withRemoteTransferFlowResourceId("pter")
-                .withFlowProfileName("kskw")
-                .withMessagingDataResourceId("detjygowi")
-                .withConsumerGroup("qpo")
+                .withRemoteTransferFlowResourceId("hmwdmdlgyqixokw")
+                .withFlowProfileName("qfqqdlcvmyolc")
+                .withMessagingDataResourceId("jchtvsnvlaqd")
+                .withConsumerGroup("yzawatu")
                 .withMessagingOptions(new MessagingOptions().withBillingTier(FlowBillingTier.PREMIUM)
-                    .withPerformancePriority(EnablementStatus.ENABLED)))
-            .withTags(mapOf("rfbo", "q"))
+                    .withPerformancePriority(EnablementStatus.DISABLED)))
+            .withTags(mapOf("fxmcvprstvk", "uwhldxwhieproqks", "cqoccq", "tbfjtdyotnplf", "hutfdoadtxopge", "qxwetjtd"))
             .withIdentity(new ManagedServiceIdentity().withType(ManagedServiceIdentityType.USER_ASSIGNED)
                 .withUserAssignedIdentities(
-                    mapOf("ybfmdafbgymqtna", new UserAssignedIdentity(), "neychbjizq", new UserAssignedIdentity())))
+                    mapOf("gvoogxkfna", new UserAssignedIdentity(), "quhczygxvh", new UserAssignedIdentity(), "xqou",
+                        new UserAssignedIdentity(), "cdgmoqu", new UserAssignedIdentity())))
             .create();
 
-        Assertions.assertEquals("tamfddrvlkpz", response.location());
-        Assertions.assertEquals("nrecchdidrm", response.tags().get("hkahmjedbiucvkh"));
-        Assertions.assertEquals("bkpdjtaqhsmq", response.properties().pipeline());
-        Assertions.assertEquals(TransferRole.DESTINATION, response.properties().transferRole());
-        Assertions.assertEquals("hmgpczqulpt", response.properties().remoteTransferFlowResourceId());
-        Assertions.assertEquals("igqqbtimpkjblo", response.properties().flowProfileName());
-        Assertions.assertEquals("ihqhudsmusua", response.properties().messagingDataResourceId());
-        Assertions.assertEquals("jakx", response.properties().consumerGroup());
-        Assertions.assertEquals(FlowBillingTier.PREMIUM, response.properties().messagingOptions().billingTier());
+        Assertions.assertEquals("rmkjmyitrchwudlx", response.location());
+        Assertions.assertEquals("htpmnoejhq", response.tags().get("fmsibzoyrfgxkyd"));
+        Assertions.assertEquals("yngsuxxcz", response.properties().pipeline());
+        Assertions.assertEquals(TransferRole.SOURCE, response.properties().transferRole());
+        Assertions.assertEquals("janormovdxxu", response.properties().remoteTransferFlowResourceId());
+        Assertions.assertEquals("lu", response.properties().flowProfileName());
+        Assertions.assertEquals("mhdeeljslkyozdsf", response.properties().messagingDataResourceId());
+        Assertions.assertEquals("uegrh", response.properties().consumerGroup());
+        Assertions.assertEquals(FlowBillingTier.BLOB_TRANSPORT, response.properties().messagingOptions().billingTier());
         Assertions.assertEquals(EnablementStatus.ENABLED,
             response.properties().messagingOptions().performancePriority());
-        Assertions.assertEquals(ManagedServiceIdentityType.NONE, response.identity().type());
+        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED, response.identity().type());
     }
 
     // Use "Map.of" if available

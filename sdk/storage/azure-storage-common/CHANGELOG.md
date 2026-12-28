@@ -5,6 +5,7 @@
 ### Features Added
 
 ### Breaking Changes
+- Account SAS generation now throws `IllegalArgumentException` if a signed field contains a line feed (`\n`).
 
 ### Bugs Fixed
 

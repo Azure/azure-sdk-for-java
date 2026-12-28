@@ -38,33 +38,6 @@ public interface Pipelines {
     Pipeline getByResourceGroup(String resourceGroupName, String pipelineName);
 
     /**
-     * Applies partial updates to an existing Pipeline resource. This operation supports patch semantics and returns the
-     * updated Pipeline.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param pipelineName The name of the pipeline on which to operate.
-     * @param pipeline The request body containing the updated Pipeline properties.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws com.azure.core.management.exception.ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
-    void update(String resourceGroupName, String pipelineName, PipelinesPatch pipeline);
-
-    /**
-     * Applies partial updates to an existing Pipeline resource. This operation supports patch semantics and returns the
-     * updated Pipeline.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param pipelineName The name of the pipeline on which to operate.
-     * @param pipeline The request body containing the updated Pipeline properties.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws com.azure.core.management.exception.ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
-    void update(String resourceGroupName, String pipelineName, PipelinesPatch pipeline, Context context);
-
-    /**
      * Deletes the specified Pipeline resource.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.

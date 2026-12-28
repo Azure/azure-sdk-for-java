@@ -21,17 +21,7 @@ public enum TriggeredWebJobStatus {
     /**
      * Enum value Error.
      */
-    ERROR("Error"),
-
-    /**
-     * Enum value Aborted.
-     */
-    ABORTED("Aborted"),
-
-    /**
-     * Enum value Running.
-     */
-    RUNNING("Running");
+    ERROR("Error");
 
     /**
      * The actual serialized value for a TriggeredWebJobStatus instance.

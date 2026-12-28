@@ -124,7 +124,7 @@ public final class SecurityUserConfigurationsClientImpl implements SecurityUserC
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    private static final String TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE = "2026-05-01";
+    private static final String TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE = "2026-07-01";
 
     private static final String APPLICATION_JSON = "application/json";
 
@@ -157,7 +157,7 @@ public final class SecurityUserConfigurationsClientImpl implements SecurityUserC
         if ((validationError = validateNotNull(configurationName, "configurationName")) != null) {
             return Mono.error(validationError);
         }
-        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkManagerName, configurationName, APPLICATION_JSON,
             context), () -> this.client.getContext());
     }
@@ -192,7 +192,7 @@ public final class SecurityUserConfigurationsClientImpl implements SecurityUserC
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkManagerName, configurationName, APPLICATION_JSON,
             context);
     }
@@ -242,7 +242,7 @@ public final class SecurityUserConfigurationsClientImpl implements SecurityUserC
             securityUserConfiguration.validate();
         }
         return withContext(
-            context -> service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            context -> service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                 this.client.getSubscriptionId(), resourceGroupName, networkManagerName, configurationName,
                 APPLICATION_JSON, APPLICATION_JSON, securityUserConfiguration, context),
             () -> this.client.getContext());
@@ -285,7 +285,7 @@ public final class SecurityUserConfigurationsClientImpl implements SecurityUserC
             securityUserConfiguration.validate();
         }
         context = this.client.mergeContext(context);
-        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkManagerName, configurationName, APPLICATION_JSON,
             APPLICATION_JSON, securityUserConfiguration, context);
     }
@@ -332,7 +332,7 @@ public final class SecurityUserConfigurationsClientImpl implements SecurityUserC
         if ((validationError = validateNotNull(configurationName, "configurationName")) != null) {
             return Mono.error(validationError);
         }
-        return withContext(context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return withContext(context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkManagerName, configurationName, force, context),
             () -> this.client.getContext());
     }
@@ -368,7 +368,7 @@ public final class SecurityUserConfigurationsClientImpl implements SecurityUserC
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkManagerName, configurationName, force, context);
     }
 
@@ -515,7 +515,7 @@ public final class SecurityUserConfigurationsClientImpl implements SecurityUserC
         }
         return withContext(
             context -> service
-                .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(),
+                .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(),
                     resourceGroupName, networkManagerName, top, skipToken, APPLICATION_JSON, context)
                 .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
             () -> this.client.getContext());
@@ -553,7 +553,7 @@ public final class SecurityUserConfigurationsClientImpl implements SecurityUserC
         }
         context = this.client.mergeContext(context);
         return service
-            .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(),
+            .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(),
                 resourceGroupName, networkManagerName, top, skipToken, APPLICATION_JSON, context)
             .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }

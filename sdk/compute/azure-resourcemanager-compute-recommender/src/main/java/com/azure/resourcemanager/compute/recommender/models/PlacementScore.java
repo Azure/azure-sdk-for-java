@@ -11,7 +11,7 @@ import com.azure.json.JsonWriter;
 import java.io.IOException;
 
 /**
- * The spot placement score for sku/region/zone combination.
+ * The placement score for a virtual machine SKU, region, and availability zone combination.
  */
 @Immutable
 public final class PlacementScore implements JsonSerializable<PlacementScore> {
@@ -31,8 +31,7 @@ public final class PlacementScore implements JsonSerializable<PlacementScore> {
     private String availabilityZone;
 
     /*
-     * A placement score indicating the likelihood of successfully allocating the specified Spot VM(s), as well as the
-     * expected lifetimes of the Spot VM(s) after allocation.
+     * A placement score indicating the likelihood of successfully allocating the specified virtual machines.
      */
     private PlacementScoreValue score;
 
@@ -75,8 +74,8 @@ public final class PlacementScore implements JsonSerializable<PlacementScore> {
     }
 
     /**
-     * Get the score property: A placement score indicating the likelihood of successfully allocating the specified Spot
-     * VM(s), as well as the expected lifetimes of the Spot VM(s) after allocation.
+     * Get the score property: A placement score indicating the likelihood of successfully allocating the specified
+     * virtual machines.
      * 
      * @return the score value.
      */

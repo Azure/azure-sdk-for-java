@@ -10,6 +10,12 @@
 
 ### Other Changes
 
+## 1.6.3 (2026-12-20)
+
+### Bugs Fixed
+
+- Added stricter validation for URL path parameters.
+
 ## 1.6.2 (2026-12-11)
 
 ### Other Changes

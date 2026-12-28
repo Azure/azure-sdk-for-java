@@ -39,31 +39,6 @@ public interface Connections {
     Connection getByResourceGroup(String resourceGroupName, String connectionName);
 
     /**
-     * Updates the connection resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param connectionName The name for the connection to perform the operation on.
-     * @param connection Connection body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws com.azure.core.management.exception.ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
-    void update(String resourceGroupName, String connectionName, ConnectionsPatch connection);
-
-    /**
-     * Updates the connection resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param connectionName The name for the connection to perform the operation on.
-     * @param connection Connection body.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws com.azure.core.management.exception.ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
-    void update(String resourceGroupName, String connectionName, ConnectionsPatch connection, Context context);
-
-    /**
      * Deletes the connection resource.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.

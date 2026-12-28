@@ -22,7 +22,7 @@ public final class FunctionsScaleAndConcurrency implements JsonSerializable<Func
     private List<FunctionsAlwaysReadyConfig> alwaysReady;
 
     /*
-     * The maximum number of on demand instances per function group.
+     * The maximum number of instances for the function app.
      */
     private Integer maximumInstanceCount;
 
@@ -64,7 +64,7 @@ public final class FunctionsScaleAndConcurrency implements JsonSerializable<Func
     }
 
     /**
-     * Get the maximumInstanceCount property: The maximum number of on demand instances per function group.
+     * Get the maximumInstanceCount property: The maximum number of instances for the function app.
      * 
      * @return the maximumInstanceCount value.
      */
@@ -73,7 +73,7 @@ public final class FunctionsScaleAndConcurrency implements JsonSerializable<Func
     }
 
     /**
-     * Set the maximumInstanceCount property: The maximum number of on demand instances per function group.
+     * Set the maximumInstanceCount property: The maximum number of instances for the function app.
      * 
      * @param maximumInstanceCount the maximumInstanceCount value to set.
      * @return the FunctionsScaleAndConcurrency object itself.

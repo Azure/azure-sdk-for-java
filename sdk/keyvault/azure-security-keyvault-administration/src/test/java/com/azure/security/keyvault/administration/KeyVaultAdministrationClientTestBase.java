@@ -46,7 +46,7 @@ public abstract class KeyVaultAdministrationClientTestBase extends TestProxyTest
         CLIENT_VERSION = properties.getOrDefault("version", "UnknownVersion");
     }
     protected static final boolean IS_MANAGED_HSM_DEPLOYED
-        = Configuration.getGlobalConfiguration().get("AZURE_MANAGEDHSM_ENDPOINT") != null;
+        = !CoreUtils.isNullOrEmpty(Configuration.getGlobalConfiguration().get("AZURE_MANAGEDHSM_ENDPOINT"));
     static final String DISPLAY_NAME = "{displayName}";
 
     @Override
