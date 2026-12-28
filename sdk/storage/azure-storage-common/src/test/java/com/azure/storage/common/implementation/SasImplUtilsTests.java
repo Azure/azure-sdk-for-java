@@ -4,6 +4,8 @@ package com.azure.storage.common.implementation;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.Arrays;
 import java.util.HashMap;
@@ -11,8 +13,10 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class SasImplUtilsTests {
 
@@ -23,6 +27,66 @@ public class SasImplUtilsTests {
     public void setup() {
         requestHeaders = new HashMap<>();
         requestQueryParams = new HashMap<>();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "\nvalue", "val\nue", "value\n", "value\r\n" })
+    public void rejectLineFeedInSasField(String field) {
+        SasStringToSignBuilder builder = new SasStringToSignBuilder().add("permissions", "r");
+
+        IllegalArgumentException e
+            = assertThrows(IllegalArgumentException.class, () -> builder.add("cacheControl", field));
+
+        assertEquals("SAS field 'cacheControl' must not contain a line feed (\\n) character.", e.getMessage());
+        assertFalse(e.getMessage().contains(field), e.getMessage());
+    }
+
+    @Test
+    public void preserveEmptyFieldsAndLiteralPercentEncoding() {
+        String stringToSign = new SasStringToSignBuilder().add("permissions", "first")
+            .addEmpty()
+            .add("cacheControl", "%0A")
+            .add("contentType", (String) null)
+            .build();
+
+        assertEquals("first\n\n%0A\n", stringToSign);
+    }
+
+    @Test
+    public void emptyRequestFieldsAreSignedAsEmpty() {
+        String stringToSign = new SasStringToSignBuilder().add("permissions", "r")
+            .addRequestHeaders(null)
+            .addRequestQueryParameters(new HashMap<>())
+            .add("cacheControl", "c")
+            .build();
+
+        assertEquals("r\n\n\nc", stringToSign);
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = { true, false })
+    public void rejectLineFeedInRequestNameOrValue(boolean inName) {
+        String name = inName ? "name\n" : "name";
+        String value = inName ? "value" : "value\n";
+        requestHeaders.put("first", "valid");
+        requestHeaders.put(name, value);
+        requestQueryParams.put("first", "valid");
+        requestQueryParams.put(name, value);
+
+        IllegalArgumentException headerError = assertThrows(IllegalArgumentException.class,
+            () -> new SasStringToSignBuilder().addRequestHeaders(requestHeaders));
+        IllegalArgumentException queryError = assertThrows(IllegalArgumentException.class,
+            () -> new SasStringToSignBuilder().addRequestQueryParameters(requestQueryParams));
+
+        String entry = inName ? "an entry name" : "an entry value";
+        assertEquals("SAS field 'requestHeaders' must not contain " + entry + " with a line feed (\\n) character.",
+            headerError.getMessage());
+        assertEquals(
+            "SAS field 'requestQueryParameters' must not contain " + entry + " with a line feed (\\n) character.",
+            queryError.getMessage());
+        for (IllegalArgumentException e : Arrays.asList(headerError, queryError)) {
+            assertFalse(e.getMessage().contains(inName ? name : value), e.getMessage());
+        }
     }
 
     @Test

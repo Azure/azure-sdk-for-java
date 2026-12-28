@@ -9,18 +9,12 @@ import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
-import java.util.Map;
 
 /**
  * Mutable properties of a runtime binding.
  */
 @Fluent
 public final class RuntimeBindingUpdate implements JsonSerializable<RuntimeBindingUpdate> {
-    /*
-     * Resource tags.
-     */
-    private Map<String, String> tags;
-
     /*
      * The resource-specific properties for this resource.
      */
@@ -30,26 +24,6 @@ public final class RuntimeBindingUpdate implements JsonSerializable<RuntimeBindi
      * Creates an instance of RuntimeBindingUpdate class.
      */
     public RuntimeBindingUpdate() {
-    }
-
-    /**
-     * Get the tags property: Resource tags.
-     * 
-     * @return the tags value.
-     */
-    public Map<String, String> tags() {
-        return this.tags;
-    }
-
-    /**
-     * Set the tags property: Resource tags.
-     * 
-     * @param tags the tags value to set.
-     * @return the RuntimeBindingUpdate object itself.
-     */
-    public RuntimeBindingUpdate withTags(Map<String, String> tags) {
-        this.tags = tags;
-        return this;
     }
 
     /**
@@ -78,7 +52,6 @@ public final class RuntimeBindingUpdate implements JsonSerializable<RuntimeBindi
     @Override
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
-        jsonWriter.writeMapField("tags", this.tags, (writer, element) -> writer.writeString(element));
         jsonWriter.writeJsonField("properties", this.properties);
         return jsonWriter.writeEndObject();
     }
@@ -94,10 +67,7 @@ public final class RuntimeBindingUpdate implements JsonSerializable<RuntimeBindi
     public static RuntimeBindingUpdate fromJson(JsonReader jsonReader) throws IOException {
         return com.azure.resourcemanager.compute.workloadmanager.implementation.ResourceManagerUtils.readObject(
             jsonReader, RuntimeBindingUpdate::new, (deserializedRuntimeBindingUpdate, fieldName, reader) -> {
-                if ("tags".equals(fieldName)) {
-                    Map<String, String> tags = reader.readMap(reader1 -> reader1.getString());
-                    deserializedRuntimeBindingUpdate.tags = tags;
-                } else if ("properties".equals(fieldName)) {
+                if ("properties".equals(fieldName)) {
                     deserializedRuntimeBindingUpdate.properties = RuntimeBindingUpdateProperties.fromJson(reader);
                 } else {
                     reader.skipChildren();

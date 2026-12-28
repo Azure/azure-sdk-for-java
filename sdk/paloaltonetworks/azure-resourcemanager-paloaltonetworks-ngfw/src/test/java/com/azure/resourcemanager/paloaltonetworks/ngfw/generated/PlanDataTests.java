@@ -14,20 +14,20 @@ public final class PlanDataTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         PlanData model = BinaryData.fromString(
-            "{\"usageType\":\"PAYG\",\"billingCycle\":\"WEEKLY\",\"planId\":\"baxk\",\"effectiveDate\":\"2021-11-06T21:21:21Z\"}")
+            "{\"usageType\":\"PAYG\",\"billingCycle\":\"MONTHLY\",\"planId\":\"eorfm\",\"effectiveDate\":\"2021-06-13T17:52:16Z\"}")
             .toObject(PlanData.class);
         Assertions.assertEquals(UsageType.PAYG, model.usageType());
-        Assertions.assertEquals(BillingCycle.WEEKLY, model.billingCycle());
-        Assertions.assertEquals("baxk", model.planId());
+        Assertions.assertEquals(BillingCycle.MONTHLY, model.billingCycle());
+        Assertions.assertEquals("eorfm", model.planId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         PlanData model
-            = new PlanData().withUsageType(UsageType.PAYG).withBillingCycle(BillingCycle.WEEKLY).withPlanId("baxk");
+            = new PlanData().withUsageType(UsageType.PAYG).withBillingCycle(BillingCycle.MONTHLY).withPlanId("eorfm");
         model = BinaryData.fromObject(model).toObject(PlanData.class);
         Assertions.assertEquals(UsageType.PAYG, model.usageType());
-        Assertions.assertEquals(BillingCycle.WEEKLY, model.billingCycle());
-        Assertions.assertEquals("baxk", model.planId());
+        Assertions.assertEquals(BillingCycle.MONTHLY, model.billingCycle());
+        Assertions.assertEquals("eorfm", model.planId());
     }
 }

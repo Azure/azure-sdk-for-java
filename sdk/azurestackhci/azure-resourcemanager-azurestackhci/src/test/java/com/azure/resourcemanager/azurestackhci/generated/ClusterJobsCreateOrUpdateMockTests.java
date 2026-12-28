@@ -23,7 +23,7 @@ public final class ClusterJobsCreateOrUpdateMockTests {
     @Test
     public void testCreateOrUpdate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"jobType\":\"ClusterJobProperties\",\"deploymentMode\":\"Validate\",\"provisioningState\":\"Succeeded\",\"jobId\":\"wtzsroeqcrjvcj\",\"startTimeUtc\":\"2021-09-19T12:27:26Z\",\"endTimeUtc\":\"2021-08-13T09:31:06Z\",\"status\":\"Canceled\",\"reportedProperties\":{\"percentComplete\":47161080,\"validationStatus\":{\"status\":\"unhdikatzmtuv\",\"steps\":[{},{},{}]},\"deploymentStatus\":{\"status\":\"jkbi\",\"steps\":[{},{}]}}},\"id\":\"zlvkcm\",\"name\":\"u\",\"type\":\"aunlodincf\"}";
+            = "{\"properties\":{\"jobType\":\"ClusterJobProperties\",\"deploymentMode\":\"Deploy\",\"provisioningState\":\"Succeeded\",\"jobId\":\"wjekyq\",\"startTimeUtc\":\"2021-03-14T14:50:59Z\",\"endTimeUtc\":\"2021-04-07T14:46:39Z\",\"status\":\"Scheduled\",\"reportedProperties\":{\"percentComplete\":1038915448,\"validationStatus\":{\"status\":\"dilbdvxlfhlzzga\",\"steps\":[{},{},{},{}]},\"deploymentStatus\":{\"status\":\"wblscrmzquuz\",\"steps\":[{},{},{}]}}},\"id\":\"ouxn\",\"name\":\"oyhthesy\",\"type\":\"y\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,11 +33,11 @@ public final class ClusterJobsCreateOrUpdateMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         ClusterJob response = manager.clusterJobs()
-            .define("uufhpdncokqrg")
-            .withExistingCluster("bmxbpqcnx", "kehojvmazuflfp")
-            .withProperties(new ClusterJobProperties().withDeploymentMode(DeploymentMode.VALIDATE))
+            .define("iemorszffiukltr")
+            .withExistingCluster("tdegcrunbkilxs", "ekbirhyvsyuv")
+            .withProperties(new ClusterJobProperties().withDeploymentMode(DeploymentMode.DEPLOY))
             .create();
 
-        Assertions.assertEquals(DeploymentMode.VALIDATE, response.properties().deploymentMode());
+        Assertions.assertEquals(DeploymentMode.DEPLOY, response.properties().deploymentMode());
     }
 }

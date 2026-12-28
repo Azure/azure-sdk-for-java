@@ -13,19 +13,18 @@ import org.junit.jupiter.api.Assertions;
 public final class PatchResourceGuardInputTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        PatchResourceGuardInput model = BinaryData
-            .fromString(
-                "{\"tags\":{\"w\":\"vvqfovljxyws\",\"dsytgadgvr\":\"yrs\",\"neqn\":\"ea\",\"jfqka\":\"arrwlquu\"}}")
+        PatchResourceGuardInput model = BinaryData.fromString(
+            "{\"tags\":{\"wxwlmdjrkvfgb\":\"y\",\"acizsjqlhkrr\":\"fvpdbo\",\"hvxndzwmkrefajpj\":\"bdeibqipqk\",\"yhgbijtjivfx\":\"rwkq\"}}")
             .toObject(PatchResourceGuardInput.class);
-        Assertions.assertEquals("vvqfovljxyws", model.tags().get("w"));
+        Assertions.assertEquals("y", model.tags().get("wxwlmdjrkvfgb"));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        PatchResourceGuardInput model = new PatchResourceGuardInput()
-            .withTags(mapOf("w", "vvqfovljxyws", "dsytgadgvr", "yrs", "neqn", "ea", "jfqka", "arrwlquu"));
+        PatchResourceGuardInput model = new PatchResourceGuardInput().withTags(mapOf("wxwlmdjrkvfgb", "y",
+            "acizsjqlhkrr", "fvpdbo", "hvxndzwmkrefajpj", "bdeibqipqk", "yhgbijtjivfx", "rwkq"));
         model = BinaryData.fromObject(model).toObject(PatchResourceGuardInput.class);
-        Assertions.assertEquals("vvqfovljxyws", model.tags().get("w"));
+        Assertions.assertEquals("y", model.tags().get("wxwlmdjrkvfgb"));
     }
 
     // Use "Map.of" if available

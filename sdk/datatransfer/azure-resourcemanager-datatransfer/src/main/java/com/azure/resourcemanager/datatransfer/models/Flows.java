@@ -40,33 +40,6 @@ public interface Flows {
     Flow get(String resourceGroupName, String connectionName, String flowName);
 
     /**
-     * Updates the flow resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param connectionName The name for the connection to perform the operation on.
-     * @param flowName The name for the flow to perform the operation on.
-     * @param flow Flow body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws com.azure.core.management.exception.ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
-    void update(String resourceGroupName, String connectionName, String flowName, FlowsPatch flow);
-
-    /**
-     * Updates the flow resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param connectionName The name for the connection to perform the operation on.
-     * @param flowName The name for the flow to perform the operation on.
-     * @param flow Flow body.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws com.azure.core.management.exception.ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
-    void update(String resourceGroupName, String connectionName, String flowName, FlowsPatch flow, Context context);
-
-    /**
      * Deletes the flow resource.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.

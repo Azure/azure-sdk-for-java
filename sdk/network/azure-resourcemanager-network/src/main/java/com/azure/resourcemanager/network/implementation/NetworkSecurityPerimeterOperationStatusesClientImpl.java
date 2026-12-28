@@ -71,7 +71,7 @@ public final class NetworkSecurityPerimeterOperationStatusesClientImpl
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    private static final String TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE = "2026-05-01";
+    private static final String TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE = "2026-07-01";
 
     private static final String APPLICATION_JSON = "application/json";
 
@@ -97,7 +97,7 @@ public final class NetworkSecurityPerimeterOperationStatusesClientImpl
             return Mono.error(validationError);
         }
         return withContext(
-            context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                 this.client.getSubscriptionId(), location, operationId, APPLICATION_JSON, context),
             () -> this.client.getContext());
     }
@@ -128,7 +128,7 @@ public final class NetworkSecurityPerimeterOperationStatusesClientImpl
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), location, operationId, APPLICATION_JSON, context);
     }
 

@@ -68,7 +68,7 @@ public final class ExpressRouteProviderPortsLocationsClientImpl implements Expre
             @QueryParam("$filter") String filter, @HeaderParam("Accept") String accept, Context context);
     }
 
-    private static final String TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE = "2026-05-01";
+    private static final String TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE = "2026-07-01";
 
     private static final String APPLICATION_JSON = "application/json";
 
@@ -87,7 +87,7 @@ public final class ExpressRouteProviderPortsLocationsClientImpl implements Expre
         if ((validationError = validateClientProperties()) != null) {
             return Mono.error(validationError);
         }
-        return withContext(context -> service.list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return withContext(context -> service.list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), filter, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
@@ -110,7 +110,7 @@ public final class ExpressRouteProviderPortsLocationsClientImpl implements Expre
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), filter, APPLICATION_JSON, context);
     }
 

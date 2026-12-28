@@ -29,6 +29,7 @@ import com.azure.core.util.serializer.SerializerAdapter;
 import com.azure.core.util.serializer.SerializerEncoding;
 import com.azure.resourcemanager.azurestackhci.fluent.ArcSettingsClient;
 import com.azure.resourcemanager.azurestackhci.fluent.AzureStackHciManagementClient;
+import com.azure.resourcemanager.azurestackhci.fluent.CapacitySettingsClient;
 import com.azure.resourcemanager.azurestackhci.fluent.ClusterJobsClient;
 import com.azure.resourcemanager.azurestackhci.fluent.ClustersClient;
 import com.azure.resourcemanager.azurestackhci.fluent.DeploymentSettingsClient;
@@ -38,6 +39,8 @@ import com.azure.resourcemanager.azurestackhci.fluent.EdgeMachineDeploymentSetti
 import com.azure.resourcemanager.azurestackhci.fluent.EdgeMachineDiskJobsClient;
 import com.azure.resourcemanager.azurestackhci.fluent.EdgeMachineDiskPrivilegedJobsClient;
 import com.azure.resourcemanager.azurestackhci.fluent.EdgeMachineDisksClient;
+import com.azure.resourcemanager.azurestackhci.fluent.EdgeMachineGpuJobsClient;
+import com.azure.resourcemanager.azurestackhci.fluent.EdgeMachineGpusClient;
 import com.azure.resourcemanager.azurestackhci.fluent.EdgeMachineJobsClient;
 import com.azure.resourcemanager.azurestackhci.fluent.EdgeMachineNetworkAdapterJobsClient;
 import com.azure.resourcemanager.azurestackhci.fluent.EdgeMachineNetworkAdaptersClient;
@@ -421,6 +424,48 @@ public final class AzureStackHciManagementClientImpl implements AzureStackHciMan
     }
 
     /**
+     * The CapacitySettingsClient object to access its operations.
+     */
+    private final CapacitySettingsClient capacitySettings;
+
+    /**
+     * Gets the CapacitySettingsClient object to access its operations.
+     * 
+     * @return the CapacitySettingsClient object.
+     */
+    public CapacitySettingsClient getCapacitySettings() {
+        return this.capacitySettings;
+    }
+
+    /**
+     * The EdgeMachineGpusClient object to access its operations.
+     */
+    private final EdgeMachineGpusClient edgeMachineGpus;
+
+    /**
+     * Gets the EdgeMachineGpusClient object to access its operations.
+     * 
+     * @return the EdgeMachineGpusClient object.
+     */
+    public EdgeMachineGpusClient getEdgeMachineGpus() {
+        return this.edgeMachineGpus;
+    }
+
+    /**
+     * The EdgeMachineGpuJobsClient object to access its operations.
+     */
+    private final EdgeMachineGpuJobsClient edgeMachineGpuJobs;
+
+    /**
+     * Gets the EdgeMachineGpuJobsClient object to access its operations.
+     * 
+     * @return the EdgeMachineGpuJobsClient object.
+     */
+    public EdgeMachineGpuJobsClient getEdgeMachineGpuJobs() {
+        return this.edgeMachineGpuJobs;
+    }
+
+    /**
      * The EdgeMachineNetworkAdaptersClient object to access its operations.
      */
     private final EdgeMachineNetworkAdaptersClient edgeMachineNetworkAdapters;
@@ -563,7 +608,7 @@ public final class AzureStackHciManagementClientImpl implements AzureStackHciMan
         this.defaultPollInterval = defaultPollInterval;
         this.endpoint = endpoint;
         this.subscriptionId = subscriptionId;
-        this.apiVersion = "2026-10-01";
+        this.apiVersion = "2027-01-01";
         this.osImages = new OsImagesClientImpl(this);
         this.operations = new OperationsClientImpl(this);
         this.arcSettings = new ArcSettingsClientImpl(this);
@@ -583,6 +628,9 @@ public final class AzureStackHciManagementClientImpl implements AzureStackHciMan
         this.edgeMachineJobs = new EdgeMachineJobsClientImpl(this);
         this.ownershipVouchers = new OwnershipVouchersClientImpl(this);
         this.clusterJobs = new ClusterJobsClientImpl(this);
+        this.capacitySettings = new CapacitySettingsClientImpl(this);
+        this.edgeMachineGpus = new EdgeMachineGpusClientImpl(this);
+        this.edgeMachineGpuJobs = new EdgeMachineGpuJobsClientImpl(this);
         this.edgeMachineNetworkAdapters = new EdgeMachineNetworkAdaptersClientImpl(this);
         this.edgeMachineNetworkAdapterJobs = new EdgeMachineNetworkAdapterJobsClientImpl(this);
         this.edgeMachineDisks = new EdgeMachineDisksClientImpl(this);

@@ -179,20 +179,6 @@ public final class AIProjectClientImpl {
     }
 
     /**
-     * The BetaSkillsImpl object to access its operations.
-     */
-    private final BetaSkillsImpl betaSkills;
-
-    /**
-     * Gets the BetaSkillsImpl object to access its operations.
-     *
-     * @return the BetaSkillsImpl object.
-     */
-    public BetaSkillsImpl getBetaSkills() {
-        return this.betaSkills;
-    }
-
-    /**
      * The AgentInsightMonitorsImpl object to access its operations.
      */
     private final AgentInsightMonitorsImpl agentInsightMonitors;
@@ -291,6 +277,20 @@ public final class AIProjectClientImpl {
     }
 
     /**
+     * The SkillsImpl object to access its operations.
+     */
+    private final SkillsImpl skills;
+
+    /**
+     * Gets the SkillsImpl object to access its operations.
+     *
+     * @return the SkillsImpl object.
+     */
+    public SkillsImpl getSkills() {
+        return this.skills;
+    }
+
+    /**
      * Initializes an instance of AIProjectClient client.
      *
      * @param endpoint Foundry Project endpoint in the form
@@ -345,7 +345,6 @@ public final class AIProjectClientImpl {
         this.betaInsights = new BetaInsightsImpl(this);
         this.betaSchedules = new BetaSchedulesImpl(this);
         this.betaRoutines = new BetaRoutinesImpl(this);
-        this.betaSkills = new BetaSkillsImpl(this);
         this.agentInsightMonitors = new AgentInsightMonitorsImpl(this);
         this.connections = new ConnectionsImpl(this);
         this.datasets = new DatasetsImpl(this);
@@ -353,5 +352,6 @@ public final class AIProjectClientImpl {
         this.deployments = new DeploymentsImpl(this);
         this.evaluationRules = new EvaluationRulesImpl(this);
         this.evaluators = new EvaluatorsImpl(this);
+        this.skills = new SkillsImpl(this);
     }
 }

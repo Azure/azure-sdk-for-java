@@ -27,7 +27,7 @@ public final class CertificateObjectGlobalRulestacksDeleteMockTests {
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        manager.certificateObjectGlobalRulestacks().delete("d", "ibidmhmwffp", com.azure.core.util.Context.NONE);
+        manager.certificateObjectGlobalRulestacks().delete("kcoeqswank", "t", com.azure.core.util.Context.NONE);
 
     }
 }

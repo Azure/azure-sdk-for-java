@@ -22,7 +22,7 @@ public final class MetricsObjectFirewallsListByFirewallsMockTests {
     @Test
     public void testListByFirewalls() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"applicationInsightsResourceId\":\"bcbcpz\",\"applicationInsightsConnectionString\":\"rpzeqac\",\"panEtag\":\"dtzmpype\",\"provisioningState\":\"Deleted\"},\"id\":\"zshnuqndaizup\",\"name\":\"kh\",\"type\":\"ytus\"}]}";
+            = "{\"value\":[{\"properties\":{\"applicationInsightsResourceId\":\"mwwmjswenaww\",\"applicationInsightsConnectionString\":\"me\",\"panEtag\":\"eq\",\"provisioningState\":\"NotSpecified\"},\"id\":\"ndhzyoeojh\",\"name\":\"ollhsvidmyt\",\"type\":\"l\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,10 +32,10 @@ public final class MetricsObjectFirewallsListByFirewallsMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<MetricsObjectFirewallResource> response
-            = manager.metricsObjectFirewalls().listByFirewalls("fn", "hctmjtsgh", com.azure.core.util.Context.NONE);
+            = manager.metricsObjectFirewalls().listByFirewalls("uqlsdx", "qztvx", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("bcbcpz", response.iterator().next().applicationInsightsResourceId());
-        Assertions.assertEquals("rpzeqac", response.iterator().next().applicationInsightsConnectionString());
-        Assertions.assertEquals("dtzmpype", response.iterator().next().panEtag());
+        Assertions.assertEquals("mwwmjswenaww", response.iterator().next().applicationInsightsResourceId());
+        Assertions.assertEquals("me", response.iterator().next().applicationInsightsConnectionString());
+        Assertions.assertEquals("eq", response.iterator().next().panEtag());
     }
 }

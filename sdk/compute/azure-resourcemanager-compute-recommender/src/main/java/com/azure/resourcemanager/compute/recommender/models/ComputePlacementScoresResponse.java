@@ -40,8 +40,8 @@ public interface ComputePlacementScoresResponse {
     Boolean availabilityZones();
 
     /**
-     * Gets the placementScores property: A placement score indicating the likelihood of successfully allocating the
-     * specified Spot VM(s), as well as the expected lifetimes of the Spot VM(s) after allocation.
+     * Gets the placementScores property: Placement scores indicating the likelihood of successfully allocating the
+     * specified regular virtual machines.
      * 
      * @return the placementScores value.
      */

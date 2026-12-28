@@ -11,10 +11,21 @@
 - Validate pagination destinations against the configured endpoint and bind cached authentication challenges to their origin, including during token acquisition.
   Continuation validation now requires absolute HTTP(S) URIs with ASCII (including punycode) hosts and no user information
   or fragment; relative continuations and URL-permissive non-URI forms are no longer accepted.
+  Hostnames with underscores, such as `keyvault_emulator`, are still accepted.
+  Configure reverse proxies to return continuation links with the client-facing scheme, host, and effective port.
 - Isolate cached access tokens by endpoint origin and authentication context when acquisitions fail or are retried.
 - Preserve request-local challenge claims when retrying failed token acquisitions.
 
 ### Other Changes
+
+## 4.13.3 (2026-12-11)
+
+### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-core` from `1.61.0` to version `1.62.0`.
+- Upgraded `azure-core-http-netty` from `1.17.0` to version `1.18.0`.
 
 ## 4.13.1 (2026-11-02)
 

@@ -26,12 +26,15 @@ class AppServiceCertificateImpl
     implements AppServiceCertificate, AppServiceCertificate.Definition {
 
     private final ClientLogger logger = new ClientLogger(getClass());
+    private final Utils.FileDownloader fileDownloader;
 
     private String pfxFileUrl;
     private AppServiceCertificateOrder certificateOrder;
 
-    AppServiceCertificateImpl(String name, CertificateInner innerObject, AppServiceManager manager) {
+    AppServiceCertificateImpl(String name, CertificateInner innerObject, AppServiceManager manager,
+        Utils.FileDownloader fileDownloader) {
         super(name, innerObject, manager);
+        this.fileDownloader = fileDownloader;
     }
 
     @Override
@@ -118,10 +121,9 @@ class AppServiceCertificateImpl
     public Mono<AppServiceCertificate> createResourceAsync() {
         Mono<Void> pfxBytes = Mono.empty();
         if (pfxFileUrl != null) {
-            pfxBytes = Utils.downloadFileAsync(pfxFileUrl, this.manager().httpPipeline()).map(bytes -> {
-                innerModel().withPfxBlob(bytes);
-                return null;
-            });
+            pfxBytes = fileDownloader.downloadFileAsync(pfxFileUrl)
+                .doOnNext(bytes -> innerModel().withPfxBlob(bytes))
+                .then();
         }
         Mono<Void> keyVaultBinding = Mono.empty();
         if (certificateOrder != null) {

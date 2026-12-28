@@ -2,6 +2,8 @@
 // Licensed under the MIT License.
 package com.azure.cosmos.implementation.caches;
 
+import com.azure.cosmos.BridgeInternal;
+import com.azure.cosmos.implementation.DocumentCollection;
 import org.testng.annotations.Test;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -17,6 +19,31 @@ import static org.assertj.core.api.Assertions.assertThat;
 public class AsyncCacheTest {
 
     private static final int TIMEOUT = 2000;
+
+    @Test(groups = "unit")
+    public void metricNameLookupNeverLoadsMetadataOrUsesAReplacedContainer() {
+        AsyncCache<String, DocumentCollection> byId = new AsyncCache<>();
+        AsyncCache<String, DocumentCollection> byName = new AsyncCache<>();
+        RxCollectionCache cache = new RxClientCollectionCache(null, null, null, null, null, byName, byId);
+        String path = "dbs/store/colls/orders";
+        DocumentCollection old = new DocumentCollection();
+        old.setResourceId("old");
+        BridgeInternal.setAltLink(old, path);
+        byId.set("old", old);
+        byName.getAsync(path, null, () -> {
+            throw new AssertionError("A metric lookup must not initiate metadata I/O");
+        });
+        assertThat(cache.getCachedCollectionAtNameOfRid("old")).isNull();
+        byName.set(path, old);
+        assertThat(cache.getCachedCollectionAtNameOfRid("old")).isSameAs(old);
+        DocumentCollection replacement = new DocumentCollection();
+        replacement.setResourceId("new");
+        BridgeInternal.setAltLink(replacement, path);
+        byName.set(path, replacement);
+        byId.set("new", replacement);
+        assertThat(cache.getCachedCollectionAtNameOfRid("old")).isSameAs(replacement);
+        assertThat(cache.getCachedCollectionAtNameOfRid("new")).isSameAs(replacement);
+    }
 
     @Test(groups = { "unit" }, timeOut = TIMEOUT)
     public void getAsync() {

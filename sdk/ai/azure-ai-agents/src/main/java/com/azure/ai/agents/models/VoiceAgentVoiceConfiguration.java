@@ -62,8 +62,9 @@ public class VoiceAgentVoiceConfiguration implements JsonSerializable<VoiceAgent
     private Double voiceTemperature;
 
     /*
-     * The URL of a custom pronunciation lexicon. Applies to `azure-standard`, `azure-custom`, `azure-personal`, and
-     * `avatar-voice-sync`.
+     * The URL of a custom pronunciation lexicon (PLS). Use an HTTPS URL or a base64 data URL, for example
+     * `data:application/pls+xml;base64,<base64-encoded PLS>`. Applies to `azure-standard`, `azure-custom`,
+     * `azure-personal`, and `avatar-voice-sync`.
      */
     @Generated
     private String customLexiconUrl;
@@ -243,7 +244,8 @@ public class VoiceAgentVoiceConfiguration implements JsonSerializable<VoiceAgent
     }
 
     /**
-     * Get the customLexiconUrl property: The URL of a custom pronunciation lexicon. Applies to `azure-standard`,
+     * Get the customLexiconUrl property: The URL of a custom pronunciation lexicon (PLS). Use an HTTPS URL or a base64
+     * data URL, for example `data:application/pls+xml;base64,&lt;base64-encoded PLS&gt;`. Applies to `azure-standard`,
      * `azure-custom`, `azure-personal`, and `avatar-voice-sync`.
      *
      * @return the customLexiconUrl value.
@@ -254,7 +256,8 @@ public class VoiceAgentVoiceConfiguration implements JsonSerializable<VoiceAgent
     }
 
     /**
-     * Set the customLexiconUrl property: The URL of a custom pronunciation lexicon. Applies to `azure-standard`,
+     * Set the customLexiconUrl property: The URL of a custom pronunciation lexicon (PLS). Use an HTTPS URL or a base64
+     * data URL, for example `data:application/pls+xml;base64,&lt;base64-encoded PLS&gt;`. Applies to `azure-standard`,
      * `azure-custom`, `azure-personal`, and `avatar-voice-sync`.
      *
      * @param customLexiconUrl the customLexiconUrl value to set.

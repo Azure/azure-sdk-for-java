@@ -16,7 +16,7 @@ public final class ManagedServiceIdentityTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ManagedServiceIdentity model = BinaryData.fromString(
-            "{\"principalId\":\"939faec1-6666-4d2a-8bcc-8bcff87c73b5\",\"tenantId\":\"55c4d6dd-3262-4d45-a131-8b9e0de8457f\",\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentities\":{\"tmo\":{\"principalId\":\"67e16839-ecf4-4709-8942-4badf73d037b\",\"clientId\":\"980df921-61b4-4f1b-b313-df9ab8d88531\"}}}")
+            "{\"principalId\":\"d3516db4-b669-4fdc-a687-221d2ea356ad\",\"tenantId\":\"941b2bd2-1dd2-4ca1-a6d5-958ffe2d1969\",\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentities\":{\"tmo\":{\"principalId\":\"c710fea0-e3b4-47eb-b868-8a1b3eca0161\",\"clientId\":\"e63d8674-e145-4647-932f-df1cd7ee75e8\"}}}")
             .toObject(ManagedServiceIdentity.class);
         Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED, model.type());
     }

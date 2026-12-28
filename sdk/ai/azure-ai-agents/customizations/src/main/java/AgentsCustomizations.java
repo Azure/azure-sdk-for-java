@@ -198,7 +198,7 @@ public class AgentsCustomizations extends Customization {
             "AgentOptimizationSkillReference", "AgentOptimizationTargetCompletionDataSource",
             "AgentOptimizationTraceConnectionConfiguration", "AgentOptimizationTraceWindow",
             "AgentOptimizationTargetConfiguration", "AgentOptimizationUserConversationSimulationDataSource",
-            "EvaluationVoiceModelConfiguration", "OptimizationContext",
+            "CredentialRule", "EvaluationVoiceModelConfiguration", "OptimizationContext",
             "MemoryItem", "MemoryStoreDefinition",
             "RealtimeClientEvent", "RealtimeConversationItem",
             "RealtimeConversationItemMessage", "RealtimeResponseInputMessage",

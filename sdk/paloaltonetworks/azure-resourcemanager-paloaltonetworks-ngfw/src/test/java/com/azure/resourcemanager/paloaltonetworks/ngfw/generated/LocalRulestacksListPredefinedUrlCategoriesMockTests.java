@@ -21,7 +21,7 @@ import reactor.core.publisher.Mono;
 public final class LocalRulestacksListPredefinedUrlCategoriesMockTests {
     @Test
     public void testListPredefinedUrlCategories() throws Exception {
-        String responseStr = "{\"value\":[{\"action\":\"aevwjcnkot\",\"name\":\"lwuhvajmailfe\"}]}";
+        String responseStr = "{\"value\":[{\"action\":\"pzeqacdldtz\",\"name\":\"pypefcpczshnuq\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,10 +31,10 @@ public final class LocalRulestacksListPredefinedUrlCategoriesMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<PredefinedUrlCategory> response = manager.localRulestacks()
-            .listPredefinedUrlCategories("vn", "gflqqbtnyjp", "lxdbfvabmvms", 1081151366,
+            .listPredefinedUrlCategories("sedveskwxegqphrg", "nzhctmjtsgh", "bcbcpz", 1682130580,
                 com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("aevwjcnkot", response.iterator().next().action());
-        Assertions.assertEquals("lwuhvajmailfe", response.iterator().next().name());
+        Assertions.assertEquals("pzeqacdldtz", response.iterator().next().action());
+        Assertions.assertEquals("pypefcpczshnuq", response.iterator().next().name());
     }
 }

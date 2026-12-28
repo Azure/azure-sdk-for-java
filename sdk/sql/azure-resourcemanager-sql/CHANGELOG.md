@@ -10,6 +10,15 @@
 
 ### Other Changes
 
+## 2.55.2 (2026-12-11)
+
+### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-resourcemanager-resources` from `2.56.1` to version `2.56.2`.
+- Upgraded `azure-resourcemanager-storage` from `2.60.1` to version `2.60.2`.
+
 ## 2.55.1 (2026-11-02)
 
 ### Other Changes

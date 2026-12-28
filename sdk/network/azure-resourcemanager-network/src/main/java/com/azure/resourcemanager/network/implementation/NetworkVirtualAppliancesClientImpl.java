@@ -234,7 +234,7 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    private static final String TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE = "2026-05-01";
+    private static final String TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE = "2026-07-01";
 
     private static final String APPLICATION_JSON = "application/json";
 
@@ -265,7 +265,7 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
             return Mono.error(validationError);
         }
         return withContext(context -> service.getByResourceGroup(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
             networkVirtualApplianceName, expand, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
@@ -296,7 +296,7 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.getByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.getByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkVirtualApplianceName, expand, APPLICATION_JSON,
             context);
     }
@@ -347,7 +347,7 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
             parameters.validate();
         }
         return withContext(context -> service.createOrUpdate(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
             networkVirtualApplianceName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
             () -> this.client.getContext());
     }
@@ -383,7 +383,7 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
             parameters.validate();
         }
         context = this.client.mergeContext(context);
-        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkVirtualApplianceName, APPLICATION_JSON,
             APPLICATION_JSON, parameters, context);
     }
@@ -500,9 +500,10 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
         } else {
             parameters.validate();
         }
-        return withContext(context -> service.updateTags(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-            this.client.getSubscriptionId(), resourceGroupName, networkVirtualApplianceName, APPLICATION_JSON,
-            APPLICATION_JSON, parameters, context), () -> this.client.getContext());
+        return withContext(context -> service.updateTags(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            networkVirtualApplianceName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -536,7 +537,7 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
             parameters.validate();
         }
         context = this.client.mergeContext(context);
-        return service.updateTags(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.updateTags(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkVirtualApplianceName, APPLICATION_JSON,
             APPLICATION_JSON, parameters, context);
     }
@@ -579,7 +580,7 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
             return Mono.error(validationError);
         }
         return withContext(
-            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                 this.client.getSubscriptionId(), resourceGroupName, networkVirtualApplianceName, context),
             () -> this.client.getContext());
     }
@@ -609,7 +610,7 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkVirtualApplianceName, context);
     }
 
@@ -715,7 +716,7 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
         }
         return withContext(
             context -> service
-                .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+                .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                     this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
                 .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
             () -> this.client.getContext());
@@ -744,7 +745,7 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
         }
         context = this.client.mergeContext(context);
         return service
-            .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                 this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
             .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
@@ -801,7 +802,7 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
         }
         return withContext(
             context -> service
-                .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(),
+                .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(),
                     APPLICATION_JSON, context)
                 .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
             () -> this.client.getContext());
@@ -825,7 +826,7 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
         }
         context = this.client.mergeContext(context);
         return service
-            .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(),
+            .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(),
                 APPLICATION_JSON, context)
             .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
@@ -881,7 +882,7 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
         if (networkVirtualApplianceInstanceIds != null) {
             networkVirtualApplianceInstanceIds.validate();
         }
-        return withContext(context -> service.restart(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return withContext(context -> service.restart(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkVirtualApplianceName, APPLICATION_JSON,
             networkVirtualApplianceInstanceIds, context), () -> this.client.getContext());
     }
@@ -918,7 +919,7 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
             networkVirtualApplianceInstanceIds.validate();
         }
         context = this.client.mergeContext(context);
-        return service.restart(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.restart(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkVirtualApplianceName, APPLICATION_JSON,
             networkVirtualApplianceInstanceIds, context);
     }
@@ -1073,7 +1074,7 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
         if (networkVirtualApplianceInstanceIds != null) {
             networkVirtualApplianceInstanceIds.validate();
         }
-        return withContext(context -> service.reimage(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return withContext(context -> service.reimage(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkVirtualApplianceName, APPLICATION_JSON,
             networkVirtualApplianceInstanceIds, context), () -> this.client.getContext());
     }
@@ -1110,7 +1111,7 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
             networkVirtualApplianceInstanceIds.validate();
         }
         context = this.client.mergeContext(context);
-        return service.reimage(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.reimage(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkVirtualApplianceName, APPLICATION_JSON,
             networkVirtualApplianceInstanceIds, context);
     }
@@ -1267,7 +1268,7 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
             request.validate();
         }
         return withContext(context -> service.getBootDiagnosticLogs(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
             networkVirtualApplianceName, APPLICATION_JSON, APPLICATION_JSON, request, context),
             () -> this.client.getContext());
     }
@@ -1303,7 +1304,7 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
             request.validate();
         }
         context = this.client.mergeContext(context);
-        return service.getBootDiagnosticLogs(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.getBootDiagnosticLogs(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkVirtualApplianceName, APPLICATION_JSON,
             APPLICATION_JSON, request, context);
     }
@@ -1423,7 +1424,7 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
             body.validate();
         }
         return withContext(context -> service.prepareMigration(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
             networkVirtualApplianceName, APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
@@ -1459,7 +1460,7 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
             body.validate();
         }
         context = this.client.mergeContext(context);
-        return service.prepareMigration(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.prepareMigration(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkVirtualApplianceName, APPLICATION_JSON, body,
             context);
     }
@@ -1574,7 +1575,7 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
             body.validate();
         }
         return withContext(context -> service.executeMigration(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
             networkVirtualApplianceName, APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
@@ -1610,7 +1611,7 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
             body.validate();
         }
         context = this.client.mergeContext(context);
-        return service.executeMigration(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.executeMigration(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkVirtualApplianceName, APPLICATION_JSON, body,
             context);
     }
@@ -1725,7 +1726,7 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
             body.validate();
         }
         return withContext(context -> service.commitMigration(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
             networkVirtualApplianceName, APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
@@ -1761,7 +1762,7 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
             body.validate();
         }
         context = this.client.mergeContext(context);
-        return service.commitMigration(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.commitMigration(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkVirtualApplianceName, APPLICATION_JSON, body,
             context);
     }
@@ -1871,7 +1872,7 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
             return Mono.error(validationError);
         }
         return withContext(
-            context -> service.abortMigration(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            context -> service.abortMigration(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                 this.client.getSubscriptionId(), resourceGroupName, networkVirtualApplianceName, context),
             () -> this.client.getContext());
     }
@@ -1901,7 +1902,7 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.abortMigration(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.abortMigration(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkVirtualApplianceName, context);
     }
 

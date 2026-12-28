@@ -12,11 +12,11 @@ public final class ClusterEnvironmentEntityTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ClusterEnvironmentEntity model = BinaryData.fromString(
-            "{\"id\":\"vgrvkffo\",\"environment\":\"zh\",\"related\":\"bibgjmfxumv\",\"resource_name\":\"luyovwxnbkfezzx\"}")
+            "{\"id\":\"stmjlxrri\",\"environment\":\"zapeewchpx\",\"related\":\"twkuziycs\",\"resource_name\":\"vu\"}")
             .toObject(ClusterEnvironmentEntity.class);
-        Assertions.assertEquals("vgrvkffo", model.id());
-        Assertions.assertEquals("zh", model.environment());
-        Assertions.assertEquals("bibgjmfxumv", model.related());
-        Assertions.assertEquals("luyovwxnbkfezzx", model.resourceName());
+        Assertions.assertEquals("stmjlxrri", model.id());
+        Assertions.assertEquals("zapeewchpx", model.environment());
+        Assertions.assertEquals("twkuziycs", model.related());
+        Assertions.assertEquals("vu", model.resourceName());
     }
 }

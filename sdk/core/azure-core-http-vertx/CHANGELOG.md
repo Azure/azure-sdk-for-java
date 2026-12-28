@@ -8,6 +8,9 @@
 
 ### Bugs Fixed
 
+- Fixed `IllegalArgumentException: Self-suppression not permitted` thrown on the Vert.x event loop when the connection
+  closes while the request body is written and Vert.x reports the same exception to the request and the response.
+
 ### Other Changes
 
 ## 1.4.0 (2026-12-02)

@@ -653,6 +653,19 @@ public class KeyVaultCredentialPolicyTest {
     }
 
     @SyncAsyncTest
+    public void originMismatchDoesNotEchoNonOriginContextData() {
+        HttpRequest request = new HttpRequest(HttpMethod.GET, "https://vault.example/secrets");
+        Context context = new Context("KeyVaultCredentialPolicyRequestOrigin", "https://vault.example/path?cursor=1");
+        HttpPipeline pipeline = new HttpPipelineBuilder().policies(new KeyVaultCredentialPolicy(credential, false))
+            .httpClient(ignored -> Mono.error(new AssertionError("Invalid origin should not reach transport.")))
+            .build();
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class, () -> SyncAsyncExtension
+            .execute(() -> pipeline.sendSync(request, context), () -> pipeline.send(request, context)));
+        assertEquals("Invalid original request origin.", error.getMessage());
+        assertNull(error.getCause());
+    }
+
+    @SyncAsyncTest
     public void requestReplacementDuringTokenAcquisitionIsRejected() {
         HttpRequest request = new HttpRequest(HttpMethod.GET, "https://kvtest.vault.azure.net/secrets");
         HttpRequest replacement = new HttpRequest(HttpMethod.GET, "https://other.example/secrets");
@@ -669,8 +682,10 @@ public class KeyVaultCredentialPolicyTest {
             return Mono.just(unauthorizedHttpResponseWithHeader);
         }).build();
 
-        assertThrows(IllegalArgumentException.class, () -> SyncAsyncExtension
+        IllegalArgumentException mismatch = assertThrows(IllegalArgumentException.class, () -> SyncAsyncExtension
             .execute(() -> pipeline.sendSync(request, Context.NONE), () -> pipeline.send(request, Context.NONE)));
+        assertEquals("Request origin https://other.example:443 does not match original request origin "
+            + "https://kvtest.vault.azure.net:443.", mismatch.getMessage());
         assertEquals(1, sends.get());
         assertNull(request.getHeaders().getValue(AUTHORIZATION));
         assertNull(replacement.getHeaders().getValue(AUTHORIZATION));

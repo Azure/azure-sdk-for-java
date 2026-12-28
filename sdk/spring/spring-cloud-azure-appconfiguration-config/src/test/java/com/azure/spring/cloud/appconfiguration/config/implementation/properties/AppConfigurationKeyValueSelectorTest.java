@@ -5,6 +5,7 @@ package com.azure.spring.cloud.appconfiguration.config.implementation.properties
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -14,6 +15,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import static com.azure.spring.cloud.appconfiguration.config.implementation.AppConfigurationConstants.EMPTY_LABEL;
 
@@ -56,8 +60,7 @@ public class AppConfigurationKeyValueSelectorTest {
         
         String[] result = selector.getLabelFilter(profiles);
         
-        // Should be reversed: staging, prod, dev
-        assertArrayEquals(new String[]{"staging", "prod", "dev"}, result);
+        assertArrayEquals(new String[]{"dev", "prod", "staging"}, result);
     }
 
     @Test
@@ -78,8 +81,7 @@ public class AppConfigurationKeyValueSelectorTest {
         
         String[] result = selector.getLabelFilter(profiles);
         
-        // Should handle immutable list and return reversed: prod, dev
-        assertArrayEquals(new String[]{"prod", "dev"}, result);
+        assertArrayEquals(new String[]{"dev", "prod"}, result);
     }
 
     @Test
@@ -102,8 +104,7 @@ public class AppConfigurationKeyValueSelectorTest {
         
         String[] result = selector.getLabelFilter(profiles);
         
-        // Should be reversed and trimmed
-        assertArrayEquals(new String[]{"staging", "prod", "dev"}, result);
+        assertArrayEquals(new String[]{"dev", "prod", "staging"}, result);
     }
 
     @Test
@@ -114,8 +115,7 @@ public class AppConfigurationKeyValueSelectorTest {
         
         String[] result = selector.getLabelFilter(profiles);
         
-        // Should include empty label at the end after reversing
-        assertArrayEquals(new String[]{EMPTY_LABEL, "prod", "dev"}, result);
+        assertArrayEquals(new String[]{"dev", "prod", EMPTY_LABEL}, result);
     }
 
     @Test
@@ -126,20 +126,17 @@ public class AppConfigurationKeyValueSelectorTest {
         
         String[] result = selector.getLabelFilter(profiles);
         
-        // Should be reversed and trimmed
-        assertArrayEquals(new String[]{"staging", "prod", "dev"}, result);
+        assertArrayEquals(new String[]{"dev", "prod", "staging"}, result);
     }
 
     @Test
     public void getLabelFilterWithDuplicatesTest() {
-        // Test label filter with duplicates (should be distinct)
         selector.setLabelFilter("dev,prod,dev,staging,prod");
         List<String> profiles = Arrays.asList("ignored");
         
         String[] result = selector.getLabelFilter(profiles);
         
-        // Should be reversed, trimmed, and distinct
-        assertArrayEquals(new String[]{"staging", "prod", "dev"}, result);
+        assertArrayEquals(new String[]{"dev", "prod", "dev", "staging", "prod"}, result);
     }
 
     @Test
@@ -150,8 +147,38 @@ public class AppConfigurationKeyValueSelectorTest {
         
         String[] result = selector.getLabelFilter(profiles);
         
-        // Should match the expected order and duplicates, including EMPTY_LABEL
-        assertArrayEquals(new String[]{EMPTY_LABEL, "prod", EMPTY_LABEL, "dev"}, result);
+        // The trailing empty label has higher priority than its earlier occurrence.
+        assertArrayEquals(new String[]{"dev", EMPTY_LABEL, "prod", EMPTY_LABEL}, result);
+    }
+
+    @ParameterizedTest
+    @MethodSource("sharedLabelResolutionCases")
+    public void configurationAndFeatureFlagLabelsPreserveConfiguredOrder(String labelFilter, String[] expectedLabels) {
+        List<String> profiles = List.of("dev", "prod", "dev");
+        selector.setLabelFilter(labelFilter);
+        FeatureFlagKeyValueSelector featureSelector = new FeatureFlagKeyValueSelector().setLabelFilter(labelFilter);
+
+        assertArrayEquals(expectedLabels, selector.getLabelFilter(profiles));
+        assertArrayEquals(expectedLabels, featureSelector.getLabelFilter(profiles));
+        assertEquals(String.join(",", expectedLabels), featureSelector.getLabelFilterText(profiles));
+        assertEquals(List.of("dev", "prod", "dev"), profiles);
+    }
+
+    private static Stream<Arguments> sharedLabelResolutionCases() {
+        return Stream.of(
+            Arguments.of(null, new String[] { "dev", "prod", "dev" }),
+            Arguments.of("", new String[] { EMPTY_LABEL }),
+            Arguments.of(" ", new String[] { EMPTY_LABEL }),
+            Arguments.of(",dev", new String[] { EMPTY_LABEL, "dev" }),
+            Arguments.of("dev,", new String[] { "dev", EMPTY_LABEL }),
+            Arguments.of("dev,prod,dev", new String[] { "dev", "prod", "dev" }),
+            Arguments.of("prod,dev,prod", new String[] { "prod", "dev", "prod" }),
+            Arguments.of("dev,,prod,", new String[] { "dev", EMPTY_LABEL, "prod", EMPTY_LABEL }),
+            Arguments.of("dev,prod,,,", new String[] { "dev", "prod", EMPTY_LABEL, EMPTY_LABEL, EMPTY_LABEL }),
+            Arguments.of("dev,\0,prod", new String[] { "dev", EMPTY_LABEL, "prod" }),
+            Arguments.of(" dev , prod ,dev", new String[] { "dev", "prod", "dev" }),
+            Arguments.of("dev, ,prod", new String[] { "dev", "", "prod" }),
+            Arguments.of(",,", new String[] { EMPTY_LABEL, EMPTY_LABEL, EMPTY_LABEL }));
     }
 
     @Test
@@ -234,12 +261,12 @@ public class AppConfigurationKeyValueSelectorTest {
         
         // First call with profiles
         String[] profileResult = selector.getLabelFilter(profiles);
-        assertArrayEquals(new String[]{"prod", "dev", "test"}, profileResult);
+        assertArrayEquals(new String[]{"test", "dev", "prod"}, profileResult);
         
         // Then set a custom label filter
         selector.setLabelFilter("custom1, custom2 ,custom3,");
         String[] customResult = selector.getLabelFilter(profiles);
-        assertArrayEquals(new String[]{EMPTY_LABEL, "custom3", "custom2", "custom1"}, customResult);
+        assertArrayEquals(new String[]{"custom1", "custom2", "custom3", EMPTY_LABEL}, customResult);
         
         // Finally set a snapshot (should override everything)
         selector.setSnapshotName("final-snapshot");

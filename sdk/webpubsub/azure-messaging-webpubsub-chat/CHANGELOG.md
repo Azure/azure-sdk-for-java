@@ -1,6 +1,6 @@
 # Release History
 
-## 1.0.0-beta.3 (Unreleased)
+## 1.1.0-beta.1 (Unreleased)
 
 ### Features Added
 
@@ -9,6 +9,12 @@
 ### Bugs Fixed
 
 ### Other Changes
+
+## 1.0.0 (2026-12-21)
+
+### Features Added
+
+- Added support for service API version `2026-11-01`, now the default service version.
 
 - Upgraded `reactor-netty-http` from `1.3.7` to `1.3.9`.
 

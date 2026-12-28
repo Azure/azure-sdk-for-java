@@ -15,50 +15,42 @@ public final class SanClusterNetworkConfigTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SanClusterNetworkConfig model = BinaryData.fromString(
-            "{\"adapterProperties\":{\"priorityValue8021ActionCluster\":1411475506,\"priorityValue8021ActionSmb\":94882707,\"bandwidthPercentageSmb\":1329412149,\"jumboPacket\":172588492},\"adapterIPConfig\":[{\"name\":\"gytguslfead\",\"networkAdapterName\":\"gq\",\"vlanId\":860507177,\"addressPrefix\":\"ejhzisxg\"},{\"name\":\"elolppvksrpqvuj\",\"networkAdapterName\":\"aehtwd\",\"vlanId\":1778813982,\"addressPrefix\":\"swibyr\"},{\"name\":\"l\",\"networkAdapterName\":\"shfwpracstwity\",\"vlanId\":56359046,\"addressPrefix\":\"xccedcpnmdyodn\"},{\"name\":\"xltjcvnhltiu\",\"networkAdapterName\":\"xnavvwxq\",\"vlanId\":165046754,\"addressPrefix\":\"unyowxwl\"}]}")
+            "{\"adapterProperties\":{\"priorityValue8021ActionCluster\":1139569570,\"priorityValue8021ActionSmb\":2134484633,\"bandwidthPercentageSmb\":1895840108,\"jumboPacket\":1526196142},\"adapterIPConfig\":[{\"name\":\"lfoakg\",\"networkAdapterName\":\"fpagaowpulp\",\"vlanId\":987014603,\"addressPrefix\":\"lsyxkqjnsjervt\"},{\"name\":\"gxsds\",\"networkAdapterName\":\"e\",\"vlanId\":1236978734,\"addressPrefix\":\"zkfzbeyv\"}]}")
             .toObject(SanClusterNetworkConfig.class);
-        Assertions.assertEquals(1411475506, model.adapterProperties().priorityValue8021ActionCluster());
-        Assertions.assertEquals(94882707, model.adapterProperties().priorityValue8021ActionSmb());
-        Assertions.assertEquals(1329412149, model.adapterProperties().bandwidthPercentageSmb());
-        Assertions.assertEquals(172588492, model.adapterProperties().jumboPacket());
-        Assertions.assertEquals("gytguslfead", model.adapterIPConfig().get(0).name());
-        Assertions.assertEquals("gq", model.adapterIPConfig().get(0).networkAdapterName());
-        Assertions.assertEquals(860507177, model.adapterIPConfig().get(0).vlanId());
-        Assertions.assertEquals("ejhzisxg", model.adapterIPConfig().get(0).addressPrefix());
+        Assertions.assertEquals(1139569570, model.adapterProperties().priorityValue8021ActionCluster());
+        Assertions.assertEquals(2134484633, model.adapterProperties().priorityValue8021ActionSmb());
+        Assertions.assertEquals(1895840108, model.adapterProperties().bandwidthPercentageSmb());
+        Assertions.assertEquals(1526196142, model.adapterProperties().jumboPacket());
+        Assertions.assertEquals("lfoakg", model.adapterIPConfig().get(0).name());
+        Assertions.assertEquals("fpagaowpulp", model.adapterIPConfig().get(0).networkAdapterName());
+        Assertions.assertEquals(987014603, model.adapterIPConfig().get(0).vlanId());
+        Assertions.assertEquals("lsyxkqjnsjervt", model.adapterIPConfig().get(0).addressPrefix());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         SanClusterNetworkConfig model = new SanClusterNetworkConfig()
-            .withAdapterProperties(new SanAdapterProperties().withPriorityValue8021ActionCluster(1411475506)
-                .withPriorityValue8021ActionSmb(94882707)
-                .withBandwidthPercentageSmb(1329412149)
-                .withJumboPacket(172588492))
+            .withAdapterProperties(new SanAdapterProperties().withPriorityValue8021ActionCluster(1139569570)
+                .withPriorityValue8021ActionSmb(2134484633)
+                .withBandwidthPercentageSmb(1895840108)
+                .withJumboPacket(1526196142))
             .withAdapterIPConfig(Arrays.asList(
-                new SanAdapterIPConfig().withName("gytguslfead")
-                    .withNetworkAdapterName("gq")
-                    .withVlanId(860507177)
-                    .withAddressPrefix("ejhzisxg"),
-                new SanAdapterIPConfig().withName("elolppvksrpqvuj")
-                    .withNetworkAdapterName("aehtwd")
-                    .withVlanId(1778813982)
-                    .withAddressPrefix("swibyr"),
-                new SanAdapterIPConfig().withName("l")
-                    .withNetworkAdapterName("shfwpracstwity")
-                    .withVlanId(56359046)
-                    .withAddressPrefix("xccedcpnmdyodn"),
-                new SanAdapterIPConfig().withName("xltjcvnhltiu")
-                    .withNetworkAdapterName("xnavvwxq")
-                    .withVlanId(165046754)
-                    .withAddressPrefix("unyowxwl")));
+                new SanAdapterIPConfig().withName("lfoakg")
+                    .withNetworkAdapterName("fpagaowpulp")
+                    .withVlanId(987014603)
+                    .withAddressPrefix("lsyxkqjnsjervt"),
+                new SanAdapterIPConfig().withName("gxsds")
+                    .withNetworkAdapterName("e")
+                    .withVlanId(1236978734)
+                    .withAddressPrefix("zkfzbeyv")));
         model = BinaryData.fromObject(model).toObject(SanClusterNetworkConfig.class);
-        Assertions.assertEquals(1411475506, model.adapterProperties().priorityValue8021ActionCluster());
-        Assertions.assertEquals(94882707, model.adapterProperties().priorityValue8021ActionSmb());
-        Assertions.assertEquals(1329412149, model.adapterProperties().bandwidthPercentageSmb());
-        Assertions.assertEquals(172588492, model.adapterProperties().jumboPacket());
-        Assertions.assertEquals("gytguslfead", model.adapterIPConfig().get(0).name());
-        Assertions.assertEquals("gq", model.adapterIPConfig().get(0).networkAdapterName());
-        Assertions.assertEquals(860507177, model.adapterIPConfig().get(0).vlanId());
-        Assertions.assertEquals("ejhzisxg", model.adapterIPConfig().get(0).addressPrefix());
+        Assertions.assertEquals(1139569570, model.adapterProperties().priorityValue8021ActionCluster());
+        Assertions.assertEquals(2134484633, model.adapterProperties().priorityValue8021ActionSmb());
+        Assertions.assertEquals(1895840108, model.adapterProperties().bandwidthPercentageSmb());
+        Assertions.assertEquals(1526196142, model.adapterProperties().jumboPacket());
+        Assertions.assertEquals("lfoakg", model.adapterIPConfig().get(0).name());
+        Assertions.assertEquals("fpagaowpulp", model.adapterIPConfig().get(0).networkAdapterName());
+        Assertions.assertEquals(987014603, model.adapterIPConfig().get(0).vlanId());
+        Assertions.assertEquals("lsyxkqjnsjervt", model.adapterIPConfig().get(0).addressPrefix());
     }
 }

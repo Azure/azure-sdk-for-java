@@ -12,21 +12,21 @@ public final class QosPolicyOverridesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         QosPolicyOverrides model = BinaryData.fromString(
-            "{\"priorityValue8021Action_Cluster\":\"xwabmqoe\",\"priorityValue8021Action_SMB\":\"ifrvtpu\",\"bandwidthPercentage_SMB\":\"jmqlgkfb\"}")
+            "{\"priorityValue8021Action_Cluster\":\"fcktqumiekke\",\"priorityValue8021Action_SMB\":\"ikh\",\"bandwidthPercentage_SMB\":\"fjhdg\"}")
             .toObject(QosPolicyOverrides.class);
-        Assertions.assertEquals("xwabmqoe", model.priorityValue8021ActionCluster());
-        Assertions.assertEquals("ifrvtpu", model.priorityValue8021ActionSmb());
-        Assertions.assertEquals("jmqlgkfb", model.bandwidthPercentageSmb());
+        Assertions.assertEquals("fcktqumiekke", model.priorityValue8021ActionCluster());
+        Assertions.assertEquals("ikh", model.priorityValue8021ActionSmb());
+        Assertions.assertEquals("fjhdg", model.bandwidthPercentageSmb());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        QosPolicyOverrides model = new QosPolicyOverrides().withPriorityValue8021ActionCluster("xwabmqoe")
-            .withPriorityValue8021ActionSmb("ifrvtpu")
-            .withBandwidthPercentageSmb("jmqlgkfb");
+        QosPolicyOverrides model = new QosPolicyOverrides().withPriorityValue8021ActionCluster("fcktqumiekke")
+            .withPriorityValue8021ActionSmb("ikh")
+            .withBandwidthPercentageSmb("fjhdg");
         model = BinaryData.fromObject(model).toObject(QosPolicyOverrides.class);
-        Assertions.assertEquals("xwabmqoe", model.priorityValue8021ActionCluster());
-        Assertions.assertEquals("ifrvtpu", model.priorityValue8021ActionSmb());
-        Assertions.assertEquals("jmqlgkfb", model.bandwidthPercentageSmb());
+        Assertions.assertEquals("fcktqumiekke", model.priorityValue8021ActionCluster());
+        Assertions.assertEquals("ikh", model.priorityValue8021ActionSmb());
+        Assertions.assertEquals("fjhdg", model.bandwidthPercentageSmb());
     }
 }

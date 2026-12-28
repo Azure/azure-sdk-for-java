@@ -13,15 +13,15 @@ public final class EastWestGatewayProfileUpdateTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         EastWestGatewayProfileUpdate model
-            = BinaryData.fromString("{\"visibility\":\"Internal\"}").toObject(EastWestGatewayProfileUpdate.class);
-        Assertions.assertEquals(EastWestGatewayVisibility.INTERNAL, model.visibility());
+            = BinaryData.fromString("{\"visibility\":\"External\"}").toObject(EastWestGatewayProfileUpdate.class);
+        Assertions.assertEquals(EastWestGatewayVisibility.EXTERNAL, model.visibility());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         EastWestGatewayProfileUpdate model
-            = new EastWestGatewayProfileUpdate().withVisibility(EastWestGatewayVisibility.INTERNAL);
+            = new EastWestGatewayProfileUpdate().withVisibility(EastWestGatewayVisibility.EXTERNAL);
         model = BinaryData.fromObject(model).toObject(EastWestGatewayProfileUpdate.class);
-        Assertions.assertEquals(EastWestGatewayVisibility.INTERNAL, model.visibility());
+        Assertions.assertEquals(EastWestGatewayVisibility.EXTERNAL, model.visibility());
     }
 }

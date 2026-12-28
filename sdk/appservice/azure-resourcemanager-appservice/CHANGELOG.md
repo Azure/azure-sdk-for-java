@@ -1,6 +1,6 @@
 # Release History
 
-## 2.58.0-beta.1 (Unreleased)
+## 2.59.0-beta.1 (Unreleased)
 
 ### Features Added
 
@@ -9,6 +9,24 @@
 ### Bugs Fixed
 
 ### Other Changes
+
+## 2.58.0 (2026-12-17)
+
+### Bugs Fixed
+
+- Fixed App Service certificate imports from URLs. The download URL must use HTTPS.
+
+## 2.57.2 (2026-12-11)
+
+### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-resourcemanager-dns` from `2.54.1` to version `2.54.2`.
+- Upgraded `azure-resourcemanager-msi` from `2.55.1` to version `2.55.2`.
+- Upgraded `azure-resourcemanager-keyvault` from `2.57.1` to version `2.57.2`.
+- Upgraded `azure-resourcemanager-resources` from `2.56.1` to version `2.56.2`.
+- Upgraded `azure-resourcemanager-storage` from `2.60.1` to version `2.60.2`.
 
 ## 2.57.1 (2026-11-02)
 

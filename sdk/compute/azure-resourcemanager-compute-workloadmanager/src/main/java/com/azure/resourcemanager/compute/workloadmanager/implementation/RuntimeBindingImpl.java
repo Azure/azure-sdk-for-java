@@ -4,7 +4,6 @@
 
 package com.azure.resourcemanager.compute.workloadmanager.implementation;
 
-import com.azure.core.management.Region;
 import com.azure.core.management.SystemData;
 import com.azure.core.util.Context;
 import com.azure.resourcemanager.compute.workloadmanager.fluent.models.RuntimeBindingInner;
@@ -13,8 +12,6 @@ import com.azure.resourcemanager.compute.workloadmanager.models.RuntimeBindingKi
 import com.azure.resourcemanager.compute.workloadmanager.models.RuntimeBindingProperties;
 import com.azure.resourcemanager.compute.workloadmanager.models.RuntimeBindingUpdate;
 import com.azure.resourcemanager.compute.workloadmanager.models.RuntimeBindingUpdateProperties;
-import java.util.Collections;
-import java.util.Map;
 
 public final class RuntimeBindingImpl implements RuntimeBinding, RuntimeBinding.Definition, RuntimeBinding.Update {
     private RuntimeBindingInner innerObject;
@@ -33,19 +30,6 @@ public final class RuntimeBindingImpl implements RuntimeBinding, RuntimeBinding.
         return this.innerModel().type();
     }
 
-    public String location() {
-        return this.innerModel().location();
-    }
-
-    public Map<String, String> tags() {
-        Map<String, String> inner = this.innerModel().tags();
-        if (inner != null) {
-            return Collections.unmodifiableMap(inner);
-        } else {
-            return Collections.emptyMap();
-        }
-    }
-
     public RuntimeBindingProperties properties() {
         return this.innerModel().properties();
     }
@@ -56,14 +40,6 @@ public final class RuntimeBindingImpl implements RuntimeBinding, RuntimeBinding.
 
     public SystemData systemData() {
         return this.innerModel().systemData();
-    }
-
-    public Region region() {
-        return Region.fromName(this.regionName());
-    }
-
-    public String regionName() {
-        return this.location();
     }
 
     public String resourceGroupName() {
@@ -153,26 +129,6 @@ public final class RuntimeBindingImpl implements RuntimeBinding, RuntimeBinding.
         return this;
     }
 
-    public RuntimeBindingImpl withRegion(Region location) {
-        this.innerModel().withLocation(location.toString());
-        return this;
-    }
-
-    public RuntimeBindingImpl withRegion(String location) {
-        this.innerModel().withLocation(location);
-        return this;
-    }
-
-    public RuntimeBindingImpl withTags(Map<String, String> tags) {
-        if (isInCreateMode()) {
-            this.innerModel().withTags(tags);
-            return this;
-        } else {
-            this.updateProperties.withTags(tags);
-            return this;
-        }
-    }
-
     public RuntimeBindingImpl withProperties(RuntimeBindingProperties properties) {
         this.innerModel().withProperties(properties);
         return this;
@@ -186,9 +142,5 @@ public final class RuntimeBindingImpl implements RuntimeBinding, RuntimeBinding.
     public RuntimeBindingImpl withProperties(RuntimeBindingUpdateProperties properties) {
         this.updateProperties.withProperties(properties);
         return this;
-    }
-
-    private boolean isInCreateMode() {
-        return this.innerModel() == null || this.innerModel().id() == null;
     }
 }

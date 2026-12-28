@@ -11,7 +11,8 @@ public final class SdnPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SdnProperties model = BinaryData
-            .fromString("{\"sdnStatus\":\"Enabled\",\"sdnDomainName\":\"okqtobk\",\"sdnApiAddress\":\"xof\"}")
+            .fromString(
+                "{\"sdnStatus\":\"Unknown\",\"sdnDomainName\":\"reeudzqavb\",\"sdnApiAddress\":\"qmjxlyyzglgouwtl\"}")
             .toObject(SdnProperties.class);
     }
 }

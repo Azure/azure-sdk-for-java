@@ -25,7 +25,7 @@ public final class ComputePlacementScoresPostWithResponseMockTests {
     @Test
     public void testPostWithResponse() throws Exception {
         String responseStr
-            = "{\"desiredLocations\":[\"e\"],\"desiredSizes\":[{\"sku\":\"hb\"},{\"sku\":\"hejjz\"}],\"desiredCount\":873426494,\"availabilityZones\":true,\"placementScores\":[{\"sku\":\"slfhotwm\",\"region\":\"npwlbjnpg\",\"availabilityZone\":\"ftadehxnltyfs\",\"score\":\"RestrictedSkuNotAvailable\",\"placementPreference\":1752385169},{\"sku\":\"esnzwde\",\"region\":\"avo\",\"availabilityZone\":\"zdmohctbqvu\",\"score\":\"High\",\"placementPreference\":1222672575},{\"sku\":\"nvowgujju\",\"region\":\"dkcglhsl\",\"availabilityZone\":\"jdyggdtji\",\"score\":\"DataNotFoundOrStale\",\"placementPreference\":1474231325}]}";
+            = "{\"desiredLocations\":[\"soifiyipjxsqw\",\"gr\",\"bznorcjxvsnby\"],\"desiredSizes\":[{\"sku\":\"nmoc\"},{\"sku\":\"ysh\"},{\"sku\":\"zafb\"}],\"desiredCount\":160493338,\"availabilityZones\":true,\"placementScores\":[{\"sku\":\"qcjm\",\"region\":\"javbqidtqajz\",\"availabilityZone\":\"l\",\"score\":\"High\",\"placementPreference\":1232172587},{\"sku\":\"rlkhbzhfepgzgq\",\"region\":\"zloc\",\"availabilityZone\":\"c\",\"score\":\"High\",\"placementPreference\":1450066184},{\"sku\":\"hbcsgl\",\"region\":\"majtjaod\",\"availabilityZone\":\"bnbdxkqpxokajion\",\"score\":\"InsufficientQuota\",\"placementPreference\":303904596}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -35,25 +35,23 @@ public final class ComputePlacementScoresPostWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         ComputePlacementScoresResponse response = manager.computePlacementScores()
-            .postWithResponse("eallnwsubisnj",
-                new ComputePlacementScoresInput().withDesiredLocations(Arrays.asList("mngnzscxaqw"))
-                    .withDesiredSizes(Arrays.asList(new ResourceSize().withSku("hcbonqvpkvlr"),
-                        new ResourceSize().withSku("jease"), new ResourceSize().withSku("heoflokeyyienjbd"),
-                        new ResourceSize().withSku("tgrhpdjpjumas")))
-                    .withDesiredCount(271162944)
+            .postWithResponse("flnrosfqpteehzz",
+                new ComputePlacementScoresInput().withDesiredLocations(Arrays.asList("yqrimzin"))
+                    .withDesiredSizes(
+                        Arrays.asList(new ResourceSize().withSku("wjdk"), new ResourceSize().withSku("soodqxhcrmnoh")))
+                    .withDesiredCount(1543175438)
                     .withAvailabilityZones(true),
                 com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("e", response.desiredLocations().get(0));
-        Assertions.assertEquals("hb", response.desiredSizes().get(0).sku());
-        Assertions.assertEquals(873426494, response.desiredCount());
+        Assertions.assertEquals("soifiyipjxsqw", response.desiredLocations().get(0));
+        Assertions.assertEquals("nmoc", response.desiredSizes().get(0).sku());
+        Assertions.assertEquals(160493338, response.desiredCount());
         Assertions.assertTrue(response.availabilityZones());
-        Assertions.assertEquals("slfhotwm", response.placementScores().get(0).sku());
-        Assertions.assertEquals("npwlbjnpg", response.placementScores().get(0).region());
-        Assertions.assertEquals("ftadehxnltyfs", response.placementScores().get(0).availabilityZone());
-        Assertions.assertEquals(PlacementScoreValue.RESTRICTED_SKU_NOT_AVAILABLE,
-            response.placementScores().get(0).score());
-        Assertions.assertEquals(1752385169, response.placementScores().get(0).placementPreference());
+        Assertions.assertEquals("qcjm", response.placementScores().get(0).sku());
+        Assertions.assertEquals("javbqidtqajz", response.placementScores().get(0).region());
+        Assertions.assertEquals("l", response.placementScores().get(0).availabilityZone());
+        Assertions.assertEquals(PlacementScoreValue.HIGH, response.placementScores().get(0).score());
+        Assertions.assertEquals(1232172587, response.placementScores().get(0).placementPreference());
     }
 }

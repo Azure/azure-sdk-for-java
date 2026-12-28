@@ -11,12 +11,12 @@ import org.junit.jupiter.api.Assertions;
 public final class ApiKeyOwnerEntityTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        ApiKeyOwnerEntity model = BinaryData
-            .fromString("{\"id\":\"wbxgjvt\",\"related\":\"p\",\"resourceName\":\"szdnr\",\"kind\":\"qguhmuo\"}")
+        ApiKeyOwnerEntity model = BinaryData.fromString(
+            "{\"id\":\"gwdslfhotwm\",\"related\":\"npwlbjnpg\",\"resourceName\":\"ftadehxnltyfs\",\"kind\":\"pusuesn\"}")
             .toObject(ApiKeyOwnerEntity.class);
-        Assertions.assertEquals("wbxgjvt", model.id());
-        Assertions.assertEquals("p", model.related());
-        Assertions.assertEquals("szdnr", model.resourceName());
-        Assertions.assertEquals("qguhmuo", model.kind());
+        Assertions.assertEquals("gwdslfhotwm", model.id());
+        Assertions.assertEquals("npwlbjnpg", model.related());
+        Assertions.assertEquals("ftadehxnltyfs", model.resourceName());
+        Assertions.assertEquals("pusuesn", model.kind());
     }
 }
