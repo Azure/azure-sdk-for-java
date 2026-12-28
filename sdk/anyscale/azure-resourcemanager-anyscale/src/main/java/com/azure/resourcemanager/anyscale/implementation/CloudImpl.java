@@ -85,10 +85,7 @@ public final class CloudImpl implements Cloud, Cloud.Definition, Cloud.Update {
     }
 
     public Cloud create() {
-        this.innerObject = serviceManager.serviceClient()
-            .getClouds()
-            .createOrUpdate(resourceGroupName, cloudName, this.innerModel(), Context.NONE);
-        return this;
+        return this.create(Context.NONE);
     }
 
     public Cloud create(Context context) {
@@ -110,11 +107,7 @@ public final class CloudImpl implements Cloud, Cloud.Definition, Cloud.Update {
     }
 
     public Cloud apply() {
-        this.innerObject = serviceManager.serviceClient()
-            .getClouds()
-            .updateWithResponse(resourceGroupName, cloudName, updateProperties, Context.NONE)
-            .getValue();
-        return this;
+        return this.apply(Context.NONE);
     }
 
     public Cloud apply(Context context) {
@@ -137,11 +130,7 @@ public final class CloudImpl implements Cloud, Cloud.Definition, Cloud.Update {
     }
 
     public Cloud refresh() {
-        this.innerObject = serviceManager.serviceClient()
-            .getClouds()
-            .getByResourceGroupWithResponse(resourceGroupName, cloudName, Context.NONE)
-            .getValue();
-        return this;
+        return this.refresh(Context.NONE);
     }
 
     public Cloud refresh(Context context) {

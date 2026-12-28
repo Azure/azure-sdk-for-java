@@ -7,7 +7,6 @@ package com.azure.resourcemanager.anyscale.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -93,12 +92,8 @@ public final class CloudResourceUpdate implements JsonSerializable<CloudResource
      * @throws IOException If an error occurs while reading the CloudResourceUpdate.
      */
     public static CloudResourceUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CloudResourceUpdate deserializedCloudResourceUpdate = new CloudResourceUpdate();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.anyscale.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CloudResourceUpdate::new, (deserializedCloudResourceUpdate, fieldName, reader) -> {
                 if ("tags".equals(fieldName)) {
                     Map<String, String> tags = reader.readMap(reader1 -> reader1.getString());
                     deserializedCloudResourceUpdate.tags = tags;
@@ -107,9 +102,6 @@ public final class CloudResourceUpdate implements JsonSerializable<CloudResource
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCloudResourceUpdate;
-        });
+            });
     }
 }

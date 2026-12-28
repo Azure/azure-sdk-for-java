@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.anyscale.implementation;
 
+import static com.azure.resourcemanager.anyscale.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.anyscale.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.anyscale.fluent.CloudResourcesClient;
@@ -186,6 +187,8 @@ public final class CloudResourcesClientImpl implements CloudResourcesClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Create or update a cloud resource.
      * 
@@ -201,13 +204,9 @@ public final class CloudResourcesClientImpl implements CloudResourcesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName, String cloudName,
         String cloudResourceName, CloudResourceInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cloudName, cloudResourceName, contentType, accept,
-                resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, cloudName, cloudResourceName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -225,11 +224,7 @@ public final class CloudResourcesClientImpl implements CloudResourcesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String cloudName,
         String cloudResourceName, CloudResourceInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, cloudName, cloudResourceName, contentType, accept,
-            resource, Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, cloudName, cloudResourceName, resource, Context.NONE);
     }
 
     /**
@@ -248,11 +243,9 @@ public final class CloudResourcesClientImpl implements CloudResourcesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String cloudName,
         String cloudResourceName, CloudResourceInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, cloudName, cloudResourceName, contentType, accept,
-            resource, context);
+            this.client.getSubscriptionId(), resourceGroupName, cloudName, cloudResourceName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -276,40 +269,14 @@ public final class CloudResourcesClientImpl implements CloudResourcesClient {
             CloudResourceInner.class, CloudResourceInner.class, this.client.getContext());
     }
 
-    /**
-     * Create or update a cloud resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudName The name of the cloud.
-     * @param cloudResourceName The name of the cloud resource.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of anyscale cloud resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<CloudResourceInner>, CloudResourceInner> beginCreateOrUpdate(String resourceGroupName,
         String cloudName, String cloudResourceName, CloudResourceInner resource) {
-        Response<BinaryData> response
-            = createOrUpdateWithResponse(resourceGroupName, cloudName, cloudResourceName, resource);
-        return this.client.<CloudResourceInner, CloudResourceInner>getLroResult(response, CloudResourceInner.class,
-            CloudResourceInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, cloudName, cloudResourceName, resource, Context.NONE);
     }
 
-    /**
-     * Create or update a cloud resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudName The name of the cloud.
-     * @param cloudResourceName The name of the cloud resource.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of anyscale cloud resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<CloudResourceInner>, CloudResourceInner> beginCreateOrUpdate(String resourceGroupName,
         String cloudName, String cloudResourceName, CloudResourceInner resource, Context context) {
@@ -338,41 +305,19 @@ public final class CloudResourcesClientImpl implements CloudResourcesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create or update a cloud resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudName The name of the cloud.
-     * @param cloudResourceName The name of the cloud resource.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return anyscale cloud resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CloudResourceInner createOrUpdate(String resourceGroupName, String cloudName, String cloudResourceName,
         CloudResourceInner resource) {
-        return beginCreateOrUpdate(resourceGroupName, cloudName, cloudResourceName, resource).getFinalResult();
+        return createOrUpdate(resourceGroupName, cloudName, cloudResourceName, resource, Context.NONE);
     }
 
-    /**
-     * Create or update a cloud resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudName The name of the cloud.
-     * @param cloudResourceName The name of the cloud resource.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return anyscale cloud resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CloudResourceInner createOrUpdate(String resourceGroupName, String cloudName, String cloudResourceName,
         CloudResourceInner resource, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, cloudName, cloudResourceName, resource, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginCreateOrUpdate(resourceGroupName, cloudName, cloudResourceName, resource, context));
     }
 
     /**
@@ -390,13 +335,9 @@ public final class CloudResourcesClientImpl implements CloudResourcesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CloudResourceInner>> updateWithResponseAsync(String resourceGroupName, String cloudName,
         String cloudResourceName, CloudResourceUpdate properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cloudName, cloudResourceName, contentType, accept,
-                properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, cloudName, cloudResourceName, APPLICATION_JSON,
+            APPLICATION_JSON, properties, context), () -> this.client.getContext());
     }
 
     /**
@@ -418,41 +359,16 @@ public final class CloudResourcesClientImpl implements CloudResourcesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Update a cloud resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudName The name of the cloud.
-     * @param cloudResourceName The name of the cloud resource.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return anyscale cloud resource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CloudResourceInner> updateWithResponse(String resourceGroupName, String cloudName,
         String cloudResourceName, CloudResourceUpdate properties, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, cloudName, cloudResourceName, contentType, accept,
-            properties, context);
+            this.client.getSubscriptionId(), resourceGroupName, cloudName, cloudResourceName, APPLICATION_JSON,
+            APPLICATION_JSON, properties, context);
     }
 
-    /**
-     * Update a cloud resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudName The name of the cloud.
-     * @param cloudResourceName The name of the cloud resource.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return anyscale cloud resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CloudResourceInner update(String resourceGroupName, String cloudName, String cloudResourceName,
         CloudResourceUpdate properties) {
@@ -473,10 +389,10 @@ public final class CloudResourcesClientImpl implements CloudResourcesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String cloudName,
         String cloudResourceName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cloudName, cloudResourceName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, cloudName, cloudResourceName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -493,8 +409,7 @@ public final class CloudResourcesClientImpl implements CloudResourcesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String cloudName,
         String cloudResourceName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, cloudName, cloudResourceName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, cloudName, cloudResourceName, Context.NONE);
     }
 
     /**
@@ -536,36 +451,14 @@ public final class CloudResourcesClientImpl implements CloudResourcesClient {
             this.client.getContext());
     }
 
-    /**
-     * Delete a cloud resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudName The name of the cloud.
-     * @param cloudResourceName The name of the cloud resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String cloudName,
         String cloudResourceName) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, cloudName, cloudResourceName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, cloudName, cloudResourceName, Context.NONE);
     }
 
-    /**
-     * Delete a cloud resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudName The name of the cloud.
-     * @param cloudResourceName The name of the cloud resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String cloudName,
         String cloudResourceName, Context context) {
@@ -590,35 +483,16 @@ public final class CloudResourcesClientImpl implements CloudResourcesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete a cloud resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudName The name of the cloud.
-     * @param cloudResourceName The name of the cloud resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String cloudName, String cloudResourceName) {
-        beginDelete(resourceGroupName, cloudName, cloudResourceName).getFinalResult();
+        delete(resourceGroupName, cloudName, cloudResourceName, Context.NONE);
     }
 
-    /**
-     * Delete a cloud resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudName The name of the cloud.
-     * @param cloudResourceName The name of the cloud resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String cloudName, String cloudResourceName, Context context) {
-        beginDelete(resourceGroupName, cloudName, cloudResourceName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(resourceGroupName, cloudName, cloudResourceName, context));
     }
 
     /**
@@ -635,11 +509,9 @@ public final class CloudResourcesClientImpl implements CloudResourcesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CloudResourceInner>> getWithResponseAsync(String resourceGroupName, String cloudName,
         String cloudResourceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cloudName, cloudResourceName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, cloudName, cloudResourceName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -659,37 +531,15 @@ public final class CloudResourcesClientImpl implements CloudResourcesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a cloud resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudName The name of the cloud.
-     * @param cloudResourceName The name of the cloud resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a cloud resource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CloudResourceInner> getWithResponse(String resourceGroupName, String cloudName,
         String cloudResourceName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, cloudName, cloudResourceName, accept, context);
+            resourceGroupName, cloudName, cloudResourceName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a cloud resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudName The name of the cloud.
-     * @param cloudResourceName The name of the cloud resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a cloud resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CloudResourceInner get(String resourceGroupName, String cloudName, String cloudResourceName) {
         return getWithResponse(resourceGroupName, cloudName, cloudResourceName, Context.NONE).getValue();
@@ -709,13 +559,12 @@ public final class CloudResourcesClientImpl implements CloudResourcesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CloudResourceInner>> listByResourceGroupSinglePageAsync(String resourceGroupName,
         String cloudName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cloudName, accept, context))
-            .<PagedResponse<CloudResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, cloudName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -739,27 +588,6 @@ public final class CloudResourcesClientImpl implements CloudResourcesClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param cloudName The name of the cloud.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a CloudResource list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<CloudResourceInner> listByResourceGroupSinglePage(String resourceGroupName,
-        String cloudName) {
-        final String accept = "application/json";
-        Response<CloudResourceListResult> res
-            = service.listByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cloudName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List cloud resources by resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudName The name of the cloud.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -769,41 +597,19 @@ public final class CloudResourcesClientImpl implements CloudResourcesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<CloudResourceInner> listByResourceGroupSinglePage(String resourceGroupName, String cloudName,
         Context context) {
-        final String accept = "application/json";
         Response<CloudResourceListResult> res
             = service.listByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cloudName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, cloudName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List cloud resources by resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudName The name of the cloud.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a CloudResource list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<CloudResourceInner> listByResourceGroup(String resourceGroupName, String cloudName) {
-        return new PagedIterable<>(() -> listByResourceGroupSinglePage(resourceGroupName, cloudName),
-            nextLink -> listByResourceGroupNextSinglePage(nextLink));
+        return listByResourceGroup(resourceGroupName, cloudName, Context.NONE);
     }
 
-    /**
-     * List cloud resources by resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudName The name of the cloud.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a CloudResource list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<CloudResourceInner> listByResourceGroup(String resourceGroupName, String cloudName,
         Context context) {
@@ -823,13 +629,10 @@ public final class CloudResourcesClientImpl implements CloudResourcesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CloudResourceInner>> listByResourceGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<CloudResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -843,11 +646,7 @@ public final class CloudResourcesClientImpl implements CloudResourcesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<CloudResourceInner> listByResourceGroupNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<CloudResourceListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByResourceGroupNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -862,10 +661,8 @@ public final class CloudResourcesClientImpl implements CloudResourcesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<CloudResourceInner> listByResourceGroupNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<CloudResourceListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

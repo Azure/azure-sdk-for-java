@@ -67,10 +67,7 @@ public final class JobImpl implements Job, Job.Definition, Job.Update {
     }
 
     public Job create() {
-        this.innerObject = serviceManager.serviceClient()
-            .getJobs()
-            .createOrUpdate(resourceGroupName, cloudName, projectName, jobName, this.innerModel(), Context.NONE);
-        return this;
+        return this.create(Context.NONE);
     }
 
     public Job create(Context context) {
@@ -92,11 +89,7 @@ public final class JobImpl implements Job, Job.Definition, Job.Update {
     }
 
     public Job apply() {
-        this.innerObject = serviceManager.serviceClient()
-            .getJobs()
-            .updateWithResponse(resourceGroupName, cloudName, projectName, jobName, updateProperties, Context.NONE)
-            .getValue();
-        return this;
+        return this.apply(Context.NONE);
     }
 
     public Job apply(Context context) {
@@ -125,11 +118,7 @@ public final class JobImpl implements Job, Job.Definition, Job.Update {
     }
 
     public Job refresh() {
-        this.innerObject = serviceManager.serviceClient()
-            .getJobs()
-            .getWithResponse(resourceGroupName, cloudName, projectName, jobName, Context.NONE)
-            .getValue();
-        return this;
+        return this.refresh(Context.NONE);
     }
 
     public Job refresh(Context context) {

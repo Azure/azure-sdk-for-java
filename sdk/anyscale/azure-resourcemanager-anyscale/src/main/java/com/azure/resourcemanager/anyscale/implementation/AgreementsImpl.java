@@ -43,8 +43,7 @@ public final class AgreementsImpl implements Agreements {
     }
 
     public PagedIterable<Agreement> list() {
-        PagedIterable<AgreementInner> inner = this.serviceClient().list();
-        return ResourceManagerUtils.mapPage(inner, inner1 -> new AgreementImpl(inner1, this.manager()));
+        return this.list(Context.NONE);
     }
 
     public PagedIterable<Agreement> list(Context context) {
@@ -57,46 +56,28 @@ public final class AgreementsImpl implements Agreements {
     }
 
     public void delete(String agreementName) {
-        this.serviceClient().delete(agreementName);
+        this.deleteWithResponse(agreementName, Context.NONE);
     }
 
     public Agreement getById(String id) {
-        String agreementName = ResourceManagerUtils.getValueFromIdByParameterName(id,
-            "/subscriptions/{subscriptionId}/providers/Anyscale.Platform/agreements/{agreementName}", "agreementName");
-        if (agreementName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'agreements'.", id)));
-        }
-        return this.getWithResponse(agreementName, Context.NONE).getValue();
+        return this.getByIdWithResponse(id, Context.NONE).getValue();
     }
 
     public Response<Agreement> getByIdWithResponse(String id, Context context) {
-        String agreementName = ResourceManagerUtils.getValueFromIdByParameterName(id,
-            "/subscriptions/{subscriptionId}/providers/Anyscale.Platform/agreements/{agreementName}", "agreementName");
-        if (agreementName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'agreements'.", id)));
-        }
+        String agreementName = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
+            "/subscriptions/{subscriptionId}/providers/Anyscale.Platform/agreements/{agreementName}", "agreementName",
+            "agreements", LOGGER);
         return this.getWithResponse(agreementName, context);
     }
 
     public void deleteById(String id) {
-        String agreementName = ResourceManagerUtils.getValueFromIdByParameterName(id,
-            "/subscriptions/{subscriptionId}/providers/Anyscale.Platform/agreements/{agreementName}", "agreementName");
-        if (agreementName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'agreements'.", id)));
-        }
-        this.deleteWithResponse(agreementName, Context.NONE);
+        this.deleteByIdWithResponse(id, Context.NONE);
     }
 
     public Response<Void> deleteByIdWithResponse(String id, Context context) {
-        String agreementName = ResourceManagerUtils.getValueFromIdByParameterName(id,
-            "/subscriptions/{subscriptionId}/providers/Anyscale.Platform/agreements/{agreementName}", "agreementName");
-        if (agreementName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'agreements'.", id)));
-        }
+        String agreementName = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
+            "/subscriptions/{subscriptionId}/providers/Anyscale.Platform/agreements/{agreementName}", "agreementName",
+            "agreements", LOGGER);
         return this.deleteWithResponse(agreementName, context);
     }
 

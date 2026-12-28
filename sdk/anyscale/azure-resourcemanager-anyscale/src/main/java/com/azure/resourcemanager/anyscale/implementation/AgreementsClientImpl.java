@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.anyscale.implementation;
 
+import static com.azure.resourcemanager.anyscale.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.anyscale.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,12 +25,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.anyscale.fluent.AgreementsClient;
 import com.azure.resourcemanager.anyscale.fluent.models.AgreementInner;
 import com.azure.resourcemanager.anyscale.implementation.models.AgreementListResult;
@@ -148,6 +149,8 @@ public final class AgreementsClientImpl implements AgreementsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get an agreement. Returns the catalog entry (status "Pending") until accepted, then the full signed record.
      * 
@@ -159,11 +162,10 @@ public final class AgreementsClientImpl implements AgreementsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AgreementInner>> getWithResponseAsync(String agreementName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), agreementName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), agreementName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -180,32 +182,14 @@ public final class AgreementsClientImpl implements AgreementsClient {
         return getWithResponseAsync(agreementName).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get an agreement. Returns the catalog entry (status "Pending") until accepted, then the full signed record.
-     * 
-     * @param agreementName The name that uniquely identifies the agreement (e.g. "default" for the primary terms).
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an agreement along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AgreementInner> getWithResponse(String agreementName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            agreementName, accept, context);
+            agreementName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get an agreement. Returns the catalog entry (status "Pending") until accepted, then the full signed record.
-     * 
-     * @param agreementName The name that uniquely identifies the agreement (e.g. "default" for the primary terms).
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an agreement.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AgreementInner get(String agreementName) {
         return getWithResponse(agreementName, Context.NONE).getValue();
@@ -221,13 +205,12 @@ public final class AgreementsClientImpl implements AgreementsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AgreementInner>> listSinglePageAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), accept, context))
-            .<PagedResponse<AgreementInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -246,22 +229,6 @@ public final class AgreementsClientImpl implements AgreementsClient {
     /**
      * List the agreements available to the subscription.
      * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Agreement list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<AgreementInner> listSinglePage() {
-        final String accept = "application/json";
-        Response<AgreementListResult> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List the agreements available to the subscription.
-     * 
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -270,34 +237,18 @@ public final class AgreementsClientImpl implements AgreementsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AgreementInner> listSinglePage(Context context) {
-        final String accept = "application/json";
         Response<AgreementListResult> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getSubscriptionId(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List the agreements available to the subscription.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Agreement list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AgreementInner> list() {
-        return new PagedIterable<>(() -> listSinglePage(), nextLink -> listBySubscriptionNextSinglePage(nextLink));
+        return list(Context.NONE);
     }
 
-    /**
-     * List the agreements available to the subscription.
-     * 
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Agreement list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AgreementInner> list(Context context) {
         return new PagedIterable<>(() -> listSinglePage(context),
@@ -320,12 +271,10 @@ public final class AgreementsClientImpl implements AgreementsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AgreementInner>> createOrUpdateWithResponseAsync(String agreementName,
         AgreementInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), agreementName, contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), agreementName, APPLICATION_JSON, APPLICATION_JSON, resource, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -347,42 +296,15 @@ public final class AgreementsClientImpl implements AgreementsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Sign the agreement via PUT. The request body is intentionally empty -- send `{"properties": {}}`. Every agreement
-     * property is RP-managed and read-only, so any value supplied in the body is ignored; the accepting identity is
-     * taken from the ARM caller token, not the payload. Idempotent -- PUT-ting an already-Active agreement is a no-op.
-     * 
-     * @param agreementName The name that uniquely identifies the agreement (e.g. "default" for the primary terms).
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an Anyscale on Azure terms and conditions that a subscription must accept before Anyscale resources can
-     * be provisioned along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AgreementInner> createOrUpdateWithResponse(String agreementName, AgreementInner resource,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), agreementName, contentType, accept, resource, context);
+            this.client.getSubscriptionId(), agreementName, APPLICATION_JSON, APPLICATION_JSON, resource, context);
     }
 
-    /**
-     * Sign the agreement via PUT. The request body is intentionally empty -- send `{"properties": {}}`. Every agreement
-     * property is RP-managed and read-only, so any value supplied in the body is ignored; the accepting identity is
-     * taken from the ARM caller token, not the payload. Idempotent -- PUT-ting an already-Active agreement is a no-op.
-     * 
-     * @param agreementName The name that uniquely identifies the agreement (e.g. "default" for the primary terms).
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an Anyscale on Azure terms and conditions that a subscription must accept before Anyscale resources can
-     * be provisioned.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AgreementInner createOrUpdate(String agreementName, AgreementInner resource) {
         return createOrUpdateWithResponse(agreementName, resource, Context.NONE).getValue();
@@ -402,10 +324,8 @@ public final class AgreementsClientImpl implements AgreementsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String agreementName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), agreementName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), agreementName, context), () -> this.client.getContext());
     }
 
     /**
@@ -425,36 +345,14 @@ public final class AgreementsClientImpl implements AgreementsClient {
         return deleteWithResponseAsync(agreementName).flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Revoke the subscription's acceptance of the agreement. Refused (rejected at validation, before begin) while the
-     * subscription still has active Anyscale clouds, since those clouds depend on the accepted agreement -- delete the
-     * clouds first. Once permitted, the catalog entry persists (a subsequent GET returns status "Pending") and only the
-     * signed record is removed; idempotent.
-     * 
-     * @param agreementName The name that uniquely identifies the agreement (e.g. "default" for the primary terms).
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String agreementName, Context context) {
         return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), agreementName, context);
     }
 
-    /**
-     * Revoke the subscription's acceptance of the agreement. Refused (rejected at validation, before begin) while the
-     * subscription still has active Anyscale clouds, since those clouds depend on the accepted agreement -- delete the
-     * clouds first. Once permitted, the catalog entry persists (a subsequent GET returns status "Pending") and only the
-     * signed record is removed; idempotent.
-     * 
-     * @param agreementName The name that uniquely identifies the agreement (e.g. "default" for the primary terms).
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String agreementName) {
         deleteWithResponse(agreementName, Context.NONE);
@@ -472,13 +370,10 @@ public final class AgreementsClientImpl implements AgreementsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AgreementInner>> listBySubscriptionNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<AgreementInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -492,11 +387,7 @@ public final class AgreementsClientImpl implements AgreementsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AgreementInner> listBySubscriptionNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<AgreementListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listBySubscriptionNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -511,10 +402,8 @@ public final class AgreementsClientImpl implements AgreementsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AgreementInner> listBySubscriptionNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<AgreementListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

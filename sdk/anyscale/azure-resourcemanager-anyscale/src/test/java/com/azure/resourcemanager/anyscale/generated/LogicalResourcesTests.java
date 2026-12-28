@@ -13,25 +13,25 @@ public final class LogicalResourcesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         LogicalResources model = BinaryData.fromString(
-            "{\"cpu\":1354236884708614645,\"gpu\":54169882983487255,\"memory\":6778562451936395688,\"objectStoreMemory\":131133871653701525,\"customResources\":{}}")
+            "{\"cpu\":2762302346763758082,\"gpu\":2851326765545975201,\"memory\":3602555477170687906,\"objectStoreMemory\":7412584900785787675,\"customResources\":{}}")
             .toObject(LogicalResources.class);
-        Assertions.assertEquals(1354236884708614645L, model.cpu());
-        Assertions.assertEquals(54169882983487255L, model.gpu());
-        Assertions.assertEquals(6778562451936395688L, model.memory());
-        Assertions.assertEquals(131133871653701525L, model.objectStoreMemory());
+        Assertions.assertEquals(2762302346763758082L, model.cpu());
+        Assertions.assertEquals(2851326765545975201L, model.gpu());
+        Assertions.assertEquals(3602555477170687906L, model.memory());
+        Assertions.assertEquals(7412584900785787675L, model.objectStoreMemory());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        LogicalResources model = new LogicalResources().withCpu(1354236884708614645L)
-            .withGpu(54169882983487255L)
-            .withMemory(6778562451936395688L)
-            .withObjectStoreMemory(131133871653701525L)
+        LogicalResources model = new LogicalResources().withCpu(2762302346763758082L)
+            .withGpu(2851326765545975201L)
+            .withMemory(3602555477170687906L)
+            .withObjectStoreMemory(7412584900785787675L)
             .withCustomResources(new LogicalResourcesCustomResources());
         model = BinaryData.fromObject(model).toObject(LogicalResources.class);
-        Assertions.assertEquals(1354236884708614645L, model.cpu());
-        Assertions.assertEquals(54169882983487255L, model.gpu());
-        Assertions.assertEquals(6778562451936395688L, model.memory());
-        Assertions.assertEquals(131133871653701525L, model.objectStoreMemory());
+        Assertions.assertEquals(2762302346763758082L, model.cpu());
+        Assertions.assertEquals(2851326765545975201L, model.gpu());
+        Assertions.assertEquals(3602555477170687906L, model.memory());
+        Assertions.assertEquals(7412584900785787675L, model.objectStoreMemory());
     }
 }

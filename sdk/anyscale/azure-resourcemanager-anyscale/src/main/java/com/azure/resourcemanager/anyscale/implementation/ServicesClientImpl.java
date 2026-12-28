@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.anyscale.implementation;
 
+import static com.azure.resourcemanager.anyscale.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.anyscale.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.anyscale.fluent.ServicesClient;
@@ -187,6 +188,8 @@ public final class ServicesClientImpl implements ServicesClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets a service.
      * 
@@ -202,10 +205,9 @@ public final class ServicesClientImpl implements ServicesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ServiceInner>> getWithResponseAsync(String resourceGroupName, String cloudName,
         String projectName, String serviceName) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, cloudName, projectName, serviceName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, cloudName, projectName, serviceName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -227,39 +229,15 @@ public final class ServicesClientImpl implements ServicesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets a service.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudName The name of the cloud.
-     * @param projectName The name of the project.
-     * @param serviceName The name of the Anyscale service.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a service along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ServiceInner> getWithResponse(String resourceGroupName, String cloudName, String projectName,
         String serviceName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, cloudName, projectName, serviceName, accept, context);
+            resourceGroupName, cloudName, projectName, serviceName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets a service.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudName The name of the cloud.
-     * @param projectName The name of the project.
-     * @param serviceName The name of the Anyscale service.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a service.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ServiceInner get(String resourceGroupName, String cloudName, String projectName, String serviceName) {
         return getWithResponse(resourceGroupName, cloudName, projectName, serviceName, Context.NONE).getValue();
@@ -282,13 +260,9 @@ public final class ServicesClientImpl implements ServicesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName, String cloudName,
         String projectName, String serviceName, ServiceInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cloudName, projectName, serviceName, contentType,
-                accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, cloudName, projectName, serviceName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -307,11 +281,8 @@ public final class ServicesClientImpl implements ServicesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String cloudName,
         String projectName, String serviceName, ServiceInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, cloudName, projectName, serviceName, contentType,
-            accept, resource, Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, cloudName, projectName, serviceName, resource,
+            Context.NONE);
     }
 
     /**
@@ -331,11 +302,9 @@ public final class ServicesClientImpl implements ServicesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String cloudName,
         String projectName, String serviceName, ServiceInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, cloudName, projectName, serviceName, contentType,
-            accept, resource, context);
+            this.client.getSubscriptionId(), resourceGroupName, cloudName, projectName, serviceName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -360,42 +329,14 @@ public final class ServicesClientImpl implements ServicesClient {
             ServiceInner.class, ServiceInner.class, this.client.getContext());
     }
 
-    /**
-     * Creates or updates a service.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudName The name of the cloud.
-     * @param projectName The name of the project.
-     * @param serviceName The name of the Anyscale service.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of an Anyscale service that serves Ray Serve applications.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ServiceInner>, ServiceInner> beginCreateOrUpdate(String resourceGroupName,
         String cloudName, String projectName, String serviceName, ServiceInner resource) {
-        Response<BinaryData> response
-            = createOrUpdateWithResponse(resourceGroupName, cloudName, projectName, serviceName, resource);
-        return this.client.<ServiceInner, ServiceInner>getLroResult(response, ServiceInner.class, ServiceInner.class,
-            Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, cloudName, projectName, serviceName, resource, Context.NONE);
     }
 
-    /**
-     * Creates or updates a service.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudName The name of the cloud.
-     * @param projectName The name of the project.
-     * @param serviceName The name of the Anyscale service.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of an Anyscale service that serves Ray Serve applications.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ServiceInner>, ServiceInner> beginCreateOrUpdate(String resourceGroupName,
         String cloudName, String projectName, String serviceName, ServiceInner resource, Context context) {
@@ -425,44 +366,19 @@ public final class ServicesClientImpl implements ServicesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Creates or updates a service.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudName The name of the cloud.
-     * @param projectName The name of the project.
-     * @param serviceName The name of the Anyscale service.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an Anyscale service that serves Ray Serve applications.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ServiceInner createOrUpdate(String resourceGroupName, String cloudName, String projectName,
         String serviceName, ServiceInner resource) {
-        return beginCreateOrUpdate(resourceGroupName, cloudName, projectName, serviceName, resource).getFinalResult();
+        return createOrUpdate(resourceGroupName, cloudName, projectName, serviceName, resource, Context.NONE);
     }
 
-    /**
-     * Creates or updates a service.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudName The name of the cloud.
-     * @param projectName The name of the project.
-     * @param serviceName The name of the Anyscale service.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an Anyscale service that serves Ray Serve applications.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ServiceInner createOrUpdate(String resourceGroupName, String cloudName, String projectName,
         String serviceName, ServiceInner resource, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, cloudName, projectName, serviceName, resource, context)
-            .getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginCreateOrUpdate(resourceGroupName, cloudName, projectName, serviceName, resource, context));
     }
 
     /**
@@ -482,13 +398,9 @@ public final class ServicesClientImpl implements ServicesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ServiceInner>> updateWithResponseAsync(String resourceGroupName, String cloudName,
         String projectName, String serviceName, ServiceUpdate properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cloudName, projectName, serviceName, contentType,
-                accept, properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, cloudName, projectName, serviceName, APPLICATION_JSON,
+            APPLICATION_JSON, properties, context), () -> this.client.getContext());
     }
 
     /**
@@ -511,43 +423,16 @@ public final class ServicesClientImpl implements ServicesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Updates a service.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudName The name of the cloud.
-     * @param projectName The name of the project.
-     * @param serviceName The name of the Anyscale service.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an Anyscale service that serves Ray Serve applications along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ServiceInner> updateWithResponse(String resourceGroupName, String cloudName, String projectName,
         String serviceName, ServiceUpdate properties, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, cloudName, projectName, serviceName, contentType,
-            accept, properties, context);
+            this.client.getSubscriptionId(), resourceGroupName, cloudName, projectName, serviceName, APPLICATION_JSON,
+            APPLICATION_JSON, properties, context);
     }
 
-    /**
-     * Updates a service.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudName The name of the cloud.
-     * @param projectName The name of the project.
-     * @param serviceName The name of the Anyscale service.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an Anyscale service that serves Ray Serve applications.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ServiceInner update(String resourceGroupName, String cloudName, String projectName, String serviceName,
         ServiceUpdate properties) {
@@ -570,10 +455,10 @@ public final class ServicesClientImpl implements ServicesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String cloudName,
         String projectName, String serviceName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cloudName, projectName, serviceName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, cloudName, projectName, serviceName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -591,8 +476,7 @@ public final class ServicesClientImpl implements ServicesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String cloudName, String projectName,
         String serviceName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, cloudName, projectName, serviceName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, cloudName, projectName, serviceName, Context.NONE);
     }
 
     /**
@@ -636,38 +520,14 @@ public final class ServicesClientImpl implements ServicesClient {
             this.client.getContext());
     }
 
-    /**
-     * Deletes a service.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudName The name of the cloud.
-     * @param projectName The name of the project.
-     * @param serviceName The name of the Anyscale service.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String cloudName,
         String projectName, String serviceName) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, cloudName, projectName, serviceName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, cloudName, projectName, serviceName, Context.NONE);
     }
 
-    /**
-     * Deletes a service.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudName The name of the cloud.
-     * @param projectName The name of the project.
-     * @param serviceName The name of the Anyscale service.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String cloudName,
         String projectName, String serviceName, Context context) {
@@ -694,38 +554,18 @@ public final class ServicesClientImpl implements ServicesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Deletes a service.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudName The name of the cloud.
-     * @param projectName The name of the project.
-     * @param serviceName The name of the Anyscale service.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String cloudName, String projectName, String serviceName) {
-        beginDelete(resourceGroupName, cloudName, projectName, serviceName).getFinalResult();
+        delete(resourceGroupName, cloudName, projectName, serviceName, Context.NONE);
     }
 
-    /**
-     * Deletes a service.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudName The name of the cloud.
-     * @param projectName The name of the project.
-     * @param serviceName The name of the Anyscale service.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String cloudName, String projectName, String serviceName,
         Context context) {
-        beginDelete(resourceGroupName, cloudName, projectName, serviceName, context).getFinalResult();
+        this.client
+            .getLroFinalResultOrError(beginDelete(resourceGroupName, cloudName, projectName, serviceName, context));
     }
 
     /**
@@ -743,13 +583,11 @@ public final class ServicesClientImpl implements ServicesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ServiceInner>> listByResourceGroupSinglePageAsync(String resourceGroupName,
         String cloudName, String projectName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cloudName, projectName, accept, context))
-            .<PagedResponse<ServiceInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, cloudName, projectName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -776,28 +614,6 @@ public final class ServicesClientImpl implements ServicesClient {
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param cloudName The name of the cloud.
      * @param projectName The name of the project.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Service list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ServiceInner> listByResourceGroupSinglePage(String resourceGroupName, String cloudName,
-        String projectName) {
-        final String accept = "application/json";
-        Response<ServiceListResult> res
-            = service.listByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cloudName, projectName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Lists services in a project.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudName The name of the cloud.
-     * @param projectName The name of the project.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -807,44 +623,20 @@ public final class ServicesClientImpl implements ServicesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ServiceInner> listByResourceGroupSinglePage(String resourceGroupName, String cloudName,
         String projectName, Context context) {
-        final String accept = "application/json";
         Response<ServiceListResult> res
             = service.listByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cloudName, projectName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, cloudName, projectName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Lists services in a project.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudName The name of the cloud.
-     * @param projectName The name of the project.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Service list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ServiceInner> listByResourceGroup(String resourceGroupName, String cloudName,
         String projectName) {
-        return new PagedIterable<>(() -> listByResourceGroupSinglePage(resourceGroupName, cloudName, projectName),
-            nextLink -> listByResourceGroupNextSinglePage(nextLink));
+        return listByResourceGroup(resourceGroupName, cloudName, projectName, Context.NONE);
     }
 
-    /**
-     * Lists services in a project.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudName The name of the cloud.
-     * @param projectName The name of the project.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Service list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ServiceInner> listByResourceGroup(String resourceGroupName, String cloudName,
         String projectName, Context context) {
@@ -865,13 +657,10 @@ public final class ServicesClientImpl implements ServicesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ServiceInner>> listByResourceGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ServiceInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -885,11 +674,7 @@ public final class ServicesClientImpl implements ServicesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ServiceInner> listByResourceGroupNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<ServiceListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByResourceGroupNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -904,10 +689,8 @@ public final class ServicesClientImpl implements ServicesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ServiceInner> listByResourceGroupNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ServiceListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

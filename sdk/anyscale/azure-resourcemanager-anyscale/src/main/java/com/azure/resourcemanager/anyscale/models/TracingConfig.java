@@ -7,7 +7,6 @@ package com.azure.resourcemanager.anyscale.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -126,12 +125,8 @@ public final class TracingConfig implements JsonSerializable<TracingConfig> {
      * @throws IOException If an error occurs while reading the TracingConfig.
      */
     public static TracingConfig fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            TracingConfig deserializedTracingConfig = new TracingConfig();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.anyscale.implementation.ResourceManagerUtils.readObject(jsonReader,
+            TracingConfig::new, (deserializedTracingConfig, fieldName, reader) -> {
                 if ("enabled".equals(fieldName)) {
                     deserializedTracingConfig.enabled = reader.getNullable(JsonReader::getBoolean);
                 } else if ("exporterImportPath".equals(fieldName)) {
@@ -141,9 +136,6 @@ public final class TracingConfig implements JsonSerializable<TracingConfig> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedTracingConfig;
-        });
+            });
     }
 }

@@ -64,10 +64,7 @@ public final class ContainerImageImpl implements ContainerImage, ContainerImage.
     }
 
     public ContainerImage create() {
-        this.innerObject = serviceManager.serviceClient()
-            .getContainerImages()
-            .createOrUpdate(resourceGroupName, cloudName, containerImageName, this.innerModel(), Context.NONE);
-        return this;
+        return this.create(Context.NONE);
     }
 
     public ContainerImage create(Context context) {
@@ -89,11 +86,7 @@ public final class ContainerImageImpl implements ContainerImage, ContainerImage.
     }
 
     public ContainerImage apply() {
-        this.innerObject = serviceManager.serviceClient()
-            .getContainerImages()
-            .updateWithResponse(resourceGroupName, cloudName, containerImageName, updateProperties, Context.NONE)
-            .getValue();
-        return this;
+        return this.apply(Context.NONE);
     }
 
     public ContainerImage apply(Context context) {
@@ -120,11 +113,7 @@ public final class ContainerImageImpl implements ContainerImage, ContainerImage.
     }
 
     public ContainerImage refresh() {
-        this.innerObject = serviceManager.serviceClient()
-            .getContainerImages()
-            .getWithResponse(resourceGroupName, cloudName, containerImageName, Context.NONE)
-            .getValue();
-        return this;
+        return this.refresh(Context.NONE);
     }
 
     public ContainerImage refresh(Context context) {

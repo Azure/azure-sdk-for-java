@@ -88,10 +88,7 @@ public final class CloudResourceImpl implements CloudResource, CloudResource.Def
     }
 
     public CloudResource create() {
-        this.innerObject = serviceManager.serviceClient()
-            .getCloudResources()
-            .createOrUpdate(resourceGroupName, cloudName, cloudResourceName, this.innerModel(), Context.NONE);
-        return this;
+        return this.create(Context.NONE);
     }
 
     public CloudResource create(Context context) {
@@ -113,11 +110,7 @@ public final class CloudResourceImpl implements CloudResource, CloudResource.Def
     }
 
     public CloudResource apply() {
-        this.innerObject = serviceManager.serviceClient()
-            .getCloudResources()
-            .updateWithResponse(resourceGroupName, cloudName, cloudResourceName, updateProperties, Context.NONE)
-            .getValue();
-        return this;
+        return this.apply(Context.NONE);
     }
 
     public CloudResource apply(Context context) {
@@ -144,11 +137,7 @@ public final class CloudResourceImpl implements CloudResource, CloudResource.Def
     }
 
     public CloudResource refresh() {
-        this.innerObject = serviceManager.serviceClient()
-            .getCloudResources()
-            .getWithResponse(resourceGroupName, cloudName, cloudResourceName, Context.NONE)
-            .getValue();
-        return this;
+        return this.refresh(Context.NONE);
     }
 
     public CloudResource refresh(Context context) {

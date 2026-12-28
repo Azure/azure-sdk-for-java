@@ -7,7 +7,6 @@ package com.azure.resourcemanager.anyscale.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -180,12 +179,8 @@ public final class ServiceProperties implements JsonSerializable<ServiceProperti
      * @throws IOException If an error occurs while reading the ServiceProperties.
      */
     public static ServiceProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ServiceProperties deserializedServiceProperties = new ServiceProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.anyscale.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ServiceProperties::new, (deserializedServiceProperties, fieldName, reader) -> {
                 if ("deploymentConfig".equals(fieldName)) {
                     deserializedServiceProperties.deploymentConfig = ServiceDeploymentConfig.fromJson(reader);
                 } else if ("currentState".equals(fieldName)) {
@@ -207,9 +202,6 @@ public final class ServiceProperties implements JsonSerializable<ServiceProperti
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedServiceProperties;
-        });
+            });
     }
 }

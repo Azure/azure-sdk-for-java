@@ -7,7 +7,6 @@ package com.azure.resourcemanager.anyscale.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -67,12 +66,8 @@ public final class ComputeConfigSpec implements JsonSerializable<ComputeConfigSp
      * @throws IOException If an error occurs while reading the ComputeConfigSpec.
      */
     public static ComputeConfigSpec fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ComputeConfigSpec deserializedComputeConfigSpec = new ComputeConfigSpec();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.anyscale.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ComputeConfigSpec::new, (deserializedComputeConfigSpec, fieldName, reader) -> {
                 if ("options".equals(fieldName)) {
                     List<ComputeConfigSpecOption> options
                         = reader.readArray(reader1 -> ComputeConfigSpecOption.fromJson(reader1));
@@ -80,9 +75,6 @@ public final class ComputeConfigSpec implements JsonSerializable<ComputeConfigSp
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedComputeConfigSpec;
-        });
+            });
     }
 }

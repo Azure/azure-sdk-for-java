@@ -46,11 +46,7 @@ public final class AgreementImpl implements Agreement, Agreement.Definition, Agr
     private String agreementName;
 
     public Agreement create() {
-        this.innerObject = serviceManager.serviceClient()
-            .getAgreements()
-            .createOrUpdateWithResponse(agreementName, this.innerModel(), Context.NONE)
-            .getValue();
-        return this;
+        return this.create(Context.NONE);
     }
 
     public Agreement create(Context context) {
@@ -72,11 +68,7 @@ public final class AgreementImpl implements Agreement, Agreement.Definition, Agr
     }
 
     public Agreement apply() {
-        this.innerObject = serviceManager.serviceClient()
-            .getAgreements()
-            .createOrUpdateWithResponse(agreementName, this.innerModel(), Context.NONE)
-            .getValue();
-        return this;
+        return this.apply(Context.NONE);
     }
 
     public Agreement apply(Context context) {
@@ -95,9 +87,7 @@ public final class AgreementImpl implements Agreement, Agreement.Definition, Agr
     }
 
     public Agreement refresh() {
-        this.innerObject
-            = serviceManager.serviceClient().getAgreements().getWithResponse(agreementName, Context.NONE).getValue();
-        return this;
+        return this.refresh(Context.NONE);
     }
 
     public Agreement refresh(Context context) {

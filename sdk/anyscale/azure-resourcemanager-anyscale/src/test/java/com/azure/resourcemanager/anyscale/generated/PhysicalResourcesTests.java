@@ -13,30 +13,30 @@ public final class PhysicalResourcesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         PhysicalResources model = BinaryData.fromString(
-            "{\"cpu\":6903132502074212582,\"gpu\":3036482892333905868,\"memory\":42970758360278856,\"tpu\":965711199801047002,\"accelerator\":\"ugicjooxdjebw\",\"cpuArchitecture\":\"arm64\"}")
+            "{\"cpu\":2235782718019111740,\"gpu\":7382658265049367971,\"memory\":2904823573484102365,\"tpu\":1014443736888703803,\"accelerator\":\"kpycgklwndnhjd\",\"cpuArchitecture\":\"x86_64\"}")
             .toObject(PhysicalResources.class);
-        Assertions.assertEquals(6903132502074212582L, model.cpu());
-        Assertions.assertEquals(3036482892333905868L, model.gpu());
-        Assertions.assertEquals(42970758360278856L, model.memory());
-        Assertions.assertEquals(965711199801047002L, model.tpu());
-        Assertions.assertEquals("ugicjooxdjebw", model.accelerator());
-        Assertions.assertEquals(CpuArchitecture.ARM64, model.cpuArchitecture());
+        Assertions.assertEquals(2235782718019111740L, model.cpu());
+        Assertions.assertEquals(7382658265049367971L, model.gpu());
+        Assertions.assertEquals(2904823573484102365L, model.memory());
+        Assertions.assertEquals(1014443736888703803L, model.tpu());
+        Assertions.assertEquals("kpycgklwndnhjd", model.accelerator());
+        Assertions.assertEquals(CpuArchitecture.X86_64, model.cpuArchitecture());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        PhysicalResources model = new PhysicalResources().withCpu(6903132502074212582L)
-            .withGpu(3036482892333905868L)
-            .withMemory(42970758360278856L)
-            .withTpu(965711199801047002L)
-            .withAccelerator("ugicjooxdjebw")
-            .withCpuArchitecture(CpuArchitecture.ARM64);
+        PhysicalResources model = new PhysicalResources().withCpu(2235782718019111740L)
+            .withGpu(7382658265049367971L)
+            .withMemory(2904823573484102365L)
+            .withTpu(1014443736888703803L)
+            .withAccelerator("kpycgklwndnhjd")
+            .withCpuArchitecture(CpuArchitecture.X86_64);
         model = BinaryData.fromObject(model).toObject(PhysicalResources.class);
-        Assertions.assertEquals(6903132502074212582L, model.cpu());
-        Assertions.assertEquals(3036482892333905868L, model.gpu());
-        Assertions.assertEquals(42970758360278856L, model.memory());
-        Assertions.assertEquals(965711199801047002L, model.tpu());
-        Assertions.assertEquals("ugicjooxdjebw", model.accelerator());
-        Assertions.assertEquals(CpuArchitecture.ARM64, model.cpuArchitecture());
+        Assertions.assertEquals(2235782718019111740L, model.cpu());
+        Assertions.assertEquals(7382658265049367971L, model.gpu());
+        Assertions.assertEquals(2904823573484102365L, model.memory());
+        Assertions.assertEquals(1014443736888703803L, model.tpu());
+        Assertions.assertEquals("kpycgklwndnhjd", model.accelerator());
+        Assertions.assertEquals(CpuArchitecture.X86_64, model.cpuArchitecture());
     }
 }

@@ -64,10 +64,7 @@ public final class ComputeConfigImpl implements ComputeConfig, ComputeConfig.Def
     }
 
     public ComputeConfig create() {
-        this.innerObject = serviceManager.serviceClient()
-            .getComputeConfigs()
-            .createOrUpdate(resourceGroupName, cloudName, computeConfigName, this.innerModel(), Context.NONE);
-        return this;
+        return this.create(Context.NONE);
     }
 
     public ComputeConfig create(Context context) {
@@ -89,11 +86,7 @@ public final class ComputeConfigImpl implements ComputeConfig, ComputeConfig.Def
     }
 
     public ComputeConfig apply() {
-        this.innerObject = serviceManager.serviceClient()
-            .getComputeConfigs()
-            .updateWithResponse(resourceGroupName, cloudName, computeConfigName, updateProperties, Context.NONE)
-            .getValue();
-        return this;
+        return this.apply(Context.NONE);
     }
 
     public ComputeConfig apply(Context context) {
@@ -120,11 +113,7 @@ public final class ComputeConfigImpl implements ComputeConfig, ComputeConfig.Def
     }
 
     public ComputeConfig refresh() {
-        this.innerObject = serviceManager.serviceClient()
-            .getComputeConfigs()
-            .getWithResponse(resourceGroupName, cloudName, computeConfigName, Context.NONE)
-            .getValue();
-        return this;
+        return this.refresh(Context.NONE);
     }
 
     public ComputeConfig refresh(Context context) {

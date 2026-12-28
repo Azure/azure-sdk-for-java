@@ -20,64 +20,64 @@ public final class WorkerNodeTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         WorkerNode model = BinaryData.fromString(
-            "{\"minNodes\":1687137444,\"maxNodes\":340308707,\"marketType\":\"ON_DEMAND\",\"name\":\"bvmeuecivy\",\"instanceType\":\"ce\",\"resources\":{\"cpu\":8973268749707616780,\"gpu\":4408315824184510745,\"memory\":4532260686626458912,\"objectStoreMemory\":3431496164141244398,\"customResources\":{}},\"requiredResources\":{\"cpu\":7939345805777152857,\"gpu\":73360408606536342,\"memory\":7152724912237369631,\"tpu\":4599897838164298418,\"accelerator\":\"wgqwgxhn\",\"cpuArchitecture\":\"arm64\"},\"labels\":{},\"requiredLabels\":{},\"advancedInstanceConfig\":\"kpycgklwndnhjd\",\"flags\":{}}")
+            "{\"minNodes\":319916389,\"maxNodes\":247000823,\"marketType\":\"ON_DEMAND\",\"name\":\"lmqkrhahvlj\",\"instanceType\":\"haquhcdh\",\"resources\":{\"cpu\":9171481587703972041,\"gpu\":2559158309988957100,\"memory\":3257396060583817770,\"objectStoreMemory\":3403871146459803360,\"customResources\":{}},\"requiredResources\":{\"cpu\":6898104589669073559,\"gpu\":3745834129729738361,\"memory\":1867547022482286598,\"tpu\":8070378860350059324,\"accelerator\":\"lf\",\"cpuArchitecture\":\"arm64\"},\"labels\":{},\"requiredLabels\":{},\"advancedInstanceConfig\":\"nbbelda\",\"flags\":{}}")
             .toObject(WorkerNode.class);
-        Assertions.assertEquals("bvmeuecivy", model.name());
-        Assertions.assertEquals("ce", model.instanceType());
-        Assertions.assertEquals(8973268749707616780L, model.resources().cpu());
-        Assertions.assertEquals(4408315824184510745L, model.resources().gpu());
-        Assertions.assertEquals(4532260686626458912L, model.resources().memory());
-        Assertions.assertEquals(3431496164141244398L, model.resources().objectStoreMemory());
-        Assertions.assertEquals(7939345805777152857L, model.requiredResources().cpu());
-        Assertions.assertEquals(73360408606536342L, model.requiredResources().gpu());
-        Assertions.assertEquals(7152724912237369631L, model.requiredResources().memory());
-        Assertions.assertEquals(4599897838164298418L, model.requiredResources().tpu());
-        Assertions.assertEquals("wgqwgxhn", model.requiredResources().accelerator());
+        Assertions.assertEquals("lmqkrhahvlj", model.name());
+        Assertions.assertEquals("haquhcdh", model.instanceType());
+        Assertions.assertEquals(9171481587703972041L, model.resources().cpu());
+        Assertions.assertEquals(2559158309988957100L, model.resources().gpu());
+        Assertions.assertEquals(3257396060583817770L, model.resources().memory());
+        Assertions.assertEquals(3403871146459803360L, model.resources().objectStoreMemory());
+        Assertions.assertEquals(6898104589669073559L, model.requiredResources().cpu());
+        Assertions.assertEquals(3745834129729738361L, model.requiredResources().gpu());
+        Assertions.assertEquals(1867547022482286598L, model.requiredResources().memory());
+        Assertions.assertEquals(8070378860350059324L, model.requiredResources().tpu());
+        Assertions.assertEquals("lf", model.requiredResources().accelerator());
         Assertions.assertEquals(CpuArchitecture.ARM64, model.requiredResources().cpuArchitecture());
-        Assertions.assertEquals("kpycgklwndnhjd", model.advancedInstanceConfig());
-        Assertions.assertEquals(1687137444, model.minNodes());
-        Assertions.assertEquals(340308707, model.maxNodes());
+        Assertions.assertEquals("nbbelda", model.advancedInstanceConfig());
+        Assertions.assertEquals(319916389, model.minNodes());
+        Assertions.assertEquals(247000823, model.maxNodes());
         Assertions.assertEquals(MarketType.ON_DEMAND, model.marketType());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        WorkerNode model = new WorkerNode().withName("bvmeuecivy")
-            .withInstanceType("ce")
-            .withResources(new LogicalResources().withCpu(8973268749707616780L)
-                .withGpu(4408315824184510745L)
-                .withMemory(4532260686626458912L)
-                .withObjectStoreMemory(3431496164141244398L)
+        WorkerNode model = new WorkerNode().withName("lmqkrhahvlj")
+            .withInstanceType("haquhcdh")
+            .withResources(new LogicalResources().withCpu(9171481587703972041L)
+                .withGpu(2559158309988957100L)
+                .withMemory(3257396060583817770L)
+                .withObjectStoreMemory(3403871146459803360L)
                 .withCustomResources(new LogicalResourcesCustomResources()))
-            .withRequiredResources(new PhysicalResources().withCpu(7939345805777152857L)
-                .withGpu(73360408606536342L)
-                .withMemory(7152724912237369631L)
-                .withTpu(4599897838164298418L)
-                .withAccelerator("wgqwgxhn")
+            .withRequiredResources(new PhysicalResources().withCpu(6898104589669073559L)
+                .withGpu(3745834129729738361L)
+                .withMemory(1867547022482286598L)
+                .withTpu(8070378860350059324L)
+                .withAccelerator("lf")
                 .withCpuArchitecture(CpuArchitecture.ARM64))
             .withLabels(new NodeTypeLabels())
             .withRequiredLabels(new NodeTypeRequiredLabels())
-            .withAdvancedInstanceConfig("kpycgklwndnhjd")
+            .withAdvancedInstanceConfig("nbbelda")
             .withFlags(new NodeTypeFlags())
-            .withMinNodes(1687137444)
-            .withMaxNodes(340308707)
+            .withMinNodes(319916389)
+            .withMaxNodes(247000823)
             .withMarketType(MarketType.ON_DEMAND);
         model = BinaryData.fromObject(model).toObject(WorkerNode.class);
-        Assertions.assertEquals("bvmeuecivy", model.name());
-        Assertions.assertEquals("ce", model.instanceType());
-        Assertions.assertEquals(8973268749707616780L, model.resources().cpu());
-        Assertions.assertEquals(4408315824184510745L, model.resources().gpu());
-        Assertions.assertEquals(4532260686626458912L, model.resources().memory());
-        Assertions.assertEquals(3431496164141244398L, model.resources().objectStoreMemory());
-        Assertions.assertEquals(7939345805777152857L, model.requiredResources().cpu());
-        Assertions.assertEquals(73360408606536342L, model.requiredResources().gpu());
-        Assertions.assertEquals(7152724912237369631L, model.requiredResources().memory());
-        Assertions.assertEquals(4599897838164298418L, model.requiredResources().tpu());
-        Assertions.assertEquals("wgqwgxhn", model.requiredResources().accelerator());
+        Assertions.assertEquals("lmqkrhahvlj", model.name());
+        Assertions.assertEquals("haquhcdh", model.instanceType());
+        Assertions.assertEquals(9171481587703972041L, model.resources().cpu());
+        Assertions.assertEquals(2559158309988957100L, model.resources().gpu());
+        Assertions.assertEquals(3257396060583817770L, model.resources().memory());
+        Assertions.assertEquals(3403871146459803360L, model.resources().objectStoreMemory());
+        Assertions.assertEquals(6898104589669073559L, model.requiredResources().cpu());
+        Assertions.assertEquals(3745834129729738361L, model.requiredResources().gpu());
+        Assertions.assertEquals(1867547022482286598L, model.requiredResources().memory());
+        Assertions.assertEquals(8070378860350059324L, model.requiredResources().tpu());
+        Assertions.assertEquals("lf", model.requiredResources().accelerator());
         Assertions.assertEquals(CpuArchitecture.ARM64, model.requiredResources().cpuArchitecture());
-        Assertions.assertEquals("kpycgklwndnhjd", model.advancedInstanceConfig());
-        Assertions.assertEquals(1687137444, model.minNodes());
-        Assertions.assertEquals(340308707, model.maxNodes());
+        Assertions.assertEquals("nbbelda", model.advancedInstanceConfig());
+        Assertions.assertEquals(319916389, model.minNodes());
+        Assertions.assertEquals(247000823, model.maxNodes());
         Assertions.assertEquals(MarketType.ON_DEMAND, model.marketType());
     }
 }

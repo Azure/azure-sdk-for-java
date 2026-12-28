@@ -67,10 +67,7 @@ public final class ServiceImpl implements Service, Service.Definition, Service.U
     }
 
     public Service create() {
-        this.innerObject = serviceManager.serviceClient()
-            .getServices()
-            .createOrUpdate(resourceGroupName, cloudName, projectName, serviceName, this.innerModel(), Context.NONE);
-        return this;
+        return this.create(Context.NONE);
     }
 
     public Service create(Context context) {
@@ -92,11 +89,7 @@ public final class ServiceImpl implements Service, Service.Definition, Service.U
     }
 
     public Service apply() {
-        this.innerObject = serviceManager.serviceClient()
-            .getServices()
-            .updateWithResponse(resourceGroupName, cloudName, projectName, serviceName, updateProperties, Context.NONE)
-            .getValue();
-        return this;
+        return this.apply(Context.NONE);
     }
 
     public Service apply(Context context) {
@@ -125,11 +118,7 @@ public final class ServiceImpl implements Service, Service.Definition, Service.U
     }
 
     public Service refresh() {
-        this.innerObject = serviceManager.serviceClient()
-            .getServices()
-            .getWithResponse(resourceGroupName, cloudName, projectName, serviceName, Context.NONE)
-            .getValue();
-        return this;
+        return this.refresh(Context.NONE);
     }
 
     public Service refresh(Context context) {

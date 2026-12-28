@@ -19,55 +19,55 @@ public final class NodeTypeTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NodeType model = BinaryData.fromString(
-            "{\"name\":\"gkvtmelmqkrhah\",\"instanceType\":\"juahaquhcdhmdual\",\"resources\":{\"cpu\":2370990403210221685,\"gpu\":6851389169185127110,\"memory\":4668891538540973425,\"objectStoreMemory\":6898104589669073559,\"customResources\":{}},\"requiredResources\":{\"cpu\":5411587900664634399,\"gpu\":3807328350452563665,\"memory\":7205793596406177755,\"tpu\":8511094552590420060,\"accelerator\":\"gwb\",\"cpuArchitecture\":\"arm64\"},\"labels\":{},\"requiredLabels\":{},\"advancedInstanceConfig\":\"awkz\",\"flags\":{}}")
+            "{\"name\":\"zbaliourqha\",\"instanceType\":\"uhashsfwx\",\"resources\":{\"cpu\":499852451661669688,\"gpu\":166572720693622176,\"memory\":48775130109439677,\"objectStoreMemory\":2404142074196330261,\"customResources\":{}},\"requiredResources\":{\"cpu\":2379655259774159781,\"gpu\":4998574770628766131,\"memory\":6142570419205418148,\"tpu\":1461614765638521990,\"accelerator\":\"bvmeuecivy\",\"cpuArchitecture\":\"x86_64\"},\"labels\":{},\"requiredLabels\":{},\"advancedInstanceConfig\":\"jgjrwjueiotwm\",\"flags\":{}}")
             .toObject(NodeType.class);
-        Assertions.assertEquals("gkvtmelmqkrhah", model.name());
-        Assertions.assertEquals("juahaquhcdhmdual", model.instanceType());
-        Assertions.assertEquals(2370990403210221685L, model.resources().cpu());
-        Assertions.assertEquals(6851389169185127110L, model.resources().gpu());
-        Assertions.assertEquals(4668891538540973425L, model.resources().memory());
-        Assertions.assertEquals(6898104589669073559L, model.resources().objectStoreMemory());
-        Assertions.assertEquals(5411587900664634399L, model.requiredResources().cpu());
-        Assertions.assertEquals(3807328350452563665L, model.requiredResources().gpu());
-        Assertions.assertEquals(7205793596406177755L, model.requiredResources().memory());
-        Assertions.assertEquals(8511094552590420060L, model.requiredResources().tpu());
-        Assertions.assertEquals("gwb", model.requiredResources().accelerator());
-        Assertions.assertEquals(CpuArchitecture.ARM64, model.requiredResources().cpuArchitecture());
-        Assertions.assertEquals("awkz", model.advancedInstanceConfig());
+        Assertions.assertEquals("zbaliourqha", model.name());
+        Assertions.assertEquals("uhashsfwx", model.instanceType());
+        Assertions.assertEquals(499852451661669688L, model.resources().cpu());
+        Assertions.assertEquals(166572720693622176L, model.resources().gpu());
+        Assertions.assertEquals(48775130109439677L, model.resources().memory());
+        Assertions.assertEquals(2404142074196330261L, model.resources().objectStoreMemory());
+        Assertions.assertEquals(2379655259774159781L, model.requiredResources().cpu());
+        Assertions.assertEquals(4998574770628766131L, model.requiredResources().gpu());
+        Assertions.assertEquals(6142570419205418148L, model.requiredResources().memory());
+        Assertions.assertEquals(1461614765638521990L, model.requiredResources().tpu());
+        Assertions.assertEquals("bvmeuecivy", model.requiredResources().accelerator());
+        Assertions.assertEquals(CpuArchitecture.X86_64, model.requiredResources().cpuArchitecture());
+        Assertions.assertEquals("jgjrwjueiotwm", model.advancedInstanceConfig());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        NodeType model = new NodeType().withName("gkvtmelmqkrhah")
-            .withInstanceType("juahaquhcdhmdual")
-            .withResources(new LogicalResources().withCpu(2370990403210221685L)
-                .withGpu(6851389169185127110L)
-                .withMemory(4668891538540973425L)
-                .withObjectStoreMemory(6898104589669073559L)
+        NodeType model = new NodeType().withName("zbaliourqha")
+            .withInstanceType("uhashsfwx")
+            .withResources(new LogicalResources().withCpu(499852451661669688L)
+                .withGpu(166572720693622176L)
+                .withMemory(48775130109439677L)
+                .withObjectStoreMemory(2404142074196330261L)
                 .withCustomResources(new LogicalResourcesCustomResources()))
-            .withRequiredResources(new PhysicalResources().withCpu(5411587900664634399L)
-                .withGpu(3807328350452563665L)
-                .withMemory(7205793596406177755L)
-                .withTpu(8511094552590420060L)
-                .withAccelerator("gwb")
-                .withCpuArchitecture(CpuArchitecture.ARM64))
+            .withRequiredResources(new PhysicalResources().withCpu(2379655259774159781L)
+                .withGpu(4998574770628766131L)
+                .withMemory(6142570419205418148L)
+                .withTpu(1461614765638521990L)
+                .withAccelerator("bvmeuecivy")
+                .withCpuArchitecture(CpuArchitecture.X86_64))
             .withLabels(new NodeTypeLabels())
             .withRequiredLabels(new NodeTypeRequiredLabels())
-            .withAdvancedInstanceConfig("awkz")
+            .withAdvancedInstanceConfig("jgjrwjueiotwm")
             .withFlags(new NodeTypeFlags());
         model = BinaryData.fromObject(model).toObject(NodeType.class);
-        Assertions.assertEquals("gkvtmelmqkrhah", model.name());
-        Assertions.assertEquals("juahaquhcdhmdual", model.instanceType());
-        Assertions.assertEquals(2370990403210221685L, model.resources().cpu());
-        Assertions.assertEquals(6851389169185127110L, model.resources().gpu());
-        Assertions.assertEquals(4668891538540973425L, model.resources().memory());
-        Assertions.assertEquals(6898104589669073559L, model.resources().objectStoreMemory());
-        Assertions.assertEquals(5411587900664634399L, model.requiredResources().cpu());
-        Assertions.assertEquals(3807328350452563665L, model.requiredResources().gpu());
-        Assertions.assertEquals(7205793596406177755L, model.requiredResources().memory());
-        Assertions.assertEquals(8511094552590420060L, model.requiredResources().tpu());
-        Assertions.assertEquals("gwb", model.requiredResources().accelerator());
-        Assertions.assertEquals(CpuArchitecture.ARM64, model.requiredResources().cpuArchitecture());
-        Assertions.assertEquals("awkz", model.advancedInstanceConfig());
+        Assertions.assertEquals("zbaliourqha", model.name());
+        Assertions.assertEquals("uhashsfwx", model.instanceType());
+        Assertions.assertEquals(499852451661669688L, model.resources().cpu());
+        Assertions.assertEquals(166572720693622176L, model.resources().gpu());
+        Assertions.assertEquals(48775130109439677L, model.resources().memory());
+        Assertions.assertEquals(2404142074196330261L, model.resources().objectStoreMemory());
+        Assertions.assertEquals(2379655259774159781L, model.requiredResources().cpu());
+        Assertions.assertEquals(4998574770628766131L, model.requiredResources().gpu());
+        Assertions.assertEquals(6142570419205418148L, model.requiredResources().memory());
+        Assertions.assertEquals(1461614765638521990L, model.requiredResources().tpu());
+        Assertions.assertEquals("bvmeuecivy", model.requiredResources().accelerator());
+        Assertions.assertEquals(CpuArchitecture.X86_64, model.requiredResources().cpuArchitecture());
+        Assertions.assertEquals("jgjrwjueiotwm", model.advancedInstanceConfig());
     }
 }

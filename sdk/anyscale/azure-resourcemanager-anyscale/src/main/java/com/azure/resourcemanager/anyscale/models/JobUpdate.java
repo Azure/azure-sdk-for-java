@@ -7,7 +7,6 @@ package com.azure.resourcemanager.anyscale.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -66,20 +65,13 @@ public final class JobUpdate implements JsonSerializable<JobUpdate> {
      * @throws IOException If an error occurs while reading the JobUpdate.
      */
     public static JobUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            JobUpdate deserializedJobUpdate = new JobUpdate();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.anyscale.implementation.ResourceManagerUtils.readObject(jsonReader,
+            JobUpdate::new, (deserializedJobUpdate, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     deserializedJobUpdate.properties = JobUpdateProperties.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedJobUpdate;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.anyscale.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.Duration;
@@ -295,12 +294,8 @@ public final class JobConfig implements JsonSerializable<JobConfig> {
      * @throws IOException If an error occurs while reading the JobConfig.
      */
     public static JobConfig fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            JobConfig deserializedJobConfig = new JobConfig();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.anyscale.implementation.ResourceManagerUtils.readObject(jsonReader,
+            JobConfig::new, (deserializedJobConfig, fieldName, reader) -> {
                 if ("imageUri".equals(fieldName)) {
                     deserializedJobConfig.imageUri = reader.getString();
                 } else if ("computeConfig".equals(fieldName)) {
@@ -324,9 +319,6 @@ public final class JobConfig implements JsonSerializable<JobConfig> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedJobConfig;
-        });
+            });
     }
 }

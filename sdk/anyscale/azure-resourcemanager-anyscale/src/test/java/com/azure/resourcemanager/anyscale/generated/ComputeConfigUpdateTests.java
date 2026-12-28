@@ -24,12 +24,12 @@ public final class ComputeConfigUpdateTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ComputeConfigUpdate model = BinaryData.fromString(
-            "{\"properties\":{\"spec\":{\"options\":[{\"cloudResourceNames\":[\"zbtd\",\"xujznbmpowu\"],\"headNode\":{\"name\":\"przqlveu\",\"instanceType\":\"upjm\",\"resources\":{},\"requiredResources\":{},\"labels\":{},\"requiredLabels\":{},\"advancedInstanceConfig\":\"bcswsrt\",\"flags\":{}},\"workerNodes\":[{\"name\":\"lrbpbewtghfgbl\"},{\"name\":\"gw\"},{\"name\":\"zvlvqhjkbegib\"}],\"zones\":[\"xiebwwaloayqcg\",\"rtzju\"],\"advancedInstanceConfig\":\"wyzmhtxon\",\"flags\":{}}]}}}")
+            "{\"properties\":{\"spec\":{\"options\":[{\"cloudResourceNames\":[\"btdhxujznbm\"],\"headNode\":{\"name\":\"ow\",\"instanceType\":\"przqlveu\",\"resources\":{},\"requiredResources\":{},\"labels\":{},\"requiredLabels\":{},\"advancedInstanceConfig\":\"khfxobbcswsrt\",\"flags\":{}},\"workerNodes\":[{\"name\":\"lrbpbewtghfgbl\"},{\"name\":\"gw\"},{\"name\":\"zvlvqhjkbegib\"}],\"zones\":[\"xiebwwaloayqcg\",\"rtzju\"],\"advancedInstanceConfig\":\"wyzmhtxon\",\"flags\":{}}]}}}")
             .toObject(ComputeConfigUpdate.class);
-        Assertions.assertEquals("zbtd", model.properties().spec().options().get(0).cloudResourceNames().get(0));
-        Assertions.assertEquals("przqlveu", model.properties().spec().options().get(0).headNode().name());
-        Assertions.assertEquals("upjm", model.properties().spec().options().get(0).headNode().instanceType());
-        Assertions.assertEquals("bcswsrt",
+        Assertions.assertEquals("btdhxujznbm", model.properties().spec().options().get(0).cloudResourceNames().get(0));
+        Assertions.assertEquals("ow", model.properties().spec().options().get(0).headNode().name());
+        Assertions.assertEquals("przqlveu", model.properties().spec().options().get(0).headNode().instanceType());
+        Assertions.assertEquals("khfxobbcswsrt",
             model.properties().spec().options().get(0).headNode().advancedInstanceConfig());
         Assertions.assertEquals("lrbpbewtghfgbl",
             model.properties().spec().options().get(0).workerNodes().get(0).name());
@@ -41,14 +41,14 @@ public final class ComputeConfigUpdateTests {
     public void testSerialize() throws Exception {
         ComputeConfigUpdate model = new ComputeConfigUpdate()
             .withProperties(new ComputeConfigUpdateProperties().withSpec(new ComputeConfigSpec().withOptions(
-                Arrays.asList(new ComputeConfigSpecOption().withCloudResourceNames(Arrays.asList("zbtd", "xujznbmpowu"))
-                    .withHeadNode(new NodeType().withName("przqlveu")
-                        .withInstanceType("upjm")
+                Arrays.asList(new ComputeConfigSpecOption().withCloudResourceNames(Arrays.asList("btdhxujznbm"))
+                    .withHeadNode(new NodeType().withName("ow")
+                        .withInstanceType("przqlveu")
                         .withResources(new LogicalResources())
                         .withRequiredResources(new PhysicalResources())
                         .withLabels(new NodeTypeLabels())
                         .withRequiredLabels(new NodeTypeRequiredLabels())
-                        .withAdvancedInstanceConfig("bcswsrt")
+                        .withAdvancedInstanceConfig("khfxobbcswsrt")
                         .withFlags(new NodeTypeFlags()))
                     .withWorkerNodes(Arrays.asList(new WorkerNode().withName("lrbpbewtghfgbl"),
                         new WorkerNode().withName("gw"), new WorkerNode().withName("zvlvqhjkbegib")))
@@ -56,10 +56,10 @@ public final class ComputeConfigUpdateTests {
                     .withAdvancedInstanceConfig("wyzmhtxon")
                     .withFlags(new ComputeConfigSpecOptionFlags())))));
         model = BinaryData.fromObject(model).toObject(ComputeConfigUpdate.class);
-        Assertions.assertEquals("zbtd", model.properties().spec().options().get(0).cloudResourceNames().get(0));
-        Assertions.assertEquals("przqlveu", model.properties().spec().options().get(0).headNode().name());
-        Assertions.assertEquals("upjm", model.properties().spec().options().get(0).headNode().instanceType());
-        Assertions.assertEquals("bcswsrt",
+        Assertions.assertEquals("btdhxujznbm", model.properties().spec().options().get(0).cloudResourceNames().get(0));
+        Assertions.assertEquals("ow", model.properties().spec().options().get(0).headNode().name());
+        Assertions.assertEquals("przqlveu", model.properties().spec().options().get(0).headNode().instanceType());
+        Assertions.assertEquals("khfxobbcswsrt",
             model.properties().spec().options().get(0).headNode().advancedInstanceConfig());
         Assertions.assertEquals("lrbpbewtghfgbl",
             model.properties().spec().options().get(0).workerNodes().get(0).name());
