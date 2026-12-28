@@ -3,6 +3,11 @@
 This file provides storage-specific guidance for AI agents working in the `sdk/storage` subtree.
 For general repo-wide guidance, see the [root AGENTS.md](../../AGENTS.md).
 
+Storage development workflows (feature parity, Swagger and codegen, tests and
+recordings, pre-push checks, PR feedback, releases) are agent skills under
+[`.github/skills/`](.github/skills/README.md). Read that index to select a
+workflow, and check `<package>/.github/skills/` for package-specific guidance.
+
 ## Storage SDK Overview
 
 The `sdk/storage` directory contains Java client libraries for Azure Storage services:

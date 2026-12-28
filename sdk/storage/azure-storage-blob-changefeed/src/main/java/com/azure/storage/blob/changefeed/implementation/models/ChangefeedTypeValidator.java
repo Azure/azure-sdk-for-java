@@ -3,8 +3,11 @@
 
 package com.azure.storage.blob.changefeed.implementation.models;
 
+import com.azure.storage.blob.models.AccessTier;
 import com.azure.storage.internal.avro.implementation.schema.AvroSchema;
 import com.azure.storage.internal.avro.implementation.schema.primitive.AvroNullSchema;
+
+import java.time.OffsetDateTime;
 
 /**
  * This class contains static helper methods to validate types for changefeed models.
@@ -27,5 +30,15 @@ class ChangefeedTypeValidator {
         }
         AvroSchema.checkType(name, o, clazz);
         return clazz.cast(o);
+    }
+
+    static OffsetDateTime toOffsetDateTime(String name, Object o) {
+        String value = nullOr(name, o, String.class);
+        return value == null ? null : OffsetDateTime.parse(value);
+    }
+
+    static AccessTier toAccessTier(String name, Object o) {
+        String value = nullOr(name, o, String.class);
+        return value == null ? null : AccessTier.fromString(value);
     }
 }

@@ -120,6 +120,8 @@ tasks, including:
 - [Get events between a start and end time](#get-events-between-a-start-and-end-time)
 - [Resume with a cursor](#resume-with-a-cursor)
 - [Poll for events with a cursor](#poll-for-events-with-a-cursor)
+- [Handle container events](#handle-container-events)
+- [Inspect what changed on a blob](#inspect-what-changed-on-a-blob)
 
 ### Create a `BlobChangefeedClient`
 
@@ -203,6 +205,67 @@ while (true) {
     /* Resume from last continuation token and fetch latest set of events. */
     pages = client.getEvents(continuationToken).iterableByPage();
 }
+```
+
+### Handle container events
+
+Change feed schema version 8 adds events for container operations. Restoring a soft-deleted container gives it a new
+container version; `getRestoredContainerVersion()` returns the version it was restored from.
+
+```java readme-sample-changefeedContainerEvents
+client.getEvents().forEach(event -> {
+    BlobChangefeedEventData data = event.getData();
+    BlobChangefeedEventType eventType = event.getEventType();
+
+    if (BlobChangefeedOperationName.RESTORE_CONTAINER.equals(data.getOperationName())) {
+        // A soft-deleted container was restored. The restored container gets a new version; the version it
+        // was restored from is reported separately.
+        System.out.printf("Container %s restored from version %s as version %s%n", event.getSubject(),
+            data.getRestoredContainerVersion(), data.getContainerVersion());
+    } else if (BlobChangefeedEventType.CONTAINER_CREATED.equals(eventType)) {
+        System.out.printf("Container %s created%n", event.getSubject());
+    } else if (BlobChangefeedEventType.CONTAINER_DELETED.equals(eventType)) {
+        // Keep the version if you may want to restore the container with
+        // BlobServiceClient.undeleteBlobContainer(containerName, containerVersion).
+        System.out.printf("Container %s deleted, version %s%n", event.getSubject(),
+            data.getContainerVersion());
+    } else if (BlobChangefeedEventType.CONTAINER_PROPERTIES_UPDATED.equals(eventType)) {
+        System.out.printf("Container %s updated by %s%n", event.getSubject(), data.getOperationName());
+    }
+});
+```
+
+### Inspect what changed on a blob
+
+Depending on the operation, an event can include the blob properties and tags that changed and the state of the blob
+before the change.
+
+```java readme-sample-changefeedBlobChangeDetails
+client.getEvents().forEach(event -> {
+    BlobChangefeedEventData data = event.getData();
+    System.out.printf("%s %s (schema version %d)%n", data.getOperationName(), event.getSubject(),
+        event.getSchemaVersion());
+
+    // Properties changed by Set Blob Properties.
+    Map<String, BlobChangefeedPropertyChange> properties = data.getUpdatedBlobProperties();
+    if (properties != null) {
+        properties.values().forEach(change -> System.out.printf("  %s: '%s' -> '%s'%n",
+            change.getPropertyName(), change.getOldValue(), change.getNewValue()));
+    }
+
+    // Tags changed by Set Blob Tags.
+    BlobChangefeedTagsChange tags = data.getUpdatedBlobTags();
+    if (tags != null) {
+        System.out.printf("  tags: %s -> %s%n", tags.getOldTags(), tags.getNewTags());
+    }
+
+    // State of the blob before the operation, for example its previous tier or version.
+    BlobChangefeedEventPreviousInfo previousInfo = data.getPreviousInfo();
+    if (previousInfo != null) {
+        System.out.printf("  previous tier: %s, previous version: %s%n", previousInfo.getPreviousTier(),
+            previousInfo.getOldBlobVersion());
+    }
+});
 ```
 
 ## Troubleshooting
