@@ -102,6 +102,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
 import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -4057,6 +4058,44 @@ public class FileAsyncApiTests extends DataLakeTestBase {
 
         StepVerifier.create(fileAsyncClient.scheduleDeletionWithResponse(fileScheduleDeletionOptions))
             .verifyError(DataLakeStorageException.class);
+    }
+
+    @RequiredServiceVersion(clazz = DataLakeServiceVersion.class, min = "2019-12-12")
+    @Test
+    public void scheduleDeletionLeaseId() {
+        OffsetDateTime expiresOn = OffsetDateTime.of(2100, 1, 1, 0, 0, 0, 0, ZoneOffset.UTC);
+
+        Mono<PathProperties> response = createLeaseAsyncClient(fc).acquireLease(-1)
+            .flatMap(leaseId -> fc
+                .scheduleDeletionWithResponse(new FileScheduleDeletionOptions(expiresOn).setLeaseId(leaseId)))
+            .doOnNext(r -> {
+                assertEquals(200, r.getStatusCode());
+                assertNotNull(r.getHeaders().getValue(HttpHeaderName.ETAG));
+                assertNotNull(r.getHeaders().getValue(HttpHeaderName.LAST_MODIFIED));
+            })
+            .then(fc.getProperties());
+
+        StepVerifier.create(response).assertNext(r -> assertEquals(expiresOn, r.getExpiresOn())).verifyComplete();
+    }
+
+    @RequiredServiceVersion(clazz = DataLakeServiceVersion.class, min = "2019-12-12")
+    @Test
+    public void scheduleDeletionLeaseIdMissing() {
+        FileScheduleDeletionOptions options = new FileScheduleDeletionOptions(testResourceNamer.now().plusDays(1));
+
+        StepVerifier.create(createLeaseAsyncClient(fc).acquireLease(-1).then(fc.scheduleDeletionWithResponse(options)))
+            .verifyErrorSatisfies(e -> assertExceptionStatusCodeAndMessage(e, 412, BlobErrorCode.LEASE_ID_MISSING));
+    }
+
+    @RequiredServiceVersion(clazz = DataLakeServiceVersion.class, min = "2019-12-12")
+    @Test
+    public void scheduleDeletionLeaseIdMismatch() {
+        FileScheduleDeletionOptions options = new FileScheduleDeletionOptions(testResourceNamer.now().plusDays(1))
+            .setLeaseId(testResourceNamer.randomUuid());
+
+        StepVerifier.create(createLeaseAsyncClient(fc).acquireLease(-1).then(fc.scheduleDeletionWithResponse(options)))
+            .verifyErrorSatisfies(
+                e -> assertExceptionStatusCodeAndMessage(e, 412, BlobErrorCode.LEASE_ID_MISMATCH_WITH_BLOB_OPERATION));
     }
 
     static class MockProgressReceiver implements Consumer<FileQueryProgress> {
