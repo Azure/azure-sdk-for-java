@@ -54,55 +54,6 @@ public final class DocumentIntelligenceClient {
     }
 
     /**
-     * Analyzes document with document model.
-     * <p><strong>Query Parameters</strong></p>
-     * <table border="1">
-     * <caption>Query Parameters</caption>
-     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
-     * <tr><td>pages</td><td>String</td><td>No</td><td>1-based page numbers to analyze. Ex. "1-3,5,7-9"</td></tr>
-     * <tr><td>locale</td><td>String</td><td>No</td><td>Locale hint for text recognition and document analysis. Value
-     * may contain only
-     * the language code (ex. "en", "fr") or BCP 47 language tag (ex. "en-US").</td></tr>
-     * <tr><td>stringIndexType</td><td>String</td><td>No</td><td>Method used to compute string offset and length.
-     * Allowed values: "textElements", "unicodeCodePoint", "utf16CodeUnit".</td></tr>
-     * <tr><td>features</td><td>List&lt;String&gt;</td><td>No</td><td>List of optional analysis features. In the form of
-     * "," separated string.</td></tr>
-     * <tr><td>queryFields</td><td>List&lt;String&gt;</td><td>No</td><td>List of additional fields to extract. Ex.
-     * "NumberOfGuests,StoreNumber". In the form of "," separated string.</td></tr>
-     * <tr><td>outputContentFormat</td><td>String</td><td>No</td><td>Format of the analyze result top-level content.
-     * Allowed values: "text", "markdown".</td></tr>
-     * <tr><td>output</td><td>List&lt;String&gt;</td><td>No</td><td>Additional outputs to generate during analysis. In
-     * the form of "," separated string.</td></tr>
-     * </table>
-     * You can add these to a request with {@link RequestOptions#addQueryParam}
-     * <p><strong>Request Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     urlSource: String (Optional)
-     *     base64Source: byte[] (Optional)
-     * }
-     * }
-     * </pre>
-     *
-     * @param modelId Unique document model name.
-     * @param analyzeRequest Analyze request parameters.
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<BinaryData, BinaryData> beginAnalyzeDocument(String modelId, BinaryData analyzeRequest,
-        RequestOptions requestOptions) {
-        return this.serviceClient.beginAnalyzeDocument(modelId, analyzeRequest, requestOptions);
-    }
-
-    /**
      * Gets the generated searchable PDF output from document analysis.
      * <p><strong>Response Body Schema</strong></p>
      * 
@@ -172,64 +123,6 @@ public final class DocumentIntelligenceClient {
     public Response<Void> deleteAnalyzeResultWithResponse(String modelId, String resultId,
         RequestOptions requestOptions) {
         return this.serviceClient.deleteAnalyzeResultWithResponse(modelId, resultId, requestOptions);
-    }
-
-    /**
-     * Analyzes batch documents with document model.
-     * <p><strong>Query Parameters</strong></p>
-     * <table border="1">
-     * <caption>Query Parameters</caption>
-     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
-     * <tr><td>pages</td><td>String</td><td>No</td><td>1-based page numbers to analyze. Ex. "1-3,5,7-9"</td></tr>
-     * <tr><td>locale</td><td>String</td><td>No</td><td>Locale hint for text recognition and document analysis. Value
-     * may contain only
-     * the language code (ex. "en", "fr") or BCP 47 language tag (ex. "en-US").</td></tr>
-     * <tr><td>stringIndexType</td><td>String</td><td>No</td><td>Method used to compute string offset and length.
-     * Allowed values: "textElements", "unicodeCodePoint", "utf16CodeUnit".</td></tr>
-     * <tr><td>features</td><td>List&lt;String&gt;</td><td>No</td><td>List of optional analysis features. In the form of
-     * "," separated string.</td></tr>
-     * <tr><td>queryFields</td><td>List&lt;String&gt;</td><td>No</td><td>List of additional fields to extract. Ex.
-     * "NumberOfGuests,StoreNumber". In the form of "," separated string.</td></tr>
-     * <tr><td>outputContentFormat</td><td>String</td><td>No</td><td>Format of the analyze result top-level content.
-     * Allowed values: "text", "markdown".</td></tr>
-     * <tr><td>output</td><td>List&lt;String&gt;</td><td>No</td><td>Additional outputs to generate during analysis. In
-     * the form of "," separated string.</td></tr>
-     * </table>
-     * You can add these to a request with {@link RequestOptions#addQueryParam}
-     * <p><strong>Request Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     azureBlobSource (Optional): {
-     *         containerUrl: String (Required)
-     *         prefix: String (Optional)
-     *     }
-     *     azureBlobFileListSource (Optional): {
-     *         containerUrl: String (Required)
-     *         fileList: String (Required)
-     *     }
-     *     resultContainerUrl: String (Required)
-     *     resultPrefix: String (Optional)
-     *     overwriteExisting: Boolean (Optional)
-     * }
-     * }
-     * </pre>
-     *
-     * @param modelId Unique document model name.
-     * @param analyzeBatchRequest Analyze batch request parameters.
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<BinaryData, BinaryData> beginAnalyzeBatchDocuments(String modelId, BinaryData analyzeBatchRequest,
-        RequestOptions requestOptions) {
-        return this.serviceClient.beginAnalyzeBatchDocuments(modelId, analyzeBatchRequest, requestOptions);
     }
 
     /**
@@ -406,99 +299,6 @@ public final class DocumentIntelligenceClient {
     }
 
     /**
-     * Analyzes document with document model.
-     *
-     * @param modelId Unique document model name.
-     * @param analyzeRequest Analyze request parameters.
-     * @param pages 1-based page numbers to analyze. Ex. "1-3,5,7-9".
-     * @param locale Locale hint for text recognition and document analysis. Value may contain only
-     * the language code (ex. "en", "fr") or BCP 47 language tag (ex. "en-US").
-     * @param stringIndexType Method used to compute string offset and length.
-     * @param features List of optional analysis features.
-     * @param queryFields List of additional fields to extract. Ex. "NumberOfGuests,StoreNumber".
-     * @param outputContentFormat Format of the analyze result top-level content.
-     * @param output Additional outputs to generate during analysis.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    SyncPoller<AnalyzeOperationDetails, AnalyzeResult> beginAnalyzeDocument(String modelId,
-        AnalyzeDocumentOptions analyzeRequest, String pages, String locale, StringIndexType stringIndexType,
-        List<DocumentAnalysisFeature> features, List<String> queryFields, DocumentContentFormat outputContentFormat,
-        List<AnalyzeOutputFormat> output) {
-        // Generated convenience method for beginAnalyzeDocumentWithModel
-        RequestOptions requestOptions = new RequestOptions();
-        if (pages != null) {
-            requestOptions.addQueryParam("pages", pages, false);
-        }
-        if (locale != null) {
-            requestOptions.addQueryParam("locale", locale, false);
-        }
-        if (stringIndexType != null) {
-            requestOptions.addQueryParam("stringIndexType", stringIndexType.toString(), false);
-        }
-        if (features != null) {
-            requestOptions.addQueryParam("features",
-                features.stream()
-                    .map(paramItemValue -> Objects.toString(paramItemValue, ""))
-                    .collect(Collectors.joining(",")),
-                false);
-        }
-        if (queryFields != null) {
-            requestOptions.addQueryParam("queryFields",
-                queryFields.stream()
-                    .map(paramItemValue -> Objects.toString(paramItemValue, ""))
-                    .collect(Collectors.joining(",")),
-                false);
-        }
-        if (outputContentFormat != null) {
-            requestOptions.addQueryParam("outputContentFormat", outputContentFormat.toString(), false);
-        }
-        if (output != null) {
-            requestOptions.addQueryParam("output",
-                output.stream()
-                    .map(paramItemValue -> Objects.toString(paramItemValue, ""))
-                    .collect(Collectors.joining(",")),
-                false);
-        }
-        return serviceClient.beginAnalyzeDocumentWithModel(modelId, BinaryData.fromObject(analyzeRequest),
-            requestOptions);
-    }
-
-    /**
-     * Analyzes document with document model.
-     *
-     * @param modelId Unique document model name.
-     * @param analyzeDocumentOptions Analyze request parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<AnalyzeOperationDetails, AnalyzeResult> beginAnalyzeDocument(String modelId,
-        AnalyzeDocumentOptions analyzeDocumentOptions) {
-        Objects.requireNonNull(analyzeDocumentOptions, "'analyzeDocumentOptions' cannot be null.");
-        return this.beginAnalyzeDocument(modelId, analyzeDocumentOptions,
-            analyzeDocumentOptions.getPages() != null
-                ? CoreUtils.stringJoin(",", analyzeDocumentOptions.getPages())
-                : null,
-            analyzeDocumentOptions.getLocale(), analyzeDocumentOptions.getStringIndexType(),
-            analyzeDocumentOptions.getDocumentAnalysisFeatures(), analyzeDocumentOptions.getQueryFields(),
-            analyzeDocumentOptions.getOutputContentFormat(), analyzeDocumentOptions.getOutput());
-    }
-
-    /**
      * Gets the generated searchable PDF output from document analysis.
      *
      * @param modelId Unique document model name.
@@ -559,99 +359,6 @@ public final class DocumentIntelligenceClient {
         // Generated convenience method for deleteAnalyzeResultWithResponse
         RequestOptions requestOptions = new RequestOptions();
         deleteAnalyzeResultWithResponse(modelId, resultId, requestOptions).getValue();
-    }
-
-    /**
-     * Analyzes batch documents with document model.
-     *
-     * @param modelId Unique document model name.
-     * @param analyzeBatchRequest Analyze batch request parameters.
-     * @param pages 1-based page numbers to analyze. Ex. "1-3,5,7-9".
-     * @param locale Locale hint for text recognition and document analysis. Value may contain only
-     * the language code (ex. "en", "fr") or BCP 47 language tag (ex. "en-US").
-     * @param stringIndexType Method used to compute string offset and length.
-     * @param features List of optional analysis features.
-     * @param queryFields List of additional fields to extract. Ex. "NumberOfGuests,StoreNumber".
-     * @param outputContentFormat Format of the analyze result top-level content.
-     * @param output Additional outputs to generate during analysis.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    SyncPoller<AnalyzeBatchOperationDetails, AnalyzeBatchResult> beginAnalyzeBatchDocuments(String modelId,
-        AnalyzeBatchDocumentsOptions analyzeBatchRequest, String pages, String locale, StringIndexType stringIndexType,
-        List<DocumentAnalysisFeature> features, List<String> queryFields, DocumentContentFormat outputContentFormat,
-        List<AnalyzeOutputFormat> output) {
-        // Generated convenience method for beginAnalyzeBatchDocumentsWithModel
-        RequestOptions requestOptions = new RequestOptions();
-        if (pages != null) {
-            requestOptions.addQueryParam("pages", pages, false);
-        }
-        if (locale != null) {
-            requestOptions.addQueryParam("locale", locale, false);
-        }
-        if (stringIndexType != null) {
-            requestOptions.addQueryParam("stringIndexType", stringIndexType.toString(), false);
-        }
-        if (features != null) {
-            requestOptions.addQueryParam("features",
-                features.stream()
-                    .map(paramItemValue -> Objects.toString(paramItemValue, ""))
-                    .collect(Collectors.joining(",")),
-                false);
-        }
-        if (queryFields != null) {
-            requestOptions.addQueryParam("queryFields",
-                queryFields.stream()
-                    .map(paramItemValue -> Objects.toString(paramItemValue, ""))
-                    .collect(Collectors.joining(",")),
-                false);
-        }
-        if (outputContentFormat != null) {
-            requestOptions.addQueryParam("outputContentFormat", outputContentFormat.toString(), false);
-        }
-        if (output != null) {
-            requestOptions.addQueryParam("output",
-                output.stream()
-                    .map(paramItemValue -> Objects.toString(paramItemValue, ""))
-                    .collect(Collectors.joining(",")),
-                false);
-        }
-        return serviceClient.beginAnalyzeBatchDocumentsWithModel(modelId, BinaryData.fromObject(analyzeBatchRequest),
-            requestOptions);
-    }
-
-    /**
-     * Analyzes batch documents with document model.
-     *
-     * @param modelId Unique document model name.
-     * @param analyzeBatchDocumentOptions Analyze batch request parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<AnalyzeBatchOperationDetails, AnalyzeBatchResult> beginAnalyzeBatchDocuments(String modelId,
-        AnalyzeBatchDocumentsOptions analyzeBatchDocumentOptions) {
-        Objects.requireNonNull(analyzeBatchDocumentOptions, "'analyzeBatchDocumentOptions' cannot be null.");
-        return this.beginAnalyzeBatchDocuments(modelId, analyzeBatchDocumentOptions,
-            analyzeBatchDocumentOptions.getPages() != null
-                ? CoreUtils.stringJoin(",", analyzeBatchDocumentOptions.getPages())
-                : null,
-            analyzeBatchDocumentOptions.getLocale(), analyzeBatchDocumentOptions.getStringIndexType(),
-            analyzeBatchDocumentOptions.getDocumentAnalysisFeatures(), analyzeBatchDocumentOptions.getQueryFields(),
-            analyzeBatchDocumentOptions.getOutputContentFormat(), analyzeBatchDocumentOptions.getOutput());
     }
 
     /**
@@ -775,5 +482,298 @@ public final class DocumentIntelligenceClient {
             classifyDocumentOptions.getPages() != null
                 ? CoreUtils.stringJoin(",", classifyDocumentOptions.getPages())
                 : null);
+    }
+
+    /**
+     * Analyzes document with document model.
+     * <p><strong>Query Parameters</strong></p>
+     * <table border="1">
+     * <caption>Query Parameters</caption>
+     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
+     * <tr><td>pages</td><td>String</td><td>No</td><td>1-based page numbers to analyze. Ex. "1-3,5,7-9"</td></tr>
+     * <tr><td>locale</td><td>String</td><td>No</td><td>Locale hint for text recognition and document analysis. Value
+     * may contain only
+     * the language code (ex. "en", "fr") or BCP 47 language tag (ex. "en-US").</td></tr>
+     * <tr><td>stringIndexType</td><td>String</td><td>No</td><td>Method used to compute string offset and length.
+     * Allowed values: "textElements", "unicodeCodePoint", "utf16CodeUnit".</td></tr>
+     * <tr><td>features</td><td>List&lt;String&gt;</td><td>No</td><td>List of optional analysis features. In the form of
+     * "," separated string.</td></tr>
+     * <tr><td>queryFields</td><td>List&lt;String&gt;</td><td>No</td><td>List of additional fields to extract. Ex.
+     * "NumberOfGuests,StoreNumber". In the form of "," separated string.</td></tr>
+     * <tr><td>outputContentFormat</td><td>String</td><td>No</td><td>Format of the analyze result top-level content.
+     * Allowed values: "text", "markdown".</td></tr>
+     * <tr><td>output</td><td>List&lt;String&gt;</td><td>No</td><td>Additional outputs to generate during analysis. In
+     * the form of "," separated string.</td></tr>
+     * </table>
+     * You can add these to a request with {@link RequestOptions#addQueryParam}
+     * <p><strong>Request Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     urlSource: String (Optional)
+     *     base64Source: byte[] (Optional)
+     * }
+     * }
+     * </pre>
+     *
+     * @param modelId Unique document model name.
+     * @param analyzeRequest Analyze request parameters.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return the {@link SyncPoller} for polling of long-running operation.
+     */
+    @Generated
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public SyncPoller<BinaryData, BinaryData> beginAnalyzeDocument(String modelId, BinaryData analyzeRequest,
+        RequestOptions requestOptions) {
+        return this.serviceClient.beginAnalyzeDocument(modelId, analyzeRequest, requestOptions);
+    }
+
+    /**
+     * Analyzes batch documents with document model.
+     * <p><strong>Query Parameters</strong></p>
+     * <table border="1">
+     * <caption>Query Parameters</caption>
+     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
+     * <tr><td>pages</td><td>String</td><td>No</td><td>1-based page numbers to analyze. Ex. "1-3,5,7-9"</td></tr>
+     * <tr><td>locale</td><td>String</td><td>No</td><td>Locale hint for text recognition and document analysis. Value
+     * may contain only
+     * the language code (ex. "en", "fr") or BCP 47 language tag (ex. "en-US").</td></tr>
+     * <tr><td>stringIndexType</td><td>String</td><td>No</td><td>Method used to compute string offset and length.
+     * Allowed values: "textElements", "unicodeCodePoint", "utf16CodeUnit".</td></tr>
+     * <tr><td>features</td><td>List&lt;String&gt;</td><td>No</td><td>List of optional analysis features. In the form of
+     * "," separated string.</td></tr>
+     * <tr><td>queryFields</td><td>List&lt;String&gt;</td><td>No</td><td>List of additional fields to extract. Ex.
+     * "NumberOfGuests,StoreNumber". In the form of "," separated string.</td></tr>
+     * <tr><td>outputContentFormat</td><td>String</td><td>No</td><td>Format of the analyze result top-level content.
+     * Allowed values: "text", "markdown".</td></tr>
+     * <tr><td>output</td><td>List&lt;String&gt;</td><td>No</td><td>Additional outputs to generate during analysis. In
+     * the form of "," separated string.</td></tr>
+     * </table>
+     * You can add these to a request with {@link RequestOptions#addQueryParam}
+     * <p><strong>Request Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     azureBlobSource (Optional): {
+     *         containerUrl: String (Required)
+     *         prefix: String (Optional)
+     *     }
+     *     azureBlobFileListSource (Optional): {
+     *         containerUrl: String (Required)
+     *         fileList: String (Required)
+     *     }
+     *     resultContainerUrl: String (Required)
+     *     resultPrefix: String (Optional)
+     *     overwriteExisting: Boolean (Optional)
+     * }
+     * }
+     * </pre>
+     *
+     * @param modelId Unique document model name.
+     * @param analyzeBatchRequest Analyze batch request parameters.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return the {@link SyncPoller} for polling of long-running operation.
+     */
+    @Generated
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public SyncPoller<BinaryData, BinaryData> beginAnalyzeBatchDocuments(String modelId, BinaryData analyzeBatchRequest,
+        RequestOptions requestOptions) {
+        return this.serviceClient.beginAnalyzeBatchDocuments(modelId, analyzeBatchRequest, requestOptions);
+    }
+
+    /**
+     * Analyzes document with document model.
+     *
+     * @param modelId Unique document model name.
+     * @param analyzeRequest Analyze request parameters.
+     * @param pages 1-based page numbers to analyze. Ex. "1-3,5,7-9".
+     * @param locale Locale hint for text recognition and document analysis. Value may contain only
+     * the language code (ex. "en", "fr") or BCP 47 language tag (ex. "en-US").
+     * @param stringIndexType Method used to compute string offset and length.
+     * @param features List of optional analysis features.
+     * @param queryFields List of additional fields to extract. Ex. "NumberOfGuests,StoreNumber".
+     * @param outputContentFormat Format of the analyze result top-level content.
+     * @param output Additional outputs to generate during analysis.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of long-running operation.
+     */
+    @Generated
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    SyncPoller<AnalyzeOperationDetails, AnalyzeResult> beginAnalyzeDocument(String modelId,
+        AnalyzeDocumentOptions analyzeRequest, String pages, String locale, StringIndexType stringIndexType,
+        List<DocumentAnalysisFeature> features, List<String> queryFields, DocumentContentFormat outputContentFormat,
+        List<AnalyzeOutputFormat> output) {
+        // Generated convenience method for beginAnalyzeDocumentWithModel
+        RequestOptions requestOptions = new RequestOptions();
+        if (pages != null) {
+            requestOptions.addQueryParam("pages", pages, false);
+        }
+        if (locale != null) {
+            requestOptions.addQueryParam("locale", locale, false);
+        }
+        if (stringIndexType != null) {
+            requestOptions.addQueryParam("stringIndexType", stringIndexType.toString(), false);
+        }
+        if (features != null) {
+            requestOptions.addQueryParam("features",
+                features.stream()
+                    .map(paramItemValue -> Objects.toString(paramItemValue, ""))
+                    .collect(Collectors.joining(",")),
+                false);
+        }
+        if (queryFields != null) {
+            requestOptions.addQueryParam("queryFields",
+                queryFields.stream()
+                    .map(paramItemValue -> Objects.toString(paramItemValue, ""))
+                    .collect(Collectors.joining(",")),
+                false);
+        }
+        if (outputContentFormat != null) {
+            requestOptions.addQueryParam("outputContentFormat", outputContentFormat.toString(), false);
+        }
+        if (output != null) {
+            requestOptions.addQueryParam("output",
+                output.stream()
+                    .map(paramItemValue -> Objects.toString(paramItemValue, ""))
+                    .collect(Collectors.joining(",")),
+                false);
+        }
+        return serviceClient.beginAnalyzeDocumentWithModel(modelId, BinaryData.fromObject(analyzeRequest),
+            requestOptions);
+    }
+
+    /**
+     * Analyzes document with document model.
+     *
+     * @param modelId Unique document model name.
+     * @param analyzeDocumentOptions Analyze request parameters.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of long-running operation.
+     */
+    @Generated
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public SyncPoller<AnalyzeOperationDetails, AnalyzeResult> beginAnalyzeDocument(String modelId,
+        AnalyzeDocumentOptions analyzeDocumentOptions) {
+        Objects.requireNonNull(analyzeDocumentOptions, "'analyzeDocumentOptions' cannot be null.");
+        return this.beginAnalyzeDocument(modelId, analyzeDocumentOptions,
+            analyzeDocumentOptions.getPages() != null
+                ? CoreUtils.stringJoin(",", analyzeDocumentOptions.getPages())
+                : null,
+            analyzeDocumentOptions.getLocale(), analyzeDocumentOptions.getStringIndexType(),
+            analyzeDocumentOptions.getDocumentAnalysisFeatures(), analyzeDocumentOptions.getQueryFields(),
+            analyzeDocumentOptions.getOutputContentFormat(), analyzeDocumentOptions.getOutput());
+    }
+
+    /**
+     * Analyzes batch documents with document model.
+     *
+     * @param modelId Unique document model name.
+     * @param analyzeBatchRequest Analyze batch request parameters.
+     * @param pages 1-based page numbers to analyze. Ex. "1-3,5,7-9".
+     * @param locale Locale hint for text recognition and document analysis. Value may contain only
+     * the language code (ex. "en", "fr") or BCP 47 language tag (ex. "en-US").
+     * @param stringIndexType Method used to compute string offset and length.
+     * @param features List of optional analysis features.
+     * @param queryFields List of additional fields to extract. Ex. "NumberOfGuests,StoreNumber".
+     * @param outputContentFormat Format of the analyze result top-level content.
+     * @param output Additional outputs to generate during analysis.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of long-running operation.
+     */
+    @Generated
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    SyncPoller<AnalyzeBatchOperationDetails, AnalyzeBatchResult> beginAnalyzeBatchDocuments(String modelId,
+        AnalyzeBatchDocumentsOptions analyzeBatchRequest, String pages, String locale, StringIndexType stringIndexType,
+        List<DocumentAnalysisFeature> features, List<String> queryFields, DocumentContentFormat outputContentFormat,
+        List<AnalyzeOutputFormat> output) {
+        // Generated convenience method for beginAnalyzeBatchDocumentsWithModel
+        RequestOptions requestOptions = new RequestOptions();
+        if (pages != null) {
+            requestOptions.addQueryParam("pages", pages, false);
+        }
+        if (locale != null) {
+            requestOptions.addQueryParam("locale", locale, false);
+        }
+        if (stringIndexType != null) {
+            requestOptions.addQueryParam("stringIndexType", stringIndexType.toString(), false);
+        }
+        if (features != null) {
+            requestOptions.addQueryParam("features",
+                features.stream()
+                    .map(paramItemValue -> Objects.toString(paramItemValue, ""))
+                    .collect(Collectors.joining(",")),
+                false);
+        }
+        if (queryFields != null) {
+            requestOptions.addQueryParam("queryFields",
+                queryFields.stream()
+                    .map(paramItemValue -> Objects.toString(paramItemValue, ""))
+                    .collect(Collectors.joining(",")),
+                false);
+        }
+        if (outputContentFormat != null) {
+            requestOptions.addQueryParam("outputContentFormat", outputContentFormat.toString(), false);
+        }
+        if (output != null) {
+            requestOptions.addQueryParam("output",
+                output.stream()
+                    .map(paramItemValue -> Objects.toString(paramItemValue, ""))
+                    .collect(Collectors.joining(",")),
+                false);
+        }
+        return serviceClient.beginAnalyzeBatchDocumentsWithModel(modelId, BinaryData.fromObject(analyzeBatchRequest),
+            requestOptions);
+    }
+
+    /**
+     * Analyzes batch documents with document model.
+     *
+     * @param modelId Unique document model name.
+     * @param analyzeBatchDocumentOptions Analyze batch request parameters.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of long-running operation.
+     */
+    @Generated
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public SyncPoller<AnalyzeBatchOperationDetails, AnalyzeBatchResult> beginAnalyzeBatchDocuments(String modelId,
+        AnalyzeBatchDocumentsOptions analyzeBatchDocumentOptions) {
+        Objects.requireNonNull(analyzeBatchDocumentOptions, "'analyzeBatchDocumentOptions' cannot be null.");
+        return this.beginAnalyzeBatchDocuments(modelId, analyzeBatchDocumentOptions,
+            analyzeBatchDocumentOptions.getPages() != null
+                ? CoreUtils.stringJoin(",", analyzeBatchDocumentOptions.getPages())
+                : null,
+            analyzeBatchDocumentOptions.getLocale(), analyzeBatchDocumentOptions.getStringIndexType(),
+            analyzeBatchDocumentOptions.getDocumentAnalysisFeatures(), analyzeBatchDocumentOptions.getQueryFields(),
+            analyzeBatchDocumentOptions.getOutputContentFormat(), analyzeBatchDocumentOptions.getOutput());
     }
 }

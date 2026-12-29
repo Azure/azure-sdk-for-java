@@ -5,17 +5,25 @@ package com.azure.ai.documentintelligence.models;
 
 import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
+import com.azure.core.util.BinaryData;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
+import java.util.List;
 
 /**
  * Document classification parameters.
  */
 @Fluent
 public final class ClassifyDocumentOptions implements JsonSerializable<ClassifyDocumentOptions> {
+
+    private StringIndexType stringIndexType;
+
+    private SplitMode split;
+
+    private List<String> pages;
 
     /*
      * Document URL to classify. Either urlSource or base64Source must be specified.
@@ -38,6 +46,35 @@ public final class ClassifyDocumentOptions implements JsonSerializable<ClassifyD
     }
 
     /**
+     * Creates an instance of ClassifyDocumentOptions with the specified URL source.
+     *
+     * @param urlSource the URL of the document to classify.
+     */
+    public ClassifyDocumentOptions(String urlSource) {
+        this.urlSource = urlSource;
+    }
+
+    /**
+     * Creates an instance of ClassifyDocumentOptions with the specified bytes of the document.
+     *
+     * @param bytesSource the encoded bytes of the document to classify.
+     */
+    public ClassifyDocumentOptions(byte[] bytesSource) {
+        this.bytesSource = bytesSource;
+    }
+
+    /**
+     * Creates an instance of ClassifyDocumentOptions with the specified BinaryData source.
+     *
+     * @param binaryData the document to analyze.
+     */
+    public ClassifyDocumentOptions(BinaryData binaryData) {
+        if (binaryData != null) {
+            this.bytesSource = binaryData.toBytes();
+        }
+    }
+
+    /**
      * Get the urlSource property: Document URL to classify. Either urlSource or base64Source must be specified.
      *
      * @return the urlSource value.
@@ -45,18 +82,6 @@ public final class ClassifyDocumentOptions implements JsonSerializable<ClassifyD
     @Generated
     public String getUrlSource() {
         return this.urlSource;
-    }
-
-    /**
-     * Set the urlSource property: Document URL to classify. Either urlSource or base64Source must be specified.
-     *
-     * @param urlSource the urlSource value to set.
-     * @return the ClassifyDocumentOptions object itself.
-     */
-    @Generated
-    ClassifyDocumentOptions setUrlSource(String urlSource) {
-        this.urlSource = urlSource;
-        return this;
     }
 
     /**
@@ -68,19 +93,6 @@ public final class ClassifyDocumentOptions implements JsonSerializable<ClassifyD
     @Generated
     public byte[] getBytesSource() {
         return CoreUtils.clone(this.bytesSource);
-    }
-
-    /**
-     * Set the bytesSource property: Base64 encoding of the document to classify. Either urlSource or base64Source
-     * must be specified.
-     *
-     * @param bytesSource the bytesSource value to set.
-     * @return the ClassifyDocumentOptions object itself.
-     */
-    @Generated
-    ClassifyDocumentOptions setBytesSource(byte[] bytesSource) {
-        this.bytesSource = CoreUtils.clone(bytesSource);
-        return this;
     }
 
     /**
@@ -115,5 +127,90 @@ public final class ClassifyDocumentOptions implements JsonSerializable<ClassifyD
                     reader.skipChildren();
                 }
             });
+    }
+
+    /**
+     * Gets the string index type.
+     *
+     * @return the string index type.
+     */
+    public StringIndexType getStringIndexType() {
+        return stringIndexType;
+    }
+
+    /**
+     * Sets the string index type.
+     *
+     * @param stringIndexType the string index type to set.
+     * @return the updated {@code ClassifyDocumentOptions} value.
+     */
+    public ClassifyDocumentOptions setStringIndexType(StringIndexType stringIndexType) {
+        this.stringIndexType = stringIndexType;
+        return this;
+    }
+
+    /**
+     * Gets the split mode.
+     *
+     * @return the split mode.
+     */
+    public SplitMode getSplit() {
+        return split;
+    }
+
+    /**
+     * Sets the split mode.
+     *
+     * @param split the split mode to set.
+     * @return the updated {@code ClassifyDocumentOptions} value.
+     */
+    public ClassifyDocumentOptions setSplit(SplitMode split) {
+        this.split = split;
+        return this;
+    }
+
+    /**
+     * Gets the pages.
+     *
+     * @return the pages.
+     */
+    public List<String> getPages() {
+        return pages;
+    }
+
+    /**
+     * Sets the pages.
+     *
+     * @param pages the pages to set.
+     * @return the updated {@code ClassifyDocumentOptions} value.
+     */
+    public ClassifyDocumentOptions setPages(List<String> pages) {
+        this.pages = pages;
+        return this;
+    }
+
+    /**
+     * Set the urlSource property: Document URL to classify. Either urlSource or base64Source must be specified.
+     *
+     * @param urlSource the urlSource value to set.
+     * @return the ClassifyDocumentOptions object itself.
+     */
+    @Generated
+    ClassifyDocumentOptions setUrlSource(String urlSource) {
+        this.urlSource = urlSource;
+        return this;
+    }
+
+    /**
+     * Set the bytesSource property: Base64 encoding of the document to classify. Either urlSource or base64Source
+     * must be specified.
+     *
+     * @param bytesSource the bytesSource value to set.
+     * @return the ClassifyDocumentOptions object itself.
+     */
+    @Generated
+    ClassifyDocumentOptions setBytesSource(byte[] bytesSource) {
+        this.bytesSource = CoreUtils.clone(bytesSource);
+        return this;
     }
 }

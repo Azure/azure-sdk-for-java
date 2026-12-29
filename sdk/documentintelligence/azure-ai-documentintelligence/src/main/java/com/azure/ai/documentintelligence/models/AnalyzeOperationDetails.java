@@ -19,16 +19,6 @@ import java.time.format.DateTimeFormatter;
  */
 public final class AnalyzeOperationDetails implements JsonSerializable<AnalyzeOperationDetails> {
 
-    static {
-        AnalyzeOperationDetailsHelper.setAccessor(new AnalyzeOperationDetailsHelper.AnalyzeOperationDetailsAccessor() {
-
-            @Override
-            public void setOperationId(AnalyzeOperationDetails analyzeOperation, String operationId) {
-                analyzeOperation.setOperationId(operationId);
-            }
-        });
-    }
-
     /*
      * Operation status. notStarted, running, succeeded, or failed
      */
@@ -186,6 +176,16 @@ public final class AnalyzeOperationDetails implements JsonSerializable<AnalyzeOp
     }
 
     private String operationId;
+
+    static {
+        AnalyzeOperationDetailsHelper.setAccessor(new AnalyzeOperationDetailsHelper.AnalyzeOperationDetailsAccessor() {
+
+            @Override
+            public void setOperationId(AnalyzeOperationDetails analyzeOperation, String operationId) {
+                analyzeOperation.setOperationId(operationId);
+            }
+        });
+    }
 
     /**
      * Gets the operationId property: Operation ID.
