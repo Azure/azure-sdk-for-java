@@ -126,7 +126,7 @@ DESIGNATED_LIBRARIES = (
 )
 
 # Read the specs manifest and pnpm catalogs at the same commit.
-SPECS_REPO_API_URL = "https://api.github.com/repos/Azure/azure-rest-api-specs"
+SPECS_REPO_GIT_URL = "https://github.com/Azure/azure-rest-api-specs.git"
 SPECS_RAW_URL = "https://raw.githubusercontent.com/Azure/azure-rest-api-specs"
 
 
@@ -248,8 +248,13 @@ def resolve_dependency_versions_to_latest() -> None:
 
 
 def fetch_specs_dev_dependencies() -> dict:
-    with urllib.request.urlopen(f"{SPECS_REPO_API_URL}/commits/main", timeout=30) as response:
-        commit = json.loads(response.read().decode("utf-8"))["sha"]
+    remote_ref = subprocess.check_output(
+        ["git", "ls-remote", SPECS_REPO_GIT_URL, "refs/heads/main"],
+        text=True,
+    ).strip()
+    if not remote_ref:
+        raise RuntimeError("Failed to resolve Azure/azure-rest-api-specs main")
+    commit = remote_ref.split()[0]
     specs_root = f"{SPECS_RAW_URL}/{commit}"
     logging.info(f"Fetch designated library versions from {specs_root}/package.json")
     with urllib.request.urlopen(f"{specs_root}/package.json", timeout=30) as response:
