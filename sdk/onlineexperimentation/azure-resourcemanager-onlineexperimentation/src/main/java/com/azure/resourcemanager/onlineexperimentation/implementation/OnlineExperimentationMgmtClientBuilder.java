@@ -15,10 +15,10 @@ import com.azure.core.util.serializer.SerializerAdapter;
 import java.time.Duration;
 
 /**
- * A builder for creating a new instance of the OnlineExperimentationManagementClientImpl type.
+ * A builder for creating a new instance of the OnlineExperimentationMgmtClientImpl type.
  */
-@ServiceClientBuilder(serviceClients = { OnlineExperimentationManagementClientImpl.class })
-public final class OnlineExperimentationManagementClientBuilder {
+@ServiceClientBuilder(serviceClients = { OnlineExperimentationMgmtClientImpl.class })
+public final class OnlineExperimentationMgmtClientBuilder {
     /*
      * Service host
      */
@@ -28,9 +28,9 @@ public final class OnlineExperimentationManagementClientBuilder {
      * Sets Service host.
      * 
      * @param endpoint the endpoint value.
-     * @return the OnlineExperimentationManagementClientBuilder.
+     * @return the OnlineExperimentationMgmtClientBuilder.
      */
-    public OnlineExperimentationManagementClientBuilder endpoint(String endpoint) {
+    public OnlineExperimentationMgmtClientBuilder endpoint(String endpoint) {
         this.endpoint = endpoint;
         return this;
     }
@@ -44,9 +44,9 @@ public final class OnlineExperimentationManagementClientBuilder {
      * Sets The ID of the target subscription. The value must be an UUID.
      * 
      * @param subscriptionId the subscriptionId value.
-     * @return the OnlineExperimentationManagementClientBuilder.
+     * @return the OnlineExperimentationMgmtClientBuilder.
      */
-    public OnlineExperimentationManagementClientBuilder subscriptionId(String subscriptionId) {
+    public OnlineExperimentationMgmtClientBuilder subscriptionId(String subscriptionId) {
         this.subscriptionId = subscriptionId;
         return this;
     }
@@ -60,9 +60,9 @@ public final class OnlineExperimentationManagementClientBuilder {
      * Sets The environment to connect to.
      * 
      * @param environment the environment value.
-     * @return the OnlineExperimentationManagementClientBuilder.
+     * @return the OnlineExperimentationMgmtClientBuilder.
      */
-    public OnlineExperimentationManagementClientBuilder environment(AzureEnvironment environment) {
+    public OnlineExperimentationMgmtClientBuilder environment(AzureEnvironment environment) {
         this.environment = environment;
         return this;
     }
@@ -76,9 +76,9 @@ public final class OnlineExperimentationManagementClientBuilder {
      * Sets The HTTP pipeline to send requests through.
      * 
      * @param pipeline the pipeline value.
-     * @return the OnlineExperimentationManagementClientBuilder.
+     * @return the OnlineExperimentationMgmtClientBuilder.
      */
-    public OnlineExperimentationManagementClientBuilder pipeline(HttpPipeline pipeline) {
+    public OnlineExperimentationMgmtClientBuilder pipeline(HttpPipeline pipeline) {
         this.pipeline = pipeline;
         return this;
     }
@@ -92,9 +92,9 @@ public final class OnlineExperimentationManagementClientBuilder {
      * Sets The default poll interval for long-running operation.
      * 
      * @param defaultPollInterval the defaultPollInterval value.
-     * @return the OnlineExperimentationManagementClientBuilder.
+     * @return the OnlineExperimentationMgmtClientBuilder.
      */
-    public OnlineExperimentationManagementClientBuilder defaultPollInterval(Duration defaultPollInterval) {
+    public OnlineExperimentationMgmtClientBuilder defaultPollInterval(Duration defaultPollInterval) {
         this.defaultPollInterval = defaultPollInterval;
         return this;
     }
@@ -108,19 +108,19 @@ public final class OnlineExperimentationManagementClientBuilder {
      * Sets The serializer to serialize an object into a string.
      * 
      * @param serializerAdapter the serializerAdapter value.
-     * @return the OnlineExperimentationManagementClientBuilder.
+     * @return the OnlineExperimentationMgmtClientBuilder.
      */
-    public OnlineExperimentationManagementClientBuilder serializerAdapter(SerializerAdapter serializerAdapter) {
+    public OnlineExperimentationMgmtClientBuilder serializerAdapter(SerializerAdapter serializerAdapter) {
         this.serializerAdapter = serializerAdapter;
         return this;
     }
 
     /**
-     * Builds an instance of OnlineExperimentationManagementClientImpl with the provided parameters.
+     * Builds an instance of OnlineExperimentationMgmtClientImpl with the provided parameters.
      * 
-     * @return an instance of OnlineExperimentationManagementClientImpl.
+     * @return an instance of OnlineExperimentationMgmtClientImpl.
      */
-    public OnlineExperimentationManagementClientImpl buildClient() {
+    public OnlineExperimentationMgmtClientImpl buildClient() {
         String localEndpoint = (endpoint != null) ? endpoint : "https://management.azure.com";
         AzureEnvironment localEnvironment = (environment != null) ? environment : AzureEnvironment.AZURE;
         HttpPipeline localPipeline = (pipeline != null)
@@ -131,7 +131,7 @@ public final class OnlineExperimentationManagementClientBuilder {
         SerializerAdapter localSerializerAdapter = (serializerAdapter != null)
             ? serializerAdapter
             : SerializerFactory.createDefaultManagementSerializerAdapter();
-        OnlineExperimentationManagementClientImpl client = new OnlineExperimentationManagementClientImpl(localPipeline,
+        OnlineExperimentationMgmtClientImpl client = new OnlineExperimentationMgmtClientImpl(localPipeline,
             localSerializerAdapter, localDefaultPollInterval, localEnvironment, localEndpoint, this.subscriptionId);
         return client;
     }

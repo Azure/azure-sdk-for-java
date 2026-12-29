@@ -43,25 +43,25 @@ public final class OperationsClientImpl implements OperationsClient {
     /**
      * The service client containing this operation class.
      */
-    private final OnlineExperimentationManagementClientImpl client;
+    private final OnlineExperimentationMgmtClientImpl client;
 
     /**
      * Initializes an instance of OperationsClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    OperationsClientImpl(OnlineExperimentationManagementClientImpl client) {
+    OperationsClientImpl(OnlineExperimentationMgmtClientImpl client) {
         this.service
             = RestProxy.create(OperationsService.class, client.getHttpPipeline(), client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for OnlineExperimentationManagementClientOperations to be used by the
-     * proxy service to perform REST calls.
+     * The interface defining all the services for OnlineExperimentationMgmtClientOperations to be used by the proxy
+     * service to perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "OnlineExperimentationManagementClientOperations")
+    @ServiceInterface(name = "OnlineExperimentationMgmtClientOperations")
     public interface OperationsService {
         @Headers({ "Content-Type: application/json" })
         @Get("/providers/Microsoft.OnlineExperimentation/operations")

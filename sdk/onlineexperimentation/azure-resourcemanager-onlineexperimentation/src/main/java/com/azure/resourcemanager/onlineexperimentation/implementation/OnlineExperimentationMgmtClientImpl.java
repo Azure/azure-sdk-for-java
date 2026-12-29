@@ -27,7 +27,7 @@ import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.core.util.serializer.SerializerAdapter;
 import com.azure.core.util.serializer.SerializerEncoding;
-import com.azure.resourcemanager.onlineexperimentation.fluent.OnlineExperimentationManagementClient;
+import com.azure.resourcemanager.onlineexperimentation.fluent.OnlineExperimentationMgmtClient;
 import com.azure.resourcemanager.onlineexperimentation.fluent.OnlineExperimentationWorkspacesClient;
 import com.azure.resourcemanager.onlineexperimentation.fluent.OperationsClient;
 import com.azure.resourcemanager.onlineexperimentation.fluent.PrivateEndpointConnectionsClient;
@@ -42,10 +42,10 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 /**
- * Initializes a new instance of the OnlineExperimentationManagementClientImpl type.
+ * Initializes a new instance of the OnlineExperimentationMgmtClientImpl type.
  */
-@ServiceClient(builder = OnlineExperimentationManagementClientBuilder.class)
-public final class OnlineExperimentationManagementClientImpl implements OnlineExperimentationManagementClient {
+@ServiceClient(builder = OnlineExperimentationMgmtClientBuilder.class)
+public final class OnlineExperimentationMgmtClientImpl implements OnlineExperimentationMgmtClient {
     /**
      * Service host.
      */
@@ -187,7 +187,7 @@ public final class OnlineExperimentationManagementClientImpl implements OnlineEx
     }
 
     /**
-     * Initializes an instance of OnlineExperimentationManagementClient client.
+     * Initializes an instance of OnlineExperimentationMgmtClient client.
      * 
      * @param httpPipeline The HTTP pipeline to send requests through.
      * @param serializerAdapter The serializer to serialize an object into a string.
@@ -196,7 +196,7 @@ public final class OnlineExperimentationManagementClientImpl implements OnlineEx
      * @param endpoint Service host.
      * @param subscriptionId The ID of the target subscription. The value must be an UUID.
      */
-    OnlineExperimentationManagementClientImpl(HttpPipeline httpPipeline, SerializerAdapter serializerAdapter,
+    OnlineExperimentationMgmtClientImpl(HttpPipeline httpPipeline, SerializerAdapter serializerAdapter,
         Duration defaultPollInterval, AzureEnvironment environment, String endpoint, String subscriptionId) {
         this.httpPipeline = httpPipeline;
         this.serializerAdapter = serializerAdapter;
@@ -378,5 +378,5 @@ public final class OnlineExperimentationManagementClientImpl implements OnlineEx
         }
     }
 
-    private static final ClientLogger LOGGER = new ClientLogger(OnlineExperimentationManagementClientImpl.class);
+    private static final ClientLogger LOGGER = new ClientLogger(OnlineExperimentationMgmtClientImpl.class);
 }

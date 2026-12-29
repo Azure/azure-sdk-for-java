@@ -8,9 +8,9 @@ import com.azure.core.http.HttpPipeline;
 import java.time.Duration;
 
 /**
- * The interface for OnlineExperimentationManagementClient class.
+ * The interface for OnlineExperimentationMgmtClient class.
  */
-public interface OnlineExperimentationManagementClient {
+public interface OnlineExperimentationMgmtClient {
     /**
      * Gets Service host.
      * 

@@ -24,8 +24,8 @@ import com.azure.core.management.profile.AzureProfile;
 import com.azure.core.util.Configuration;
 import com.azure.core.util.CoreUtils;
 import com.azure.core.util.logging.ClientLogger;
-import com.azure.resourcemanager.onlineexperimentation.fluent.OnlineExperimentationManagementClient;
-import com.azure.resourcemanager.onlineexperimentation.implementation.OnlineExperimentationManagementClientBuilder;
+import com.azure.resourcemanager.onlineexperimentation.fluent.OnlineExperimentationMgmtClient;
+import com.azure.resourcemanager.onlineexperimentation.implementation.OnlineExperimentationMgmtClientBuilder;
 import com.azure.resourcemanager.onlineexperimentation.implementation.OnlineExperimentationWorkspacesImpl;
 import com.azure.resourcemanager.onlineexperimentation.implementation.OperationsImpl;
 import com.azure.resourcemanager.onlineexperimentation.implementation.PrivateEndpointConnectionsImpl;
@@ -55,13 +55,13 @@ public final class OnlineExperimentationManager {
 
     private PrivateLinkResources privateLinkResources;
 
-    private final OnlineExperimentationManagementClient clientObject;
+    private final OnlineExperimentationMgmtClient clientObject;
 
     private OnlineExperimentationManager(HttpPipeline httpPipeline, AzureProfile profile,
         Duration defaultPollInterval) {
         Objects.requireNonNull(httpPipeline, "'httpPipeline' cannot be null.");
         Objects.requireNonNull(profile, "'profile' cannot be null.");
-        this.clientObject = new OnlineExperimentationManagementClientBuilder().pipeline(httpPipeline)
+        this.clientObject = new OnlineExperimentationMgmtClientBuilder().pipeline(httpPipeline)
             .endpoint(profile.getEnvironment().getResourceManagerEndpoint())
             .subscriptionId(profile.getSubscriptionId())
             .defaultPollInterval(defaultPollInterval)
@@ -322,12 +322,12 @@ public final class OnlineExperimentationManager {
     }
 
     /**
-     * Gets wrapped service client OnlineExperimentationManagementClient providing direct access to the underlying
+     * Gets wrapped service client OnlineExperimentationMgmtClient providing direct access to the underlying
      * auto-generated API implementation, based on Azure REST API.
      * 
-     * @return Wrapped service client OnlineExperimentationManagementClient.
+     * @return Wrapped service client OnlineExperimentationMgmtClient.
      */
-    public OnlineExperimentationManagementClient serviceClient() {
+    public OnlineExperimentationMgmtClient serviceClient() {
         return this.clientObject;
     }
 }
