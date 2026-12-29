@@ -137,8 +137,9 @@ jobs:
       workingDirectory: $(TypeSpecAzureDirectory)
 
   - script: |
-      npm install -g @azure-tools/typespec-client-generator-cli
-    displayName: 'Install tsp-client'
+      npm ci --prefix ./eng/common/tsp-client
+      echo "##vso[task.prependpath]$(Build.SourcesDirectory)/eng/common/tsp-client/node_modules/.bin"
+    displayName: 'Install repository-pinned tsp-client'
 
   # Dev route only: the built emitter's version drives the PR title. For the published route
   # PackageVersion is already the given EmitterVersion.
