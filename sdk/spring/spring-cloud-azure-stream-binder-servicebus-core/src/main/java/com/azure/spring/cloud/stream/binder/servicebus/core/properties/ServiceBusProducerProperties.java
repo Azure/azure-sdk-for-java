@@ -21,6 +21,7 @@ public class ServiceBusProducerProperties extends ProducerProperties implements 
     }
 
     private boolean sync = false;
+    private boolean dynamicDestinationEnabled;
     private Duration sendTimeout = Duration.ofMillis(10000);
 
     private Long maxSizeInMegabytes = 1024L;
@@ -42,6 +43,24 @@ public class ServiceBusProducerProperties extends ProducerProperties implements 
      */
     public void setSync(boolean sync) {
         this.sync = sync;
+    }
+
+    /**
+     * Returns whether trusted application messages may override the binding destination.
+     *
+     * @return whether per-message destinations are enabled. Defaults to false.
+     */
+    public boolean isDynamicDestinationEnabled() {
+        return dynamicDestinationEnabled;
+    }
+
+    /**
+     * Enables per-message destinations. Enable only if the application validates and sets the routing header.
+     *
+     * @param dynamicDestinationEnabled whether to allow per-message destinations.
+     */
+    public void setDynamicDestinationEnabled(boolean dynamicDestinationEnabled) {
+        this.dynamicDestinationEnabled = dynamicDestinationEnabled;
     }
 
     /**

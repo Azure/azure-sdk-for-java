@@ -28,6 +28,7 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -130,6 +131,37 @@ class ServiceBusMessageConverterTests {
 
         assertNotNull(message);
         assertEquals(PAYLOAD, message.getPayload().getName());
+    }
+
+    @Test
+    void applicationPropertiesCannotSetAzureControlHeaders() {
+        when(receivedMessage.getApplicationProperties()).thenReturn(Map.of(
+            AzureHeaders.NAME, "local-destination", AzureHeaders.CHECKPOINTER, "application-property", "custom", "kept"));
+        when(receivedMessage.getSessionId()).thenReturn(SERVICE_BUS_SESSION_ID);
+
+        MessageHeaders headers = messageConverter.toMessage(receivedMessage, String.class).getHeaders();
+
+        assertFalse(headers.containsKey(AzureHeaders.NAME));
+        assertFalse(headers.containsKey(AzureHeaders.CHECKPOINTER));
+        assertEquals(SERVICE_BUS_SESSION_ID, headers.get(ServiceBusMessageHeaders.SESSION_ID));
+        assertEquals("kept", headers.get("custom"));
+    }
+
+    @Test
+    void outgoingServiceBusMessageDoesNotCarryLocalDestinationHeader() {
+        Message<String> message = MessageBuilder.withPayload(PAYLOAD)
+            .setHeader(AzureHeaders.NAME, "local-destination")
+            .setHeader("custom", "kept")
+            .build();
+        ServiceBusMessage outgoing = messageConverter.fromMessage(message, ServiceBusMessage.class);
+        assertFalse(outgoing.getApplicationProperties().containsKey(AzureHeaders.NAME));
+        assertEquals("kept", outgoing.getApplicationProperties().get("custom"));
+
+        outgoing.getApplicationProperties().put(AzureHeaders.NAME, "local-destination");
+        ServiceBusMessage converted =
+            messageConverter.fromMessage(MessageBuilder.withPayload(outgoing).build(), ServiceBusMessage.class);
+        assertFalse(converted.getApplicationProperties().containsKey(AzureHeaders.NAME));
+        assertEquals("kept", converted.getApplicationProperties().get("custom"));
     }
 
     @Test

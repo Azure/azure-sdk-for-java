@@ -8,6 +8,7 @@ import com.azure.messaging.eventhubs.EventData;
 import com.azure.messaging.eventhubs.models.EventBatchContext;
 import com.azure.messaging.eventhubs.models.LastEnqueuedEventProperties;
 import com.azure.messaging.eventhubs.models.PartitionContext;
+import com.azure.spring.messaging.AzureHeaders;
 import com.azure.spring.messaging.eventhubs.support.EventHubsHeaders;
 import com.azure.spring.messaging.support.pojo.User;
 import org.junit.jupiter.api.BeforeEach;
@@ -108,6 +109,22 @@ public class EventHubsBatchMessageConverterTests {
         List<Map<String, Object>> headers =
             (List<Map<String, Object>>) headerHeadersMap.get(EventHubsHeaders.BATCH_CONVERTED_APPLICATION_PROPERTIES);
         headers.forEach(map -> assertEquals(map.get(NATIVE_HEADERS).getClass(), String.class));
+    }
+
+    @Test
+    void batchApplicationPropertiesExcludeAzureControlHeaders() {
+        EventData event = new EventData(payload1);
+        event.getProperties().put(AzureHeaders.NAME, "local-destination");
+        event.getProperties().put(AzureHeaders.PARTITION_KEY, "application-partition");
+        event.getProperties().put("custom", "kept");
+        EventBatchContext batch = new EventBatchContext(partitionContext, List.of(event), checkpointStore,
+            lastEnqueuedEventProperties);
+
+        Message<String> converted = batchConverter.toMessage(batch, String.class);
+
+        assertEquals(List.of(Map.of("custom", "kept")),
+            converted.getHeaders().get(EventHubsHeaders.BATCH_CONVERTED_APPLICATION_PROPERTIES));
+        assertTrue(event.getProperties().containsKey(AzureHeaders.NAME));
     }
 
     @Test

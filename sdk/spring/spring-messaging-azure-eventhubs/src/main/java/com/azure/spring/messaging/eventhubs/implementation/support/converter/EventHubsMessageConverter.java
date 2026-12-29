@@ -34,6 +34,7 @@ public class EventHubsMessageConverter extends AbstractJacksonAzureMessageConver
     static final String TARGET_PROTOCOL = "target-protocol";
 
     private static final Set<String> IGNORED_SPRING_MESSAGE_HEADERS = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
+        AzureHeaders.NAME,
         AzureHeaders.PARTITION_KEY,
         AzureHeaders.BATCH_CONVERTED_PARTITION_KEY,
         EventHubsHeaders.ENQUEUED_TIME,
@@ -86,17 +87,19 @@ public class EventHubsMessageConverter extends AbstractJacksonAzureMessageConver
     @Override
     protected void setCustomHeaders(MessageHeaders headers, EventData azureMessage) {
         super.setCustomHeaders(headers, azureMessage);
+        Map<String, Object> properties = azureMessage.getProperties();
+        properties.remove(AzureHeaders.NAME);
         Set<String> ignoredHeaders = new HashSet<>();
         headers.forEach((key, value) -> {
             if (IGNORED_SPRING_MESSAGE_HEADERS.contains(key)) {
                 ignoredHeaders.add(key);
             } else {
-                azureMessage.getProperties().put(key, value.toString());
+                properties.put(key, value.toString());
             }
         });
 
-        if (azureMessage.getProperties().containsKey(TARGET_PROTOCOL)) {
-            azureMessage.getProperties().put(TARGET_PROTOCOL, "amqp");
+        if (properties.containsKey(TARGET_PROTOCOL)) {
+            properties.put(TARGET_PROTOCOL, "amqp");
         }
 
         ignoredHeaders.forEach(header -> LOGGER.info("Message headers {} is not supported to be set and will be "
@@ -108,7 +111,11 @@ public class EventHubsMessageConverter extends AbstractJacksonAzureMessageConver
         Map<String, Object> headers = super.buildCustomHeaders(azureMessage);
 
         headers.putAll(getSystemProperties(azureMessage));
-        headers.putAll(azureMessage.getProperties());
+        azureMessage.getProperties().forEach((key, value) -> {
+            if (!isAzureControlHeader(key)) {
+                headers.put(key, value);
+            }
+        });
         return headers;
     }
 

@@ -4,6 +4,7 @@
 package com.azure.spring.messaging.eventhubs.implementation.support.converter;
 
 import com.azure.messaging.eventhubs.EventData;
+import com.azure.spring.messaging.AzureHeaders;
 import com.azure.spring.messaging.eventhubs.support.EventHubsHeaders;
 import com.azure.spring.messaging.converter.AzureMessageConverter;
 import com.azure.spring.messaging.converter.UnaryAzureMessageConverterTests;
@@ -83,6 +84,36 @@ public class EventHubsMessageConverterTests extends UnaryAzureMessageConverterTe
         Map<String, Object> headerHeadersMap = converter.buildCustomHeaders(eventData);
         assertEquals(headerHeadersMap.get("fake-header"), "fake-value");
         assertEquals(eventData.getBodyAsString(), EVENT_DATA);
+    }
+
+    @Test
+    void applicationPropertiesCannotSetAzureControlHeaders() {
+        EventData eventData = new EventData(EVENT_DATA);
+        eventData.getProperties().put(AzureHeaders.NAME, "local-destination");
+        eventData.getProperties().put(AzureHeaders.PARTITION_KEY, "application-partition");
+        eventData.getProperties().put("custom", "kept");
+
+        MessageHeaders headers = getConverter().toMessage(eventData, String.class).getHeaders();
+
+        assertFalse(headers.containsKey(AzureHeaders.NAME));
+        assertEquals(eventData.getPartitionKey(), headers.get(AzureHeaders.PARTITION_KEY));
+        assertEquals("kept", headers.get("custom"));
+    }
+
+    @Test
+    void outgoingEventDataDoesNotCarryLocalDestinationHeader() {
+        Message<String> message = MessageBuilder.withPayload(EVENT_DATA)
+            .setHeader(AzureHeaders.NAME, "local-destination")
+            .setHeader("custom", "kept")
+            .build();
+        EventData eventData = getConverter().fromMessage(message, EventData.class);
+        assertFalse(eventData.getProperties().containsKey(AzureHeaders.NAME));
+        assertEquals("kept", eventData.getProperties().get("custom"));
+
+        eventData.getProperties().put(AzureHeaders.NAME, "local-destination");
+        EventData converted = getConverter().fromMessage(MessageBuilder.withPayload(eventData).build(), EventData.class);
+        assertFalse(converted.getProperties().containsKey(AzureHeaders.NAME));
+        assertEquals("kept", converted.getProperties().get("custom"));
     }
 
     @Test

@@ -120,6 +120,16 @@ public abstract class AbstractJacksonAzureMessageConverter<I, O> implements Azur
         return emptyHeaders();
     }
 
+    /**
+     * Determines whether an application property uses the reserved Azure control header namespace.
+     *
+     * @param name the application property name.
+     * @return whether the property is reserved.
+     */
+    protected static boolean isAzureControlHeader(String name) {
+        return name.startsWith("azure_");
+    }
+
 
     private  Map<String, Object> emptyHeaders() {
         return new HashMap<>();

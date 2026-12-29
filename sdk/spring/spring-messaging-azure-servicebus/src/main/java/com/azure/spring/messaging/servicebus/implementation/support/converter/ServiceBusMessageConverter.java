@@ -79,6 +79,9 @@ public class ServiceBusMessageConverter
     protected void setCustomHeaders(MessageHeaders headers, ServiceBusMessage message) {
 
         Map<String, Object> headersCopy = new HashMap<>(headers);
+        headersCopy.remove(AzureHeaders.NAME);
+        Map<String, Object> applicationProperties = message.getApplicationProperties();
+        applicationProperties.remove(AzureHeaders.NAME);
         PropertyMapper propertyMapper = new PropertyMapper();
 
         // Spring MessageHeaders
@@ -148,7 +151,7 @@ public class ServiceBusMessageConverter
             .from(headersCopy.remove(ServiceBusMessageHeaders.SUBJECT))
             .to(subject -> message.setSubject(subject.toString()));
 
-        headersCopy.forEach((key, value) -> message.getApplicationProperties().put(key, value.toString()));
+        headersCopy.forEach((key, value) -> applicationProperties.put(key, value.toString()));
     }
 
     @Override
@@ -185,7 +188,11 @@ public class ServiceBusMessageConverter
         setValueIfPresent(headers, ServiceBusMessageHeaders.STATE, message.getState());
         setValueIfHasText(headers, ServiceBusMessageHeaders.SUBJECT, message.getSubject());
 
-        message.getApplicationProperties().forEach(headers::putIfAbsent);
+        message.getApplicationProperties().forEach((key, value) -> {
+            if (!isAzureControlHeader(key)) {
+                headers.putIfAbsent(key, value);
+            }
+        });
         return Collections.unmodifiableMap(headers);
     }
 

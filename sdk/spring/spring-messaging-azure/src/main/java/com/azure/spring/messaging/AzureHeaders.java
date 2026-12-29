@@ -41,7 +41,7 @@ public class AzureHeaders {
     public static final String BATCH_CONVERTED_PARTITION_KEY = PREFIX + "batch_converted_partition_key";
 
     /**
-     * Name.
+     * A local per-message destination. Set this header only from trusted application routing logic.
      */
     public static final String NAME = PREFIX + "name";
 

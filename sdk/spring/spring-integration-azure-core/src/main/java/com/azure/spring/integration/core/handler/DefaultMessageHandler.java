@@ -50,6 +50,7 @@ public class DefaultMessageHandler extends AbstractMessageProducingHandler {
     private final String destination;
     private final SendOperation sendOperation;
     private boolean sync = false;
+    private boolean dynamicDestinationEnabled;
 
     private BiConsumer<Void, Throwable> sendCallback;
     private EvaluationContext evaluationContext;
@@ -207,9 +208,21 @@ public class DefaultMessageHandler extends AbstractMessageProducingHandler {
         setPartitionKeyExpression(EXPRESSION_PARSER.parseExpression(partitionKeyExpression));
     }
 
+    /**
+     * Enables destination overrides through {@link AzureHeaders#NAME}. Disabled by default.
+     * Enable only when the application sets the header from trusted routing logic.
+     *
+     * @param dynamicDestinationEnabled whether to allow per-message destinations.
+     */
+    public void setDynamicDestinationEnabled(boolean dynamicDestinationEnabled) {
+        this.dynamicDestinationEnabled = dynamicDestinationEnabled;
+    }
+
     private String toDestination(Message<?> message) {
-        if (message.getHeaders().containsKey(AzureHeaders.NAME)) {
-            return message.getHeaders().get(AzureHeaders.NAME, String.class);
+        if (this.dynamicDestinationEnabled && message.getHeaders().containsKey(AzureHeaders.NAME)) {
+            String name = message.getHeaders().get(AzureHeaders.NAME, String.class);
+            Assert.hasText(name, "The Azure destination header must not be blank");
+            return name;
         }
 
         return this.destination;
@@ -253,6 +266,7 @@ public class DefaultMessageHandler extends AbstractMessageProducingHandler {
     private Map<String, Object> buildPropertiesMap() {
         Map<String, Object> properties = new HashMap<>();
         properties.put("sync", sync);
+        properties.put("dynamicDestinationEnabled", dynamicDestinationEnabled);
         properties.put("sendTimeout", sendTimeoutExpression);
         properties.put("destination", destination);
         return properties;

@@ -15,6 +15,7 @@ import tools.jackson.databind.ObjectMapper;
 
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -122,7 +123,9 @@ public class EventHubsBatchMessageConverter extends AbstractJacksonAzureMessageC
             sequenceNumberList.add(event.getSequenceNumber());
             partitionKeyList.add(event.getPartitionKey());
             batchConvertedSystemProperties.add(event.getSystemProperties());
-            batchConvertedApplicationProperties.add(event.getProperties());
+            Map<String, Object> applicationProperties = new HashMap<>(event.getProperties());
+            applicationProperties.keySet().removeIf(EventHubsBatchMessageConverter::isAzureControlHeader);
+            batchConvertedApplicationProperties.add(applicationProperties);
         }
         headers.put(EventHubsHeaders.BATCH_CONVERTED_ENQUEUED_TIME, enqueueTimeList);
         headers.put(EventHubsHeaders.BATCH_CONVERTED_OFFSET, offSetList);

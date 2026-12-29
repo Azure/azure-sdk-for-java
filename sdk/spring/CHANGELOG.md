@@ -1,5 +1,14 @@
 # Release History
 
+## 7.7.0 (Unreleased)
+
+### Spring Cloud Azure Messaging and Stream Binders
+
+#### Breaking Changes
+
+- Service Bus and Event Hubs converters no longer expose `azure_` application properties as incoming Spring message headers or send `azure_name` as an outgoing application property.
+- Outbound message handlers use the configured destination by default. To retain per-message routing, set `spring.cloud.stream.servicebus.bindings.<binding>.producer.dynamic-destination-enabled` or `spring.cloud.stream.eventhubs.bindings.<binding>.producer.dynamic-destination-enabled` to `true` for that producer. Applications configuring a Spring Integration handler directly can use `setDynamicDestinationEnabled(true)`. Only set `AzureHeaders.NAME` from trusted application routing logic after validating the destination.
+
 ## 7.6.0 (2026-12-23)
 - This release is compatible with Spring Boot 4.0.0-4.2.0. (Note: 4.2.x (x>0) should be supported, but they aren't tested with this release.)
 - This release is compatible with Spring Cloud 2025.1.0-2026.0.0. (Note: 2026.0.x (x>0) should be supported, but they aren't tested with this release.)
