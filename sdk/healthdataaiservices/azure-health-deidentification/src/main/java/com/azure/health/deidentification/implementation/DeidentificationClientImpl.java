@@ -54,13 +54,13 @@ import java.util.stream.Collectors;
 import reactor.core.publisher.Mono;
 
 /**
- * Initializes a new instance of the DeidServicesClient type.
+ * Initializes a new instance of the DeidentificationClient type.
  */
-public final class DeidServicesClientImpl {
+public final class DeidentificationClientImpl {
     /**
      * The proxy service used to perform REST calls.
      */
-    private final DeidServicesClientService service;
+    private final DeidentificationClientService service;
 
     /**
      * Url of your De-identification Service.
@@ -119,53 +119,53 @@ public final class DeidServicesClientImpl {
     }
 
     /**
-     * Initializes an instance of DeidServicesClient client.
+     * Initializes an instance of DeidentificationClient client.
      * 
      * @param endpoint Url of your De-identification Service.
      * @param serviceVersion Service version.
      */
-    public DeidServicesClientImpl(String endpoint, DeidentificationServiceVersion serviceVersion) {
+    public DeidentificationClientImpl(String endpoint, DeidentificationServiceVersion serviceVersion) {
         this(new HttpPipelineBuilder().policies(new UserAgentPolicy(), new RetryPolicy()).build(),
             JacksonAdapter.createDefaultSerializerAdapter(), endpoint, serviceVersion);
     }
 
     /**
-     * Initializes an instance of DeidServicesClient client.
+     * Initializes an instance of DeidentificationClient client.
      * 
      * @param httpPipeline The HTTP pipeline to send requests through.
      * @param endpoint Url of your De-identification Service.
      * @param serviceVersion Service version.
      */
-    public DeidServicesClientImpl(HttpPipeline httpPipeline, String endpoint,
+    public DeidentificationClientImpl(HttpPipeline httpPipeline, String endpoint,
         DeidentificationServiceVersion serviceVersion) {
         this(httpPipeline, JacksonAdapter.createDefaultSerializerAdapter(), endpoint, serviceVersion);
     }
 
     /**
-     * Initializes an instance of DeidServicesClient client.
+     * Initializes an instance of DeidentificationClient client.
      * 
      * @param httpPipeline The HTTP pipeline to send requests through.
      * @param serializerAdapter The serializer to serialize an object into a string.
      * @param endpoint Url of your De-identification Service.
      * @param serviceVersion Service version.
      */
-    public DeidServicesClientImpl(HttpPipeline httpPipeline, SerializerAdapter serializerAdapter, String endpoint,
+    public DeidentificationClientImpl(HttpPipeline httpPipeline, SerializerAdapter serializerAdapter, String endpoint,
         DeidentificationServiceVersion serviceVersion) {
         this.httpPipeline = httpPipeline;
         this.serializerAdapter = serializerAdapter;
         this.endpoint = endpoint;
         this.serviceVersion = serviceVersion;
         this.service
-            = RestProxy.create(DeidServicesClientService.class, this.httpPipeline, this.getSerializerAdapter());
+            = RestProxy.create(DeidentificationClientService.class, this.httpPipeline, this.getSerializerAdapter());
     }
 
     /**
-     * The interface defining all the services for DeidServicesClient to be used by the proxy service to perform REST
-     * calls.
+     * The interface defining all the services for DeidentificationClient to be used by the proxy service to perform
+     * REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "DeidServicesClient")
-    public interface DeidServicesClientService {
+    @ServiceInterface(name = "DeidentificationClient")
+    public interface DeidentificationClientService {
         @Get("/jobs/{name}")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
