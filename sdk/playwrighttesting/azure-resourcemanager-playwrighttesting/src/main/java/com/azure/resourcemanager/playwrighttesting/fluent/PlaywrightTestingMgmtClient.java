@@ -8,9 +8,9 @@ import com.azure.core.http.HttpPipeline;
 import java.time.Duration;
 
 /**
- * The interface for PlaywrightTestingManagementClient class.
+ * The interface for PlaywrightTestingMgmtClient class.
  */
-public interface PlaywrightTestingManagementClient {
+public interface PlaywrightTestingMgmtClient {
     /**
      * Gets Service host.
      * 

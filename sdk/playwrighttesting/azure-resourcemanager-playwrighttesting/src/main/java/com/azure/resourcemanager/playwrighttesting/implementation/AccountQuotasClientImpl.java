@@ -44,25 +44,25 @@ public final class AccountQuotasClientImpl implements AccountQuotasClient {
     /**
      * The service client containing this operation class.
      */
-    private final PlaywrightTestingManagementClientImpl client;
+    private final PlaywrightTestingMgmtClientImpl client;
 
     /**
      * Initializes an instance of AccountQuotasClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    AccountQuotasClientImpl(PlaywrightTestingManagementClientImpl client) {
+    AccountQuotasClientImpl(PlaywrightTestingMgmtClientImpl client) {
         this.service
             = RestProxy.create(AccountQuotasService.class, client.getHttpPipeline(), client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for PlaywrightTestingManagementClientAccountQuotas to be used by the
-     * proxy service to perform REST calls.
+     * The interface defining all the services for PlaywrightTestingMgmtClientAccountQuotas to be used by the proxy
+     * service to perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "PlaywrightTestingManagementClientAccountQuotas")
+    @ServiceInterface(name = "PlaywrightTestingMgmtClientAccountQuotas")
     public interface AccountQuotasService {
         @Headers({ "Content-Type: application/json" })
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.AzurePlaywrightService/accounts/{accountName}/quotas/{quotaName}")

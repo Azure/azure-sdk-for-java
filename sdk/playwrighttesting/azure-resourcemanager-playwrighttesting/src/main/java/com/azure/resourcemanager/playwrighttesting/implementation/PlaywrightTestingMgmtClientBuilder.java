@@ -15,10 +15,10 @@ import com.azure.core.util.serializer.SerializerAdapter;
 import java.time.Duration;
 
 /**
- * A builder for creating a new instance of the PlaywrightTestingManagementClientImpl type.
+ * A builder for creating a new instance of the PlaywrightTestingMgmtClientImpl type.
  */
-@ServiceClientBuilder(serviceClients = { PlaywrightTestingManagementClientImpl.class })
-public final class PlaywrightTestingManagementClientBuilder {
+@ServiceClientBuilder(serviceClients = { PlaywrightTestingMgmtClientImpl.class })
+public final class PlaywrightTestingMgmtClientBuilder {
     /*
      * Service host
      */
@@ -28,9 +28,9 @@ public final class PlaywrightTestingManagementClientBuilder {
      * Sets Service host.
      * 
      * @param endpoint the endpoint value.
-     * @return the PlaywrightTestingManagementClientBuilder.
+     * @return the PlaywrightTestingMgmtClientBuilder.
      */
-    public PlaywrightTestingManagementClientBuilder endpoint(String endpoint) {
+    public PlaywrightTestingMgmtClientBuilder endpoint(String endpoint) {
         this.endpoint = endpoint;
         return this;
     }
@@ -44,9 +44,9 @@ public final class PlaywrightTestingManagementClientBuilder {
      * Sets The ID of the target subscription. The value must be an UUID.
      * 
      * @param subscriptionId the subscriptionId value.
-     * @return the PlaywrightTestingManagementClientBuilder.
+     * @return the PlaywrightTestingMgmtClientBuilder.
      */
-    public PlaywrightTestingManagementClientBuilder subscriptionId(String subscriptionId) {
+    public PlaywrightTestingMgmtClientBuilder subscriptionId(String subscriptionId) {
         this.subscriptionId = subscriptionId;
         return this;
     }
@@ -60,9 +60,9 @@ public final class PlaywrightTestingManagementClientBuilder {
      * Sets The environment to connect to.
      * 
      * @param environment the environment value.
-     * @return the PlaywrightTestingManagementClientBuilder.
+     * @return the PlaywrightTestingMgmtClientBuilder.
      */
-    public PlaywrightTestingManagementClientBuilder environment(AzureEnvironment environment) {
+    public PlaywrightTestingMgmtClientBuilder environment(AzureEnvironment environment) {
         this.environment = environment;
         return this;
     }
@@ -76,9 +76,9 @@ public final class PlaywrightTestingManagementClientBuilder {
      * Sets The HTTP pipeline to send requests through.
      * 
      * @param pipeline the pipeline value.
-     * @return the PlaywrightTestingManagementClientBuilder.
+     * @return the PlaywrightTestingMgmtClientBuilder.
      */
-    public PlaywrightTestingManagementClientBuilder pipeline(HttpPipeline pipeline) {
+    public PlaywrightTestingMgmtClientBuilder pipeline(HttpPipeline pipeline) {
         this.pipeline = pipeline;
         return this;
     }
@@ -92,9 +92,9 @@ public final class PlaywrightTestingManagementClientBuilder {
      * Sets The default poll interval for long-running operation.
      * 
      * @param defaultPollInterval the defaultPollInterval value.
-     * @return the PlaywrightTestingManagementClientBuilder.
+     * @return the PlaywrightTestingMgmtClientBuilder.
      */
-    public PlaywrightTestingManagementClientBuilder defaultPollInterval(Duration defaultPollInterval) {
+    public PlaywrightTestingMgmtClientBuilder defaultPollInterval(Duration defaultPollInterval) {
         this.defaultPollInterval = defaultPollInterval;
         return this;
     }
@@ -108,19 +108,19 @@ public final class PlaywrightTestingManagementClientBuilder {
      * Sets The serializer to serialize an object into a string.
      * 
      * @param serializerAdapter the serializerAdapter value.
-     * @return the PlaywrightTestingManagementClientBuilder.
+     * @return the PlaywrightTestingMgmtClientBuilder.
      */
-    public PlaywrightTestingManagementClientBuilder serializerAdapter(SerializerAdapter serializerAdapter) {
+    public PlaywrightTestingMgmtClientBuilder serializerAdapter(SerializerAdapter serializerAdapter) {
         this.serializerAdapter = serializerAdapter;
         return this;
     }
 
     /**
-     * Builds an instance of PlaywrightTestingManagementClientImpl with the provided parameters.
+     * Builds an instance of PlaywrightTestingMgmtClientImpl with the provided parameters.
      * 
-     * @return an instance of PlaywrightTestingManagementClientImpl.
+     * @return an instance of PlaywrightTestingMgmtClientImpl.
      */
-    public PlaywrightTestingManagementClientImpl buildClient() {
+    public PlaywrightTestingMgmtClientImpl buildClient() {
         String localEndpoint = (endpoint != null) ? endpoint : "https://management.azure.com";
         AzureEnvironment localEnvironment = (environment != null) ? environment : AzureEnvironment.AZURE;
         HttpPipeline localPipeline = (pipeline != null)
@@ -131,7 +131,7 @@ public final class PlaywrightTestingManagementClientBuilder {
         SerializerAdapter localSerializerAdapter = (serializerAdapter != null)
             ? serializerAdapter
             : SerializerFactory.createDefaultManagementSerializerAdapter();
-        PlaywrightTestingManagementClientImpl client = new PlaywrightTestingManagementClientImpl(localPipeline,
+        PlaywrightTestingMgmtClientImpl client = new PlaywrightTestingMgmtClientImpl(localPipeline,
             localSerializerAdapter, localDefaultPollInterval, localEnvironment, localEndpoint, this.subscriptionId);
         return client;
     }

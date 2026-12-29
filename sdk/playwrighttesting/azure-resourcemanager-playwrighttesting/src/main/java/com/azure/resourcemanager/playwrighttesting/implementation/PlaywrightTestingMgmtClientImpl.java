@@ -30,7 +30,7 @@ import com.azure.core.util.serializer.SerializerEncoding;
 import com.azure.resourcemanager.playwrighttesting.fluent.AccountQuotasClient;
 import com.azure.resourcemanager.playwrighttesting.fluent.AccountsClient;
 import com.azure.resourcemanager.playwrighttesting.fluent.OperationsClient;
-import com.azure.resourcemanager.playwrighttesting.fluent.PlaywrightTestingManagementClient;
+import com.azure.resourcemanager.playwrighttesting.fluent.PlaywrightTestingMgmtClient;
 import com.azure.resourcemanager.playwrighttesting.fluent.QuotasClient;
 import java.io.IOException;
 import java.lang.reflect.Type;
@@ -42,10 +42,10 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 /**
- * Initializes a new instance of the PlaywrightTestingManagementClientImpl type.
+ * Initializes a new instance of the PlaywrightTestingMgmtClientImpl type.
  */
-@ServiceClient(builder = PlaywrightTestingManagementClientBuilder.class)
-public final class PlaywrightTestingManagementClientImpl implements PlaywrightTestingManagementClient {
+@ServiceClient(builder = PlaywrightTestingMgmtClientBuilder.class)
+public final class PlaywrightTestingMgmtClientImpl implements PlaywrightTestingMgmtClient {
     /**
      * Service host.
      */
@@ -187,7 +187,7 @@ public final class PlaywrightTestingManagementClientImpl implements PlaywrightTe
     }
 
     /**
-     * Initializes an instance of PlaywrightTestingManagementClient client.
+     * Initializes an instance of PlaywrightTestingMgmtClient client.
      * 
      * @param httpPipeline The HTTP pipeline to send requests through.
      * @param serializerAdapter The serializer to serialize an object into a string.
@@ -196,7 +196,7 @@ public final class PlaywrightTestingManagementClientImpl implements PlaywrightTe
      * @param endpoint Service host.
      * @param subscriptionId The ID of the target subscription. The value must be an UUID.
      */
-    PlaywrightTestingManagementClientImpl(HttpPipeline httpPipeline, SerializerAdapter serializerAdapter,
+    PlaywrightTestingMgmtClientImpl(HttpPipeline httpPipeline, SerializerAdapter serializerAdapter,
         Duration defaultPollInterval, AzureEnvironment environment, String endpoint, String subscriptionId) {
         this.httpPipeline = httpPipeline;
         this.serializerAdapter = serializerAdapter;
@@ -378,5 +378,5 @@ public final class PlaywrightTestingManagementClientImpl implements PlaywrightTe
         }
     }
 
-    private static final ClientLogger LOGGER = new ClientLogger(PlaywrightTestingManagementClientImpl.class);
+    private static final ClientLogger LOGGER = new ClientLogger(PlaywrightTestingMgmtClientImpl.class);
 }
