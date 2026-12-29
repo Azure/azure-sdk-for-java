@@ -24,8 +24,8 @@ import com.azure.core.management.profile.AzureProfile;
 import com.azure.core.util.Configuration;
 import com.azure.core.util.CoreUtils;
 import com.azure.core.util.logging.ClientLogger;
-import com.azure.resourcemanager.dell.storage.fluent.DellStorageManagementClient;
-import com.azure.resourcemanager.dell.storage.implementation.DellStorageManagementClientBuilder;
+import com.azure.resourcemanager.dell.storage.fluent.DellStorageMgmtClient;
+import com.azure.resourcemanager.dell.storage.implementation.DellStorageMgmtClientBuilder;
 import com.azure.resourcemanager.dell.storage.implementation.FileSystemsImpl;
 import com.azure.resourcemanager.dell.storage.implementation.OperationsImpl;
 import com.azure.resourcemanager.dell.storage.models.FileSystems;
@@ -47,12 +47,12 @@ public final class DellStorageManager {
 
     private FileSystems fileSystems;
 
-    private final DellStorageManagementClient clientObject;
+    private final DellStorageMgmtClient clientObject;
 
     private DellStorageManager(HttpPipeline httpPipeline, AzureProfile profile, Duration defaultPollInterval) {
         Objects.requireNonNull(httpPipeline, "'httpPipeline' cannot be null.");
         Objects.requireNonNull(profile, "'profile' cannot be null.");
-        this.clientObject = new DellStorageManagementClientBuilder().pipeline(httpPipeline)
+        this.clientObject = new DellStorageMgmtClientBuilder().pipeline(httpPipeline)
             .endpoint(profile.getEnvironment().getResourceManagerEndpoint())
             .subscriptionId(profile.getSubscriptionId())
             .defaultPollInterval(defaultPollInterval)
@@ -287,12 +287,12 @@ public final class DellStorageManager {
     }
 
     /**
-     * Gets wrapped service client DellStorageManagementClient providing direct access to the underlying auto-generated
-     * API implementation, based on Azure REST API.
+     * Gets wrapped service client DellStorageMgmtClient providing direct access to the underlying auto-generated API
+     * implementation, based on Azure REST API.
      * 
-     * @return Wrapped service client DellStorageManagementClient.
+     * @return Wrapped service client DellStorageMgmtClient.
      */
-    public DellStorageManagementClient serviceClient() {
+    public DellStorageMgmtClient serviceClient() {
         return this.clientObject;
     }
 }

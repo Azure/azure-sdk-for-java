@@ -8,9 +8,9 @@ import com.azure.core.http.HttpPipeline;
 import java.time.Duration;
 
 /**
- * The interface for DellStorageManagementClient class.
+ * The interface for DellStorageMgmtClient class.
  */
-public interface DellStorageManagementClient {
+public interface DellStorageMgmtClient {
     /**
      * Gets Service host.
      * 

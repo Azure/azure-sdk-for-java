@@ -27,7 +27,7 @@ import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.core.util.serializer.SerializerAdapter;
 import com.azure.core.util.serializer.SerializerEncoding;
-import com.azure.resourcemanager.dell.storage.fluent.DellStorageManagementClient;
+import com.azure.resourcemanager.dell.storage.fluent.DellStorageMgmtClient;
 import com.azure.resourcemanager.dell.storage.fluent.FileSystemsClient;
 import com.azure.resourcemanager.dell.storage.fluent.OperationsClient;
 import java.io.IOException;
@@ -40,10 +40,10 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 /**
- * Initializes a new instance of the DellStorageManagementClientImpl type.
+ * Initializes a new instance of the DellStorageMgmtClientImpl type.
  */
-@ServiceClient(builder = DellStorageManagementClientBuilder.class)
-public final class DellStorageManagementClientImpl implements DellStorageManagementClient {
+@ServiceClient(builder = DellStorageMgmtClientBuilder.class)
+public final class DellStorageMgmtClientImpl implements DellStorageMgmtClient {
     /**
      * Service host.
      */
@@ -157,7 +157,7 @@ public final class DellStorageManagementClientImpl implements DellStorageManagem
     }
 
     /**
-     * Initializes an instance of DellStorageManagementClient client.
+     * Initializes an instance of DellStorageMgmtClient client.
      * 
      * @param httpPipeline The HTTP pipeline to send requests through.
      * @param serializerAdapter The serializer to serialize an object into a string.
@@ -166,7 +166,7 @@ public final class DellStorageManagementClientImpl implements DellStorageManagem
      * @param endpoint Service host.
      * @param subscriptionId The ID of the target subscription. The value must be an UUID.
      */
-    DellStorageManagementClientImpl(HttpPipeline httpPipeline, SerializerAdapter serializerAdapter,
+    DellStorageMgmtClientImpl(HttpPipeline httpPipeline, SerializerAdapter serializerAdapter,
         Duration defaultPollInterval, AzureEnvironment environment, String endpoint, String subscriptionId) {
         this.httpPipeline = httpPipeline;
         this.serializerAdapter = serializerAdapter;
@@ -346,5 +346,5 @@ public final class DellStorageManagementClientImpl implements DellStorageManagem
         }
     }
 
-    private static final ClientLogger LOGGER = new ClientLogger(DellStorageManagementClientImpl.class);
+    private static final ClientLogger LOGGER = new ClientLogger(DellStorageMgmtClientImpl.class);
 }

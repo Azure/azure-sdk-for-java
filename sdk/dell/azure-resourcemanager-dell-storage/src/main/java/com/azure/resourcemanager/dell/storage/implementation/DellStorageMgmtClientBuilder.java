@@ -15,10 +15,10 @@ import com.azure.core.util.serializer.SerializerAdapter;
 import java.time.Duration;
 
 /**
- * A builder for creating a new instance of the DellStorageManagementClientImpl type.
+ * A builder for creating a new instance of the DellStorageMgmtClientImpl type.
  */
-@ServiceClientBuilder(serviceClients = { DellStorageManagementClientImpl.class })
-public final class DellStorageManagementClientBuilder {
+@ServiceClientBuilder(serviceClients = { DellStorageMgmtClientImpl.class })
+public final class DellStorageMgmtClientBuilder {
     /*
      * Service host
      */
@@ -28,9 +28,9 @@ public final class DellStorageManagementClientBuilder {
      * Sets Service host.
      * 
      * @param endpoint the endpoint value.
-     * @return the DellStorageManagementClientBuilder.
+     * @return the DellStorageMgmtClientBuilder.
      */
-    public DellStorageManagementClientBuilder endpoint(String endpoint) {
+    public DellStorageMgmtClientBuilder endpoint(String endpoint) {
         this.endpoint = endpoint;
         return this;
     }
@@ -44,9 +44,9 @@ public final class DellStorageManagementClientBuilder {
      * Sets The ID of the target subscription. The value must be an UUID.
      * 
      * @param subscriptionId the subscriptionId value.
-     * @return the DellStorageManagementClientBuilder.
+     * @return the DellStorageMgmtClientBuilder.
      */
-    public DellStorageManagementClientBuilder subscriptionId(String subscriptionId) {
+    public DellStorageMgmtClientBuilder subscriptionId(String subscriptionId) {
         this.subscriptionId = subscriptionId;
         return this;
     }
@@ -60,9 +60,9 @@ public final class DellStorageManagementClientBuilder {
      * Sets The environment to connect to.
      * 
      * @param environment the environment value.
-     * @return the DellStorageManagementClientBuilder.
+     * @return the DellStorageMgmtClientBuilder.
      */
-    public DellStorageManagementClientBuilder environment(AzureEnvironment environment) {
+    public DellStorageMgmtClientBuilder environment(AzureEnvironment environment) {
         this.environment = environment;
         return this;
     }
@@ -76,9 +76,9 @@ public final class DellStorageManagementClientBuilder {
      * Sets The HTTP pipeline to send requests through.
      * 
      * @param pipeline the pipeline value.
-     * @return the DellStorageManagementClientBuilder.
+     * @return the DellStorageMgmtClientBuilder.
      */
-    public DellStorageManagementClientBuilder pipeline(HttpPipeline pipeline) {
+    public DellStorageMgmtClientBuilder pipeline(HttpPipeline pipeline) {
         this.pipeline = pipeline;
         return this;
     }
@@ -92,9 +92,9 @@ public final class DellStorageManagementClientBuilder {
      * Sets The default poll interval for long-running operation.
      * 
      * @param defaultPollInterval the defaultPollInterval value.
-     * @return the DellStorageManagementClientBuilder.
+     * @return the DellStorageMgmtClientBuilder.
      */
-    public DellStorageManagementClientBuilder defaultPollInterval(Duration defaultPollInterval) {
+    public DellStorageMgmtClientBuilder defaultPollInterval(Duration defaultPollInterval) {
         this.defaultPollInterval = defaultPollInterval;
         return this;
     }
@@ -108,19 +108,19 @@ public final class DellStorageManagementClientBuilder {
      * Sets The serializer to serialize an object into a string.
      * 
      * @param serializerAdapter the serializerAdapter value.
-     * @return the DellStorageManagementClientBuilder.
+     * @return the DellStorageMgmtClientBuilder.
      */
-    public DellStorageManagementClientBuilder serializerAdapter(SerializerAdapter serializerAdapter) {
+    public DellStorageMgmtClientBuilder serializerAdapter(SerializerAdapter serializerAdapter) {
         this.serializerAdapter = serializerAdapter;
         return this;
     }
 
     /**
-     * Builds an instance of DellStorageManagementClientImpl with the provided parameters.
+     * Builds an instance of DellStorageMgmtClientImpl with the provided parameters.
      * 
-     * @return an instance of DellStorageManagementClientImpl.
+     * @return an instance of DellStorageMgmtClientImpl.
      */
-    public DellStorageManagementClientImpl buildClient() {
+    public DellStorageMgmtClientImpl buildClient() {
         String localEndpoint = (endpoint != null) ? endpoint : "https://management.azure.com";
         AzureEnvironment localEnvironment = (environment != null) ? environment : AzureEnvironment.AZURE;
         HttpPipeline localPipeline = (pipeline != null)
@@ -131,8 +131,8 @@ public final class DellStorageManagementClientBuilder {
         SerializerAdapter localSerializerAdapter = (serializerAdapter != null)
             ? serializerAdapter
             : SerializerFactory.createDefaultManagementSerializerAdapter();
-        DellStorageManagementClientImpl client = new DellStorageManagementClientImpl(localPipeline,
-            localSerializerAdapter, localDefaultPollInterval, localEnvironment, localEndpoint, this.subscriptionId);
+        DellStorageMgmtClientImpl client = new DellStorageMgmtClientImpl(localPipeline, localSerializerAdapter,
+            localDefaultPollInterval, localEnvironment, localEndpoint, this.subscriptionId);
         return client;
     }
 }

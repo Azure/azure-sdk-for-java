@@ -54,25 +54,25 @@ public final class FileSystemsClientImpl implements FileSystemsClient {
     /**
      * The service client containing this operation class.
      */
-    private final DellStorageManagementClientImpl client;
+    private final DellStorageMgmtClientImpl client;
 
     /**
      * Initializes an instance of FileSystemsClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    FileSystemsClientImpl(DellStorageManagementClientImpl client) {
+    FileSystemsClientImpl(DellStorageMgmtClientImpl client) {
         this.service
             = RestProxy.create(FileSystemsService.class, client.getHttpPipeline(), client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for DellStorageManagementClientFileSystems to be used by the proxy
-     * service to perform REST calls.
+     * The interface defining all the services for DellStorageMgmtClientFileSystems to be used by the proxy service to
+     * perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "DellStorageManagementClientFileSystems")
+    @ServiceInterface(name = "DellStorageMgmtClientFileSystems")
     public interface FileSystemsService {
         @Headers({ "Content-Type: application/json" })
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Dell.Storage/filesystems/{filesystemName}")
