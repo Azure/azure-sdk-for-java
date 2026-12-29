@@ -296,7 +296,7 @@ public final class PolicyManager {
 
     /**
      * Gets the resource collection API of PolicyAssignments. It manages PolicyAssignment.
-     * 
+     *
      * @return Resource collection API of PolicyAssignments.
      */
     public PolicyAssignments policyAssignments() {
