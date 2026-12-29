@@ -32,7 +32,7 @@ public interface ApplianceListKeysResults {
      * 
      * @return the sshKeys value.
      */
-    Map<String, SSHKey> sshKeys();
+    Map<String, SshKey> sshKeys();
 
     /**
      * Gets the inner com.azure.resourcemanager.resourceconnector.fluent.models.ApplianceListKeysResultsInner object.

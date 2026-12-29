@@ -10,7 +10,7 @@ import com.azure.json.JsonSerializable;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.resourceconnector.models.ApplianceCredentialKubeconfig;
 import com.azure.resourcemanager.resourceconnector.models.ArtifactProfile;
-import com.azure.resourcemanager.resourceconnector.models.SSHKey;
+import com.azure.resourcemanager.resourceconnector.models.SshKey;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
@@ -33,7 +33,7 @@ public final class ApplianceListKeysResultsInner implements JsonSerializable<App
     /*
      * Map of Customer User Public, Private SSH Keys and Certificate when available.
      */
-    private Map<String, SSHKey> sshKeys;
+    private Map<String, SshKey> sshKeys;
 
     /**
      * Creates an instance of ApplianceListKeysResultsInner class.
@@ -65,7 +65,7 @@ public final class ApplianceListKeysResultsInner implements JsonSerializable<App
      * 
      * @return the sshKeys value.
      */
-    public Map<String, SSHKey> sshKeys() {
+    public Map<String, SshKey> sshKeys() {
         return this.sshKeys;
     }
 
@@ -98,7 +98,7 @@ public final class ApplianceListKeysResultsInner implements JsonSerializable<App
                         = reader.readArray(reader1 -> ApplianceCredentialKubeconfig.fromJson(reader1));
                     deserializedApplianceListKeysResultsInner.kubeconfigs = kubeconfigs;
                 } else if ("sshKeys".equals(fieldName)) {
-                    Map<String, SSHKey> sshKeys = reader.readMap(reader1 -> SSHKey.fromJson(reader1));
+                    Map<String, SshKey> sshKeys = reader.readMap(reader1 -> SshKey.fromJson(reader1));
                     deserializedApplianceListKeysResultsInner.sshKeys = sshKeys;
                 } else {
                     reader.skipChildren();

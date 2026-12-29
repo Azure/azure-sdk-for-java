@@ -14,7 +14,7 @@ import java.io.IOException;
  * Appliance SSHKey definition.
  */
 @Immutable
-public final class SSHKey implements JsonSerializable<SSHKey> {
+public final class SshKey implements JsonSerializable<SshKey> {
     /*
      * Certificate associated with the public key if the key is signed.
      */
@@ -23,12 +23,12 @@ public final class SSHKey implements JsonSerializable<SSHKey> {
     /*
      * Certificate creation timestamp (Unix).
      */
-    private Long creationTimeStamp;
+    private Long creationTimestamp;
 
     /*
      * Certificate expiration timestamp (Unix).
      */
-    private Long expirationTimeStamp;
+    private Long expirationTimestamp;
 
     /*
      * Private Key.
@@ -41,9 +41,9 @@ public final class SSHKey implements JsonSerializable<SSHKey> {
     private String publicKey;
 
     /**
-     * Creates an instance of SSHKey class.
+     * Creates an instance of SshKey class.
      */
-    private SSHKey() {
+    private SshKey() {
     }
 
     /**
@@ -56,21 +56,21 @@ public final class SSHKey implements JsonSerializable<SSHKey> {
     }
 
     /**
-     * Get the creationTimeStamp property: Certificate creation timestamp (Unix).
+     * Get the creationTimestamp property: Certificate creation timestamp (Unix).
      * 
-     * @return the creationTimeStamp value.
+     * @return the creationTimestamp value.
      */
-    public Long creationTimeStamp() {
-        return this.creationTimeStamp;
+    public Long creationTimestamp() {
+        return this.creationTimestamp;
     }
 
     /**
-     * Get the expirationTimeStamp property: Certificate expiration timestamp (Unix).
+     * Get the expirationTimestamp property: Certificate expiration timestamp (Unix).
      * 
-     * @return the expirationTimeStamp value.
+     * @return the expirationTimestamp value.
      */
-    public Long expirationTimeStamp() {
-        return this.expirationTimeStamp;
+    public Long expirationTimestamp() {
+        return this.expirationTimestamp;
     }
 
     /**
@@ -101,26 +101,26 @@ public final class SSHKey implements JsonSerializable<SSHKey> {
     }
 
     /**
-     * Reads an instance of SSHKey from the JsonReader.
+     * Reads an instance of SshKey from the JsonReader.
      * 
      * @param jsonReader The JsonReader being read.
-     * @return An instance of SSHKey if the JsonReader was pointing to an instance of it, or null if it was pointing to
+     * @return An instance of SshKey if the JsonReader was pointing to an instance of it, or null if it was pointing to
      * JSON null.
-     * @throws IOException If an error occurs while reading the SSHKey.
+     * @throws IOException If an error occurs while reading the SshKey.
      */
-    public static SSHKey fromJson(JsonReader jsonReader) throws IOException {
+    public static SshKey fromJson(JsonReader jsonReader) throws IOException {
         return com.azure.resourcemanager.resourceconnector.implementation.ResourceManagerUtils.readObject(jsonReader,
-            SSHKey::new, (deserializedSSHKey, fieldName, reader) -> {
+            SshKey::new, (deserializedSshKey, fieldName, reader) -> {
                 if ("certificate".equals(fieldName)) {
-                    deserializedSSHKey.certificate = reader.getString();
+                    deserializedSshKey.certificate = reader.getString();
                 } else if ("creationTimeStamp".equals(fieldName)) {
-                    deserializedSSHKey.creationTimeStamp = reader.getNullable(JsonReader::getLong);
+                    deserializedSshKey.creationTimestamp = reader.getNullable(JsonReader::getLong);
                 } else if ("expirationTimeStamp".equals(fieldName)) {
-                    deserializedSSHKey.expirationTimeStamp = reader.getNullable(JsonReader::getLong);
+                    deserializedSshKey.expirationTimestamp = reader.getNullable(JsonReader::getLong);
                 } else if ("privateKey".equals(fieldName)) {
-                    deserializedSSHKey.privateKey = reader.getString();
+                    deserializedSshKey.privateKey = reader.getString();
                 } else if ("publicKey".equals(fieldName)) {
-                    deserializedSSHKey.publicKey = reader.getString();
+                    deserializedSshKey.publicKey = reader.getString();
                 } else {
                     reader.skipChildren();
                 }

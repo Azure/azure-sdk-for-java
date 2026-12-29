@@ -8,7 +8,7 @@ import com.azure.resourcemanager.resourceconnector.fluent.models.ApplianceListKe
 import com.azure.resourcemanager.resourceconnector.models.ApplianceCredentialKubeconfig;
 import com.azure.resourcemanager.resourceconnector.models.ApplianceListKeysResults;
 import com.azure.resourcemanager.resourceconnector.models.ArtifactProfile;
-import com.azure.resourcemanager.resourceconnector.models.SSHKey;
+import com.azure.resourcemanager.resourceconnector.models.SshKey;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -42,8 +42,8 @@ public final class ApplianceListKeysResultsImpl implements ApplianceListKeysResu
         }
     }
 
-    public Map<String, SSHKey> sshKeys() {
-        Map<String, SSHKey> inner = this.innerModel().sshKeys();
+    public Map<String, SshKey> sshKeys() {
+        Map<String, SshKey> inner = this.innerModel().sshKeys();
         if (inner != null) {
             return Collections.unmodifiableMap(inner);
         } else {
