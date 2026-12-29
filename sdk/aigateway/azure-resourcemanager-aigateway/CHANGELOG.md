@@ -1,0 +1,10 @@
+# Release History
+
+## 1.0.0-beta.1 (2026-12-29)
+
+- Azure Resource Manager AI Gateway client library for Java. This package contains Microsoft Azure SDK for AI Gateway Management SDK.  Package api-version 2026-09-01-preview. For documentation on how to use this package, please see [Azure Management Libraries for Java](https://aka.ms/azsdk/java/mgmt).
+
+### Features Added
+
+- Package API version: Microsoft.ApiManagement to `2026-09-01-preview`.
+- Initial release for the azure-resourcemanager-aigateway Java SDK.
