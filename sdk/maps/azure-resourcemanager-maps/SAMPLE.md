@@ -13,22 +13,28 @@
 - [RegenerateKeys](#accounts_regeneratekeys)
 - [Update](#accounts_update)
 
-## Creators
-
-- [CreateOrUpdate](#creators_createorupdate)
-- [Delete](#creators_delete)
-- [Get](#creators_get)
-- [ListByAccount](#creators_listbyaccount)
-- [Update](#creators_update)
-
 ## Maps
 
-- [List](#maps_list)
 - [ListOperations](#maps_listoperations)
+
+## OperationStatus
+
+- [Get](#operationstatus_get)
+
+## PrivateEndpointConnections
+
+- [Create](#privateendpointconnections_create)
+- [Delete](#privateendpointconnections_delete)
+- [Get](#privateendpointconnections_get)
+- [ListByAccount](#privateendpointconnections_listbyaccount)
+
+## PrivateLinkResources
+
+- [Get](#privatelinkresources_get)
+- [ListByAccount](#privatelinkresources_listbyaccount)
 ### Accounts_CreateOrUpdate
 
 ```java
-import com.azure.resourcemanager.maps.fluent.models.MapsAccountProperties;
 import com.azure.resourcemanager.maps.models.CorsRule;
 import com.azure.resourcemanager.maps.models.CorsRules;
 import com.azure.resourcemanager.maps.models.CustomerManagedKeyEncryption;
@@ -37,8 +43,10 @@ import com.azure.resourcemanager.maps.models.Encryption;
 import com.azure.resourcemanager.maps.models.IdentityType;
 import com.azure.resourcemanager.maps.models.Kind;
 import com.azure.resourcemanager.maps.models.LinkedResource;
+import com.azure.resourcemanager.maps.models.LocationsItem;
 import com.azure.resourcemanager.maps.models.ManagedServiceIdentity;
 import com.azure.resourcemanager.maps.models.ManagedServiceIdentityType;
+import com.azure.resourcemanager.maps.models.MapsAccountProperties;
 import com.azure.resourcemanager.maps.models.Name;
 import com.azure.resourcemanager.maps.models.Sku;
 import com.azure.resourcemanager.maps.models.UserAssignedIdentity;
@@ -51,8 +59,7 @@ import java.util.Map;
  */
 public final class AccountsCreateOrUpdateSamples {
     /*
-     * x-ms-original-file:
-     * specification/maps/resource-manager/Microsoft.Maps/stable/2023-06-01/examples/CreateAccountGen2.json
+     * x-ms-original-file: 2026-12-01/CreateAccountGen2.json
      */
     /**
      * Sample code: Create Gen2 Account.
@@ -65,17 +72,17 @@ public final class AccountsCreateOrUpdateSamples {
             .withRegion("eastus")
             .withExistingResourceGroup("myResourceGroup")
             .withSku(new Sku().withName(Name.G2))
-            .withTags(mapOf("test", "true"))
-            .withKind(Kind.GEN2)
+            .withTags(mapOf("environment", "production"))
             .withProperties(new MapsAccountProperties().withDisableLocalAuth(true)
                 .withCors(new CorsRules().withCorsRules(Arrays.asList(new CorsRule()
-                    .withAllowedOrigins(Arrays.asList("http://www.contoso.com", "http://www.fabrikam.com"))))))
+                    .withAllowedOrigins(Arrays.asList("http://www.contoso.com", "http://www.fabrikam.com")))))
+                .withLocations(Arrays.asList(new LocationsItem().withLocationName("northeurope"))))
+            .withKind(Kind.GEN2)
             .create();
     }
 
     /*
-     * x-ms-original-file:
-     * specification/maps/resource-manager/Microsoft.Maps/stable/2023-06-01/examples/CreateAccountEncryption.json
+     * x-ms-original-file: 2026-12-01/CreateAccountEncryption.json
      */
     /**
      * Sample code: Create Account with Encryption.
@@ -88,47 +95,23 @@ public final class AccountsCreateOrUpdateSamples {
             .withRegion("eastus")
             .withExistingResourceGroup("myResourceGroup")
             .withSku(new Sku().withName(Name.G2))
-            .withKind(Kind.GEN2)
-            .withIdentity(new ManagedServiceIdentity().withType(ManagedServiceIdentityType.USER_ASSIGNED)
-                .withUserAssignedIdentities(mapOf(
-                    "/subscriptions/21a9967a-e8a9-4656-a70b-96ff1c4d05a0/resourceGroups/myResourceGroup/providers/Microsoft.ManagedIdentity/userAssignedIdentities/identityName",
-                    new UserAssignedIdentity())))
             .withProperties(new MapsAccountProperties()
                 .withEncryption(new Encryption().withCustomerManagedKeyEncryption(new CustomerManagedKeyEncryption()
                     .withKeyEncryptionKeyIdentity(new CustomerManagedKeyEncryptionKeyIdentity()
                         .withIdentityType(IdentityType.USER_ASSIGNED_IDENTITY)
                         .withUserAssignedIdentityResourceId(
-                            "/subscriptions/21a9967a-e8a9-4656-a70b-96ff1c4d05a0/resourceGroups/myResourceGroup/providers/Microsoft.ManagedIdentity/userAssignedIdentities/identityName"))
+                            "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/myResourceGroup/providers/Microsoft.ManagedIdentity/userAssignedIdentities/identityName"))
                     .withKeyEncryptionKeyUrl("fakeTokenPlaceholder"))))
+            .withKind(Kind.GEN2)
+            .withIdentity(new ManagedServiceIdentity().withType(ManagedServiceIdentityType.USER_ASSIGNED)
+                .withUserAssignedIdentities(mapOf(
+                    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/myResourceGroup/providers/Microsoft.ManagedIdentity/userAssignedIdentities/identityName",
+                    new UserAssignedIdentity())))
             .create();
     }
 
     /*
-     * x-ms-original-file:
-     * specification/maps/resource-manager/Microsoft.Maps/stable/2023-06-01/examples/CreateAccount.json
-     */
-    /**
-     * Sample code: Create Gen1 Account.
-     * 
-     * @param manager Entry point to AzureMapsManager.
-     */
-    public static void createGen1Account(com.azure.resourcemanager.maps.AzureMapsManager manager) {
-        manager.accounts()
-            .define("myMapsAccount")
-            .withRegion("eastus")
-            .withExistingResourceGroup("myResourceGroup")
-            .withSku(new Sku().withName(Name.S0))
-            .withTags(mapOf("test", "true"))
-            .withKind(Kind.GEN1)
-            .withProperties(new MapsAccountProperties().withDisableLocalAuth(false)
-                .withCors(new CorsRules().withCorsRules(Arrays.asList(new CorsRule()
-                    .withAllowedOrigins(Arrays.asList("http://www.contoso.com", "http://www.fabrikam.com"))))))
-            .create();
-    }
-
-    /*
-     * x-ms-original-file:
-     * specification/maps/resource-manager/Microsoft.Maps/stable/2023-06-01/examples/CreateAccountManagedIdentity.json
+     * x-ms-original-file: 2026-12-01/CreateAccountManagedIdentity.json
      */
     /**
      * Sample code: Create Account with Managed Identities.
@@ -141,20 +124,20 @@ public final class AccountsCreateOrUpdateSamples {
             .withRegion("eastus")
             .withExistingResourceGroup("myResourceGroup")
             .withSku(new Sku().withName(Name.G2))
-            .withTags(mapOf("test", "true"))
-            .withKind(Kind.GEN2)
-            .withIdentity(new ManagedServiceIdentity()
-                .withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED)
-                .withUserAssignedIdentities(mapOf(
-                    "/subscriptions/21a9967a-e8a9-4656-a70b-96ff1c4d05a0/resourceGroups/myResourceGroup/providers/Microsoft.ManagedIdentity/userAssignedIdentities/identityName",
-                    new UserAssignedIdentity())))
+            .withTags(mapOf("environment", "production"))
             .withProperties(new MapsAccountProperties().withDisableLocalAuth(false)
                 .withLinkedResources(Arrays.asList(new LinkedResource().withUniqueName("myBatchStorageAccount")
                     .withId(
-                        "/subscriptions/21a9967a-e8a9-4656-a70b-96ff1c4d05a0/resourceGroups/myResourceGroup/providers/Microsoft.Storage/accounts/mystorageacc"),
+                        "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/myResourceGroup/providers/Microsoft.Storage/accounts/mystorageacc"),
                     new LinkedResource().withUniqueName("myBlobDataSource")
                         .withId(
-                            "/subscriptions/21a9967a-e8a9-4656-a70b-96ff1c4d05a0/resourceGroups/myResourceGroup/providers/Microsoft.Storage/accounts/mystorageacc"))))
+                            "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/myResourceGroup/providers/Microsoft.Storage/accounts/mystorageacc"))))
+            .withKind(Kind.GEN2)
+            .withIdentity(new ManagedServiceIdentity()
+                .withType(ManagedServiceIdentityType.fromString("SystemAssigned, UserAssigned"))
+                .withUserAssignedIdentities(mapOf(
+                    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/myResourceGroup/providers/Microsoft.ManagedIdentity/userAssignedIdentities/identityName",
+                    new UserAssignedIdentity())))
             .create();
     }
 
@@ -180,8 +163,7 @@ public final class AccountsCreateOrUpdateSamples {
  */
 public final class AccountsDeleteSamples {
     /*
-     * x-ms-original-file:
-     * specification/maps/resource-manager/Microsoft.Maps/stable/2023-06-01/examples/DeleteAccount.json
+     * x-ms-original-file: 2026-12-01/DeleteAccount.json
      */
     /**
      * Sample code: DeleteAccount.
@@ -189,8 +171,7 @@ public final class AccountsDeleteSamples {
      * @param manager Entry point to AzureMapsManager.
      */
     public static void deleteAccount(com.azure.resourcemanager.maps.AzureMapsManager manager) {
-        manager.accounts()
-            .deleteByResourceGroupWithResponse("myResourceGroup", "myMapsAccount", com.azure.core.util.Context.NONE);
+        manager.accounts().delete("myResourceGroup", "myMapsAccount", com.azure.core.util.Context.NONE);
     }
 }
 ```
@@ -203,7 +184,7 @@ public final class AccountsDeleteSamples {
  */
 public final class AccountsGetByResourceGroupSamples {
     /*
-     * x-ms-original-file: specification/maps/resource-manager/Microsoft.Maps/stable/2023-06-01/examples/GetAccount.json
+     * x-ms-original-file: 2026-12-01/GetAccount.json
      */
     /**
      * Sample code: GetAccount.
@@ -225,8 +206,7 @@ public final class AccountsGetByResourceGroupSamples {
  */
 public final class AccountsListSamples {
     /*
-     * x-ms-original-file:
-     * specification/maps/resource-manager/Microsoft.Maps/stable/2023-06-01/examples/ListAccountsBySubscription.json
+     * x-ms-original-file: 2026-12-01/ListAccountsBySubscription.json
      */
     /**
      * Sample code: List Accounts By Subscription.
@@ -247,8 +227,7 @@ public final class AccountsListSamples {
  */
 public final class AccountsListByResourceGroupSamples {
     /*
-     * x-ms-original-file:
-     * specification/maps/resource-manager/Microsoft.Maps/stable/2023-06-01/examples/ListAccountsByResourceGroup.json
+     * x-ms-original-file: 2026-12-01/ListAccountsByResourceGroup.json
      */
     /**
      * Sample code: List Accounts By Resource Group.
@@ -269,7 +248,7 @@ public final class AccountsListByResourceGroupSamples {
  */
 public final class AccountsListKeysSamples {
     /*
-     * x-ms-original-file: specification/maps/resource-manager/Microsoft.Maps/stable/2023-06-01/examples/ListKeys.json
+     * x-ms-original-file: 2026-12-01/ListKeys.json
      */
     /**
      * Sample code: List Keys.
@@ -294,8 +273,7 @@ import java.util.Arrays;
  */
 public final class AccountsListSasSamples {
     /*
-     * x-ms-original-file:
-     * specification/maps/resource-manager/Microsoft.Maps/stable/2023-06-01/examples/AccountListSAS.json
+     * x-ms-original-file: 2026-12-01/AccountListSAS.json
      */
     /**
      * Sample code: List Account Sas.
@@ -327,8 +305,7 @@ import com.azure.resourcemanager.maps.models.MapsKeySpecification;
  */
 public final class AccountsRegenerateKeysSamples {
     /*
-     * x-ms-original-file:
-     * specification/maps/resource-manager/Microsoft.Maps/stable/2023-06-01/examples/RegenerateKey.json
+     * x-ms-original-file: 2026-12-01/RegenerateKey.json
      */
     /**
      * Sample code: Regenerate Key.
@@ -356,7 +333,7 @@ import com.azure.resourcemanager.maps.models.ManagedServiceIdentity;
 import com.azure.resourcemanager.maps.models.ManagedServiceIdentityType;
 import com.azure.resourcemanager.maps.models.MapsAccount;
 import com.azure.resourcemanager.maps.models.Name;
-import com.azure.resourcemanager.maps.models.Sku;
+import com.azure.resourcemanager.maps.models.SkuUpdate;
 import com.azure.resourcemanager.maps.models.UserAssignedIdentity;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -367,8 +344,7 @@ import java.util.Map;
  */
 public final class AccountsUpdateSamples {
     /*
-     * x-ms-original-file:
-     * specification/maps/resource-manager/Microsoft.Maps/stable/2023-06-01/examples/UpdateAccountGen2.json
+     * x-ms-original-file: 2026-12-01/UpdateAccountGen2.json
      */
     /**
      * Sample code: Update to Gen2 Account.
@@ -379,12 +355,11 @@ public final class AccountsUpdateSamples {
         MapsAccount resource = manager.accounts()
             .getByResourceGroupWithResponse("myResourceGroup", "myMapsAccount", com.azure.core.util.Context.NONE)
             .getValue();
-        resource.update().withKind(Kind.GEN2).withSku(new Sku().withName(Name.G2)).apply();
+        resource.update().withKind(Kind.GEN2).withSku(new SkuUpdate().withName(Name.G2)).apply();
     }
 
     /*
-     * x-ms-original-file:
-     * specification/maps/resource-manager/Microsoft.Maps/stable/2023-06-01/examples/UpdateAccount.json
+     * x-ms-original-file: 2026-12-01/UpdateAccount.json
      */
     /**
      * Sample code: Update Account Tags.
@@ -399,8 +374,7 @@ public final class AccountsUpdateSamples {
     }
 
     /*
-     * x-ms-original-file:
-     * specification/maps/resource-manager/Microsoft.Maps/stable/2023-06-01/examples/UpdateAccountManagedIdentity.json
+     * x-ms-original-file: 2026-12-01/UpdateAccountManagedIdentity.json
      */
     /**
      * Sample code: Update Account Managed Identities.
@@ -413,37 +387,20 @@ public final class AccountsUpdateSamples {
             .getValue();
         resource.update()
             .withKind(Kind.GEN2)
-            .withSku(new Sku().withName(Name.G2))
+            .withSku(new SkuUpdate().withName(Name.G2))
             .withIdentity(new ManagedServiceIdentity()
-                .withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED)
+                .withType(ManagedServiceIdentityType.fromString("SystemAssigned, UserAssigned"))
                 .withUserAssignedIdentities(mapOf(
-                    "/subscriptions/21a9967a-e8a9-4656-a70b-96ff1c4d05a0/resourceGroups/myResourceGroup/providers/Microsoft.ManagedIdentity/userAssignedIdentities/identityName",
+                    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/myResourceGroup/providers/Microsoft.ManagedIdentity/userAssignedIdentities/identityName",
                     new UserAssignedIdentity())))
             .withLinkedResources(Arrays.asList(new LinkedResource().withUniqueName("myBatchStorageAccount")
                 .withId(
-                    "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Storage/accounts/{storageName}")))
+                    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/myResourceGroup/providers/Microsoft.Storage/accounts/mystorageacc")))
             .apply();
     }
 
     /*
-     * x-ms-original-file:
-     * specification/maps/resource-manager/Microsoft.Maps/stable/2023-06-01/examples/UpdateAccountGen1.json
-     */
-    /**
-     * Sample code: Update to Gen1 Account.
-     * 
-     * @param manager Entry point to AzureMapsManager.
-     */
-    public static void updateToGen1Account(com.azure.resourcemanager.maps.AzureMapsManager manager) {
-        MapsAccount resource = manager.accounts()
-            .getByResourceGroupWithResponse("myResourceGroup", "myMapsAccount", com.azure.core.util.Context.NONE)
-            .getValue();
-        resource.update().withKind(Kind.GEN1).withSku(new Sku().withName(Name.S1)).apply();
-    }
-
-    /*
-     * x-ms-original-file:
-     * specification/maps/resource-manager/Microsoft.Maps/stable/2023-06-01/examples/UpdateAccountEncryption.json
+     * x-ms-original-file: 2026-12-01/UpdateAccountEncryption.json
      */
     /**
      * Sample code: Update Account Encryption.
@@ -457,7 +414,7 @@ public final class AccountsUpdateSamples {
         resource.update()
             .withIdentity(new ManagedServiceIdentity().withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED)
                 .withUserAssignedIdentities(mapOf(
-                    "/subscriptions/21a9967a-e8a9-4656-a70b-96ff1c4d05a0/resourceGroups/myResourceGroup/providers/Microsoft.ManagedIdentity/userAssignedIdentities/identityName",
+                    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/myResourceGroup/providers/Microsoft.ManagedIdentity/userAssignedIdentities/identityName",
                     null)))
             .withEncryption(new Encryption().withCustomerManagedKeyEncryption(new CustomerManagedKeyEncryption()
                 .withKeyEncryptionKeyIdentity(new CustomerManagedKeyEncryptionKeyIdentity()
@@ -480,181 +437,6 @@ public final class AccountsUpdateSamples {
 }
 ```
 
-### Creators_CreateOrUpdate
-
-```java
-import com.azure.resourcemanager.maps.fluent.models.CreatorProperties;
-import java.util.HashMap;
-import java.util.Map;
-
-/**
- * Samples for Creators CreateOrUpdate.
- */
-public final class CreatorsCreateOrUpdateSamples {
-    /*
-     * x-ms-original-file:
-     * specification/maps/resource-manager/Microsoft.Maps/stable/2023-06-01/examples/CreateMapsCreator.json
-     */
-    /**
-     * Sample code: Create Creator Resource.
-     * 
-     * @param manager Entry point to AzureMapsManager.
-     */
-    public static void createCreatorResource(com.azure.resourcemanager.maps.AzureMapsManager manager) {
-        manager.creators()
-            .define("myCreator")
-            .withRegion("eastus2")
-            .withExistingAccount("myResourceGroup", "myMapsAccount")
-            .withProperties(new CreatorProperties().withStorageUnits(5))
-            .withTags(mapOf("test", "true"))
-            .create();
-    }
-
-    // Use "Map.of" if available
-    @SuppressWarnings("unchecked")
-    private static <T> Map<String, T> mapOf(Object... inputs) {
-        Map<String, T> map = new HashMap<>();
-        for (int i = 0; i < inputs.length; i += 2) {
-            String key = (String) inputs[i];
-            T value = (T) inputs[i + 1];
-            map.put(key, value);
-        }
-        return map;
-    }
-}
-```
-
-### Creators_Delete
-
-```java
-/**
- * Samples for Creators Delete.
- */
-public final class CreatorsDeleteSamples {
-    /*
-     * x-ms-original-file:
-     * specification/maps/resource-manager/Microsoft.Maps/stable/2023-06-01/examples/DeleteMapsCreator.json
-     */
-    /**
-     * Sample code: Delete Creator Resource.
-     * 
-     * @param manager Entry point to AzureMapsManager.
-     */
-    public static void deleteCreatorResource(com.azure.resourcemanager.maps.AzureMapsManager manager) {
-        manager.creators()
-            .deleteWithResponse("myResourceGroup", "myMapsAccount", "myCreator", com.azure.core.util.Context.NONE);
-    }
-}
-```
-
-### Creators_Get
-
-```java
-/**
- * Samples for Creators Get.
- */
-public final class CreatorsGetSamples {
-    /*
-     * x-ms-original-file:
-     * specification/maps/resource-manager/Microsoft.Maps/stable/2023-06-01/examples/GetMapsCreator.json
-     */
-    /**
-     * Sample code: Get Creator Resource.
-     * 
-     * @param manager Entry point to AzureMapsManager.
-     */
-    public static void getCreatorResource(com.azure.resourcemanager.maps.AzureMapsManager manager) {
-        manager.creators()
-            .getWithResponse("myResourceGroup", "myMapsAccount", "myCreator", com.azure.core.util.Context.NONE);
-    }
-}
-```
-
-### Creators_ListByAccount
-
-```java
-/**
- * Samples for Creators ListByAccount.
- */
-public final class CreatorsListByAccountSamples {
-    /*
-     * x-ms-original-file:
-     * specification/maps/resource-manager/Microsoft.Maps/stable/2023-06-01/examples/ListMapsCreatorsByAccount.json
-     */
-    /**
-     * Sample code: List Creator Resources By Account.
-     * 
-     * @param manager Entry point to AzureMapsManager.
-     */
-    public static void listCreatorResourcesByAccount(com.azure.resourcemanager.maps.AzureMapsManager manager) {
-        manager.creators().listByAccount("myResourceGroup", "myMapsAccount", com.azure.core.util.Context.NONE);
-    }
-}
-```
-
-### Creators_Update
-
-```java
-import com.azure.resourcemanager.maps.models.Creator;
-import java.util.HashMap;
-import java.util.Map;
-
-/**
- * Samples for Creators Update.
- */
-public final class CreatorsUpdateSamples {
-    /*
-     * x-ms-original-file:
-     * specification/maps/resource-manager/Microsoft.Maps/stable/2023-06-01/examples/UpdateMapsCreator.json
-     */
-    /**
-     * Sample code: Update Creator Resource.
-     * 
-     * @param manager Entry point to AzureMapsManager.
-     */
-    public static void updateCreatorResource(com.azure.resourcemanager.maps.AzureMapsManager manager) {
-        Creator resource = manager.creators()
-            .getWithResponse("myResourceGroup", "myMapsAccount", "myCreator", com.azure.core.util.Context.NONE)
-            .getValue();
-        resource.update().withTags(mapOf("specialTag", "true")).withStorageUnits(10).apply();
-    }
-
-    // Use "Map.of" if available
-    @SuppressWarnings("unchecked")
-    private static <T> Map<String, T> mapOf(Object... inputs) {
-        Map<String, T> map = new HashMap<>();
-        for (int i = 0; i < inputs.length; i += 2) {
-            String key = (String) inputs[i];
-            T value = (T) inputs[i + 1];
-            map.put(key, value);
-        }
-        return map;
-    }
-}
-```
-
-### Maps_List
-
-```java
-/**
- * Samples for Maps List.
- */
-public final class MapsListSamples {
-    /*
-     * x-ms-original-file:
-     * specification/maps/resource-manager/Microsoft.Maps/stable/2023-06-01/examples/GetOperationsSubscription.json
-     */
-    /**
-     * Sample code: Get Operations by Subscription.
-     * 
-     * @param manager Entry point to AzureMapsManager.
-     */
-    public static void getOperationsBySubscription(com.azure.resourcemanager.maps.AzureMapsManager manager) {
-        manager.maps().list(com.azure.core.util.Context.NONE);
-    }
-}
-```
-
 ### Maps_ListOperations
 
 ```java
@@ -663,8 +445,7 @@ public final class MapsListSamples {
  */
 public final class MapsListOperationsSamples {
     /*
-     * x-ms-original-file:
-     * specification/maps/resource-manager/Microsoft.Maps/stable/2023-06-01/examples/GetOperations.json
+     * x-ms-original-file: 2026-12-01/GetOperations.json
      */
     /**
      * Sample code: Get Operations.
@@ -673,6 +454,171 @@ public final class MapsListOperationsSamples {
      */
     public static void getOperations(com.azure.resourcemanager.maps.AzureMapsManager manager) {
         manager.maps().listOperations(com.azure.core.util.Context.NONE);
+    }
+}
+```
+
+### OperationStatus_Get
+
+```java
+/**
+ * Samples for OperationStatus Get.
+ */
+public final class OperationStatusGetSamples {
+    /*
+     * x-ms-original-file: 2026-12-01/GetOperationStatus.json
+     */
+    /**
+     * Sample code: OperationStatus_Get.
+     * 
+     * @param manager Entry point to AzureMapsManager.
+     */
+    public static void operationStatusGet(com.azure.resourcemanager.maps.AzureMapsManager manager) {
+        manager.operationStatus()
+            .getWithResponse("eastus", "01234567-89ab-4def-0123-456789abcdef", com.azure.core.util.Context.NONE);
+    }
+}
+```
+
+### PrivateEndpointConnections_Create
+
+```java
+import com.azure.resourcemanager.maps.models.PrivateEndpointServiceConnectionStatus;
+import com.azure.resourcemanager.maps.models.PrivateLinkServiceConnectionState;
+
+/**
+ * Samples for PrivateEndpointConnections Create.
+ */
+public final class PrivateEndpointConnectionsCreateSamples {
+    /*
+     * x-ms-original-file: 2026-12-01/PrivateEndpointConnections_Update.json
+     */
+    /**
+     * Sample code: PrivateEndpointConnections_Create.
+     * 
+     * @param manager Entry point to AzureMapsManager.
+     */
+    public static void privateEndpointConnectionsCreate(com.azure.resourcemanager.maps.AzureMapsManager manager) {
+        manager.privateEndpointConnections()
+            .define("privateEndpointConnectionName")
+            .withExistingAccount("myResourceGroup", "myMapsAccount")
+            .withPrivateLinkServiceConnectionState(
+                new PrivateLinkServiceConnectionState().withStatus(PrivateEndpointServiceConnectionStatus.APPROVED)
+                    .withDescription("Auto-Approved"))
+            .create();
+    }
+}
+```
+
+### PrivateEndpointConnections_Delete
+
+```java
+/**
+ * Samples for PrivateEndpointConnections Delete.
+ */
+public final class PrivateEndpointConnectionsDeleteSamples {
+    /*
+     * x-ms-original-file: 2026-12-01/PrivateEndpointConnections_Delete.json
+     */
+    /**
+     * Sample code: PrivateEndpointConnections_Delete.
+     * 
+     * @param manager Entry point to AzureMapsManager.
+     */
+    public static void privateEndpointConnectionsDelete(com.azure.resourcemanager.maps.AzureMapsManager manager) {
+        manager.privateEndpointConnections()
+            .delete("myResourceGroup", "myMapsAccount", "privateEndpointConnectionName",
+                com.azure.core.util.Context.NONE);
+    }
+}
+```
+
+### PrivateEndpointConnections_Get
+
+```java
+/**
+ * Samples for PrivateEndpointConnections Get.
+ */
+public final class PrivateEndpointConnectionsGetSamples {
+    /*
+     * x-ms-original-file: 2026-12-01/PrivateEndpointConnections_Get.json
+     */
+    /**
+     * Sample code: PrivateEndpointConnections_Get.
+     * 
+     * @param manager Entry point to AzureMapsManager.
+     */
+    public static void privateEndpointConnectionsGet(com.azure.resourcemanager.maps.AzureMapsManager manager) {
+        manager.privateEndpointConnections()
+            .getWithResponse("myResourceGroup", "myMapsAccount", "privateEndpointConnectionName",
+                com.azure.core.util.Context.NONE);
+    }
+}
+```
+
+### PrivateEndpointConnections_ListByAccount
+
+```java
+/**
+ * Samples for PrivateEndpointConnections ListByAccount.
+ */
+public final class PrivateEndpointConnectionsListByAccountSamples {
+    /*
+     * x-ms-original-file: 2026-12-01/PrivateEndpointConnections_ListByAccount.json
+     */
+    /**
+     * Sample code: PrivateEndpointConnections_ListByAccount.
+     * 
+     * @param manager Entry point to AzureMapsManager.
+     */
+    public static void
+        privateEndpointConnectionsListByAccount(com.azure.resourcemanager.maps.AzureMapsManager manager) {
+        manager.privateEndpointConnections()
+            .listByAccount("myResourceGroup", "myMapsAccount", com.azure.core.util.Context.NONE);
+    }
+}
+```
+
+### PrivateLinkResources_Get
+
+```java
+/**
+ * Samples for PrivateLinkResources Get.
+ */
+public final class PrivateLinkResourcesGetSamples {
+    /*
+     * x-ms-original-file: 2026-12-01/PrivateLinkResources_Get.json
+     */
+    /**
+     * Sample code: Get a private link resource.
+     * 
+     * @param manager Entry point to AzureMapsManager.
+     */
+    public static void getAPrivateLinkResource(com.azure.resourcemanager.maps.AzureMapsManager manager) {
+        manager.privateLinkResources()
+            .getWithResponse("myResourceGroup", "myMapsAccount", "mapsAccount", com.azure.core.util.Context.NONE);
+    }
+}
+```
+
+### PrivateLinkResources_ListByAccount
+
+```java
+/**
+ * Samples for PrivateLinkResources ListByAccount.
+ */
+public final class PrivateLinkResourcesListByAccountSamples {
+    /*
+     * x-ms-original-file: 2026-12-01/PrivateLinkResources_List.json
+     */
+    /**
+     * Sample code: PrivateLinkResources_List.
+     * 
+     * @param manager Entry point to AzureMapsManager.
+     */
+    public static void privateLinkResourcesList(com.azure.resourcemanager.maps.AzureMapsManager manager) {
+        manager.privateLinkResources()
+            .listByAccount("myResourceGroup", "myMapsAccount", com.azure.core.util.Context.NONE);
     }
 }
 ```

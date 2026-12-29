@@ -11,6 +11,7 @@ import com.azure.json.JsonSerializable;
 import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.sql.models.AdministratorType;
+import com.azure.resourcemanager.sql.models.ExternalAdminStatus;
 import java.io.IOException;
 import java.util.Objects;
 import java.util.UUID;
@@ -44,6 +45,11 @@ public final class AdministratorProperties implements JsonSerializable<Administr
      * Azure Active Directory only Authentication enabled.
      */
     private Boolean azureADOnlyAuthentication;
+
+    /*
+     * The status of the external administrator.
+     */
+    private ExternalAdminStatus status;
 
     /**
      * Creates an instance of AdministratorProperties class.
@@ -141,6 +147,15 @@ public final class AdministratorProperties implements JsonSerializable<Administr
     }
 
     /**
+     * Get the status property: The status of the external administrator.
+     * 
+     * @return the status value.
+     */
+    public ExternalAdminStatus status() {
+        return this.status;
+    }
+
+    /**
      * Validates the instance.
      * 
      * @throws IllegalArgumentException thrown if the instance is not valid.
@@ -202,6 +217,8 @@ public final class AdministratorProperties implements JsonSerializable<Administr
                 } else if ("azureADOnlyAuthentication".equals(fieldName)) {
                     deserializedAdministratorProperties.azureADOnlyAuthentication
                         = reader.getNullable(JsonReader::getBoolean);
+                } else if ("status".equals(fieldName)) {
+                    deserializedAdministratorProperties.status = ExternalAdminStatus.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
