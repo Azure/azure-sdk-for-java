@@ -23,7 +23,7 @@ public final class AccessConnectorsListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"provisioningState\":\"Ready\",\"referedBy\":[\"kwofyyvoq\",\"cpi\",\"xpbtgiwbwo\"]},\"identity\":{\"principalId\":\"ashrt\",\"tenantId\":\"kcnqxwbpo\",\"type\":\"SystemAssigned\",\"userAssignedIdentities\":{\"byuqerpqlp\":{\"principalId\":\"ujw\",\"clientId\":\"sipqii\"}}},\"location\":\"cciuqgbdbutau\",\"tags\":{\"afnn\":\"tkuwhhmhykojo\",\"ymkcdyhb\":\"lpichk\"},\"id\":\"kkpwdreqnovvq\",\"name\":\"ovljxywsu\",\"type\":\"syrsndsytgadgvra\"}]}";
+            = "{\"value\":[{\"properties\":{\"provisioningState\":\"Created\",\"referedBy\":[\"n\"]},\"identity\":{\"principalId\":\"huopxodlqiynto\",\"tenantId\":\"ihleos\",\"type\":\"SystemAssigned\",\"userAssignedIdentities\":{\"ysuiizynkedya\":{\"principalId\":\"mslyzrpzbchckqqz\",\"clientId\":\"ox\"},\"pcdpumnz\":{\"principalId\":\"wyhqmibzyhwits\",\"clientId\":\"pyy\"}}},\"location\":\"wznm\",\"tags\":{\"gj\":\"knso\",\"vokotllxdyh\":\"xbldtlwwrlkdmtn\",\"oocrkvcikhnv\":\"syocogjltdtbnnha\"},\"id\":\"amqgxqquezikyw\",\"name\":\"gxk\",\"type\":\"lla\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -34,8 +34,8 @@ public final class AccessConnectorsListMockTests {
 
         PagedIterable<AccessConnector> response = manager.accessConnectors().list(com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("cciuqgbdbutau", response.iterator().next().location());
-        Assertions.assertEquals("tkuwhhmhykojo", response.iterator().next().tags().get("afnn"));
+        Assertions.assertEquals("wznm", response.iterator().next().location());
+        Assertions.assertEquals("knso", response.iterator().next().tags().get("gj"));
         Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED,
             response.iterator().next().identity().type());
     }

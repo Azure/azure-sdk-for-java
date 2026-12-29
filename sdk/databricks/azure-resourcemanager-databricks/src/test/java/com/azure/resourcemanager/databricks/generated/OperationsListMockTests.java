@@ -22,7 +22,7 @@ public final class OperationsListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"name\":\"nbmpowuwprzq\",\"display\":{\"provider\":\"ualupjmkh\",\"resource\":\"obbc\",\"operation\":\"s\",\"description\":\"jriplrbpbewtghf\"}}]}";
+            = "{\"value\":[{\"name\":\"xrmcqibycnojvk\",\"display\":{\"provider\":\"fqsgzvahapjy\",\"resource\":\"pvgqzcjrvxdjzlm\",\"operation\":\"xkvugfhzov\",\"description\":\"jvzunluthnnp\"}}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,10 +33,10 @@ public final class OperationsListMockTests {
 
         PagedIterable<Operation> response = manager.operations().list(com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("nbmpowuwprzq", response.iterator().next().name());
-        Assertions.assertEquals("ualupjmkh", response.iterator().next().display().provider());
-        Assertions.assertEquals("obbc", response.iterator().next().display().resource());
-        Assertions.assertEquals("s", response.iterator().next().display().operation());
-        Assertions.assertEquals("jriplrbpbewtghf", response.iterator().next().display().description());
+        Assertions.assertEquals("xrmcqibycnojvk", response.iterator().next().name());
+        Assertions.assertEquals("fqsgzvahapjy", response.iterator().next().display().provider());
+        Assertions.assertEquals("pvgqzcjrvxdjzlm", response.iterator().next().display().resource());
+        Assertions.assertEquals("xkvugfhzov", response.iterator().next().display().operation());
+        Assertions.assertEquals("jvzunluthnnp", response.iterator().next().display().description());
     }
 }

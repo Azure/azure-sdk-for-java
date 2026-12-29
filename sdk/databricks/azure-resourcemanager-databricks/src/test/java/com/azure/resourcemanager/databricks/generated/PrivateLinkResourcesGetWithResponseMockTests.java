@@ -21,7 +21,7 @@ public final class PrivateLinkResourcesGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"groupId\":\"unygaeqid\",\"requiredMembers\":[\"atpxl\",\"rxcyjmoad\",\"uvarmywdmjsjq\",\"jhhyxxrwlycoduhp\"],\"requiredZoneNames\":[\"gymare\",\"n\",\"jxqugjhky\",\"ubeddg\"]},\"id\":\"ofwq\",\"name\":\"zqalkrmnjijpx\",\"type\":\"cqqudf\"}";
+            = "{\"properties\":{\"groupId\":\"jhemms\",\"requiredMembers\":[\"kcrodtjinfw\",\"lfltka\"],\"requiredZoneNames\":[\"efkdlf\",\"akggkfpag\",\"owpulpq\",\"lyls\"]},\"id\":\"k\",\"name\":\"jnsjervtiagxsd\",\"type\":\"zuempsbzkf\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,11 +31,11 @@ public final class PrivateLinkResourcesGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         GroupIdInformation response = manager.privateLinkResources()
-            .getWithResponse("zikhl", "fjhdg", "gge", com.azure.core.util.Context.NONE)
+            .getWithResponse("kniod", "oo", "bw", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("unygaeqid", response.properties().groupId());
-        Assertions.assertEquals("atpxl", response.properties().requiredMembers().get(0));
-        Assertions.assertEquals("gymare", response.properties().requiredZoneNames().get(0));
+        Assertions.assertEquals("jhemms", response.properties().groupId());
+        Assertions.assertEquals("kcrodtjinfw", response.properties().requiredMembers().get(0));
+        Assertions.assertEquals("efkdlf", response.properties().requiredZoneNames().get(0));
     }
 }

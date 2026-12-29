@@ -22,7 +22,7 @@ public final class PrivateLinkResourcesListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"groupId\":\"rtuzqogs\",\"requiredMembers\":[\"evfdnwnwm\",\"wzsyyceuzs\"],\"requiredZoneNames\":[\"judpfrxt\",\"thzvaytdwkqbrqu\",\"paxh\",\"xiilivpdtiirqt\"]},\"id\":\"oaxoruzfgsqu\",\"name\":\"fxrxxle\",\"type\":\"tramxjez\"}]}";
+            = "{\"value\":[{\"properties\":{\"groupId\":\"hmlwpaztzpo\",\"requiredMembers\":[\"ckw\",\"fz\",\"whxxbuyqax\",\"feqztppriol\"],\"requiredZoneNames\":[\"jaltolmnc\",\"sobqw\",\"sdbnwdcfhucqdpf\"]},\"id\":\"glsbjjc\",\"name\":\"nvxbvt\",\"type\":\"udutnco\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,10 +32,10 @@ public final class PrivateLinkResourcesListMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<GroupIdInformation> response
-            = manager.privateLinkResources().list("byxbaaabjy", "ayffim", com.azure.core.util.Context.NONE);
+            = manager.privateLinkResources().list("beyvpnqicvinvkjj", "dxrbuukzcle", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("rtuzqogs", response.iterator().next().properties().groupId());
-        Assertions.assertEquals("evfdnwnwm", response.iterator().next().properties().requiredMembers().get(0));
-        Assertions.assertEquals("judpfrxt", response.iterator().next().properties().requiredZoneNames().get(0));
+        Assertions.assertEquals("hmlwpaztzpo", response.iterator().next().properties().groupId());
+        Assertions.assertEquals("ckw", response.iterator().next().properties().requiredMembers().get(0));
+        Assertions.assertEquals("jaltolmnc", response.iterator().next().properties().requiredZoneNames().get(0));
     }
 }

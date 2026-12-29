@@ -1,8 +1,6 @@
 # Release History
 
-## 1.1.0-beta.1 (2026-12-29)
-
-- Azure Resource Manager Azure Databricks client library for Java. This package contains Microsoft Azure SDK for Azure Databricks Management SDK. ARM Databricks. Package api-version 2026-01-01. For documentation on how to use this package, please see [Azure Management Libraries for Java](https://aka.ms/azsdk/java/mgmt).
+## 1.1.0-beta.1 (Unreleased)
 
 ### Features Added
 

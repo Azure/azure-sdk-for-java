@@ -23,7 +23,7 @@ public final class AccessConnectorsListByResourceGroupMockTests {
     @Test
     public void testListByResourceGroup() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"provisioningState\":\"Deleting\",\"referedBy\":[\"lvmbmpaxmodfvuef\"]},\"identity\":{\"principalId\":\"bpfvm\",\"tenantId\":\"hrfou\",\"type\":\"None\",\"userAssignedIdentities\":{\"mond\":{\"principalId\":\"kcpwiy\",\"clientId\":\"qtmnubexkpzk\"}}},\"location\":\"quxvypomgkop\",\"tags\":{\"qgxy\":\"ojvpa\",\"xozap\":\"mocmbqfqvmk\",\"dd\":\"helxprglya\",\"rjxgciqib\":\"kcbcue\"},\"id\":\"hos\",\"name\":\"sdqrhzoymibmrq\",\"type\":\"ibahwflus\"}]}";
+            = "{\"value\":[{\"properties\":{\"provisioningState\":\"Deleted\",\"referedBy\":[\"btgiwbwoenwas\"]},\"identity\":{\"principalId\":\"dtkcnqxwbpokulp\",\"tenantId\":\"jwaa\",\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentities\":{\"wcciuqgbdbu\":{\"principalId\":\"iobyu\",\"clientId\":\"rpqlp\"},\"koymkcd\":{\"principalId\":\"uvfbtkuwh\",\"clientId\":\"hykojoxafnndlpic\"},\"syrsndsytgadgvra\":{\"principalId\":\"bpkkpwdre\",\"clientId\":\"ovvqfovljxywsu\"}}},\"location\":\"en\",\"tags\":{\"wlquuijfqkace\":\"zar\"},\"id\":\"iipfpubj\",\"name\":\"bwwift\",\"type\":\"hqkvpuvksgplsak\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,10 +33,11 @@ public final class AccessConnectorsListByResourceGroupMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<AccessConnector> response
-            = manager.accessConnectors().listByResourceGroup("qsluicp", com.azure.core.util.Context.NONE);
+            = manager.accessConnectors().listByResourceGroup("dtmhrkwofyyvoqa", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("quxvypomgkop", response.iterator().next().location());
-        Assertions.assertEquals("ojvpa", response.iterator().next().tags().get("qgxy"));
-        Assertions.assertEquals(ManagedServiceIdentityType.NONE, response.iterator().next().identity().type());
+        Assertions.assertEquals("en", response.iterator().next().location());
+        Assertions.assertEquals("zar", response.iterator().next().tags().get("wlquuijfqkace"));
+        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED,
+            response.iterator().next().identity().type());
     }
 }
