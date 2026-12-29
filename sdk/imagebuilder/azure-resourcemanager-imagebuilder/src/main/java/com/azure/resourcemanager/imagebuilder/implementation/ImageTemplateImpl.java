@@ -83,8 +83,8 @@ public final class ImageTemplateImpl implements ImageTemplate, ImageTemplate.Def
         return this.innerModel().optimize();
     }
 
-    public ImageTemplatePropertiesValidate validate() {
-        return this.innerModel().validate();
+    public ImageTemplatePropertiesValidate validation() {
+        return this.innerModel().validation();
     }
 
     public List<ImageTemplateDistributor> distribute() {
@@ -299,8 +299,8 @@ public final class ImageTemplateImpl implements ImageTemplate, ImageTemplate.Def
         return this;
     }
 
-    public ImageTemplateImpl withValidate(ImageTemplatePropertiesValidate validate) {
-        this.innerModel().withValidate(validate);
+    public ImageTemplateImpl withValidation(ImageTemplatePropertiesValidate validation) {
+        this.innerModel().withValidation(validation);
         return this;
     }
 

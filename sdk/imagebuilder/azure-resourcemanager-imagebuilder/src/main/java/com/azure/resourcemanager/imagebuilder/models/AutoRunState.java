@@ -11,12 +11,12 @@ public enum AutoRunState {
     /**
      * Autorun is enabled.
      */
-    AUTO_RUN_ENABLED("Enabled"),
+    ENABLED("Enabled"),
 
     /**
      * Autorun is disabled.
      */
-    AUTO_RUN_DISABLED("Disabled");
+    DISABLED("Disabled");
 
     /**
      * The actual serialized value for a AutoRunState instance.

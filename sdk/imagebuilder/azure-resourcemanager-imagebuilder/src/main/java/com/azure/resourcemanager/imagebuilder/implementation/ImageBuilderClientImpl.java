@@ -27,7 +27,7 @@ import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.core.util.serializer.SerializerAdapter;
 import com.azure.core.util.serializer.SerializerEncoding;
-import com.azure.resourcemanager.imagebuilder.fluent.ImageBuilderManagementClient;
+import com.azure.resourcemanager.imagebuilder.fluent.ImageBuilderClient;
 import com.azure.resourcemanager.imagebuilder.fluent.OperationsClient;
 import com.azure.resourcemanager.imagebuilder.fluent.TriggersClient;
 import com.azure.resourcemanager.imagebuilder.fluent.VirtualMachineImageTemplatesClient;
@@ -41,10 +41,10 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 /**
- * Initializes a new instance of the ImageBuilderManagementClientImpl type.
+ * Initializes a new instance of the ImageBuilderClientImpl type.
  */
-@ServiceClient(builder = ImageBuilderManagementClientBuilder.class)
-public final class ImageBuilderManagementClientImpl implements ImageBuilderManagementClient {
+@ServiceClient(builder = ImageBuilderClientBuilder.class)
+public final class ImageBuilderClientImpl implements ImageBuilderClient {
     /**
      * Service host.
      */
@@ -172,7 +172,7 @@ public final class ImageBuilderManagementClientImpl implements ImageBuilderManag
     }
 
     /**
-     * Initializes an instance of ImageBuilderManagementClient client.
+     * Initializes an instance of ImageBuilderClient client.
      * 
      * @param httpPipeline The HTTP pipeline to send requests through.
      * @param serializerAdapter The serializer to serialize an object into a string.
@@ -181,8 +181,8 @@ public final class ImageBuilderManagementClientImpl implements ImageBuilderManag
      * @param endpoint Service host.
      * @param subscriptionId The ID of the target subscription. The value must be an UUID.
      */
-    ImageBuilderManagementClientImpl(HttpPipeline httpPipeline, SerializerAdapter serializerAdapter,
-        Duration defaultPollInterval, AzureEnvironment environment, String endpoint, String subscriptionId) {
+    ImageBuilderClientImpl(HttpPipeline httpPipeline, SerializerAdapter serializerAdapter, Duration defaultPollInterval,
+        AzureEnvironment environment, String endpoint, String subscriptionId) {
         this.httpPipeline = httpPipeline;
         this.serializerAdapter = serializerAdapter;
         this.defaultPollInterval = defaultPollInterval;
@@ -362,5 +362,5 @@ public final class ImageBuilderManagementClientImpl implements ImageBuilderManag
         }
     }
 
-    private static final ClientLogger LOGGER = new ClientLogger(ImageBuilderManagementClientImpl.class);
+    private static final ClientLogger LOGGER = new ClientLogger(ImageBuilderClientImpl.class);
 }

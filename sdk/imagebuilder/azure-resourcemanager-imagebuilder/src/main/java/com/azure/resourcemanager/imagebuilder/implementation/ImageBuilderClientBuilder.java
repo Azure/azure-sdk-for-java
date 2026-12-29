@@ -15,10 +15,10 @@ import com.azure.core.util.serializer.SerializerAdapter;
 import java.time.Duration;
 
 /**
- * A builder for creating a new instance of the ImageBuilderManagementClientImpl type.
+ * A builder for creating a new instance of the ImageBuilderClientImpl type.
  */
-@ServiceClientBuilder(serviceClients = { ImageBuilderManagementClientImpl.class })
-public final class ImageBuilderManagementClientBuilder {
+@ServiceClientBuilder(serviceClients = { ImageBuilderClientImpl.class })
+public final class ImageBuilderClientBuilder {
     /*
      * Service host
      */
@@ -28,9 +28,9 @@ public final class ImageBuilderManagementClientBuilder {
      * Sets Service host.
      * 
      * @param endpoint the endpoint value.
-     * @return the ImageBuilderManagementClientBuilder.
+     * @return the ImageBuilderClientBuilder.
      */
-    public ImageBuilderManagementClientBuilder endpoint(String endpoint) {
+    public ImageBuilderClientBuilder endpoint(String endpoint) {
         this.endpoint = endpoint;
         return this;
     }
@@ -44,9 +44,9 @@ public final class ImageBuilderManagementClientBuilder {
      * Sets The ID of the target subscription. The value must be an UUID.
      * 
      * @param subscriptionId the subscriptionId value.
-     * @return the ImageBuilderManagementClientBuilder.
+     * @return the ImageBuilderClientBuilder.
      */
-    public ImageBuilderManagementClientBuilder subscriptionId(String subscriptionId) {
+    public ImageBuilderClientBuilder subscriptionId(String subscriptionId) {
         this.subscriptionId = subscriptionId;
         return this;
     }
@@ -60,9 +60,9 @@ public final class ImageBuilderManagementClientBuilder {
      * Sets The environment to connect to.
      * 
      * @param environment the environment value.
-     * @return the ImageBuilderManagementClientBuilder.
+     * @return the ImageBuilderClientBuilder.
      */
-    public ImageBuilderManagementClientBuilder environment(AzureEnvironment environment) {
+    public ImageBuilderClientBuilder environment(AzureEnvironment environment) {
         this.environment = environment;
         return this;
     }
@@ -76,9 +76,9 @@ public final class ImageBuilderManagementClientBuilder {
      * Sets The HTTP pipeline to send requests through.
      * 
      * @param pipeline the pipeline value.
-     * @return the ImageBuilderManagementClientBuilder.
+     * @return the ImageBuilderClientBuilder.
      */
-    public ImageBuilderManagementClientBuilder pipeline(HttpPipeline pipeline) {
+    public ImageBuilderClientBuilder pipeline(HttpPipeline pipeline) {
         this.pipeline = pipeline;
         return this;
     }
@@ -92,9 +92,9 @@ public final class ImageBuilderManagementClientBuilder {
      * Sets The default poll interval for long-running operation.
      * 
      * @param defaultPollInterval the defaultPollInterval value.
-     * @return the ImageBuilderManagementClientBuilder.
+     * @return the ImageBuilderClientBuilder.
      */
-    public ImageBuilderManagementClientBuilder defaultPollInterval(Duration defaultPollInterval) {
+    public ImageBuilderClientBuilder defaultPollInterval(Duration defaultPollInterval) {
         this.defaultPollInterval = defaultPollInterval;
         return this;
     }
@@ -108,19 +108,19 @@ public final class ImageBuilderManagementClientBuilder {
      * Sets The serializer to serialize an object into a string.
      * 
      * @param serializerAdapter the serializerAdapter value.
-     * @return the ImageBuilderManagementClientBuilder.
+     * @return the ImageBuilderClientBuilder.
      */
-    public ImageBuilderManagementClientBuilder serializerAdapter(SerializerAdapter serializerAdapter) {
+    public ImageBuilderClientBuilder serializerAdapter(SerializerAdapter serializerAdapter) {
         this.serializerAdapter = serializerAdapter;
         return this;
     }
 
     /**
-     * Builds an instance of ImageBuilderManagementClientImpl with the provided parameters.
+     * Builds an instance of ImageBuilderClientImpl with the provided parameters.
      * 
-     * @return an instance of ImageBuilderManagementClientImpl.
+     * @return an instance of ImageBuilderClientImpl.
      */
-    public ImageBuilderManagementClientImpl buildClient() {
+    public ImageBuilderClientImpl buildClient() {
         String localEndpoint = (endpoint != null) ? endpoint : "https://management.azure.com";
         AzureEnvironment localEnvironment = (environment != null) ? environment : AzureEnvironment.AZURE;
         HttpPipeline localPipeline = (pipeline != null)
@@ -131,8 +131,8 @@ public final class ImageBuilderManagementClientBuilder {
         SerializerAdapter localSerializerAdapter = (serializerAdapter != null)
             ? serializerAdapter
             : SerializerFactory.createDefaultManagementSerializerAdapter();
-        ImageBuilderManagementClientImpl client = new ImageBuilderManagementClientImpl(localPipeline,
-            localSerializerAdapter, localDefaultPollInterval, localEnvironment, localEndpoint, this.subscriptionId);
+        ImageBuilderClientImpl client = new ImageBuilderClientImpl(localPipeline, localSerializerAdapter,
+            localDefaultPollInterval, localEnvironment, localEndpoint, this.subscriptionId);
         return client;
     }
 }

@@ -8,9 +8,9 @@ import com.azure.core.http.HttpPipeline;
 import java.time.Duration;
 
 /**
- * The interface for ImageBuilderManagementClient class.
+ * The interface for ImageBuilderClient class.
  */
-public interface ImageBuilderManagementClient {
+public interface ImageBuilderClient {
     /**
      * Gets Service host.
      * 

@@ -43,25 +43,25 @@ public final class OperationsClientImpl implements OperationsClient {
     /**
      * The service client containing this operation class.
      */
-    private final ImageBuilderManagementClientImpl client;
+    private final ImageBuilderClientImpl client;
 
     /**
      * Initializes an instance of OperationsClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    OperationsClientImpl(ImageBuilderManagementClientImpl client) {
+    OperationsClientImpl(ImageBuilderClientImpl client) {
         this.service
             = RestProxy.create(OperationsService.class, client.getHttpPipeline(), client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for ImageBuilderManagementClientOperations to be used by the proxy
-     * service to perform REST calls.
+     * The interface defining all the services for ImageBuilderClientOperations to be used by the proxy service to
+     * perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "ImageBuilderManagementClientOperations")
+    @ServiceInterface(name = "ImageBuilderClientOperations")
     public interface OperationsService {
         @Headers({ "Content-Type: application/json" })
         @Get("/providers/Microsoft.VirtualMachineImages/operations")

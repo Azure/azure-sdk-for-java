@@ -52,24 +52,24 @@ public final class TriggersClientImpl implements TriggersClient {
     /**
      * The service client containing this operation class.
      */
-    private final ImageBuilderManagementClientImpl client;
+    private final ImageBuilderClientImpl client;
 
     /**
      * Initializes an instance of TriggersClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    TriggersClientImpl(ImageBuilderManagementClientImpl client) {
+    TriggersClientImpl(ImageBuilderClientImpl client) {
         this.service = RestProxy.create(TriggersService.class, client.getHttpPipeline(), client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for ImageBuilderManagementClientTriggers to be used by the proxy service
-     * to perform REST calls.
+     * The interface defining all the services for ImageBuilderClientTriggers to be used by the proxy service to perform
+     * REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "ImageBuilderManagementClientTriggers")
+    @ServiceInterface(name = "ImageBuilderClientTriggers")
     public interface TriggersService {
         @Headers({ "Content-Type: application/json" })
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.VirtualMachineImages/imageTemplates/{imageTemplateName}/triggers/{triggerName}")

@@ -57,25 +57,25 @@ public final class VirtualMachineImageTemplatesClientImpl implements VirtualMach
     /**
      * The service client containing this operation class.
      */
-    private final ImageBuilderManagementClientImpl client;
+    private final ImageBuilderClientImpl client;
 
     /**
      * Initializes an instance of VirtualMachineImageTemplatesClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    VirtualMachineImageTemplatesClientImpl(ImageBuilderManagementClientImpl client) {
+    VirtualMachineImageTemplatesClientImpl(ImageBuilderClientImpl client) {
         this.service = RestProxy.create(VirtualMachineImageTemplatesService.class, client.getHttpPipeline(),
             client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for ImageBuilderManagementClientVirtualMachineImageTemplates to be used
-     * by the proxy service to perform REST calls.
+     * The interface defining all the services for ImageBuilderClientVirtualMachineImageTemplates to be used by the
+     * proxy service to perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "ImageBuilderManagementClientVirtualMachineImageTemplates")
+    @ServiceInterface(name = "ImageBuilderClientVirtualMachineImageTemplates")
     public interface VirtualMachineImageTemplatesService {
         @Headers({ "Content-Type: application/json" })
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.VirtualMachineImages/imageTemplates/{imageTemplateName}")
