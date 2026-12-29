@@ -34,9 +34,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Initializes a new instance of the synchronous PurviewDataMapClient type.
+ * Initializes a new instance of the synchronous DataMapClient type.
  */
-@ServiceClient(builder = PurviewDataMapClientBuilder.class)
+@ServiceClient(builder = DataMapClientBuilder.class)
 public final class EntityClient {
     @Generated
     private final EntitiesImpl serviceClient;
@@ -347,8 +347,8 @@ public final class EntityClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> listByGuidsWithResponse(List<String> guid, RequestOptions requestOptions) {
-        return this.serviceClient.listByGuidsWithResponse(guid, requestOptions);
+    public Response<BinaryData> getByIdsWithResponse(List<String> guid, RequestOptions requestOptions) {
+        return this.serviceClient.getByIdsWithResponse(guid, requestOptions);
     }
 
     /**
@@ -538,8 +538,8 @@ public final class EntityClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> bulkCreateOrUpdateWithResponse(BinaryData body, RequestOptions requestOptions) {
-        return this.serviceClient.bulkCreateOrUpdateWithResponse(body, requestOptions);
+    public Response<BinaryData> batchCreateOrUpdateWithResponse(BinaryData body, RequestOptions requestOptions) {
+        return this.serviceClient.batchCreateOrUpdateWithResponse(body, requestOptions);
     }
 
     /**
@@ -626,8 +626,8 @@ public final class EntityClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> bulkDeleteWithResponse(List<String> guid, RequestOptions requestOptions) {
-        return this.serviceClient.bulkDeleteWithResponse(guid, requestOptions);
+    public Response<BinaryData> batchDeleteWithResponse(List<String> guid, RequestOptions requestOptions) {
+        return this.serviceClient.batchDeleteWithResponse(guid, requestOptions);
     }
 
     /**
@@ -881,9 +881,9 @@ public final class EntityClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> partialUpdateAttributeByGuidWithResponse(String guid, String name, BinaryData body,
+    public Response<BinaryData> updateAttributeByIdWithResponse(String guid, String name, BinaryData body,
         RequestOptions requestOptions) {
-        return this.serviceClient.partialUpdateAttributeByGuidWithResponse(guid, name, body, requestOptions);
+        return this.serviceClient.updateAttributeByIdWithResponse(guid, name, body, requestOptions);
     }
 
     /**
@@ -1288,8 +1288,8 @@ public final class EntityClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> getByUniqueAttributesWithResponse(String typeName, RequestOptions requestOptions) {
-        return this.serviceClient.getByUniqueAttributesWithResponse(typeName, requestOptions);
+    public Response<BinaryData> getByUniqueAttributeWithResponse(String typeName, RequestOptions requestOptions) {
+        return this.serviceClient.getByUniqueAttributeWithResponse(typeName, requestOptions);
     }
 
     /**
@@ -1483,9 +1483,9 @@ public final class EntityClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> partialUpdateByUniqueAttributesWithResponse(String typeName, BinaryData body,
+    public Response<BinaryData> updateByUniqueAttributeWithResponse(String typeName, BinaryData body,
         RequestOptions requestOptions) {
-        return this.serviceClient.partialUpdateByUniqueAttributesWithResponse(typeName, body, requestOptions);
+        return this.serviceClient.updateByUniqueAttributeWithResponse(typeName, body, requestOptions);
     }
 
     /**
@@ -1726,9 +1726,9 @@ public final class EntityClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<Void> updateClassificationsByUniqueAttributeWithResponse(String typeName, BinaryData body,
+    public Response<Void> updateClassificationsUniqueByAttributeWithResponse(String typeName, BinaryData body,
         RequestOptions requestOptions) {
-        return this.serviceClient.updateClassificationsByUniqueAttributeWithResponse(typeName, body, requestOptions);
+        return this.serviceClient.updateClassificationsUniqueByAttributeWithResponse(typeName, body, requestOptions);
     }
 
     /**
@@ -1816,8 +1816,8 @@ public final class EntityClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> bulkSetClassificationsWithResponse(BinaryData body, RequestOptions requestOptions) {
-        return this.serviceClient.bulkSetClassificationsWithResponse(body, requestOptions);
+    public Response<BinaryData> batchSetClassificationsWithResponse(BinaryData body, RequestOptions requestOptions) {
+        return this.serviceClient.batchSetClassificationsWithResponse(body, requestOptions);
     }
 
     /**
@@ -1949,8 +1949,8 @@ public final class EntityClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> listByUniqueAttributesWithResponse(String typeName, RequestOptions requestOptions) {
-        return this.serviceClient.listByUniqueAttributesWithResponse(typeName, requestOptions);
+    public Response<BinaryData> batchGetByUniqueAttributesWithResponse(String typeName, RequestOptions requestOptions) {
+        return this.serviceClient.batchGetByUniqueAttributesWithResponse(typeName, requestOptions);
     }
 
     /**
@@ -2176,8 +2176,8 @@ public final class EntityClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> getSampleBusinessMetadataTemplateWithResponse(RequestOptions requestOptions) {
-        return this.serviceClient.getSampleBusinessMetadataTemplateWithResponse(requestOptions);
+    public Response<BinaryData> getBusinessMetadataTemplateWithResponse(RequestOptions requestOptions) {
+        return this.serviceClient.getBusinessMetadataTemplateWithResponse(requestOptions);
     }
 
     /**
@@ -2673,8 +2673,8 @@ public final class EntityClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public AtlasEntitiesWithExtInfo listByGuids(List<String> guid, Boolean minExtInfo, Boolean ignoreRelationships) {
-        // Generated convenience method for listByGuidsWithResponse
+    public AtlasEntitiesWithExtInfo getByIds(List<String> guid, Boolean minExtInfo, Boolean ignoreRelationships) {
+        // Generated convenience method for getByIdsWithResponse
         RequestOptions requestOptions = new RequestOptions();
         if (minExtInfo != null) {
             requestOptions.addQueryParam("minExtInfo", String.valueOf(minExtInfo), false);
@@ -2682,7 +2682,7 @@ public final class EntityClient {
         if (ignoreRelationships != null) {
             requestOptions.addQueryParam("ignoreRelationships", String.valueOf(ignoreRelationships), false);
         }
-        return listByGuidsWithResponse(guid, requestOptions).getValue().toObject(AtlasEntitiesWithExtInfo.class);
+        return getByIdsWithResponse(guid, requestOptions).getValue().toObject(AtlasEntitiesWithExtInfo.class);
     }
 
     /**
@@ -2700,10 +2700,10 @@ public final class EntityClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public AtlasEntitiesWithExtInfo listByGuids(List<String> guid) {
-        // Generated convenience method for listByGuidsWithResponse
+    public AtlasEntitiesWithExtInfo getByIds(List<String> guid) {
+        // Generated convenience method for getByIdsWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return listByGuidsWithResponse(guid, requestOptions).getValue().toObject(AtlasEntitiesWithExtInfo.class);
+        return getByIdsWithResponse(guid, requestOptions).getValue().toObject(AtlasEntitiesWithExtInfo.class);
     }
 
     /**
@@ -2731,9 +2731,9 @@ public final class EntityClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public EntityMutationResult bulkCreateOrUpdate(AtlasEntitiesWithExtInfo body, String collectionId,
+    public EntityMutationResult batchCreateOrUpdate(AtlasEntitiesWithExtInfo body, String collectionId,
         BusinessAttributeUpdateBehavior businessAttributeUpdateBehavior) {
-        // Generated convenience method for bulkCreateOrUpdateWithResponse
+        // Generated convenience method for batchCreateOrUpdateWithResponse
         RequestOptions requestOptions = new RequestOptions();
         if (collectionId != null) {
             requestOptions.addQueryParam("collectionId", collectionId, false);
@@ -2742,7 +2742,7 @@ public final class EntityClient {
             requestOptions.addQueryParam("businessAttributeUpdateBehavior", businessAttributeUpdateBehavior.toString(),
                 false);
         }
-        return bulkCreateOrUpdateWithResponse(BinaryData.fromObject(body), requestOptions).getValue()
+        return batchCreateOrUpdateWithResponse(BinaryData.fromObject(body), requestOptions).getValue()
             .toObject(EntityMutationResult.class);
     }
 
@@ -2767,10 +2767,10 @@ public final class EntityClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public EntityMutationResult bulkCreateOrUpdate(AtlasEntitiesWithExtInfo body) {
-        // Generated convenience method for bulkCreateOrUpdateWithResponse
+    public EntityMutationResult batchCreateOrUpdate(AtlasEntitiesWithExtInfo body) {
+        // Generated convenience method for batchCreateOrUpdateWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return bulkCreateOrUpdateWithResponse(BinaryData.fromObject(body), requestOptions).getValue()
+        return batchCreateOrUpdateWithResponse(BinaryData.fromObject(body), requestOptions).getValue()
             .toObject(EntityMutationResult.class);
     }
 
@@ -2789,10 +2789,10 @@ public final class EntityClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public EntityMutationResult bulkDelete(List<String> guid) {
-        // Generated convenience method for bulkDeleteWithResponse
+    public EntityMutationResult batchDelete(List<String> guid) {
+        // Generated convenience method for batchDeleteWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return bulkDeleteWithResponse(guid, requestOptions).getValue().toObject(EntityMutationResult.class);
+        return batchDeleteWithResponse(guid, requestOptions).getValue().toObject(EntityMutationResult.class);
     }
 
     /**
@@ -2882,10 +2882,10 @@ public final class EntityClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public EntityMutationResult partialUpdateAttributeByGuid(String guid, String name, BinaryData body) {
-        // Generated convenience method for partialUpdateAttributeByGuidWithResponse
+    public EntityMutationResult updateAttributeById(String guid, String name, BinaryData body) {
+        // Generated convenience method for updateAttributeByIdWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return partialUpdateAttributeByGuidWithResponse(guid, name, body, requestOptions).getValue()
+        return updateAttributeByIdWithResponse(guid, name, body, requestOptions).getValue()
             .toObject(EntityMutationResult.class);
     }
 
@@ -3055,9 +3055,9 @@ public final class EntityClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public AtlasEntityWithExtInfo getByUniqueAttributes(String typeName, Boolean minExtInfo,
-        Boolean ignoreRelationships, String attribute) {
-        // Generated convenience method for getByUniqueAttributesWithResponse
+    public AtlasEntityWithExtInfo getByUniqueAttribute(String typeName, Boolean minExtInfo, Boolean ignoreRelationships,
+        String attribute) {
+        // Generated convenience method for getByUniqueAttributeWithResponse
         RequestOptions requestOptions = new RequestOptions();
         if (minExtInfo != null) {
             requestOptions.addQueryParam("minExtInfo", String.valueOf(minExtInfo), false);
@@ -3068,7 +3068,7 @@ public final class EntityClient {
         if (attribute != null) {
             requestOptions.addQueryParam("attr:qualifiedName", attribute, false);
         }
-        return getByUniqueAttributesWithResponse(typeName, requestOptions).getValue()
+        return getByUniqueAttributeWithResponse(typeName, requestOptions).getValue()
             .toObject(AtlasEntityWithExtInfo.class);
     }
 
@@ -3112,10 +3112,10 @@ public final class EntityClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public AtlasEntityWithExtInfo getByUniqueAttributes(String typeName) {
-        // Generated convenience method for getByUniqueAttributesWithResponse
+    public AtlasEntityWithExtInfo getByUniqueAttribute(String typeName) {
+        // Generated convenience method for getByUniqueAttributeWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return getByUniqueAttributesWithResponse(typeName, requestOptions).getValue()
+        return getByUniqueAttributeWithResponse(typeName, requestOptions).getValue()
             .toObject(AtlasEntityWithExtInfo.class);
     }
 
@@ -3151,15 +3151,14 @@ public final class EntityClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public EntityMutationResult partialUpdateByUniqueAttributes(String typeName, AtlasEntityWithExtInfo body,
+    public EntityMutationResult updateByUniqueAttribute(String typeName, AtlasEntityWithExtInfo body,
         String attribute) {
-        // Generated convenience method for partialUpdateByUniqueAttributesWithResponse
+        // Generated convenience method for updateByUniqueAttributeWithResponse
         RequestOptions requestOptions = new RequestOptions();
         if (attribute != null) {
             requestOptions.addQueryParam("attr:qualifiedName", attribute, false);
         }
-        return partialUpdateByUniqueAttributesWithResponse(typeName, BinaryData.fromObject(body), requestOptions)
-            .getValue()
+        return updateByUniqueAttributeWithResponse(typeName, BinaryData.fromObject(body), requestOptions).getValue()
             .toObject(EntityMutationResult.class);
     }
 
@@ -3193,11 +3192,10 @@ public final class EntityClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public EntityMutationResult partialUpdateByUniqueAttributes(String typeName, AtlasEntityWithExtInfo body) {
-        // Generated convenience method for partialUpdateByUniqueAttributesWithResponse
+    public EntityMutationResult updateByUniqueAttribute(String typeName, AtlasEntityWithExtInfo body) {
+        // Generated convenience method for updateByUniqueAttributeWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return partialUpdateByUniqueAttributesWithResponse(typeName, BinaryData.fromObject(body), requestOptions)
-            .getValue()
+        return updateByUniqueAttributeWithResponse(typeName, BinaryData.fromObject(body), requestOptions).getValue()
             .toObject(EntityMutationResult.class);
     }
 
@@ -3380,14 +3378,14 @@ public final class EntityClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public void updateClassificationsByUniqueAttribute(String typeName, List<AtlasClassification> body,
+    public void updateClassificationsUniqueByAttribute(String typeName, List<AtlasClassification> body,
         String attribute) {
-        // Generated convenience method for updateClassificationsByUniqueAttributeWithResponse
+        // Generated convenience method for updateClassificationsUniqueByAttributeWithResponse
         RequestOptions requestOptions = new RequestOptions();
         if (attribute != null) {
             requestOptions.addQueryParam("attr:qualifiedName", attribute, false);
         }
-        updateClassificationsByUniqueAttributeWithResponse(typeName, BinaryData.fromObject(body), requestOptions)
+        updateClassificationsUniqueByAttributeWithResponse(typeName, BinaryData.fromObject(body), requestOptions)
             .getValue();
     }
 
@@ -3405,10 +3403,10 @@ public final class EntityClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public void updateClassificationsByUniqueAttribute(String typeName, List<AtlasClassification> body) {
-        // Generated convenience method for updateClassificationsByUniqueAttributeWithResponse
+    public void updateClassificationsUniqueByAttribute(String typeName, List<AtlasClassification> body) {
+        // Generated convenience method for updateClassificationsUniqueByAttributeWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        updateClassificationsByUniqueAttributeWithResponse(typeName, BinaryData.fromObject(body), requestOptions)
+        updateClassificationsUniqueByAttributeWithResponse(typeName, BinaryData.fromObject(body), requestOptions)
             .getValue();
     }
 
@@ -3426,10 +3424,10 @@ public final class EntityClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public List<String> bulkSetClassifications(AtlasEntityHeaders body) {
-        // Generated convenience method for bulkSetClassificationsWithResponse
+    public List<String> batchSetClassifications(AtlasEntityHeaders body) {
+        // Generated convenience method for batchSetClassificationsWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return bulkSetClassificationsWithResponse(BinaryData.fromObject(body), requestOptions).getValue()
+        return batchSetClassificationsWithResponse(BinaryData.fromObject(body), requestOptions).getValue()
             .toObject(TYPE_REFERENCE_LIST_STRING);
     }
 
@@ -3470,9 +3468,9 @@ public final class EntityClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public AtlasEntitiesWithExtInfo listByUniqueAttributes(String typeName, Boolean minExtInfo,
+    public AtlasEntitiesWithExtInfo batchGetByUniqueAttributes(String typeName, Boolean minExtInfo,
         Boolean ignoreRelationships, String attrNQualifiedName) {
-        // Generated convenience method for listByUniqueAttributesWithResponse
+        // Generated convenience method for batchGetByUniqueAttributesWithResponse
         RequestOptions requestOptions = new RequestOptions();
         if (minExtInfo != null) {
             requestOptions.addQueryParam("minExtInfo", String.valueOf(minExtInfo), false);
@@ -3483,7 +3481,7 @@ public final class EntityClient {
         if (attrNQualifiedName != null) {
             requestOptions.addQueryParam("attr_N:qualifiedName", attrNQualifiedName, false);
         }
-        return listByUniqueAttributesWithResponse(typeName, requestOptions).getValue()
+        return batchGetByUniqueAttributesWithResponse(typeName, requestOptions).getValue()
             .toObject(AtlasEntitiesWithExtInfo.class);
     }
 
@@ -3519,10 +3517,10 @@ public final class EntityClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public AtlasEntitiesWithExtInfo listByUniqueAttributes(String typeName) {
-        // Generated convenience method for listByUniqueAttributesWithResponse
+    public AtlasEntitiesWithExtInfo batchGetByUniqueAttributes(String typeName) {
+        // Generated convenience method for batchGetByUniqueAttributesWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return listByUniqueAttributesWithResponse(typeName, requestOptions).getValue()
+        return batchGetByUniqueAttributesWithResponse(typeName, requestOptions).getValue()
             .toObject(AtlasEntitiesWithExtInfo.class);
     }
 
@@ -3669,10 +3667,10 @@ public final class EntityClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public BinaryData getSampleBusinessMetadataTemplate() {
-        // Generated convenience method for getSampleBusinessMetadataTemplateWithResponse
+    public BinaryData getBusinessMetadataTemplate() {
+        // Generated convenience method for getBusinessMetadataTemplateWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return getSampleBusinessMetadataTemplateWithResponse(requestOptions).getValue();
+        return getBusinessMetadataTemplateWithResponse(requestOptions).getValue();
     }
 
     /**

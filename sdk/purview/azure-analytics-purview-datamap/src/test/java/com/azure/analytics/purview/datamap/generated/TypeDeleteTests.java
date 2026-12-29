@@ -8,11 +8,11 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 @Disabled
-public final class TypeDeleteTests extends PurviewDataMapClientTestBase {
+public final class TypeDeleteTests extends DataMapClientTestBase {
     @Test
     @Disabled
     public void testTypeDeleteTests() {
         // method invocation
-        typeClient.delete("hive_order");
+        typeDefinitionClient.delete("hive_order");
     }
 }

@@ -11,13 +11,13 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 @Disabled
-public final class EntityBulkDeleteTests extends PurviewDataMapClientTestBase {
+public final class EntityBulkDeleteTests extends DataMapClientTestBase {
     @Test
     @Disabled
     public void testEntityBulkDeleteTests() {
         // method invocation
         EntityMutationResult response = entityClient
-            .bulkDelete(Arrays.asList("18e06957-e265-967a-07f1-e14e2ab8940f", "cc0730ba-9b30-41f0-6953-559d17626d2b"));
+            .batchDelete(Arrays.asList("18e06957-e265-967a-07f1-e14e2ab8940f", "cc0730ba-9b30-41f0-6953-559d17626d2b"));
 
         // response assertion
         Assertions.assertNotNull(response);

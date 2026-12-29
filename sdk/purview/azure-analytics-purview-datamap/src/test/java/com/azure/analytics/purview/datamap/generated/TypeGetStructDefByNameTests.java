@@ -14,12 +14,12 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 @Disabled
-public final class TypeGetStructDefByNameTests extends PurviewDataMapClientTestBase {
+public final class TypeGetStructDefByNameTests extends DataMapClientTestBase {
     @Test
     @Disabled
     public void testTypeGetStructDefByNameTests() {
         // method invocation
-        AtlasStructDef response = typeClient.getStructDefByName("hive_order");
+        AtlasStructDef response = typeDefinitionClient.getStructByName("hive_order");
 
         // response assertion
         Assertions.assertNotNull(response);

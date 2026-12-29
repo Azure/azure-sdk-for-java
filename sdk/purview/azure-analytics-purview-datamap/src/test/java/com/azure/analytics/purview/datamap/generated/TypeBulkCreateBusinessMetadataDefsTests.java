@@ -23,12 +23,12 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 @Disabled
-public final class TypeBulkCreateBusinessMetadataDefsTests extends PurviewDataMapClientTestBase {
+public final class TypeBulkCreateBusinessMetadataDefsTests extends DataMapClientTestBase {
     @Test
     @Disabled
     public void testTypeBulkCreateBusinessMetadataDefsTests() {
         // method invocation
-        AtlasTypesDef response = typeClient.bulkCreate(new AtlasTypesDef()
+        AtlasTypesDef response = typeDefinitionClient.batchCreate(new AtlasTypesDef()
             .setBusinessMetadataDefs(Arrays.asList(new AtlasBusinessMetadataDef().setDescription("")
                 .setName("myBizMetadata1")
                 .setAttributeDefs(Arrays.asList(new AtlasAttributeDef().setCardinality(CardinalityValue.SINGLE)

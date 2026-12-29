@@ -4,7 +4,7 @@
 
 package com.azure.analytics.purview.datamap;
 
-import com.azure.analytics.purview.datamap.implementation.TypesImpl;
+import com.azure.analytics.purview.datamap.implementation.TypeDefinitionsImpl;
 import com.azure.analytics.purview.datamap.models.AtlasBusinessMetadataDef;
 import com.azure.analytics.purview.datamap.models.AtlasClassificationDef;
 import com.azure.analytics.purview.datamap.models.AtlasEntityDef;
@@ -27,26 +27,24 @@ import com.azure.core.exception.ResourceNotFoundException;
 import com.azure.core.http.rest.RequestOptions;
 import com.azure.core.http.rest.Response;
 import com.azure.core.util.BinaryData;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.serializer.TypeReference;
 import java.util.List;
-import reactor.core.publisher.Mono;
 
 /**
- * Initializes a new instance of the asynchronous PurviewDataMapClient type.
+ * Initializes a new instance of the synchronous DataMapClient type.
  */
-@ServiceClient(builder = PurviewDataMapClientBuilder.class, isAsync = true)
-public final class TypeAsyncClient {
+@ServiceClient(builder = DataMapClientBuilder.class)
+public final class TypeDefinitionClient {
     @Generated
-    private final TypesImpl serviceClient;
+    private final TypeDefinitionsImpl serviceClient;
 
     /**
-     * Initializes an instance of TypeAsyncClient class.
+     * Initializes an instance of TypeDefinitionClient class.
      * 
      * @param serviceClient the service client implementation.
      */
     @Generated
-    TypeAsyncClient(TypesImpl serviceClient) {
+    TypeDefinitionClient(TypeDefinitionsImpl serviceClient) {
         this.serviceClient = serviceClient;
     }
 
@@ -147,14 +145,12 @@ public final class TypeAsyncClient {
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
      * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
      * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return the businessMetadata definition for the given guid along with {@link Response} on successful completion
-     * of {@link Mono}.
+     * @return the businessMetadata definition for the given guid along with {@link Response}.
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> getBusinessMetadataDefByGuidWithResponse(String guid,
-        RequestOptions requestOptions) {
-        return this.serviceClient.getBusinessMetadataDefByGuidWithResponseAsync(guid, requestOptions);
+    public Response<BinaryData> getBusinessMetadataByIdWithResponse(String guid, RequestOptions requestOptions) {
+        return this.serviceClient.getBusinessMetadataByIdWithResponse(guid, requestOptions);
     }
 
     /**
@@ -254,14 +250,12 @@ public final class TypeAsyncClient {
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
      * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
      * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return the businessMetadata definition by it's name (unique) along with {@link Response} on successful
-     * completion of {@link Mono}.
+     * @return the businessMetadata definition by it's name (unique) along with {@link Response}.
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> getBusinessMetadataDefByNameWithResponse(String name,
-        RequestOptions requestOptions) {
-        return this.serviceClient.getBusinessMetadataDefByNameWithResponseAsync(name, requestOptions);
+    public Response<BinaryData> getBusinessMetadataByNameWithResponse(String name, RequestOptions requestOptions) {
+        return this.serviceClient.getBusinessMetadataByNameWithResponse(name, requestOptions);
     }
 
     /**
@@ -370,14 +364,12 @@ public final class TypeAsyncClient {
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
      * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
      * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return the classification definition for the given GUID along with {@link Response} on successful completion of
-     * {@link Mono}.
+     * @return the classification definition for the given GUID along with {@link Response}.
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> getClassificationDefByGuidWithResponse(String guid,
-        RequestOptions requestOptions) {
-        return this.serviceClient.getClassificationDefByGuidWithResponseAsync(guid, requestOptions);
+    public Response<BinaryData> getClassificationByIdWithResponse(String guid, RequestOptions requestOptions) {
+        return this.serviceClient.getClassificationByIdWithResponse(guid, requestOptions);
     }
 
     /**
@@ -486,14 +478,12 @@ public final class TypeAsyncClient {
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
      * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
      * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return the classification definition by its name (unique) along with {@link Response} on successful completion
-     * of {@link Mono}.
+     * @return the classification definition by its name (unique) along with {@link Response}.
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> getClassificationDefByNameWithResponse(String name,
-        RequestOptions requestOptions) {
-        return this.serviceClient.getClassificationDefByNameWithResponseAsync(name, requestOptions);
+    public Response<BinaryData> getClassificationByNameWithResponse(String name, RequestOptions requestOptions) {
+        return this.serviceClient.getClassificationByNameWithResponse(name, requestOptions);
     }
 
     /**
@@ -622,13 +612,12 @@ public final class TypeAsyncClient {
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
      * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
      * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return the Entity definition for the given GUID along with {@link Response} on successful completion of
-     * {@link Mono}.
+     * @return the Entity definition for the given GUID along with {@link Response}.
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> getEntityDefByGuidWithResponse(String guid, RequestOptions requestOptions) {
-        return this.serviceClient.getEntityDefByGuidWithResponseAsync(guid, requestOptions);
+    public Response<BinaryData> getEntityByIdWithResponse(String guid, RequestOptions requestOptions) {
+        return this.serviceClient.getEntityByIdWithResponse(guid, requestOptions);
     }
 
     /**
@@ -757,13 +746,12 @@ public final class TypeAsyncClient {
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
      * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
      * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return the entity definition by its name (unique) along with {@link Response} on successful completion of
-     * {@link Mono}.
+     * @return the entity definition by its name (unique) along with {@link Response}.
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> getEntityDefByNameWithResponse(String name, RequestOptions requestOptions) {
-        return this.serviceClient.getEntityDefByNameWithResponseAsync(name, requestOptions);
+    public Response<BinaryData> getEntityByNameWithResponse(String name, RequestOptions requestOptions) {
+        return this.serviceClient.getEntityByNameWithResponse(name, requestOptions);
     }
 
     /**
@@ -845,13 +833,12 @@ public final class TypeAsyncClient {
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
      * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
      * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return the enum definition for the given GUID along with {@link Response} on successful completion of
-     * {@link Mono}.
+     * @return the enum definition for the given GUID along with {@link Response}.
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> getEnumDefByGuidWithResponse(String guid, RequestOptions requestOptions) {
-        return this.serviceClient.getEnumDefByGuidWithResponseAsync(guid, requestOptions);
+    public Response<BinaryData> getEnumByIdWithResponse(String guid, RequestOptions requestOptions) {
+        return this.serviceClient.getEnumByIdWithResponse(guid, requestOptions);
     }
 
     /**
@@ -933,13 +920,12 @@ public final class TypeAsyncClient {
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
      * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
      * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return the enum definition by its name (unique) along with {@link Response} on successful completion of
-     * {@link Mono}.
+     * @return the enum definition by its name (unique) along with {@link Response}.
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> getEnumDefByNameWithResponse(String name, RequestOptions requestOptions) {
-        return this.serviceClient.getEnumDefByNameWithResponseAsync(name, requestOptions);
+    public Response<BinaryData> getEnumByNameWithResponse(String name, RequestOptions requestOptions) {
+        return this.serviceClient.getEnumByNameWithResponse(name, requestOptions);
     }
 
     /**
@@ -1050,13 +1036,12 @@ public final class TypeAsyncClient {
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
      * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
      * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return the relationship definition for the given GUID along with {@link Response} on successful completion of
-     * {@link Mono}.
+     * @return the relationship definition for the given GUID along with {@link Response}.
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> getRelationshipDefByGuidWithResponse(String guid, RequestOptions requestOptions) {
-        return this.serviceClient.getRelationshipDefByGuidWithResponseAsync(guid, requestOptions);
+    public Response<BinaryData> getRelationshipByIdWithResponse(String guid, RequestOptions requestOptions) {
+        return this.serviceClient.getRelationshipByIdWithResponse(guid, requestOptions);
     }
 
     /**
@@ -1167,13 +1152,12 @@ public final class TypeAsyncClient {
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
      * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
      * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return the relationship definition by its name (unique) along with {@link Response} on successful completion of
-     * {@link Mono}.
+     * @return the relationship definition by its name (unique) along with {@link Response}.
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> getRelationshipDefByNameWithResponse(String name, RequestOptions requestOptions) {
-        return this.serviceClient.getRelationshipDefByNameWithResponseAsync(name, requestOptions);
+    public Response<BinaryData> getRelationshipByNameWithResponse(String name, RequestOptions requestOptions) {
+        return this.serviceClient.getRelationshipByNameWithResponse(name, requestOptions);
     }
 
     /**
@@ -1273,13 +1257,12 @@ public final class TypeAsyncClient {
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
      * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
      * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return the struct definition for the given GUID along with {@link Response} on successful completion of
-     * {@link Mono}.
+     * @return the struct definition for the given GUID along with {@link Response}.
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> getStructDefByGuidWithResponse(String guid, RequestOptions requestOptions) {
-        return this.serviceClient.getStructDefByGuidWithResponseAsync(guid, requestOptions);
+    public Response<BinaryData> getStructByIdWithResponse(String guid, RequestOptions requestOptions) {
+        return this.serviceClient.getStructByIdWithResponse(guid, requestOptions);
     }
 
     /**
@@ -1379,13 +1362,12 @@ public final class TypeAsyncClient {
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
      * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
      * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return the struct definition by its name (unique) along with {@link Response} on successful completion of
-     * {@link Mono}.
+     * @return the struct definition by its name (unique) along with {@link Response}.
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> getStructDefByNameWithResponse(String name, RequestOptions requestOptions) {
-        return this.serviceClient.getStructDefByNameWithResponseAsync(name, requestOptions);
+    public Response<BinaryData> getStructByNameWithResponse(String name, RequestOptions requestOptions) {
+        return this.serviceClient.getStructByNameWithResponse(name, requestOptions);
     }
 
     /**
@@ -1536,13 +1518,12 @@ public final class TypeAsyncClient {
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
      * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
      * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return the type definition for the given GUID along with {@link Response} on successful completion of
-     * {@link Mono}.
+     * @return the type definition for the given GUID along with {@link Response}.
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> getByGuidWithResponse(String guid, RequestOptions requestOptions) {
-        return this.serviceClient.getByGuidWithResponseAsync(guid, requestOptions);
+    public Response<BinaryData> getByIdWithResponse(String guid, RequestOptions requestOptions) {
+        return this.serviceClient.getByIdWithResponse(guid, requestOptions);
     }
 
     /**
@@ -1693,13 +1674,12 @@ public final class TypeAsyncClient {
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
      * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
      * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return the type definition by its name (unique) along with {@link Response} on successful completion of
-     * {@link Mono}.
+     * @return the type definition by its name (unique) along with {@link Response}.
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> getByNameWithResponse(String name, RequestOptions requestOptions) {
-        return this.serviceClient.getByNameWithResponseAsync(name, requestOptions);
+    public Response<BinaryData> getByNameWithResponse(String name, RequestOptions requestOptions) {
+        return this.serviceClient.getByNameWithResponse(name, requestOptions);
     }
 
     /**
@@ -1711,12 +1691,12 @@ public final class TypeAsyncClient {
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
      * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
      * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return the {@link Response} on successful completion of {@link Mono}.
+     * @return the {@link Response}.
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<Void>> deleteWithResponse(String name, RequestOptions requestOptions) {
-        return this.serviceClient.deleteWithResponseAsync(name, requestOptions);
+    public Response<Void> deleteWithResponse(String name, RequestOptions requestOptions) {
+        return this.serviceClient.deleteWithResponse(name, requestOptions);
     }
 
     /**
@@ -2024,12 +2004,12 @@ public final class TypeAsyncClient {
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
      * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
      * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return the definitions of types along with {@link Response} on successful completion of {@link Mono}.
+     * @return the definitions of types along with {@link Response}.
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> listWithResponse(RequestOptions requestOptions) {
-        return this.serviceClient.listWithResponseAsync(requestOptions);
+    public Response<BinaryData> getWithResponse(RequestOptions requestOptions) {
+        return this.serviceClient.getWithResponse(requestOptions);
     }
 
     /**
@@ -2610,12 +2590,12 @@ public final class TypeAsyncClient {
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
      * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
      * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return the definitions of types along with {@link Response} on successful completion of {@link Mono}.
+     * @return the definitions of types along with {@link Response}.
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> bulkCreateWithResponse(BinaryData body, RequestOptions requestOptions) {
-        return this.serviceClient.bulkCreateWithResponseAsync(body, requestOptions);
+    public Response<BinaryData> batchCreateWithResponse(BinaryData body, RequestOptions requestOptions) {
+        return this.serviceClient.batchCreateWithResponse(body, requestOptions);
     }
 
     /**
@@ -3197,12 +3177,12 @@ public final class TypeAsyncClient {
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
      * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
      * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return the definitions of types along with {@link Response} on successful completion of {@link Mono}.
+     * @return the definitions of types along with {@link Response}.
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> bulkUpdateWithResponse(BinaryData body, RequestOptions requestOptions) {
-        return this.serviceClient.bulkUpdateWithResponseAsync(body, requestOptions);
+    public Response<BinaryData> batchUpdateWithResponse(BinaryData body, RequestOptions requestOptions) {
+        return this.serviceClient.batchUpdateWithResponse(body, requestOptions);
     }
 
     /**
@@ -3498,12 +3478,12 @@ public final class TypeAsyncClient {
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
      * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
      * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return the {@link Response} on successful completion of {@link Mono}.
+     * @return the {@link Response}.
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<Void>> bulkDeleteWithResponse(BinaryData body, RequestOptions requestOptions) {
-        return this.serviceClient.bulkDeleteWithResponseAsync(body, requestOptions);
+    public Response<Void> batchDeleteWithResponse(BinaryData body, RequestOptions requestOptions) {
+        return this.serviceClient.batchDeleteWithResponse(body, requestOptions);
     }
 
     /**
@@ -3540,12 +3520,12 @@ public final class TypeAsyncClient {
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
      * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
      * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return the response body along with {@link Response} on successful completion of {@link Mono}.
+     * @return the response body along with {@link Response}.
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> listHeadersWithResponse(RequestOptions requestOptions) {
-        return this.serviceClient.listHeadersWithResponseAsync(requestOptions);
+    public Response<BinaryData> getHeadersWithResponse(RequestOptions requestOptions) {
+        return this.serviceClient.getHeadersWithResponse(requestOptions);
     }
 
     /**
@@ -3645,13 +3625,12 @@ public final class TypeAsyncClient {
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
      * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
      * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return the term template definition for the given GUID along with {@link Response} on successful completion of
-     * {@link Mono}.
+     * @return the term template definition for the given GUID along with {@link Response}.
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> getTermTemplateDefByGuidWithResponse(String guid, RequestOptions requestOptions) {
-        return this.serviceClient.getTermTemplateDefByGuidWithResponseAsync(guid, requestOptions);
+    public Response<BinaryData> getTermTemplateByIdWithResponse(String guid, RequestOptions requestOptions) {
+        return this.serviceClient.getTermTemplateByIdWithResponse(guid, requestOptions);
     }
 
     /**
@@ -3751,13 +3730,12 @@ public final class TypeAsyncClient {
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
      * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
      * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return the term template definition by its name (unique) along with {@link Response} on successful completion of
-     * {@link Mono}.
+     * @return the term template definition by its name (unique) along with {@link Response}.
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> getTermTemplateDefByNameWithResponse(String name, RequestOptions requestOptions) {
-        return this.serviceClient.getTermTemplateDefByNameWithResponseAsync(name, requestOptions);
+    public Response<BinaryData> getTermTemplateByNameWithResponse(String name, RequestOptions requestOptions) {
+        return this.serviceClient.getTermTemplateByNameWithResponse(name, requestOptions);
     }
 
     /**
@@ -3770,15 +3748,15 @@ public final class TypeAsyncClient {
      * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
      * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the businessMetadata definition for the given guid on successful completion of {@link Mono}.
+     * @return the businessMetadata definition for the given guid.
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<AtlasBusinessMetadataDef> getBusinessMetadataDefByGuid(String guid) {
-        // Generated convenience method for getBusinessMetadataDefByGuidWithResponse
+    public AtlasBusinessMetadataDef getBusinessMetadataById(String guid) {
+        // Generated convenience method for getBusinessMetadataByIdWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return getBusinessMetadataDefByGuidWithResponse(guid, requestOptions).flatMap(FluxUtil::toMono)
-            .map(protocolMethodData -> protocolMethodData.toObject(AtlasBusinessMetadataDef.class));
+        return getBusinessMetadataByIdWithResponse(guid, requestOptions).getValue()
+            .toObject(AtlasBusinessMetadataDef.class);
     }
 
     /**
@@ -3791,15 +3769,15 @@ public final class TypeAsyncClient {
      * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
      * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the businessMetadata definition by it's name (unique) on successful completion of {@link Mono}.
+     * @return the businessMetadata definition by it's name (unique).
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<AtlasBusinessMetadataDef> getBusinessMetadataDefByName(String name) {
-        // Generated convenience method for getBusinessMetadataDefByNameWithResponse
+    public AtlasBusinessMetadataDef getBusinessMetadataByName(String name) {
+        // Generated convenience method for getBusinessMetadataByNameWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return getBusinessMetadataDefByNameWithResponse(name, requestOptions).flatMap(FluxUtil::toMono)
-            .map(protocolMethodData -> protocolMethodData.toObject(AtlasBusinessMetadataDef.class));
+        return getBusinessMetadataByNameWithResponse(name, requestOptions).getValue()
+            .toObject(AtlasBusinessMetadataDef.class);
     }
 
     /**
@@ -3812,15 +3790,15 @@ public final class TypeAsyncClient {
      * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
      * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the classification definition for the given GUID on successful completion of {@link Mono}.
+     * @return the classification definition for the given GUID.
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<AtlasClassificationDef> getClassificationDefByGuid(String guid) {
-        // Generated convenience method for getClassificationDefByGuidWithResponse
+    public AtlasClassificationDef getClassificationById(String guid) {
+        // Generated convenience method for getClassificationByIdWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return getClassificationDefByGuidWithResponse(guid, requestOptions).flatMap(FluxUtil::toMono)
-            .map(protocolMethodData -> protocolMethodData.toObject(AtlasClassificationDef.class));
+        return getClassificationByIdWithResponse(guid, requestOptions).getValue()
+            .toObject(AtlasClassificationDef.class);
     }
 
     /**
@@ -3833,15 +3811,15 @@ public final class TypeAsyncClient {
      * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
      * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the classification definition by its name (unique) on successful completion of {@link Mono}.
+     * @return the classification definition by its name (unique).
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<AtlasClassificationDef> getClassificationDefByName(String name) {
-        // Generated convenience method for getClassificationDefByNameWithResponse
+    public AtlasClassificationDef getClassificationByName(String name) {
+        // Generated convenience method for getClassificationByNameWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return getClassificationDefByNameWithResponse(name, requestOptions).flatMap(FluxUtil::toMono)
-            .map(protocolMethodData -> protocolMethodData.toObject(AtlasClassificationDef.class));
+        return getClassificationByNameWithResponse(name, requestOptions).getValue()
+            .toObject(AtlasClassificationDef.class);
     }
 
     /**
@@ -3854,15 +3832,14 @@ public final class TypeAsyncClient {
      * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
      * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the Entity definition for the given GUID on successful completion of {@link Mono}.
+     * @return the Entity definition for the given GUID.
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<AtlasEntityDef> getEntityDefByGuid(String guid) {
-        // Generated convenience method for getEntityDefByGuidWithResponse
+    public AtlasEntityDef getEntityById(String guid) {
+        // Generated convenience method for getEntityByIdWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return getEntityDefByGuidWithResponse(guid, requestOptions).flatMap(FluxUtil::toMono)
-            .map(protocolMethodData -> protocolMethodData.toObject(AtlasEntityDef.class));
+        return getEntityByIdWithResponse(guid, requestOptions).getValue().toObject(AtlasEntityDef.class);
     }
 
     /**
@@ -3875,15 +3852,14 @@ public final class TypeAsyncClient {
      * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
      * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the entity definition by its name (unique) on successful completion of {@link Mono}.
+     * @return the entity definition by its name (unique).
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<AtlasEntityDef> getEntityDefByName(String name) {
-        // Generated convenience method for getEntityDefByNameWithResponse
+    public AtlasEntityDef getEntityByName(String name) {
+        // Generated convenience method for getEntityByNameWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return getEntityDefByNameWithResponse(name, requestOptions).flatMap(FluxUtil::toMono)
-            .map(protocolMethodData -> protocolMethodData.toObject(AtlasEntityDef.class));
+        return getEntityByNameWithResponse(name, requestOptions).getValue().toObject(AtlasEntityDef.class);
     }
 
     /**
@@ -3896,15 +3872,14 @@ public final class TypeAsyncClient {
      * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
      * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the enum definition for the given GUID on successful completion of {@link Mono}.
+     * @return the enum definition for the given GUID.
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<AtlasEnumDef> getEnumDefByGuid(String guid) {
-        // Generated convenience method for getEnumDefByGuidWithResponse
+    public AtlasEnumDef getEnumById(String guid) {
+        // Generated convenience method for getEnumByIdWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return getEnumDefByGuidWithResponse(guid, requestOptions).flatMap(FluxUtil::toMono)
-            .map(protocolMethodData -> protocolMethodData.toObject(AtlasEnumDef.class));
+        return getEnumByIdWithResponse(guid, requestOptions).getValue().toObject(AtlasEnumDef.class);
     }
 
     /**
@@ -3917,15 +3892,14 @@ public final class TypeAsyncClient {
      * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
      * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the enum definition by its name (unique) on successful completion of {@link Mono}.
+     * @return the enum definition by its name (unique).
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<AtlasEnumDef> getEnumDefByName(String name) {
-        // Generated convenience method for getEnumDefByNameWithResponse
+    public AtlasEnumDef getEnumByName(String name) {
+        // Generated convenience method for getEnumByNameWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return getEnumDefByNameWithResponse(name, requestOptions).flatMap(FluxUtil::toMono)
-            .map(protocolMethodData -> protocolMethodData.toObject(AtlasEnumDef.class));
+        return getEnumByNameWithResponse(name, requestOptions).getValue().toObject(AtlasEnumDef.class);
     }
 
     /**
@@ -3938,15 +3912,14 @@ public final class TypeAsyncClient {
      * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
      * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the relationship definition for the given GUID on successful completion of {@link Mono}.
+     * @return the relationship definition for the given GUID.
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<AtlasRelationshipDef> getRelationshipDefByGuid(String guid) {
-        // Generated convenience method for getRelationshipDefByGuidWithResponse
+    public AtlasRelationshipDef getRelationshipById(String guid) {
+        // Generated convenience method for getRelationshipByIdWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return getRelationshipDefByGuidWithResponse(guid, requestOptions).flatMap(FluxUtil::toMono)
-            .map(protocolMethodData -> protocolMethodData.toObject(AtlasRelationshipDef.class));
+        return getRelationshipByIdWithResponse(guid, requestOptions).getValue().toObject(AtlasRelationshipDef.class);
     }
 
     /**
@@ -3959,15 +3932,14 @@ public final class TypeAsyncClient {
      * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
      * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the relationship definition by its name (unique) on successful completion of {@link Mono}.
+     * @return the relationship definition by its name (unique).
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<AtlasRelationshipDef> getRelationshipDefByName(String name) {
-        // Generated convenience method for getRelationshipDefByNameWithResponse
+    public AtlasRelationshipDef getRelationshipByName(String name) {
+        // Generated convenience method for getRelationshipByNameWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return getRelationshipDefByNameWithResponse(name, requestOptions).flatMap(FluxUtil::toMono)
-            .map(protocolMethodData -> protocolMethodData.toObject(AtlasRelationshipDef.class));
+        return getRelationshipByNameWithResponse(name, requestOptions).getValue().toObject(AtlasRelationshipDef.class);
     }
 
     /**
@@ -3980,15 +3952,14 @@ public final class TypeAsyncClient {
      * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
      * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the struct definition for the given GUID on successful completion of {@link Mono}.
+     * @return the struct definition for the given GUID.
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<AtlasStructDef> getStructDefByGuid(String guid) {
-        // Generated convenience method for getStructDefByGuidWithResponse
+    public AtlasStructDef getStructById(String guid) {
+        // Generated convenience method for getStructByIdWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return getStructDefByGuidWithResponse(guid, requestOptions).flatMap(FluxUtil::toMono)
-            .map(protocolMethodData -> protocolMethodData.toObject(AtlasStructDef.class));
+        return getStructByIdWithResponse(guid, requestOptions).getValue().toObject(AtlasStructDef.class);
     }
 
     /**
@@ -4001,15 +3972,14 @@ public final class TypeAsyncClient {
      * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
      * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the struct definition by its name (unique) on successful completion of {@link Mono}.
+     * @return the struct definition by its name (unique).
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<AtlasStructDef> getStructDefByName(String name) {
-        // Generated convenience method for getStructDefByNameWithResponse
+    public AtlasStructDef getStructByName(String name) {
+        // Generated convenience method for getStructByNameWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return getStructDefByNameWithResponse(name, requestOptions).flatMap(FluxUtil::toMono)
-            .map(protocolMethodData -> protocolMethodData.toObject(AtlasStructDef.class));
+        return getStructByNameWithResponse(name, requestOptions).getValue().toObject(AtlasStructDef.class);
     }
 
     /**
@@ -4022,15 +3992,14 @@ public final class TypeAsyncClient {
      * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
      * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the type definition for the given GUID on successful completion of {@link Mono}.
+     * @return the type definition for the given GUID.
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<AtlasTypeDef> getByGuid(String guid) {
-        // Generated convenience method for getByGuidWithResponse
+    public AtlasTypeDef getById(String guid) {
+        // Generated convenience method for getByIdWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return getByGuidWithResponse(guid, requestOptions).flatMap(FluxUtil::toMono)
-            .map(protocolMethodData -> protocolMethodData.toObject(AtlasTypeDef.class));
+        return getByIdWithResponse(guid, requestOptions).getValue().toObject(AtlasTypeDef.class);
     }
 
     /**
@@ -4043,15 +4012,14 @@ public final class TypeAsyncClient {
      * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
      * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the type definition by its name (unique) on successful completion of {@link Mono}.
+     * @return the type definition by its name (unique).
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<AtlasTypeDef> getByName(String name) {
+    public AtlasTypeDef getByName(String name) {
         // Generated convenience method for getByNameWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return getByNameWithResponse(name, requestOptions).flatMap(FluxUtil::toMono)
-            .map(protocolMethodData -> protocolMethodData.toObject(AtlasTypeDef.class));
+        return getByNameWithResponse(name, requestOptions).getValue().toObject(AtlasTypeDef.class);
     }
 
     /**
@@ -4064,14 +4032,13 @@ public final class TypeAsyncClient {
      * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
      * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Void> delete(String name) {
+    public void delete(String name) {
         // Generated convenience method for deleteWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return deleteWithResponse(name, requestOptions).flatMap(FluxUtil::toMono);
+        deleteWithResponse(name, requestOptions).getValue();
     }
 
     /**
@@ -4087,12 +4054,12 @@ public final class TypeAsyncClient {
      * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
      * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the definitions of types on successful completion of {@link Mono}.
+     * @return the definitions of types.
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<AtlasTypesDef> list(Boolean includeTermTemplate, TypeCategory type) {
-        // Generated convenience method for listWithResponse
+    public AtlasTypesDef get(Boolean includeTermTemplate, TypeCategory type) {
+        // Generated convenience method for getWithResponse
         RequestOptions requestOptions = new RequestOptions();
         if (includeTermTemplate != null) {
             requestOptions.addQueryParam("includeTermTemplate", String.valueOf(includeTermTemplate), false);
@@ -4100,8 +4067,7 @@ public final class TypeAsyncClient {
         if (type != null) {
             requestOptions.addQueryParam("type", type.toString(), false);
         }
-        return listWithResponse(requestOptions).flatMap(FluxUtil::toMono)
-            .map(protocolMethodData -> protocolMethodData.toObject(AtlasTypesDef.class));
+        return getWithResponse(requestOptions).getValue().toObject(AtlasTypesDef.class);
     }
 
     /**
@@ -4112,15 +4078,14 @@ public final class TypeAsyncClient {
      * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
      * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the definitions of types on successful completion of {@link Mono}.
+     * @return the definitions of types.
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<AtlasTypesDef> list() {
-        // Generated convenience method for listWithResponse
+    public AtlasTypesDef get() {
+        // Generated convenience method for getWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return listWithResponse(requestOptions).flatMap(FluxUtil::toMono)
-            .map(protocolMethodData -> protocolMethodData.toObject(AtlasTypesDef.class));
+        return getWithResponse(requestOptions).getValue().toObject(AtlasTypesDef.class);
     }
 
     /**
@@ -4133,15 +4098,15 @@ public final class TypeAsyncClient {
      * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
      * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the definitions of types on successful completion of {@link Mono}.
+     * @return the definitions of types.
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<AtlasTypesDef> bulkCreate(AtlasTypesDef body) {
-        // Generated convenience method for bulkCreateWithResponse
+    public AtlasTypesDef batchCreate(AtlasTypesDef body) {
+        // Generated convenience method for batchCreateWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return bulkCreateWithResponse(BinaryData.fromObject(body), requestOptions).flatMap(FluxUtil::toMono)
-            .map(protocolMethodData -> protocolMethodData.toObject(AtlasTypesDef.class));
+        return batchCreateWithResponse(BinaryData.fromObject(body), requestOptions).getValue()
+            .toObject(AtlasTypesDef.class);
     }
 
     /**
@@ -4155,15 +4120,15 @@ public final class TypeAsyncClient {
      * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
      * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the definitions of types on successful completion of {@link Mono}.
+     * @return the definitions of types.
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<AtlasTypesDef> bulkUpdate(AtlasTypesDef body) {
-        // Generated convenience method for bulkUpdateWithResponse
+    public AtlasTypesDef batchUpdate(AtlasTypesDef body) {
+        // Generated convenience method for batchUpdateWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return bulkUpdateWithResponse(BinaryData.fromObject(body), requestOptions).flatMap(FluxUtil::toMono)
-            .map(protocolMethodData -> protocolMethodData.toObject(AtlasTypesDef.class));
+        return batchUpdateWithResponse(BinaryData.fromObject(body), requestOptions).getValue()
+            .toObject(AtlasTypesDef.class);
     }
 
     /**
@@ -4176,14 +4141,13 @@ public final class TypeAsyncClient {
      * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
      * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Void> bulkDelete(AtlasTypesDef body) {
-        // Generated convenience method for bulkDeleteWithResponse
+    public void batchDelete(AtlasTypesDef body) {
+        // Generated convenience method for batchDeleteWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return bulkDeleteWithResponse(BinaryData.fromObject(body), requestOptions).flatMap(FluxUtil::toMono);
+        batchDeleteWithResponse(BinaryData.fromObject(body), requestOptions).getValue();
     }
 
     /**
@@ -4199,12 +4163,12 @@ public final class TypeAsyncClient {
      * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
      * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response body on successful completion of {@link Mono}.
+     * @return the response.
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<List<AtlasTypeDefHeader>> listHeaders(Boolean includeTermTemplate, TypeCategory type) {
-        // Generated convenience method for listHeadersWithResponse
+    public List<AtlasTypeDefHeader> getHeaders(Boolean includeTermTemplate, TypeCategory type) {
+        // Generated convenience method for getHeadersWithResponse
         RequestOptions requestOptions = new RequestOptions();
         if (includeTermTemplate != null) {
             requestOptions.addQueryParam("includeTermTemplate", String.valueOf(includeTermTemplate), false);
@@ -4212,8 +4176,7 @@ public final class TypeAsyncClient {
         if (type != null) {
             requestOptions.addQueryParam("type", type.toString(), false);
         }
-        return listHeadersWithResponse(requestOptions).flatMap(FluxUtil::toMono)
-            .map(protocolMethodData -> protocolMethodData.toObject(TYPE_REFERENCE_LIST_ATLAS_TYPE_DEF_HEADER));
+        return getHeadersWithResponse(requestOptions).getValue().toObject(TYPE_REFERENCE_LIST_ATLAS_TYPE_DEF_HEADER);
     }
 
     /**
@@ -4224,15 +4187,14 @@ public final class TypeAsyncClient {
      * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
      * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response body on successful completion of {@link Mono}.
+     * @return the response.
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<List<AtlasTypeDefHeader>> listHeaders() {
-        // Generated convenience method for listHeadersWithResponse
+    public List<AtlasTypeDefHeader> getHeaders() {
+        // Generated convenience method for getHeadersWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return listHeadersWithResponse(requestOptions).flatMap(FluxUtil::toMono)
-            .map(protocolMethodData -> protocolMethodData.toObject(TYPE_REFERENCE_LIST_ATLAS_TYPE_DEF_HEADER));
+        return getHeadersWithResponse(requestOptions).getValue().toObject(TYPE_REFERENCE_LIST_ATLAS_TYPE_DEF_HEADER);
     }
 
     /**
@@ -4245,15 +4207,14 @@ public final class TypeAsyncClient {
      * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
      * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the term template definition for the given GUID on successful completion of {@link Mono}.
+     * @return the term template definition for the given GUID.
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<TermTemplateDef> getTermTemplateDefByGuid(String guid) {
-        // Generated convenience method for getTermTemplateDefByGuidWithResponse
+    public TermTemplateDef getTermTemplateById(String guid) {
+        // Generated convenience method for getTermTemplateByIdWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return getTermTemplateDefByGuidWithResponse(guid, requestOptions).flatMap(FluxUtil::toMono)
-            .map(protocolMethodData -> protocolMethodData.toObject(TermTemplateDef.class));
+        return getTermTemplateByIdWithResponse(guid, requestOptions).getValue().toObject(TermTemplateDef.class);
     }
 
     /**
@@ -4266,15 +4227,14 @@ public final class TypeAsyncClient {
      * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
      * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the term template definition by its name (unique) on successful completion of {@link Mono}.
+     * @return the term template definition by its name (unique).
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<TermTemplateDef> getTermTemplateDefByName(String name) {
-        // Generated convenience method for getTermTemplateDefByNameWithResponse
+    public TermTemplateDef getTermTemplateByName(String name) {
+        // Generated convenience method for getTermTemplateByNameWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return getTermTemplateDefByNameWithResponse(name, requestOptions).flatMap(FluxUtil::toMono)
-            .map(protocolMethodData -> protocolMethodData.toObject(TermTemplateDef.class));
+        return getTermTemplateByNameWithResponse(name, requestOptions).getValue().toObject(TermTemplateDef.class);
     }
 
     @Generated

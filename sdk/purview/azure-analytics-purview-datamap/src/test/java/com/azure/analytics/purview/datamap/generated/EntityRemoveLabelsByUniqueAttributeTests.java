@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 @Disabled
-public final class EntityRemoveLabelsByUniqueAttributeTests extends PurviewDataMapClientTestBase {
+public final class EntityRemoveLabelsByUniqueAttributeTests extends DataMapClientTestBase {
     @Test
     @Disabled
     public void testEntityRemoveLabelsByUniqueAttributeTests() {

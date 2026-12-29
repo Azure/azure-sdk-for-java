@@ -40,14 +40,14 @@ public final class LineagesImpl {
     /**
      * The service client containing this operation class.
      */
-    private final PurviewDataMapClientImpl client;
+    private final DataMapClientImpl client;
 
     /**
      * Initializes an instance of LineagesImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    LineagesImpl(PurviewDataMapClientImpl client) {
+    LineagesImpl(DataMapClientImpl client) {
         this.service = RestProxy.create(LineagesService.class, client.getHttpPipeline(), client.getSerializerAdapter());
         this.client = client;
     }
@@ -62,11 +62,11 @@ public final class LineagesImpl {
     }
 
     /**
-     * The interface defining all the services for PurviewDataMapClientLineages to be used by the proxy service to
-     * perform REST calls.
+     * The interface defining all the services for DataMapClientLineages to be used by the proxy service to perform REST
+     * calls.
      */
     @Host("{endpoint}/datamap/api")
-    @ServiceInterface(name = "PurviewDataMapClientLineages")
+    @ServiceInterface(name = "DataMapClientLineages")
     public interface LineagesService {
         @Get("/atlas/v2/lineage/{guid}")
         @ExpectedResponses({ 200 })

@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 @Disabled
-public final class EntityRemoveClassificationTests extends PurviewDataMapClientTestBase {
+public final class EntityRemoveClassificationTests extends DataMapClientTestBase {
     @Test
     @Disabled
     public void testEntityRemoveClassificationTests() {

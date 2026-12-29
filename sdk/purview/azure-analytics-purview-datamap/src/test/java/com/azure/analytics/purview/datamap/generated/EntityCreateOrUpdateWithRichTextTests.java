@@ -18,7 +18,7 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 @Disabled
-public final class EntityCreateOrUpdateWithRichTextTests extends PurviewDataMapClientTestBase {
+public final class EntityCreateOrUpdateWithRichTextTests extends DataMapClientTestBase {
     @Test
     @Disabled
     public void testEntityCreateOrUpdateWithRichTextTests() {

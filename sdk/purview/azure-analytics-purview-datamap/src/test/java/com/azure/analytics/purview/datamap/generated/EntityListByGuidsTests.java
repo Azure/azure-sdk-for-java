@@ -14,12 +14,12 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 @Disabled
-public final class EntityListByGuidsTests extends PurviewDataMapClientTestBase {
+public final class EntityListByGuidsTests extends DataMapClientTestBase {
     @Test
     @Disabled
     public void testEntityListByGuidsTests() {
         // method invocation
-        AtlasEntitiesWithExtInfo response = entityClient.listByGuids(
+        AtlasEntitiesWithExtInfo response = entityClient.getByIds(
             Arrays.asList("784c0f2f-afd2-e26b-f9cb-984f6c2c5021", "b4ebc8be-cef4-860a-bee9-28cc34cb5caa"), true,
             (Boolean) null);
 

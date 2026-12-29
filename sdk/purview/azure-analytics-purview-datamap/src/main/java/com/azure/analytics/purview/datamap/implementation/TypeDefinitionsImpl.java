@@ -33,26 +33,27 @@ import com.azure.core.util.FluxUtil;
 import reactor.core.publisher.Mono;
 
 /**
- * An instance of this class provides access to all the operations defined in Types.
+ * An instance of this class provides access to all the operations defined in TypeDefinitions.
  */
-public final class TypesImpl {
+public final class TypeDefinitionsImpl {
     /**
      * The proxy service used to perform REST calls.
      */
-    private final TypesService service;
+    private final TypeDefinitionsService service;
 
     /**
      * The service client containing this operation class.
      */
-    private final PurviewDataMapClientImpl client;
+    private final DataMapClientImpl client;
 
     /**
-     * Initializes an instance of TypesImpl.
+     * Initializes an instance of TypeDefinitionsImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    TypesImpl(PurviewDataMapClientImpl client) {
-        this.service = RestProxy.create(TypesService.class, client.getHttpPipeline(), client.getSerializerAdapter());
+    TypeDefinitionsImpl(DataMapClientImpl client) {
+        this.service
+            = RestProxy.create(TypeDefinitionsService.class, client.getHttpPipeline(), client.getSerializerAdapter());
         this.client = client;
     }
 
@@ -66,19 +67,19 @@ public final class TypesImpl {
     }
 
     /**
-     * The interface defining all the services for PurviewDataMapClientTypes to be used by the proxy service to perform
-     * REST calls.
+     * The interface defining all the services for DataMapClientTypeDefinitions to be used by the proxy service to
+     * perform REST calls.
      */
     @Host("{endpoint}/datamap/api")
-    @ServiceInterface(name = "PurviewDataMapClientTypes")
-    public interface TypesService {
+    @ServiceInterface(name = "DataMapClientTypeDefinitions")
+    public interface TypeDefinitionsService {
         @Get("/atlas/v2/types/businessmetadatadef/guid/{guid}")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> getBusinessMetadataDefByGuid(@HostParam("endpoint") String endpoint,
+        Mono<Response<BinaryData>> getBusinessMetadataById(@HostParam("endpoint") String endpoint,
             @PathParam("guid") String guid, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
             Context context);
 
@@ -88,7 +89,7 @@ public final class TypesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> getBusinessMetadataDefByGuidSync(@HostParam("endpoint") String endpoint,
+        Response<BinaryData> getBusinessMetadataByIdSync(@HostParam("endpoint") String endpoint,
             @PathParam("guid") String guid, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
             Context context);
 
@@ -98,7 +99,7 @@ public final class TypesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> getBusinessMetadataDefByName(@HostParam("endpoint") String endpoint,
+        Mono<Response<BinaryData>> getBusinessMetadataByName(@HostParam("endpoint") String endpoint,
             @PathParam("name") String name, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
             Context context);
 
@@ -108,7 +109,7 @@ public final class TypesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> getBusinessMetadataDefByNameSync(@HostParam("endpoint") String endpoint,
+        Response<BinaryData> getBusinessMetadataByNameSync(@HostParam("endpoint") String endpoint,
             @PathParam("name") String name, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
             Context context);
 
@@ -118,7 +119,7 @@ public final class TypesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> getClassificationDefByGuid(@HostParam("endpoint") String endpoint,
+        Mono<Response<BinaryData>> getClassificationById(@HostParam("endpoint") String endpoint,
             @PathParam("guid") String guid, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
             Context context);
 
@@ -128,7 +129,7 @@ public final class TypesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> getClassificationDefByGuidSync(@HostParam("endpoint") String endpoint,
+        Response<BinaryData> getClassificationByIdSync(@HostParam("endpoint") String endpoint,
             @PathParam("guid") String guid, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
             Context context);
 
@@ -138,7 +139,7 @@ public final class TypesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> getClassificationDefByName(@HostParam("endpoint") String endpoint,
+        Mono<Response<BinaryData>> getClassificationByName(@HostParam("endpoint") String endpoint,
             @PathParam("name") String name, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
             Context context);
 
@@ -148,7 +149,7 @@ public final class TypesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> getClassificationDefByNameSync(@HostParam("endpoint") String endpoint,
+        Response<BinaryData> getClassificationByNameSync(@HostParam("endpoint") String endpoint,
             @PathParam("name") String name, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
             Context context);
 
@@ -158,9 +159,8 @@ public final class TypesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> getEntityDefByGuid(@HostParam("endpoint") String endpoint,
-            @PathParam("guid") String guid, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
-            Context context);
+        Mono<Response<BinaryData>> getEntityById(@HostParam("endpoint") String endpoint, @PathParam("guid") String guid,
+            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
 
         @Get("/atlas/v2/types/entitydef/guid/{guid}")
         @ExpectedResponses({ 200 })
@@ -168,8 +168,17 @@ public final class TypesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> getEntityDefByGuidSync(@HostParam("endpoint") String endpoint,
-            @PathParam("guid") String guid, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
+        Response<BinaryData> getEntityByIdSync(@HostParam("endpoint") String endpoint, @PathParam("guid") String guid,
+            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
+
+        @Get("/atlas/v2/types/entitydef/name/{name}")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
+        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
+        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
+        @UnexpectedResponseExceptionType(HttpResponseException.class)
+        Mono<Response<BinaryData>> getEntityByName(@HostParam("endpoint") String endpoint,
+            @PathParam("name") String name, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
             Context context);
 
         @Get("/atlas/v2/types/entitydef/name/{name}")
@@ -178,19 +187,8 @@ public final class TypesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> getEntityDefByName(@HostParam("endpoint") String endpoint,
-            @PathParam("name") String name, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
-            Context context);
-
-        @Get("/atlas/v2/types/entitydef/name/{name}")
-        @ExpectedResponses({ 200 })
-        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
-        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
-        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
-        @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> getEntityDefByNameSync(@HostParam("endpoint") String endpoint,
-            @PathParam("name") String name, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
-            Context context);
+        Response<BinaryData> getEntityByNameSync(@HostParam("endpoint") String endpoint, @PathParam("name") String name,
+            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
 
         @Get("/atlas/v2/types/enumdef/guid/{guid}")
         @ExpectedResponses({ 200 })
@@ -198,9 +196,8 @@ public final class TypesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> getEnumDefByGuid(@HostParam("endpoint") String endpoint,
-            @PathParam("guid") String guid, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
-            Context context);
+        Mono<Response<BinaryData>> getEnumById(@HostParam("endpoint") String endpoint, @PathParam("guid") String guid,
+            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
 
         @Get("/atlas/v2/types/enumdef/guid/{guid}")
         @ExpectedResponses({ 200 })
@@ -208,9 +205,8 @@ public final class TypesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> getEnumDefByGuidSync(@HostParam("endpoint") String endpoint,
-            @PathParam("guid") String guid, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
-            Context context);
+        Response<BinaryData> getEnumByIdSync(@HostParam("endpoint") String endpoint, @PathParam("guid") String guid,
+            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
 
         @Get("/atlas/v2/types/enumdef/name/{name}")
         @ExpectedResponses({ 200 })
@@ -218,9 +214,8 @@ public final class TypesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> getEnumDefByName(@HostParam("endpoint") String endpoint,
-            @PathParam("name") String name, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
-            Context context);
+        Mono<Response<BinaryData>> getEnumByName(@HostParam("endpoint") String endpoint, @PathParam("name") String name,
+            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
 
         @Get("/atlas/v2/types/enumdef/name/{name}")
         @ExpectedResponses({ 200 })
@@ -228,9 +223,8 @@ public final class TypesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> getEnumDefByNameSync(@HostParam("endpoint") String endpoint,
-            @PathParam("name") String name, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
-            Context context);
+        Response<BinaryData> getEnumByNameSync(@HostParam("endpoint") String endpoint, @PathParam("name") String name,
+            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
 
         @Get("/atlas/v2/types/relationshipdef/guid/{guid}")
         @ExpectedResponses({ 200 })
@@ -238,7 +232,7 @@ public final class TypesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> getRelationshipDefByGuid(@HostParam("endpoint") String endpoint,
+        Mono<Response<BinaryData>> getRelationshipById(@HostParam("endpoint") String endpoint,
             @PathParam("guid") String guid, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
             Context context);
 
@@ -248,7 +242,7 @@ public final class TypesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> getRelationshipDefByGuidSync(@HostParam("endpoint") String endpoint,
+        Response<BinaryData> getRelationshipByIdSync(@HostParam("endpoint") String endpoint,
             @PathParam("guid") String guid, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
             Context context);
 
@@ -258,7 +252,7 @@ public final class TypesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> getRelationshipDefByName(@HostParam("endpoint") String endpoint,
+        Mono<Response<BinaryData>> getRelationshipByName(@HostParam("endpoint") String endpoint,
             @PathParam("name") String name, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
             Context context);
 
@@ -268,7 +262,7 @@ public final class TypesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> getRelationshipDefByNameSync(@HostParam("endpoint") String endpoint,
+        Response<BinaryData> getRelationshipByNameSync(@HostParam("endpoint") String endpoint,
             @PathParam("name") String name, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
             Context context);
 
@@ -278,9 +272,8 @@ public final class TypesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> getStructDefByGuid(@HostParam("endpoint") String endpoint,
-            @PathParam("guid") String guid, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
-            Context context);
+        Mono<Response<BinaryData>> getStructById(@HostParam("endpoint") String endpoint, @PathParam("guid") String guid,
+            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
 
         @Get("/atlas/v2/types/structdef/guid/{guid}")
         @ExpectedResponses({ 200 })
@@ -288,9 +281,8 @@ public final class TypesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> getStructDefByGuidSync(@HostParam("endpoint") String endpoint,
-            @PathParam("guid") String guid, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
-            Context context);
+        Response<BinaryData> getStructByIdSync(@HostParam("endpoint") String endpoint, @PathParam("guid") String guid,
+            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
 
         @Get("/atlas/v2/types/structdef/name/{name}")
         @ExpectedResponses({ 200 })
@@ -298,7 +290,7 @@ public final class TypesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> getStructDefByName(@HostParam("endpoint") String endpoint,
+        Mono<Response<BinaryData>> getStructByName(@HostParam("endpoint") String endpoint,
             @PathParam("name") String name, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
             Context context);
 
@@ -308,17 +300,7 @@ public final class TypesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> getStructDefByNameSync(@HostParam("endpoint") String endpoint,
-            @PathParam("name") String name, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
-            Context context);
-
-        @Get("/atlas/v2/types/typedef/guid/{guid}")
-        @ExpectedResponses({ 200 })
-        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
-        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
-        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
-        @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> getByGuid(@HostParam("endpoint") String endpoint, @PathParam("guid") String guid,
+        Response<BinaryData> getStructByNameSync(@HostParam("endpoint") String endpoint, @PathParam("name") String name,
             @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
 
         @Get("/atlas/v2/types/typedef/guid/{guid}")
@@ -327,7 +309,16 @@ public final class TypesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> getByGuidSync(@HostParam("endpoint") String endpoint, @PathParam("guid") String guid,
+        Mono<Response<BinaryData>> getById(@HostParam("endpoint") String endpoint, @PathParam("guid") String guid,
+            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
+
+        @Get("/atlas/v2/types/typedef/guid/{guid}")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
+        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
+        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
+        @UnexpectedResponseExceptionType(HttpResponseException.class)
+        Response<BinaryData> getByIdSync(@HostParam("endpoint") String endpoint, @PathParam("guid") String guid,
             @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
 
         @Get("/atlas/v2/types/typedef/name/{name}")
@@ -372,7 +363,7 @@ public final class TypesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> list(@HostParam("endpoint") String endpoint,
+        Mono<Response<BinaryData>> get(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @HeaderParam("Accept") String accept,
             RequestOptions requestOptions, Context context);
 
@@ -382,7 +373,7 @@ public final class TypesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> listSync(@HostParam("endpoint") String endpoint,
+        Response<BinaryData> getSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @HeaderParam("Accept") String accept,
             RequestOptions requestOptions, Context context);
 
@@ -392,7 +383,7 @@ public final class TypesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> bulkCreate(@HostParam("endpoint") String endpoint,
+        Mono<Response<BinaryData>> batchCreate(@HostParam("endpoint") String endpoint,
             @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
             @BodyParam("application/json") BinaryData body, RequestOptions requestOptions, Context context);
 
@@ -402,7 +393,7 @@ public final class TypesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> bulkCreateSync(@HostParam("endpoint") String endpoint,
+        Response<BinaryData> batchCreateSync(@HostParam("endpoint") String endpoint,
             @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
             @BodyParam("application/json") BinaryData body, RequestOptions requestOptions, Context context);
 
@@ -412,7 +403,7 @@ public final class TypesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> bulkUpdate(@HostParam("endpoint") String endpoint,
+        Mono<Response<BinaryData>> batchUpdate(@HostParam("endpoint") String endpoint,
             @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
             @BodyParam("application/json") BinaryData body, RequestOptions requestOptions, Context context);
 
@@ -422,7 +413,7 @@ public final class TypesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> bulkUpdateSync(@HostParam("endpoint") String endpoint,
+        Response<BinaryData> batchUpdateSync(@HostParam("endpoint") String endpoint,
             @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
             @BodyParam("application/json") BinaryData body, RequestOptions requestOptions, Context context);
 
@@ -432,7 +423,7 @@ public final class TypesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<Void>> bulkDelete(@HostParam("endpoint") String endpoint,
+        Mono<Response<Void>> batchDelete(@HostParam("endpoint") String endpoint,
             @HeaderParam("Content-Type") String contentType, @BodyParam("application/json") BinaryData body,
             RequestOptions requestOptions, Context context);
 
@@ -442,7 +433,7 @@ public final class TypesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<Void> bulkDeleteSync(@HostParam("endpoint") String endpoint,
+        Response<Void> batchDeleteSync(@HostParam("endpoint") String endpoint,
             @HeaderParam("Content-Type") String contentType, @BodyParam("application/json") BinaryData body,
             RequestOptions requestOptions, Context context);
 
@@ -452,7 +443,7 @@ public final class TypesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> listHeaders(@HostParam("endpoint") String endpoint,
+        Mono<Response<BinaryData>> getHeaders(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @HeaderParam("Accept") String accept,
             RequestOptions requestOptions, Context context);
 
@@ -462,7 +453,7 @@ public final class TypesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> listHeadersSync(@HostParam("endpoint") String endpoint,
+        Response<BinaryData> getHeadersSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @HeaderParam("Accept") String accept,
             RequestOptions requestOptions, Context context);
 
@@ -472,7 +463,7 @@ public final class TypesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> getTermTemplateDefByGuid(@HostParam("endpoint") String endpoint,
+        Mono<Response<BinaryData>> getTermTemplateById(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("guid") String guid,
             @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
 
@@ -482,7 +473,7 @@ public final class TypesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> getTermTemplateDefByGuidSync(@HostParam("endpoint") String endpoint,
+        Response<BinaryData> getTermTemplateByIdSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("guid") String guid,
             @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
 
@@ -492,7 +483,7 @@ public final class TypesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> getTermTemplateDefByName(@HostParam("endpoint") String endpoint,
+        Mono<Response<BinaryData>> getTermTemplateByName(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("name") String name,
             @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
 
@@ -502,7 +493,7 @@ public final class TypesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> getTermTemplateDefByNameSync(@HostParam("endpoint") String endpoint,
+        Response<BinaryData> getTermTemplateByNameSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("name") String name,
             @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
     }
@@ -610,9 +601,9 @@ public final class TypesImpl {
      * of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> getBusinessMetadataDefByGuidWithResponseAsync(String guid,
+    public Mono<Response<BinaryData>> getBusinessMetadataByIdWithResponseAsync(String guid,
         RequestOptions requestOptions) {
-        return FluxUtil.withContext(context -> service.getBusinessMetadataDefByGuid(this.client.getEndpoint(), guid,
+        return FluxUtil.withContext(context -> service.getBusinessMetadataById(this.client.getEndpoint(), guid,
             APPLICATION_JSON, requestOptions, context));
     }
 
@@ -716,9 +707,9 @@ public final class TypesImpl {
      * @return the businessMetadata definition for the given guid along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> getBusinessMetadataDefByGuidWithResponse(String guid, RequestOptions requestOptions) {
-        return service.getBusinessMetadataDefByGuidSync(this.client.getEndpoint(), guid, APPLICATION_JSON,
-            requestOptions, Context.NONE);
+    public Response<BinaryData> getBusinessMetadataByIdWithResponse(String guid, RequestOptions requestOptions) {
+        return service.getBusinessMetadataByIdSync(this.client.getEndpoint(), guid, APPLICATION_JSON, requestOptions,
+            Context.NONE);
     }
 
     /**
@@ -822,9 +813,9 @@ public final class TypesImpl {
      * completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> getBusinessMetadataDefByNameWithResponseAsync(String name,
+    public Mono<Response<BinaryData>> getBusinessMetadataByNameWithResponseAsync(String name,
         RequestOptions requestOptions) {
-        return FluxUtil.withContext(context -> service.getBusinessMetadataDefByName(this.client.getEndpoint(), name,
+        return FluxUtil.withContext(context -> service.getBusinessMetadataByName(this.client.getEndpoint(), name,
             APPLICATION_JSON, requestOptions, context));
     }
 
@@ -928,9 +919,9 @@ public final class TypesImpl {
      * @return the businessMetadata definition by it's name (unique) along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> getBusinessMetadataDefByNameWithResponse(String name, RequestOptions requestOptions) {
-        return service.getBusinessMetadataDefByNameSync(this.client.getEndpoint(), name, APPLICATION_JSON,
-            requestOptions, Context.NONE);
+    public Response<BinaryData> getBusinessMetadataByNameWithResponse(String name, RequestOptions requestOptions) {
+        return service.getBusinessMetadataByNameSync(this.client.getEndpoint(), name, APPLICATION_JSON, requestOptions,
+            Context.NONE);
     }
 
     /**
@@ -1043,9 +1034,9 @@ public final class TypesImpl {
      * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> getClassificationDefByGuidWithResponseAsync(String guid,
+    public Mono<Response<BinaryData>> getClassificationByIdWithResponseAsync(String guid,
         RequestOptions requestOptions) {
-        return FluxUtil.withContext(context -> service.getClassificationDefByGuid(this.client.getEndpoint(), guid,
+        return FluxUtil.withContext(context -> service.getClassificationById(this.client.getEndpoint(), guid,
             APPLICATION_JSON, requestOptions, context));
     }
 
@@ -1158,8 +1149,8 @@ public final class TypesImpl {
      * @return the classification definition for the given GUID along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> getClassificationDefByGuidWithResponse(String guid, RequestOptions requestOptions) {
-        return service.getClassificationDefByGuidSync(this.client.getEndpoint(), guid, APPLICATION_JSON, requestOptions,
+    public Response<BinaryData> getClassificationByIdWithResponse(String guid, RequestOptions requestOptions) {
+        return service.getClassificationByIdSync(this.client.getEndpoint(), guid, APPLICATION_JSON, requestOptions,
             Context.NONE);
     }
 
@@ -1273,9 +1264,9 @@ public final class TypesImpl {
      * of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> getClassificationDefByNameWithResponseAsync(String name,
+    public Mono<Response<BinaryData>> getClassificationByNameWithResponseAsync(String name,
         RequestOptions requestOptions) {
-        return FluxUtil.withContext(context -> service.getClassificationDefByName(this.client.getEndpoint(), name,
+        return FluxUtil.withContext(context -> service.getClassificationByName(this.client.getEndpoint(), name,
             APPLICATION_JSON, requestOptions, context));
     }
 
@@ -1388,8 +1379,8 @@ public final class TypesImpl {
      * @return the classification definition by its name (unique) along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> getClassificationDefByNameWithResponse(String name, RequestOptions requestOptions) {
-        return service.getClassificationDefByNameSync(this.client.getEndpoint(), name, APPLICATION_JSON, requestOptions,
+    public Response<BinaryData> getClassificationByNameWithResponse(String name, RequestOptions requestOptions) {
+        return service.getClassificationByNameSync(this.client.getEndpoint(), name, APPLICATION_JSON, requestOptions,
             Context.NONE);
     }
 
@@ -1523,9 +1514,9 @@ public final class TypesImpl {
      * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> getEntityDefByGuidWithResponseAsync(String guid, RequestOptions requestOptions) {
-        return FluxUtil.withContext(context -> service.getEntityDefByGuid(this.client.getEndpoint(), guid,
-            APPLICATION_JSON, requestOptions, context));
+    public Mono<Response<BinaryData>> getEntityByIdWithResponseAsync(String guid, RequestOptions requestOptions) {
+        return FluxUtil.withContext(context -> service.getEntityById(this.client.getEndpoint(), guid, APPLICATION_JSON,
+            requestOptions, context));
     }
 
     /**
@@ -1657,8 +1648,8 @@ public final class TypesImpl {
      * @return the Entity definition for the given GUID along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> getEntityDefByGuidWithResponse(String guid, RequestOptions requestOptions) {
-        return service.getEntityDefByGuidSync(this.client.getEndpoint(), guid, APPLICATION_JSON, requestOptions,
+    public Response<BinaryData> getEntityByIdWithResponse(String guid, RequestOptions requestOptions) {
+        return service.getEntityByIdSync(this.client.getEndpoint(), guid, APPLICATION_JSON, requestOptions,
             Context.NONE);
     }
 
@@ -1792,8 +1783,8 @@ public final class TypesImpl {
      * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> getEntityDefByNameWithResponseAsync(String name, RequestOptions requestOptions) {
-        return FluxUtil.withContext(context -> service.getEntityDefByName(this.client.getEndpoint(), name,
+    public Mono<Response<BinaryData>> getEntityByNameWithResponseAsync(String name, RequestOptions requestOptions) {
+        return FluxUtil.withContext(context -> service.getEntityByName(this.client.getEndpoint(), name,
             APPLICATION_JSON, requestOptions, context));
     }
 
@@ -1926,8 +1917,8 @@ public final class TypesImpl {
      * @return the entity definition by its name (unique) along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> getEntityDefByNameWithResponse(String name, RequestOptions requestOptions) {
-        return service.getEntityDefByNameSync(this.client.getEndpoint(), name, APPLICATION_JSON, requestOptions,
+    public Response<BinaryData> getEntityByNameWithResponse(String name, RequestOptions requestOptions) {
+        return service.getEntityByNameSync(this.client.getEndpoint(), name, APPLICATION_JSON, requestOptions,
             Context.NONE);
     }
 
@@ -2014,9 +2005,9 @@ public final class TypesImpl {
      * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> getEnumDefByGuidWithResponseAsync(String guid, RequestOptions requestOptions) {
-        return FluxUtil.withContext(context -> service.getEnumDefByGuid(this.client.getEndpoint(), guid,
-            APPLICATION_JSON, requestOptions, context));
+    public Mono<Response<BinaryData>> getEnumByIdWithResponseAsync(String guid, RequestOptions requestOptions) {
+        return FluxUtil.withContext(
+            context -> service.getEnumById(this.client.getEndpoint(), guid, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -2101,9 +2092,8 @@ public final class TypesImpl {
      * @return the enum definition for the given GUID along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> getEnumDefByGuidWithResponse(String guid, RequestOptions requestOptions) {
-        return service.getEnumDefByGuidSync(this.client.getEndpoint(), guid, APPLICATION_JSON, requestOptions,
-            Context.NONE);
+    public Response<BinaryData> getEnumByIdWithResponse(String guid, RequestOptions requestOptions) {
+        return service.getEnumByIdSync(this.client.getEndpoint(), guid, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -2189,9 +2179,9 @@ public final class TypesImpl {
      * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> getEnumDefByNameWithResponseAsync(String name, RequestOptions requestOptions) {
-        return FluxUtil.withContext(context -> service.getEnumDefByName(this.client.getEndpoint(), name,
-            APPLICATION_JSON, requestOptions, context));
+    public Mono<Response<BinaryData>> getEnumByNameWithResponseAsync(String name, RequestOptions requestOptions) {
+        return FluxUtil.withContext(context -> service.getEnumByName(this.client.getEndpoint(), name, APPLICATION_JSON,
+            requestOptions, context));
     }
 
     /**
@@ -2276,8 +2266,8 @@ public final class TypesImpl {
      * @return the enum definition by its name (unique) along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> getEnumDefByNameWithResponse(String name, RequestOptions requestOptions) {
-        return service.getEnumDefByNameSync(this.client.getEndpoint(), name, APPLICATION_JSON, requestOptions,
+    public Response<BinaryData> getEnumByNameWithResponse(String name, RequestOptions requestOptions) {
+        return service.getEnumByNameSync(this.client.getEndpoint(), name, APPLICATION_JSON, requestOptions,
             Context.NONE);
     }
 
@@ -2393,9 +2383,8 @@ public final class TypesImpl {
      * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> getRelationshipDefByGuidWithResponseAsync(String guid,
-        RequestOptions requestOptions) {
-        return FluxUtil.withContext(context -> service.getRelationshipDefByGuid(this.client.getEndpoint(), guid,
+    public Mono<Response<BinaryData>> getRelationshipByIdWithResponseAsync(String guid, RequestOptions requestOptions) {
+        return FluxUtil.withContext(context -> service.getRelationshipById(this.client.getEndpoint(), guid,
             APPLICATION_JSON, requestOptions, context));
     }
 
@@ -2510,8 +2499,8 @@ public final class TypesImpl {
      * @return the relationship definition for the given GUID along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> getRelationshipDefByGuidWithResponse(String guid, RequestOptions requestOptions) {
-        return service.getRelationshipDefByGuidSync(this.client.getEndpoint(), guid, APPLICATION_JSON, requestOptions,
+    public Response<BinaryData> getRelationshipByIdWithResponse(String guid, RequestOptions requestOptions) {
+        return service.getRelationshipByIdSync(this.client.getEndpoint(), guid, APPLICATION_JSON, requestOptions,
             Context.NONE);
     }
 
@@ -2627,9 +2616,9 @@ public final class TypesImpl {
      * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> getRelationshipDefByNameWithResponseAsync(String name,
+    public Mono<Response<BinaryData>> getRelationshipByNameWithResponseAsync(String name,
         RequestOptions requestOptions) {
-        return FluxUtil.withContext(context -> service.getRelationshipDefByName(this.client.getEndpoint(), name,
+        return FluxUtil.withContext(context -> service.getRelationshipByName(this.client.getEndpoint(), name,
             APPLICATION_JSON, requestOptions, context));
     }
 
@@ -2744,8 +2733,8 @@ public final class TypesImpl {
      * @return the relationship definition by its name (unique) along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> getRelationshipDefByNameWithResponse(String name, RequestOptions requestOptions) {
-        return service.getRelationshipDefByNameSync(this.client.getEndpoint(), name, APPLICATION_JSON, requestOptions,
+    public Response<BinaryData> getRelationshipByNameWithResponse(String name, RequestOptions requestOptions) {
+        return service.getRelationshipByNameSync(this.client.getEndpoint(), name, APPLICATION_JSON, requestOptions,
             Context.NONE);
     }
 
@@ -2850,9 +2839,9 @@ public final class TypesImpl {
      * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> getStructDefByGuidWithResponseAsync(String guid, RequestOptions requestOptions) {
-        return FluxUtil.withContext(context -> service.getStructDefByGuid(this.client.getEndpoint(), guid,
-            APPLICATION_JSON, requestOptions, context));
+    public Mono<Response<BinaryData>> getStructByIdWithResponseAsync(String guid, RequestOptions requestOptions) {
+        return FluxUtil.withContext(context -> service.getStructById(this.client.getEndpoint(), guid, APPLICATION_JSON,
+            requestOptions, context));
     }
 
     /**
@@ -2955,8 +2944,8 @@ public final class TypesImpl {
      * @return the struct definition for the given GUID along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> getStructDefByGuidWithResponse(String guid, RequestOptions requestOptions) {
-        return service.getStructDefByGuidSync(this.client.getEndpoint(), guid, APPLICATION_JSON, requestOptions,
+    public Response<BinaryData> getStructByIdWithResponse(String guid, RequestOptions requestOptions) {
+        return service.getStructByIdSync(this.client.getEndpoint(), guid, APPLICATION_JSON, requestOptions,
             Context.NONE);
     }
 
@@ -3061,8 +3050,8 @@ public final class TypesImpl {
      * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> getStructDefByNameWithResponseAsync(String name, RequestOptions requestOptions) {
-        return FluxUtil.withContext(context -> service.getStructDefByName(this.client.getEndpoint(), name,
+    public Mono<Response<BinaryData>> getStructByNameWithResponseAsync(String name, RequestOptions requestOptions) {
+        return FluxUtil.withContext(context -> service.getStructByName(this.client.getEndpoint(), name,
             APPLICATION_JSON, requestOptions, context));
     }
 
@@ -3166,8 +3155,8 @@ public final class TypesImpl {
      * @return the struct definition by its name (unique) along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> getStructDefByNameWithResponse(String name, RequestOptions requestOptions) {
-        return service.getStructDefByNameSync(this.client.getEndpoint(), name, APPLICATION_JSON, requestOptions,
+    public Response<BinaryData> getStructByNameWithResponse(String name, RequestOptions requestOptions) {
+        return service.getStructByNameSync(this.client.getEndpoint(), name, APPLICATION_JSON, requestOptions,
             Context.NONE);
     }
 
@@ -3323,9 +3312,9 @@ public final class TypesImpl {
      * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> getByGuidWithResponseAsync(String guid, RequestOptions requestOptions) {
+    public Mono<Response<BinaryData>> getByIdWithResponseAsync(String guid, RequestOptions requestOptions) {
         return FluxUtil.withContext(
-            context -> service.getByGuid(this.client.getEndpoint(), guid, APPLICATION_JSON, requestOptions, context));
+            context -> service.getById(this.client.getEndpoint(), guid, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -3479,8 +3468,8 @@ public final class TypesImpl {
      * @return the type definition for the given GUID along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> getByGuidWithResponse(String guid, RequestOptions requestOptions) {
-        return service.getByGuidSync(this.client.getEndpoint(), guid, APPLICATION_JSON, requestOptions, Context.NONE);
+    public Response<BinaryData> getByIdWithResponse(String guid, RequestOptions requestOptions) {
+        return service.getByIdSync(this.client.getEndpoint(), guid, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -4136,8 +4125,8 @@ public final class TypesImpl {
      * @return the definitions of types along with {@link Response} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> listWithResponseAsync(RequestOptions requestOptions) {
-        return FluxUtil.withContext(context -> service.list(this.client.getEndpoint(),
+    public Mono<Response<BinaryData>> getWithResponseAsync(RequestOptions requestOptions) {
+        return FluxUtil.withContext(context -> service.get(this.client.getEndpoint(),
             this.client.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, context));
     }
 
@@ -4449,8 +4438,8 @@ public final class TypesImpl {
      * @return the definitions of types along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> listWithResponse(RequestOptions requestOptions) {
-        return service.listSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
+    public Response<BinaryData> getWithResponse(RequestOptions requestOptions) {
+        return service.getSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
             APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
@@ -5035,8 +5024,8 @@ public final class TypesImpl {
      * @return the definitions of types along with {@link Response} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> bulkCreateWithResponseAsync(BinaryData body, RequestOptions requestOptions) {
-        return FluxUtil.withContext(context -> service.bulkCreate(this.client.getEndpoint(), APPLICATION_JSON,
+    public Mono<Response<BinaryData>> batchCreateWithResponseAsync(BinaryData body, RequestOptions requestOptions) {
+        return FluxUtil.withContext(context -> service.batchCreate(this.client.getEndpoint(), APPLICATION_JSON,
             APPLICATION_JSON, body, requestOptions, context));
     }
 
@@ -5621,8 +5610,8 @@ public final class TypesImpl {
      * @return the definitions of types along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> bulkCreateWithResponse(BinaryData body, RequestOptions requestOptions) {
-        return service.bulkCreateSync(this.client.getEndpoint(), APPLICATION_JSON, APPLICATION_JSON, body,
+    public Response<BinaryData> batchCreateWithResponse(BinaryData body, RequestOptions requestOptions) {
+        return service.batchCreateSync(this.client.getEndpoint(), APPLICATION_JSON, APPLICATION_JSON, body,
             requestOptions, Context.NONE);
     }
 
@@ -6208,8 +6197,8 @@ public final class TypesImpl {
      * @return the definitions of types along with {@link Response} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> bulkUpdateWithResponseAsync(BinaryData body, RequestOptions requestOptions) {
-        return FluxUtil.withContext(context -> service.bulkUpdate(this.client.getEndpoint(), APPLICATION_JSON,
+    public Mono<Response<BinaryData>> batchUpdateWithResponseAsync(BinaryData body, RequestOptions requestOptions) {
+        return FluxUtil.withContext(context -> service.batchUpdate(this.client.getEndpoint(), APPLICATION_JSON,
             APPLICATION_JSON, body, requestOptions, context));
     }
 
@@ -6795,8 +6784,8 @@ public final class TypesImpl {
      * @return the definitions of types along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> bulkUpdateWithResponse(BinaryData body, RequestOptions requestOptions) {
-        return service.bulkUpdateSync(this.client.getEndpoint(), APPLICATION_JSON, APPLICATION_JSON, body,
+    public Response<BinaryData> batchUpdateWithResponse(BinaryData body, RequestOptions requestOptions) {
+        return service.batchUpdateSync(this.client.getEndpoint(), APPLICATION_JSON, APPLICATION_JSON, body,
             requestOptions, Context.NONE);
     }
 
@@ -7096,9 +7085,9 @@ public final class TypesImpl {
      * @return the {@link Response} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<Void>> bulkDeleteWithResponseAsync(BinaryData body, RequestOptions requestOptions) {
+    public Mono<Response<Void>> batchDeleteWithResponseAsync(BinaryData body, RequestOptions requestOptions) {
         return FluxUtil.withContext(
-            context -> service.bulkDelete(this.client.getEndpoint(), APPLICATION_JSON, body, requestOptions, context));
+            context -> service.batchDelete(this.client.getEndpoint(), APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -7397,8 +7386,8 @@ public final class TypesImpl {
      * @return the {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<Void> bulkDeleteWithResponse(BinaryData body, RequestOptions requestOptions) {
-        return service.bulkDeleteSync(this.client.getEndpoint(), APPLICATION_JSON, body, requestOptions, Context.NONE);
+    public Response<Void> batchDeleteWithResponse(BinaryData body, RequestOptions requestOptions) {
+        return service.batchDeleteSync(this.client.getEndpoint(), APPLICATION_JSON, body, requestOptions, Context.NONE);
     }
 
     /**
@@ -7438,8 +7427,8 @@ public final class TypesImpl {
      * @return the response body along with {@link Response} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> listHeadersWithResponseAsync(RequestOptions requestOptions) {
-        return FluxUtil.withContext(context -> service.listHeaders(this.client.getEndpoint(),
+    public Mono<Response<BinaryData>> getHeadersWithResponseAsync(RequestOptions requestOptions) {
+        return FluxUtil.withContext(context -> service.getHeaders(this.client.getEndpoint(),
             this.client.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, context));
     }
 
@@ -7480,8 +7469,8 @@ public final class TypesImpl {
      * @return the response body along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> listHeadersWithResponse(RequestOptions requestOptions) {
-        return service.listHeadersSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
+    public Response<BinaryData> getHeadersWithResponse(RequestOptions requestOptions) {
+        return service.getHeadersSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
             APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
@@ -7586,9 +7575,8 @@ public final class TypesImpl {
      * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> getTermTemplateDefByGuidWithResponseAsync(String guid,
-        RequestOptions requestOptions) {
-        return FluxUtil.withContext(context -> service.getTermTemplateDefByGuid(this.client.getEndpoint(),
+    public Mono<Response<BinaryData>> getTermTemplateByIdWithResponseAsync(String guid, RequestOptions requestOptions) {
+        return FluxUtil.withContext(context -> service.getTermTemplateById(this.client.getEndpoint(),
             this.client.getServiceVersion().getVersion(), guid, APPLICATION_JSON, requestOptions, context));
     }
 
@@ -7692,9 +7680,9 @@ public final class TypesImpl {
      * @return the term template definition for the given GUID along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> getTermTemplateDefByGuidWithResponse(String guid, RequestOptions requestOptions) {
-        return service.getTermTemplateDefByGuidSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), guid, APPLICATION_JSON, requestOptions, Context.NONE);
+    public Response<BinaryData> getTermTemplateByIdWithResponse(String guid, RequestOptions requestOptions) {
+        return service.getTermTemplateByIdSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
+            guid, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -7798,9 +7786,9 @@ public final class TypesImpl {
      * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> getTermTemplateDefByNameWithResponseAsync(String name,
+    public Mono<Response<BinaryData>> getTermTemplateByNameWithResponseAsync(String name,
         RequestOptions requestOptions) {
-        return FluxUtil.withContext(context -> service.getTermTemplateDefByName(this.client.getEndpoint(),
+        return FluxUtil.withContext(context -> service.getTermTemplateByName(this.client.getEndpoint(),
             this.client.getServiceVersion().getVersion(), name, APPLICATION_JSON, requestOptions, context));
     }
 
@@ -7904,8 +7892,8 @@ public final class TypesImpl {
      * @return the term template definition by its name (unique) along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> getTermTemplateDefByNameWithResponse(String name, RequestOptions requestOptions) {
-        return service.getTermTemplateDefByNameSync(this.client.getEndpoint(),
+    public Response<BinaryData> getTermTemplateByNameWithResponse(String name, RequestOptions requestOptions) {
+        return service.getTermTemplateByNameSync(this.client.getEndpoint(),
             this.client.getServiceVersion().getVersion(), name, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 }

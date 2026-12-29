@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 @Disabled
-public final class DiscoveryQueryClassificationTests extends PurviewDataMapClientTestBase {
+public final class DiscoveryQueryClassificationTests extends DataMapClientTestBase {
     @Test
     @Disabled
     public void testDiscoveryQueryClassificationTests() {

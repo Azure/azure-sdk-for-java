@@ -22,9 +22,9 @@ import com.azure.core.util.FluxUtil;
 import reactor.core.publisher.Mono;
 
 /**
- * Initializes a new instance of the asynchronous PurviewDataMapClient type.
+ * Initializes a new instance of the asynchronous DataMapClient type.
  */
-@ServiceClient(builder = PurviewDataMapClientBuilder.class, isAsync = true)
+@ServiceClient(builder = DataMapClientBuilder.class, isAsync = true)
 public final class RelationshipAsyncClient {
     @Generated
     private final RelationshipsImpl serviceClient;

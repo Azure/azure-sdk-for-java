@@ -16,12 +16,13 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 @Disabled
-public final class TypeGetRelationshipDefByGuidTests extends PurviewDataMapClientTestBase {
+public final class TypeGetRelationshipDefByGuidTests extends DataMapClientTestBase {
     @Test
     @Disabled
     public void testTypeGetRelationshipDefByGuidTests() {
         // method invocation
-        AtlasRelationshipDef response = typeClient.getRelationshipDefByGuid("695edde1-2782-4a3c-841b-0b3aba25fe45");
+        AtlasRelationshipDef response
+            = typeDefinitionClient.getRelationshipById("695edde1-2782-4a3c-841b-0b3aba25fe45");
 
         // response assertion
         Assertions.assertNotNull(response);

@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 @Disabled
-public final class DiscoveryQueryPaginationLastPageTests extends PurviewDataMapClientTestBase {
+public final class DiscoveryQueryPaginationLastPageTests extends DataMapClientTestBase {
     @Test
     @Disabled
     public void testDiscoveryQueryPaginationLastPageTests() {

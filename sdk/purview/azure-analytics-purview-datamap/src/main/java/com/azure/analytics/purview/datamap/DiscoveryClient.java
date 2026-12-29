@@ -24,9 +24,9 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.util.BinaryData;
 
 /**
- * Initializes a new instance of the synchronous PurviewDataMapClient type.
+ * Initializes a new instance of the synchronous DataMapClient type.
  */
-@ServiceClient(builder = PurviewDataMapClientBuilder.class)
+@ServiceClient(builder = DataMapClientBuilder.class)
 public final class DiscoveryClient {
     @Generated
     private final DiscoveriesImpl serviceClient;

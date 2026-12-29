@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 @Disabled
-public final class EntityAddOrUpdateBusinessMetadataTests extends PurviewDataMapClientTestBase {
+public final class EntityAddOrUpdateBusinessMetadataTests extends DataMapClientTestBase {
     @Test
     @Disabled
     public void testEntityAddOrUpdateBusinessMetadataTests() {

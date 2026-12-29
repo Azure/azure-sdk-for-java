@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 @Disabled
-public final class LineageGetTests extends PurviewDataMapClientTestBase {
+public final class LineageGetTests extends DataMapClientTestBase {
     @Test
     @Disabled
     public void testLineageGetTests() {

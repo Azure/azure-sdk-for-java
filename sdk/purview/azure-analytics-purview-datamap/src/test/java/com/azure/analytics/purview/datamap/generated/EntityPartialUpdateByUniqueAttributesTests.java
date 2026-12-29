@@ -19,14 +19,14 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 @Disabled
-public final class EntityPartialUpdateByUniqueAttributesTests extends PurviewDataMapClientTestBase {
+public final class EntityPartialUpdateByUniqueAttributesTests extends DataMapClientTestBase {
     @Test
     @Disabled
     public void testEntityPartialUpdateByUniqueAttributesTests() {
         // method invocation
         EntityMutationResult response
             = entityClient
-                .partialUpdateByUniqueAttributes("azure_storage_account",
+                .updateByUniqueAttribute("azure_storage_account",
                     new AtlasEntityWithExtInfo().setReferredEntities(mapOf())
                         .setEntity(new AtlasEntity()
                             .setAttributes(mapOf("owner",

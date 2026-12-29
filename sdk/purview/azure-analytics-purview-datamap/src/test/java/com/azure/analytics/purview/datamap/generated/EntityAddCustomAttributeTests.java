@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 @Disabled
-public final class EntityAddCustomAttributeTests extends PurviewDataMapClientTestBase {
+public final class EntityAddCustomAttributeTests extends DataMapClientTestBase {
     @Test
     @Disabled
     public void testEntityAddCustomAttributeTests() {

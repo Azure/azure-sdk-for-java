@@ -10,12 +10,12 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 @Disabled
-public final class EntityGetSampleBusinessMetadataTemplateTests extends PurviewDataMapClientTestBase {
+public final class EntityGetSampleBusinessMetadataTemplateTests extends DataMapClientTestBase {
     @Test
     @Disabled
     public void testEntityGetSampleBusinessMetadataTemplateTests() {
         // method invocation
-        BinaryData response = entityClient.getSampleBusinessMetadataTemplate();
+        BinaryData response = entityClient.getBusinessMetadataTemplate();
 
         // response assertion
         Assertions.assertNotNull(response);

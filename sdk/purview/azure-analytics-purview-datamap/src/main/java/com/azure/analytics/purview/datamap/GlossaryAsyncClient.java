@@ -30,9 +30,9 @@ import java.util.Map;
 import reactor.core.publisher.Mono;
 
 /**
- * Initializes a new instance of the asynchronous PurviewDataMapClient type.
+ * Initializes a new instance of the asynchronous DataMapClient type.
  */
-@ServiceClient(builder = PurviewDataMapClientBuilder.class, isAsync = true)
+@ServiceClient(builder = DataMapClientBuilder.class, isAsync = true)
 public final class GlossaryAsyncClient {
     @Generated
     private final GlossariesImpl serviceClient;
@@ -133,8 +133,8 @@ public final class GlossaryAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> listWithResponse(RequestOptions requestOptions) {
-        return this.serviceClient.listWithResponseAsync(requestOptions);
+    public Mono<Response<BinaryData>> batchGetWithResponse(RequestOptions requestOptions) {
+        return this.serviceClient.batchGetWithResponseAsync(requestOptions);
     }
 
     /**
@@ -944,9 +944,9 @@ public final class GlossaryAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> listRelatedCategoriesWithResponse(String categoryId,
+    public Mono<Response<BinaryData>> getRelatedCategoriesWithResponse(String categoryId,
         RequestOptions requestOptions) {
-        return this.serviceClient.listRelatedCategoriesWithResponseAsync(categoryId, requestOptions);
+        return this.serviceClient.getRelatedCategoriesWithResponseAsync(categoryId, requestOptions);
     }
 
     /**
@@ -989,8 +989,8 @@ public final class GlossaryAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> listCategoryTermsWithResponse(String categoryId, RequestOptions requestOptions) {
-        return this.serviceClient.listCategoryTermsWithResponseAsync(categoryId, requestOptions);
+    public Mono<Response<BinaryData>> getCategoryTermsWithResponse(String categoryId, RequestOptions requestOptions) {
+        return this.serviceClient.getCategoryTermsWithResponseAsync(categoryId, requestOptions);
     }
 
     /**
@@ -2509,9 +2509,9 @@ public final class GlossaryAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> listEntitiesAssignedWithTermWithResponse(String termId,
+    public Mono<Response<BinaryData>> getEntitiesAssignedWithTermWithResponse(String termId,
         RequestOptions requestOptions) {
-        return this.serviceClient.listEntitiesAssignedWithTermWithResponseAsync(termId, requestOptions);
+        return this.serviceClient.getEntitiesAssignedWithTermWithResponseAsync(termId, requestOptions);
     }
 
     /**
@@ -2654,8 +2654,8 @@ public final class GlossaryAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> listRelatedTermsWithResponse(String termId, RequestOptions requestOptions) {
-        return this.serviceClient.listRelatedTermsWithResponseAsync(termId, requestOptions);
+    public Mono<Response<BinaryData>> getRelatedTermsWithResponse(String termId, RequestOptions requestOptions) {
+        return this.serviceClient.getRelatedTermsWithResponseAsync(termId, requestOptions);
     }
 
     /**
@@ -2986,8 +2986,8 @@ public final class GlossaryAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> listCategoriesWithResponse(String glossaryId, RequestOptions requestOptions) {
-        return this.serviceClient.listCategoriesWithResponseAsync(glossaryId, requestOptions);
+    public Mono<Response<BinaryData>> getCategoriesWithResponse(String glossaryId, RequestOptions requestOptions) {
+        return this.serviceClient.getCategoriesWithResponseAsync(glossaryId, requestOptions);
     }
 
     /**
@@ -3029,9 +3029,9 @@ public final class GlossaryAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> listCategoriesHeadersWithResponse(String glossaryId,
+    public Mono<Response<BinaryData>> getCategoriesHeadersWithResponse(String glossaryId,
         RequestOptions requestOptions) {
-        return this.serviceClient.listCategoriesHeadersWithResponseAsync(glossaryId, requestOptions);
+        return this.serviceClient.getCategoriesHeadersWithResponseAsync(glossaryId, requestOptions);
     }
 
     /**
@@ -3572,8 +3572,8 @@ public final class GlossaryAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> listTermsWithResponse(String glossaryId, RequestOptions requestOptions) {
-        return this.serviceClient.listTermsWithResponseAsync(glossaryId, requestOptions);
+    public Mono<Response<BinaryData>> getTermsWithResponse(String glossaryId, RequestOptions requestOptions) {
+        return this.serviceClient.getTermsWithResponseAsync(glossaryId, requestOptions);
     }
 
     /**
@@ -3617,8 +3617,8 @@ public final class GlossaryAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> listTermHeadersWithResponse(String glossaryId, RequestOptions requestOptions) {
-        return this.serviceClient.listTermHeadersWithResponseAsync(glossaryId, requestOptions);
+    public Mono<Response<BinaryData>> getTermHeadersWithResponse(String glossaryId, RequestOptions requestOptions) {
+        return this.serviceClient.getTermHeadersWithResponseAsync(glossaryId, requestOptions);
     }
 
     /**
@@ -3641,9 +3641,9 @@ public final class GlossaryAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<List<AtlasGlossary>> list(Integer limit, Integer offset, String sort,
+    public Mono<List<AtlasGlossary>> batchGet(Integer limit, Integer offset, String sort,
         Boolean ignoreTermsAndCategories) {
-        // Generated convenience method for listWithResponse
+        // Generated convenience method for batchGetWithResponse
         RequestOptions requestOptions = new RequestOptions();
         if (limit != null) {
             requestOptions.addQueryParam("limit", String.valueOf(limit), false);
@@ -3657,7 +3657,7 @@ public final class GlossaryAsyncClient {
         if (ignoreTermsAndCategories != null) {
             requestOptions.addQueryParam("ignoreTermsAndCategories", String.valueOf(ignoreTermsAndCategories), false);
         }
-        return listWithResponse(requestOptions).flatMap(FluxUtil::toMono)
+        return batchGetWithResponse(requestOptions).flatMap(FluxUtil::toMono)
             .map(protocolMethodData -> protocolMethodData.toObject(TYPE_REFERENCE_LIST_ATLAS_GLOSSARY));
     }
 
@@ -3676,10 +3676,10 @@ public final class GlossaryAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<List<AtlasGlossary>> list() {
-        // Generated convenience method for listWithResponse
+    public Mono<List<AtlasGlossary>> batchGet() {
+        // Generated convenience method for batchGetWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return listWithResponse(requestOptions).flatMap(FluxUtil::toMono)
+        return batchGetWithResponse(requestOptions).flatMap(FluxUtil::toMono)
             .map(protocolMethodData -> protocolMethodData.toObject(TYPE_REFERENCE_LIST_ATLAS_GLOSSARY));
     }
 
@@ -3853,9 +3853,9 @@ public final class GlossaryAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Map<String, List<AtlasRelatedCategoryHeader>>> listRelatedCategories(String categoryId, Integer limit,
+    public Mono<Map<String, List<AtlasRelatedCategoryHeader>>> getRelatedCategories(String categoryId, Integer limit,
         Integer offset, String sort) {
-        // Generated convenience method for listRelatedCategoriesWithResponse
+        // Generated convenience method for getRelatedCategoriesWithResponse
         RequestOptions requestOptions = new RequestOptions();
         if (limit != null) {
             requestOptions.addQueryParam("limit", String.valueOf(limit), false);
@@ -3866,7 +3866,7 @@ public final class GlossaryAsyncClient {
         if (sort != null) {
             requestOptions.addQueryParam("sort", sort, false);
         }
-        return listRelatedCategoriesWithResponse(categoryId, requestOptions).flatMap(FluxUtil::toMono)
+        return getRelatedCategoriesWithResponse(categoryId, requestOptions).flatMap(FluxUtil::toMono)
             .map(protocolMethodData -> protocolMethodData
                 .toObject(TYPE_REFERENCE_MAP_STRING_LIST_ATLAS_RELATED_CATEGORY_HEADER));
     }
@@ -3886,10 +3886,10 @@ public final class GlossaryAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Map<String, List<AtlasRelatedCategoryHeader>>> listRelatedCategories(String categoryId) {
-        // Generated convenience method for listRelatedCategoriesWithResponse
+    public Mono<Map<String, List<AtlasRelatedCategoryHeader>>> getRelatedCategories(String categoryId) {
+        // Generated convenience method for getRelatedCategoriesWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return listRelatedCategoriesWithResponse(categoryId, requestOptions).flatMap(FluxUtil::toMono)
+        return getRelatedCategoriesWithResponse(categoryId, requestOptions).flatMap(FluxUtil::toMono)
             .map(protocolMethodData -> protocolMethodData
                 .toObject(TYPE_REFERENCE_MAP_STRING_LIST_ATLAS_RELATED_CATEGORY_HEADER));
     }
@@ -3911,9 +3911,9 @@ public final class GlossaryAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<List<AtlasRelatedTermHeader>> listCategoryTerms(String categoryId, Integer limit, Integer offset,
+    public Mono<List<AtlasRelatedTermHeader>> getCategoryTerms(String categoryId, Integer limit, Integer offset,
         String sort) {
-        // Generated convenience method for listCategoryTermsWithResponse
+        // Generated convenience method for getCategoryTermsWithResponse
         RequestOptions requestOptions = new RequestOptions();
         if (limit != null) {
             requestOptions.addQueryParam("limit", String.valueOf(limit), false);
@@ -3924,7 +3924,7 @@ public final class GlossaryAsyncClient {
         if (sort != null) {
             requestOptions.addQueryParam("sort", sort, false);
         }
-        return listCategoryTermsWithResponse(categoryId, requestOptions).flatMap(FluxUtil::toMono)
+        return getCategoryTermsWithResponse(categoryId, requestOptions).flatMap(FluxUtil::toMono)
             .map(protocolMethodData -> protocolMethodData.toObject(TYPE_REFERENCE_LIST_ATLAS_RELATED_TERM_HEADER));
     }
 
@@ -3942,10 +3942,10 @@ public final class GlossaryAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<List<AtlasRelatedTermHeader>> listCategoryTerms(String categoryId) {
-        // Generated convenience method for listCategoryTermsWithResponse
+    public Mono<List<AtlasRelatedTermHeader>> getCategoryTerms(String categoryId) {
+        // Generated convenience method for getCategoryTermsWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return listCategoryTermsWithResponse(categoryId, requestOptions).flatMap(FluxUtil::toMono)
+        return getCategoryTermsWithResponse(categoryId, requestOptions).flatMap(FluxUtil::toMono)
             .map(protocolMethodData -> protocolMethodData.toObject(TYPE_REFERENCE_LIST_ATLAS_RELATED_TERM_HEADER));
     }
 
@@ -4203,9 +4203,9 @@ public final class GlossaryAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<List<AtlasRelatedObjectId>> listEntitiesAssignedWithTerm(String termId, Integer limit, Integer offset,
+    public Mono<List<AtlasRelatedObjectId>> getEntitiesAssignedWithTerm(String termId, Integer limit, Integer offset,
         String sort) {
-        // Generated convenience method for listEntitiesAssignedWithTermWithResponse
+        // Generated convenience method for getEntitiesAssignedWithTermWithResponse
         RequestOptions requestOptions = new RequestOptions();
         if (limit != null) {
             requestOptions.addQueryParam("limit", String.valueOf(limit), false);
@@ -4216,7 +4216,7 @@ public final class GlossaryAsyncClient {
         if (sort != null) {
             requestOptions.addQueryParam("sort", sort, false);
         }
-        return listEntitiesAssignedWithTermWithResponse(termId, requestOptions).flatMap(FluxUtil::toMono)
+        return getEntitiesAssignedWithTermWithResponse(termId, requestOptions).flatMap(FluxUtil::toMono)
             .map(protocolMethodData -> protocolMethodData.toObject(TYPE_REFERENCE_LIST_ATLAS_RELATED_OBJECT_ID));
     }
 
@@ -4235,10 +4235,10 @@ public final class GlossaryAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<List<AtlasRelatedObjectId>> listEntitiesAssignedWithTerm(String termId) {
-        // Generated convenience method for listEntitiesAssignedWithTermWithResponse
+    public Mono<List<AtlasRelatedObjectId>> getEntitiesAssignedWithTerm(String termId) {
+        // Generated convenience method for getEntitiesAssignedWithTermWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return listEntitiesAssignedWithTermWithResponse(termId, requestOptions).flatMap(FluxUtil::toMono)
+        return getEntitiesAssignedWithTermWithResponse(termId, requestOptions).flatMap(FluxUtil::toMono)
             .map(protocolMethodData -> protocolMethodData.toObject(TYPE_REFERENCE_LIST_ATLAS_RELATED_OBJECT_ID));
     }
 
@@ -4309,9 +4309,9 @@ public final class GlossaryAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Map<String, List<AtlasRelatedTermHeader>>> listRelatedTerms(String termId, Integer limit,
-        Integer offset, String sort) {
-        // Generated convenience method for listRelatedTermsWithResponse
+    public Mono<Map<String, List<AtlasRelatedTermHeader>>> getRelatedTerms(String termId, Integer limit, Integer offset,
+        String sort) {
+        // Generated convenience method for getRelatedTermsWithResponse
         RequestOptions requestOptions = new RequestOptions();
         if (limit != null) {
             requestOptions.addQueryParam("limit", String.valueOf(limit), false);
@@ -4322,7 +4322,7 @@ public final class GlossaryAsyncClient {
         if (sort != null) {
             requestOptions.addQueryParam("sort", sort, false);
         }
-        return listRelatedTermsWithResponse(termId, requestOptions).flatMap(FluxUtil::toMono)
+        return getRelatedTermsWithResponse(termId, requestOptions).flatMap(FluxUtil::toMono)
             .map(protocolMethodData -> protocolMethodData
                 .toObject(TYPE_REFERENCE_MAP_STRING_LIST_ATLAS_RELATED_TERM_HEADER));
     }
@@ -4342,10 +4342,10 @@ public final class GlossaryAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Map<String, List<AtlasRelatedTermHeader>>> listRelatedTerms(String termId) {
-        // Generated convenience method for listRelatedTermsWithResponse
+    public Mono<Map<String, List<AtlasRelatedTermHeader>>> getRelatedTerms(String termId) {
+        // Generated convenience method for getRelatedTermsWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return listRelatedTermsWithResponse(termId, requestOptions).flatMap(FluxUtil::toMono)
+        return getRelatedTermsWithResponse(termId, requestOptions).flatMap(FluxUtil::toMono)
             .map(protocolMethodData -> protocolMethodData
                 .toObject(TYPE_REFERENCE_MAP_STRING_LIST_ATLAS_RELATED_TERM_HEADER));
     }
@@ -4458,9 +4458,9 @@ public final class GlossaryAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<List<AtlasGlossaryCategory>> listCategories(String glossaryId, Integer limit, Integer offset,
+    public Mono<List<AtlasGlossaryCategory>> getCategories(String glossaryId, Integer limit, Integer offset,
         String sort) {
-        // Generated convenience method for listCategoriesWithResponse
+        // Generated convenience method for getCategoriesWithResponse
         RequestOptions requestOptions = new RequestOptions();
         if (limit != null) {
             requestOptions.addQueryParam("limit", String.valueOf(limit), false);
@@ -4471,7 +4471,7 @@ public final class GlossaryAsyncClient {
         if (sort != null) {
             requestOptions.addQueryParam("sort", sort, false);
         }
-        return listCategoriesWithResponse(glossaryId, requestOptions).flatMap(FluxUtil::toMono)
+        return getCategoriesWithResponse(glossaryId, requestOptions).flatMap(FluxUtil::toMono)
             .map(protocolMethodData -> protocolMethodData.toObject(TYPE_REFERENCE_LIST_ATLAS_GLOSSARY_CATEGORY));
     }
 
@@ -4490,10 +4490,10 @@ public final class GlossaryAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<List<AtlasGlossaryCategory>> listCategories(String glossaryId) {
-        // Generated convenience method for listCategoriesWithResponse
+    public Mono<List<AtlasGlossaryCategory>> getCategories(String glossaryId) {
+        // Generated convenience method for getCategoriesWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return listCategoriesWithResponse(glossaryId, requestOptions).flatMap(FluxUtil::toMono)
+        return getCategoriesWithResponse(glossaryId, requestOptions).flatMap(FluxUtil::toMono)
             .map(protocolMethodData -> protocolMethodData.toObject(TYPE_REFERENCE_LIST_ATLAS_GLOSSARY_CATEGORY));
     }
 
@@ -4515,9 +4515,9 @@ public final class GlossaryAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<List<AtlasRelatedCategoryHeader>> listCategoriesHeaders(String glossaryId, Integer limit,
-        Integer offset, String sort) {
-        // Generated convenience method for listCategoriesHeadersWithResponse
+    public Mono<List<AtlasRelatedCategoryHeader>> getCategoriesHeaders(String glossaryId, Integer limit, Integer offset,
+        String sort) {
+        // Generated convenience method for getCategoriesHeadersWithResponse
         RequestOptions requestOptions = new RequestOptions();
         if (limit != null) {
             requestOptions.addQueryParam("limit", String.valueOf(limit), false);
@@ -4528,7 +4528,7 @@ public final class GlossaryAsyncClient {
         if (sort != null) {
             requestOptions.addQueryParam("sort", sort, false);
         }
-        return listCategoriesHeadersWithResponse(glossaryId, requestOptions).flatMap(FluxUtil::toMono)
+        return getCategoriesHeadersWithResponse(glossaryId, requestOptions).flatMap(FluxUtil::toMono)
             .map(protocolMethodData -> protocolMethodData.toObject(TYPE_REFERENCE_LIST_ATLAS_RELATED_CATEGORY_HEADER));
     }
 
@@ -4547,10 +4547,10 @@ public final class GlossaryAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<List<AtlasRelatedCategoryHeader>> listCategoriesHeaders(String glossaryId) {
-        // Generated convenience method for listCategoriesHeadersWithResponse
+    public Mono<List<AtlasRelatedCategoryHeader>> getCategoriesHeaders(String glossaryId) {
+        // Generated convenience method for getCategoriesHeadersWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return listCategoriesHeadersWithResponse(glossaryId, requestOptions).flatMap(FluxUtil::toMono)
+        return getCategoriesHeadersWithResponse(glossaryId, requestOptions).flatMap(FluxUtil::toMono)
             .map(protocolMethodData -> protocolMethodData.toObject(TYPE_REFERENCE_LIST_ATLAS_RELATED_CATEGORY_HEADER));
     }
 
@@ -4667,8 +4667,8 @@ public final class GlossaryAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<List<AtlasGlossaryTerm>> listTerms(String glossaryId, Integer limit, Integer offset, String sort) {
-        // Generated convenience method for listTermsWithResponse
+    public Mono<List<AtlasGlossaryTerm>> getTerms(String glossaryId, Integer limit, Integer offset, String sort) {
+        // Generated convenience method for getTermsWithResponse
         RequestOptions requestOptions = new RequestOptions();
         if (limit != null) {
             requestOptions.addQueryParam("limit", String.valueOf(limit), false);
@@ -4679,7 +4679,7 @@ public final class GlossaryAsyncClient {
         if (sort != null) {
             requestOptions.addQueryParam("sort", sort, false);
         }
-        return listTermsWithResponse(glossaryId, requestOptions).flatMap(FluxUtil::toMono)
+        return getTermsWithResponse(glossaryId, requestOptions).flatMap(FluxUtil::toMono)
             .map(protocolMethodData -> protocolMethodData.toObject(TYPE_REFERENCE_LIST_ATLAS_GLOSSARY_TERM));
     }
 
@@ -4698,10 +4698,10 @@ public final class GlossaryAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<List<AtlasGlossaryTerm>> listTerms(String glossaryId) {
-        // Generated convenience method for listTermsWithResponse
+    public Mono<List<AtlasGlossaryTerm>> getTerms(String glossaryId) {
+        // Generated convenience method for getTermsWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return listTermsWithResponse(glossaryId, requestOptions).flatMap(FluxUtil::toMono)
+        return getTermsWithResponse(glossaryId, requestOptions).flatMap(FluxUtil::toMono)
             .map(protocolMethodData -> protocolMethodData.toObject(TYPE_REFERENCE_LIST_ATLAS_GLOSSARY_TERM));
     }
 
@@ -4723,9 +4723,9 @@ public final class GlossaryAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<List<AtlasRelatedTermHeader>> listTermHeaders(String glossaryId, Integer limit, Integer offset,
+    public Mono<List<AtlasRelatedTermHeader>> getTermHeaders(String glossaryId, Integer limit, Integer offset,
         String sort) {
-        // Generated convenience method for listTermHeadersWithResponse
+        // Generated convenience method for getTermHeadersWithResponse
         RequestOptions requestOptions = new RequestOptions();
         if (limit != null) {
             requestOptions.addQueryParam("limit", String.valueOf(limit), false);
@@ -4736,7 +4736,7 @@ public final class GlossaryAsyncClient {
         if (sort != null) {
             requestOptions.addQueryParam("sort", sort, false);
         }
-        return listTermHeadersWithResponse(glossaryId, requestOptions).flatMap(FluxUtil::toMono)
+        return getTermHeadersWithResponse(glossaryId, requestOptions).flatMap(FluxUtil::toMono)
             .map(protocolMethodData -> protocolMethodData.toObject(TYPE_REFERENCE_LIST_ATLAS_RELATED_TERM_HEADER));
     }
 
@@ -4755,10 +4755,10 @@ public final class GlossaryAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<List<AtlasRelatedTermHeader>> listTermHeaders(String glossaryId) {
-        // Generated convenience method for listTermHeadersWithResponse
+    public Mono<List<AtlasRelatedTermHeader>> getTermHeaders(String glossaryId) {
+        // Generated convenience method for getTermHeadersWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return listTermHeadersWithResponse(glossaryId, requestOptions).flatMap(FluxUtil::toMono)
+        return getTermHeadersWithResponse(glossaryId, requestOptions).flatMap(FluxUtil::toMono)
             .map(protocolMethodData -> protocolMethodData.toObject(TYPE_REFERENCE_LIST_ATLAS_RELATED_TERM_HEADER));
     }
 

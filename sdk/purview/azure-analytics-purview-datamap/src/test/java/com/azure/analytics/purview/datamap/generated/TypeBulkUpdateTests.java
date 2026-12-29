@@ -27,14 +27,14 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 @Disabled
-public final class TypeBulkUpdateTests extends PurviewDataMapClientTestBase {
+public final class TypeBulkUpdateTests extends DataMapClientTestBase {
     @Test
     @Disabled
     public void testTypeBulkUpdateTests() {
         // method invocation
         AtlasTypesDef response
-            = typeClient
-                .bulkUpdate(
+            = typeDefinitionClient
+                .batchUpdate(
                     new AtlasTypesDef().setClassificationDefs(Arrays.asList())
                         .setEntityDefs(
                             Arrays

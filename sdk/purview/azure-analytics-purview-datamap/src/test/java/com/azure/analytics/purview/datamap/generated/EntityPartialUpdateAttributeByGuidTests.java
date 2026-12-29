@@ -14,14 +14,13 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 @Disabled
-public final class EntityPartialUpdateAttributeByGuidTests extends PurviewDataMapClientTestBase {
+public final class EntityPartialUpdateAttributeByGuidTests extends DataMapClientTestBase {
     @Test
     @Disabled
     public void testEntityPartialUpdateAttributeByGuidTests() {
         // method invocation
-        EntityMutationResult response
-            = entityClient.partialUpdateAttributeByGuid("394d9a03-912e-483b-bbd2-bedee1a69798", "ExampleName",
-                BinaryData.fromBytes("ExampleNewName".getBytes(StandardCharsets.UTF_8)));
+        EntityMutationResult response = entityClient.updateAttributeById("394d9a03-912e-483b-bbd2-bedee1a69798",
+            "ExampleName", BinaryData.fromBytes("ExampleNewName".getBytes(StandardCharsets.UTF_8)));
 
         // response assertion
         Assertions.assertNotNull(response);

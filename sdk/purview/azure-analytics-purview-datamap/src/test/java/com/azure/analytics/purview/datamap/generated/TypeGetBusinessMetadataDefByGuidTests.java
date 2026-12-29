@@ -14,13 +14,13 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 @Disabled
-public final class TypeGetBusinessMetadataDefByGuidTests extends PurviewDataMapClientTestBase {
+public final class TypeGetBusinessMetadataDefByGuidTests extends DataMapClientTestBase {
     @Test
     @Disabled
     public void testTypeGetBusinessMetadataDefByGuidTests() {
         // method invocation
         AtlasBusinessMetadataDef response
-            = typeClient.getBusinessMetadataDefByGuid("d8757510-c866-61ba-486f-1afca09f43b8");
+            = typeDefinitionClient.getBusinessMetadataById("d8757510-c866-61ba-486f-1afca09f43b8");
 
         // response assertion
         Assertions.assertNotNull(response);

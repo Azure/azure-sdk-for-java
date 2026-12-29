@@ -12,12 +12,12 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 @Disabled
-public final class EntityGetByUniqueAttributesTests extends PurviewDataMapClientTestBase {
+public final class EntityGetByUniqueAttributesTests extends DataMapClientTestBase {
     @Test
     @Disabled
     public void testEntityGetByUniqueAttributesTests() {
         // method invocation
-        AtlasEntityWithExtInfo response = entityClient.getByUniqueAttributes("azure_storage_account", true,
+        AtlasEntityWithExtInfo response = entityClient.getByUniqueAttribute("azure_storage_account", true,
             (Boolean) null, "https://exampleaccount.core.windows.net");
 
         // response assertion

@@ -20,24 +20,25 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 @Disabled
-public final class TypeBulkCreateTests extends PurviewDataMapClientTestBase {
+public final class TypeBulkCreateTests extends DataMapClientTestBase {
     @Test
     @Disabled
     public void testTypeBulkCreateTests() {
         // method invocation
-        AtlasTypesDef response = typeClient.bulkCreate(new AtlasTypesDef().setClassificationDefs(Arrays.asList())
-            .setEntityDefs(Arrays.asList(new AtlasEntityDef().setName("azure_sql_server_example")
-                .setTypeVersion("1.0")
-                .setAttributeDefs(Arrays.asList(new AtlasAttributeDef().setCardinality(CardinalityValue.SET)
-                    .setIsIndexable(false)
-                    .setIsOptional(true)
-                    .setIsUnique(false)
-                    .setName("databases")
-                    .setTypeName("array<azure_sql_db>")))
-                .setSuperTypes(Arrays.asList("azure_resource"))))
-            .setEnumDefs(Arrays.asList())
-            .setRelationshipDefs(Arrays.asList())
-            .setStructDefs(Arrays.asList()));
+        AtlasTypesDef response
+            = typeDefinitionClient.batchCreate(new AtlasTypesDef().setClassificationDefs(Arrays.asList())
+                .setEntityDefs(Arrays.asList(new AtlasEntityDef().setName("azure_sql_server_example")
+                    .setTypeVersion("1.0")
+                    .setAttributeDefs(Arrays.asList(new AtlasAttributeDef().setCardinality(CardinalityValue.SET)
+                        .setIsIndexable(false)
+                        .setIsOptional(true)
+                        .setIsUnique(false)
+                        .setName("databases")
+                        .setTypeName("array<azure_sql_db>")))
+                    .setSuperTypes(Arrays.asList("azure_resource"))))
+                .setEnumDefs(Arrays.asList())
+                .setRelationshipDefs(Arrays.asList())
+                .setStructDefs(Arrays.asList()));
 
         // response assertion
         Assertions.assertNotNull(response);

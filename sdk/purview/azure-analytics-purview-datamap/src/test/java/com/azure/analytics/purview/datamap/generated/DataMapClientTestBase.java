@@ -8,13 +8,13 @@ package com.azure.analytics.purview.datamap.generated;
 // If you wish to modify these files, please copy them out of the 'generated' package, and modify there.
 // See https://aka.ms/azsdk/dpg/java/tests for guide on adding a test.
 
+import com.azure.analytics.purview.datamap.DataMapClientBuilder;
 import com.azure.analytics.purview.datamap.DiscoveryClient;
 import com.azure.analytics.purview.datamap.EntityClient;
 import com.azure.analytics.purview.datamap.GlossaryClient;
 import com.azure.analytics.purview.datamap.LineageClient;
-import com.azure.analytics.purview.datamap.PurviewDataMapClientBuilder;
 import com.azure.analytics.purview.datamap.RelationshipClient;
-import com.azure.analytics.purview.datamap.TypeClient;
+import com.azure.analytics.purview.datamap.TypeDefinitionClient;
 import com.azure.core.http.policy.HttpLogDetailLevel;
 import com.azure.core.http.policy.HttpLogOptions;
 import com.azure.core.test.TestMode;
@@ -23,7 +23,7 @@ import com.azure.core.test.utils.MockTokenCredential;
 import com.azure.core.util.Configuration;
 import com.azure.identity.DefaultAzureCredentialBuilder;
 
-class PurviewDataMapClientTestBase extends TestProxyTestBase {
+class DataMapClientTestBase extends TestProxyTestBase {
     protected EntityClient entityClient;
 
     protected GlossaryClient glossaryClient;
@@ -34,14 +34,14 @@ class PurviewDataMapClientTestBase extends TestProxyTestBase {
 
     protected RelationshipClient relationshipClient;
 
-    protected TypeClient typeClient;
+    protected TypeDefinitionClient typeDefinitionClient;
 
     @Override
     protected void beforeTest() {
-        PurviewDataMapClientBuilder entityClientbuilder = new PurviewDataMapClientBuilder()
-            .endpoint(Configuration.getGlobalConfiguration().get("ENDPOINT", "endpoint"))
-            .httpClient(getHttpClientOrUsePlayback(getHttpClients().findFirst().orElse(null)))
-            .httpLogOptions(new HttpLogOptions().setLogLevel(HttpLogDetailLevel.BASIC));
+        DataMapClientBuilder entityClientbuilder
+            = new DataMapClientBuilder().endpoint(Configuration.getGlobalConfiguration().get("ENDPOINT", "endpoint"))
+                .httpClient(getHttpClientOrUsePlayback(getHttpClients().findFirst().orElse(null)))
+                .httpLogOptions(new HttpLogOptions().setLogLevel(HttpLogDetailLevel.BASIC));
         if (getTestMode() == TestMode.PLAYBACK) {
             entityClientbuilder.credential(new MockTokenCredential());
         } else if (getTestMode() == TestMode.RECORD) {
@@ -52,10 +52,10 @@ class PurviewDataMapClientTestBase extends TestProxyTestBase {
         }
         entityClient = entityClientbuilder.buildEntityClient();
 
-        PurviewDataMapClientBuilder glossaryClientbuilder = new PurviewDataMapClientBuilder()
-            .endpoint(Configuration.getGlobalConfiguration().get("ENDPOINT", "endpoint"))
-            .httpClient(getHttpClientOrUsePlayback(getHttpClients().findFirst().orElse(null)))
-            .httpLogOptions(new HttpLogOptions().setLogLevel(HttpLogDetailLevel.BASIC));
+        DataMapClientBuilder glossaryClientbuilder
+            = new DataMapClientBuilder().endpoint(Configuration.getGlobalConfiguration().get("ENDPOINT", "endpoint"))
+                .httpClient(getHttpClientOrUsePlayback(getHttpClients().findFirst().orElse(null)))
+                .httpLogOptions(new HttpLogOptions().setLogLevel(HttpLogDetailLevel.BASIC));
         if (getTestMode() == TestMode.PLAYBACK) {
             glossaryClientbuilder.credential(new MockTokenCredential());
         } else if (getTestMode() == TestMode.RECORD) {
@@ -66,10 +66,10 @@ class PurviewDataMapClientTestBase extends TestProxyTestBase {
         }
         glossaryClient = glossaryClientbuilder.buildGlossaryClient();
 
-        PurviewDataMapClientBuilder discoveryClientbuilder = new PurviewDataMapClientBuilder()
-            .endpoint(Configuration.getGlobalConfiguration().get("ENDPOINT", "endpoint"))
-            .httpClient(getHttpClientOrUsePlayback(getHttpClients().findFirst().orElse(null)))
-            .httpLogOptions(new HttpLogOptions().setLogLevel(HttpLogDetailLevel.BASIC));
+        DataMapClientBuilder discoveryClientbuilder
+            = new DataMapClientBuilder().endpoint(Configuration.getGlobalConfiguration().get("ENDPOINT", "endpoint"))
+                .httpClient(getHttpClientOrUsePlayback(getHttpClients().findFirst().orElse(null)))
+                .httpLogOptions(new HttpLogOptions().setLogLevel(HttpLogDetailLevel.BASIC));
         if (getTestMode() == TestMode.PLAYBACK) {
             discoveryClientbuilder.credential(new MockTokenCredential());
         } else if (getTestMode() == TestMode.RECORD) {
@@ -80,10 +80,10 @@ class PurviewDataMapClientTestBase extends TestProxyTestBase {
         }
         discoveryClient = discoveryClientbuilder.buildDiscoveryClient();
 
-        PurviewDataMapClientBuilder lineageClientbuilder = new PurviewDataMapClientBuilder()
-            .endpoint(Configuration.getGlobalConfiguration().get("ENDPOINT", "endpoint"))
-            .httpClient(getHttpClientOrUsePlayback(getHttpClients().findFirst().orElse(null)))
-            .httpLogOptions(new HttpLogOptions().setLogLevel(HttpLogDetailLevel.BASIC));
+        DataMapClientBuilder lineageClientbuilder
+            = new DataMapClientBuilder().endpoint(Configuration.getGlobalConfiguration().get("ENDPOINT", "endpoint"))
+                .httpClient(getHttpClientOrUsePlayback(getHttpClients().findFirst().orElse(null)))
+                .httpLogOptions(new HttpLogOptions().setLogLevel(HttpLogDetailLevel.BASIC));
         if (getTestMode() == TestMode.PLAYBACK) {
             lineageClientbuilder.credential(new MockTokenCredential());
         } else if (getTestMode() == TestMode.RECORD) {
@@ -94,10 +94,10 @@ class PurviewDataMapClientTestBase extends TestProxyTestBase {
         }
         lineageClient = lineageClientbuilder.buildLineageClient();
 
-        PurviewDataMapClientBuilder relationshipClientbuilder = new PurviewDataMapClientBuilder()
-            .endpoint(Configuration.getGlobalConfiguration().get("ENDPOINT", "endpoint"))
-            .httpClient(getHttpClientOrUsePlayback(getHttpClients().findFirst().orElse(null)))
-            .httpLogOptions(new HttpLogOptions().setLogLevel(HttpLogDetailLevel.BASIC));
+        DataMapClientBuilder relationshipClientbuilder
+            = new DataMapClientBuilder().endpoint(Configuration.getGlobalConfiguration().get("ENDPOINT", "endpoint"))
+                .httpClient(getHttpClientOrUsePlayback(getHttpClients().findFirst().orElse(null)))
+                .httpLogOptions(new HttpLogOptions().setLogLevel(HttpLogDetailLevel.BASIC));
         if (getTestMode() == TestMode.PLAYBACK) {
             relationshipClientbuilder.credential(new MockTokenCredential());
         } else if (getTestMode() == TestMode.RECORD) {
@@ -108,19 +108,19 @@ class PurviewDataMapClientTestBase extends TestProxyTestBase {
         }
         relationshipClient = relationshipClientbuilder.buildRelationshipClient();
 
-        PurviewDataMapClientBuilder typeClientbuilder = new PurviewDataMapClientBuilder()
-            .endpoint(Configuration.getGlobalConfiguration().get("ENDPOINT", "endpoint"))
-            .httpClient(getHttpClientOrUsePlayback(getHttpClients().findFirst().orElse(null)))
-            .httpLogOptions(new HttpLogOptions().setLogLevel(HttpLogDetailLevel.BASIC));
+        DataMapClientBuilder typeDefinitionClientbuilder
+            = new DataMapClientBuilder().endpoint(Configuration.getGlobalConfiguration().get("ENDPOINT", "endpoint"))
+                .httpClient(getHttpClientOrUsePlayback(getHttpClients().findFirst().orElse(null)))
+                .httpLogOptions(new HttpLogOptions().setLogLevel(HttpLogDetailLevel.BASIC));
         if (getTestMode() == TestMode.PLAYBACK) {
-            typeClientbuilder.credential(new MockTokenCredential());
+            typeDefinitionClientbuilder.credential(new MockTokenCredential());
         } else if (getTestMode() == TestMode.RECORD) {
-            typeClientbuilder.addPolicy(interceptorManager.getRecordPolicy())
+            typeDefinitionClientbuilder.addPolicy(interceptorManager.getRecordPolicy())
                 .credential(new DefaultAzureCredentialBuilder().build());
         } else if (getTestMode() == TestMode.LIVE) {
-            typeClientbuilder.credential(new DefaultAzureCredentialBuilder().build());
+            typeDefinitionClientbuilder.credential(new DefaultAzureCredentialBuilder().build());
         }
-        typeClient = typeClientbuilder.buildTypeClient();
+        typeDefinitionClient = typeDefinitionClientbuilder.buildTypeDefinitionClient();
 
     }
 }

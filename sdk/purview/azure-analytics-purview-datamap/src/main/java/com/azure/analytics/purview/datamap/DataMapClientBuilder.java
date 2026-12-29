@@ -4,7 +4,7 @@
 
 package com.azure.analytics.purview.datamap;
 
-import com.azure.analytics.purview.datamap.implementation.PurviewDataMapClientImpl;
+import com.azure.analytics.purview.datamap.implementation.DataMapClientImpl;
 import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.ServiceClientBuilder;
 import com.azure.core.client.traits.ConfigurationTrait;
@@ -41,7 +41,7 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * A builder for creating a new instance of the PurviewDataMapClient type.
+ * A builder for creating a new instance of the DataMapClient type.
  */
 @ServiceClientBuilder(
     serviceClients = {
@@ -50,16 +50,16 @@ import java.util.Objects;
         DiscoveryClient.class,
         LineageClient.class,
         RelationshipClient.class,
-        TypeClient.class,
+        TypeDefinitionClient.class,
         EntityAsyncClient.class,
         GlossaryAsyncClient.class,
         DiscoveryAsyncClient.class,
         LineageAsyncClient.class,
         RelationshipAsyncClient.class,
-        TypeAsyncClient.class })
-public final class PurviewDataMapClientBuilder
-    implements HttpTrait<PurviewDataMapClientBuilder>, ConfigurationTrait<PurviewDataMapClientBuilder>,
-    TokenCredentialTrait<PurviewDataMapClientBuilder>, EndpointTrait<PurviewDataMapClientBuilder> {
+        TypeDefinitionAsyncClient.class })
+public final class DataMapClientBuilder
+    implements HttpTrait<DataMapClientBuilder>, ConfigurationTrait<DataMapClientBuilder>,
+    TokenCredentialTrait<DataMapClientBuilder>, EndpointTrait<DataMapClientBuilder> {
     @Generated
     private static final String SDK_NAME = "name";
 
@@ -77,10 +77,10 @@ public final class PurviewDataMapClientBuilder
     private final List<HttpPipelinePolicy> pipelinePolicies;
 
     /**
-     * Create an instance of the PurviewDataMapClientBuilder.
+     * Create an instance of the DataMapClientBuilder.
      */
     @Generated
-    public PurviewDataMapClientBuilder() {
+    public DataMapClientBuilder() {
         this.pipelinePolicies = new ArrayList<>();
     }
 
@@ -95,7 +95,7 @@ public final class PurviewDataMapClientBuilder
      */
     @Generated
     @Override
-    public PurviewDataMapClientBuilder httpClient(HttpClient httpClient) {
+    public DataMapClientBuilder httpClient(HttpClient httpClient) {
         this.httpClient = httpClient;
         return this;
     }
@@ -111,7 +111,7 @@ public final class PurviewDataMapClientBuilder
      */
     @Generated
     @Override
-    public PurviewDataMapClientBuilder pipeline(HttpPipeline pipeline) {
+    public DataMapClientBuilder pipeline(HttpPipeline pipeline) {
         if (this.pipeline != null && pipeline == null) {
             LOGGER.atInfo().log("HttpPipeline is being set to 'null' when it was previously configured.");
         }
@@ -130,7 +130,7 @@ public final class PurviewDataMapClientBuilder
      */
     @Generated
     @Override
-    public PurviewDataMapClientBuilder httpLogOptions(HttpLogOptions httpLogOptions) {
+    public DataMapClientBuilder httpLogOptions(HttpLogOptions httpLogOptions) {
         this.httpLogOptions = httpLogOptions;
         return this;
     }
@@ -146,7 +146,7 @@ public final class PurviewDataMapClientBuilder
      */
     @Generated
     @Override
-    public PurviewDataMapClientBuilder clientOptions(ClientOptions clientOptions) {
+    public DataMapClientBuilder clientOptions(ClientOptions clientOptions) {
         this.clientOptions = clientOptions;
         return this;
     }
@@ -162,7 +162,7 @@ public final class PurviewDataMapClientBuilder
      */
     @Generated
     @Override
-    public PurviewDataMapClientBuilder retryOptions(RetryOptions retryOptions) {
+    public DataMapClientBuilder retryOptions(RetryOptions retryOptions) {
         this.retryOptions = retryOptions;
         return this;
     }
@@ -172,7 +172,7 @@ public final class PurviewDataMapClientBuilder
      */
     @Generated
     @Override
-    public PurviewDataMapClientBuilder addPolicy(HttpPipelinePolicy customPolicy) {
+    public DataMapClientBuilder addPolicy(HttpPipelinePolicy customPolicy) {
         Objects.requireNonNull(customPolicy, "'customPolicy' cannot be null.");
         pipelinePolicies.add(customPolicy);
         return this;
@@ -189,7 +189,7 @@ public final class PurviewDataMapClientBuilder
      */
     @Generated
     @Override
-    public PurviewDataMapClientBuilder configuration(Configuration configuration) {
+    public DataMapClientBuilder configuration(Configuration configuration) {
         this.configuration = configuration;
         return this;
     }
@@ -205,7 +205,7 @@ public final class PurviewDataMapClientBuilder
      */
     @Generated
     @Override
-    public PurviewDataMapClientBuilder credential(TokenCredential tokenCredential) {
+    public DataMapClientBuilder credential(TokenCredential tokenCredential) {
         this.tokenCredential = tokenCredential;
         return this;
     }
@@ -221,7 +221,7 @@ public final class PurviewDataMapClientBuilder
      */
     @Generated
     @Override
-    public PurviewDataMapClientBuilder endpoint(String endpoint) {
+    public DataMapClientBuilder endpoint(String endpoint) {
         this.endpoint = endpoint;
         return this;
     }
@@ -236,10 +236,10 @@ public final class PurviewDataMapClientBuilder
      * Sets Service version.
      * 
      * @param serviceVersion the serviceVersion value.
-     * @return the PurviewDataMapClientBuilder.
+     * @return the DataMapClientBuilder.
      */
     @Generated
-    public PurviewDataMapClientBuilder serviceVersion(PurviewDataMapServiceVersion serviceVersion) {
+    public DataMapClientBuilder serviceVersion(PurviewDataMapServiceVersion serviceVersion) {
         this.serviceVersion = serviceVersion;
         return this;
     }
@@ -254,27 +254,27 @@ public final class PurviewDataMapClientBuilder
      * Sets The retry policy that will attempt to retry failed requests, if applicable.
      * 
      * @param retryPolicy the retryPolicy value.
-     * @return the PurviewDataMapClientBuilder.
+     * @return the DataMapClientBuilder.
      */
     @Generated
-    public PurviewDataMapClientBuilder retryPolicy(RetryPolicy retryPolicy) {
+    public DataMapClientBuilder retryPolicy(RetryPolicy retryPolicy) {
         this.retryPolicy = retryPolicy;
         return this;
     }
 
     /**
-     * Builds an instance of PurviewDataMapClientImpl with the provided parameters.
+     * Builds an instance of DataMapClientImpl with the provided parameters.
      * 
-     * @return an instance of PurviewDataMapClientImpl.
+     * @return an instance of DataMapClientImpl.
      */
     @Generated
-    private PurviewDataMapClientImpl buildInnerClient() {
+    private DataMapClientImpl buildInnerClient() {
         this.validateClient();
         HttpPipeline localPipeline = (pipeline != null) ? pipeline : createHttpPipeline();
         PurviewDataMapServiceVersion localServiceVersion
             = (serviceVersion != null) ? serviceVersion : PurviewDataMapServiceVersion.getLatest();
-        PurviewDataMapClientImpl client = new PurviewDataMapClientImpl(localPipeline,
-            JacksonAdapter.createDefaultSerializerAdapter(), this.endpoint, localServiceVersion);
+        DataMapClientImpl client = new DataMapClientImpl(localPipeline, JacksonAdapter.createDefaultSerializerAdapter(),
+            this.endpoint, localServiceVersion);
         return client;
     }
 
@@ -374,13 +374,13 @@ public final class PurviewDataMapClientBuilder
     }
 
     /**
-     * Builds an instance of TypeAsyncClient class.
+     * Builds an instance of TypeDefinitionAsyncClient class.
      * 
-     * @return an instance of TypeAsyncClient.
+     * @return an instance of TypeDefinitionAsyncClient.
      */
     @Generated
-    public TypeAsyncClient buildTypeAsyncClient() {
-        return new TypeAsyncClient(buildInnerClient().getTypes());
+    public TypeDefinitionAsyncClient buildTypeDefinitionAsyncClient() {
+        return new TypeDefinitionAsyncClient(buildInnerClient().getTypeDefinitions());
     }
 
     /**
@@ -434,14 +434,14 @@ public final class PurviewDataMapClientBuilder
     }
 
     /**
-     * Builds an instance of TypeClient class.
+     * Builds an instance of TypeDefinitionClient class.
      * 
-     * @return an instance of TypeClient.
+     * @return an instance of TypeDefinitionClient.
      */
     @Generated
-    public TypeClient buildTypeClient() {
-        return new TypeClient(buildInnerClient().getTypes());
+    public TypeDefinitionClient buildTypeDefinitionClient() {
+        return new TypeDefinitionClient(buildInnerClient().getTypeDefinitions());
     }
 
-    private static final ClientLogger LOGGER = new ClientLogger(PurviewDataMapClientBuilder.class);
+    private static final ClientLogger LOGGER = new ClientLogger(DataMapClientBuilder.class);
 }
