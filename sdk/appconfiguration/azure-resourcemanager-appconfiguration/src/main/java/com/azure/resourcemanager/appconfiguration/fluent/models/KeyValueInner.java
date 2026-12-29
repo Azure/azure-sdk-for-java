@@ -167,12 +167,12 @@ public final class KeyValueInner extends ProxyResource {
     }
 
     /**
-     * Get the eTag property: An ETag indicating the state of a key-value within a configuration store.
+     * Get the etag property: An ETag indicating the state of a key-value within a configuration store.
      * 
-     * @return the eTag value.
+     * @return the etag value.
      */
-    public String eTag() {
-        return this.innerProperties() == null ? null : this.innerProperties().eTag();
+    public String etag() {
+        return this.innerProperties() == null ? null : this.innerProperties().etag();
     }
 
     /**

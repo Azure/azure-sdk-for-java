@@ -74,11 +74,11 @@ public interface KeyValue {
     String contentType();
 
     /**
-     * Gets the eTag property: An ETag indicating the state of a key-value within a configuration store.
+     * Gets the etag property: An ETag indicating the state of a key-value within a configuration store.
      * 
-     * @return the eTag value.
+     * @return the etag value.
      */
-    String eTag();
+    String etag();
 
     /**
      * Gets the lastModified property: The last time a modifying operation was performed on the given key-value.

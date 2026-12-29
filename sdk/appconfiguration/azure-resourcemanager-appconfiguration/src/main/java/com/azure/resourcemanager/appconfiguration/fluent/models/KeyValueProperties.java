@@ -44,7 +44,7 @@ public final class KeyValueProperties implements JsonSerializable<KeyValueProper
     /*
      * An ETag indicating the state of a key-value within a configuration store.
      */
-    private String eTag;
+    private String etag;
 
     /*
      * The last time a modifying operation was performed on the given key-value.
@@ -131,12 +131,12 @@ public final class KeyValueProperties implements JsonSerializable<KeyValueProper
     }
 
     /**
-     * Get the eTag property: An ETag indicating the state of a key-value within a configuration store.
+     * Get the etag property: An ETag indicating the state of a key-value within a configuration store.
      * 
-     * @return the eTag value.
+     * @return the etag value.
      */
-    public String eTag() {
-        return this.eTag;
+    public String etag() {
+        return this.etag;
     }
 
     /**
@@ -210,7 +210,7 @@ public final class KeyValueProperties implements JsonSerializable<KeyValueProper
                 } else if ("contentType".equals(fieldName)) {
                     deserializedKeyValueProperties.contentType = reader.getString();
                 } else if ("eTag".equals(fieldName)) {
-                    deserializedKeyValueProperties.eTag = reader.getString();
+                    deserializedKeyValueProperties.etag = reader.getString();
                 } else if ("lastModified".equals(fieldName)) {
                     deserializedKeyValueProperties.lastModified = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));

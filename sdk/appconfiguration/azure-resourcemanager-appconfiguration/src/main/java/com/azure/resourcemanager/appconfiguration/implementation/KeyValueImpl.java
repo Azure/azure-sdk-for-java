@@ -49,8 +49,8 @@ public final class KeyValueImpl implements KeyValue, KeyValue.Definition, KeyVal
         return this.innerModel().contentType();
     }
 
-    public String eTag() {
-        return this.innerModel().eTag();
+    public String etag() {
+        return this.innerModel().etag();
     }
 
     public OffsetDateTime lastModified() {
