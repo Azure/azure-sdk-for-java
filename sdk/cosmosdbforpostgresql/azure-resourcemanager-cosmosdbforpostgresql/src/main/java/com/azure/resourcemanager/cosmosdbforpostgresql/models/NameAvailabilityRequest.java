@@ -24,7 +24,7 @@ public final class NameAvailabilityRequest implements JsonSerializable<NameAvail
     /*
      * Resource type used for verification.
      */
-    private CheckNameAvailabilityResourceType type;
+    private final String type = "Microsoft.DBforPostgreSQL/serverGroupsv2";
 
     /**
      * Creates an instance of NameAvailabilityRequest class.
@@ -57,19 +57,8 @@ public final class NameAvailabilityRequest implements JsonSerializable<NameAvail
      * 
      * @return the type value.
      */
-    public CheckNameAvailabilityResourceType type() {
+    public String type() {
         return this.type;
-    }
-
-    /**
-     * Set the type property: Resource type used for verification.
-     * 
-     * @param type the type value to set.
-     * @return the NameAvailabilityRequest object itself.
-     */
-    public NameAvailabilityRequest withType(CheckNameAvailabilityResourceType type) {
-        this.type = type;
-        return this;
     }
 
     /**
@@ -79,7 +68,7 @@ public final class NameAvailabilityRequest implements JsonSerializable<NameAvail
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
         jsonWriter.writeStringField("name", this.name);
-        jsonWriter.writeStringField("type", this.type == null ? null : this.type.toString());
+        jsonWriter.writeStringField("type", this.type);
         return jsonWriter.writeEndObject();
     }
 
@@ -101,9 +90,6 @@ public final class NameAvailabilityRequest implements JsonSerializable<NameAvail
 
                 if ("name".equals(fieldName)) {
                     deserializedNameAvailabilityRequest.name = reader.getString();
-                } else if ("type".equals(fieldName)) {
-                    deserializedNameAvailabilityRequest.type
-                        = CheckNameAvailabilityResourceType.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }

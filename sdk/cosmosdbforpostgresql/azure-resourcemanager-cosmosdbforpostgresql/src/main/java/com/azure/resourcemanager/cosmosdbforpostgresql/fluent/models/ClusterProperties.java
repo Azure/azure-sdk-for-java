@@ -161,7 +161,7 @@ public final class ClusterProperties implements JsonSerializable<ClusterProperti
     /*
      * Date and time in UTC (ISO8601 format) for cluster restore.
      */
-    private OffsetDateTime pointInTimeUTC;
+    private OffsetDateTime pointInTimeUtc;
 
     /*
      * The array of read replica clusters.
@@ -652,22 +652,22 @@ public final class ClusterProperties implements JsonSerializable<ClusterProperti
     }
 
     /**
-     * Get the pointInTimeUTC property: Date and time in UTC (ISO8601 format) for cluster restore.
+     * Get the pointInTimeUtc property: Date and time in UTC (ISO8601 format) for cluster restore.
      * 
-     * @return the pointInTimeUTC value.
+     * @return the pointInTimeUtc value.
      */
-    public OffsetDateTime pointInTimeUTC() {
-        return this.pointInTimeUTC;
+    public OffsetDateTime pointInTimeUtc() {
+        return this.pointInTimeUtc;
     }
 
     /**
-     * Set the pointInTimeUTC property: Date and time in UTC (ISO8601 format) for cluster restore.
+     * Set the pointInTimeUtc property: Date and time in UTC (ISO8601 format) for cluster restore.
      * 
-     * @param pointInTimeUTC the pointInTimeUTC value to set.
+     * @param pointInTimeUtc the pointInTimeUtc value to set.
      * @return the ClusterProperties object itself.
      */
-    public ClusterProperties withPointInTimeUTC(OffsetDateTime pointInTimeUTC) {
-        this.pointInTimeUTC = pointInTimeUTC;
+    public ClusterProperties withPointInTimeUtc(OffsetDateTime pointInTimeUtc) {
+        this.pointInTimeUtc = pointInTimeUtc;
         return this;
     }
 
@@ -786,7 +786,7 @@ public final class ClusterProperties implements JsonSerializable<ClusterProperti
         jsonWriter.writeStringField("sourceResourceId", this.sourceResourceId);
         jsonWriter.writeStringField("sourceLocation", this.sourceLocation);
         jsonWriter.writeStringField("pointInTimeUTC",
-            this.pointInTimeUTC == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.pointInTimeUTC));
+            this.pointInTimeUtc == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.pointInTimeUtc));
         jsonWriter.writeStringField("databaseName", this.databaseName);
         jsonWriter.writeBooleanField("enableGeoBackup", this.enableGeoBackup);
         jsonWriter.writeJsonField("authConfig", this.authConfig);
@@ -858,7 +858,7 @@ public final class ClusterProperties implements JsonSerializable<ClusterProperti
                 } else if ("passwordEnabled".equals(fieldName)) {
                     deserializedClusterProperties.passwordEnabled = PasswordEnabledEnum.fromString(reader.getString());
                 } else if ("pointInTimeUTC".equals(fieldName)) {
-                    deserializedClusterProperties.pointInTimeUTC = reader
+                    deserializedClusterProperties.pointInTimeUtc = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else if ("readReplicas".equals(fieldName)) {
                     List<String> readReplicas = reader.readArray(reader1 -> reader1.getString());

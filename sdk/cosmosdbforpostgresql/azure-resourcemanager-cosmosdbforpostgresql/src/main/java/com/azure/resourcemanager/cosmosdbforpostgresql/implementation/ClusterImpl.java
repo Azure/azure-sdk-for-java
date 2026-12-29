@@ -167,8 +167,8 @@ public final class ClusterImpl implements Cluster, Cluster.Definition, Cluster.U
         return this.innerModel().passwordEnabled();
     }
 
-    public OffsetDateTime pointInTimeUTC() {
-        return this.innerModel().pointInTimeUTC();
+    public OffsetDateTime pointInTimeUtc() {
+        return this.innerModel().pointInTimeUtc();
     }
 
     public List<String> readReplicas() {
@@ -526,8 +526,8 @@ public final class ClusterImpl implements Cluster, Cluster.Definition, Cluster.U
         return this;
     }
 
-    public ClusterImpl withPointInTimeUTC(OffsetDateTime pointInTimeUTC) {
-        this.innerModel().withPointInTimeUTC(pointInTimeUTC);
+    public ClusterImpl withPointInTimeUtc(OffsetDateTime pointInTimeUtc) {
+        this.innerModel().withPointInTimeUtc(pointInTimeUtc);
         return this;
     }
 

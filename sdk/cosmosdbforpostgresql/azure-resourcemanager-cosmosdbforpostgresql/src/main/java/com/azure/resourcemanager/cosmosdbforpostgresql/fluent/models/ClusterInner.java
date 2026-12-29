@@ -659,25 +659,25 @@ public final class ClusterInner extends Resource {
     }
 
     /**
-     * Get the pointInTimeUTC property: Date and time in UTC (ISO8601 format) for cluster restore.
+     * Get the pointInTimeUtc property: Date and time in UTC (ISO8601 format) for cluster restore.
      * 
-     * @return the pointInTimeUTC value.
+     * @return the pointInTimeUtc value.
      */
-    public OffsetDateTime pointInTimeUTC() {
-        return this.innerProperties() == null ? null : this.innerProperties().pointInTimeUTC();
+    public OffsetDateTime pointInTimeUtc() {
+        return this.innerProperties() == null ? null : this.innerProperties().pointInTimeUtc();
     }
 
     /**
-     * Set the pointInTimeUTC property: Date and time in UTC (ISO8601 format) for cluster restore.
+     * Set the pointInTimeUtc property: Date and time in UTC (ISO8601 format) for cluster restore.
      * 
-     * @param pointInTimeUTC the pointInTimeUTC value to set.
+     * @param pointInTimeUtc the pointInTimeUtc value to set.
      * @return the ClusterInner object itself.
      */
-    public ClusterInner withPointInTimeUTC(OffsetDateTime pointInTimeUTC) {
+    public ClusterInner withPointInTimeUtc(OffsetDateTime pointInTimeUtc) {
         if (this.innerProperties() == null) {
             this.innerProperties = new ClusterProperties();
         }
-        this.innerProperties().withPointInTimeUTC(pointInTimeUTC);
+        this.innerProperties().withPointInTimeUtc(pointInTimeUtc);
         return this;
     }
 

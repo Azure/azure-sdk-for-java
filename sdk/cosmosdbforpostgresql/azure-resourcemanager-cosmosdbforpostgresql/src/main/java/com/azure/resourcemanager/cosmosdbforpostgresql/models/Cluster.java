@@ -250,11 +250,11 @@ public interface Cluster {
     PasswordEnabledEnum passwordEnabled();
 
     /**
-     * Gets the pointInTimeUTC property: Date and time in UTC (ISO8601 format) for cluster restore.
+     * Gets the pointInTimeUtc property: Date and time in UTC (ISO8601 format) for cluster restore.
      * 
-     * @return the pointInTimeUTC value.
+     * @return the pointInTimeUtc value.
      */
-    OffsetDateTime pointInTimeUTC();
+    OffsetDateTime pointInTimeUtc();
 
     /**
      * Gets the readReplicas property: The array of read replica clusters.
@@ -392,7 +392,7 @@ public interface Cluster {
             DefinitionStages.WithNodeServerEdition, DefinitionStages.WithNodeCount,
             DefinitionStages.WithNodeStorageQuotaInMb, DefinitionStages.WithNodeVCores,
             DefinitionStages.WithNodeEnablePublicIpAccess, DefinitionStages.WithSourceResourceId,
-            DefinitionStages.WithSourceLocation, DefinitionStages.WithPointInTimeUTC, DefinitionStages.WithDatabaseName,
+            DefinitionStages.WithSourceLocation, DefinitionStages.WithPointInTimeUtc, DefinitionStages.WithDatabaseName,
             DefinitionStages.WithEnableGeoBackup, DefinitionStages.WithAuthConfig {
             /**
              * Executes the create request.
@@ -702,16 +702,16 @@ public interface Cluster {
         }
 
         /**
-         * The stage of the Cluster definition allowing to specify pointInTimeUTC.
+         * The stage of the Cluster definition allowing to specify pointInTimeUtc.
          */
-        interface WithPointInTimeUTC {
+        interface WithPointInTimeUtc {
             /**
-             * Specifies the pointInTimeUTC property: Date and time in UTC (ISO8601 format) for cluster restore..
+             * Specifies the pointInTimeUtc property: Date and time in UTC (ISO8601 format) for cluster restore..
              * 
-             * @param pointInTimeUTC Date and time in UTC (ISO8601 format) for cluster restore.
+             * @param pointInTimeUtc Date and time in UTC (ISO8601 format) for cluster restore.
              * @return the next definition stage.
              */
-            WithCreate withPointInTimeUTC(OffsetDateTime pointInTimeUTC);
+            WithCreate withPointInTimeUtc(OffsetDateTime pointInTimeUtc);
         }
 
         /**
