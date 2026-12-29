@@ -31,18 +31,24 @@ public final class TranslationLanguage implements JsonSerializable<TranslationLa
     @Generated
     private final String nativeName;
 
+    /*
+     * Directionality, which is rtl for right-to-left languages or ltr for left-to-right languages.
+     */
+    @Generated
+    private final LanguageDirectionality directionality;
+
     /**
      * Creates an instance of TranslationLanguage class.
      *
      * @param name the name value to set.
      * @param nativeName the nativeName value to set.
-     * @param dir the dir value to set.
+     * @param directionality the directionality value to set.
      */
     @Generated
-    private TranslationLanguage(String name, String nativeName, LanguageDirectionality dir) {
+    private TranslationLanguage(String name, String nativeName, LanguageDirectionality directionality) {
         this.name = name;
         this.nativeName = nativeName;
-        this.dir = dir;
+        this.directionality = directionality;
     }
 
     /**
@@ -66,6 +72,17 @@ public final class TranslationLanguage implements JsonSerializable<TranslationLa
     }
 
     /**
+     * Get the directionality property: Directionality, which is rtl for right-to-left languages or ltr for
+     * left-to-right languages.
+     *
+     * @return the directionality value.
+     */
+    @Generated
+    public LanguageDirectionality getDirectionality() {
+        return this.directionality;
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Generated
@@ -74,7 +91,7 @@ public final class TranslationLanguage implements JsonSerializable<TranslationLa
         jsonWriter.writeStartObject();
         jsonWriter.writeStringField("name", this.name);
         jsonWriter.writeStringField("nativeName", this.nativeName);
-        jsonWriter.writeStringField("dir", this.dir == null ? null : this.dir.toString());
+        jsonWriter.writeStringField("dir", this.directionality == null ? null : this.directionality.toString());
         return jsonWriter.writeEndObject();
     }
 
@@ -92,7 +109,7 @@ public final class TranslationLanguage implements JsonSerializable<TranslationLa
         return jsonReader.readObject(reader -> {
             String name = null;
             String nativeName = null;
-            LanguageDirectionality dir = null;
+            LanguageDirectionality directionality = null;
             List<String> models = null;
             while (reader.nextToken() != JsonToken.END_OBJECT) {
                 String fieldName = reader.getFieldName();
@@ -102,14 +119,15 @@ public final class TranslationLanguage implements JsonSerializable<TranslationLa
                 } else if ("nativeName".equals(fieldName)) {
                     nativeName = reader.getString();
                 } else if ("dir".equals(fieldName)) {
-                    dir = LanguageDirectionality.fromString(reader.getString());
+                    directionality = LanguageDirectionality.fromString(reader.getString());
                 } else if ("models".equals(fieldName)) {
                     models = reader.readArray(reader1 -> reader1.getString());
                 } else {
                     reader.skipChildren();
                 }
             }
-            TranslationLanguage deserializedTranslationLanguage = new TranslationLanguage(name, nativeName, dir);
+            TranslationLanguage deserializedTranslationLanguage
+                = new TranslationLanguage(name, nativeName, directionality);
             deserializedTranslationLanguage.models = models;
             return deserializedTranslationLanguage;
         });
@@ -129,22 +147,5 @@ public final class TranslationLanguage implements JsonSerializable<TranslationLa
     @Generated
     public List<String> getModels() {
         return this.models;
-    }
-
-    /*
-     * Directionality, which is rtl for right-to-left languages or ltr for left-to-right languages.
-     */
-    @Generated
-    private final LanguageDirectionality dir;
-
-    /**
-     * Get the dir property: Directionality, which is rtl for right-to-left languages or ltr for left-to-right
-     * languages.
-     *
-     * @return the dir value.
-     */
-    @Generated
-    public LanguageDirectionality getDir() {
-        return this.dir;
     }
 }

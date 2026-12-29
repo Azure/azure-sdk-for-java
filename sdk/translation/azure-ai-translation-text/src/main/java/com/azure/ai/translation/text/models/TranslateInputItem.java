@@ -48,16 +48,22 @@ public final class TranslateInputItem implements JsonSerializable<TranslateInput
     @Generated
     private TextType textType;
 
+    /*
+     * Translation target parameters.
+     */
+    @Generated
+    private final List<TranslationTarget> translationTargets;
+
     /**
      * Creates an instance of TranslateInputItem class.
      *
      * @param text the text value to set.
-     * @param targets the targets value to set.
+     * @param translationTargets the translationTargets value to set.
      */
     @Generated
-    public TranslateInputItem(String text, List<TranslationTarget> targets) {
+    public TranslateInputItem(String text, List<TranslationTarget> translationTargets) {
         this.text = text;
-        this.targets = targets;
+        this.translationTargets = translationTargets;
     }
 
     /**
@@ -153,6 +159,16 @@ public final class TranslateInputItem implements JsonSerializable<TranslateInput
     }
 
     /**
+     * Get the translationTargets property: Translation target parameters.
+     *
+     * @return the translationTargets value.
+     */
+    @Generated
+    public List<TranslationTarget> getTranslationTargets() {
+        return this.translationTargets;
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Generated
@@ -160,7 +176,7 @@ public final class TranslateInputItem implements JsonSerializable<TranslateInput
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
         jsonWriter.writeStringField("text", this.text);
-        jsonWriter.writeArrayField("targets", this.targets, (writer, element) -> writer.writeJson(element));
+        jsonWriter.writeArrayField("targets", this.translationTargets, (writer, element) -> writer.writeJson(element));
         jsonWriter.writeStringField("script", this.script);
         jsonWriter.writeStringField("language", this.language);
         jsonWriter.writeStringField("textType", this.textType == null ? null : this.textType.toString());
@@ -180,7 +196,7 @@ public final class TranslateInputItem implements JsonSerializable<TranslateInput
     public static TranslateInputItem fromJson(JsonReader jsonReader) throws IOException {
         return jsonReader.readObject(reader -> {
             String text = null;
-            List<TranslationTarget> targets = null;
+            List<TranslationTarget> translationTargets = null;
             String script = null;
             String language = null;
             TextType textType = null;
@@ -190,7 +206,7 @@ public final class TranslateInputItem implements JsonSerializable<TranslateInput
                 if ("text".equals(fieldName)) {
                     text = reader.getString();
                 } else if ("targets".equals(fieldName)) {
-                    targets = reader.readArray(reader1 -> TranslationTarget.fromJson(reader1));
+                    translationTargets = reader.readArray(reader1 -> TranslationTarget.fromJson(reader1));
                 } else if ("script".equals(fieldName)) {
                     script = reader.getString();
                 } else if ("language".equals(fieldName)) {
@@ -201,27 +217,11 @@ public final class TranslateInputItem implements JsonSerializable<TranslateInput
                     reader.skipChildren();
                 }
             }
-            TranslateInputItem deserializedTranslateInputItem = new TranslateInputItem(text, targets);
+            TranslateInputItem deserializedTranslateInputItem = new TranslateInputItem(text, translationTargets);
             deserializedTranslateInputItem.script = script;
             deserializedTranslateInputItem.language = language;
             deserializedTranslateInputItem.textType = textType;
             return deserializedTranslateInputItem;
         });
-    }
-
-    /*
-     * Translation target parameters.
-     */
-    @Generated
-    private final List<TranslationTarget> targets;
-
-    /**
-     * Get the targets property: Translation target parameters.
-     *
-     * @return the targets value.
-     */
-    @Generated
-    public List<TranslationTarget> getTargets() {
-        return this.targets;
     }
 }

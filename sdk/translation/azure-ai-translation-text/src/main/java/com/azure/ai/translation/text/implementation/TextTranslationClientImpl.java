@@ -181,7 +181,7 @@ public final class TextTranslationClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Mono<Response<BinaryData>> translate(@HostParam("Endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @HeaderParam("Content-Type") String contentType,
-            @HeaderParam("Accept") String accept, @BodyParam("application/json") BinaryData body,
+            @HeaderParam("Accept") String accept, @BodyParam("application/json") BinaryData translateInput,
             RequestOptions requestOptions, Context context);
 
         @Post("/translate")
@@ -192,7 +192,7 @@ public final class TextTranslationClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Response<BinaryData> translateSync(@HostParam("Endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @HeaderParam("Content-Type") String contentType,
-            @HeaderParam("Accept") String accept, @BodyParam("application/json") BinaryData body,
+            @HeaderParam("Accept") String accept, @BodyParam("application/json") BinaryData translateInput,
             RequestOptions requestOptions, Context context);
 
         @Post("/transliterate")
@@ -205,7 +205,8 @@ public final class TextTranslationClientImpl {
             @QueryParam("language") String language, @QueryParam("fromScript") String fromScript,
             @QueryParam("toScript") String toScript, @QueryParam("api-version") String apiVersion,
             @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
-            @BodyParam("application/json") BinaryData body, RequestOptions requestOptions, Context context);
+            @BodyParam("application/json") BinaryData transliterateInput, RequestOptions requestOptions,
+            Context context);
 
         @Post("/transliterate")
         @ExpectedResponses({ 200 })
@@ -217,7 +218,8 @@ public final class TextTranslationClientImpl {
             @QueryParam("language") String language, @QueryParam("fromScript") String fromScript,
             @QueryParam("toScript") String toScript, @QueryParam("api-version") String apiVersion,
             @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
-            @BodyParam("application/json") BinaryData body, RequestOptions requestOptions, Context context);
+            @BodyParam("application/json") BinaryData transliterateInput, RequestOptions requestOptions,
+            Context context);
     }
 
     private static final String APPLICATION_JSON = "application/json";
@@ -520,7 +522,7 @@ public final class TextTranslationClientImpl {
      * this field will return the value '5'.</td></tr>
      * </table>
      * 
-     * @param body Defines the content of the request.
+     * @param translateInput Defines the content of the request.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -529,9 +531,11 @@ public final class TextTranslationClientImpl {
      * @return response for the translation API along with {@link Response} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> translateWithResponseAsync(BinaryData body, RequestOptions requestOptions) {
-        return FluxUtil.withContext(context -> service.translate(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), APPLICATION_JSON, APPLICATION_JSON, body, requestOptions, context));
+    public Mono<Response<BinaryData>> translateWithResponseAsync(BinaryData translateInput,
+        RequestOptions requestOptions) {
+        return FluxUtil
+            .withContext(context -> service.translate(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                APPLICATION_JSON, APPLICATION_JSON, translateInput, requestOptions, context));
     }
 
     /**
@@ -626,7 +630,7 @@ public final class TextTranslationClientImpl {
      * this field will return the value '5'.</td></tr>
      * </table>
      * 
-     * @param body Defines the content of the request.
+     * @param translateInput Defines the content of the request.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -635,9 +639,9 @@ public final class TextTranslationClientImpl {
      * @return response for the translation API along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> translateWithResponse(BinaryData body, RequestOptions requestOptions) {
+    public Response<BinaryData> translateWithResponse(BinaryData translateInput, RequestOptions requestOptions) {
         return service.translateSync(this.getEndpoint(), this.getServiceVersion().getVersion(), APPLICATION_JSON,
-            APPLICATION_JSON, body, requestOptions, Context.NONE);
+            APPLICATION_JSON, translateInput, requestOptions, Context.NONE);
     }
 
     /**
@@ -696,7 +700,7 @@ public final class TextTranslationClientImpl {
      * @param toScript Specifies the output script. Look up supported languages using the transliteration scope, to find
      * output
      * scripts available for the selected combination of input language and input script.
-     * @param body Defines the content of the request.
+     * @param transliterateInput Defines the content of the request.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -707,9 +711,10 @@ public final class TextTranslationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> transliterateWithResponseAsync(String language, String fromScript,
-        String toScript, BinaryData body, RequestOptions requestOptions) {
+        String toScript, BinaryData transliterateInput, RequestOptions requestOptions) {
         return FluxUtil.withContext(context -> service.transliterate(this.getEndpoint(), language, fromScript, toScript,
-            this.getServiceVersion().getVersion(), APPLICATION_JSON, APPLICATION_JSON, body, requestOptions, context));
+            this.getServiceVersion().getVersion(), APPLICATION_JSON, APPLICATION_JSON, transliterateInput,
+            requestOptions, context));
     }
 
     /**
@@ -768,7 +773,7 @@ public final class TextTranslationClientImpl {
      * @param toScript Specifies the output script. Look up supported languages using the transliteration scope, to find
      * output
      * scripts available for the selected combination of input language and input script.
-     * @param body Defines the content of the request.
+     * @param transliterateInput Defines the content of the request.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -778,9 +783,9 @@ public final class TextTranslationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> transliterateWithResponse(String language, String fromScript, String toScript,
-        BinaryData body, RequestOptions requestOptions) {
+        BinaryData transliterateInput, RequestOptions requestOptions) {
         return service.transliterateSync(this.getEndpoint(), language, fromScript, toScript,
-            this.getServiceVersion().getVersion(), APPLICATION_JSON, APPLICATION_JSON, body, requestOptions,
-            Context.NONE);
+            this.getServiceVersion().getVersion(), APPLICATION_JSON, APPLICATION_JSON, transliterateInput,
+            requestOptions, Context.NONE);
     }
 }

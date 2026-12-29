@@ -23,13 +23,13 @@ public final class TransliterableScript extends LanguageScript {
      * @param code the code value to set.
      * @param name the name value to set.
      * @param nativeName the nativeName value to set.
-     * @param dir the dir value to set.
+     * @param directionality the directionality value to set.
      * @param toScripts the toScripts value to set.
      */
     @Generated
-    private TransliterableScript(String code, String name, String nativeName, LanguageDirectionality dir,
+    private TransliterableScript(String code, String name, String nativeName, LanguageDirectionality directionality,
         List<LanguageScript> toScripts) {
-        super(code, name, nativeName, dir);
+        super(code, name, nativeName, directionality);
         this.toScripts = toScripts;
     }
 
@@ -43,7 +43,7 @@ public final class TransliterableScript extends LanguageScript {
         jsonWriter.writeStringField("code", getCode());
         jsonWriter.writeStringField("name", getName());
         jsonWriter.writeStringField("nativeName", getNativeName());
-        jsonWriter.writeStringField("dir", getDir() == null ? null : getDir().toString());
+        jsonWriter.writeStringField("dir", getDirectionality() == null ? null : getDirectionality().toString());
         jsonWriter.writeArrayField("toScripts", this.toScripts, (writer, element) -> writer.writeJson(element));
         return jsonWriter.writeEndObject();
     }
@@ -63,7 +63,7 @@ public final class TransliterableScript extends LanguageScript {
             String code = null;
             String name = null;
             String nativeName = null;
-            LanguageDirectionality dir = null;
+            LanguageDirectionality directionality = null;
             List<LanguageScript> toScripts = null;
             while (reader.nextToken() != JsonToken.END_OBJECT) {
                 String fieldName = reader.getFieldName();
@@ -75,14 +75,14 @@ public final class TransliterableScript extends LanguageScript {
                 } else if ("nativeName".equals(fieldName)) {
                     nativeName = reader.getString();
                 } else if ("dir".equals(fieldName)) {
-                    dir = LanguageDirectionality.fromString(reader.getString());
+                    directionality = LanguageDirectionality.fromString(reader.getString());
                 } else if ("toScripts".equals(fieldName)) {
                     toScripts = reader.readArray(reader1 -> LanguageScript.fromJson(reader1));
                 } else {
                     reader.skipChildren();
                 }
             }
-            return new TransliterableScript(code, name, nativeName, dir, toScripts);
+            return new TransliterableScript(code, name, nativeName, directionality, toScripts);
         });
     }
 
