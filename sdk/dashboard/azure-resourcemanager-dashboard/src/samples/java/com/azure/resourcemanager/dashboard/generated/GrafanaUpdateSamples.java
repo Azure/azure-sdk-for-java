@@ -6,7 +6,7 @@ package com.azure.resourcemanager.dashboard.generated;
 
 import com.azure.resourcemanager.dashboard.models.ApiKey;
 import com.azure.resourcemanager.dashboard.models.AzureMonitorWorkspaceIntegration;
-import com.azure.resourcemanager.dashboard.models.DeterministicOutboundIP;
+import com.azure.resourcemanager.dashboard.models.DeterministicOutboundIp;
 import com.azure.resourcemanager.dashboard.models.EnterpriseConfigurations;
 import com.azure.resourcemanager.dashboard.models.GrafanaConfigurations;
 import com.azure.resourcemanager.dashboard.models.GrafanaIntegrations;
@@ -18,7 +18,7 @@ import com.azure.resourcemanager.dashboard.models.ResourceSku;
 import com.azure.resourcemanager.dashboard.models.Security;
 import com.azure.resourcemanager.dashboard.models.Smtp;
 import com.azure.resourcemanager.dashboard.models.Snapshots;
-import com.azure.resourcemanager.dashboard.models.StartTLSPolicy;
+import com.azure.resourcemanager.dashboard.models.StartTlsPolicy;
 import com.azure.resourcemanager.dashboard.models.UnifiedAlertingScreenshots;
 import com.azure.resourcemanager.dashboard.models.Users;
 import java.util.Arrays;
@@ -45,7 +45,7 @@ public final class GrafanaUpdateSamples {
             .withTags(mapOf("Environment", "Dev 2"))
             .withSku(new ResourceSku().withName("Standard"))
             .withProperties(new ManagedGrafanaPropertiesUpdateParameters().withApiKey(ApiKey.ENABLED)
-                .withDeterministicOutboundIP(DeterministicOutboundIP.ENABLED)
+                .withDeterministicOutboundIp(DeterministicOutboundIp.ENABLED)
                 .withGrafanaIntegrations(new GrafanaIntegrations().withAzureMonitorWorkspaceIntegrations(
                     Arrays.asList(new AzureMonitorWorkspaceIntegration().withAzureMonitorWorkspaceResourceId(
                         "/subscriptions/00000000-0000-0000-0000-000000000000/resourcegroups/myResourceGroup/providers/microsoft.monitor/accounts/myAzureMonitorWorkspace"))))
@@ -58,7 +58,7 @@ public final class GrafanaUpdateSamples {
                         .withPassword("fakeTokenPlaceholder")
                         .withFromAddress("test@sendemail.com")
                         .withFromName("emailsender")
-                        .withStartTLSPolicy(StartTLSPolicy.OPPORTUNISTIC_START_TLS)
+                        .withStartTlsPolicy(StartTlsPolicy.OPPORTUNISTIC_START_TLS)
                         .withSkipVerify(true))
                     .withSnapshots(new Snapshots().withExternalEnabled(true))
                     .withUsers(new Users().withViewersCanEdit(true).withEditorsCanAdmin(true))

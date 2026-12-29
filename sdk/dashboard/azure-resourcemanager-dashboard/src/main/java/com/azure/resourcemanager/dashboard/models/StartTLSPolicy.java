@@ -11,47 +11,47 @@ import java.util.Collection;
  * The StartTLSPolicy setting of the SMTP configuration
  * https://pkg.go.dev/github.com/go-mail/mail#StartTLSPolicy.
  */
-public final class StartTLSPolicy extends ExpandableStringEnum<StartTLSPolicy> {
+public final class StartTlsPolicy extends ExpandableStringEnum<StartTlsPolicy> {
     /**
-     * Static value OpportunisticStartTLS for StartTLSPolicy.
+     * Static value OpportunisticStartTLS for StartTlsPolicy.
      */
-    public static final StartTLSPolicy OPPORTUNISTIC_START_TLS = fromString("OpportunisticStartTLS");
+    public static final StartTlsPolicy OPPORTUNISTIC_START_TLS = fromString("OpportunisticStartTLS");
 
     /**
-     * Static value MandatoryStartTLS for StartTLSPolicy.
+     * Static value MandatoryStartTLS for StartTlsPolicy.
      */
-    public static final StartTLSPolicy MANDATORY_START_TLS = fromString("MandatoryStartTLS");
+    public static final StartTlsPolicy MANDATORY_START_TLS = fromString("MandatoryStartTLS");
 
     /**
-     * Static value NoStartTLS for StartTLSPolicy.
+     * Static value NoStartTLS for StartTlsPolicy.
      */
-    public static final StartTLSPolicy NO_START_TLS = fromString("NoStartTLS");
+    public static final StartTlsPolicy NO_START_TLS = fromString("NoStartTLS");
 
     /**
-     * Creates a new instance of StartTLSPolicy value.
+     * Creates a new instance of StartTlsPolicy value.
      * 
      * @deprecated Use the {@link #fromString(String)} factory method.
      */
     @Deprecated
-    public StartTLSPolicy() {
+    public StartTlsPolicy() {
     }
 
     /**
-     * Creates or finds a StartTLSPolicy from its string representation.
+     * Creates or finds a StartTlsPolicy from its string representation.
      * 
      * @param name a name to look for.
-     * @return the corresponding StartTLSPolicy.
+     * @return the corresponding StartTlsPolicy.
      */
-    public static StartTLSPolicy fromString(String name) {
-        return fromString(name, StartTLSPolicy.class);
+    public static StartTlsPolicy fromString(String name) {
+        return fromString(name, StartTlsPolicy.class);
     }
 
     /**
-     * Gets known StartTLSPolicy values.
+     * Gets known StartTlsPolicy values.
      * 
-     * @return known StartTLSPolicy values.
+     * @return known StartTlsPolicy values.
      */
-    public static Collection<StartTLSPolicy> values() {
-        return values(StartTLSPolicy.class);
+    public static Collection<StartTlsPolicy> values() {
+        return values(StartTlsPolicy.class);
     }
 }

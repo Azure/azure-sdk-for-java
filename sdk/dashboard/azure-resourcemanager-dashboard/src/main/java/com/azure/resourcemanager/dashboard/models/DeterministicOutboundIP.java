@@ -8,44 +8,44 @@ import com.azure.core.util.ExpandableStringEnum;
 import java.util.Collection;
 
 /**
- * Defines values for DeterministicOutboundIP.
+ * Defines values for DeterministicOutboundIp.
  */
-public final class DeterministicOutboundIP extends ExpandableStringEnum<DeterministicOutboundIP> {
+public final class DeterministicOutboundIp extends ExpandableStringEnum<DeterministicOutboundIp> {
     /**
-     * Static value Disabled for DeterministicOutboundIP.
+     * Static value Disabled for DeterministicOutboundIp.
      */
-    public static final DeterministicOutboundIP DISABLED = fromString("Disabled");
+    public static final DeterministicOutboundIp DISABLED = fromString("Disabled");
 
     /**
-     * Static value Enabled for DeterministicOutboundIP.
+     * Static value Enabled for DeterministicOutboundIp.
      */
-    public static final DeterministicOutboundIP ENABLED = fromString("Enabled");
+    public static final DeterministicOutboundIp ENABLED = fromString("Enabled");
 
     /**
-     * Creates a new instance of DeterministicOutboundIP value.
+     * Creates a new instance of DeterministicOutboundIp value.
      * 
      * @deprecated Use the {@link #fromString(String)} factory method.
      */
     @Deprecated
-    public DeterministicOutboundIP() {
+    public DeterministicOutboundIp() {
     }
 
     /**
-     * Creates or finds a DeterministicOutboundIP from its string representation.
+     * Creates or finds a DeterministicOutboundIp from its string representation.
      * 
      * @param name a name to look for.
-     * @return the corresponding DeterministicOutboundIP.
+     * @return the corresponding DeterministicOutboundIp.
      */
-    public static DeterministicOutboundIP fromString(String name) {
-        return fromString(name, DeterministicOutboundIP.class);
+    public static DeterministicOutboundIp fromString(String name) {
+        return fromString(name, DeterministicOutboundIp.class);
     }
 
     /**
-     * Gets known DeterministicOutboundIP values.
+     * Gets known DeterministicOutboundIp values.
      * 
-     * @return known DeterministicOutboundIP values.
+     * @return known DeterministicOutboundIp values.
      */
-    public static Collection<DeterministicOutboundIP> values() {
-        return values(DeterministicOutboundIP.class);
+    public static Collection<DeterministicOutboundIp> values() {
+        return values(DeterministicOutboundIp.class);
     }
 }

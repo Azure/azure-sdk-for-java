@@ -258,13 +258,13 @@ public final class ManagedPrivateEndpointModelInner extends Resource {
     }
 
     /**
-     * Get the privateLinkServicePrivateIP property: The private IP of private endpoint after approval. This property is
+     * Get the privateLinkServicePrivateIp property: The private IP of private endpoint after approval. This property is
      * empty before connection is approved.
      * 
-     * @return the privateLinkServicePrivateIP value.
+     * @return the privateLinkServicePrivateIp value.
      */
-    public String privateLinkServicePrivateIP() {
-        return this.innerProperties() == null ? null : this.innerProperties().privateLinkServicePrivateIP();
+    public String privateLinkServicePrivateIp() {
+        return this.innerProperties() == null ? null : this.innerProperties().privateLinkServicePrivateIp();
     }
 
     /**

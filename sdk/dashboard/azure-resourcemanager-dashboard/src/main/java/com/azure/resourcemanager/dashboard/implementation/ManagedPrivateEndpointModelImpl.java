@@ -84,8 +84,8 @@ public final class ManagedPrivateEndpointModelImpl
         return this.innerModel().privateLinkServiceUrl();
     }
 
-    public String privateLinkServicePrivateIP() {
-        return this.innerModel().privateLinkServicePrivateIP();
+    public String privateLinkServicePrivateIp() {
+        return this.innerModel().privateLinkServicePrivateIp();
     }
 
     public Region region() {

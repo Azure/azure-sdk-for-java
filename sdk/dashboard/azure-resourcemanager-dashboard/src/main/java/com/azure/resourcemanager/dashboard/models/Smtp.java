@@ -52,7 +52,7 @@ public final class Smtp implements JsonSerializable<Smtp> {
      * The StartTLSPolicy setting of the SMTP configuration
      * https://pkg.go.dev/github.com/go-mail/mail#StartTLSPolicy
      */
-    private StartTLSPolicy startTLSPolicy;
+    private StartTlsPolicy startTlsPolicy;
 
     /*
      * Verify SSL for SMTP server. Default is false
@@ -195,24 +195,24 @@ public final class Smtp implements JsonSerializable<Smtp> {
     }
 
     /**
-     * Get the startTLSPolicy property: The StartTLSPolicy setting of the SMTP configuration
+     * Get the startTlsPolicy property: The StartTLSPolicy setting of the SMTP configuration
      * https://pkg.go.dev/github.com/go-mail/mail#StartTLSPolicy.
      * 
-     * @return the startTLSPolicy value.
+     * @return the startTlsPolicy value.
      */
-    public StartTLSPolicy startTLSPolicy() {
-        return this.startTLSPolicy;
+    public StartTlsPolicy startTlsPolicy() {
+        return this.startTlsPolicy;
     }
 
     /**
-     * Set the startTLSPolicy property: The StartTLSPolicy setting of the SMTP configuration
+     * Set the startTlsPolicy property: The StartTLSPolicy setting of the SMTP configuration
      * https://pkg.go.dev/github.com/go-mail/mail#StartTLSPolicy.
      * 
-     * @param startTLSPolicy the startTLSPolicy value to set.
+     * @param startTlsPolicy the startTlsPolicy value to set.
      * @return the Smtp object itself.
      */
-    public Smtp withStartTLSPolicy(StartTLSPolicy startTLSPolicy) {
-        this.startTLSPolicy = startTLSPolicy;
+    public Smtp withStartTlsPolicy(StartTlsPolicy startTlsPolicy) {
+        this.startTlsPolicy = startTlsPolicy;
         return this;
     }
 
@@ -251,7 +251,7 @@ public final class Smtp implements JsonSerializable<Smtp> {
         jsonWriter.writeStringField("fromAddress", this.fromAddress);
         jsonWriter.writeStringField("fromName", this.fromName);
         jsonWriter.writeStringField("startTLSPolicy",
-            this.startTLSPolicy == null ? null : this.startTLSPolicy.toString());
+            this.startTlsPolicy == null ? null : this.startTlsPolicy.toString());
         jsonWriter.writeBooleanField("skipVerify", this.skipVerify);
         return jsonWriter.writeEndObject();
     }
@@ -280,7 +280,7 @@ public final class Smtp implements JsonSerializable<Smtp> {
                 } else if ("fromName".equals(fieldName)) {
                     deserializedSmtp.fromName = reader.getString();
                 } else if ("startTLSPolicy".equals(fieldName)) {
-                    deserializedSmtp.startTLSPolicy = StartTLSPolicy.fromString(reader.getString());
+                    deserializedSmtp.startTlsPolicy = StartTlsPolicy.fromString(reader.getString());
                 } else if ("skipVerify".equals(fieldName)) {
                     deserializedSmtp.skipVerify = reader.getNullable(JsonReader::getBoolean);
                 } else {
