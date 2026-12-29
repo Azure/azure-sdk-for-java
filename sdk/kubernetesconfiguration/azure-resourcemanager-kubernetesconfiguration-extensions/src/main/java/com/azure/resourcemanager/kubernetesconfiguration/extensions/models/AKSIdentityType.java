@@ -10,47 +10,47 @@ import java.util.Collection;
 /**
  * The identity type.
  */
-public final class AKSIdentityType extends ExpandableStringEnum<AKSIdentityType> {
+public final class AksIdentityType extends ExpandableStringEnum<AksIdentityType> {
     /**
      * SystemAssigned identity.
      */
-    public static final AKSIdentityType SYSTEM_ASSIGNED = fromString("SystemAssigned");
+    public static final AksIdentityType SYSTEM_ASSIGNED = fromString("SystemAssigned");
 
     /**
      * UserAssigned identity.
      */
-    public static final AKSIdentityType USER_ASSIGNED = fromString("UserAssigned");
+    public static final AksIdentityType USER_ASSIGNED = fromString("UserAssigned");
 
     /**
      * Workload identity.
      */
-    public static final AKSIdentityType WORKLOAD = fromString("Workload");
+    public static final AksIdentityType WORKLOAD = fromString("Workload");
 
     /**
-     * Creates a new instance of AKSIdentityType value.
+     * Creates a new instance of AksIdentityType value.
      * 
      * @deprecated Use the {@link #fromString(String)} factory method.
      */
     @Deprecated
-    public AKSIdentityType() {
+    public AksIdentityType() {
     }
 
     /**
-     * Creates or finds a AKSIdentityType from its string representation.
+     * Creates or finds a AksIdentityType from its string representation.
      * 
      * @param name a name to look for.
-     * @return the corresponding AKSIdentityType.
+     * @return the corresponding AksIdentityType.
      */
-    public static AKSIdentityType fromString(String name) {
-        return fromString(name, AKSIdentityType.class);
+    public static AksIdentityType fromString(String name) {
+        return fromString(name, AksIdentityType.class);
     }
 
     /**
-     * Gets known AKSIdentityType values.
+     * Gets known AksIdentityType values.
      * 
-     * @return known AKSIdentityType values.
+     * @return known AksIdentityType values.
      */
-    public static Collection<AKSIdentityType> values() {
-        return values(AKSIdentityType.class);
+    public static Collection<AksIdentityType> values() {
+        return values(AksIdentityType.class);
     }
 }

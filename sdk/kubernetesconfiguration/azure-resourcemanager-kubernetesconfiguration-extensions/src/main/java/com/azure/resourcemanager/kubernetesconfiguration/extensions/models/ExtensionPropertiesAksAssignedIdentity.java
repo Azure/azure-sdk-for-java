@@ -29,7 +29,7 @@ public final class ExtensionPropertiesAksAssignedIdentity
     /*
      * The identity type.
      */
-    private AKSIdentityType type;
+    private AksIdentityType type;
 
     /*
      * The object ID of resource identity.
@@ -75,7 +75,7 @@ public final class ExtensionPropertiesAksAssignedIdentity
      * 
      * @return the type value.
      */
-    public AKSIdentityType type() {
+    public AksIdentityType type() {
         return this.type;
     }
 
@@ -85,7 +85,7 @@ public final class ExtensionPropertiesAksAssignedIdentity
      * @param type the type value to set.
      * @return the ExtensionPropertiesAksAssignedIdentity object itself.
      */
-    public ExtensionPropertiesAksAssignedIdentity withType(AKSIdentityType type) {
+    public ExtensionPropertiesAksAssignedIdentity withType(AksIdentityType type) {
         this.type = type;
         return this;
     }
@@ -181,7 +181,7 @@ public final class ExtensionPropertiesAksAssignedIdentity
                         deserializedExtensionPropertiesAksAssignedIdentity.tenantId = reader.getString();
                     } else if ("type".equals(fieldName)) {
                         deserializedExtensionPropertiesAksAssignedIdentity.type
-                            = AKSIdentityType.fromString(reader.getString());
+                            = AksIdentityType.fromString(reader.getString());
                     } else if ("objectId".equals(fieldName)) {
                         deserializedExtensionPropertiesAksAssignedIdentity.objectId = reader.getString();
                     } else if ("clientId".equals(fieldName)) {
