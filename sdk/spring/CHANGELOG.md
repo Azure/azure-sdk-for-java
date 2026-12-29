@@ -1,4 +1,6 @@
 # Release History
+# (Unreleased)
+Upgrade Spring Boot dependencies version to 4.2.1 and Spring Cloud dependencies version to 2026.0.1
 
 ## 7.6.0 (2026-12-23)
 - This release is compatible with Spring Boot 4.0.0-4.2.0. (Note: 4.2.x (x>0) should be supported, but they aren't tested with this release.)
