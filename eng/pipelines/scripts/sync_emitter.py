@@ -248,10 +248,14 @@ def resolve_dependency_versions_to_latest() -> None:
 
 
 def fetch_specs_dev_dependencies() -> dict:
-    remote_ref = subprocess.check_output(
-        ["git", "ls-remote", SPECS_REPO_GIT_URL, "refs/heads/main"],
-        text=True,
-    ).strip()
+    try:
+        remote_ref = subprocess.check_output(
+            ["git", "ls-remote", SPECS_REPO_GIT_URL, "refs/heads/main"],
+            text=True,
+            timeout=30,
+        ).strip()
+    except subprocess.TimeoutExpired as exception:
+        raise RuntimeError("Timed out resolving Azure/azure-rest-api-specs main") from exception
     if not remote_ref:
         raise RuntimeError("Failed to resolve Azure/azure-rest-api-specs main")
     commit = remote_ref.split()[0]
