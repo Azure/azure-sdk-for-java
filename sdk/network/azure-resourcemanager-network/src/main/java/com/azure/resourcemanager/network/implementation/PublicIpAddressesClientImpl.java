@@ -111,35 +111,6 @@ public final class PublicIpAddressesClientImpl implements InnerSupportsGet<Publi
             Context context);
 
         @Headers({ "Content-Type: application/json" })
-        @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Compute/virtualMachineScaleSets/{virtualMachineScaleSetName}/virtualMachines/{virtualmachineIndex}/networkInterfaces/{networkInterfaceName}/ipconfigurations/{ipConfigurationName}/publicipaddresses/{publicIpAddressName}")
-        @ExpectedResponses({ 200 })
-        @UnexpectedResponseExceptionType(ManagementException.class)
-        Mono<Response<PublicIpAddressInner>> getVirtualMachineScaleSetPublicIpAddress(
-            @HostParam("endpoint") String endpoint, @QueryParam("api-version") String apiVersion,
-            @PathParam("subscriptionId") String subscriptionId,
-            @PathParam("resourceGroupName") String resourceGroupName,
-            @PathParam("virtualMachineScaleSetName") String virtualMachineScaleSetName,
-            @PathParam("virtualmachineIndex") String virtualmachineIndex,
-            @PathParam("networkInterfaceName") String networkInterfaceName,
-            @PathParam("ipConfigurationName") String ipConfigurationName,
-            @PathParam("publicIpAddressName") String publicIpAddressName, @QueryParam("$expand") String expand,
-            @HeaderParam("Accept") String accept, Context context);
-
-        @Headers({ "Content-Type: application/json" })
-        @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Compute/virtualMachineScaleSets/{virtualMachineScaleSetName}/virtualMachines/{virtualmachineIndex}/networkInterfaces/{networkInterfaceName}/ipconfigurations/{ipConfigurationName}/publicipaddresses")
-        @ExpectedResponses({ 200 })
-        @UnexpectedResponseExceptionType(ManagementException.class)
-        Mono<Response<PublicIpAddressListResult>> listVirtualMachineScaleSetVMPublicIpAddresses(
-            @HostParam("endpoint") String endpoint, @QueryParam("api-version") String apiVersion,
-            @PathParam("subscriptionId") String subscriptionId,
-            @PathParam("resourceGroupName") String resourceGroupName,
-            @PathParam("virtualMachineScaleSetName") String virtualMachineScaleSetName,
-            @PathParam("virtualmachineIndex") String virtualmachineIndex,
-            @PathParam("networkInterfaceName") String networkInterfaceName,
-            @PathParam("ipConfigurationName") String ipConfigurationName, @HeaderParam("Accept") String accept,
-            Context context);
-
-        @Headers({ "Content-Type: application/json" })
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Network/publicIPAddresses/{publicIpAddressName}")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
@@ -227,17 +198,6 @@ public final class PublicIpAddressesClientImpl implements InnerSupportsGet<Publi
             @BodyParam("application/json") DisassociateCloudServicePublicIpRequest parameters, Context context);
 
         @Headers({ "Content-Type: application/json" })
-        @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/microsoft.Compute/cloudServices/{cloudServiceName}/publicipaddresses")
-        @ExpectedResponses({ 200 })
-        @UnexpectedResponseExceptionType(ManagementException.class)
-        Mono<Response<PublicIpAddressListResult>> listCloudServicePublicIpAddresses(
-            @HostParam("endpoint") String endpoint, @QueryParam("api-version") String apiVersion,
-            @PathParam("subscriptionId") String subscriptionId,
-            @PathParam("resourceGroupName") String resourceGroupName,
-            @PathParam("cloudServiceName") String cloudServiceName, @HeaderParam("Accept") String accept,
-            Context context);
-
-        @Headers({ "Content-Type: application/json" })
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Compute/virtualMachineScaleSets/{virtualMachineScaleSetName}/publicipaddresses")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
@@ -249,18 +209,50 @@ public final class PublicIpAddressesClientImpl implements InnerSupportsGet<Publi
             @HeaderParam("Accept") String accept, Context context);
 
         @Headers({ "Content-Type: application/json" })
-        @Get("{nextLink}")
+        @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Compute/virtualMachineScaleSets/{virtualMachineScaleSetName}/virtualMachines/{virtualmachineIndex}/networkInterfaces/{networkInterfaceName}/ipconfigurations/{ipConfigurationName}/publicipaddresses/{publicIpAddressName}")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Mono<Response<PublicIpAddressListResult>> listCloudServiceRoleInstancePublicIpAddressesNext(
-            @PathParam(value = "nextLink", encoded = true) String nextLink, @HostParam("endpoint") String endpoint,
+        Mono<Response<PublicIpAddressInner>> getVirtualMachineScaleSetPublicIpAddress(
+            @HostParam("endpoint") String endpoint, @QueryParam("api-version") String apiVersion,
+            @PathParam("subscriptionId") String subscriptionId,
+            @PathParam("resourceGroupName") String resourceGroupName,
+            @PathParam("virtualMachineScaleSetName") String virtualMachineScaleSetName,
+            @PathParam("virtualmachineIndex") String virtualmachineIndex,
+            @PathParam("networkInterfaceName") String networkInterfaceName,
+            @PathParam("ipConfigurationName") String ipConfigurationName,
+            @PathParam("publicIpAddressName") String publicIpAddressName, @QueryParam("$expand") String expand,
             @HeaderParam("Accept") String accept, Context context);
+
+        @Headers({ "Content-Type: application/json" })
+        @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Compute/virtualMachineScaleSets/{virtualMachineScaleSetName}/virtualMachines/{virtualmachineIndex}/networkInterfaces/{networkInterfaceName}/ipconfigurations/{ipConfigurationName}/publicipaddresses")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(ManagementException.class)
+        Mono<Response<PublicIpAddressListResult>> listVirtualMachineScaleSetVMPublicIpAddresses(
+            @HostParam("endpoint") String endpoint, @QueryParam("api-version") String apiVersion,
+            @PathParam("subscriptionId") String subscriptionId,
+            @PathParam("resourceGroupName") String resourceGroupName,
+            @PathParam("virtualMachineScaleSetName") String virtualMachineScaleSetName,
+            @PathParam("virtualmachineIndex") String virtualmachineIndex,
+            @PathParam("networkInterfaceName") String networkInterfaceName,
+            @PathParam("ipConfigurationName") String ipConfigurationName, @HeaderParam("Accept") String accept,
+            Context context);
+
+        @Headers({ "Content-Type: application/json" })
+        @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/microsoft.Compute/cloudServices/{cloudServiceName}/publicipaddresses")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(ManagementException.class)
+        Mono<Response<PublicIpAddressListResult>> listCloudServicePublicIpAddresses(
+            @HostParam("endpoint") String endpoint, @QueryParam("api-version") String apiVersion,
+            @PathParam("subscriptionId") String subscriptionId,
+            @PathParam("resourceGroupName") String resourceGroupName,
+            @PathParam("cloudServiceName") String cloudServiceName, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Headers({ "Content-Type: application/json" })
         @Get("{nextLink}")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Mono<Response<PublicIpAddressListResult>> listVirtualMachineScaleSetVMPublicIpAddressesNext(
+        Mono<Response<PublicIpAddressListResult>> listCloudServiceRoleInstancePublicIpAddressesNext(
             @PathParam(value = "nextLink", encoded = true) String nextLink, @HostParam("endpoint") String endpoint,
             @HeaderParam("Accept") String accept, Context context);
 
@@ -284,7 +276,7 @@ public final class PublicIpAddressesClientImpl implements InnerSupportsGet<Publi
         @Get("{nextLink}")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Mono<Response<PublicIpAddressListResult>> listCloudServicePublicIpAddressesNext(
+        Mono<Response<PublicIpAddressListResult>> listVirtualMachineScaleSetPublicIpAddressesNext(
             @PathParam(value = "nextLink", encoded = true) String nextLink, @HostParam("endpoint") String endpoint,
             @HeaderParam("Accept") String accept, Context context);
 
@@ -292,12 +284,20 @@ public final class PublicIpAddressesClientImpl implements InnerSupportsGet<Publi
         @Get("{nextLink}")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Mono<Response<PublicIpAddressListResult>> listVirtualMachineScaleSetPublicIpAddressesNext(
+        Mono<Response<PublicIpAddressListResult>> listVirtualMachineScaleSetVMPublicIpAddressesNext(
+            @PathParam(value = "nextLink", encoded = true) String nextLink, @HostParam("endpoint") String endpoint,
+            @HeaderParam("Accept") String accept, Context context);
+
+        @Headers({ "Content-Type: application/json" })
+        @Get("{nextLink}")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(ManagementException.class)
+        Mono<Response<PublicIpAddressListResult>> listCloudServicePublicIpAddressesNext(
             @PathParam(value = "nextLink", encoded = true) String nextLink, @HostParam("endpoint") String endpoint,
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    private static final String TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE = "2026-05-01";
+    private static final String TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE = "2026-07-01";
 
     private static final String APPLICATION_JSON = "application/json";
 
@@ -343,7 +343,7 @@ public final class PublicIpAddressesClientImpl implements InnerSupportsGet<Publi
             return Mono.error(validationError);
         }
         return withContext(context -> service.getCloudServicePublicIpAddress(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, cloudServiceName,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, cloudServiceName,
             roleInstanceName, networkInterfaceName, ipConfigurationName, publicIpAddressName, expand, APPLICATION_JSON,
             context), () -> this.client.getContext());
     }
@@ -392,7 +392,7 @@ public final class PublicIpAddressesClientImpl implements InnerSupportsGet<Publi
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.getCloudServicePublicIpAddress(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.getCloudServicePublicIpAddress(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, cloudServiceName, roleInstanceName,
             networkInterfaceName, ipConfigurationName, publicIpAddressName, expand, APPLICATION_JSON, context);
     }
@@ -466,7 +466,7 @@ public final class PublicIpAddressesClientImpl implements InnerSupportsGet<Publi
         return withContext(
             context -> service
                 .listCloudServiceRoleInstancePublicIpAddresses(this.client.getEndpoint(),
-                    TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+                    TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
                     cloudServiceName, roleInstanceName, networkInterfaceName, ipConfigurationName, APPLICATION_JSON,
                     context)
                 .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
@@ -513,7 +513,7 @@ public final class PublicIpAddressesClientImpl implements InnerSupportsGet<Publi
         }
         context = this.client.mergeContext(context);
         return service.listCloudServiceRoleInstancePublicIpAddresses(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, cloudServiceName,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, cloudServiceName,
             roleInstanceName, networkInterfaceName, ipConfigurationName, APPLICATION_JSON, context)
             .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
@@ -568,6 +568,1189 @@ public final class PublicIpAddressesClientImpl implements InnerSupportsGet<Publi
         Context context) {
         return new PagedIterable<>(listCloudServiceRoleInstancePublicIpAddressesAsync(resourceGroupName,
             cloudServiceName, roleInstanceName, networkInterfaceName, ipConfigurationName, context));
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<Response<PublicIpAddressInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
+        String publicIpAddressName, String expand) {
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(publicIpAddressName, "publicIpAddressName")) != null) {
+            return Mono.error(validationError);
+        }
+        return withContext(context -> service.getByResourceGroup(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            publicIpAddressName, expand, APPLICATION_JSON, context), () -> this.client.getContext());
+    }
+
+    /**
+     * Gets the specified public IP address in a specified resource group.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param publicIpAddressName The name of the public IP address.
+     * @param expand Expands referenced resources.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the specified public IP address in a specified resource group along with {@link Response} on successful
+     * completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<Response<PublicIpAddressInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
+        String publicIpAddressName, String expand, Context context) {
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(publicIpAddressName, "publicIpAddressName")) != null) {
+            return Mono.error(validationError);
+        }
+        context = this.client.mergeContext(context);
+        return service.getByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, publicIpAddressName, expand, APPLICATION_JSON, context);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<PublicIpAddressInner> getByResourceGroupAsync(String resourceGroupName, String publicIpAddressName) {
+        final String expand = null;
+        return getByResourceGroupWithResponseAsync(resourceGroupName, publicIpAddressName, expand)
+            .flatMap(res -> Mono.justOrEmpty(res.getValue()));
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Response<PublicIpAddressInner> getByResourceGroupWithResponse(String resourceGroupName,
+        String publicIpAddressName, String expand, Context context) {
+        return getByResourceGroupWithResponseAsync(resourceGroupName, publicIpAddressName, expand, context).block();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public PublicIpAddressInner getByResourceGroup(String resourceGroupName, String publicIpAddressName) {
+        final String expand = null;
+        return getByResourceGroupWithResponse(resourceGroupName, publicIpAddressName, expand, Context.NONE).getValue();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
+        String publicIpAddressName, PublicIpAddressInner parameters) {
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(publicIpAddressName, "publicIpAddressName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
+        } else {
+            parameters.validate();
+        }
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            publicIpAddressName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
+    }
+
+    /**
+     * Creates or updates a static or dynamic public IP address.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param publicIpAddressName The name of the public IP address.
+     * @param parameters Parameters supplied to the create or update public IP address operation.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return public IP address resource along with {@link Response} on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
+        String publicIpAddressName, PublicIpAddressInner parameters, Context context) {
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(publicIpAddressName, "publicIpAddressName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
+        } else {
+            parameters.validate();
+        }
+        context = this.client.mergeContext(context);
+        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, publicIpAddressName, APPLICATION_JSON, APPLICATION_JSON,
+            parameters, context);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public PollerFlux<PollResult<PublicIpAddressInner>, PublicIpAddressInner> beginCreateOrUpdateAsync(
+        String resourceGroupName, String publicIpAddressName, PublicIpAddressInner parameters) {
+        Mono<Response<Flux<ByteBuffer>>> mono
+            = createOrUpdateWithResponseAsync(resourceGroupName, publicIpAddressName, parameters);
+        return this.client.<PublicIpAddressInner, PublicIpAddressInner>getLroResult(mono, this.client.getHttpPipeline(),
+            PublicIpAddressInner.class, PublicIpAddressInner.class, this.client.getContext());
+    }
+
+    /**
+     * Creates or updates a static or dynamic public IP address.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param publicIpAddressName The name of the public IP address.
+     * @param parameters Parameters supplied to the create or update public IP address operation.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of public IP address resource.
+     */
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    private PollerFlux<PollResult<PublicIpAddressInner>, PublicIpAddressInner> beginCreateOrUpdateAsync(
+        String resourceGroupName, String publicIpAddressName, PublicIpAddressInner parameters, Context context) {
+        context = this.client.mergeContext(context);
+        Mono<Response<Flux<ByteBuffer>>> mono
+            = createOrUpdateWithResponseAsync(resourceGroupName, publicIpAddressName, parameters, context);
+        return this.client.<PublicIpAddressInner, PublicIpAddressInner>getLroResult(mono, this.client.getHttpPipeline(),
+            PublicIpAddressInner.class, PublicIpAddressInner.class, context);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public SyncPoller<PollResult<PublicIpAddressInner>, PublicIpAddressInner>
+        beginCreateOrUpdate(String resourceGroupName, String publicIpAddressName, PublicIpAddressInner parameters) {
+        return this.beginCreateOrUpdateAsync(resourceGroupName, publicIpAddressName, parameters).getSyncPoller();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public SyncPoller<PollResult<PublicIpAddressInner>, PublicIpAddressInner> beginCreateOrUpdate(
+        String resourceGroupName, String publicIpAddressName, PublicIpAddressInner parameters, Context context) {
+        return this.beginCreateOrUpdateAsync(resourceGroupName, publicIpAddressName, parameters, context)
+            .getSyncPoller();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<PublicIpAddressInner> createOrUpdateAsync(String resourceGroupName, String publicIpAddressName,
+        PublicIpAddressInner parameters) {
+        return beginCreateOrUpdateAsync(resourceGroupName, publicIpAddressName, parameters).last()
+            .flatMap(this.client::getLroFinalResultOrError);
+    }
+
+    /**
+     * Creates or updates a static or dynamic public IP address.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param publicIpAddressName The name of the public IP address.
+     * @param parameters Parameters supplied to the create or update public IP address operation.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return public IP address resource on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<PublicIpAddressInner> createOrUpdateAsync(String resourceGroupName, String publicIpAddressName,
+        PublicIpAddressInner parameters, Context context) {
+        return beginCreateOrUpdateAsync(resourceGroupName, publicIpAddressName, parameters, context).last()
+            .flatMap(this.client::getLroFinalResultOrError);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public PublicIpAddressInner createOrUpdate(String resourceGroupName, String publicIpAddressName,
+        PublicIpAddressInner parameters) {
+        return createOrUpdateAsync(resourceGroupName, publicIpAddressName, parameters).block();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public PublicIpAddressInner createOrUpdate(String resourceGroupName, String publicIpAddressName,
+        PublicIpAddressInner parameters, Context context) {
+        return createOrUpdateAsync(resourceGroupName, publicIpAddressName, parameters, context).block();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<Response<PublicIpAddressInner>> updateTagsWithResponseAsync(String resourceGroupName,
+        String publicIpAddressName, TagsObject parameters) {
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(publicIpAddressName, "publicIpAddressName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
+        } else {
+            parameters.validate();
+        }
+        return withContext(context -> service.updateTags(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            publicIpAddressName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
+    }
+
+    /**
+     * Updates public IP address tags.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param publicIpAddressName The name of the public IP address.
+     * @param parameters Parameters supplied to update public IP address tags.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return public IP address resource along with {@link Response} on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<Response<PublicIpAddressInner>> updateTagsWithResponseAsync(String resourceGroupName,
+        String publicIpAddressName, TagsObject parameters, Context context) {
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(publicIpAddressName, "publicIpAddressName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
+        } else {
+            parameters.validate();
+        }
+        context = this.client.mergeContext(context);
+        return service.updateTags(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, publicIpAddressName, APPLICATION_JSON, APPLICATION_JSON,
+            parameters, context);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<PublicIpAddressInner> updateTagsAsync(String resourceGroupName, String publicIpAddressName,
+        TagsObject parameters) {
+        return updateTagsWithResponseAsync(resourceGroupName, publicIpAddressName, parameters)
+            .flatMap(res -> Mono.justOrEmpty(res.getValue()));
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Response<PublicIpAddressInner> updateTagsWithResponse(String resourceGroupName, String publicIpAddressName,
+        TagsObject parameters, Context context) {
+        return updateTagsWithResponseAsync(resourceGroupName, publicIpAddressName, parameters, context).block();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public PublicIpAddressInner updateTags(String resourceGroupName, String publicIpAddressName,
+        TagsObject parameters) {
+        return updateTagsWithResponse(resourceGroupName, publicIpAddressName, parameters, Context.NONE).getValue();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
+        String publicIpAddressName) {
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(publicIpAddressName, "publicIpAddressName")) != null) {
+            return Mono.error(validationError);
+        }
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
+                this.client.getSubscriptionId(), resourceGroupName, publicIpAddressName, context),
+            () -> this.client.getContext());
+    }
+
+    /**
+     * Deletes the specified public IP address.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param publicIpAddressName The name of the public IP address.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link Response} on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
+        String publicIpAddressName, Context context) {
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(publicIpAddressName, "publicIpAddressName")) != null) {
+            return Mono.error(validationError);
+        }
+        context = this.client.mergeContext(context);
+        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, publicIpAddressName, context);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public PollerFlux<PollResult<Void>, Void> beginDeleteAsync(String resourceGroupName, String publicIpAddressName) {
+        Mono<Response<Flux<ByteBuffer>>> mono = deleteWithResponseAsync(resourceGroupName, publicIpAddressName);
+        return this.client.<Void, Void>getLroResult(mono, this.client.getHttpPipeline(), Void.class, Void.class,
+            this.client.getContext());
+    }
+
+    /**
+     * Deletes the specified public IP address.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param publicIpAddressName The name of the public IP address.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of long-running operation.
+     */
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    private PollerFlux<PollResult<Void>, Void> beginDeleteAsync(String resourceGroupName, String publicIpAddressName,
+        Context context) {
+        context = this.client.mergeContext(context);
+        Mono<Response<Flux<ByteBuffer>>> mono
+            = deleteWithResponseAsync(resourceGroupName, publicIpAddressName, context);
+        return this.client.<Void, Void>getLroResult(mono, this.client.getHttpPipeline(), Void.class, Void.class,
+            context);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String publicIpAddressName) {
+        return this.beginDeleteAsync(resourceGroupName, publicIpAddressName).getSyncPoller();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String publicIpAddressName,
+        Context context) {
+        return this.beginDeleteAsync(resourceGroupName, publicIpAddressName, context).getSyncPoller();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<Void> deleteAsync(String resourceGroupName, String publicIpAddressName) {
+        return beginDeleteAsync(resourceGroupName, publicIpAddressName).last()
+            .flatMap(this.client::getLroFinalResultOrError);
+    }
+
+    /**
+     * Deletes the specified public IP address.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param publicIpAddressName The name of the public IP address.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return A {@link Mono} that completes when a successful response is received.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<Void> deleteAsync(String resourceGroupName, String publicIpAddressName, Context context) {
+        return beginDeleteAsync(resourceGroupName, publicIpAddressName, context).last()
+            .flatMap(this.client::getLroFinalResultOrError);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public void delete(String resourceGroupName, String publicIpAddressName) {
+        deleteAsync(resourceGroupName, publicIpAddressName).block();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public void delete(String resourceGroupName, String publicIpAddressName, Context context) {
+        deleteAsync(resourceGroupName, publicIpAddressName, context).block();
+    }
+
+    /**
+     * Gets all public IP addresses in a resource group.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return all public IP addresses in a resource group along with {@link PagedResponse} on successful completion of
+     * {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<PagedResponse<PublicIpAddressInner>> listByResourceGroupSinglePageAsync(String resourceGroupName) {
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
+        }
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
+                    this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
+    }
+
+    /**
+     * Gets all public IP addresses in a resource group.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return all public IP addresses in a resource group along with {@link PagedResponse} on successful completion of
+     * {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<PagedResponse<PublicIpAddressInner>> listByResourceGroupSinglePageAsync(String resourceGroupName,
+        Context context) {
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
+        }
+        context = this.client.mergeContext(context);
+        return service
+            .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
+                this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.COLLECTION)
+    public PagedFlux<PublicIpAddressInner> listByResourceGroupAsync(String resourceGroupName) {
+        return new PagedFlux<>(() -> listByResourceGroupSinglePageAsync(resourceGroupName),
+            nextLink -> listNextSinglePageAsync(nextLink));
+    }
+
+    /**
+     * Gets all public IP addresses in a resource group.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return all public IP addresses in a resource group as paginated response with {@link PagedFlux}.
+     */
+    @ServiceMethod(returns = ReturnType.COLLECTION)
+    private PagedFlux<PublicIpAddressInner> listByResourceGroupAsync(String resourceGroupName, Context context) {
+        return new PagedFlux<>(() -> listByResourceGroupSinglePageAsync(resourceGroupName, context),
+            nextLink -> listNextSinglePageAsync(nextLink, context));
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.COLLECTION)
+    public PagedIterable<PublicIpAddressInner> listByResourceGroup(String resourceGroupName) {
+        return new PagedIterable<>(listByResourceGroupAsync(resourceGroupName));
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.COLLECTION)
+    public PagedIterable<PublicIpAddressInner> listByResourceGroup(String resourceGroupName, Context context) {
+        return new PagedIterable<>(listByResourceGroupAsync(resourceGroupName, context));
+    }
+
+    /**
+     * Gets all the public IP addresses in a subscription.
+     * 
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return all the public IP addresses in a subscription along with {@link PagedResponse} on successful completion
+     * of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<PagedResponse<PublicIpAddressInner>> listSinglePageAsync() {
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(),
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
+    }
+
+    /**
+     * Gets all the public IP addresses in a subscription.
+     * 
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return all the public IP addresses in a subscription along with {@link PagedResponse} on successful completion
+     * of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<PagedResponse<PublicIpAddressInner>> listSinglePageAsync(Context context) {
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
+        context = this.client.mergeContext(context);
+        return service
+            .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(),
+                APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.COLLECTION)
+    public PagedFlux<PublicIpAddressInner> listAsync() {
+        return new PagedFlux<>(() -> listSinglePageAsync(), nextLink -> listAllNextSinglePageAsync(nextLink));
+    }
+
+    /**
+     * Gets all the public IP addresses in a subscription.
+     * 
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return all the public IP addresses in a subscription as paginated response with {@link PagedFlux}.
+     */
+    @ServiceMethod(returns = ReturnType.COLLECTION)
+    private PagedFlux<PublicIpAddressInner> listAsync(Context context) {
+        return new PagedFlux<>(() -> listSinglePageAsync(context),
+            nextLink -> listAllNextSinglePageAsync(nextLink, context));
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.COLLECTION)
+    public PagedIterable<PublicIpAddressInner> list() {
+        return new PagedIterable<>(listAsync());
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.COLLECTION)
+    public PagedIterable<PublicIpAddressInner> list(Context context) {
+        return new PagedIterable<>(listAsync(context));
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<Response<Flux<ByteBuffer>>> ddosProtectionStatusWithResponseAsync(String resourceGroupName,
+        String publicIpAddressName) {
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(publicIpAddressName, "publicIpAddressName")) != null) {
+            return Mono.error(validationError);
+        }
+        return withContext(
+            context -> service.ddosProtectionStatus(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
+                this.client.getSubscriptionId(), resourceGroupName, publicIpAddressName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
+    }
+
+    /**
+     * Gets the Ddos Protection Status of a Public IP Address.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param publicIpAddressName The name of the public IP address.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the Ddos Protection Status of a Public IP Address along with {@link Response} on successful completion of
+     * {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<Response<Flux<ByteBuffer>>> ddosProtectionStatusWithResponseAsync(String resourceGroupName,
+        String publicIpAddressName, Context context) {
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(publicIpAddressName, "publicIpAddressName")) != null) {
+            return Mono.error(validationError);
+        }
+        context = this.client.mergeContext(context);
+        return service.ddosProtectionStatus(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, publicIpAddressName, APPLICATION_JSON, context);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public PollerFlux<PollResult<PublicIpDdosProtectionStatusResultInner>, PublicIpDdosProtectionStatusResultInner>
+        beginDdosProtectionStatusAsync(String resourceGroupName, String publicIpAddressName) {
+        Mono<Response<Flux<ByteBuffer>>> mono
+            = ddosProtectionStatusWithResponseAsync(resourceGroupName, publicIpAddressName);
+        return this.client
+            .<PublicIpDdosProtectionStatusResultInner, PublicIpDdosProtectionStatusResultInner>getLroResult(mono,
+                this.client.getHttpPipeline(), PublicIpDdosProtectionStatusResultInner.class,
+                PublicIpDdosProtectionStatusResultInner.class, this.client.getContext());
+    }
+
+    /**
+     * Gets the Ddos Protection Status of a Public IP Address.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param publicIpAddressName The name of the public IP address.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of the Ddos Protection Status of a Public IP Address.
+     */
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    private PollerFlux<PollResult<PublicIpDdosProtectionStatusResultInner>, PublicIpDdosProtectionStatusResultInner>
+        beginDdosProtectionStatusAsync(String resourceGroupName, String publicIpAddressName, Context context) {
+        context = this.client.mergeContext(context);
+        Mono<Response<Flux<ByteBuffer>>> mono
+            = ddosProtectionStatusWithResponseAsync(resourceGroupName, publicIpAddressName, context);
+        return this.client
+            .<PublicIpDdosProtectionStatusResultInner, PublicIpDdosProtectionStatusResultInner>getLroResult(mono,
+                this.client.getHttpPipeline(), PublicIpDdosProtectionStatusResultInner.class,
+                PublicIpDdosProtectionStatusResultInner.class, context);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public SyncPoller<PollResult<PublicIpDdosProtectionStatusResultInner>, PublicIpDdosProtectionStatusResultInner>
+        beginDdosProtectionStatus(String resourceGroupName, String publicIpAddressName) {
+        return this.beginDdosProtectionStatusAsync(resourceGroupName, publicIpAddressName).getSyncPoller();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public SyncPoller<PollResult<PublicIpDdosProtectionStatusResultInner>, PublicIpDdosProtectionStatusResultInner>
+        beginDdosProtectionStatus(String resourceGroupName, String publicIpAddressName, Context context) {
+        return this.beginDdosProtectionStatusAsync(resourceGroupName, publicIpAddressName, context).getSyncPoller();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<PublicIpDdosProtectionStatusResultInner> ddosProtectionStatusAsync(String resourceGroupName,
+        String publicIpAddressName) {
+        return beginDdosProtectionStatusAsync(resourceGroupName, publicIpAddressName).last()
+            .flatMap(this.client::getLroFinalResultOrError);
+    }
+
+    /**
+     * Gets the Ddos Protection Status of a Public IP Address.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param publicIpAddressName The name of the public IP address.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the Ddos Protection Status of a Public IP Address on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<PublicIpDdosProtectionStatusResultInner> ddosProtectionStatusAsync(String resourceGroupName,
+        String publicIpAddressName, Context context) {
+        return beginDdosProtectionStatusAsync(resourceGroupName, publicIpAddressName, context).last()
+            .flatMap(this.client::getLroFinalResultOrError);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public PublicIpDdosProtectionStatusResultInner ddosProtectionStatus(String resourceGroupName,
+        String publicIpAddressName) {
+        return ddosProtectionStatusAsync(resourceGroupName, publicIpAddressName).block();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public PublicIpDdosProtectionStatusResultInner ddosProtectionStatus(String resourceGroupName,
+        String publicIpAddressName, Context context) {
+        return ddosProtectionStatusAsync(resourceGroupName, publicIpAddressName, context).block();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<Response<Flux<ByteBuffer>>> reserveCloudServicePublicIpAddressWithResponseAsync(
+        String resourceGroupName, String publicIpAddressName, ReserveCloudServicePublicIpAddressRequest parameters) {
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(publicIpAddressName, "publicIpAddressName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
+        } else {
+            parameters.validate();
+        }
+        return withContext(
+            context -> service.reserveCloudServicePublicIpAddress(this.client.getEndpoint(),
+                TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+                publicIpAddressName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
+    }
+
+    /**
+     * Reserves the specified Cloud Service Public IP by switching its allocation method to Static. If rollback is
+     * requested, reverts the allocation method to Dynamic.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param publicIpAddressName The name of the public IP address.
+     * @param parameters Parameter that define which Public IP Address should be associated in place of given Public IP
+     * Address.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return public IP address resource along with {@link Response} on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<Response<Flux<ByteBuffer>>> reserveCloudServicePublicIpAddressWithResponseAsync(
+        String resourceGroupName, String publicIpAddressName, ReserveCloudServicePublicIpAddressRequest parameters,
+        Context context) {
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(publicIpAddressName, "publicIpAddressName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
+        } else {
+            parameters.validate();
+        }
+        context = this.client.mergeContext(context);
+        return service.reserveCloudServicePublicIpAddress(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            publicIpAddressName, APPLICATION_JSON, APPLICATION_JSON, parameters, context);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public PollerFlux<PollResult<PublicIpAddressInner>, PublicIpAddressInner>
+        beginReserveCloudServicePublicIpAddressAsync(String resourceGroupName, String publicIpAddressName,
+            ReserveCloudServicePublicIpAddressRequest parameters) {
+        Mono<Response<Flux<ByteBuffer>>> mono
+            = reserveCloudServicePublicIpAddressWithResponseAsync(resourceGroupName, publicIpAddressName, parameters);
+        return this.client.<PublicIpAddressInner, PublicIpAddressInner>getLroResult(mono, this.client.getHttpPipeline(),
+            PublicIpAddressInner.class, PublicIpAddressInner.class, this.client.getContext());
+    }
+
+    /**
+     * Reserves the specified Cloud Service Public IP by switching its allocation method to Static. If rollback is
+     * requested, reverts the allocation method to Dynamic.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param publicIpAddressName The name of the public IP address.
+     * @param parameters Parameter that define which Public IP Address should be associated in place of given Public IP
+     * Address.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of public IP address resource.
+     */
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    private PollerFlux<PollResult<PublicIpAddressInner>, PublicIpAddressInner>
+        beginReserveCloudServicePublicIpAddressAsync(String resourceGroupName, String publicIpAddressName,
+            ReserveCloudServicePublicIpAddressRequest parameters, Context context) {
+        context = this.client.mergeContext(context);
+        Mono<Response<Flux<ByteBuffer>>> mono = reserveCloudServicePublicIpAddressWithResponseAsync(resourceGroupName,
+            publicIpAddressName, parameters, context);
+        return this.client.<PublicIpAddressInner, PublicIpAddressInner>getLroResult(mono, this.client.getHttpPipeline(),
+            PublicIpAddressInner.class, PublicIpAddressInner.class, context);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public SyncPoller<PollResult<PublicIpAddressInner>, PublicIpAddressInner> beginReserveCloudServicePublicIpAddress(
+        String resourceGroupName, String publicIpAddressName, ReserveCloudServicePublicIpAddressRequest parameters) {
+        return this.beginReserveCloudServicePublicIpAddressAsync(resourceGroupName, publicIpAddressName, parameters)
+            .getSyncPoller();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public SyncPoller<PollResult<PublicIpAddressInner>, PublicIpAddressInner> beginReserveCloudServicePublicIpAddress(
+        String resourceGroupName, String publicIpAddressName, ReserveCloudServicePublicIpAddressRequest parameters,
+        Context context) {
+        return this
+            .beginReserveCloudServicePublicIpAddressAsync(resourceGroupName, publicIpAddressName, parameters, context)
+            .getSyncPoller();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<PublicIpAddressInner> reserveCloudServicePublicIpAddressAsync(String resourceGroupName,
+        String publicIpAddressName, ReserveCloudServicePublicIpAddressRequest parameters) {
+        return beginReserveCloudServicePublicIpAddressAsync(resourceGroupName, publicIpAddressName, parameters).last()
+            .flatMap(this.client::getLroFinalResultOrError);
+    }
+
+    /**
+     * Reserves the specified Cloud Service Public IP by switching its allocation method to Static. If rollback is
+     * requested, reverts the allocation method to Dynamic.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param publicIpAddressName The name of the public IP address.
+     * @param parameters Parameter that define which Public IP Address should be associated in place of given Public IP
+     * Address.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return public IP address resource on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<PublicIpAddressInner> reserveCloudServicePublicIpAddressAsync(String resourceGroupName,
+        String publicIpAddressName, ReserveCloudServicePublicIpAddressRequest parameters, Context context) {
+        return beginReserveCloudServicePublicIpAddressAsync(resourceGroupName, publicIpAddressName, parameters, context)
+            .last()
+            .flatMap(this.client::getLroFinalResultOrError);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public PublicIpAddressInner reserveCloudServicePublicIpAddress(String resourceGroupName, String publicIpAddressName,
+        ReserveCloudServicePublicIpAddressRequest parameters) {
+        return reserveCloudServicePublicIpAddressAsync(resourceGroupName, publicIpAddressName, parameters).block();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public PublicIpAddressInner reserveCloudServicePublicIpAddress(String resourceGroupName, String publicIpAddressName,
+        ReserveCloudServicePublicIpAddressRequest parameters, Context context) {
+        return reserveCloudServicePublicIpAddressAsync(resourceGroupName, publicIpAddressName, parameters, context)
+            .block();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<Response<Flux<ByteBuffer>>> disassociateCloudServiceReservedPublicIpWithResponseAsync(
+        String resourceGroupName, String publicIpAddressName, DisassociateCloudServicePublicIpRequest parameters) {
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(publicIpAddressName, "publicIpAddressName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
+        } else {
+            parameters.validate();
+        }
+        return withContext(
+            context -> service.disassociateCloudServiceReservedPublicIp(this.client.getEndpoint(),
+                TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+                publicIpAddressName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
+    }
+
+    /**
+     * Disassociates the Cloud Service reserved Public IP and associates the specified Standalone Public IP to the same
+     * Cloud Service frontend.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param publicIpAddressName The name of the public IP address.
+     * @param parameters Parameter that define which Public IP Address should be associated in place of given Public IP
+     * Address.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return public IP address resource along with {@link Response} on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<Response<Flux<ByteBuffer>>> disassociateCloudServiceReservedPublicIpWithResponseAsync(
+        String resourceGroupName, String publicIpAddressName, DisassociateCloudServicePublicIpRequest parameters,
+        Context context) {
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(publicIpAddressName, "publicIpAddressName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
+        } else {
+            parameters.validate();
+        }
+        context = this.client.mergeContext(context);
+        return service.disassociateCloudServiceReservedPublicIp(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            publicIpAddressName, APPLICATION_JSON, APPLICATION_JSON, parameters, context);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public PollerFlux<PollResult<PublicIpAddressInner>, PublicIpAddressInner>
+        beginDisassociateCloudServiceReservedPublicIpAsync(String resourceGroupName, String publicIpAddressName,
+            DisassociateCloudServicePublicIpRequest parameters) {
+        Mono<Response<Flux<ByteBuffer>>> mono = disassociateCloudServiceReservedPublicIpWithResponseAsync(
+            resourceGroupName, publicIpAddressName, parameters);
+        return this.client.<PublicIpAddressInner, PublicIpAddressInner>getLroResult(mono, this.client.getHttpPipeline(),
+            PublicIpAddressInner.class, PublicIpAddressInner.class, this.client.getContext());
+    }
+
+    /**
+     * Disassociates the Cloud Service reserved Public IP and associates the specified Standalone Public IP to the same
+     * Cloud Service frontend.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param publicIpAddressName The name of the public IP address.
+     * @param parameters Parameter that define which Public IP Address should be associated in place of given Public IP
+     * Address.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of public IP address resource.
+     */
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    private PollerFlux<PollResult<PublicIpAddressInner>, PublicIpAddressInner>
+        beginDisassociateCloudServiceReservedPublicIpAsync(String resourceGroupName, String publicIpAddressName,
+            DisassociateCloudServicePublicIpRequest parameters, Context context) {
+        context = this.client.mergeContext(context);
+        Mono<Response<Flux<ByteBuffer>>> mono = disassociateCloudServiceReservedPublicIpWithResponseAsync(
+            resourceGroupName, publicIpAddressName, parameters, context);
+        return this.client.<PublicIpAddressInner, PublicIpAddressInner>getLroResult(mono, this.client.getHttpPipeline(),
+            PublicIpAddressInner.class, PublicIpAddressInner.class, context);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public SyncPoller<PollResult<PublicIpAddressInner>, PublicIpAddressInner>
+        beginDisassociateCloudServiceReservedPublicIp(String resourceGroupName, String publicIpAddressName,
+            DisassociateCloudServicePublicIpRequest parameters) {
+        return this
+            .beginDisassociateCloudServiceReservedPublicIpAsync(resourceGroupName, publicIpAddressName, parameters)
+            .getSyncPoller();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public SyncPoller<PollResult<PublicIpAddressInner>, PublicIpAddressInner>
+        beginDisassociateCloudServiceReservedPublicIp(String resourceGroupName, String publicIpAddressName,
+            DisassociateCloudServicePublicIpRequest parameters, Context context) {
+        return this
+            .beginDisassociateCloudServiceReservedPublicIpAsync(resourceGroupName, publicIpAddressName, parameters,
+                context)
+            .getSyncPoller();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<PublicIpAddressInner> disassociateCloudServiceReservedPublicIpAsync(String resourceGroupName,
+        String publicIpAddressName, DisassociateCloudServicePublicIpRequest parameters) {
+        return beginDisassociateCloudServiceReservedPublicIpAsync(resourceGroupName, publicIpAddressName, parameters)
+            .last()
+            .flatMap(this.client::getLroFinalResultOrError);
+    }
+
+    /**
+     * Disassociates the Cloud Service reserved Public IP and associates the specified Standalone Public IP to the same
+     * Cloud Service frontend.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param publicIpAddressName The name of the public IP address.
+     * @param parameters Parameter that define which Public IP Address should be associated in place of given Public IP
+     * Address.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return public IP address resource on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<PublicIpAddressInner> disassociateCloudServiceReservedPublicIpAsync(String resourceGroupName,
+        String publicIpAddressName, DisassociateCloudServicePublicIpRequest parameters, Context context) {
+        return beginDisassociateCloudServiceReservedPublicIpAsync(resourceGroupName, publicIpAddressName, parameters,
+            context).last().flatMap(this.client::getLroFinalResultOrError);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public PublicIpAddressInner disassociateCloudServiceReservedPublicIp(String resourceGroupName,
+        String publicIpAddressName, DisassociateCloudServicePublicIpRequest parameters) {
+        return disassociateCloudServiceReservedPublicIpAsync(resourceGroupName, publicIpAddressName, parameters)
+            .block();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public PublicIpAddressInner disassociateCloudServiceReservedPublicIp(String resourceGroupName,
+        String publicIpAddressName, DisassociateCloudServicePublicIpRequest parameters, Context context) {
+        return disassociateCloudServiceReservedPublicIpAsync(resourceGroupName, publicIpAddressName, parameters,
+            context).block();
+    }
+
+    /**
+     * Gets information about all public IP addresses on a virtual machine scale set level.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param virtualMachineScaleSetName The name of the virtual machine scale set.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return information about all public IP addresses on a virtual machine scale set level along with
+     * {@link PagedResponse} on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<PagedResponse<PublicIpAddressInner>> listVirtualMachineScaleSetPublicIpAddressesSinglePageAsync(
+        String resourceGroupName, String virtualMachineScaleSetName) {
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(virtualMachineScaleSetName, "virtualMachineScaleSetName")) != null) {
+            return Mono.error(validationError);
+        }
+        return withContext(
+            context -> service
+                .listVirtualMachineScaleSetPublicIpAddresses(this.client.getEndpoint(),
+                    TWO_ZERO_ONE_EIGHT_ONE_ZERO_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+                    virtualMachineScaleSetName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
+    }
+
+    /**
+     * Gets information about all public IP addresses on a virtual machine scale set level.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param virtualMachineScaleSetName The name of the virtual machine scale set.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return information about all public IP addresses on a virtual machine scale set level along with
+     * {@link PagedResponse} on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<PagedResponse<PublicIpAddressInner>> listVirtualMachineScaleSetPublicIpAddressesSinglePageAsync(
+        String resourceGroupName, String virtualMachineScaleSetName, Context context) {
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(virtualMachineScaleSetName, "virtualMachineScaleSetName")) != null) {
+            return Mono.error(validationError);
+        }
+        context = this.client.mergeContext(context);
+        return service
+            .listVirtualMachineScaleSetPublicIpAddresses(this.client.getEndpoint(),
+                TWO_ZERO_ONE_EIGHT_ONE_ZERO_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+                virtualMachineScaleSetName, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.COLLECTION)
+    public PagedFlux<PublicIpAddressInner> listVirtualMachineScaleSetPublicIpAddressesAsync(String resourceGroupName,
+        String virtualMachineScaleSetName) {
+        return new PagedFlux<>(
+            () -> listVirtualMachineScaleSetPublicIpAddressesSinglePageAsync(resourceGroupName,
+                virtualMachineScaleSetName),
+            nextLink -> listVirtualMachineScaleSetPublicIpAddressesNextSinglePageAsync(nextLink));
+    }
+
+    /**
+     * Gets information about all public IP addresses on a virtual machine scale set level.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param virtualMachineScaleSetName The name of the virtual machine scale set.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return information about all public IP addresses on a virtual machine scale set level as paginated response with
+     * {@link PagedFlux}.
+     */
+    @ServiceMethod(returns = ReturnType.COLLECTION)
+    private PagedFlux<PublicIpAddressInner> listVirtualMachineScaleSetPublicIpAddressesAsync(String resourceGroupName,
+        String virtualMachineScaleSetName, Context context) {
+        return new PagedFlux<>(
+            () -> listVirtualMachineScaleSetPublicIpAddressesSinglePageAsync(resourceGroupName,
+                virtualMachineScaleSetName, context),
+            nextLink -> listVirtualMachineScaleSetPublicIpAddressesNextSinglePageAsync(nextLink, context));
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.COLLECTION)
+    public PagedIterable<PublicIpAddressInner> listVirtualMachineScaleSetPublicIpAddresses(String resourceGroupName,
+        String virtualMachineScaleSetName) {
+        return new PagedIterable<>(
+            listVirtualMachineScaleSetPublicIpAddressesAsync(resourceGroupName, virtualMachineScaleSetName));
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.COLLECTION)
+    public PagedIterable<PublicIpAddressInner> listVirtualMachineScaleSetPublicIpAddresses(String resourceGroupName,
+        String virtualMachineScaleSetName, Context context) {
+        return new PagedIterable<>(
+            listVirtualMachineScaleSetPublicIpAddressesAsync(resourceGroupName, virtualMachineScaleSetName, context));
     }
 
     @Override
@@ -837,1075 +2020,6 @@ public final class PublicIpAddressesClientImpl implements InnerSupportsGet<Publi
             virtualMachineScaleSetName, virtualmachineIndex, networkInterfaceName, ipConfigurationName, context));
     }
 
-    @Override
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<PublicIpAddressInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
-        String publicIpAddressName, String expand) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(publicIpAddressName, "publicIpAddressName")) != null) {
-            return Mono.error(validationError);
-        }
-        return withContext(context -> service.getByResourceGroup(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
-            publicIpAddressName, expand, APPLICATION_JSON, context), () -> this.client.getContext());
-    }
-
-    /**
-     * Gets the specified public IP address in a specified resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param publicIpAddressName The name of the public IP address.
-     * @param expand Expands referenced resources.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified public IP address in a specified resource group along with {@link Response} on successful
-     * completion of {@link Mono}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<Response<PublicIpAddressInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
-        String publicIpAddressName, String expand, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(publicIpAddressName, "publicIpAddressName")) != null) {
-            return Mono.error(validationError);
-        }
-        context = this.client.mergeContext(context);
-        return service.getByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-            this.client.getSubscriptionId(), resourceGroupName, publicIpAddressName, expand, APPLICATION_JSON, context);
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<PublicIpAddressInner> getByResourceGroupAsync(String resourceGroupName, String publicIpAddressName) {
-        final String expand = null;
-        return getByResourceGroupWithResponseAsync(resourceGroupName, publicIpAddressName, expand)
-            .flatMap(res -> Mono.justOrEmpty(res.getValue()));
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<PublicIpAddressInner> getByResourceGroupWithResponse(String resourceGroupName,
-        String publicIpAddressName, String expand, Context context) {
-        return getByResourceGroupWithResponseAsync(resourceGroupName, publicIpAddressName, expand, context).block();
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public PublicIpAddressInner getByResourceGroup(String resourceGroupName, String publicIpAddressName) {
-        final String expand = null;
-        return getByResourceGroupWithResponse(resourceGroupName, publicIpAddressName, expand, Context.NONE).getValue();
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
-        String publicIpAddressName, PublicIpAddressInner parameters) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(publicIpAddressName, "publicIpAddressName")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
-            return Mono.error(validationError);
-        } else {
-            parameters.validate();
-        }
-        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
-            publicIpAddressName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
-            () -> this.client.getContext());
-    }
-
-    /**
-     * Creates or updates a static or dynamic public IP address.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param publicIpAddressName The name of the public IP address.
-     * @param parameters Parameters supplied to the create or update public IP address operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return public IP address resource along with {@link Response} on successful completion of {@link Mono}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
-        String publicIpAddressName, PublicIpAddressInner parameters, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(publicIpAddressName, "publicIpAddressName")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
-            return Mono.error(validationError);
-        } else {
-            parameters.validate();
-        }
-        context = this.client.mergeContext(context);
-        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-            this.client.getSubscriptionId(), resourceGroupName, publicIpAddressName, APPLICATION_JSON, APPLICATION_JSON,
-            parameters, context);
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public PollerFlux<PollResult<PublicIpAddressInner>, PublicIpAddressInner> beginCreateOrUpdateAsync(
-        String resourceGroupName, String publicIpAddressName, PublicIpAddressInner parameters) {
-        Mono<Response<Flux<ByteBuffer>>> mono
-            = createOrUpdateWithResponseAsync(resourceGroupName, publicIpAddressName, parameters);
-        return this.client.<PublicIpAddressInner, PublicIpAddressInner>getLroResult(mono, this.client.getHttpPipeline(),
-            PublicIpAddressInner.class, PublicIpAddressInner.class, this.client.getContext());
-    }
-
-    /**
-     * Creates or updates a static or dynamic public IP address.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param publicIpAddressName The name of the public IP address.
-     * @param parameters Parameters supplied to the create or update public IP address operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of public IP address resource.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private PollerFlux<PollResult<PublicIpAddressInner>, PublicIpAddressInner> beginCreateOrUpdateAsync(
-        String resourceGroupName, String publicIpAddressName, PublicIpAddressInner parameters, Context context) {
-        context = this.client.mergeContext(context);
-        Mono<Response<Flux<ByteBuffer>>> mono
-            = createOrUpdateWithResponseAsync(resourceGroupName, publicIpAddressName, parameters, context);
-        return this.client.<PublicIpAddressInner, PublicIpAddressInner>getLroResult(mono, this.client.getHttpPipeline(),
-            PublicIpAddressInner.class, PublicIpAddressInner.class, context);
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<PollResult<PublicIpAddressInner>, PublicIpAddressInner>
-        beginCreateOrUpdate(String resourceGroupName, String publicIpAddressName, PublicIpAddressInner parameters) {
-        return this.beginCreateOrUpdateAsync(resourceGroupName, publicIpAddressName, parameters).getSyncPoller();
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<PollResult<PublicIpAddressInner>, PublicIpAddressInner> beginCreateOrUpdate(
-        String resourceGroupName, String publicIpAddressName, PublicIpAddressInner parameters, Context context) {
-        return this.beginCreateOrUpdateAsync(resourceGroupName, publicIpAddressName, parameters, context)
-            .getSyncPoller();
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<PublicIpAddressInner> createOrUpdateAsync(String resourceGroupName, String publicIpAddressName,
-        PublicIpAddressInner parameters) {
-        return beginCreateOrUpdateAsync(resourceGroupName, publicIpAddressName, parameters).last()
-            .flatMap(this.client::getLroFinalResultOrError);
-    }
-
-    /**
-     * Creates or updates a static or dynamic public IP address.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param publicIpAddressName The name of the public IP address.
-     * @param parameters Parameters supplied to the create or update public IP address operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return public IP address resource on successful completion of {@link Mono}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<PublicIpAddressInner> createOrUpdateAsync(String resourceGroupName, String publicIpAddressName,
-        PublicIpAddressInner parameters, Context context) {
-        return beginCreateOrUpdateAsync(resourceGroupName, publicIpAddressName, parameters, context).last()
-            .flatMap(this.client::getLroFinalResultOrError);
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public PublicIpAddressInner createOrUpdate(String resourceGroupName, String publicIpAddressName,
-        PublicIpAddressInner parameters) {
-        return createOrUpdateAsync(resourceGroupName, publicIpAddressName, parameters).block();
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public PublicIpAddressInner createOrUpdate(String resourceGroupName, String publicIpAddressName,
-        PublicIpAddressInner parameters, Context context) {
-        return createOrUpdateAsync(resourceGroupName, publicIpAddressName, parameters, context).block();
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<PublicIpAddressInner>> updateTagsWithResponseAsync(String resourceGroupName,
-        String publicIpAddressName, TagsObject parameters) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(publicIpAddressName, "publicIpAddressName")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
-            return Mono.error(validationError);
-        } else {
-            parameters.validate();
-        }
-        return withContext(context -> service.updateTags(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-            this.client.getSubscriptionId(), resourceGroupName, publicIpAddressName, APPLICATION_JSON, APPLICATION_JSON,
-            parameters, context), () -> this.client.getContext());
-    }
-
-    /**
-     * Updates public IP address tags.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param publicIpAddressName The name of the public IP address.
-     * @param parameters Parameters supplied to update public IP address tags.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return public IP address resource along with {@link Response} on successful completion of {@link Mono}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<Response<PublicIpAddressInner>> updateTagsWithResponseAsync(String resourceGroupName,
-        String publicIpAddressName, TagsObject parameters, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(publicIpAddressName, "publicIpAddressName")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
-            return Mono.error(validationError);
-        } else {
-            parameters.validate();
-        }
-        context = this.client.mergeContext(context);
-        return service.updateTags(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-            this.client.getSubscriptionId(), resourceGroupName, publicIpAddressName, APPLICATION_JSON, APPLICATION_JSON,
-            parameters, context);
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<PublicIpAddressInner> updateTagsAsync(String resourceGroupName, String publicIpAddressName,
-        TagsObject parameters) {
-        return updateTagsWithResponseAsync(resourceGroupName, publicIpAddressName, parameters)
-            .flatMap(res -> Mono.justOrEmpty(res.getValue()));
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<PublicIpAddressInner> updateTagsWithResponse(String resourceGroupName, String publicIpAddressName,
-        TagsObject parameters, Context context) {
-        return updateTagsWithResponseAsync(resourceGroupName, publicIpAddressName, parameters, context).block();
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public PublicIpAddressInner updateTags(String resourceGroupName, String publicIpAddressName,
-        TagsObject parameters) {
-        return updateTagsWithResponse(resourceGroupName, publicIpAddressName, parameters, Context.NONE).getValue();
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
-        String publicIpAddressName) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(publicIpAddressName, "publicIpAddressName")) != null) {
-            return Mono.error(validationError);
-        }
-        return withContext(
-            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-                this.client.getSubscriptionId(), resourceGroupName, publicIpAddressName, context),
-            () -> this.client.getContext());
-    }
-
-    /**
-     * Deletes the specified public IP address.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param publicIpAddressName The name of the public IP address.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
-        String publicIpAddressName, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(publicIpAddressName, "publicIpAddressName")) != null) {
-            return Mono.error(validationError);
-        }
-        context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-            this.client.getSubscriptionId(), resourceGroupName, publicIpAddressName, context);
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public PollerFlux<PollResult<Void>, Void> beginDeleteAsync(String resourceGroupName, String publicIpAddressName) {
-        Mono<Response<Flux<ByteBuffer>>> mono = deleteWithResponseAsync(resourceGroupName, publicIpAddressName);
-        return this.client.<Void, Void>getLroResult(mono, this.client.getHttpPipeline(), Void.class, Void.class,
-            this.client.getContext());
-    }
-
-    /**
-     * Deletes the specified public IP address.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param publicIpAddressName The name of the public IP address.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of long-running operation.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private PollerFlux<PollResult<Void>, Void> beginDeleteAsync(String resourceGroupName, String publicIpAddressName,
-        Context context) {
-        context = this.client.mergeContext(context);
-        Mono<Response<Flux<ByteBuffer>>> mono
-            = deleteWithResponseAsync(resourceGroupName, publicIpAddressName, context);
-        return this.client.<Void, Void>getLroResult(mono, this.client.getHttpPipeline(), Void.class, Void.class,
-            context);
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String publicIpAddressName) {
-        return this.beginDeleteAsync(resourceGroupName, publicIpAddressName).getSyncPoller();
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String publicIpAddressName,
-        Context context) {
-        return this.beginDeleteAsync(resourceGroupName, publicIpAddressName, context).getSyncPoller();
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Void> deleteAsync(String resourceGroupName, String publicIpAddressName) {
-        return beginDeleteAsync(resourceGroupName, publicIpAddressName).last()
-            .flatMap(this.client::getLroFinalResultOrError);
-    }
-
-    /**
-     * Deletes the specified public IP address.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param publicIpAddressName The name of the public IP address.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<Void> deleteAsync(String resourceGroupName, String publicIpAddressName, Context context) {
-        return beginDeleteAsync(resourceGroupName, publicIpAddressName, context).last()
-            .flatMap(this.client::getLroFinalResultOrError);
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public void delete(String resourceGroupName, String publicIpAddressName) {
-        deleteAsync(resourceGroupName, publicIpAddressName).block();
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public void delete(String resourceGroupName, String publicIpAddressName, Context context) {
-        deleteAsync(resourceGroupName, publicIpAddressName, context).block();
-    }
-
-    /**
-     * Gets all public IP addresses in a resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all public IP addresses in a resource group along with {@link PagedResponse} on successful completion of
-     * {@link Mono}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<PagedResponse<PublicIpAddressInner>> listByResourceGroupSinglePageAsync(String resourceGroupName) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
-        }
-        return withContext(
-            context -> service
-                .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-                    this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
-                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
-            () -> this.client.getContext());
-    }
-
-    /**
-     * Gets all public IP addresses in a resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all public IP addresses in a resource group along with {@link PagedResponse} on successful completion of
-     * {@link Mono}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<PagedResponse<PublicIpAddressInner>> listByResourceGroupSinglePageAsync(String resourceGroupName,
-        Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
-        }
-        context = this.client.mergeContext(context);
-        return service
-            .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-                this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
-            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedFlux<PublicIpAddressInner> listByResourceGroupAsync(String resourceGroupName) {
-        return new PagedFlux<>(() -> listByResourceGroupSinglePageAsync(resourceGroupName),
-            nextLink -> listNextSinglePageAsync(nextLink));
-    }
-
-    /**
-     * Gets all public IP addresses in a resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all public IP addresses in a resource group as paginated response with {@link PagedFlux}.
-     */
-    @ServiceMethod(returns = ReturnType.COLLECTION)
-    private PagedFlux<PublicIpAddressInner> listByResourceGroupAsync(String resourceGroupName, Context context) {
-        return new PagedFlux<>(() -> listByResourceGroupSinglePageAsync(resourceGroupName, context),
-            nextLink -> listNextSinglePageAsync(nextLink, context));
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedIterable<PublicIpAddressInner> listByResourceGroup(String resourceGroupName) {
-        return new PagedIterable<>(listByResourceGroupAsync(resourceGroupName));
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedIterable<PublicIpAddressInner> listByResourceGroup(String resourceGroupName, Context context) {
-        return new PagedIterable<>(listByResourceGroupAsync(resourceGroupName, context));
-    }
-
-    /**
-     * Gets all the public IP addresses in a subscription.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all the public IP addresses in a subscription along with {@link PagedResponse} on successful completion
-     * of {@link Mono}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<PagedResponse<PublicIpAddressInner>> listSinglePageAsync() {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
-        }
-        return withContext(
-            context -> service
-                .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(),
-                    APPLICATION_JSON, context)
-                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
-            () -> this.client.getContext());
-    }
-
-    /**
-     * Gets all the public IP addresses in a subscription.
-     * 
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all the public IP addresses in a subscription along with {@link PagedResponse} on successful completion
-     * of {@link Mono}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<PagedResponse<PublicIpAddressInner>> listSinglePageAsync(Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
-        }
-        context = this.client.mergeContext(context);
-        return service
-            .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(),
-                APPLICATION_JSON, context)
-            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedFlux<PublicIpAddressInner> listAsync() {
-        return new PagedFlux<>(() -> listSinglePageAsync(), nextLink -> listAllNextSinglePageAsync(nextLink));
-    }
-
-    /**
-     * Gets all the public IP addresses in a subscription.
-     * 
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all the public IP addresses in a subscription as paginated response with {@link PagedFlux}.
-     */
-    @ServiceMethod(returns = ReturnType.COLLECTION)
-    private PagedFlux<PublicIpAddressInner> listAsync(Context context) {
-        return new PagedFlux<>(() -> listSinglePageAsync(context),
-            nextLink -> listAllNextSinglePageAsync(nextLink, context));
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedIterable<PublicIpAddressInner> list() {
-        return new PagedIterable<>(listAsync());
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedIterable<PublicIpAddressInner> list(Context context) {
-        return new PagedIterable<>(listAsync(context));
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<Flux<ByteBuffer>>> ddosProtectionStatusWithResponseAsync(String resourceGroupName,
-        String publicIpAddressName) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(publicIpAddressName, "publicIpAddressName")) != null) {
-            return Mono.error(validationError);
-        }
-        return withContext(
-            context -> service.ddosProtectionStatus(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-                this.client.getSubscriptionId(), resourceGroupName, publicIpAddressName, APPLICATION_JSON, context),
-            () -> this.client.getContext());
-    }
-
-    /**
-     * Gets the Ddos Protection Status of a Public IP Address.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param publicIpAddressName The name of the public IP address.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the Ddos Protection Status of a Public IP Address along with {@link Response} on successful completion of
-     * {@link Mono}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<Response<Flux<ByteBuffer>>> ddosProtectionStatusWithResponseAsync(String resourceGroupName,
-        String publicIpAddressName, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(publicIpAddressName, "publicIpAddressName")) != null) {
-            return Mono.error(validationError);
-        }
-        context = this.client.mergeContext(context);
-        return service.ddosProtectionStatus(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-            this.client.getSubscriptionId(), resourceGroupName, publicIpAddressName, APPLICATION_JSON, context);
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public PollerFlux<PollResult<PublicIpDdosProtectionStatusResultInner>, PublicIpDdosProtectionStatusResultInner>
-        beginDdosProtectionStatusAsync(String resourceGroupName, String publicIpAddressName) {
-        Mono<Response<Flux<ByteBuffer>>> mono
-            = ddosProtectionStatusWithResponseAsync(resourceGroupName, publicIpAddressName);
-        return this.client
-            .<PublicIpDdosProtectionStatusResultInner, PublicIpDdosProtectionStatusResultInner>getLroResult(mono,
-                this.client.getHttpPipeline(), PublicIpDdosProtectionStatusResultInner.class,
-                PublicIpDdosProtectionStatusResultInner.class, this.client.getContext());
-    }
-
-    /**
-     * Gets the Ddos Protection Status of a Public IP Address.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param publicIpAddressName The name of the public IP address.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of the Ddos Protection Status of a Public IP Address.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private PollerFlux<PollResult<PublicIpDdosProtectionStatusResultInner>, PublicIpDdosProtectionStatusResultInner>
-        beginDdosProtectionStatusAsync(String resourceGroupName, String publicIpAddressName, Context context) {
-        context = this.client.mergeContext(context);
-        Mono<Response<Flux<ByteBuffer>>> mono
-            = ddosProtectionStatusWithResponseAsync(resourceGroupName, publicIpAddressName, context);
-        return this.client
-            .<PublicIpDdosProtectionStatusResultInner, PublicIpDdosProtectionStatusResultInner>getLroResult(mono,
-                this.client.getHttpPipeline(), PublicIpDdosProtectionStatusResultInner.class,
-                PublicIpDdosProtectionStatusResultInner.class, context);
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<PollResult<PublicIpDdosProtectionStatusResultInner>, PublicIpDdosProtectionStatusResultInner>
-        beginDdosProtectionStatus(String resourceGroupName, String publicIpAddressName) {
-        return this.beginDdosProtectionStatusAsync(resourceGroupName, publicIpAddressName).getSyncPoller();
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<PollResult<PublicIpDdosProtectionStatusResultInner>, PublicIpDdosProtectionStatusResultInner>
-        beginDdosProtectionStatus(String resourceGroupName, String publicIpAddressName, Context context) {
-        return this.beginDdosProtectionStatusAsync(resourceGroupName, publicIpAddressName, context).getSyncPoller();
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<PublicIpDdosProtectionStatusResultInner> ddosProtectionStatusAsync(String resourceGroupName,
-        String publicIpAddressName) {
-        return beginDdosProtectionStatusAsync(resourceGroupName, publicIpAddressName).last()
-            .flatMap(this.client::getLroFinalResultOrError);
-    }
-
-    /**
-     * Gets the Ddos Protection Status of a Public IP Address.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param publicIpAddressName The name of the public IP address.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the Ddos Protection Status of a Public IP Address on successful completion of {@link Mono}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<PublicIpDdosProtectionStatusResultInner> ddosProtectionStatusAsync(String resourceGroupName,
-        String publicIpAddressName, Context context) {
-        return beginDdosProtectionStatusAsync(resourceGroupName, publicIpAddressName, context).last()
-            .flatMap(this.client::getLroFinalResultOrError);
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public PublicIpDdosProtectionStatusResultInner ddosProtectionStatus(String resourceGroupName,
-        String publicIpAddressName) {
-        return ddosProtectionStatusAsync(resourceGroupName, publicIpAddressName).block();
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public PublicIpDdosProtectionStatusResultInner ddosProtectionStatus(String resourceGroupName,
-        String publicIpAddressName, Context context) {
-        return ddosProtectionStatusAsync(resourceGroupName, publicIpAddressName, context).block();
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<Flux<ByteBuffer>>> reserveCloudServicePublicIpAddressWithResponseAsync(
-        String resourceGroupName, String publicIpAddressName, ReserveCloudServicePublicIpAddressRequest parameters) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(publicIpAddressName, "publicIpAddressName")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
-            return Mono.error(validationError);
-        } else {
-            parameters.validate();
-        }
-        return withContext(
-            context -> service.reserveCloudServicePublicIpAddress(this.client.getEndpoint(),
-                TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
-                publicIpAddressName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
-            () -> this.client.getContext());
-    }
-
-    /**
-     * Reserves the specified Cloud Service Public IP by switching its allocation method to Static. If rollback is
-     * requested, reverts the allocation method to Dynamic.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param publicIpAddressName The name of the public IP address.
-     * @param parameters Parameter that define which Public IP Address should be associated in place of given Public IP
-     * Address.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return public IP address resource along with {@link Response} on successful completion of {@link Mono}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<Response<Flux<ByteBuffer>>> reserveCloudServicePublicIpAddressWithResponseAsync(
-        String resourceGroupName, String publicIpAddressName, ReserveCloudServicePublicIpAddressRequest parameters,
-        Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(publicIpAddressName, "publicIpAddressName")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
-            return Mono.error(validationError);
-        } else {
-            parameters.validate();
-        }
-        context = this.client.mergeContext(context);
-        return service.reserveCloudServicePublicIpAddress(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
-            publicIpAddressName, APPLICATION_JSON, APPLICATION_JSON, parameters, context);
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public PollerFlux<PollResult<PublicIpAddressInner>, PublicIpAddressInner>
-        beginReserveCloudServicePublicIpAddressAsync(String resourceGroupName, String publicIpAddressName,
-            ReserveCloudServicePublicIpAddressRequest parameters) {
-        Mono<Response<Flux<ByteBuffer>>> mono
-            = reserveCloudServicePublicIpAddressWithResponseAsync(resourceGroupName, publicIpAddressName, parameters);
-        return this.client.<PublicIpAddressInner, PublicIpAddressInner>getLroResult(mono, this.client.getHttpPipeline(),
-            PublicIpAddressInner.class, PublicIpAddressInner.class, this.client.getContext());
-    }
-
-    /**
-     * Reserves the specified Cloud Service Public IP by switching its allocation method to Static. If rollback is
-     * requested, reverts the allocation method to Dynamic.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param publicIpAddressName The name of the public IP address.
-     * @param parameters Parameter that define which Public IP Address should be associated in place of given Public IP
-     * Address.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of public IP address resource.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private PollerFlux<PollResult<PublicIpAddressInner>, PublicIpAddressInner>
-        beginReserveCloudServicePublicIpAddressAsync(String resourceGroupName, String publicIpAddressName,
-            ReserveCloudServicePublicIpAddressRequest parameters, Context context) {
-        context = this.client.mergeContext(context);
-        Mono<Response<Flux<ByteBuffer>>> mono = reserveCloudServicePublicIpAddressWithResponseAsync(resourceGroupName,
-            publicIpAddressName, parameters, context);
-        return this.client.<PublicIpAddressInner, PublicIpAddressInner>getLroResult(mono, this.client.getHttpPipeline(),
-            PublicIpAddressInner.class, PublicIpAddressInner.class, context);
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<PollResult<PublicIpAddressInner>, PublicIpAddressInner> beginReserveCloudServicePublicIpAddress(
-        String resourceGroupName, String publicIpAddressName, ReserveCloudServicePublicIpAddressRequest parameters) {
-        return this.beginReserveCloudServicePublicIpAddressAsync(resourceGroupName, publicIpAddressName, parameters)
-            .getSyncPoller();
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<PollResult<PublicIpAddressInner>, PublicIpAddressInner> beginReserveCloudServicePublicIpAddress(
-        String resourceGroupName, String publicIpAddressName, ReserveCloudServicePublicIpAddressRequest parameters,
-        Context context) {
-        return this
-            .beginReserveCloudServicePublicIpAddressAsync(resourceGroupName, publicIpAddressName, parameters, context)
-            .getSyncPoller();
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<PublicIpAddressInner> reserveCloudServicePublicIpAddressAsync(String resourceGroupName,
-        String publicIpAddressName, ReserveCloudServicePublicIpAddressRequest parameters) {
-        return beginReserveCloudServicePublicIpAddressAsync(resourceGroupName, publicIpAddressName, parameters).last()
-            .flatMap(this.client::getLroFinalResultOrError);
-    }
-
-    /**
-     * Reserves the specified Cloud Service Public IP by switching its allocation method to Static. If rollback is
-     * requested, reverts the allocation method to Dynamic.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param publicIpAddressName The name of the public IP address.
-     * @param parameters Parameter that define which Public IP Address should be associated in place of given Public IP
-     * Address.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return public IP address resource on successful completion of {@link Mono}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<PublicIpAddressInner> reserveCloudServicePublicIpAddressAsync(String resourceGroupName,
-        String publicIpAddressName, ReserveCloudServicePublicIpAddressRequest parameters, Context context) {
-        return beginReserveCloudServicePublicIpAddressAsync(resourceGroupName, publicIpAddressName, parameters, context)
-            .last()
-            .flatMap(this.client::getLroFinalResultOrError);
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public PublicIpAddressInner reserveCloudServicePublicIpAddress(String resourceGroupName, String publicIpAddressName,
-        ReserveCloudServicePublicIpAddressRequest parameters) {
-        return reserveCloudServicePublicIpAddressAsync(resourceGroupName, publicIpAddressName, parameters).block();
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public PublicIpAddressInner reserveCloudServicePublicIpAddress(String resourceGroupName, String publicIpAddressName,
-        ReserveCloudServicePublicIpAddressRequest parameters, Context context) {
-        return reserveCloudServicePublicIpAddressAsync(resourceGroupName, publicIpAddressName, parameters, context)
-            .block();
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<Flux<ByteBuffer>>> disassociateCloudServiceReservedPublicIpWithResponseAsync(
-        String resourceGroupName, String publicIpAddressName, DisassociateCloudServicePublicIpRequest parameters) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(publicIpAddressName, "publicIpAddressName")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
-            return Mono.error(validationError);
-        } else {
-            parameters.validate();
-        }
-        return withContext(
-            context -> service.disassociateCloudServiceReservedPublicIp(this.client.getEndpoint(),
-                TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
-                publicIpAddressName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
-            () -> this.client.getContext());
-    }
-
-    /**
-     * Disassociates the Cloud Service reserved Public IP and associates the specified Standalone Public IP to the same
-     * Cloud Service frontend.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param publicIpAddressName The name of the public IP address.
-     * @param parameters Parameter that define which Public IP Address should be associated in place of given Public IP
-     * Address.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return public IP address resource along with {@link Response} on successful completion of {@link Mono}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<Response<Flux<ByteBuffer>>> disassociateCloudServiceReservedPublicIpWithResponseAsync(
-        String resourceGroupName, String publicIpAddressName, DisassociateCloudServicePublicIpRequest parameters,
-        Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(publicIpAddressName, "publicIpAddressName")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
-            return Mono.error(validationError);
-        } else {
-            parameters.validate();
-        }
-        context = this.client.mergeContext(context);
-        return service.disassociateCloudServiceReservedPublicIp(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
-            publicIpAddressName, APPLICATION_JSON, APPLICATION_JSON, parameters, context);
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public PollerFlux<PollResult<PublicIpAddressInner>, PublicIpAddressInner>
-        beginDisassociateCloudServiceReservedPublicIpAsync(String resourceGroupName, String publicIpAddressName,
-            DisassociateCloudServicePublicIpRequest parameters) {
-        Mono<Response<Flux<ByteBuffer>>> mono = disassociateCloudServiceReservedPublicIpWithResponseAsync(
-            resourceGroupName, publicIpAddressName, parameters);
-        return this.client.<PublicIpAddressInner, PublicIpAddressInner>getLroResult(mono, this.client.getHttpPipeline(),
-            PublicIpAddressInner.class, PublicIpAddressInner.class, this.client.getContext());
-    }
-
-    /**
-     * Disassociates the Cloud Service reserved Public IP and associates the specified Standalone Public IP to the same
-     * Cloud Service frontend.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param publicIpAddressName The name of the public IP address.
-     * @param parameters Parameter that define which Public IP Address should be associated in place of given Public IP
-     * Address.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of public IP address resource.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private PollerFlux<PollResult<PublicIpAddressInner>, PublicIpAddressInner>
-        beginDisassociateCloudServiceReservedPublicIpAsync(String resourceGroupName, String publicIpAddressName,
-            DisassociateCloudServicePublicIpRequest parameters, Context context) {
-        context = this.client.mergeContext(context);
-        Mono<Response<Flux<ByteBuffer>>> mono = disassociateCloudServiceReservedPublicIpWithResponseAsync(
-            resourceGroupName, publicIpAddressName, parameters, context);
-        return this.client.<PublicIpAddressInner, PublicIpAddressInner>getLroResult(mono, this.client.getHttpPipeline(),
-            PublicIpAddressInner.class, PublicIpAddressInner.class, context);
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<PollResult<PublicIpAddressInner>, PublicIpAddressInner>
-        beginDisassociateCloudServiceReservedPublicIp(String resourceGroupName, String publicIpAddressName,
-            DisassociateCloudServicePublicIpRequest parameters) {
-        return this
-            .beginDisassociateCloudServiceReservedPublicIpAsync(resourceGroupName, publicIpAddressName, parameters)
-            .getSyncPoller();
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<PollResult<PublicIpAddressInner>, PublicIpAddressInner>
-        beginDisassociateCloudServiceReservedPublicIp(String resourceGroupName, String publicIpAddressName,
-            DisassociateCloudServicePublicIpRequest parameters, Context context) {
-        return this
-            .beginDisassociateCloudServiceReservedPublicIpAsync(resourceGroupName, publicIpAddressName, parameters,
-                context)
-            .getSyncPoller();
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<PublicIpAddressInner> disassociateCloudServiceReservedPublicIpAsync(String resourceGroupName,
-        String publicIpAddressName, DisassociateCloudServicePublicIpRequest parameters) {
-        return beginDisassociateCloudServiceReservedPublicIpAsync(resourceGroupName, publicIpAddressName, parameters)
-            .last()
-            .flatMap(this.client::getLroFinalResultOrError);
-    }
-
-    /**
-     * Disassociates the Cloud Service reserved Public IP and associates the specified Standalone Public IP to the same
-     * Cloud Service frontend.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param publicIpAddressName The name of the public IP address.
-     * @param parameters Parameter that define which Public IP Address should be associated in place of given Public IP
-     * Address.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return public IP address resource on successful completion of {@link Mono}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<PublicIpAddressInner> disassociateCloudServiceReservedPublicIpAsync(String resourceGroupName,
-        String publicIpAddressName, DisassociateCloudServicePublicIpRequest parameters, Context context) {
-        return beginDisassociateCloudServiceReservedPublicIpAsync(resourceGroupName, publicIpAddressName, parameters,
-            context).last().flatMap(this.client::getLroFinalResultOrError);
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public PublicIpAddressInner disassociateCloudServiceReservedPublicIp(String resourceGroupName,
-        String publicIpAddressName, DisassociateCloudServicePublicIpRequest parameters) {
-        return disassociateCloudServiceReservedPublicIpAsync(resourceGroupName, publicIpAddressName, parameters)
-            .block();
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public PublicIpAddressInner disassociateCloudServiceReservedPublicIp(String resourceGroupName,
-        String publicIpAddressName, DisassociateCloudServicePublicIpRequest parameters, Context context) {
-        return disassociateCloudServiceReservedPublicIpAsync(resourceGroupName, publicIpAddressName, parameters,
-            context).block();
-    }
-
     /**
      * Gets information about all public IP addresses on a cloud service level.
      * 
@@ -1932,7 +2046,7 @@ public final class PublicIpAddressesClientImpl implements InnerSupportsGet<Publi
         }
         return withContext(
             context -> service
-                .listCloudServicePublicIpAddresses(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+                .listCloudServicePublicIpAddresses(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                     this.client.getSubscriptionId(), resourceGroupName, cloudServiceName, APPLICATION_JSON, context)
                 .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
             () -> this.client.getContext());
@@ -1965,7 +2079,7 @@ public final class PublicIpAddressesClientImpl implements InnerSupportsGet<Publi
         }
         context = this.client.mergeContext(context);
         return service
-            .listCloudServicePublicIpAddresses(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            .listCloudServicePublicIpAddresses(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                 this.client.getSubscriptionId(), resourceGroupName, cloudServiceName, APPLICATION_JSON, context)
             .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
@@ -2012,119 +2126,6 @@ public final class PublicIpAddressesClientImpl implements InnerSupportsGet<Publi
         String cloudServiceName, Context context) {
         return new PagedIterable<>(
             listCloudServicePublicIpAddressesAsync(resourceGroupName, cloudServiceName, context));
-    }
-
-    /**
-     * Gets information about all public IP addresses on a virtual machine scale set level.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualMachineScaleSetName The name of the virtual machine scale set.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return information about all public IP addresses on a virtual machine scale set level along with
-     * {@link PagedResponse} on successful completion of {@link Mono}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<PagedResponse<PublicIpAddressInner>> listVirtualMachineScaleSetPublicIpAddressesSinglePageAsync(
-        String resourceGroupName, String virtualMachineScaleSetName) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(virtualMachineScaleSetName, "virtualMachineScaleSetName")) != null) {
-            return Mono.error(validationError);
-        }
-        return withContext(
-            context -> service
-                .listVirtualMachineScaleSetPublicIpAddresses(this.client.getEndpoint(),
-                    TWO_ZERO_ONE_EIGHT_ONE_ZERO_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
-                    virtualMachineScaleSetName, APPLICATION_JSON, context)
-                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
-            () -> this.client.getContext());
-    }
-
-    /**
-     * Gets information about all public IP addresses on a virtual machine scale set level.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualMachineScaleSetName The name of the virtual machine scale set.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return information about all public IP addresses on a virtual machine scale set level along with
-     * {@link PagedResponse} on successful completion of {@link Mono}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<PagedResponse<PublicIpAddressInner>> listVirtualMachineScaleSetPublicIpAddressesSinglePageAsync(
-        String resourceGroupName, String virtualMachineScaleSetName, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(virtualMachineScaleSetName, "virtualMachineScaleSetName")) != null) {
-            return Mono.error(validationError);
-        }
-        context = this.client.mergeContext(context);
-        return service
-            .listVirtualMachineScaleSetPublicIpAddresses(this.client.getEndpoint(),
-                TWO_ZERO_ONE_EIGHT_ONE_ZERO_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
-                virtualMachineScaleSetName, APPLICATION_JSON, context)
-            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedFlux<PublicIpAddressInner> listVirtualMachineScaleSetPublicIpAddressesAsync(String resourceGroupName,
-        String virtualMachineScaleSetName) {
-        return new PagedFlux<>(
-            () -> listVirtualMachineScaleSetPublicIpAddressesSinglePageAsync(resourceGroupName,
-                virtualMachineScaleSetName),
-            nextLink -> listVirtualMachineScaleSetPublicIpAddressesNextSinglePageAsync(nextLink));
-    }
-
-    /**
-     * Gets information about all public IP addresses on a virtual machine scale set level.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualMachineScaleSetName The name of the virtual machine scale set.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return information about all public IP addresses on a virtual machine scale set level as paginated response with
-     * {@link PagedFlux}.
-     */
-    @ServiceMethod(returns = ReturnType.COLLECTION)
-    private PagedFlux<PublicIpAddressInner> listVirtualMachineScaleSetPublicIpAddressesAsync(String resourceGroupName,
-        String virtualMachineScaleSetName, Context context) {
-        return new PagedFlux<>(
-            () -> listVirtualMachineScaleSetPublicIpAddressesSinglePageAsync(resourceGroupName,
-                virtualMachineScaleSetName, context),
-            nextLink -> listVirtualMachineScaleSetPublicIpAddressesNextSinglePageAsync(nextLink, context));
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedIterable<PublicIpAddressInner> listVirtualMachineScaleSetPublicIpAddresses(String resourceGroupName,
-        String virtualMachineScaleSetName) {
-        return new PagedIterable<>(
-            listVirtualMachineScaleSetPublicIpAddressesAsync(resourceGroupName, virtualMachineScaleSetName));
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedIterable<PublicIpAddressInner> listVirtualMachineScaleSetPublicIpAddresses(String resourceGroupName,
-        String virtualMachineScaleSetName, Context context) {
-        return new PagedIterable<>(
-            listVirtualMachineScaleSetPublicIpAddressesAsync(resourceGroupName, virtualMachineScaleSetName, context));
     }
 
     /**
@@ -2179,62 +2180,6 @@ public final class PublicIpAddressesClientImpl implements InnerSupportsGet<Publi
         context = this.client.mergeContext(context);
         return service
             .listCloudServiceRoleInstancePublicIpAddressesNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON,
-                context)
-            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
-    }
-
-    /**
-     * Get the next page of items.
-     * 
-     * @param nextLink The URL to get the next list of items.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return information about all public IP addresses in a virtual machine IP configuration in a virtual machine
-     * scale set along with {@link PagedResponse} on successful completion of {@link Mono}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<PagedResponse<PublicIpAddressInner>>
-        listVirtualMachineScaleSetVMPublicIpAddressesNextSinglePageAsync(String nextLink) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateClientProperties2()) != null) {
-            return Mono.error(validationError);
-        }
-        return withContext(
-            context -> service
-                .listVirtualMachineScaleSetVMPublicIpAddressesNext(nextLink, this.client.getEndpoint(),
-                    APPLICATION_JSON, context)
-                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
-            () -> this.client.getContext());
-    }
-
-    /**
-     * Get the next page of items.
-     * 
-     * @param nextLink The URL to get the next list of items.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return information about all public IP addresses in a virtual machine IP configuration in a virtual machine
-     * scale set along with {@link PagedResponse} on successful completion of {@link Mono}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<PagedResponse<PublicIpAddressInner>>
-        listVirtualMachineScaleSetVMPublicIpAddressesNextSinglePageAsync(String nextLink, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateClientProperties2()) != null) {
-            return Mono.error(validationError);
-        }
-        context = this.client.mergeContext(context);
-        return service
-            .listVirtualMachineScaleSetVMPublicIpAddressesNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON,
                 context)
             .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
@@ -2346,60 +2291,6 @@ public final class PublicIpAddressesClientImpl implements InnerSupportsGet<Publi
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return information about all public IP addresses on a cloud service level along with {@link PagedResponse} on
-     * successful completion of {@link Mono}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<PagedResponse<PublicIpAddressInner>>
-        listCloudServicePublicIpAddressesNextSinglePageAsync(String nextLink) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateClientProperties2()) != null) {
-            return Mono.error(validationError);
-        }
-        return withContext(
-            context -> service
-                .listCloudServicePublicIpAddressesNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
-                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
-            () -> this.client.getContext());
-    }
-
-    /**
-     * Get the next page of items.
-     * 
-     * @param nextLink The URL to get the next list of items.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return information about all public IP addresses on a cloud service level along with {@link PagedResponse} on
-     * successful completion of {@link Mono}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<PagedResponse<PublicIpAddressInner>>
-        listCloudServicePublicIpAddressesNextSinglePageAsync(String nextLink, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateClientProperties2()) != null) {
-            return Mono.error(validationError);
-        }
-        context = this.client.mergeContext(context);
-        return service
-            .listCloudServicePublicIpAddressesNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
-            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
-    }
-
-    /**
-     * Get the next page of items.
-     * 
-     * @param nextLink The URL to get the next list of items.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      * @return information about all public IP addresses on a virtual machine scale set level along with
      * {@link PagedResponse} on successful completion of {@link Mono}.
      */
@@ -2446,6 +2337,116 @@ public final class PublicIpAddressesClientImpl implements InnerSupportsGet<Publi
         return service
             .listVirtualMachineScaleSetPublicIpAddressesNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON,
                 context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
+    }
+
+    /**
+     * Get the next page of items.
+     * 
+     * @param nextLink The URL to get the next list of items.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return information about all public IP addresses in a virtual machine IP configuration in a virtual machine
+     * scale set along with {@link PagedResponse} on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<PagedResponse<PublicIpAddressInner>>
+        listVirtualMachineScaleSetVMPublicIpAddressesNextSinglePageAsync(String nextLink) {
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
+        }
+        return withContext(
+            context -> service
+                .listVirtualMachineScaleSetVMPublicIpAddressesNext(nextLink, this.client.getEndpoint(),
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
+    }
+
+    /**
+     * Get the next page of items.
+     * 
+     * @param nextLink The URL to get the next list of items.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return information about all public IP addresses in a virtual machine IP configuration in a virtual machine
+     * scale set along with {@link PagedResponse} on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<PagedResponse<PublicIpAddressInner>>
+        listVirtualMachineScaleSetVMPublicIpAddressesNextSinglePageAsync(String nextLink, Context context) {
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
+        }
+        context = this.client.mergeContext(context);
+        return service
+            .listVirtualMachineScaleSetVMPublicIpAddressesNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON,
+                context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
+    }
+
+    /**
+     * Get the next page of items.
+     * 
+     * @param nextLink The URL to get the next list of items.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return information about all public IP addresses on a cloud service level along with {@link PagedResponse} on
+     * successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<PagedResponse<PublicIpAddressInner>>
+        listCloudServicePublicIpAddressesNextSinglePageAsync(String nextLink) {
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
+        }
+        return withContext(
+            context -> service
+                .listCloudServicePublicIpAddressesNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
+    }
+
+    /**
+     * Get the next page of items.
+     * 
+     * @param nextLink The URL to get the next list of items.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return information about all public IP addresses on a cloud service level along with {@link PagedResponse} on
+     * successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<PagedResponse<PublicIpAddressInner>>
+        listCloudServicePublicIpAddressesNextSinglePageAsync(String nextLink, Context context) {
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
+        }
+        context = this.client.mergeContext(context);
+        return service
+            .listCloudServicePublicIpAddressesNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
             .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

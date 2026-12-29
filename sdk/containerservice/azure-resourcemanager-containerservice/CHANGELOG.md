@@ -1,6 +1,6 @@
 # Release History
 
-## 2.68.0-beta.2 (Unreleased)
+## 2.69.0-beta.1 (Unreleased)
 
 ### Features Added
 
@@ -9,6 +9,27 @@
 ### Bugs Fixed
 
 ### Other Changes
+
+## 2.68.0 (2026-12-22)
+
+### Features Added
+
+- Package API version: Microsoft.ContainerService to `2026-10-01`.
+* `models.ControlPlaneScalingSize` was added
+
+* `models.ManagedClusterControlPlaneScalingProfile` was added
+
+#### `models.OSSku` was modified
+
+* `UBUNTU2604` was added
+
+## 2.67.1 (2026-12-11)
+
+### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-resourcemanager-resources` from `2.56.1` to version `2.56.2`.
 
 ## 2.68.0-beta.1 (2026-11-17)
 
@@ -498,14 +519,6 @@
 * `withSecurity(models.MachineSecurityProfile)` was added
 * `capacityReservation()` was added
 * `withNetwork(models.MachineNetworkProperties)` was added
-
-## 2.67.1 (2026-12-11)
-
-### Other Changes
-
-#### Dependency Updates
-
-- Upgraded `azure-resourcemanager-resources` from `2.56.1` to version `2.56.2`.
 
 ## 2.67.0 (2026-11-11)
 
