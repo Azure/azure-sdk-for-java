@@ -2674,7 +2674,7 @@ public final class KeyVaultAdministrationClientImpl {
      * }
      * }
      * </pre>
-     * 
+     *
      * <p><strong>Response Body Schema</strong></p>
      * 
      * <pre>
@@ -2725,7 +2725,7 @@ public final class KeyVaultAdministrationClientImpl {
      * }
      * }
      * </pre>
-     * 
+     *
      * <p><strong>Response Body Schema</strong></p>
      * 
      * <pre>
@@ -2775,7 +2775,7 @@ public final class KeyVaultAdministrationClientImpl {
      * }
      * }
      * </pre>
-     * 
+     *
      * <p><strong>Response Body Schema</strong></p>
      * 
      * <pre>
@@ -3046,7 +3046,7 @@ public final class KeyVaultAdministrationClientImpl {
      *
      * Retrieves the setting object of a specified setting name.
      * <p><strong>Response Body Schema</strong></p>
-     * 
+     *
      * <pre>
      * {@code
      * {
@@ -3078,7 +3078,7 @@ public final class KeyVaultAdministrationClientImpl {
      *
      * Retrieves a list of all the available account settings that can be configured.
      * <p><strong>Response Body Schema</strong></p>
-     * 
+     *
      * <pre>
      * {@code
      * {
