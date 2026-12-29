@@ -152,28 +152,6 @@ public final class OpenAIClientImpl {
     @Host("{endpoint}/openai")
     @ServiceInterface(name = "OpenAIClient")
     public interface OpenAIClientService {
-        @Post("/deployments/{deploymentId}/audio/speech")
-        @ExpectedResponses({ 200 })
-        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
-        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
-        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
-        @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> generateSpeechFromText(@HostParam("endpoint") String endpoint,
-            @QueryParam("api-version") String apiVersion, @PathParam("deploymentId") String deploymentOrModelName,
-            @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
-            @BodyParam("application/json") BinaryData body, RequestOptions requestOptions, Context context);
-
-        @Post("/deployments/{deploymentId}/audio/speech")
-        @ExpectedResponses({ 200 })
-        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
-        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
-        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
-        @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> generateSpeechFromTextSync(@HostParam("endpoint") String endpoint,
-            @QueryParam("api-version") String apiVersion, @PathParam("deploymentId") String deploymentOrModelName,
-            @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
-            @BodyParam("application/json") BinaryData body, RequestOptions requestOptions, Context context);
-
         // @Multipart not supported by RestProxy
         @Post("/deployments/{deploymentId}/audio/transcriptions")
         @ExpectedResponses({ 200 })
@@ -184,7 +162,8 @@ public final class OpenAIClientImpl {
         Mono<Response<BinaryData>> getAudioTranscriptionAsPlainText(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("deploymentId") String deploymentOrModelName,
             @HeaderParam("content-type") String contentType, @HeaderParam("Accept") String accept,
-            @BodyParam("multipart/form-data") BinaryData body, RequestOptions requestOptions, Context context);
+            @BodyParam("multipart/form-data") BinaryData audioTranscriptionOptions, RequestOptions requestOptions,
+            Context context);
 
         // @Multipart not supported by RestProxy
         @Post("/deployments/{deploymentId}/audio/transcriptions")
@@ -196,7 +175,8 @@ public final class OpenAIClientImpl {
         Response<BinaryData> getAudioTranscriptionAsPlainTextSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("deploymentId") String deploymentOrModelName,
             @HeaderParam("content-type") String contentType, @HeaderParam("Accept") String accept,
-            @BodyParam("multipart/form-data") BinaryData body, RequestOptions requestOptions, Context context);
+            @BodyParam("multipart/form-data") BinaryData audioTranscriptionOptions, RequestOptions requestOptions,
+            Context context);
 
         // @Multipart not supported by RestProxy
         @Post("/deployments/{deploymentId}/audio/transcriptions")
@@ -208,7 +188,8 @@ public final class OpenAIClientImpl {
         Mono<Response<BinaryData>> getAudioTranscriptionAsResponseObject(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("deploymentId") String deploymentOrModelName,
             @HeaderParam("content-type") String contentType, @HeaderParam("Accept") String accept,
-            @BodyParam("multipart/form-data") BinaryData body, RequestOptions requestOptions, Context context);
+            @BodyParam("multipart/form-data") BinaryData audioTranscriptionOptions, RequestOptions requestOptions,
+            Context context);
 
         // @Multipart not supported by RestProxy
         @Post("/deployments/{deploymentId}/audio/transcriptions")
@@ -220,7 +201,8 @@ public final class OpenAIClientImpl {
         Response<BinaryData> getAudioTranscriptionAsResponseObjectSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("deploymentId") String deploymentOrModelName,
             @HeaderParam("content-type") String contentType, @HeaderParam("Accept") String accept,
-            @BodyParam("multipart/form-data") BinaryData body, RequestOptions requestOptions, Context context);
+            @BodyParam("multipart/form-data") BinaryData audioTranscriptionOptions, RequestOptions requestOptions,
+            Context context);
 
         // @Multipart not supported by RestProxy
         @Post("/deployments/{deploymentId}/audio/translations")
@@ -232,7 +214,8 @@ public final class OpenAIClientImpl {
         Mono<Response<BinaryData>> getAudioTranslationAsPlainText(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("deploymentId") String deploymentOrModelName,
             @HeaderParam("content-type") String contentType, @HeaderParam("Accept") String accept,
-            @BodyParam("multipart/form-data") BinaryData body, RequestOptions requestOptions, Context context);
+            @BodyParam("multipart/form-data") BinaryData audioTranslationOptions, RequestOptions requestOptions,
+            Context context);
 
         // @Multipart not supported by RestProxy
         @Post("/deployments/{deploymentId}/audio/translations")
@@ -244,7 +227,8 @@ public final class OpenAIClientImpl {
         Response<BinaryData> getAudioTranslationAsPlainTextSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("deploymentId") String deploymentOrModelName,
             @HeaderParam("content-type") String contentType, @HeaderParam("Accept") String accept,
-            @BodyParam("multipart/form-data") BinaryData body, RequestOptions requestOptions, Context context);
+            @BodyParam("multipart/form-data") BinaryData audioTranslationOptions, RequestOptions requestOptions,
+            Context context);
 
         // @Multipart not supported by RestProxy
         @Post("/deployments/{deploymentId}/audio/translations")
@@ -256,7 +240,8 @@ public final class OpenAIClientImpl {
         Mono<Response<BinaryData>> getAudioTranslationAsResponseObject(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("deploymentId") String deploymentOrModelName,
             @HeaderParam("content-type") String contentType, @HeaderParam("Accept") String accept,
-            @BodyParam("multipart/form-data") BinaryData body, RequestOptions requestOptions, Context context);
+            @BodyParam("multipart/form-data") BinaryData audioTranslationOptions, RequestOptions requestOptions,
+            Context context);
 
         // @Multipart not supported by RestProxy
         @Post("/deployments/{deploymentId}/audio/translations")
@@ -268,7 +253,227 @@ public final class OpenAIClientImpl {
         Response<BinaryData> getAudioTranslationAsResponseObjectSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("deploymentId") String deploymentOrModelName,
             @HeaderParam("content-type") String contentType, @HeaderParam("Accept") String accept,
-            @BodyParam("multipart/form-data") BinaryData body, RequestOptions requestOptions, Context context);
+            @BodyParam("multipart/form-data") BinaryData audioTranslationOptions, RequestOptions requestOptions,
+            Context context);
+
+        @Post("/deployments/{deploymentId}/completions")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
+        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
+        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
+        @UnexpectedResponseExceptionType(HttpResponseException.class)
+        Mono<Response<BinaryData>> getCompletions(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("deploymentId") String deploymentOrModelName,
+            @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
+            @BodyParam("application/json") BinaryData completionsOptions, RequestOptions requestOptions,
+            Context context);
+
+        @Post("/deployments/{deploymentId}/completions")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
+        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
+        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
+        @UnexpectedResponseExceptionType(HttpResponseException.class)
+        Response<BinaryData> getCompletionsSync(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("deploymentId") String deploymentOrModelName,
+            @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
+            @BodyParam("application/json") BinaryData completionsOptions, RequestOptions requestOptions,
+            Context context);
+
+        @Post("/deployments/{deploymentId}/chat/completions")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
+        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
+        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
+        @UnexpectedResponseExceptionType(HttpResponseException.class)
+        Mono<Response<BinaryData>> getChatCompletions(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("deploymentId") String deploymentOrModelName,
+            @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
+            @BodyParam("application/json") BinaryData chatCompletionsOptions, RequestOptions requestOptions,
+            Context context);
+
+        @Post("/deployments/{deploymentId}/chat/completions")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
+        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
+        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
+        @UnexpectedResponseExceptionType(HttpResponseException.class)
+        Response<BinaryData> getChatCompletionsSync(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("deploymentId") String deploymentOrModelName,
+            @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
+            @BodyParam("application/json") BinaryData chatCompletionsOptions, RequestOptions requestOptions,
+            Context context);
+
+        @Post("/deployments/{deploymentId}/images/generations")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
+        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
+        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
+        @UnexpectedResponseExceptionType(HttpResponseException.class)
+        Mono<Response<BinaryData>> getImageGenerations(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("deploymentId") String deploymentOrModelName,
+            @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
+            @BodyParam("application/json") BinaryData imageGenerationOptions, RequestOptions requestOptions,
+            Context context);
+
+        @Post("/deployments/{deploymentId}/images/generations")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
+        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
+        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
+        @UnexpectedResponseExceptionType(HttpResponseException.class)
+        Response<BinaryData> getImageGenerationsSync(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("deploymentId") String deploymentOrModelName,
+            @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
+            @BodyParam("application/json") BinaryData imageGenerationOptions, RequestOptions requestOptions,
+            Context context);
+
+        @Post("/deployments/{deploymentId}/audio/speech")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
+        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
+        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
+        @UnexpectedResponseExceptionType(HttpResponseException.class)
+        Mono<Response<BinaryData>> generateSpeechFromText(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("deploymentId") String deploymentOrModelName,
+            @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
+            @BodyParam("application/json") BinaryData speechGenerationOptions, RequestOptions requestOptions,
+            Context context);
+
+        @Post("/deployments/{deploymentId}/audio/speech")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
+        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
+        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
+        @UnexpectedResponseExceptionType(HttpResponseException.class)
+        Response<BinaryData> generateSpeechFromTextSync(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("deploymentId") String deploymentOrModelName,
+            @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
+            @BodyParam("application/json") BinaryData speechGenerationOptions, RequestOptions requestOptions,
+            Context context);
+
+        @Post("/deployments/{deploymentId}/embeddings")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
+        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
+        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
+        @UnexpectedResponseExceptionType(HttpResponseException.class)
+        Mono<Response<BinaryData>> getEmbeddings(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("deploymentId") String deploymentOrModelName,
+            @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
+            @BodyParam("application/json") BinaryData embeddingsOptions, RequestOptions requestOptions,
+            Context context);
+
+        @Post("/deployments/{deploymentId}/embeddings")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
+        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
+        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
+        @UnexpectedResponseExceptionType(HttpResponseException.class)
+        Response<BinaryData> getEmbeddingsSync(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("deploymentId") String deploymentOrModelName,
+            @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
+            @BodyParam("application/json") BinaryData embeddingsOptions, RequestOptions requestOptions,
+            Context context);
+
+        @Get("/files")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
+        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
+        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
+        @UnexpectedResponseExceptionType(HttpResponseException.class)
+        Mono<Response<BinaryData>> listFiles(@HostParam("endpoint") String endpoint,
+            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
+
+        @Get("/files")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
+        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
+        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
+        @UnexpectedResponseExceptionType(HttpResponseException.class)
+        Response<BinaryData> listFilesSync(@HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept,
+            RequestOptions requestOptions, Context context);
+
+        // @Multipart not supported by RestProxy
+        @Post("/files")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
+        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
+        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
+        @UnexpectedResponseExceptionType(HttpResponseException.class)
+        Mono<Response<BinaryData>> uploadFile(@HostParam("endpoint") String endpoint,
+            @HeaderParam("content-type") String contentType, @HeaderParam("Accept") String accept,
+            @BodyParam("multipart/form-data") BinaryData uploadFileRequest, RequestOptions requestOptions,
+            Context context);
+
+        // @Multipart not supported by RestProxy
+        @Post("/files")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
+        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
+        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
+        @UnexpectedResponseExceptionType(HttpResponseException.class)
+        Response<BinaryData> uploadFileSync(@HostParam("endpoint") String endpoint,
+            @HeaderParam("content-type") String contentType, @HeaderParam("Accept") String accept,
+            @BodyParam("multipart/form-data") BinaryData uploadFileRequest, RequestOptions requestOptions,
+            Context context);
+
+        @Delete("/files/{fileId}")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
+        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
+        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
+        @UnexpectedResponseExceptionType(HttpResponseException.class)
+        Mono<Response<BinaryData>> deleteFile(@HostParam("endpoint") String endpoint,
+            @PathParam("fileId") String fileId, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
+            Context context);
+
+        @Delete("/files/{fileId}")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
+        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
+        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
+        @UnexpectedResponseExceptionType(HttpResponseException.class)
+        Response<BinaryData> deleteFileSync(@HostParam("endpoint") String endpoint, @PathParam("fileId") String fileId,
+            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
+
+        @Get("/files/{fileId}")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
+        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
+        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
+        @UnexpectedResponseExceptionType(HttpResponseException.class)
+        Mono<Response<BinaryData>> getFile(@HostParam("endpoint") String endpoint, @PathParam("fileId") String fileId,
+            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
+
+        @Get("/files/{fileId}")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
+        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
+        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
+        @UnexpectedResponseExceptionType(HttpResponseException.class)
+        Response<BinaryData> getFileSync(@HostParam("endpoint") String endpoint, @PathParam("fileId") String fileId,
+            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
+
+        @Get("/files/{fileId}/content")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
+        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
+        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
+        @UnexpectedResponseExceptionType(HttpResponseException.class)
+        Mono<Response<BinaryData>> getFileContent(@HostParam("endpoint") String endpoint,
+            @PathParam("fileId") String fileId, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
+            Context context);
+
+        @Get("/files/{fileId}/content")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
+        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
+        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
+        @UnexpectedResponseExceptionType(HttpResponseException.class)
+        Response<BinaryData> getFileContentSync(@HostParam("endpoint") String endpoint,
+            @PathParam("fileId") String fileId, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
+            Context context);
 
         @Get("/batches")
         @ExpectedResponses({ 200 })
@@ -347,191 +552,6 @@ public final class OpenAIClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Response<BinaryData> cancelBatchSync(@HostParam("endpoint") String endpoint,
             @PathParam("batchId") String batchId, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
-            Context context);
-
-        @Post("/deployments/{deploymentId}/completions")
-        @ExpectedResponses({ 200 })
-        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
-        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
-        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
-        @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> getCompletions(@HostParam("endpoint") String endpoint,
-            @QueryParam("api-version") String apiVersion, @PathParam("deploymentId") String deploymentOrModelName,
-            @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
-            @BodyParam("application/json") BinaryData body, RequestOptions requestOptions, Context context);
-
-        @Post("/deployments/{deploymentId}/completions")
-        @ExpectedResponses({ 200 })
-        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
-        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
-        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
-        @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> getCompletionsSync(@HostParam("endpoint") String endpoint,
-            @QueryParam("api-version") String apiVersion, @PathParam("deploymentId") String deploymentOrModelName,
-            @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
-            @BodyParam("application/json") BinaryData body, RequestOptions requestOptions, Context context);
-
-        @Post("/deployments/{deploymentId}/chat/completions")
-        @ExpectedResponses({ 200 })
-        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
-        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
-        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
-        @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> getChatCompletions(@HostParam("endpoint") String endpoint,
-            @QueryParam("api-version") String apiVersion, @PathParam("deploymentId") String deploymentOrModelName,
-            @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
-            @BodyParam("application/json") BinaryData body, RequestOptions requestOptions, Context context);
-
-        @Post("/deployments/{deploymentId}/chat/completions")
-        @ExpectedResponses({ 200 })
-        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
-        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
-        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
-        @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> getChatCompletionsSync(@HostParam("endpoint") String endpoint,
-            @QueryParam("api-version") String apiVersion, @PathParam("deploymentId") String deploymentOrModelName,
-            @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
-            @BodyParam("application/json") BinaryData body, RequestOptions requestOptions, Context context);
-
-        @Post("/deployments/{deploymentId}/images/generations")
-        @ExpectedResponses({ 200 })
-        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
-        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
-        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
-        @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> getImageGenerations(@HostParam("endpoint") String endpoint,
-            @QueryParam("api-version") String apiVersion, @PathParam("deploymentId") String deploymentOrModelName,
-            @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
-            @BodyParam("application/json") BinaryData body, RequestOptions requestOptions, Context context);
-
-        @Post("/deployments/{deploymentId}/images/generations")
-        @ExpectedResponses({ 200 })
-        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
-        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
-        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
-        @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> getImageGenerationsSync(@HostParam("endpoint") String endpoint,
-            @QueryParam("api-version") String apiVersion, @PathParam("deploymentId") String deploymentOrModelName,
-            @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
-            @BodyParam("application/json") BinaryData body, RequestOptions requestOptions, Context context);
-
-        @Post("/deployments/{deploymentId}/embeddings")
-        @ExpectedResponses({ 200 })
-        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
-        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
-        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
-        @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> getEmbeddings(@HostParam("endpoint") String endpoint,
-            @QueryParam("api-version") String apiVersion, @PathParam("deploymentId") String deploymentOrModelName,
-            @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
-            @BodyParam("application/json") BinaryData body, RequestOptions requestOptions, Context context);
-
-        @Post("/deployments/{deploymentId}/embeddings")
-        @ExpectedResponses({ 200 })
-        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
-        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
-        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
-        @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> getEmbeddingsSync(@HostParam("endpoint") String endpoint,
-            @QueryParam("api-version") String apiVersion, @PathParam("deploymentId") String deploymentOrModelName,
-            @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
-            @BodyParam("application/json") BinaryData body, RequestOptions requestOptions, Context context);
-
-        @Get("/files")
-        @ExpectedResponses({ 200 })
-        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
-        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
-        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
-        @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> listFiles(@HostParam("endpoint") String endpoint,
-            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
-
-        @Get("/files")
-        @ExpectedResponses({ 200 })
-        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
-        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
-        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
-        @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> listFilesSync(@HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept,
-            RequestOptions requestOptions, Context context);
-
-        // @Multipart not supported by RestProxy
-        @Post("/files")
-        @ExpectedResponses({ 200 })
-        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
-        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
-        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
-        @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> uploadFile(@HostParam("endpoint") String endpoint,
-            @HeaderParam("content-type") String contentType, @HeaderParam("Accept") String accept,
-            @BodyParam("multipart/form-data") BinaryData file, RequestOptions requestOptions, Context context);
-
-        // @Multipart not supported by RestProxy
-        @Post("/files")
-        @ExpectedResponses({ 200 })
-        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
-        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
-        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
-        @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> uploadFileSync(@HostParam("endpoint") String endpoint,
-            @HeaderParam("content-type") String contentType, @HeaderParam("Accept") String accept,
-            @BodyParam("multipart/form-data") BinaryData file, RequestOptions requestOptions, Context context);
-
-        @Delete("/files/{fileId}")
-        @ExpectedResponses({ 200 })
-        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
-        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
-        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
-        @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> deleteFile(@HostParam("endpoint") String endpoint,
-            @PathParam("fileId") String fileId, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
-            Context context);
-
-        @Delete("/files/{fileId}")
-        @ExpectedResponses({ 200 })
-        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
-        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
-        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
-        @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> deleteFileSync(@HostParam("endpoint") String endpoint, @PathParam("fileId") String fileId,
-            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
-
-        @Get("/files/{fileId}")
-        @ExpectedResponses({ 200 })
-        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
-        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
-        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
-        @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> getFile(@HostParam("endpoint") String endpoint, @PathParam("fileId") String fileId,
-            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
-
-        @Get("/files/{fileId}")
-        @ExpectedResponses({ 200 })
-        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
-        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
-        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
-        @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> getFileSync(@HostParam("endpoint") String endpoint, @PathParam("fileId") String fileId,
-            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
-
-        @Get("/files/{fileId}/content")
-        @ExpectedResponses({ 200 })
-        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
-        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
-        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
-        @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> getFileContent(@HostParam("endpoint") String endpoint,
-            @PathParam("fileId") String fileId, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
-            Context context);
-
-        @Get("/files/{fileId}/content")
-        @ExpectedResponses({ 200 })
-        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
-        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
-        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
-        @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> getFileContentSync(@HostParam("endpoint") String endpoint,
-            @PathParam("fileId") String fileId, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
             Context context);
 
         @Post("/uploads")
@@ -621,96 +641,13 @@ public final class OpenAIClientImpl {
             RequestOptions requestOptions, Context context);
     }
 
-    private static final String APPLICATION_JSON = "application/json";
-
-    private static final String APPLICATION_OCTET_STREAM = "application/octet-stream";
-
     private static final String MULTIPART_FORM_DATA = "multipart/form-data";
 
     private static final String TEXT_PLAIN = "text/plain";
 
-    /**
-     * Generates text-to-speech audio from the input text.
-     * <p><strong>Request Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     input: String (Required)
-     *     voice: String(alloy/echo/fable/onyx/nova/shimmer) (Required)
-     *     response_format: String(mp3/opus/aac/flac/wav/pcm) (Optional)
-     *     speed: Double (Optional)
-     *     model: String (Optional)
-     * }
-     * }
-     * </pre>
-     * 
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * BinaryData
-     * }
-     * </pre>
-     * 
-     * @param deploymentOrModelName Specifies either the model deployment name (when using Azure OpenAI) or model name
-     * (when using non-Azure OpenAI) to use for this request.
-     * @param body A representation of the request options that control the behavior of a text-to-speech operation.
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return the response body along with {@link Response} on successful completion of {@link Mono}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> generateSpeechFromTextWithResponseAsync(String deploymentOrModelName,
-        BinaryData body, RequestOptions requestOptions) {
-        return FluxUtil.withContext(
-            context -> service.generateSpeechFromText(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                deploymentOrModelName, APPLICATION_JSON, APPLICATION_OCTET_STREAM, body, requestOptions, context));
-    }
+    private static final String APPLICATION_JSON = "application/json";
 
-    /**
-     * Generates text-to-speech audio from the input text.
-     * <p><strong>Request Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     input: String (Required)
-     *     voice: String(alloy/echo/fable/onyx/nova/shimmer) (Required)
-     *     response_format: String(mp3/opus/aac/flac/wav/pcm) (Optional)
-     *     speed: Double (Optional)
-     *     model: String (Optional)
-     * }
-     * }
-     * </pre>
-     * 
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * BinaryData
-     * }
-     * </pre>
-     * 
-     * @param deploymentOrModelName Specifies either the model deployment name (when using Azure OpenAI) or model name
-     * (when using non-Azure OpenAI) to use for this request.
-     * @param body A representation of the request options that control the behavior of a text-to-speech operation.
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return the response body along with {@link Response}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> generateSpeechFromTextWithResponse(String deploymentOrModelName, BinaryData body,
-        RequestOptions requestOptions) {
-        return service.generateSpeechFromTextSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            deploymentOrModelName, APPLICATION_JSON, APPLICATION_OCTET_STREAM, body, requestOptions, Context.NONE);
-    }
+    private static final String APPLICATION_OCTET_STREAM = "application/octet-stream";
 
     /**
      * Gets transcribed text and associated metadata from provided spoken audio data. Audio will be transcribed in the
@@ -725,7 +662,7 @@ public final class OpenAIClientImpl {
      * 
      * @param deploymentOrModelName Specifies either the model deployment name (when using Azure OpenAI) or model name
      * (when using non-Azure OpenAI) to use for this request.
-     * @param body The configuration information for an audio transcription request.
+     * @param audioTranscriptionOptions The configuration information for an audio transcription request.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -736,10 +673,10 @@ public final class OpenAIClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getAudioTranscriptionAsPlainTextWithResponseInternalAsync(
-        String deploymentOrModelName, BinaryData body, RequestOptions requestOptions) {
+        String deploymentOrModelName, BinaryData audioTranscriptionOptions, RequestOptions requestOptions) {
         return FluxUtil.withContext(context -> service.getAudioTranscriptionAsPlainText(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), deploymentOrModelName, MULTIPART_FORM_DATA, TEXT_PLAIN, body,
-            requestOptions, context));
+            this.getServiceVersion().getVersion(), deploymentOrModelName, MULTIPART_FORM_DATA, TEXT_PLAIN,
+            audioTranscriptionOptions, requestOptions, context));
     }
 
     /**
@@ -755,7 +692,7 @@ public final class OpenAIClientImpl {
      * 
      * @param deploymentOrModelName Specifies either the model deployment name (when using Azure OpenAI) or model name
      * (when using non-Azure OpenAI) to use for this request.
-     * @param body The configuration information for an audio transcription request.
+     * @param audioTranscriptionOptions The configuration information for an audio transcription request.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -765,9 +702,10 @@ public final class OpenAIClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getAudioTranscriptionAsPlainTextWithResponseInternal(String deploymentOrModelName,
-        BinaryData body, RequestOptions requestOptions) {
+        BinaryData audioTranscriptionOptions, RequestOptions requestOptions) {
         return service.getAudioTranscriptionAsPlainTextSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            deploymentOrModelName, MULTIPART_FORM_DATA, TEXT_PLAIN, body, requestOptions, Context.NONE);
+            deploymentOrModelName, MULTIPART_FORM_DATA, TEXT_PLAIN, audioTranscriptionOptions, requestOptions,
+            Context.NONE);
     }
 
     /**
@@ -811,7 +749,7 @@ public final class OpenAIClientImpl {
      * 
      * @param deploymentOrModelName Specifies either the model deployment name (when using Azure OpenAI) or model name
      * (when using non-Azure OpenAI) to use for this request.
-     * @param body The configuration information for an audio transcription request.
+     * @param audioTranscriptionOptions The configuration information for an audio transcription request.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -822,10 +760,10 @@ public final class OpenAIClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getAudioTranscriptionAsResponseObjectWithResponseInternalAsync(
-        String deploymentOrModelName, BinaryData body, RequestOptions requestOptions) {
+        String deploymentOrModelName, BinaryData audioTranscriptionOptions, RequestOptions requestOptions) {
         return FluxUtil.withContext(context -> service.getAudioTranscriptionAsResponseObject(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), deploymentOrModelName, MULTIPART_FORM_DATA, APPLICATION_JSON, body,
-            requestOptions, context));
+            this.getServiceVersion().getVersion(), deploymentOrModelName, MULTIPART_FORM_DATA, APPLICATION_JSON,
+            audioTranscriptionOptions, requestOptions, context));
     }
 
     /**
@@ -869,7 +807,7 @@ public final class OpenAIClientImpl {
      * 
      * @param deploymentOrModelName Specifies either the model deployment name (when using Azure OpenAI) or model name
      * (when using non-Azure OpenAI) to use for this request.
-     * @param body The configuration information for an audio transcription request.
+     * @param audioTranscriptionOptions The configuration information for an audio transcription request.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -879,10 +817,10 @@ public final class OpenAIClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getAudioTranscriptionAsResponseObjectWithResponseInternal(String deploymentOrModelName,
-        BinaryData body, RequestOptions requestOptions) {
+        BinaryData audioTranscriptionOptions, RequestOptions requestOptions) {
         return service.getAudioTranscriptionAsResponseObjectSync(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), deploymentOrModelName, MULTIPART_FORM_DATA, APPLICATION_JSON, body,
-            requestOptions, Context.NONE);
+            this.getServiceVersion().getVersion(), deploymentOrModelName, MULTIPART_FORM_DATA, APPLICATION_JSON,
+            audioTranscriptionOptions, requestOptions, Context.NONE);
     }
 
     /**
@@ -897,7 +835,7 @@ public final class OpenAIClientImpl {
      * 
      * @param deploymentOrModelName Specifies either the model deployment name (when using Azure OpenAI) or model name
      * (when using non-Azure OpenAI) to use for this request.
-     * @param body The configuration information for an audio translation request.
+     * @param audioTranslationOptions The configuration information for an audio translation request.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -908,10 +846,10 @@ public final class OpenAIClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getAudioTranslationAsPlainTextWithResponseInternalAsync(
-        String deploymentOrModelName, BinaryData body, RequestOptions requestOptions) {
-        return FluxUtil.withContext(
-            context -> service.getAudioTranslationAsPlainText(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                deploymentOrModelName, MULTIPART_FORM_DATA, TEXT_PLAIN, body, requestOptions, context));
+        String deploymentOrModelName, BinaryData audioTranslationOptions, RequestOptions requestOptions) {
+        return FluxUtil.withContext(context -> service.getAudioTranslationAsPlainText(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), deploymentOrModelName, MULTIPART_FORM_DATA, TEXT_PLAIN,
+            audioTranslationOptions, requestOptions, context));
     }
 
     /**
@@ -926,7 +864,7 @@ public final class OpenAIClientImpl {
      * 
      * @param deploymentOrModelName Specifies either the model deployment name (when using Azure OpenAI) or model name
      * (when using non-Azure OpenAI) to use for this request.
-     * @param body The configuration information for an audio translation request.
+     * @param audioTranslationOptions The configuration information for an audio translation request.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -937,9 +875,10 @@ public final class OpenAIClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getAudioTranslationAsPlainTextWithResponseInternal(String deploymentOrModelName,
-        BinaryData body, RequestOptions requestOptions) {
+        BinaryData audioTranslationOptions, RequestOptions requestOptions) {
         return service.getAudioTranslationAsPlainTextSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            deploymentOrModelName, MULTIPART_FORM_DATA, TEXT_PLAIN, body, requestOptions, Context.NONE);
+            deploymentOrModelName, MULTIPART_FORM_DATA, TEXT_PLAIN, audioTranslationOptions, requestOptions,
+            Context.NONE);
     }
 
     /**
@@ -975,7 +914,7 @@ public final class OpenAIClientImpl {
      * 
      * @param deploymentOrModelName Specifies either the model deployment name (when using Azure OpenAI) or model name
      * (when using non-Azure OpenAI) to use for this request.
-     * @param body The configuration information for an audio translation request.
+     * @param audioTranslationOptions The configuration information for an audio translation request.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -986,10 +925,10 @@ public final class OpenAIClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getAudioTranslationAsResponseObjectWithResponseInternalAsync(
-        String deploymentOrModelName, BinaryData body, RequestOptions requestOptions) {
+        String deploymentOrModelName, BinaryData audioTranslationOptions, RequestOptions requestOptions) {
         return FluxUtil.withContext(context -> service.getAudioTranslationAsResponseObject(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), deploymentOrModelName, MULTIPART_FORM_DATA, APPLICATION_JSON, body,
-            requestOptions, context));
+            this.getServiceVersion().getVersion(), deploymentOrModelName, MULTIPART_FORM_DATA, APPLICATION_JSON,
+            audioTranslationOptions, requestOptions, context));
     }
 
     /**
@@ -1025,7 +964,7 @@ public final class OpenAIClientImpl {
      * 
      * @param deploymentOrModelName Specifies either the model deployment name (when using Azure OpenAI) or model name
      * (when using non-Azure OpenAI) to use for this request.
-     * @param body The configuration information for an audio translation request.
+     * @param audioTranslationOptions The configuration information for an audio translation request.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -1036,10 +975,1663 @@ public final class OpenAIClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getAudioTranslationAsResponseObjectWithResponseInternal(String deploymentOrModelName,
-        BinaryData body, RequestOptions requestOptions) {
+        BinaryData audioTranslationOptions, RequestOptions requestOptions) {
         return service.getAudioTranslationAsResponseObjectSync(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), deploymentOrModelName, MULTIPART_FORM_DATA, APPLICATION_JSON, body,
+            this.getServiceVersion().getVersion(), deploymentOrModelName, MULTIPART_FORM_DATA, APPLICATION_JSON,
+            audioTranslationOptions, requestOptions, Context.NONE);
+    }
+
+    /**
+     * Gets completions for the provided input prompts.
+     * Completions support a wide variety of tasks and generate text that continues from or "completes"
+     * provided prompt data.
+     * <p><strong>Request Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     prompt (Required): [
+     *         String (Required)
+     *     ]
+     *     max_tokens: Integer (Optional)
+     *     temperature: Double (Optional)
+     *     top_p: Double (Optional)
+     *     logit_bias (Optional): {
+     *         String: int (Required)
+     *     }
+     *     user: String (Optional)
+     *     n: Integer (Optional)
+     *     logprobs: Integer (Optional)
+     *     suffix: String (Optional)
+     *     echo: Boolean (Optional)
+     *     stop (Optional): [
+     *         String (Optional)
+     *     ]
+     *     presence_penalty: Double (Optional)
+     *     frequency_penalty: Double (Optional)
+     *     best_of: Integer (Optional)
+     *     stream: Boolean (Optional)
+     *     stream_options (Optional): {
+     *         include_usage: Boolean (Optional)
+     *     }
+     *     model: String (Optional)
+     *     seed: Integer (Optional)
+     * }
+     * }
+     * </pre>
+     * 
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     id: String (Required)
+     *     created: long (Required)
+     *     prompt_filter_results (Optional): [
+     *          (Optional){
+     *             prompt_index: int (Required)
+     *             content_filter_results (Required): {
+     *                 sexual (Optional): {
+     *                     filtered: boolean (Required)
+     *                     severity: String(safe/low/medium/high) (Required)
+     *                 }
+     *                 violence (Optional): (recursive schema, see violence above)
+     *                 hate (Optional): (recursive schema, see hate above)
+     *                 self_harm (Optional): (recursive schema, see self_harm above)
+     *                 profanity (Optional): {
+     *                     filtered: boolean (Required)
+     *                     detected: boolean (Required)
+     *                 }
+     *                 custom_blocklists (Optional): {
+     *                     filtered: boolean (Required)
+     *                     details (Required): [
+     *                          (Required){
+     *                             filtered: boolean (Required)
+     *                             id: String (Required)
+     *                         }
+     *                     ]
+     *                 }
+     *                 error (Optional): {
+     *                     error (Required): (recursive schema, see error above)
+     *                 }
+     *                 jailbreak (Optional): (recursive schema, see jailbreak above)
+     *                 indirect_attack (Optional): (recursive schema, see indirect_attack above)
+     *             }
+     *         }
+     *     ]
+     *     choices (Required): [
+     *          (Required){
+     *             text: String (Required)
+     *             index: int (Required)
+     *             content_filter_results (Optional): {
+     *                 sexual (Optional): (recursive schema, see sexual above)
+     *                 violence (Optional): (recursive schema, see violence above)
+     *                 hate (Optional): (recursive schema, see hate above)
+     *                 self_harm (Optional): (recursive schema, see self_harm above)
+     *                 profanity (Optional): (recursive schema, see profanity above)
+     *                 custom_blocklists (Optional): (recursive schema, see custom_blocklists above)
+     *                 error (Optional): (recursive schema, see error above)
+     *                 protected_material_text (Optional): (recursive schema, see protected_material_text above)
+     *                 protected_material_code (Optional): {
+     *                     filtered: boolean (Required)
+     *                     detected: boolean (Required)
+     *                     URL: String (Optional)
+     *                     license: String (Optional)
+     *                 }
+     *                 ungrounded_material (Optional): {
+     *                     filtered: boolean (Required)
+     *                     detected: boolean (Required)
+     *                     details (Required): [
+     *                          (Required){
+     *                             completion_start_offset: int (Required)
+     *                             completion_end_offset: int (Required)
+     *                         }
+     *                     ]
+     *                 }
+     *             }
+     *             logprobs (Required): {
+     *                 tokens (Required): [
+     *                     String (Required)
+     *                 ]
+     *                 token_logprobs (Required): [
+     *                     double (Required)
+     *                 ]
+     *                 top_logprobs (Required): [
+     *                      (Required){
+     *                         String: Double (Optional)
+     *                     }
+     *                 ]
+     *                 text_offset (Required): [
+     *                     int (Required)
+     *                 ]
+     *             }
+     *             finish_reason: String(stop/length/content_filter/function_call/tool_calls) (Required)
+     *         }
+     *     ]
+     *     usage (Optional): {
+     *         completion_tokens: int (Required)
+     *         prompt_tokens: int (Required)
+     *         total_tokens: int (Required)
+     *         prompt_tokens_details (Optional): {
+     *             audio_tokens: Integer (Optional)
+     *             cached_tokens: Integer (Optional)
+     *         }
+     *         completion_tokens_details (Optional): {
+     *             accepted_prediction_tokens: Integer (Optional)
+     *             audio_tokens: Integer (Optional)
+     *             reasoning_tokens: Integer (Optional)
+     *             rejected_prediction_tokens: Integer (Optional)
+     *         }
+     *     }
+     *     system_fingerprint: String (Optional)
+     * }
+     * }
+     * </pre>
+     * 
+     * @param deploymentOrModelName Specifies either the model deployment name (when using Azure OpenAI) or model name
+     * (when using non-Azure OpenAI) to use for this request.
+     * @param completionsOptions The configuration information for a completions request.
+     * Completions support a wide variety of tasks and generate text that continues from or "completes"
+     * provided prompt data.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return completions for the provided input prompts.
+     * Completions support a wide variety of tasks and generate text that continues from or "completes"
+     * provided prompt data along with {@link Response} on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<Response<BinaryData>> getCompletionsWithResponseAsync(String deploymentOrModelName,
+        BinaryData completionsOptions, RequestOptions requestOptions) {
+        return FluxUtil.withContext(context -> service.getCompletions(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), deploymentOrModelName, APPLICATION_JSON, APPLICATION_JSON,
+            completionsOptions, requestOptions, context));
+    }
+
+    /**
+     * Gets completions for the provided input prompts.
+     * Completions support a wide variety of tasks and generate text that continues from or "completes"
+     * provided prompt data.
+     * <p><strong>Request Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     prompt (Required): [
+     *         String (Required)
+     *     ]
+     *     max_tokens: Integer (Optional)
+     *     temperature: Double (Optional)
+     *     top_p: Double (Optional)
+     *     logit_bias (Optional): {
+     *         String: int (Required)
+     *     }
+     *     user: String (Optional)
+     *     n: Integer (Optional)
+     *     logprobs: Integer (Optional)
+     *     suffix: String (Optional)
+     *     echo: Boolean (Optional)
+     *     stop (Optional): [
+     *         String (Optional)
+     *     ]
+     *     presence_penalty: Double (Optional)
+     *     frequency_penalty: Double (Optional)
+     *     best_of: Integer (Optional)
+     *     stream: Boolean (Optional)
+     *     stream_options (Optional): {
+     *         include_usage: Boolean (Optional)
+     *     }
+     *     model: String (Optional)
+     *     seed: Integer (Optional)
+     * }
+     * }
+     * </pre>
+     * 
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     id: String (Required)
+     *     created: long (Required)
+     *     prompt_filter_results (Optional): [
+     *          (Optional){
+     *             prompt_index: int (Required)
+     *             content_filter_results (Required): {
+     *                 sexual (Optional): {
+     *                     filtered: boolean (Required)
+     *                     severity: String(safe/low/medium/high) (Required)
+     *                 }
+     *                 violence (Optional): (recursive schema, see violence above)
+     *                 hate (Optional): (recursive schema, see hate above)
+     *                 self_harm (Optional): (recursive schema, see self_harm above)
+     *                 profanity (Optional): {
+     *                     filtered: boolean (Required)
+     *                     detected: boolean (Required)
+     *                 }
+     *                 custom_blocklists (Optional): {
+     *                     filtered: boolean (Required)
+     *                     details (Required): [
+     *                          (Required){
+     *                             filtered: boolean (Required)
+     *                             id: String (Required)
+     *                         }
+     *                     ]
+     *                 }
+     *                 error (Optional): {
+     *                     error (Required): (recursive schema, see error above)
+     *                 }
+     *                 jailbreak (Optional): (recursive schema, see jailbreak above)
+     *                 indirect_attack (Optional): (recursive schema, see indirect_attack above)
+     *             }
+     *         }
+     *     ]
+     *     choices (Required): [
+     *          (Required){
+     *             text: String (Required)
+     *             index: int (Required)
+     *             content_filter_results (Optional): {
+     *                 sexual (Optional): (recursive schema, see sexual above)
+     *                 violence (Optional): (recursive schema, see violence above)
+     *                 hate (Optional): (recursive schema, see hate above)
+     *                 self_harm (Optional): (recursive schema, see self_harm above)
+     *                 profanity (Optional): (recursive schema, see profanity above)
+     *                 custom_blocklists (Optional): (recursive schema, see custom_blocklists above)
+     *                 error (Optional): (recursive schema, see error above)
+     *                 protected_material_text (Optional): (recursive schema, see protected_material_text above)
+     *                 protected_material_code (Optional): {
+     *                     filtered: boolean (Required)
+     *                     detected: boolean (Required)
+     *                     URL: String (Optional)
+     *                     license: String (Optional)
+     *                 }
+     *                 ungrounded_material (Optional): {
+     *                     filtered: boolean (Required)
+     *                     detected: boolean (Required)
+     *                     details (Required): [
+     *                          (Required){
+     *                             completion_start_offset: int (Required)
+     *                             completion_end_offset: int (Required)
+     *                         }
+     *                     ]
+     *                 }
+     *             }
+     *             logprobs (Required): {
+     *                 tokens (Required): [
+     *                     String (Required)
+     *                 ]
+     *                 token_logprobs (Required): [
+     *                     double (Required)
+     *                 ]
+     *                 top_logprobs (Required): [
+     *                      (Required){
+     *                         String: Double (Optional)
+     *                     }
+     *                 ]
+     *                 text_offset (Required): [
+     *                     int (Required)
+     *                 ]
+     *             }
+     *             finish_reason: String(stop/length/content_filter/function_call/tool_calls) (Required)
+     *         }
+     *     ]
+     *     usage (Optional): {
+     *         completion_tokens: int (Required)
+     *         prompt_tokens: int (Required)
+     *         total_tokens: int (Required)
+     *         prompt_tokens_details (Optional): {
+     *             audio_tokens: Integer (Optional)
+     *             cached_tokens: Integer (Optional)
+     *         }
+     *         completion_tokens_details (Optional): {
+     *             accepted_prediction_tokens: Integer (Optional)
+     *             audio_tokens: Integer (Optional)
+     *             reasoning_tokens: Integer (Optional)
+     *             rejected_prediction_tokens: Integer (Optional)
+     *         }
+     *     }
+     *     system_fingerprint: String (Optional)
+     * }
+     * }
+     * </pre>
+     * 
+     * @param deploymentOrModelName Specifies either the model deployment name (when using Azure OpenAI) or model name
+     * (when using non-Azure OpenAI) to use for this request.
+     * @param completionsOptions The configuration information for a completions request.
+     * Completions support a wide variety of tasks and generate text that continues from or "completes"
+     * provided prompt data.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return completions for the provided input prompts.
+     * Completions support a wide variety of tasks and generate text that continues from or "completes"
+     * provided prompt data along with {@link Response}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Response<BinaryData> getCompletionsWithResponse(String deploymentOrModelName, BinaryData completionsOptions,
+        RequestOptions requestOptions) {
+        return service.getCompletionsSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
+            deploymentOrModelName, APPLICATION_JSON, APPLICATION_JSON, completionsOptions, requestOptions,
+            Context.NONE);
+    }
+
+    /**
+     * Gets chat completions for the provided chat messages.
+     * Completions support a wide variety of tasks and generate text that continues from or "completes"
+     * provided prompt data.
+     * <p><strong>Request Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     messages (Required): [
+     *          (Required){
+     *             role: String(system/assistant/user/function/tool/developer) (Required)
+     *         }
+     *     ]
+     *     functions (Optional): [
+     *          (Optional){
+     *             name: String (Required)
+     *             description: String (Optional)
+     *             parameters: BinaryData (Optional)
+     *         }
+     *     ]
+     *     function_call: BinaryData (Optional)
+     *     max_tokens: Integer (Optional)
+     *     max_completion_tokens: Integer (Optional)
+     *     temperature: Double (Optional)
+     *     top_p: Double (Optional)
+     *     logit_bias (Optional): {
+     *         String: int (Required)
+     *     }
+     *     user: String (Optional)
+     *     n: Integer (Optional)
+     *     stop (Optional): [
+     *         String (Optional)
+     *     ]
+     *     presence_penalty: Double (Optional)
+     *     frequency_penalty: Double (Optional)
+     *     stream: Boolean (Optional)
+     *     stream_options (Optional): {
+     *         include_usage: Boolean (Optional)
+     *     }
+     *     model: String (Optional)
+     *     data_sources (Optional): [
+     *          (Optional){
+     *             type: String(azure_search/azure_cosmos_db/elasticsearch/pinecone/mongo_db) (Required)
+     *         }
+     *     ]
+     *     enhancements (Optional): {
+     *         grounding (Optional): {
+     *             enabled: boolean (Required)
+     *         }
+     *         ocr (Optional): {
+     *             enabled: boolean (Required)
+     *         }
+     *     }
+     *     seed: Long (Optional)
+     *     logprobs: Boolean (Optional)
+     *     top_logprobs: Integer (Optional)
+     *     response_format (Optional): {
+     *         type: String (Required)
+     *     }
+     *     tools (Optional): [
+     *          (Optional){
+     *             type: String (Required)
+     *         }
+     *     ]
+     *     tool_choice: BinaryData (Optional)
+     *     parallel_tool_calls: Boolean (Optional)
+     *     store: Boolean (Optional)
+     *     metadata (Optional): {
+     *         String: String (Required)
+     *     }
+     *     reasoning_effort: String(low/medium/high) (Optional)
+     *     user_security_context (Optional): {
+     *         application_name: String (Optional)
+     *         end_user_id: String (Optional)
+     *         end_user_tenant_id: String (Optional)
+     *         source_ip: String (Optional)
+     *     }
+     *     modalities (Optional): [
+     *         String(text/audio) (Optional)
+     *     ]
+     *     prediction (Optional): {
+     *         type: String(content) (Required)
+     *         content: BinaryData (Required)
+     *     }
+     *     audio (Optional): {
+     *         voice: String(alloy/echo/fable/onyx/nova/shimmer) (Required)
+     *         format: String(wav/mp3/flac/opus/pcm16) (Required)
+     *     }
+     * }
+     * }
+     * </pre>
+     * 
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     id: String (Required)
+     *     created: long (Required)
+     *     choices (Required): [
+     *          (Required){
+     *             message (Optional): {
+     *                 role: String(system/assistant/user/function/tool/developer) (Required)
+     *                 refusal: String (Required)
+     *                 content: String (Required)
+     *                 tool_calls (Optional): [
+     *                      (Optional){
+     *                         type: String (Required)
+     *                         id: String (Required)
+     *                     }
+     *                 ]
+     *                 function_call (Optional): {
+     *                     name: String (Required)
+     *                     arguments: String (Required)
+     *                 }
+     *                 audio (Optional): {
+     *                     id: String (Required)
+     *                     expires_at: long (Required)
+     *                     data: String (Required)
+     *                     transcript: String (Required)
+     *                 }
+     *                 context (Optional): {
+     *                     citations (Optional): [
+     *                          (Optional){
+     *                             content: String (Required)
+     *                             title: String (Optional)
+     *                             url: String (Optional)
+     *                             filepath: String (Optional)
+     *                             chunk_id: String (Optional)
+     *                             rerank_score: Double (Optional)
+     *                         }
+     *                     ]
+     *                     intent: String (Optional)
+     *                     all_retrieved_documents (Optional): [
+     *                          (Optional){
+     *                             content: String (Required)
+     *                             title: String (Optional)
+     *                             url: String (Optional)
+     *                             filepath: String (Optional)
+     *                             chunk_id: String (Optional)
+     *                             rerank_score: Double (Optional)
+     *                             search_queries (Required): [
+     *                                 String (Required)
+     *                             ]
+     *                             data_source_index: int (Required)
+     *                             original_search_score: Double (Optional)
+     *                             filter_reason: String(score/rerank) (Optional)
+     *                         }
+     *                     ]
+     *                 }
+     *             }
+     *             logprobs (Required): {
+     *                 content (Required): [
+     *                      (Required){
+     *                         token: String (Required)
+     *                         logprob: double (Required)
+     *                         bytes (Required): [
+     *                             int (Required)
+     *                         ]
+     *                         top_logprobs (Required): [
+     *                              (Required){
+     *                                 token: String (Required)
+     *                                 logprob: double (Required)
+     *                                 bytes (Required): [
+     *                                     int (Required)
+     *                                 ]
+     *                             }
+     *                         ]
+     *                     }
+     *                 ]
+     *                 refusal (Required): [
+     *                     (recursive schema, see above)
+     *                 ]
+     *             }
+     *             index: int (Required)
+     *             finish_reason: String(stop/length/content_filter/function_call/tool_calls) (Required)
+     *             delta (Optional): (recursive schema, see delta above)
+     *             content_filter_results (Optional): {
+     *                 sexual (Optional): {
+     *                     filtered: boolean (Required)
+     *                     severity: String(safe/low/medium/high) (Required)
+     *                 }
+     *                 violence (Optional): (recursive schema, see violence above)
+     *                 hate (Optional): (recursive schema, see hate above)
+     *                 self_harm (Optional): (recursive schema, see self_harm above)
+     *                 profanity (Optional): {
+     *                     filtered: boolean (Required)
+     *                     detected: boolean (Required)
+     *                 }
+     *                 custom_blocklists (Optional): {
+     *                     filtered: boolean (Required)
+     *                     details (Required): [
+     *                          (Required){
+     *                             filtered: boolean (Required)
+     *                             id: String (Required)
+     *                         }
+     *                     ]
+     *                 }
+     *                 error (Optional): {
+     *                     error (Required): (recursive schema, see error above)
+     *                 }
+     *                 protected_material_text (Optional): (recursive schema, see protected_material_text above)
+     *                 protected_material_code (Optional): {
+     *                     filtered: boolean (Required)
+     *                     detected: boolean (Required)
+     *                     URL: String (Optional)
+     *                     license: String (Optional)
+     *                 }
+     *                 ungrounded_material (Optional): {
+     *                     filtered: boolean (Required)
+     *                     detected: boolean (Required)
+     *                     details (Required): [
+     *                          (Required){
+     *                             completion_start_offset: int (Required)
+     *                             completion_end_offset: int (Required)
+     *                         }
+     *                     ]
+     *                 }
+     *             }
+     *             enhancements (Optional): {
+     *                 grounding (Optional): {
+     *                     lines (Required): [
+     *                          (Required){
+     *                             text: String (Required)
+     *                             spans (Required): [
+     *                                  (Required){
+     *                                     text: String (Required)
+     *                                     offset: int (Required)
+     *                                     length: int (Required)
+     *                                     polygon (Required): [
+     *                                          (Required){
+     *                                             x: double (Required)
+     *                                             y: double (Required)
+     *                                         }
+     *                                     ]
+     *                                 }
+     *                             ]
+     *                         }
+     *                     ]
+     *                 }
+     *             }
+     *         }
+     *     ]
+     *     model: String (Optional)
+     *     prompt_filter_results (Optional): [
+     *          (Optional){
+     *             prompt_index: int (Required)
+     *             content_filter_results (Required): {
+     *                 sexual (Optional): (recursive schema, see sexual above)
+     *                 violence (Optional): (recursive schema, see violence above)
+     *                 hate (Optional): (recursive schema, see hate above)
+     *                 self_harm (Optional): (recursive schema, see self_harm above)
+     *                 profanity (Optional): (recursive schema, see profanity above)
+     *                 custom_blocklists (Optional): (recursive schema, see custom_blocklists above)
+     *                 error (Optional): (recursive schema, see error above)
+     *                 jailbreak (Optional): (recursive schema, see jailbreak above)
+     *                 indirect_attack (Optional): (recursive schema, see indirect_attack above)
+     *             }
+     *         }
+     *     ]
+     *     system_fingerprint: String (Optional)
+     *     usage (Optional): {
+     *         completion_tokens: int (Required)
+     *         prompt_tokens: int (Required)
+     *         total_tokens: int (Required)
+     *         prompt_tokens_details (Optional): {
+     *             audio_tokens: Integer (Optional)
+     *             cached_tokens: Integer (Optional)
+     *         }
+     *         completion_tokens_details (Optional): {
+     *             accepted_prediction_tokens: Integer (Optional)
+     *             audio_tokens: Integer (Optional)
+     *             reasoning_tokens: Integer (Optional)
+     *             rejected_prediction_tokens: Integer (Optional)
+     *         }
+     *     }
+     * }
+     * }
+     * </pre>
+     * 
+     * @param deploymentOrModelName Specifies either the model deployment name (when using Azure OpenAI) or model name
+     * (when using non-Azure OpenAI) to use for this request.
+     * @param chatCompletionsOptions The configuration information for a chat completions request.
+     * Completions support a wide variety of tasks and generate text that continues from or "completes"
+     * provided prompt data.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return chat completions for the provided chat messages.
+     * Completions support a wide variety of tasks and generate text that continues from or "completes"
+     * provided prompt data along with {@link Response} on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<Response<BinaryData>> getChatCompletionsWithResponseAsync(String deploymentOrModelName,
+        BinaryData chatCompletionsOptions, RequestOptions requestOptions) {
+        return FluxUtil.withContext(context -> service.getChatCompletions(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), deploymentOrModelName, APPLICATION_JSON, APPLICATION_JSON,
+            chatCompletionsOptions, requestOptions, context));
+    }
+
+    /**
+     * Gets chat completions for the provided chat messages.
+     * Completions support a wide variety of tasks and generate text that continues from or "completes"
+     * provided prompt data.
+     * <p><strong>Request Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     messages (Required): [
+     *          (Required){
+     *             role: String(system/assistant/user/function/tool/developer) (Required)
+     *         }
+     *     ]
+     *     functions (Optional): [
+     *          (Optional){
+     *             name: String (Required)
+     *             description: String (Optional)
+     *             parameters: BinaryData (Optional)
+     *         }
+     *     ]
+     *     function_call: BinaryData (Optional)
+     *     max_tokens: Integer (Optional)
+     *     max_completion_tokens: Integer (Optional)
+     *     temperature: Double (Optional)
+     *     top_p: Double (Optional)
+     *     logit_bias (Optional): {
+     *         String: int (Required)
+     *     }
+     *     user: String (Optional)
+     *     n: Integer (Optional)
+     *     stop (Optional): [
+     *         String (Optional)
+     *     ]
+     *     presence_penalty: Double (Optional)
+     *     frequency_penalty: Double (Optional)
+     *     stream: Boolean (Optional)
+     *     stream_options (Optional): {
+     *         include_usage: Boolean (Optional)
+     *     }
+     *     model: String (Optional)
+     *     data_sources (Optional): [
+     *          (Optional){
+     *             type: String(azure_search/azure_cosmos_db/elasticsearch/pinecone/mongo_db) (Required)
+     *         }
+     *     ]
+     *     enhancements (Optional): {
+     *         grounding (Optional): {
+     *             enabled: boolean (Required)
+     *         }
+     *         ocr (Optional): {
+     *             enabled: boolean (Required)
+     *         }
+     *     }
+     *     seed: Long (Optional)
+     *     logprobs: Boolean (Optional)
+     *     top_logprobs: Integer (Optional)
+     *     response_format (Optional): {
+     *         type: String (Required)
+     *     }
+     *     tools (Optional): [
+     *          (Optional){
+     *             type: String (Required)
+     *         }
+     *     ]
+     *     tool_choice: BinaryData (Optional)
+     *     parallel_tool_calls: Boolean (Optional)
+     *     store: Boolean (Optional)
+     *     metadata (Optional): {
+     *         String: String (Required)
+     *     }
+     *     reasoning_effort: String(low/medium/high) (Optional)
+     *     user_security_context (Optional): {
+     *         application_name: String (Optional)
+     *         end_user_id: String (Optional)
+     *         end_user_tenant_id: String (Optional)
+     *         source_ip: String (Optional)
+     *     }
+     *     modalities (Optional): [
+     *         String(text/audio) (Optional)
+     *     ]
+     *     prediction (Optional): {
+     *         type: String(content) (Required)
+     *         content: BinaryData (Required)
+     *     }
+     *     audio (Optional): {
+     *         voice: String(alloy/echo/fable/onyx/nova/shimmer) (Required)
+     *         format: String(wav/mp3/flac/opus/pcm16) (Required)
+     *     }
+     * }
+     * }
+     * </pre>
+     * 
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     id: String (Required)
+     *     created: long (Required)
+     *     choices (Required): [
+     *          (Required){
+     *             message (Optional): {
+     *                 role: String(system/assistant/user/function/tool/developer) (Required)
+     *                 refusal: String (Required)
+     *                 content: String (Required)
+     *                 tool_calls (Optional): [
+     *                      (Optional){
+     *                         type: String (Required)
+     *                         id: String (Required)
+     *                     }
+     *                 ]
+     *                 function_call (Optional): {
+     *                     name: String (Required)
+     *                     arguments: String (Required)
+     *                 }
+     *                 audio (Optional): {
+     *                     id: String (Required)
+     *                     expires_at: long (Required)
+     *                     data: String (Required)
+     *                     transcript: String (Required)
+     *                 }
+     *                 context (Optional): {
+     *                     citations (Optional): [
+     *                          (Optional){
+     *                             content: String (Required)
+     *                             title: String (Optional)
+     *                             url: String (Optional)
+     *                             filepath: String (Optional)
+     *                             chunk_id: String (Optional)
+     *                             rerank_score: Double (Optional)
+     *                         }
+     *                     ]
+     *                     intent: String (Optional)
+     *                     all_retrieved_documents (Optional): [
+     *                          (Optional){
+     *                             content: String (Required)
+     *                             title: String (Optional)
+     *                             url: String (Optional)
+     *                             filepath: String (Optional)
+     *                             chunk_id: String (Optional)
+     *                             rerank_score: Double (Optional)
+     *                             search_queries (Required): [
+     *                                 String (Required)
+     *                             ]
+     *                             data_source_index: int (Required)
+     *                             original_search_score: Double (Optional)
+     *                             filter_reason: String(score/rerank) (Optional)
+     *                         }
+     *                     ]
+     *                 }
+     *             }
+     *             logprobs (Required): {
+     *                 content (Required): [
+     *                      (Required){
+     *                         token: String (Required)
+     *                         logprob: double (Required)
+     *                         bytes (Required): [
+     *                             int (Required)
+     *                         ]
+     *                         top_logprobs (Required): [
+     *                              (Required){
+     *                                 token: String (Required)
+     *                                 logprob: double (Required)
+     *                                 bytes (Required): [
+     *                                     int (Required)
+     *                                 ]
+     *                             }
+     *                         ]
+     *                     }
+     *                 ]
+     *                 refusal (Required): [
+     *                     (recursive schema, see above)
+     *                 ]
+     *             }
+     *             index: int (Required)
+     *             finish_reason: String(stop/length/content_filter/function_call/tool_calls) (Required)
+     *             delta (Optional): (recursive schema, see delta above)
+     *             content_filter_results (Optional): {
+     *                 sexual (Optional): {
+     *                     filtered: boolean (Required)
+     *                     severity: String(safe/low/medium/high) (Required)
+     *                 }
+     *                 violence (Optional): (recursive schema, see violence above)
+     *                 hate (Optional): (recursive schema, see hate above)
+     *                 self_harm (Optional): (recursive schema, see self_harm above)
+     *                 profanity (Optional): {
+     *                     filtered: boolean (Required)
+     *                     detected: boolean (Required)
+     *                 }
+     *                 custom_blocklists (Optional): {
+     *                     filtered: boolean (Required)
+     *                     details (Required): [
+     *                          (Required){
+     *                             filtered: boolean (Required)
+     *                             id: String (Required)
+     *                         }
+     *                     ]
+     *                 }
+     *                 error (Optional): {
+     *                     error (Required): (recursive schema, see error above)
+     *                 }
+     *                 protected_material_text (Optional): (recursive schema, see protected_material_text above)
+     *                 protected_material_code (Optional): {
+     *                     filtered: boolean (Required)
+     *                     detected: boolean (Required)
+     *                     URL: String (Optional)
+     *                     license: String (Optional)
+     *                 }
+     *                 ungrounded_material (Optional): {
+     *                     filtered: boolean (Required)
+     *                     detected: boolean (Required)
+     *                     details (Required): [
+     *                          (Required){
+     *                             completion_start_offset: int (Required)
+     *                             completion_end_offset: int (Required)
+     *                         }
+     *                     ]
+     *                 }
+     *             }
+     *             enhancements (Optional): {
+     *                 grounding (Optional): {
+     *                     lines (Required): [
+     *                          (Required){
+     *                             text: String (Required)
+     *                             spans (Required): [
+     *                                  (Required){
+     *                                     text: String (Required)
+     *                                     offset: int (Required)
+     *                                     length: int (Required)
+     *                                     polygon (Required): [
+     *                                          (Required){
+     *                                             x: double (Required)
+     *                                             y: double (Required)
+     *                                         }
+     *                                     ]
+     *                                 }
+     *                             ]
+     *                         }
+     *                     ]
+     *                 }
+     *             }
+     *         }
+     *     ]
+     *     model: String (Optional)
+     *     prompt_filter_results (Optional): [
+     *          (Optional){
+     *             prompt_index: int (Required)
+     *             content_filter_results (Required): {
+     *                 sexual (Optional): (recursive schema, see sexual above)
+     *                 violence (Optional): (recursive schema, see violence above)
+     *                 hate (Optional): (recursive schema, see hate above)
+     *                 self_harm (Optional): (recursive schema, see self_harm above)
+     *                 profanity (Optional): (recursive schema, see profanity above)
+     *                 custom_blocklists (Optional): (recursive schema, see custom_blocklists above)
+     *                 error (Optional): (recursive schema, see error above)
+     *                 jailbreak (Optional): (recursive schema, see jailbreak above)
+     *                 indirect_attack (Optional): (recursive schema, see indirect_attack above)
+     *             }
+     *         }
+     *     ]
+     *     system_fingerprint: String (Optional)
+     *     usage (Optional): {
+     *         completion_tokens: int (Required)
+     *         prompt_tokens: int (Required)
+     *         total_tokens: int (Required)
+     *         prompt_tokens_details (Optional): {
+     *             audio_tokens: Integer (Optional)
+     *             cached_tokens: Integer (Optional)
+     *         }
+     *         completion_tokens_details (Optional): {
+     *             accepted_prediction_tokens: Integer (Optional)
+     *             audio_tokens: Integer (Optional)
+     *             reasoning_tokens: Integer (Optional)
+     *             rejected_prediction_tokens: Integer (Optional)
+     *         }
+     *     }
+     * }
+     * }
+     * </pre>
+     * 
+     * @param deploymentOrModelName Specifies either the model deployment name (when using Azure OpenAI) or model name
+     * (when using non-Azure OpenAI) to use for this request.
+     * @param chatCompletionsOptions The configuration information for a chat completions request.
+     * Completions support a wide variety of tasks and generate text that continues from or "completes"
+     * provided prompt data.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return chat completions for the provided chat messages.
+     * Completions support a wide variety of tasks and generate text that continues from or "completes"
+     * provided prompt data along with {@link Response}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Response<BinaryData> getChatCompletionsWithResponse(String deploymentOrModelName,
+        BinaryData chatCompletionsOptions, RequestOptions requestOptions) {
+        return service.getChatCompletionsSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
+            deploymentOrModelName, APPLICATION_JSON, APPLICATION_JSON, chatCompletionsOptions, requestOptions,
+            Context.NONE);
+    }
+
+    /**
+     * Creates an image given a prompt.
+     * <p><strong>Request Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     model: String (Optional)
+     *     prompt: String (Required)
+     *     n: Integer (Optional)
+     *     size: String(256x256/512x512/1024x1024/1792x1024/1024x1792) (Optional)
+     *     response_format: String(url/b64_json) (Optional)
+     *     quality: String(standard/hd) (Optional)
+     *     style: String(natural/vivid) (Optional)
+     *     user: String (Optional)
+     * }
+     * }
+     * </pre>
+     * 
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     created: long (Required)
+     *     data (Required): [
+     *          (Required){
+     *             url: String (Optional)
+     *             b64_json: String (Optional)
+     *             content_filter_results (Optional): {
+     *                 sexual (Optional): {
+     *                     filtered: boolean (Required)
+     *                     severity: String(safe/low/medium/high) (Required)
+     *                 }
+     *                 violence (Optional): (recursive schema, see violence above)
+     *                 hate (Optional): (recursive schema, see hate above)
+     *                 self_harm (Optional): (recursive schema, see self_harm above)
+     *             }
+     *             revised_prompt: String (Optional)
+     *             prompt_filter_results (Optional): {
+     *                 sexual (Optional): (recursive schema, see sexual above)
+     *                 violence (Optional): (recursive schema, see violence above)
+     *                 hate (Optional): (recursive schema, see hate above)
+     *                 self_harm (Optional): (recursive schema, see self_harm above)
+     *                 profanity (Optional): {
+     *                     filtered: boolean (Required)
+     *                     detected: boolean (Required)
+     *                 }
+     *                 jailbreak (Optional): (recursive schema, see jailbreak above)
+     *                 custom_blocklists (Optional): {
+     *                     filtered: boolean (Required)
+     *                     details (Required): [
+     *                          (Required){
+     *                             filtered: boolean (Required)
+     *                             id: String (Required)
+     *                         }
+     *                     ]
+     *                 }
+     *             }
+     *         }
+     *     ]
+     * }
+     * }
+     * </pre>
+     * 
+     * @param deploymentOrModelName Specifies either the model deployment name (when using Azure OpenAI) or model name
+     * (when using non-Azure OpenAI) to use for this request.
+     * @param imageGenerationOptions Represents the request data used to generate images.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return the result of a successful image generation operation along with {@link Response} on successful
+     * completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<Response<BinaryData>> getImageGenerationsWithResponseAsync(String deploymentOrModelName,
+        BinaryData imageGenerationOptions, RequestOptions requestOptions) {
+        return FluxUtil.withContext(context -> service.getImageGenerations(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), deploymentOrModelName, APPLICATION_JSON, APPLICATION_JSON,
+            imageGenerationOptions, requestOptions, context));
+    }
+
+    /**
+     * Creates an image given a prompt.
+     * <p><strong>Request Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     model: String (Optional)
+     *     prompt: String (Required)
+     *     n: Integer (Optional)
+     *     size: String(256x256/512x512/1024x1024/1792x1024/1024x1792) (Optional)
+     *     response_format: String(url/b64_json) (Optional)
+     *     quality: String(standard/hd) (Optional)
+     *     style: String(natural/vivid) (Optional)
+     *     user: String (Optional)
+     * }
+     * }
+     * </pre>
+     * 
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     created: long (Required)
+     *     data (Required): [
+     *          (Required){
+     *             url: String (Optional)
+     *             b64_json: String (Optional)
+     *             content_filter_results (Optional): {
+     *                 sexual (Optional): {
+     *                     filtered: boolean (Required)
+     *                     severity: String(safe/low/medium/high) (Required)
+     *                 }
+     *                 violence (Optional): (recursive schema, see violence above)
+     *                 hate (Optional): (recursive schema, see hate above)
+     *                 self_harm (Optional): (recursive schema, see self_harm above)
+     *             }
+     *             revised_prompt: String (Optional)
+     *             prompt_filter_results (Optional): {
+     *                 sexual (Optional): (recursive schema, see sexual above)
+     *                 violence (Optional): (recursive schema, see violence above)
+     *                 hate (Optional): (recursive schema, see hate above)
+     *                 self_harm (Optional): (recursive schema, see self_harm above)
+     *                 profanity (Optional): {
+     *                     filtered: boolean (Required)
+     *                     detected: boolean (Required)
+     *                 }
+     *                 jailbreak (Optional): (recursive schema, see jailbreak above)
+     *                 custom_blocklists (Optional): {
+     *                     filtered: boolean (Required)
+     *                     details (Required): [
+     *                          (Required){
+     *                             filtered: boolean (Required)
+     *                             id: String (Required)
+     *                         }
+     *                     ]
+     *                 }
+     *             }
+     *         }
+     *     ]
+     * }
+     * }
+     * </pre>
+     * 
+     * @param deploymentOrModelName Specifies either the model deployment name (when using Azure OpenAI) or model name
+     * (when using non-Azure OpenAI) to use for this request.
+     * @param imageGenerationOptions Represents the request data used to generate images.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return the result of a successful image generation operation along with {@link Response}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Response<BinaryData> getImageGenerationsWithResponse(String deploymentOrModelName,
+        BinaryData imageGenerationOptions, RequestOptions requestOptions) {
+        return service.getImageGenerationsSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
+            deploymentOrModelName, APPLICATION_JSON, APPLICATION_JSON, imageGenerationOptions, requestOptions,
+            Context.NONE);
+    }
+
+    /**
+     * Generates text-to-speech audio from the input text.
+     * <p><strong>Request Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     input: String (Required)
+     *     voice: String(alloy/echo/fable/onyx/nova/shimmer) (Required)
+     *     response_format: String(mp3/opus/aac/flac/wav/pcm) (Optional)
+     *     speed: Double (Optional)
+     *     model: String (Optional)
+     * }
+     * }
+     * </pre>
+     * 
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * BinaryData
+     * }
+     * </pre>
+     * 
+     * @param deploymentOrModelName Specifies either the model deployment name (when using Azure OpenAI) or model name
+     * (when using non-Azure OpenAI) to use for this request.
+     * @param speechGenerationOptions A representation of the request options that control the behavior of a
+     * text-to-speech operation.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return the response body along with {@link Response} on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<Response<BinaryData>> generateSpeechFromTextWithResponseAsync(String deploymentOrModelName,
+        BinaryData speechGenerationOptions, RequestOptions requestOptions) {
+        return FluxUtil.withContext(context -> service.generateSpeechFromText(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), deploymentOrModelName, APPLICATION_JSON, APPLICATION_OCTET_STREAM,
+            speechGenerationOptions, requestOptions, context));
+    }
+
+    /**
+     * Generates text-to-speech audio from the input text.
+     * <p><strong>Request Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     input: String (Required)
+     *     voice: String(alloy/echo/fable/onyx/nova/shimmer) (Required)
+     *     response_format: String(mp3/opus/aac/flac/wav/pcm) (Optional)
+     *     speed: Double (Optional)
+     *     model: String (Optional)
+     * }
+     * }
+     * </pre>
+     * 
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * BinaryData
+     * }
+     * </pre>
+     * 
+     * @param deploymentOrModelName Specifies either the model deployment name (when using Azure OpenAI) or model name
+     * (when using non-Azure OpenAI) to use for this request.
+     * @param speechGenerationOptions A representation of the request options that control the behavior of a
+     * text-to-speech operation.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return the response body along with {@link Response}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Response<BinaryData> generateSpeechFromTextWithResponse(String deploymentOrModelName,
+        BinaryData speechGenerationOptions, RequestOptions requestOptions) {
+        return service.generateSpeechFromTextSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
+            deploymentOrModelName, APPLICATION_JSON, APPLICATION_OCTET_STREAM, speechGenerationOptions, requestOptions,
+            Context.NONE);
+    }
+
+    /**
+     * Return the embeddings for a given prompt.
+     * <p><strong>Request Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     user: String (Optional)
+     *     model: String (Optional)
+     *     input (Required): [
+     *         String (Required)
+     *     ]
+     *     encoding_format: String(float/base64) (Optional)
+     *     dimensions: Integer (Optional)
+     *     input_type: String (Optional)
+     * }
+     * }
+     * </pre>
+     * 
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     data (Required): [
+     *          (Required){
+     *             embedding (Required): [
+     *                 double (Required)
+     *             ]
+     *             index: int (Required)
+     *             object: String (Required)
+     *         }
+     *     ]
+     *     usage (Required): {
+     *         prompt_tokens: int (Required)
+     *         total_tokens: int (Required)
+     *     }
+     * }
+     * }
+     * </pre>
+     * 
+     * @param deploymentOrModelName Specifies either the model deployment name (when using Azure OpenAI) or model name
+     * (when using non-Azure OpenAI) to use for this request.
+     * @param embeddingsOptions The configuration information for an embeddings request.
+     * Embeddings measure the relatedness of text strings and are commonly used for search, clustering,
+     * recommendations, and other similar scenarios.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return representation of the response data from an embeddings request.
+     * Embeddings measure the relatedness of text strings and are commonly used for search, clustering,
+     * recommendations, and other similar scenarios along with {@link Response} on successful completion of
+     * {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<Response<BinaryData>> getEmbeddingsWithResponseAsync(String deploymentOrModelName,
+        BinaryData embeddingsOptions, RequestOptions requestOptions) {
+        return FluxUtil
+            .withContext(context -> service.getEmbeddings(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                deploymentOrModelName, APPLICATION_JSON, APPLICATION_JSON, embeddingsOptions, requestOptions, context));
+    }
+
+    /**
+     * Return the embeddings for a given prompt.
+     * <p><strong>Request Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     user: String (Optional)
+     *     model: String (Optional)
+     *     input (Required): [
+     *         String (Required)
+     *     ]
+     *     encoding_format: String(float/base64) (Optional)
+     *     dimensions: Integer (Optional)
+     *     input_type: String (Optional)
+     * }
+     * }
+     * </pre>
+     * 
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     data (Required): [
+     *          (Required){
+     *             embedding (Required): [
+     *                 double (Required)
+     *             ]
+     *             index: int (Required)
+     *             object: String (Required)
+     *         }
+     *     ]
+     *     usage (Required): {
+     *         prompt_tokens: int (Required)
+     *         total_tokens: int (Required)
+     *     }
+     * }
+     * }
+     * </pre>
+     * 
+     * @param deploymentOrModelName Specifies either the model deployment name (when using Azure OpenAI) or model name
+     * (when using non-Azure OpenAI) to use for this request.
+     * @param embeddingsOptions The configuration information for an embeddings request.
+     * Embeddings measure the relatedness of text strings and are commonly used for search, clustering,
+     * recommendations, and other similar scenarios.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return representation of the response data from an embeddings request.
+     * Embeddings measure the relatedness of text strings and are commonly used for search, clustering,
+     * recommendations, and other similar scenarios along with {@link Response}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Response<BinaryData> getEmbeddingsWithResponse(String deploymentOrModelName, BinaryData embeddingsOptions,
+        RequestOptions requestOptions) {
+        return service.getEmbeddingsSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
+            deploymentOrModelName, APPLICATION_JSON, APPLICATION_JSON, embeddingsOptions, requestOptions, Context.NONE);
+    }
+
+    /**
+     * Gets a list of previously uploaded files.
+     * <p><strong>Query Parameters</strong></p>
+     * <table border="1">
+     * <caption>Query Parameters</caption>
+     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
+     * <tr><td>purpose</td><td>String</td><td>No</td><td>A value that, when provided, limits list results to files
+     * matching the corresponding purpose. Allowed values: "fine-tune", "fine-tune-results", "assistants",
+     * "assistants_output", "batch", "batch_output", "vision".</td></tr>
+     * </table>
+     * You can add these to a request with {@link RequestOptions#addQueryParam}
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     object: String (Required)
+     *     data (Required): [
+     *          (Required){
+     *             object: String (Required)
+     *             id: String (Required)
+     *             bytes: int (Required)
+     *             filename: String (Required)
+     *             created_at: long (Required)
+     *             purpose: String(fine-tune/fine-tune-results/assistants/assistants_output/batch/batch_output/vision) (Required)
+     *             status: String(uploaded/pending/running/processed/error/deleting/deleted) (Optional)
+     *             status_details: String (Optional)
+     *         }
+     *     ]
+     * }
+     * }
+     * </pre>
+     * 
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return a list of previously uploaded files along with {@link Response} on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<Response<BinaryData>> listFilesWithResponseAsync(RequestOptions requestOptions) {
+        return FluxUtil
+            .withContext(context -> service.listFiles(this.getEndpoint(), APPLICATION_JSON, requestOptions, context));
+    }
+
+    /**
+     * Gets a list of previously uploaded files.
+     * <p><strong>Query Parameters</strong></p>
+     * <table border="1">
+     * <caption>Query Parameters</caption>
+     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
+     * <tr><td>purpose</td><td>String</td><td>No</td><td>A value that, when provided, limits list results to files
+     * matching the corresponding purpose. Allowed values: "fine-tune", "fine-tune-results", "assistants",
+     * "assistants_output", "batch", "batch_output", "vision".</td></tr>
+     * </table>
+     * You can add these to a request with {@link RequestOptions#addQueryParam}
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     object: String (Required)
+     *     data (Required): [
+     *          (Required){
+     *             object: String (Required)
+     *             id: String (Required)
+     *             bytes: int (Required)
+     *             filename: String (Required)
+     *             created_at: long (Required)
+     *             purpose: String(fine-tune/fine-tune-results/assistants/assistants_output/batch/batch_output/vision) (Required)
+     *             status: String(uploaded/pending/running/processed/error/deleting/deleted) (Optional)
+     *             status_details: String (Optional)
+     *         }
+     *     ]
+     * }
+     * }
+     * </pre>
+     * 
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return a list of previously uploaded files along with {@link Response}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Response<BinaryData> listFilesWithResponse(RequestOptions requestOptions) {
+        return service.listFilesSync(this.getEndpoint(), APPLICATION_JSON, requestOptions, Context.NONE);
+    }
+
+    /**
+     * Uploads a file for use by other operations.
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     object: String (Required)
+     *     id: String (Required)
+     *     bytes: int (Required)
+     *     filename: String (Required)
+     *     created_at: long (Required)
+     *     purpose: String(fine-tune/fine-tune-results/assistants/assistants_output/batch/batch_output/vision) (Required)
+     *     status: String(uploaded/pending/running/processed/error/deleting/deleted) (Optional)
+     *     status_details: String (Optional)
+     * }
+     * }
+     * </pre>
+     * 
+     * @param uploadFileRequest The file and its purpose to upload.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return represents an assistant that can call the model and use tools along with {@link Response} on successful
+     * completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<Response<BinaryData>> uploadFileWithResponseInternalAsync(BinaryData uploadFileRequest,
+        RequestOptions requestOptions) {
+        return FluxUtil.withContext(context -> service.uploadFile(this.getEndpoint(), MULTIPART_FORM_DATA,
+            APPLICATION_JSON, uploadFileRequest, requestOptions, context));
+    }
+
+    /**
+     * Uploads a file for use by other operations.
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     object: String (Required)
+     *     id: String (Required)
+     *     bytes: int (Required)
+     *     filename: String (Required)
+     *     created_at: long (Required)
+     *     purpose: String(fine-tune/fine-tune-results/assistants/assistants_output/batch/batch_output/vision) (Required)
+     *     status: String(uploaded/pending/running/processed/error/deleting/deleted) (Optional)
+     *     status_details: String (Optional)
+     * }
+     * }
+     * </pre>
+     * 
+     * @param uploadFileRequest The file and its purpose to upload.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return represents an assistant that can call the model and use tools along with {@link Response}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Response<BinaryData> uploadFileWithResponseInternal(BinaryData uploadFileRequest,
+        RequestOptions requestOptions) {
+        return service.uploadFileSync(this.getEndpoint(), MULTIPART_FORM_DATA, APPLICATION_JSON, uploadFileRequest,
             requestOptions, Context.NONE);
+    }
+
+    /**
+     * Delete a previously uploaded file.
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     id: String (Required)
+     *     deleted: boolean (Required)
+     *     object: String (Required)
+     * }
+     * }
+     * </pre>
+     * 
+     * @param fileId The ID of the file to delete.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return a status response from a file deletion operation along with {@link Response} on successful completion of
+     * {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<Response<BinaryData>> deleteFileWithResponseAsync(String fileId, RequestOptions requestOptions) {
+        return FluxUtil.withContext(
+            context -> service.deleteFile(this.getEndpoint(), fileId, APPLICATION_JSON, requestOptions, context));
+    }
+
+    /**
+     * Delete a previously uploaded file.
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     id: String (Required)
+     *     deleted: boolean (Required)
+     *     object: String (Required)
+     * }
+     * }
+     * </pre>
+     * 
+     * @param fileId The ID of the file to delete.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return a status response from a file deletion operation along with {@link Response}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Response<BinaryData> deleteFileWithResponse(String fileId, RequestOptions requestOptions) {
+        return service.deleteFileSync(this.getEndpoint(), fileId, APPLICATION_JSON, requestOptions, Context.NONE);
+    }
+
+    /**
+     * Returns information about a specific file. Does not retrieve file content.
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     object: String (Required)
+     *     id: String (Required)
+     *     bytes: int (Required)
+     *     filename: String (Required)
+     *     created_at: long (Required)
+     *     purpose: String(fine-tune/fine-tune-results/assistants/assistants_output/batch/batch_output/vision) (Required)
+     *     status: String(uploaded/pending/running/processed/error/deleting/deleted) (Optional)
+     *     status_details: String (Optional)
+     * }
+     * }
+     * </pre>
+     * 
+     * @param fileId The ID of the file to retrieve.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return represents an assistant that can call the model and use tools along with {@link Response} on successful
+     * completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<Response<BinaryData>> getFileWithResponseAsync(String fileId, RequestOptions requestOptions) {
+        return FluxUtil.withContext(
+            context -> service.getFile(this.getEndpoint(), fileId, APPLICATION_JSON, requestOptions, context));
+    }
+
+    /**
+     * Returns information about a specific file. Does not retrieve file content.
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     object: String (Required)
+     *     id: String (Required)
+     *     bytes: int (Required)
+     *     filename: String (Required)
+     *     created_at: long (Required)
+     *     purpose: String(fine-tune/fine-tune-results/assistants/assistants_output/batch/batch_output/vision) (Required)
+     *     status: String(uploaded/pending/running/processed/error/deleting/deleted) (Optional)
+     *     status_details: String (Optional)
+     * }
+     * }
+     * </pre>
+     * 
+     * @param fileId The ID of the file to retrieve.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return represents an assistant that can call the model and use tools along with {@link Response}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Response<BinaryData> getFileWithResponse(String fileId, RequestOptions requestOptions) {
+        return service.getFileSync(this.getEndpoint(), fileId, APPLICATION_JSON, requestOptions, Context.NONE);
+    }
+
+    /**
+     * Returns information about a specific file. Does not retrieve file content.
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * BinaryData
+     * }
+     * </pre>
+     * 
+     * @param fileId The ID of the file to retrieve.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return the response body along with {@link Response} on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<Response<BinaryData>> getFileContentWithResponseAsync(String fileId, RequestOptions requestOptions) {
+        return FluxUtil.withContext(context -> service.getFileContent(this.getEndpoint(), fileId,
+            APPLICATION_OCTET_STREAM, requestOptions, context));
+    }
+
+    /**
+     * Returns information about a specific file. Does not retrieve file content.
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * BinaryData
+     * }
+     * </pre>
+     * 
+     * @param fileId The ID of the file to retrieve.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return the response body along with {@link Response}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Response<BinaryData> getFileContentWithResponse(String fileId, RequestOptions requestOptions) {
+        return service.getFileContentSync(this.getEndpoint(), fileId, APPLICATION_OCTET_STREAM, requestOptions,
+            Context.NONE);
     }
 
     /**
@@ -1050,7 +2642,7 @@ public final class OpenAIClientImpl {
      * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
      * <tr><td>after</td><td>String</td><td>No</td><td>Identifier for the last event from the previous pagination
      * request.</td></tr>
-     * <tr><td>limit</td><td>Integer</td><td>No</td><td>Number of batches to retrieve. Defaults to 20.</td></tr>
+     * <tr><td>limit</td><td>Integer</td><td>No</td><td>The number of batches to retrieve. The default is 20.</td></tr>
      * </table>
      * You can add these to a request with {@link RequestOptions#addQueryParam}
      * <p><strong>Response Body Schema</strong></p>
@@ -1128,7 +2720,7 @@ public final class OpenAIClientImpl {
      * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
      * <tr><td>after</td><td>String</td><td>No</td><td>Identifier for the last event from the previous pagination
      * request.</td></tr>
-     * <tr><td>limit</td><td>Integer</td><td>No</td><td>Number of batches to retrieve. Defaults to 20.</td></tr>
+     * <tr><td>limit</td><td>Integer</td><td>No</td><td>The number of batches to retrieve. The default is 20.</td></tr>
      * </table>
      * You can add these to a request with {@link RequestOptions#addQueryParam}
      * <p><strong>Response Body Schema</strong></p>
@@ -1400,7 +2992,7 @@ public final class OpenAIClientImpl {
      * }
      * </pre>
      * 
-     * @param batchId The identifier of the batch.
+     * @param batchId The ID of the batch job to retrieve.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -1462,7 +3054,7 @@ public final class OpenAIClientImpl {
      * }
      * </pre>
      * 
-     * @param batchId The identifier of the batch.
+     * @param batchId The ID of the batch job to retrieve.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -1522,7 +3114,7 @@ public final class OpenAIClientImpl {
      * }
      * </pre>
      * 
-     * @param batchId The identifier of the batch.
+     * @param batchId The ID of the batch job to cancel.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -1584,7 +3176,7 @@ public final class OpenAIClientImpl {
      * }
      * </pre>
      * 
-     * @param batchId The identifier of the batch.
+     * @param batchId The ID of the batch job to cancel.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -1595,1569 +3187,6 @@ public final class OpenAIClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> cancelBatchWithResponse(String batchId, RequestOptions requestOptions) {
         return service.cancelBatchSync(this.getEndpoint(), batchId, APPLICATION_JSON, requestOptions, Context.NONE);
-    }
-
-    /**
-     * Gets completions for the provided input prompts.
-     * Completions support a wide variety of tasks and generate text that continues from or "completes"
-     * provided prompt data.
-     * <p><strong>Request Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     prompt (Required): [
-     *         String (Required)
-     *     ]
-     *     max_tokens: Integer (Optional)
-     *     temperature: Double (Optional)
-     *     top_p: Double (Optional)
-     *     logit_bias (Optional): {
-     *         String: int (Required)
-     *     }
-     *     user: String (Optional)
-     *     n: Integer (Optional)
-     *     logprobs: Integer (Optional)
-     *     suffix: String (Optional)
-     *     echo: Boolean (Optional)
-     *     stop (Optional): [
-     *         String (Optional)
-     *     ]
-     *     presence_penalty: Double (Optional)
-     *     frequency_penalty: Double (Optional)
-     *     best_of: Integer (Optional)
-     *     stream: Boolean (Optional)
-     *     stream_options (Optional): {
-     *         include_usage: Boolean (Optional)
-     *     }
-     *     model: String (Optional)
-     *     seed: Integer (Optional)
-     * }
-     * }
-     * </pre>
-     * 
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     id: String (Required)
-     *     created: long (Required)
-     *     prompt_filter_results (Optional): [
-     *          (Optional){
-     *             prompt_index: int (Required)
-     *             content_filter_results (Required): {
-     *                 sexual (Optional): {
-     *                     filtered: boolean (Required)
-     *                     severity: String(safe/low/medium/high) (Required)
-     *                 }
-     *                 violence (Optional): (recursive schema, see violence above)
-     *                 hate (Optional): (recursive schema, see hate above)
-     *                 self_harm (Optional): (recursive schema, see self_harm above)
-     *                 profanity (Optional): {
-     *                     filtered: boolean (Required)
-     *                     detected: boolean (Required)
-     *                 }
-     *                 custom_blocklists (Optional): {
-     *                     filtered: boolean (Required)
-     *                     details (Required): [
-     *                          (Required){
-     *                             filtered: boolean (Required)
-     *                             id: String (Required)
-     *                         }
-     *                     ]
-     *                 }
-     *                 error (Optional): {
-     *                     error (Required): (recursive schema, see error above)
-     *                 }
-     *                 jailbreak (Optional): (recursive schema, see jailbreak above)
-     *                 indirect_attack (Optional): (recursive schema, see indirect_attack above)
-     *             }
-     *         }
-     *     ]
-     *     choices (Required): [
-     *          (Required){
-     *             text: String (Required)
-     *             index: int (Required)
-     *             content_filter_results (Optional): {
-     *                 sexual (Optional): (recursive schema, see sexual above)
-     *                 violence (Optional): (recursive schema, see violence above)
-     *                 hate (Optional): (recursive schema, see hate above)
-     *                 self_harm (Optional): (recursive schema, see self_harm above)
-     *                 profanity (Optional): (recursive schema, see profanity above)
-     *                 custom_blocklists (Optional): (recursive schema, see custom_blocklists above)
-     *                 error (Optional): (recursive schema, see error above)
-     *                 protected_material_text (Optional): (recursive schema, see protected_material_text above)
-     *                 protected_material_code (Optional): {
-     *                     filtered: boolean (Required)
-     *                     detected: boolean (Required)
-     *                     URL: String (Optional)
-     *                     license: String (Optional)
-     *                 }
-     *                 ungrounded_material (Optional): {
-     *                     filtered: boolean (Required)
-     *                     detected: boolean (Required)
-     *                     details (Required): [
-     *                          (Required){
-     *                             completion_start_offset: int (Required)
-     *                             completion_end_offset: int (Required)
-     *                         }
-     *                     ]
-     *                 }
-     *             }
-     *             logprobs (Required): {
-     *                 tokens (Required): [
-     *                     String (Required)
-     *                 ]
-     *                 token_logprobs (Required): [
-     *                     double (Required)
-     *                 ]
-     *                 top_logprobs (Required): [
-     *                      (Required){
-     *                         String: Double (Optional)
-     *                     }
-     *                 ]
-     *                 text_offset (Required): [
-     *                     int (Required)
-     *                 ]
-     *             }
-     *             finish_reason: String(stop/length/content_filter/function_call/tool_calls) (Required)
-     *         }
-     *     ]
-     *     usage (Optional): {
-     *         completion_tokens: int (Required)
-     *         prompt_tokens: int (Required)
-     *         total_tokens: int (Required)
-     *         prompt_tokens_details (Optional): {
-     *             audio_tokens: Integer (Optional)
-     *             cached_tokens: Integer (Optional)
-     *         }
-     *         completion_tokens_details (Optional): {
-     *             accepted_prediction_tokens: Integer (Optional)
-     *             audio_tokens: Integer (Optional)
-     *             reasoning_tokens: Integer (Optional)
-     *             rejected_prediction_tokens: Integer (Optional)
-     *         }
-     *     }
-     *     system_fingerprint: String (Optional)
-     * }
-     * }
-     * </pre>
-     * 
-     * @param deploymentOrModelName Specifies either the model deployment name (when using Azure OpenAI) or model name
-     * (when using non-Azure OpenAI) to use for this request.
-     * @param body The configuration information for a completions request.
-     * Completions support a wide variety of tasks and generate text that continues from or "completes"
-     * provided prompt data.
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return completions for the provided input prompts.
-     * Completions support a wide variety of tasks and generate text that continues from or "completes"
-     * provided prompt data along with {@link Response} on successful completion of {@link Mono}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> getCompletionsWithResponseAsync(String deploymentOrModelName, BinaryData body,
-        RequestOptions requestOptions) {
-        return FluxUtil
-            .withContext(context -> service.getCompletions(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                deploymentOrModelName, APPLICATION_JSON, APPLICATION_JSON, body, requestOptions, context));
-    }
-
-    /**
-     * Gets completions for the provided input prompts.
-     * Completions support a wide variety of tasks and generate text that continues from or "completes"
-     * provided prompt data.
-     * <p><strong>Request Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     prompt (Required): [
-     *         String (Required)
-     *     ]
-     *     max_tokens: Integer (Optional)
-     *     temperature: Double (Optional)
-     *     top_p: Double (Optional)
-     *     logit_bias (Optional): {
-     *         String: int (Required)
-     *     }
-     *     user: String (Optional)
-     *     n: Integer (Optional)
-     *     logprobs: Integer (Optional)
-     *     suffix: String (Optional)
-     *     echo: Boolean (Optional)
-     *     stop (Optional): [
-     *         String (Optional)
-     *     ]
-     *     presence_penalty: Double (Optional)
-     *     frequency_penalty: Double (Optional)
-     *     best_of: Integer (Optional)
-     *     stream: Boolean (Optional)
-     *     stream_options (Optional): {
-     *         include_usage: Boolean (Optional)
-     *     }
-     *     model: String (Optional)
-     *     seed: Integer (Optional)
-     * }
-     * }
-     * </pre>
-     * 
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     id: String (Required)
-     *     created: long (Required)
-     *     prompt_filter_results (Optional): [
-     *          (Optional){
-     *             prompt_index: int (Required)
-     *             content_filter_results (Required): {
-     *                 sexual (Optional): {
-     *                     filtered: boolean (Required)
-     *                     severity: String(safe/low/medium/high) (Required)
-     *                 }
-     *                 violence (Optional): (recursive schema, see violence above)
-     *                 hate (Optional): (recursive schema, see hate above)
-     *                 self_harm (Optional): (recursive schema, see self_harm above)
-     *                 profanity (Optional): {
-     *                     filtered: boolean (Required)
-     *                     detected: boolean (Required)
-     *                 }
-     *                 custom_blocklists (Optional): {
-     *                     filtered: boolean (Required)
-     *                     details (Required): [
-     *                          (Required){
-     *                             filtered: boolean (Required)
-     *                             id: String (Required)
-     *                         }
-     *                     ]
-     *                 }
-     *                 error (Optional): {
-     *                     error (Required): (recursive schema, see error above)
-     *                 }
-     *                 jailbreak (Optional): (recursive schema, see jailbreak above)
-     *                 indirect_attack (Optional): (recursive schema, see indirect_attack above)
-     *             }
-     *         }
-     *     ]
-     *     choices (Required): [
-     *          (Required){
-     *             text: String (Required)
-     *             index: int (Required)
-     *             content_filter_results (Optional): {
-     *                 sexual (Optional): (recursive schema, see sexual above)
-     *                 violence (Optional): (recursive schema, see violence above)
-     *                 hate (Optional): (recursive schema, see hate above)
-     *                 self_harm (Optional): (recursive schema, see self_harm above)
-     *                 profanity (Optional): (recursive schema, see profanity above)
-     *                 custom_blocklists (Optional): (recursive schema, see custom_blocklists above)
-     *                 error (Optional): (recursive schema, see error above)
-     *                 protected_material_text (Optional): (recursive schema, see protected_material_text above)
-     *                 protected_material_code (Optional): {
-     *                     filtered: boolean (Required)
-     *                     detected: boolean (Required)
-     *                     URL: String (Optional)
-     *                     license: String (Optional)
-     *                 }
-     *                 ungrounded_material (Optional): {
-     *                     filtered: boolean (Required)
-     *                     detected: boolean (Required)
-     *                     details (Required): [
-     *                          (Required){
-     *                             completion_start_offset: int (Required)
-     *                             completion_end_offset: int (Required)
-     *                         }
-     *                     ]
-     *                 }
-     *             }
-     *             logprobs (Required): {
-     *                 tokens (Required): [
-     *                     String (Required)
-     *                 ]
-     *                 token_logprobs (Required): [
-     *                     double (Required)
-     *                 ]
-     *                 top_logprobs (Required): [
-     *                      (Required){
-     *                         String: Double (Optional)
-     *                     }
-     *                 ]
-     *                 text_offset (Required): [
-     *                     int (Required)
-     *                 ]
-     *             }
-     *             finish_reason: String(stop/length/content_filter/function_call/tool_calls) (Required)
-     *         }
-     *     ]
-     *     usage (Optional): {
-     *         completion_tokens: int (Required)
-     *         prompt_tokens: int (Required)
-     *         total_tokens: int (Required)
-     *         prompt_tokens_details (Optional): {
-     *             audio_tokens: Integer (Optional)
-     *             cached_tokens: Integer (Optional)
-     *         }
-     *         completion_tokens_details (Optional): {
-     *             accepted_prediction_tokens: Integer (Optional)
-     *             audio_tokens: Integer (Optional)
-     *             reasoning_tokens: Integer (Optional)
-     *             rejected_prediction_tokens: Integer (Optional)
-     *         }
-     *     }
-     *     system_fingerprint: String (Optional)
-     * }
-     * }
-     * </pre>
-     * 
-     * @param deploymentOrModelName Specifies either the model deployment name (when using Azure OpenAI) or model name
-     * (when using non-Azure OpenAI) to use for this request.
-     * @param body The configuration information for a completions request.
-     * Completions support a wide variety of tasks and generate text that continues from or "completes"
-     * provided prompt data.
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return completions for the provided input prompts.
-     * Completions support a wide variety of tasks and generate text that continues from or "completes"
-     * provided prompt data along with {@link Response}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> getCompletionsWithResponse(String deploymentOrModelName, BinaryData body,
-        RequestOptions requestOptions) {
-        return service.getCompletionsSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            deploymentOrModelName, APPLICATION_JSON, APPLICATION_JSON, body, requestOptions, Context.NONE);
-    }
-
-    /**
-     * Gets chat completions for the provided chat messages.
-     * Completions support a wide variety of tasks and generate text that continues from or "completes"
-     * provided prompt data.
-     * <p><strong>Request Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     messages (Required): [
-     *          (Required){
-     *             role: String(system/assistant/user/function/tool/developer) (Required)
-     *         }
-     *     ]
-     *     functions (Optional): [
-     *          (Optional){
-     *             name: String (Required)
-     *             description: String (Optional)
-     *             parameters: BinaryData (Optional)
-     *         }
-     *     ]
-     *     function_call: BinaryData (Optional)
-     *     max_tokens: Integer (Optional)
-     *     max_completion_tokens: Integer (Optional)
-     *     temperature: Double (Optional)
-     *     top_p: Double (Optional)
-     *     logit_bias (Optional): {
-     *         String: int (Required)
-     *     }
-     *     user: String (Optional)
-     *     n: Integer (Optional)
-     *     stop (Optional): [
-     *         String (Optional)
-     *     ]
-     *     presence_penalty: Double (Optional)
-     *     frequency_penalty: Double (Optional)
-     *     stream: Boolean (Optional)
-     *     stream_options (Optional): {
-     *         include_usage: Boolean (Optional)
-     *     }
-     *     model: String (Optional)
-     *     data_sources (Optional): [
-     *          (Optional){
-     *             type: String(azure_search/azure_cosmos_db/elasticsearch/pinecone/mongo_db) (Required)
-     *         }
-     *     ]
-     *     enhancements (Optional): {
-     *         grounding (Optional): {
-     *             enabled: boolean (Required)
-     *         }
-     *         ocr (Optional): {
-     *             enabled: boolean (Required)
-     *         }
-     *     }
-     *     seed: Long (Optional)
-     *     logprobs: Boolean (Optional)
-     *     top_logprobs: Integer (Optional)
-     *     response_format (Optional): {
-     *         type: String (Required)
-     *     }
-     *     tools (Optional): [
-     *          (Optional){
-     *             type: String (Required)
-     *         }
-     *     ]
-     *     tool_choice: BinaryData (Optional)
-     *     parallel_tool_calls: Boolean (Optional)
-     *     store: Boolean (Optional)
-     *     metadata (Optional): {
-     *         String: String (Required)
-     *     }
-     *     reasoning_effort: String(low/medium/high) (Optional)
-     *     user_security_context (Optional): {
-     *         application_name: String (Optional)
-     *         end_user_id: String (Optional)
-     *         end_user_tenant_id: String (Optional)
-     *         source_ip: String (Optional)
-     *     }
-     *     modalities (Optional): [
-     *         String(text/audio) (Optional)
-     *     ]
-     *     prediction (Optional): {
-     *         type: String(content) (Required)
-     *         content: BinaryData (Required)
-     *     }
-     *     audio (Optional): {
-     *         voice: String(alloy/echo/fable/onyx/nova/shimmer) (Required)
-     *         format: String(wav/mp3/flac/opus/pcm16) (Required)
-     *     }
-     * }
-     * }
-     * </pre>
-     * 
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     id: String (Required)
-     *     created: long (Required)
-     *     choices (Required): [
-     *          (Required){
-     *             message (Optional): {
-     *                 role: String(system/assistant/user/function/tool/developer) (Required)
-     *                 refusal: String (Required)
-     *                 content: String (Required)
-     *                 tool_calls (Optional): [
-     *                      (Optional){
-     *                         type: String (Required)
-     *                         id: String (Required)
-     *                     }
-     *                 ]
-     *                 function_call (Optional): {
-     *                     name: String (Required)
-     *                     arguments: String (Required)
-     *                 }
-     *                 audio (Optional): {
-     *                     id: String (Required)
-     *                     expires_at: long (Required)
-     *                     data: String (Required)
-     *                     transcript: String (Required)
-     *                 }
-     *                 context (Optional): {
-     *                     citations (Optional): [
-     *                          (Optional){
-     *                             content: String (Required)
-     *                             title: String (Optional)
-     *                             url: String (Optional)
-     *                             filepath: String (Optional)
-     *                             chunk_id: String (Optional)
-     *                             rerank_score: Double (Optional)
-     *                         }
-     *                     ]
-     *                     intent: String (Optional)
-     *                     all_retrieved_documents (Optional): [
-     *                          (Optional){
-     *                             content: String (Required)
-     *                             title: String (Optional)
-     *                             url: String (Optional)
-     *                             filepath: String (Optional)
-     *                             chunk_id: String (Optional)
-     *                             rerank_score: Double (Optional)
-     *                             search_queries (Required): [
-     *                                 String (Required)
-     *                             ]
-     *                             data_source_index: int (Required)
-     *                             original_search_score: Double (Optional)
-     *                             filter_reason: String(score/rerank) (Optional)
-     *                         }
-     *                     ]
-     *                 }
-     *             }
-     *             logprobs (Required): {
-     *                 content (Required): [
-     *                      (Required){
-     *                         token: String (Required)
-     *                         logprob: double (Required)
-     *                         bytes (Required): [
-     *                             int (Required)
-     *                         ]
-     *                         top_logprobs (Required): [
-     *                              (Required){
-     *                                 token: String (Required)
-     *                                 logprob: double (Required)
-     *                                 bytes (Required): [
-     *                                     int (Required)
-     *                                 ]
-     *                             }
-     *                         ]
-     *                     }
-     *                 ]
-     *                 refusal (Required): [
-     *                     (recursive schema, see above)
-     *                 ]
-     *             }
-     *             index: int (Required)
-     *             finish_reason: String(stop/length/content_filter/function_call/tool_calls) (Required)
-     *             delta (Optional): (recursive schema, see delta above)
-     *             content_filter_results (Optional): {
-     *                 sexual (Optional): {
-     *                     filtered: boolean (Required)
-     *                     severity: String(safe/low/medium/high) (Required)
-     *                 }
-     *                 violence (Optional): (recursive schema, see violence above)
-     *                 hate (Optional): (recursive schema, see hate above)
-     *                 self_harm (Optional): (recursive schema, see self_harm above)
-     *                 profanity (Optional): {
-     *                     filtered: boolean (Required)
-     *                     detected: boolean (Required)
-     *                 }
-     *                 custom_blocklists (Optional): {
-     *                     filtered: boolean (Required)
-     *                     details (Required): [
-     *                          (Required){
-     *                             filtered: boolean (Required)
-     *                             id: String (Required)
-     *                         }
-     *                     ]
-     *                 }
-     *                 error (Optional): {
-     *                     error (Required): (recursive schema, see error above)
-     *                 }
-     *                 protected_material_text (Optional): (recursive schema, see protected_material_text above)
-     *                 protected_material_code (Optional): {
-     *                     filtered: boolean (Required)
-     *                     detected: boolean (Required)
-     *                     URL: String (Optional)
-     *                     license: String (Optional)
-     *                 }
-     *                 ungrounded_material (Optional): {
-     *                     filtered: boolean (Required)
-     *                     detected: boolean (Required)
-     *                     details (Required): [
-     *                          (Required){
-     *                             completion_start_offset: int (Required)
-     *                             completion_end_offset: int (Required)
-     *                         }
-     *                     ]
-     *                 }
-     *             }
-     *             enhancements (Optional): {
-     *                 grounding (Optional): {
-     *                     lines (Required): [
-     *                          (Required){
-     *                             text: String (Required)
-     *                             spans (Required): [
-     *                                  (Required){
-     *                                     text: String (Required)
-     *                                     offset: int (Required)
-     *                                     length: int (Required)
-     *                                     polygon (Required): [
-     *                                          (Required){
-     *                                             x: double (Required)
-     *                                             y: double (Required)
-     *                                         }
-     *                                     ]
-     *                                 }
-     *                             ]
-     *                         }
-     *                     ]
-     *                 }
-     *             }
-     *         }
-     *     ]
-     *     model: String (Optional)
-     *     prompt_filter_results (Optional): [
-     *          (Optional){
-     *             prompt_index: int (Required)
-     *             content_filter_results (Required): {
-     *                 sexual (Optional): (recursive schema, see sexual above)
-     *                 violence (Optional): (recursive schema, see violence above)
-     *                 hate (Optional): (recursive schema, see hate above)
-     *                 self_harm (Optional): (recursive schema, see self_harm above)
-     *                 profanity (Optional): (recursive schema, see profanity above)
-     *                 custom_blocklists (Optional): (recursive schema, see custom_blocklists above)
-     *                 error (Optional): (recursive schema, see error above)
-     *                 jailbreak (Optional): (recursive schema, see jailbreak above)
-     *                 indirect_attack (Optional): (recursive schema, see indirect_attack above)
-     *             }
-     *         }
-     *     ]
-     *     system_fingerprint: String (Optional)
-     *     usage (Optional): {
-     *         completion_tokens: int (Required)
-     *         prompt_tokens: int (Required)
-     *         total_tokens: int (Required)
-     *         prompt_tokens_details (Optional): {
-     *             audio_tokens: Integer (Optional)
-     *             cached_tokens: Integer (Optional)
-     *         }
-     *         completion_tokens_details (Optional): {
-     *             accepted_prediction_tokens: Integer (Optional)
-     *             audio_tokens: Integer (Optional)
-     *             reasoning_tokens: Integer (Optional)
-     *             rejected_prediction_tokens: Integer (Optional)
-     *         }
-     *     }
-     * }
-     * }
-     * </pre>
-     * 
-     * @param deploymentOrModelName Specifies either the model deployment name (when using Azure OpenAI) or model name
-     * (when using non-Azure OpenAI) to use for this request.
-     * @param body The configuration information for a chat completions request.
-     * Completions support a wide variety of tasks and generate text that continues from or "completes"
-     * provided prompt data.
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return chat completions for the provided chat messages.
-     * Completions support a wide variety of tasks and generate text that continues from or "completes"
-     * provided prompt data along with {@link Response} on successful completion of {@link Mono}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> getChatCompletionsWithResponseAsync(String deploymentOrModelName, BinaryData body,
-        RequestOptions requestOptions) {
-        return FluxUtil.withContext(
-            context -> service.getChatCompletions(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                deploymentOrModelName, APPLICATION_JSON, APPLICATION_JSON, body, requestOptions, context));
-    }
-
-    /**
-     * Gets chat completions for the provided chat messages.
-     * Completions support a wide variety of tasks and generate text that continues from or "completes"
-     * provided prompt data.
-     * <p><strong>Request Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     messages (Required): [
-     *          (Required){
-     *             role: String(system/assistant/user/function/tool/developer) (Required)
-     *         }
-     *     ]
-     *     functions (Optional): [
-     *          (Optional){
-     *             name: String (Required)
-     *             description: String (Optional)
-     *             parameters: BinaryData (Optional)
-     *         }
-     *     ]
-     *     function_call: BinaryData (Optional)
-     *     max_tokens: Integer (Optional)
-     *     max_completion_tokens: Integer (Optional)
-     *     temperature: Double (Optional)
-     *     top_p: Double (Optional)
-     *     logit_bias (Optional): {
-     *         String: int (Required)
-     *     }
-     *     user: String (Optional)
-     *     n: Integer (Optional)
-     *     stop (Optional): [
-     *         String (Optional)
-     *     ]
-     *     presence_penalty: Double (Optional)
-     *     frequency_penalty: Double (Optional)
-     *     stream: Boolean (Optional)
-     *     stream_options (Optional): {
-     *         include_usage: Boolean (Optional)
-     *     }
-     *     model: String (Optional)
-     *     data_sources (Optional): [
-     *          (Optional){
-     *             type: String(azure_search/azure_cosmos_db/elasticsearch/pinecone/mongo_db) (Required)
-     *         }
-     *     ]
-     *     enhancements (Optional): {
-     *         grounding (Optional): {
-     *             enabled: boolean (Required)
-     *         }
-     *         ocr (Optional): {
-     *             enabled: boolean (Required)
-     *         }
-     *     }
-     *     seed: Long (Optional)
-     *     logprobs: Boolean (Optional)
-     *     top_logprobs: Integer (Optional)
-     *     response_format (Optional): {
-     *         type: String (Required)
-     *     }
-     *     tools (Optional): [
-     *          (Optional){
-     *             type: String (Required)
-     *         }
-     *     ]
-     *     tool_choice: BinaryData (Optional)
-     *     parallel_tool_calls: Boolean (Optional)
-     *     store: Boolean (Optional)
-     *     metadata (Optional): {
-     *         String: String (Required)
-     *     }
-     *     reasoning_effort: String(low/medium/high) (Optional)
-     *     user_security_context (Optional): {
-     *         application_name: String (Optional)
-     *         end_user_id: String (Optional)
-     *         end_user_tenant_id: String (Optional)
-     *         source_ip: String (Optional)
-     *     }
-     *     modalities (Optional): [
-     *         String(text/audio) (Optional)
-     *     ]
-     *     prediction (Optional): {
-     *         type: String(content) (Required)
-     *         content: BinaryData (Required)
-     *     }
-     *     audio (Optional): {
-     *         voice: String(alloy/echo/fable/onyx/nova/shimmer) (Required)
-     *         format: String(wav/mp3/flac/opus/pcm16) (Required)
-     *     }
-     * }
-     * }
-     * </pre>
-     * 
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     id: String (Required)
-     *     created: long (Required)
-     *     choices (Required): [
-     *          (Required){
-     *             message (Optional): {
-     *                 role: String(system/assistant/user/function/tool/developer) (Required)
-     *                 refusal: String (Required)
-     *                 content: String (Required)
-     *                 tool_calls (Optional): [
-     *                      (Optional){
-     *                         type: String (Required)
-     *                         id: String (Required)
-     *                     }
-     *                 ]
-     *                 function_call (Optional): {
-     *                     name: String (Required)
-     *                     arguments: String (Required)
-     *                 }
-     *                 audio (Optional): {
-     *                     id: String (Required)
-     *                     expires_at: long (Required)
-     *                     data: String (Required)
-     *                     transcript: String (Required)
-     *                 }
-     *                 context (Optional): {
-     *                     citations (Optional): [
-     *                          (Optional){
-     *                             content: String (Required)
-     *                             title: String (Optional)
-     *                             url: String (Optional)
-     *                             filepath: String (Optional)
-     *                             chunk_id: String (Optional)
-     *                             rerank_score: Double (Optional)
-     *                         }
-     *                     ]
-     *                     intent: String (Optional)
-     *                     all_retrieved_documents (Optional): [
-     *                          (Optional){
-     *                             content: String (Required)
-     *                             title: String (Optional)
-     *                             url: String (Optional)
-     *                             filepath: String (Optional)
-     *                             chunk_id: String (Optional)
-     *                             rerank_score: Double (Optional)
-     *                             search_queries (Required): [
-     *                                 String (Required)
-     *                             ]
-     *                             data_source_index: int (Required)
-     *                             original_search_score: Double (Optional)
-     *                             filter_reason: String(score/rerank) (Optional)
-     *                         }
-     *                     ]
-     *                 }
-     *             }
-     *             logprobs (Required): {
-     *                 content (Required): [
-     *                      (Required){
-     *                         token: String (Required)
-     *                         logprob: double (Required)
-     *                         bytes (Required): [
-     *                             int (Required)
-     *                         ]
-     *                         top_logprobs (Required): [
-     *                              (Required){
-     *                                 token: String (Required)
-     *                                 logprob: double (Required)
-     *                                 bytes (Required): [
-     *                                     int (Required)
-     *                                 ]
-     *                             }
-     *                         ]
-     *                     }
-     *                 ]
-     *                 refusal (Required): [
-     *                     (recursive schema, see above)
-     *                 ]
-     *             }
-     *             index: int (Required)
-     *             finish_reason: String(stop/length/content_filter/function_call/tool_calls) (Required)
-     *             delta (Optional): (recursive schema, see delta above)
-     *             content_filter_results (Optional): {
-     *                 sexual (Optional): {
-     *                     filtered: boolean (Required)
-     *                     severity: String(safe/low/medium/high) (Required)
-     *                 }
-     *                 violence (Optional): (recursive schema, see violence above)
-     *                 hate (Optional): (recursive schema, see hate above)
-     *                 self_harm (Optional): (recursive schema, see self_harm above)
-     *                 profanity (Optional): {
-     *                     filtered: boolean (Required)
-     *                     detected: boolean (Required)
-     *                 }
-     *                 custom_blocklists (Optional): {
-     *                     filtered: boolean (Required)
-     *                     details (Required): [
-     *                          (Required){
-     *                             filtered: boolean (Required)
-     *                             id: String (Required)
-     *                         }
-     *                     ]
-     *                 }
-     *                 error (Optional): {
-     *                     error (Required): (recursive schema, see error above)
-     *                 }
-     *                 protected_material_text (Optional): (recursive schema, see protected_material_text above)
-     *                 protected_material_code (Optional): {
-     *                     filtered: boolean (Required)
-     *                     detected: boolean (Required)
-     *                     URL: String (Optional)
-     *                     license: String (Optional)
-     *                 }
-     *                 ungrounded_material (Optional): {
-     *                     filtered: boolean (Required)
-     *                     detected: boolean (Required)
-     *                     details (Required): [
-     *                          (Required){
-     *                             completion_start_offset: int (Required)
-     *                             completion_end_offset: int (Required)
-     *                         }
-     *                     ]
-     *                 }
-     *             }
-     *             enhancements (Optional): {
-     *                 grounding (Optional): {
-     *                     lines (Required): [
-     *                          (Required){
-     *                             text: String (Required)
-     *                             spans (Required): [
-     *                                  (Required){
-     *                                     text: String (Required)
-     *                                     offset: int (Required)
-     *                                     length: int (Required)
-     *                                     polygon (Required): [
-     *                                          (Required){
-     *                                             x: double (Required)
-     *                                             y: double (Required)
-     *                                         }
-     *                                     ]
-     *                                 }
-     *                             ]
-     *                         }
-     *                     ]
-     *                 }
-     *             }
-     *         }
-     *     ]
-     *     model: String (Optional)
-     *     prompt_filter_results (Optional): [
-     *          (Optional){
-     *             prompt_index: int (Required)
-     *             content_filter_results (Required): {
-     *                 sexual (Optional): (recursive schema, see sexual above)
-     *                 violence (Optional): (recursive schema, see violence above)
-     *                 hate (Optional): (recursive schema, see hate above)
-     *                 self_harm (Optional): (recursive schema, see self_harm above)
-     *                 profanity (Optional): (recursive schema, see profanity above)
-     *                 custom_blocklists (Optional): (recursive schema, see custom_blocklists above)
-     *                 error (Optional): (recursive schema, see error above)
-     *                 jailbreak (Optional): (recursive schema, see jailbreak above)
-     *                 indirect_attack (Optional): (recursive schema, see indirect_attack above)
-     *             }
-     *         }
-     *     ]
-     *     system_fingerprint: String (Optional)
-     *     usage (Optional): {
-     *         completion_tokens: int (Required)
-     *         prompt_tokens: int (Required)
-     *         total_tokens: int (Required)
-     *         prompt_tokens_details (Optional): {
-     *             audio_tokens: Integer (Optional)
-     *             cached_tokens: Integer (Optional)
-     *         }
-     *         completion_tokens_details (Optional): {
-     *             accepted_prediction_tokens: Integer (Optional)
-     *             audio_tokens: Integer (Optional)
-     *             reasoning_tokens: Integer (Optional)
-     *             rejected_prediction_tokens: Integer (Optional)
-     *         }
-     *     }
-     * }
-     * }
-     * </pre>
-     * 
-     * @param deploymentOrModelName Specifies either the model deployment name (when using Azure OpenAI) or model name
-     * (when using non-Azure OpenAI) to use for this request.
-     * @param body The configuration information for a chat completions request.
-     * Completions support a wide variety of tasks and generate text that continues from or "completes"
-     * provided prompt data.
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return chat completions for the provided chat messages.
-     * Completions support a wide variety of tasks and generate text that continues from or "completes"
-     * provided prompt data along with {@link Response}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> getChatCompletionsWithResponse(String deploymentOrModelName, BinaryData body,
-        RequestOptions requestOptions) {
-        return service.getChatCompletionsSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            deploymentOrModelName, APPLICATION_JSON, APPLICATION_JSON, body, requestOptions, Context.NONE);
-    }
-
-    /**
-     * Creates an image given a prompt.
-     * <p><strong>Request Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     model: String (Optional)
-     *     prompt: String (Required)
-     *     n: Integer (Optional)
-     *     size: String(256x256/512x512/1024x1024/1792x1024/1024x1792) (Optional)
-     *     response_format: String(url/b64_json) (Optional)
-     *     quality: String(standard/hd) (Optional)
-     *     style: String(natural/vivid) (Optional)
-     *     user: String (Optional)
-     * }
-     * }
-     * </pre>
-     * 
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     created: long (Required)
-     *     data (Required): [
-     *          (Required){
-     *             url: String (Optional)
-     *             b64_json: String (Optional)
-     *             content_filter_results (Optional): {
-     *                 sexual (Optional): {
-     *                     filtered: boolean (Required)
-     *                     severity: String(safe/low/medium/high) (Required)
-     *                 }
-     *                 violence (Optional): (recursive schema, see violence above)
-     *                 hate (Optional): (recursive schema, see hate above)
-     *                 self_harm (Optional): (recursive schema, see self_harm above)
-     *             }
-     *             revised_prompt: String (Optional)
-     *             prompt_filter_results (Optional): {
-     *                 sexual (Optional): (recursive schema, see sexual above)
-     *                 violence (Optional): (recursive schema, see violence above)
-     *                 hate (Optional): (recursive schema, see hate above)
-     *                 self_harm (Optional): (recursive schema, see self_harm above)
-     *                 profanity (Optional): {
-     *                     filtered: boolean (Required)
-     *                     detected: boolean (Required)
-     *                 }
-     *                 jailbreak (Optional): (recursive schema, see jailbreak above)
-     *                 custom_blocklists (Optional): {
-     *                     filtered: boolean (Required)
-     *                     details (Required): [
-     *                          (Required){
-     *                             filtered: boolean (Required)
-     *                             id: String (Required)
-     *                         }
-     *                     ]
-     *                 }
-     *             }
-     *         }
-     *     ]
-     * }
-     * }
-     * </pre>
-     * 
-     * @param deploymentOrModelName Specifies either the model deployment name (when using Azure OpenAI) or model name
-     * (when using non-Azure OpenAI) to use for this request.
-     * @param body Represents the request data used to generate images.
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return the result of a successful image generation operation along with {@link Response} on successful
-     * completion of {@link Mono}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> getImageGenerationsWithResponseAsync(String deploymentOrModelName,
-        BinaryData body, RequestOptions requestOptions) {
-        return FluxUtil.withContext(
-            context -> service.getImageGenerations(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                deploymentOrModelName, APPLICATION_JSON, APPLICATION_JSON, body, requestOptions, context));
-    }
-
-    /**
-     * Creates an image given a prompt.
-     * <p><strong>Request Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     model: String (Optional)
-     *     prompt: String (Required)
-     *     n: Integer (Optional)
-     *     size: String(256x256/512x512/1024x1024/1792x1024/1024x1792) (Optional)
-     *     response_format: String(url/b64_json) (Optional)
-     *     quality: String(standard/hd) (Optional)
-     *     style: String(natural/vivid) (Optional)
-     *     user: String (Optional)
-     * }
-     * }
-     * </pre>
-     * 
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     created: long (Required)
-     *     data (Required): [
-     *          (Required){
-     *             url: String (Optional)
-     *             b64_json: String (Optional)
-     *             content_filter_results (Optional): {
-     *                 sexual (Optional): {
-     *                     filtered: boolean (Required)
-     *                     severity: String(safe/low/medium/high) (Required)
-     *                 }
-     *                 violence (Optional): (recursive schema, see violence above)
-     *                 hate (Optional): (recursive schema, see hate above)
-     *                 self_harm (Optional): (recursive schema, see self_harm above)
-     *             }
-     *             revised_prompt: String (Optional)
-     *             prompt_filter_results (Optional): {
-     *                 sexual (Optional): (recursive schema, see sexual above)
-     *                 violence (Optional): (recursive schema, see violence above)
-     *                 hate (Optional): (recursive schema, see hate above)
-     *                 self_harm (Optional): (recursive schema, see self_harm above)
-     *                 profanity (Optional): {
-     *                     filtered: boolean (Required)
-     *                     detected: boolean (Required)
-     *                 }
-     *                 jailbreak (Optional): (recursive schema, see jailbreak above)
-     *                 custom_blocklists (Optional): {
-     *                     filtered: boolean (Required)
-     *                     details (Required): [
-     *                          (Required){
-     *                             filtered: boolean (Required)
-     *                             id: String (Required)
-     *                         }
-     *                     ]
-     *                 }
-     *             }
-     *         }
-     *     ]
-     * }
-     * }
-     * </pre>
-     * 
-     * @param deploymentOrModelName Specifies either the model deployment name (when using Azure OpenAI) or model name
-     * (when using non-Azure OpenAI) to use for this request.
-     * @param body Represents the request data used to generate images.
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return the result of a successful image generation operation along with {@link Response}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> getImageGenerationsWithResponse(String deploymentOrModelName, BinaryData body,
-        RequestOptions requestOptions) {
-        return service.getImageGenerationsSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            deploymentOrModelName, APPLICATION_JSON, APPLICATION_JSON, body, requestOptions, Context.NONE);
-    }
-
-    /**
-     * Return the embeddings for a given prompt.
-     * <p><strong>Request Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     user: String (Optional)
-     *     model: String (Optional)
-     *     input (Required): [
-     *         String (Required)
-     *     ]
-     *     encoding_format: String(float/base64) (Optional)
-     *     dimensions: Integer (Optional)
-     *     input_type: String (Optional)
-     * }
-     * }
-     * </pre>
-     * 
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     data (Required): [
-     *          (Required){
-     *             embedding (Required): [
-     *                 double (Required)
-     *             ]
-     *             index: int (Required)
-     *             object: String (Required)
-     *         }
-     *     ]
-     *     usage (Required): {
-     *         prompt_tokens: int (Required)
-     *         total_tokens: int (Required)
-     *     }
-     * }
-     * }
-     * </pre>
-     * 
-     * @param deploymentOrModelName Specifies either the model deployment name (when using Azure OpenAI) or model name
-     * (when using non-Azure OpenAI) to use for this request.
-     * @param body The configuration information for an embeddings request.
-     * Embeddings measure the relatedness of text strings and are commonly used for search, clustering,
-     * recommendations, and other similar scenarios.
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return representation of the response data from an embeddings request.
-     * Embeddings measure the relatedness of text strings and are commonly used for search, clustering,
-     * recommendations, and other similar scenarios along with {@link Response} on successful completion of
-     * {@link Mono}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> getEmbeddingsWithResponseAsync(String deploymentOrModelName, BinaryData body,
-        RequestOptions requestOptions) {
-        return FluxUtil
-            .withContext(context -> service.getEmbeddings(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                deploymentOrModelName, APPLICATION_JSON, APPLICATION_JSON, body, requestOptions, context));
-    }
-
-    /**
-     * Return the embeddings for a given prompt.
-     * <p><strong>Request Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     user: String (Optional)
-     *     model: String (Optional)
-     *     input (Required): [
-     *         String (Required)
-     *     ]
-     *     encoding_format: String(float/base64) (Optional)
-     *     dimensions: Integer (Optional)
-     *     input_type: String (Optional)
-     * }
-     * }
-     * </pre>
-     * 
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     data (Required): [
-     *          (Required){
-     *             embedding (Required): [
-     *                 double (Required)
-     *             ]
-     *             index: int (Required)
-     *             object: String (Required)
-     *         }
-     *     ]
-     *     usage (Required): {
-     *         prompt_tokens: int (Required)
-     *         total_tokens: int (Required)
-     *     }
-     * }
-     * }
-     * </pre>
-     * 
-     * @param deploymentOrModelName Specifies either the model deployment name (when using Azure OpenAI) or model name
-     * (when using non-Azure OpenAI) to use for this request.
-     * @param body The configuration information for an embeddings request.
-     * Embeddings measure the relatedness of text strings and are commonly used for search, clustering,
-     * recommendations, and other similar scenarios.
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return representation of the response data from an embeddings request.
-     * Embeddings measure the relatedness of text strings and are commonly used for search, clustering,
-     * recommendations, and other similar scenarios along with {@link Response}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> getEmbeddingsWithResponse(String deploymentOrModelName, BinaryData body,
-        RequestOptions requestOptions) {
-        return service.getEmbeddingsSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            deploymentOrModelName, APPLICATION_JSON, APPLICATION_JSON, body, requestOptions, Context.NONE);
-    }
-
-    /**
-     * Gets a list of previously uploaded files.
-     * <p><strong>Query Parameters</strong></p>
-     * <table border="1">
-     * <caption>Query Parameters</caption>
-     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
-     * <tr><td>purpose</td><td>String</td><td>No</td><td>A value that, when provided, limits list results to files
-     * matching the corresponding purpose. Allowed values: "fine-tune", "fine-tune-results", "assistants",
-     * "assistants_output", "batch", "batch_output", "vision".</td></tr>
-     * </table>
-     * You can add these to a request with {@link RequestOptions#addQueryParam}
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     object: String (Required)
-     *     data (Required): [
-     *          (Required){
-     *             object: String (Required)
-     *             id: String (Required)
-     *             bytes: int (Required)
-     *             filename: String (Required)
-     *             created_at: long (Required)
-     *             purpose: String(fine-tune/fine-tune-results/assistants/assistants_output/batch/batch_output/vision) (Required)
-     *             status: String(uploaded/pending/running/processed/error/deleting/deleted) (Optional)
-     *             status_details: String (Optional)
-     *         }
-     *     ]
-     * }
-     * }
-     * </pre>
-     * 
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return a list of previously uploaded files along with {@link Response} on successful completion of {@link Mono}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> listFilesWithResponseAsync(RequestOptions requestOptions) {
-        return FluxUtil
-            .withContext(context -> service.listFiles(this.getEndpoint(), APPLICATION_JSON, requestOptions, context));
-    }
-
-    /**
-     * Gets a list of previously uploaded files.
-     * <p><strong>Query Parameters</strong></p>
-     * <table border="1">
-     * <caption>Query Parameters</caption>
-     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
-     * <tr><td>purpose</td><td>String</td><td>No</td><td>A value that, when provided, limits list results to files
-     * matching the corresponding purpose. Allowed values: "fine-tune", "fine-tune-results", "assistants",
-     * "assistants_output", "batch", "batch_output", "vision".</td></tr>
-     * </table>
-     * You can add these to a request with {@link RequestOptions#addQueryParam}
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     object: String (Required)
-     *     data (Required): [
-     *          (Required){
-     *             object: String (Required)
-     *             id: String (Required)
-     *             bytes: int (Required)
-     *             filename: String (Required)
-     *             created_at: long (Required)
-     *             purpose: String(fine-tune/fine-tune-results/assistants/assistants_output/batch/batch_output/vision) (Required)
-     *             status: String(uploaded/pending/running/processed/error/deleting/deleted) (Optional)
-     *             status_details: String (Optional)
-     *         }
-     *     ]
-     * }
-     * }
-     * </pre>
-     * 
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return a list of previously uploaded files along with {@link Response}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> listFilesWithResponse(RequestOptions requestOptions) {
-        return service.listFilesSync(this.getEndpoint(), APPLICATION_JSON, requestOptions, Context.NONE);
-    }
-
-    /**
-     * Uploads a file for use by other operations.
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     object: String (Required)
-     *     id: String (Required)
-     *     bytes: int (Required)
-     *     filename: String (Required)
-     *     created_at: long (Required)
-     *     purpose: String(fine-tune/fine-tune-results/assistants/assistants_output/batch/batch_output/vision) (Required)
-     *     status: String(uploaded/pending/running/processed/error/deleting/deleted) (Optional)
-     *     status_details: String (Optional)
-     * }
-     * }
-     * </pre>
-     * 
-     * @param file The file and its purpose to upload.
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return represents an assistant that can call the model and use tools along with {@link Response} on successful
-     * completion of {@link Mono}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> uploadFileWithResponseInternalAsync(BinaryData file,
-        RequestOptions requestOptions) {
-        return FluxUtil.withContext(context -> service.uploadFile(this.getEndpoint(), MULTIPART_FORM_DATA,
-            APPLICATION_JSON, file, requestOptions, context));
-    }
-
-    /**
-     * Uploads a file for use by other operations.
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     object: String (Required)
-     *     id: String (Required)
-     *     bytes: int (Required)
-     *     filename: String (Required)
-     *     created_at: long (Required)
-     *     purpose: String(fine-tune/fine-tune-results/assistants/assistants_output/batch/batch_output/vision) (Required)
-     *     status: String(uploaded/pending/running/processed/error/deleting/deleted) (Optional)
-     *     status_details: String (Optional)
-     * }
-     * }
-     * </pre>
-     * 
-     * @param file The file and its purpose to upload.
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return represents an assistant that can call the model and use tools along with {@link Response}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> uploadFileWithResponseInternal(BinaryData file, RequestOptions requestOptions) {
-        return service.uploadFileSync(this.getEndpoint(), MULTIPART_FORM_DATA, APPLICATION_JSON, file, requestOptions,
-            Context.NONE);
-    }
-
-    /**
-     * Delete a previously uploaded file.
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     id: String (Required)
-     *     deleted: boolean (Required)
-     *     object: String (Required)
-     * }
-     * }
-     * </pre>
-     * 
-     * @param fileId The ID of the file to delete.
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return a status response from a file deletion operation along with {@link Response} on successful completion of
-     * {@link Mono}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> deleteFileWithResponseAsync(String fileId, RequestOptions requestOptions) {
-        return FluxUtil.withContext(
-            context -> service.deleteFile(this.getEndpoint(), fileId, APPLICATION_JSON, requestOptions, context));
-    }
-
-    /**
-     * Delete a previously uploaded file.
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     id: String (Required)
-     *     deleted: boolean (Required)
-     *     object: String (Required)
-     * }
-     * }
-     * </pre>
-     * 
-     * @param fileId The ID of the file to delete.
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return a status response from a file deletion operation along with {@link Response}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> deleteFileWithResponse(String fileId, RequestOptions requestOptions) {
-        return service.deleteFileSync(this.getEndpoint(), fileId, APPLICATION_JSON, requestOptions, Context.NONE);
-    }
-
-    /**
-     * Returns information about a specific file. Does not retrieve file content.
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     object: String (Required)
-     *     id: String (Required)
-     *     bytes: int (Required)
-     *     filename: String (Required)
-     *     created_at: long (Required)
-     *     purpose: String(fine-tune/fine-tune-results/assistants/assistants_output/batch/batch_output/vision) (Required)
-     *     status: String(uploaded/pending/running/processed/error/deleting/deleted) (Optional)
-     *     status_details: String (Optional)
-     * }
-     * }
-     * </pre>
-     * 
-     * @param fileId The ID of the file to retrieve.
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return represents an assistant that can call the model and use tools along with {@link Response} on successful
-     * completion of {@link Mono}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> getFileWithResponseAsync(String fileId, RequestOptions requestOptions) {
-        return FluxUtil.withContext(
-            context -> service.getFile(this.getEndpoint(), fileId, APPLICATION_JSON, requestOptions, context));
-    }
-
-    /**
-     * Returns information about a specific file. Does not retrieve file content.
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     object: String (Required)
-     *     id: String (Required)
-     *     bytes: int (Required)
-     *     filename: String (Required)
-     *     created_at: long (Required)
-     *     purpose: String(fine-tune/fine-tune-results/assistants/assistants_output/batch/batch_output/vision) (Required)
-     *     status: String(uploaded/pending/running/processed/error/deleting/deleted) (Optional)
-     *     status_details: String (Optional)
-     * }
-     * }
-     * </pre>
-     * 
-     * @param fileId The ID of the file to retrieve.
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return represents an assistant that can call the model and use tools along with {@link Response}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> getFileWithResponse(String fileId, RequestOptions requestOptions) {
-        return service.getFileSync(this.getEndpoint(), fileId, APPLICATION_JSON, requestOptions, Context.NONE);
-    }
-
-    /**
-     * Returns information about a specific file. Does not retrieve file content.
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * BinaryData
-     * }
-     * </pre>
-     * 
-     * @param fileId The ID of the file to retrieve.
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return the response body along with {@link Response} on successful completion of {@link Mono}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> getFileContentWithResponseAsync(String fileId, RequestOptions requestOptions) {
-        return FluxUtil.withContext(context -> service.getFileContent(this.getEndpoint(), fileId,
-            APPLICATION_OCTET_STREAM, requestOptions, context));
-    }
-
-    /**
-     * Returns information about a specific file. Does not retrieve file content.
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * BinaryData
-     * }
-     * </pre>
-     * 
-     * @param fileId The ID of the file to retrieve.
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return the response body along with {@link Response}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> getFileContentWithResponse(String fileId, RequestOptions requestOptions) {
-        return service.getFileContentSync(this.getEndpoint(), fileId, APPLICATION_OCTET_STREAM, requestOptions,
-            Context.NONE);
     }
 
     /**
