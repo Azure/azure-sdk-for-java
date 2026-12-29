@@ -21,6 +21,7 @@ import com.azure.storage.common.ProgressReceiver;
 import com.azure.storage.common.implementation.Constants;
 import com.azure.storage.common.test.shared.extensions.LiveOnly;
 import com.azure.storage.common.test.shared.extensions.RequiredServiceVersion;
+import com.azure.storage.common.test.shared.http.WireTapHttpClient;
 import com.azure.storage.common.test.shared.policy.MockFailureResponsePolicy;
 import com.azure.storage.common.test.shared.policy.MockRetryRangeResponsePolicy;
 import com.azure.storage.common.test.shared.policy.TransientFailureInjectingHttpPipelinePolicy;
@@ -4096,6 +4097,99 @@ public class FileAsyncApiTests extends DataLakeTestBase {
         StepVerifier.create(createLeaseAsyncClient(fc).acquireLease(-1).then(fc.scheduleDeletionWithResponse(options)))
             .verifyErrorSatisfies(
                 e -> assertExceptionStatusCodeAndMessage(e, 412, BlobErrorCode.LEASE_ID_MISMATCH_WITH_BLOB_OPERATION));
+    }
+
+    @RequiredServiceVersion(clazz = DataLakeServiceVersion.class, min = "2019-12-12")
+    @ParameterizedTest
+    @MethodSource("scheduleDeletionLeaseIdOffsetsSupplier")
+    public void scheduleDeletionLeaseIdOffsets(FileScheduleDeletionOptions options, boolean hasExpiry) {
+        List<String> sentLeaseIds = new ArrayList<>();
+        DataLakeFileAsyncClient fileAsyncClient = getSetExpiryLeaseIdCapturingAsyncClient(sentLeaseIds);
+        String[] leaseId = new String[1];
+
+        Mono<Tuple2<Response<Void>, PathProperties>> response = fileAsyncClient.create()
+            .then(createLeaseAsyncClient(fileAsyncClient).acquireLease(-1))
+            .flatMap(acquiredLeaseId -> {
+                leaseId[0] = acquiredLeaseId;
+                return fileAsyncClient.scheduleDeletionWithResponse(options.setLeaseId(acquiredLeaseId));
+            })
+            .zipWhen(r -> fileAsyncClient.getProperties());
+
+        StepVerifier.create(response).assertNext(tuple -> {
+            assertEquals(200, tuple.getT1().getStatusCode());
+            assertEquals(Collections.singletonList(leaseId[0]), sentLeaseIds);
+            assertEquals(hasExpiry, tuple.getT2().getExpiresOn() != null);
+            assertEquals(LeaseStateType.LEASED, tuple.getT2().getLeaseState());
+        }).verifyComplete();
+    }
+
+    private static Stream<Arguments> scheduleDeletionLeaseIdOffsetsSupplier() {
+        return Stream.of(
+            // options | hasExpiry
+            Arguments.of(new FileScheduleDeletionOptions(Duration.ofDays(1), FileExpirationOffset.CREATION_TIME), true),
+            Arguments.of(new FileScheduleDeletionOptions(Duration.ofDays(1), FileExpirationOffset.NOW), true),
+            Arguments.of(new FileScheduleDeletionOptions(), false));
+    }
+
+    @RequiredServiceVersion(clazz = DataLakeServiceVersion.class, min = "2019-12-12")
+    @ParameterizedTest
+    @MethodSource("scheduleDeletionLeaseIdOmittedSupplier")
+    public void scheduleDeletionLeaseIdOmittedNoHeader(FileScheduleDeletionOptions options, boolean hasExpiry) {
+        List<String> sentLeaseIds = new ArrayList<>();
+        DataLakeFileAsyncClient fileAsyncClient = getSetExpiryLeaseIdCapturingAsyncClient(sentLeaseIds);
+
+        Mono<PathProperties> response = fileAsyncClient.create()
+            .then(fileAsyncClient.scheduleDeletionWithResponse(options))
+            .then(fileAsyncClient.getProperties());
+
+        StepVerifier.create(response).assertNext(properties -> {
+            assertEquals(Collections.singletonList(null), sentLeaseIds);
+            assertEquals(hasExpiry, properties.getExpiresOn() != null);
+        }).verifyComplete();
+    }
+
+    private static Stream<Arguments> scheduleDeletionLeaseIdOmittedSupplier() {
+        return Stream.of(
+            // options | hasExpiry
+            Arguments.of(new FileScheduleDeletionOptions(Duration.ofDays(1), FileExpirationOffset.NOW), true),
+            Arguments.of(new FileScheduleDeletionOptions(Duration.ofDays(1), FileExpirationOffset.NOW).setLeaseId(null),
+                true),
+            Arguments.of(null, false));
+    }
+
+    @RequiredServiceVersion(clazz = DataLakeServiceVersion.class, min = "2019-12-12")
+    @Test
+    public void scheduleDeletionLeaseIdSimpleApi() {
+        List<String> sentLeaseIds = new ArrayList<>();
+        DataLakeFileAsyncClient fileAsyncClient = getSetExpiryLeaseIdCapturingAsyncClient(sentLeaseIds);
+        String[] leaseId = new String[1];
+
+        Mono<PathProperties> response = fileAsyncClient.create()
+            .then(createLeaseAsyncClient(fileAsyncClient).acquireLease(-1))
+            .flatMap(acquiredLeaseId -> {
+                leaseId[0] = acquiredLeaseId;
+                return fileAsyncClient
+                    .scheduleDeletion(new FileScheduleDeletionOptions(Duration.ofDays(1), FileExpirationOffset.NOW)
+                        .setLeaseId(acquiredLeaseId));
+            })
+            .then(fileAsyncClient.getProperties());
+
+        StepVerifier.create(response).assertNext(properties -> {
+            assertEquals(Collections.singletonList(leaseId[0]), sentLeaseIds);
+            assertNotNull(properties.getExpiresOn());
+        }).verifyComplete();
+    }
+
+    private DataLakeFileAsyncClient getSetExpiryLeaseIdCapturingAsyncClient(List<String> sentLeaseIds) {
+        String fileUrl = dataLakeFileSystemAsyncClient.getFileAsyncClient(generatePathName()).getFileUrl();
+        return getPathClientBuilder(getDataLakeCredential(), fileUrl)
+            .httpClient(new WireTapHttpClient(getHttpClient(), request -> {
+                String query = request.getUrl().getQuery();
+                if (query != null && query.contains("comp=expiry")) {
+                    sentLeaseIds.add(request.getHeaders().getValue(HttpHeaderName.fromString("x-ms-lease-id")));
+                }
+            }))
+            .buildFileAsyncClient();
     }
 
     static class MockProgressReceiver implements Consumer<FileQueryProgress> {
