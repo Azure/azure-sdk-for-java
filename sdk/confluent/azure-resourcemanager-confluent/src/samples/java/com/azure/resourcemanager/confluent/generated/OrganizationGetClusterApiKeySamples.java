@@ -5,9 +5,9 @@
 package com.azure.resourcemanager.confluent.generated;
 
 /**
- * Samples for OrganizationResourceApiKeyActions GetClusterApiKey.
+ * Samples for Organization GetClusterApiKey.
  */
-public final class OrganizationResourceApiKeyActionsGetClusterApiKeySamples {
+public final class OrganizationGetClusterApiKeySamples {
     /*
      * x-ms-original-file: 2026-10-21-preview/Organization_GetClusterAPIKey_MinimumSet_Gen.json
      */
@@ -18,7 +18,7 @@ public final class OrganizationResourceApiKeyActionsGetClusterApiKeySamples {
      */
     public static void
         organizationGetClusterAPIKeyMinimumSet(com.azure.resourcemanager.confluent.ConfluentManager manager) {
-        manager.organizationResourceApiKeyActions()
+        manager.organizations()
             .getClusterApiKeyWithResponse("rgconfluent", "oiywgdcgyrmdcquutyn", "gmgzzzwsoctmbdrgttw",
                 com.azure.core.util.Context.NONE);
     }
@@ -33,7 +33,7 @@ public final class OrganizationResourceApiKeyActionsGetClusterApiKeySamples {
      */
     public static void
         organizationGetClusterAPIKeyMaximumSet(com.azure.resourcemanager.confluent.ConfluentManager manager) {
-        manager.organizationResourceApiKeyActions()
+        manager.organizations()
             .getClusterApiKeyWithResponse("rgconfluent", "puauqgrwsfgmolfhazfjcavnj", "xxsquwnsllkkzuyzlhdxdl",
                 com.azure.core.util.Context.NONE);
     }

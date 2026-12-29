@@ -45,6 +45,33 @@ public final class OrganizationsImpl implements Organizations {
         this.serviceManager = serviceManager;
     }
 
+    public Response<ApiKeyRecord> getClusterApiKeyWithResponse(String resourceGroupName, String organizationName,
+        String apiKeyId, Context context) {
+        Response<ApiKeyRecordInner> inner
+            = this.serviceClient().getClusterApiKeyWithResponse(resourceGroupName, organizationName, apiKeyId, context);
+        return new SimpleResponse<>(inner.getRequest(), inner.getStatusCode(), inner.getHeaders(),
+            new ApiKeyRecordImpl(inner.getValue(), this.manager()));
+    }
+
+    public ApiKeyRecord getClusterApiKey(String resourceGroupName, String organizationName, String apiKeyId) {
+        ApiKeyRecordInner inner = this.serviceClient().getClusterApiKey(resourceGroupName, organizationName, apiKeyId);
+        if (inner != null) {
+            return new ApiKeyRecordImpl(inner, this.manager());
+        } else {
+            return null;
+        }
+    }
+
+    public Response<Void> deleteClusterApiKeyWithResponse(String resourceGroupName, String organizationName,
+        String apiKeyId, Context context) {
+        return this.serviceClient()
+            .deleteClusterApiKeyWithResponse(resourceGroupName, organizationName, apiKeyId, context);
+    }
+
+    public void deleteClusterApiKey(String resourceGroupName, String organizationName, String apiKeyId) {
+        this.deleteClusterApiKeyWithResponse(resourceGroupName, organizationName, apiKeyId, Context.NONE);
+    }
+
     public Response<OrganizationResource> getByResourceGroupWithResponse(String resourceGroupName,
         String organizationName, Context context) {
         Response<OrganizationResourceInner> inner

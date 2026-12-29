@@ -36,7 +36,6 @@ import com.azure.resourcemanager.confluent.implementation.MonitorResourcesImpl;
 import com.azure.resourcemanager.confluent.implementation.MonitorTagRulesImpl;
 import com.azure.resourcemanager.confluent.implementation.NetworkGatewayResourcesImpl;
 import com.azure.resourcemanager.confluent.implementation.OrganizationOperationsImpl;
-import com.azure.resourcemanager.confluent.implementation.OrganizationResourceApiKeyActionsImpl;
 import com.azure.resourcemanager.confluent.implementation.OrganizationsImpl;
 import com.azure.resourcemanager.confluent.implementation.TopicsImpl;
 import com.azure.resourcemanager.confluent.implementation.ValidationsImpl;
@@ -50,7 +49,6 @@ import com.azure.resourcemanager.confluent.models.MonitorResources;
 import com.azure.resourcemanager.confluent.models.MonitorTagRules;
 import com.azure.resourcemanager.confluent.models.NetworkGatewayResources;
 import com.azure.resourcemanager.confluent.models.OrganizationOperations;
-import com.azure.resourcemanager.confluent.models.OrganizationResourceApiKeyActions;
 import com.azure.resourcemanager.confluent.models.Organizations;
 import com.azure.resourcemanager.confluent.models.Topics;
 import com.azure.resourcemanager.confluent.models.Validations;
@@ -76,11 +74,9 @@ public final class ConfluentManager {
 
     private OrganizationOperations organizationOperations;
 
-    private OrganizationResourceApiKeyActions organizationResourceApiKeyActions;
+    private Organizations organizations;
 
     private Access access;
-
-    private Organizations organizations;
 
     private Environments environments;
 
@@ -372,16 +368,15 @@ public final class ConfluentManager {
     }
 
     /**
-     * Gets the resource collection API of OrganizationResourceApiKeyActions.
+     * Gets the resource collection API of Organizations. It manages OrganizationResource.
      * 
-     * @return Resource collection API of OrganizationResourceApiKeyActions.
+     * @return Resource collection API of Organizations.
      */
-    public OrganizationResourceApiKeyActions organizationResourceApiKeyActions() {
-        if (this.organizationResourceApiKeyActions == null) {
-            this.organizationResourceApiKeyActions
-                = new OrganizationResourceApiKeyActionsImpl(clientObject.getOrganizationResourceApiKeyActions(), this);
+    public Organizations organizations() {
+        if (this.organizations == null) {
+            this.organizations = new OrganizationsImpl(clientObject.getOrganizations(), this);
         }
-        return organizationResourceApiKeyActions;
+        return organizations;
     }
 
     /**
@@ -394,18 +389,6 @@ public final class ConfluentManager {
             this.access = new AccessImpl(clientObject.getAccess(), this);
         }
         return access;
-    }
-
-    /**
-     * Gets the resource collection API of Organizations. It manages OrganizationResource.
-     * 
-     * @return Resource collection API of Organizations.
-     */
-    public Organizations organizations() {
-        if (this.organizations == null) {
-            this.organizations = new OrganizationsImpl(clientObject.getOrganizations(), this);
-        }
-        return organizations;
     }
 
     /**

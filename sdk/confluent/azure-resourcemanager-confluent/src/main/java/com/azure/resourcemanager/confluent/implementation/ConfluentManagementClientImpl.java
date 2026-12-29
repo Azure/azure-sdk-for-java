@@ -38,7 +38,6 @@ import com.azure.resourcemanager.confluent.fluent.MonitorResourcesClient;
 import com.azure.resourcemanager.confluent.fluent.MonitorTagRulesClient;
 import com.azure.resourcemanager.confluent.fluent.NetworkGatewayResourcesClient;
 import com.azure.resourcemanager.confluent.fluent.OrganizationOperationsClient;
-import com.azure.resourcemanager.confluent.fluent.OrganizationResourceApiKeyActionsClient;
 import com.azure.resourcemanager.confluent.fluent.OrganizationsClient;
 import com.azure.resourcemanager.confluent.fluent.TopicsClient;
 import com.azure.resourcemanager.confluent.fluent.ValidationsClient;
@@ -211,17 +210,17 @@ public final class ConfluentManagementClientImpl implements ConfluentManagementC
     }
 
     /**
-     * The OrganizationResourceApiKeyActionsClient object to access its operations.
+     * The OrganizationsClient object to access its operations.
      */
-    private final OrganizationResourceApiKeyActionsClient organizationResourceApiKeyActions;
+    private final OrganizationsClient organizations;
 
     /**
-     * Gets the OrganizationResourceApiKeyActionsClient object to access its operations.
+     * Gets the OrganizationsClient object to access its operations.
      * 
-     * @return the OrganizationResourceApiKeyActionsClient object.
+     * @return the OrganizationsClient object.
      */
-    public OrganizationResourceApiKeyActionsClient getOrganizationResourceApiKeyActions() {
-        return this.organizationResourceApiKeyActions;
+    public OrganizationsClient getOrganizations() {
+        return this.organizations;
     }
 
     /**
@@ -236,20 +235,6 @@ public final class ConfluentManagementClientImpl implements ConfluentManagementC
      */
     public AccessClient getAccess() {
         return this.access;
-    }
-
-    /**
-     * The OrganizationsClient object to access its operations.
-     */
-    private final OrganizationsClient organizations;
-
-    /**
-     * Gets the OrganizationsClient object to access its operations.
-     * 
-     * @return the OrganizationsClient object.
-     */
-    public OrganizationsClient getOrganizations() {
-        return this.organizations;
     }
 
     /**
@@ -359,9 +344,8 @@ public final class ConfluentManagementClientImpl implements ConfluentManagementC
         this.networkGatewayResources = new NetworkGatewayResourcesClientImpl(this);
         this.accessPointResources = new AccessPointResourcesClientImpl(this);
         this.organizationOperations = new OrganizationOperationsClientImpl(this);
-        this.organizationResourceApiKeyActions = new OrganizationResourceApiKeyActionsClientImpl(this);
-        this.access = new AccessClientImpl(this);
         this.organizations = new OrganizationsClientImpl(this);
+        this.access = new AccessClientImpl(this);
         this.environments = new EnvironmentsClientImpl(this);
         this.clusters = new ClustersClientImpl(this);
         this.connectors = new ConnectorsClientImpl(this);

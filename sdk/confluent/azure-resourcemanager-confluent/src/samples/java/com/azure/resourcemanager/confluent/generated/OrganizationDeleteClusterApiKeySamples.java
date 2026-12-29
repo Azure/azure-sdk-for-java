@@ -5,9 +5,9 @@
 package com.azure.resourcemanager.confluent.generated;
 
 /**
- * Samples for OrganizationResourceApiKeyActions DeleteClusterApiKey.
+ * Samples for Organization DeleteClusterApiKey.
  */
-public final class OrganizationResourceApiKeyActionsDeleteClusterApiKeySamples {
+public final class OrganizationDeleteClusterApiKeySamples {
     /*
      * x-ms-original-file: 2026-10-21-preview/Organization_DeleteClusterAPIKey_MaximumSet_Gen.json
      */
@@ -18,7 +18,7 @@ public final class OrganizationResourceApiKeyActionsDeleteClusterApiKeySamples {
      */
     public static void
         organizationDeleteClusterAPIKeyMaximumSet(com.azure.resourcemanager.confluent.ConfluentManager manager) {
-        manager.organizationResourceApiKeyActions()
+        manager.organizations()
             .deleteClusterApiKeyWithResponse("rgconfluent", "y", "guahwdpdvzealjrnpgiqumxtbqq",
                 com.azure.core.util.Context.NONE);
     }
@@ -33,7 +33,7 @@ public final class OrganizationResourceApiKeyActionsDeleteClusterApiKeySamples {
      */
     public static void
         organizationDeleteClusterAPIKeyMinimumSet(com.azure.resourcemanager.confluent.ConfluentManager manager) {
-        manager.organizationResourceApiKeyActions()
+        manager.organizations()
             .deleteClusterApiKeyWithResponse("rgconfluent", "lokrfxecjwbnejqluwbwqcairu", "lqyopqadqide",
                 com.azure.core.util.Context.NONE);
     }
