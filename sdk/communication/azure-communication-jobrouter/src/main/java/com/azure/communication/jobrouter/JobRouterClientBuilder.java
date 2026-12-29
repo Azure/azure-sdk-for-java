@@ -15,6 +15,7 @@ import com.azure.core.client.traits.HttpTrait;
 import com.azure.core.client.traits.KeyCredentialTrait;
 import com.azure.core.client.traits.TokenCredentialTrait;
 import com.azure.core.credential.AzureKeyCredential;
+import com.azure.core.credential.KeyCredential;
 import com.azure.core.credential.TokenCredential;
 import com.azure.core.http.HttpClient;
 import com.azure.core.http.HttpHeaderName;
@@ -61,14 +62,15 @@ public final class JobRouterClientBuilder
     private static final String SDK_VERSION = "version";
 
     @Generated
-    private static final String[] DEFAULT_SCOPES = new String[] { "https://communication.azure.com/.default" };
-
-    @Generated
     private static final Map<String, String> PROPERTIES
         = CoreUtils.getProperties("azure-communication-jobrouter.properties");
 
     @Generated
     private final List<HttpPipelinePolicy> pipelinePolicies;
+
+    private TokenCredential tokenCredential;
+
+    private KeyCredential keyCredential;
 
     /**
      * Create an instance of the JobRouterClientBuilder.
@@ -76,22 +78,6 @@ public final class JobRouterClientBuilder
     @Generated
     public JobRouterClientBuilder() {
         this.pipelinePolicies = new ArrayList<>();
-    }
-
-    /*
-     * The HTTP client used to send the request.
-     */
-    @Generated
-    private HttpClient httpClient;
-
-    /**
-     * {@inheritDoc}.
-     */
-    @Generated
-    @Override
-    public JobRouterClientBuilder httpClient(HttpClient httpClient) {
-        this.httpClient = httpClient;
-        return this;
     }
 
     /*
@@ -110,6 +96,22 @@ public final class JobRouterClientBuilder
             LOGGER.atInfo().log("HttpPipeline is being set to 'null' when it was previously configured.");
         }
         this.pipeline = pipeline;
+        return this;
+    }
+
+    /*
+     * The HTTP client used to send the request.
+     */
+    @Generated
+    private HttpClient httpClient;
+
+    /**
+     * {@inheritDoc}.
+     */
+    @Generated
+    @Override
+    public JobRouterClientBuilder httpClient(HttpClient httpClient) {
+        this.httpClient = httpClient;
         return this;
     }
 
@@ -189,22 +191,6 @@ public final class JobRouterClientBuilder
     }
 
     /*
-     * The TokenCredential used for authentication.
-     */
-    @Generated
-    private TokenCredential tokenCredential;
-
-    /**
-     * {@inheritDoc}.
-     */
-    @Generated
-    @Override
-    public JobRouterClientBuilder credential(TokenCredential tokenCredential) {
-        this.tokenCredential = tokenCredential;
-        return this;
-    }
-
-    /*
      * The service endpoint
      */
     @Generated
@@ -225,18 +211,6 @@ public final class JobRouterClientBuilder
      */
     @Generated
     private JobRouterServiceVersion serviceVersion;
-
-    /**
-     * Sets Service version.
-     *
-     * @param serviceVersion the serviceVersion value.
-     * @return the JobRouterClientBuilder.
-     */
-    @Generated
-    public JobRouterClientBuilder serviceVersion(JobRouterServiceVersion serviceVersion) {
-        this.serviceVersion = serviceVersion;
-        return this;
-    }
 
     /*
      * The retry policy that will attempt to retry failed requests, if applicable.
@@ -270,13 +244,6 @@ public final class JobRouterClientBuilder
         JobRouterClientImpl client = new JobRouterClientImpl(localPipeline,
             JacksonAdapter.createDefaultSerializerAdapter(), this.endpoint, localServiceVersion);
         return client;
-    }
-
-    @Generated
-    private void validateClient() {
-        // This method is invoked from 'buildInnerClient'/'buildClient' method.
-        // Developer can customize this method, to validate that the necessary conditions are met for the new client.
-        Objects.requireNonNull(endpoint, "'endpoint' cannot be null.");
     }
 
     @Generated
@@ -340,12 +307,49 @@ public final class JobRouterClientBuilder
     private static final ClientLogger LOGGER = new ClientLogger(JobRouterClientBuilder.class);
 
     /**
+     * Sets the {@link TokenCredential} used to authorize requests sent to the service. Refer to the Azure SDK for Java
+     * <a href="https://aka.ms/azsdk/java/docs/identity">identity and authentication</a>
+     * documentation for more details on proper usage of the {@link TokenCredential} type.
+     *
+     * @param tokenCredential {@link TokenCredential} used to authorize requests sent to the service.
+     * @return Updated {@link JobRouterClientBuilder} object.
+     * @throws NullPointerException If {@code tokenCredential} is null.
+     */
+    public JobRouterClientBuilder credential(TokenCredential tokenCredential) {
+        this.tokenCredential = Objects.requireNonNull(tokenCredential, "'tokenCredential' cannot be null.");
+        return this;
+    }
+
+    /**
+     * Set a key credential for authorization
+     *
+     * @param credential valid credential as a string
+     * @return the updated RouterClientBuilder object
+     */
+    public JobRouterClientBuilder credential(KeyCredential credential) {
+        this.keyCredential = Objects.requireNonNull(credential, "'credential' cannot be null.");
+        return this;
+    }
+
+    /**
+     * Sets Service version.
+     *
+     * @param serviceVersion the serviceVersion value.
+     * @return the JobRouterClientBuilder.
+     */
+    @Generated
+    public JobRouterClientBuilder serviceVersion(JobRouterServiceVersion serviceVersion) {
+        this.serviceVersion = serviceVersion;
+        return this;
+    }
+
+    /**
      * Set a connection string for authorization.
      *
      * @param connectionString valid connectionString as a string.
      * @return the updated JobRouterClientBuilder object.
      */
-    public JobRouterClientBuilder connectionString(String AzureKeyCredential) {
+    public JobRouterClientBuilder connectionString(String connectionString) {
         CommunicationConnectionString connection = new CommunicationConnectionString(connectionString);
         this.credential(new AzureKeyCredential(connection.getAccessKey()));
         this.endpoint(connection.getEndpoint());
@@ -363,4 +367,14 @@ public final class JobRouterClientBuilder
                 new IllegalStateException("Missing credential information while building a client."));
         }
     }
+
+    @Generated
+    private void validateClient() {
+        // This method is invoked from 'buildInnerClient'/'buildClient' method.
+        // Developer can customize this method, to validate that the necessary conditions are met for the new client.
+        Objects.requireNonNull(endpoint, "'endpoint' cannot be null.");
+    }
+
+    @Generated
+    private static final String[] DEFAULT_SCOPES = new String[] { "https://communication.azure.com/.default" };
 }
