@@ -39,6 +39,7 @@ import com.azure.resourcemanager.sql.fluent.DatabaseVulnerabilityAssessmentsClie
 import com.azure.resourcemanager.sql.fluent.DatabasesClient;
 import com.azure.resourcemanager.sql.fluent.DeletedServersClient;
 import com.azure.resourcemanager.sql.fluent.DistributedAvailabilityGroupsClient;
+import com.azure.resourcemanager.sql.fluent.DistributedAvailabilityGroupsDatabaseOperationsClient;
 import com.azure.resourcemanager.sql.fluent.ElasticPoolOperationsClient;
 import com.azure.resourcemanager.sql.fluent.ElasticPoolsClient;
 import com.azure.resourcemanager.sql.fluent.EncryptionProtectorsClient;
@@ -71,6 +72,7 @@ import com.azure.resourcemanager.sql.fluent.MaintenanceWindowsOperationsClient;
 import com.azure.resourcemanager.sql.fluent.ManagedBackupShortTermRetentionPoliciesClient;
 import com.azure.resourcemanager.sql.fluent.ManagedDatabaseAdvancedThreatProtectionSettingsClient;
 import com.azure.resourcemanager.sql.fluent.ManagedDatabaseColumnsClient;
+import com.azure.resourcemanager.sql.fluent.ManagedDatabaseFromDroppedManagedInstanceBackupShortTermRetentionPoliciesClient;
 import com.azure.resourcemanager.sql.fluent.ManagedDatabaseMoveOperationsClient;
 import com.azure.resourcemanager.sql.fluent.ManagedDatabaseQueriesClient;
 import com.azure.resourcemanager.sql.fluent.ManagedDatabaseRecommendedSensitivityLabelsClient;
@@ -91,10 +93,12 @@ import com.azure.resourcemanager.sql.fluent.ManagedInstanceAzureADOnlyAuthentica
 import com.azure.resourcemanager.sql.fluent.ManagedInstanceDtcsClient;
 import com.azure.resourcemanager.sql.fluent.ManagedInstanceEncryptionProtectorsClient;
 import com.azure.resourcemanager.sql.fluent.ManagedInstanceKeysClient;
+import com.azure.resourcemanager.sql.fluent.ManagedInstanceLongTermRetentionBackupsClient;
 import com.azure.resourcemanager.sql.fluent.ManagedInstanceLongTermRetentionPoliciesClient;
 import com.azure.resourcemanager.sql.fluent.ManagedInstanceOperationsClient;
 import com.azure.resourcemanager.sql.fluent.ManagedInstancePrivateEndpointConnectionsClient;
 import com.azure.resourcemanager.sql.fluent.ManagedInstancePrivateLinkResourcesClient;
+import com.azure.resourcemanager.sql.fluent.ManagedInstanceServerProtectionSettingsOperationsClient;
 import com.azure.resourcemanager.sql.fluent.ManagedInstanceTdeCertificatesClient;
 import com.azure.resourcemanager.sql.fluent.ManagedInstanceVulnerabilityAssessmentsClient;
 import com.azure.resourcemanager.sql.fluent.ManagedInstancesClient;
@@ -107,12 +111,16 @@ import com.azure.resourcemanager.sql.fluent.OperationsClient;
 import com.azure.resourcemanager.sql.fluent.OutboundFirewallRulesClient;
 import com.azure.resourcemanager.sql.fluent.PrivateEndpointConnectionsClient;
 import com.azure.resourcemanager.sql.fluent.PrivateLinkResourcesClient;
+import com.azure.resourcemanager.sql.fluent.ReaderEndpointsClient;
+import com.azure.resourcemanager.sql.fluent.ReaderEndpointsListsClient;
 import com.azure.resourcemanager.sql.fluent.RecommendedSensitivityLabelsClient;
 import com.azure.resourcemanager.sql.fluent.RecoverableDatabasesClient;
 import com.azure.resourcemanager.sql.fluent.RecoverableManagedDatabasesClient;
 import com.azure.resourcemanager.sql.fluent.ReplicationLinksClient;
 import com.azure.resourcemanager.sql.fluent.RestorableDroppedDatabasesClient;
 import com.azure.resourcemanager.sql.fluent.RestorableDroppedManagedDatabasesClient;
+import com.azure.resourcemanager.sql.fluent.RestorableDroppedManagedDatabasesFromDroppedManagedInstancesClient;
+import com.azure.resourcemanager.sql.fluent.RestorableDroppedManagedInstancesByLocationsClient;
 import com.azure.resourcemanager.sql.fluent.RestorePointsClient;
 import com.azure.resourcemanager.sql.fluent.SensitivityLabelsClient;
 import com.azure.resourcemanager.sql.fluent.ServerAdvancedThreatProtectionSettingsClient;
@@ -127,6 +135,7 @@ import com.azure.resourcemanager.sql.fluent.ServerDevOpsAuditSettingsClient;
 import com.azure.resourcemanager.sql.fluent.ServerDnsAliasesClient;
 import com.azure.resourcemanager.sql.fluent.ServerKeysClient;
 import com.azure.resourcemanager.sql.fluent.ServerOperationsClient;
+import com.azure.resourcemanager.sql.fluent.ServerProtectionSettingsOperationsClient;
 import com.azure.resourcemanager.sql.fluent.ServerSecurityAlertPoliciesClient;
 import com.azure.resourcemanager.sql.fluent.ServerTrustCertificatesClient;
 import com.azure.resourcemanager.sql.fluent.ServerTrustGroupsClient;
@@ -152,6 +161,9 @@ import com.azure.resourcemanager.sql.fluent.SyncGroupsClient;
 import com.azure.resourcemanager.sql.fluent.SyncMembersClient;
 import com.azure.resourcemanager.sql.fluent.TdeCertificatesClient;
 import com.azure.resourcemanager.sql.fluent.TimeZonesClient;
+import com.azure.resourcemanager.sql.fluent.TopQueriesOperationsClient;
+import com.azure.resourcemanager.sql.fluent.TopQueriesQueryTextsClient;
+import com.azure.resourcemanager.sql.fluent.TopQueryStatisticsClient;
 import com.azure.resourcemanager.sql.fluent.TransparentDataEncryptionsClient;
 import com.azure.resourcemanager.sql.fluent.UsagesClient;
 import com.azure.resourcemanager.sql.fluent.VirtualClustersClient;
@@ -331,6 +343,34 @@ public final class SqlManagementClientImpl extends AzureServiceClient implements
      */
     public DatabasesClient getDatabases() {
         return this.databases;
+    }
+
+    /**
+     * The TopQueryStatisticsClient object to access its operations.
+     */
+    private final TopQueryStatisticsClient topQueryStatistics;
+
+    /**
+     * Gets the TopQueryStatisticsClient object to access its operations.
+     * 
+     * @return the TopQueryStatisticsClient object.
+     */
+    public TopQueryStatisticsClient getTopQueryStatistics() {
+        return this.topQueryStatistics;
+    }
+
+    /**
+     * The TopQueriesQueryTextsClient object to access its operations.
+     */
+    private final TopQueriesQueryTextsClient topQueriesQueryTexts;
+
+    /**
+     * Gets the TopQueriesQueryTextsClient object to access its operations.
+     * 
+     * @return the TopQueriesQueryTextsClient object.
+     */
+    public TopQueriesQueryTextsClient getTopQueriesQueryTexts() {
+        return this.topQueriesQueryTexts;
     }
 
     /**
@@ -797,6 +837,20 @@ public final class SqlManagementClientImpl extends AzureServiceClient implements
     }
 
     /**
+     * The DistributedAvailabilityGroupsDatabaseOperationsClient object to access its operations.
+     */
+    private final DistributedAvailabilityGroupsDatabaseOperationsClient distributedAvailabilityGroupsDatabaseOperations;
+
+    /**
+     * Gets the DistributedAvailabilityGroupsDatabaseOperationsClient object to access its operations.
+     * 
+     * @return the DistributedAvailabilityGroupsDatabaseOperationsClient object.
+     */
+    public DistributedAvailabilityGroupsDatabaseOperationsClient getDistributedAvailabilityGroupsDatabaseOperations() {
+        return this.distributedAvailabilityGroupsDatabaseOperations;
+    }
+
+    /**
      * The ElasticPoolsClient object to access its operations.
      */
     private final ElasticPoolsClient elasticPools;
@@ -850,6 +904,34 @@ public final class SqlManagementClientImpl extends AzureServiceClient implements
      */
     public FailoverGroupsClient getFailoverGroups() {
         return this.failoverGroups;
+    }
+
+    /**
+     * The ReaderEndpointsClient object to access its operations.
+     */
+    private final ReaderEndpointsClient readerEndpoints;
+
+    /**
+     * Gets the ReaderEndpointsClient object to access its operations.
+     * 
+     * @return the ReaderEndpointsClient object.
+     */
+    public ReaderEndpointsClient getReaderEndpoints() {
+        return this.readerEndpoints;
+    }
+
+    /**
+     * The ReaderEndpointsListsClient object to access its operations.
+     */
+    private final ReaderEndpointsListsClient readerEndpointsLists;
+
+    /**
+     * Gets the ReaderEndpointsListsClient object to access its operations.
+     * 
+     * @return the ReaderEndpointsListsClient object.
+     */
+    public ReaderEndpointsListsClient getReaderEndpointsLists() {
+        return this.readerEndpointsLists;
     }
 
     /**
@@ -1091,6 +1173,20 @@ public final class SqlManagementClientImpl extends AzureServiceClient implements
     }
 
     /**
+     * The ManagedInstanceLongTermRetentionBackupsClient object to access its operations.
+     */
+    private final ManagedInstanceLongTermRetentionBackupsClient managedInstanceLongTermRetentionBackups;
+
+    /**
+     * Gets the ManagedInstanceLongTermRetentionBackupsClient object to access its operations.
+     * 
+     * @return the ManagedInstanceLongTermRetentionBackupsClient object.
+     */
+    public ManagedInstanceLongTermRetentionBackupsClient getManagedInstanceLongTermRetentionBackups() {
+        return this.managedInstanceLongTermRetentionBackups;
+    }
+
+    /**
      * The LongTermRetentionPoliciesClient object to access its operations.
      */
     private final LongTermRetentionPoliciesClient longTermRetentionPolicies;
@@ -1131,6 +1227,66 @@ public final class SqlManagementClientImpl extends AzureServiceClient implements
     public ManagedRestorableDroppedDatabaseBackupShortTermRetentionPoliciesClient
         getManagedRestorableDroppedDatabaseBackupShortTermRetentionPolicies() {
         return this.managedRestorableDroppedDatabaseBackupShortTermRetentionPolicies;
+    }
+
+    /**
+     * The ManagedDatabaseFromDroppedManagedInstanceBackupShortTermRetentionPoliciesClient object to access its
+     * operations.
+     */
+    private final ManagedDatabaseFromDroppedManagedInstanceBackupShortTermRetentionPoliciesClient managedDatabaseFromDroppedManagedInstanceBackupShortTermRetentionPolicies;
+
+    /**
+     * Gets the ManagedDatabaseFromDroppedManagedInstanceBackupShortTermRetentionPoliciesClient object to access its
+     * operations.
+     * 
+     * @return the ManagedDatabaseFromDroppedManagedInstanceBackupShortTermRetentionPoliciesClient object.
+     */
+    public ManagedDatabaseFromDroppedManagedInstanceBackupShortTermRetentionPoliciesClient
+        getManagedDatabaseFromDroppedManagedInstanceBackupShortTermRetentionPolicies() {
+        return this.managedDatabaseFromDroppedManagedInstanceBackupShortTermRetentionPolicies;
+    }
+
+    /**
+     * The RestorableDroppedManagedDatabasesFromDroppedManagedInstancesClient object to access its operations.
+     */
+    private final RestorableDroppedManagedDatabasesFromDroppedManagedInstancesClient restorableDroppedManagedDatabasesFromDroppedManagedInstances;
+
+    /**
+     * Gets the RestorableDroppedManagedDatabasesFromDroppedManagedInstancesClient object to access its operations.
+     * 
+     * @return the RestorableDroppedManagedDatabasesFromDroppedManagedInstancesClient object.
+     */
+    public RestorableDroppedManagedDatabasesFromDroppedManagedInstancesClient
+        getRestorableDroppedManagedDatabasesFromDroppedManagedInstances() {
+        return this.restorableDroppedManagedDatabasesFromDroppedManagedInstances;
+    }
+
+    /**
+     * The RestorableDroppedManagedDatabasesClient object to access its operations.
+     */
+    private final RestorableDroppedManagedDatabasesClient restorableDroppedManagedDatabases;
+
+    /**
+     * Gets the RestorableDroppedManagedDatabasesClient object to access its operations.
+     * 
+     * @return the RestorableDroppedManagedDatabasesClient object.
+     */
+    public RestorableDroppedManagedDatabasesClient getRestorableDroppedManagedDatabases() {
+        return this.restorableDroppedManagedDatabases;
+    }
+
+    /**
+     * The RestorableDroppedManagedInstancesByLocationsClient object to access its operations.
+     */
+    private final RestorableDroppedManagedInstancesByLocationsClient restorableDroppedManagedInstancesByLocations;
+
+    /**
+     * Gets the RestorableDroppedManagedInstancesByLocationsClient object to access its operations.
+     * 
+     * @return the RestorableDroppedManagedInstancesByLocationsClient object.
+     */
+    public RestorableDroppedManagedInstancesByLocationsClient getRestorableDroppedManagedInstancesByLocations() {
+        return this.restorableDroppedManagedInstancesByLocations;
     }
 
     /**
@@ -1257,6 +1413,21 @@ public final class SqlManagementClientImpl extends AzureServiceClient implements
      */
     public ManagedInstancePrivateEndpointConnectionsClient getManagedInstancePrivateEndpointConnections() {
         return this.managedInstancePrivateEndpointConnections;
+    }
+
+    /**
+     * The ManagedInstanceServerProtectionSettingsOperationsClient object to access its operations.
+     */
+    private final ManagedInstanceServerProtectionSettingsOperationsClient managedInstanceServerProtectionSettingsOperations;
+
+    /**
+     * Gets the ManagedInstanceServerProtectionSettingsOperationsClient object to access its operations.
+     * 
+     * @return the ManagedInstanceServerProtectionSettingsOperationsClient object.
+     */
+    public ManagedInstanceServerProtectionSettingsOperationsClient
+        getManagedInstanceServerProtectionSettingsOperations() {
+        return this.managedInstanceServerProtectionSettingsOperations;
     }
 
     /**
@@ -1400,20 +1571,6 @@ public final class SqlManagementClientImpl extends AzureServiceClient implements
     }
 
     /**
-     * The RestorableDroppedManagedDatabasesClient object to access its operations.
-     */
-    private final RestorableDroppedManagedDatabasesClient restorableDroppedManagedDatabases;
-
-    /**
-     * Gets the RestorableDroppedManagedDatabasesClient object to access its operations.
-     * 
-     * @return the RestorableDroppedManagedDatabasesClient object.
-     */
-    public RestorableDroppedManagedDatabasesClient getRestorableDroppedManagedDatabases() {
-        return this.restorableDroppedManagedDatabases;
-    }
-
-    /**
      * The ServerAzureADAdministratorsClient object to access its operations.
      */
     private final ServerAzureADAdministratorsClient serverAzureADAdministrators;
@@ -1509,6 +1666,20 @@ public final class SqlManagementClientImpl extends AzureServiceClient implements
      */
     public ServerKeysClient getServerKeys() {
         return this.serverKeys;
+    }
+
+    /**
+     * The ServerProtectionSettingsOperationsClient object to access its operations.
+     */
+    private final ServerProtectionSettingsOperationsClient serverProtectionSettingsOperations;
+
+    /**
+     * Gets the ServerProtectionSettingsOperationsClient object to access its operations.
+     * 
+     * @return the ServerProtectionSettingsOperationsClient object.
+     */
+    public ServerProtectionSettingsOperationsClient getServerProtectionSettingsOperations() {
+        return this.serverProtectionSettingsOperations;
     }
 
     /**
@@ -1775,6 +1946,20 @@ public final class SqlManagementClientImpl extends AzureServiceClient implements
      */
     public SynapseLinkWorkspacesClient getSynapseLinkWorkspaces() {
         return this.synapseLinkWorkspaces;
+    }
+
+    /**
+     * The TopQueriesOperationsClient object to access its operations.
+     */
+    private final TopQueriesOperationsClient topQueriesOperations;
+
+    /**
+     * Gets the TopQueriesOperationsClient object to access its operations.
+     * 
+     * @return the TopQueriesOperationsClient object.
+     */
+    public TopQueriesOperationsClient getTopQueriesOperations() {
+        return this.topQueriesOperations;
     }
 
     /**
@@ -2342,13 +2527,15 @@ public final class SqlManagementClientImpl extends AzureServiceClient implements
         this.defaultPollInterval = defaultPollInterval;
         this.endpoint = endpoint;
         this.subscriptionId = subscriptionId;
-        this.apiVersion = "2026-08-01-preview";
+        this.apiVersion = "2026-11-01-preview";
         this.operations = new OperationsClientImpl(this);
         this.backupShortTermRetentionPolicies = new BackupShortTermRetentionPoliciesClientImpl(this);
         this.databaseColumns = new DatabaseColumnsClientImpl(this);
         this.restorePoints = new RestorePointsClientImpl(this);
         this.sensitivityLabels = new SensitivityLabelsClientImpl(this);
         this.databases = new DatabasesClientImpl(this);
+        this.topQueryStatistics = new TopQueryStatisticsClientImpl(this);
+        this.topQueriesQueryTexts = new TopQueriesQueryTextsClientImpl(this);
         this.firewallRules = new FirewallRulesClientImpl(this);
         this.replicationLinks = new ReplicationLinksClientImpl(this);
         this.servers = new ServersClientImpl(this);
@@ -2388,10 +2575,14 @@ public final class SqlManagementClientImpl extends AzureServiceClient implements
         this.managedDatabases = new ManagedDatabasesClientImpl(this);
         this.serverTrustGroups = new ServerTrustGroupsClientImpl(this);
         this.managedInstances = new ManagedInstancesClientImpl(this);
+        this.distributedAvailabilityGroupsDatabaseOperations
+            = new DistributedAvailabilityGroupsDatabaseOperationsClientImpl(this);
         this.elasticPools = new ElasticPoolsClientImpl(this);
         this.encryptionProtectors = new EncryptionProtectorsClientImpl(this);
         this.endpointCertificates = new EndpointCertificatesClientImpl(this);
         this.failoverGroups = new FailoverGroupsClientImpl(this);
+        this.readerEndpoints = new ReaderEndpointsClientImpl(this);
+        this.readerEndpointsLists = new ReaderEndpointsListsClientImpl(this);
         this.geoBackupPolicies = new GeoBackupPoliciesClientImpl(this);
         this.instanceFailoverGroups = new InstanceFailoverGroupsClientImpl(this);
         this.instancePoolOperations = new InstancePoolOperationsClientImpl(this);
@@ -2409,10 +2600,18 @@ public final class SqlManagementClientImpl extends AzureServiceClient implements
         this.jobVersions = new JobVersionsClientImpl(this);
         this.longTermRetentionBackups = new LongTermRetentionBackupsClientImpl(this);
         this.longTermRetentionManagedInstanceBackups = new LongTermRetentionManagedInstanceBackupsClientImpl(this);
+        this.managedInstanceLongTermRetentionBackups = new ManagedInstanceLongTermRetentionBackupsClientImpl(this);
         this.longTermRetentionPolicies = new LongTermRetentionPoliciesClientImpl(this);
         this.managedBackupShortTermRetentionPolicies = new ManagedBackupShortTermRetentionPoliciesClientImpl(this);
         this.managedRestorableDroppedDatabaseBackupShortTermRetentionPolicies
             = new ManagedRestorableDroppedDatabaseBackupShortTermRetentionPoliciesClientImpl(this);
+        this.managedDatabaseFromDroppedManagedInstanceBackupShortTermRetentionPolicies
+            = new ManagedDatabaseFromDroppedManagedInstanceBackupShortTermRetentionPoliciesClientImpl(this);
+        this.restorableDroppedManagedDatabasesFromDroppedManagedInstances
+            = new RestorableDroppedManagedDatabasesFromDroppedManagedInstancesClientImpl(this);
+        this.restorableDroppedManagedDatabases = new RestorableDroppedManagedDatabasesClientImpl(this);
+        this.restorableDroppedManagedInstancesByLocations
+            = new RestorableDroppedManagedInstancesByLocationsClientImpl(this);
         this.managedDatabaseSecurityAlertPolicies = new ManagedDatabaseSecurityAlertPoliciesClientImpl(this);
         this.managedInstanceAdministrators = new ManagedInstanceAdministratorsClientImpl(this);
         this.managedInstanceAzureADOnlyAuthentications = new ManagedInstanceAzureADOnlyAuthenticationsClientImpl(this);
@@ -2422,6 +2621,8 @@ public final class SqlManagementClientImpl extends AzureServiceClient implements
         this.managedInstanceLongTermRetentionPolicies = new ManagedInstanceLongTermRetentionPoliciesClientImpl(this);
         this.managedInstanceOperations = new ManagedInstanceOperationsClientImpl(this);
         this.managedInstancePrivateEndpointConnections = new ManagedInstancePrivateEndpointConnectionsClientImpl(this);
+        this.managedInstanceServerProtectionSettingsOperations
+            = new ManagedInstanceServerProtectionSettingsOperationsClientImpl(this);
         this.managedInstanceVulnerabilityAssessments = new ManagedInstanceVulnerabilityAssessmentsClientImpl(this);
         this.managedServerDnsAliases = new ManagedServerDnsAliasesClientImpl(this);
         this.managedServerSecurityAlertPolicies = new ManagedServerSecurityAlertPoliciesClientImpl(this);
@@ -2432,7 +2633,6 @@ public final class SqlManagementClientImpl extends AzureServiceClient implements
         this.recoverableDatabases = new RecoverableDatabasesClientImpl(this);
         this.recoverableManagedDatabases = new RecoverableManagedDatabasesClientImpl(this);
         this.restorableDroppedDatabases = new RestorableDroppedDatabasesClientImpl(this);
-        this.restorableDroppedManagedDatabases = new RestorableDroppedManagedDatabasesClientImpl(this);
         this.serverAzureADAdministrators = new ServerAzureADAdministratorsClientImpl(this);
         this.serverAzureADOnlyAuthentications = new ServerAzureADOnlyAuthenticationsClientImpl(this);
         this.serverConfigurationOptions = new ServerConfigurationOptionsClientImpl(this);
@@ -2440,6 +2640,7 @@ public final class SqlManagementClientImpl extends AzureServiceClient implements
         this.serverDevOpsAuditSettings = new ServerDevOpsAuditSettingsClientImpl(this);
         this.serverDnsAliases = new ServerDnsAliasesClientImpl(this);
         this.serverKeys = new ServerKeysClientImpl(this);
+        this.serverProtectionSettingsOperations = new ServerProtectionSettingsOperationsClientImpl(this);
         this.serverSecurityAlertPolicies = new ServerSecurityAlertPoliciesClientImpl(this);
         this.serverTrustCertificates = new ServerTrustCertificatesClientImpl(this);
         this.serverVulnerabilityAssessments = new ServerVulnerabilityAssessmentsClientImpl(this);
@@ -2459,6 +2660,7 @@ public final class SqlManagementClientImpl extends AzureServiceClient implements
         this.databaseUsages = new DatabaseUsagesClientImpl(this);
         this.recommendedSensitivityLabels = new RecommendedSensitivityLabelsClientImpl(this);
         this.synapseLinkWorkspaces = new SynapseLinkWorkspacesClientImpl(this);
+        this.topQueriesOperations = new TopQueriesOperationsClientImpl(this);
         this.serverOperations = new ServerOperationsClientImpl(this);
         this.serverUsages = new ServerUsagesClientImpl(this);
         this.tdeCertificates = new TdeCertificatesClientImpl(this);
