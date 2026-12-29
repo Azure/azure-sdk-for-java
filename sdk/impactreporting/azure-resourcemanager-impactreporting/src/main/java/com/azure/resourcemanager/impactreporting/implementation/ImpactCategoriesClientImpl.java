@@ -43,25 +43,25 @@ public final class ImpactCategoriesClientImpl implements ImpactCategoriesClient 
     /**
      * The service client containing this operation class.
      */
-    private final ImpactReportingManagementClientImpl client;
+    private final ImpactReportingMgmtClientImpl client;
 
     /**
      * Initializes an instance of ImpactCategoriesClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    ImpactCategoriesClientImpl(ImpactReportingManagementClientImpl client) {
+    ImpactCategoriesClientImpl(ImpactReportingMgmtClientImpl client) {
         this.service
             = RestProxy.create(ImpactCategoriesService.class, client.getHttpPipeline(), client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for ImpactReportingManagementClientImpactCategories to be used by the
-     * proxy service to perform REST calls.
+     * The interface defining all the services for ImpactReportingMgmtClientImpactCategories to be used by the proxy
+     * service to perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "ImpactReportingManagementClientImpactCategories")
+    @ServiceInterface(name = "ImpactReportingMgmtClientImpactCategories")
     public interface ImpactCategoriesService {
         @Headers({ "Content-Type: application/json" })
         @Get("/subscriptions/{subscriptionId}/providers/Microsoft.Impact/impactCategories/{impactCategoryName}")

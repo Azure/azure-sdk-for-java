@@ -43,25 +43,25 @@ public final class OperationsClientImpl implements OperationsClient {
     /**
      * The service client containing this operation class.
      */
-    private final ImpactReportingManagementClientImpl client;
+    private final ImpactReportingMgmtClientImpl client;
 
     /**
      * Initializes an instance of OperationsClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    OperationsClientImpl(ImpactReportingManagementClientImpl client) {
+    OperationsClientImpl(ImpactReportingMgmtClientImpl client) {
         this.service
             = RestProxy.create(OperationsService.class, client.getHttpPipeline(), client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for ImpactReportingManagementClientOperations to be used by the proxy
-     * service to perform REST calls.
+     * The interface defining all the services for ImpactReportingMgmtClientOperations to be used by the proxy service
+     * to perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "ImpactReportingManagementClientOperations")
+    @ServiceInterface(name = "ImpactReportingMgmtClientOperations")
     public interface OperationsService {
         @Headers({ "Content-Type: application/json" })
         @Get("/providers/Microsoft.Impact/operations")

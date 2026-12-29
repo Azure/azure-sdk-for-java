@@ -15,10 +15,10 @@ import com.azure.core.util.serializer.SerializerAdapter;
 import java.time.Duration;
 
 /**
- * A builder for creating a new instance of the ImpactReportingManagementClientImpl type.
+ * A builder for creating a new instance of the ImpactReportingMgmtClientImpl type.
  */
-@ServiceClientBuilder(serviceClients = { ImpactReportingManagementClientImpl.class })
-public final class ImpactReportingManagementClientBuilder {
+@ServiceClientBuilder(serviceClients = { ImpactReportingMgmtClientImpl.class })
+public final class ImpactReportingMgmtClientBuilder {
     /*
      * Service host
      */
@@ -28,9 +28,9 @@ public final class ImpactReportingManagementClientBuilder {
      * Sets Service host.
      * 
      * @param endpoint the endpoint value.
-     * @return the ImpactReportingManagementClientBuilder.
+     * @return the ImpactReportingMgmtClientBuilder.
      */
-    public ImpactReportingManagementClientBuilder endpoint(String endpoint) {
+    public ImpactReportingMgmtClientBuilder endpoint(String endpoint) {
         this.endpoint = endpoint;
         return this;
     }
@@ -44,9 +44,9 @@ public final class ImpactReportingManagementClientBuilder {
      * Sets The ID of the target subscription. The value must be an UUID.
      * 
      * @param subscriptionId the subscriptionId value.
-     * @return the ImpactReportingManagementClientBuilder.
+     * @return the ImpactReportingMgmtClientBuilder.
      */
-    public ImpactReportingManagementClientBuilder subscriptionId(String subscriptionId) {
+    public ImpactReportingMgmtClientBuilder subscriptionId(String subscriptionId) {
         this.subscriptionId = subscriptionId;
         return this;
     }
@@ -60,9 +60,9 @@ public final class ImpactReportingManagementClientBuilder {
      * Sets The environment to connect to.
      * 
      * @param environment the environment value.
-     * @return the ImpactReportingManagementClientBuilder.
+     * @return the ImpactReportingMgmtClientBuilder.
      */
-    public ImpactReportingManagementClientBuilder environment(AzureEnvironment environment) {
+    public ImpactReportingMgmtClientBuilder environment(AzureEnvironment environment) {
         this.environment = environment;
         return this;
     }
@@ -76,9 +76,9 @@ public final class ImpactReportingManagementClientBuilder {
      * Sets The HTTP pipeline to send requests through.
      * 
      * @param pipeline the pipeline value.
-     * @return the ImpactReportingManagementClientBuilder.
+     * @return the ImpactReportingMgmtClientBuilder.
      */
-    public ImpactReportingManagementClientBuilder pipeline(HttpPipeline pipeline) {
+    public ImpactReportingMgmtClientBuilder pipeline(HttpPipeline pipeline) {
         this.pipeline = pipeline;
         return this;
     }
@@ -92,9 +92,9 @@ public final class ImpactReportingManagementClientBuilder {
      * Sets The default poll interval for long-running operation.
      * 
      * @param defaultPollInterval the defaultPollInterval value.
-     * @return the ImpactReportingManagementClientBuilder.
+     * @return the ImpactReportingMgmtClientBuilder.
      */
-    public ImpactReportingManagementClientBuilder defaultPollInterval(Duration defaultPollInterval) {
+    public ImpactReportingMgmtClientBuilder defaultPollInterval(Duration defaultPollInterval) {
         this.defaultPollInterval = defaultPollInterval;
         return this;
     }
@@ -108,19 +108,19 @@ public final class ImpactReportingManagementClientBuilder {
      * Sets The serializer to serialize an object into a string.
      * 
      * @param serializerAdapter the serializerAdapter value.
-     * @return the ImpactReportingManagementClientBuilder.
+     * @return the ImpactReportingMgmtClientBuilder.
      */
-    public ImpactReportingManagementClientBuilder serializerAdapter(SerializerAdapter serializerAdapter) {
+    public ImpactReportingMgmtClientBuilder serializerAdapter(SerializerAdapter serializerAdapter) {
         this.serializerAdapter = serializerAdapter;
         return this;
     }
 
     /**
-     * Builds an instance of ImpactReportingManagementClientImpl with the provided parameters.
+     * Builds an instance of ImpactReportingMgmtClientImpl with the provided parameters.
      * 
-     * @return an instance of ImpactReportingManagementClientImpl.
+     * @return an instance of ImpactReportingMgmtClientImpl.
      */
-    public ImpactReportingManagementClientImpl buildClient() {
+    public ImpactReportingMgmtClientImpl buildClient() {
         String localEndpoint = (endpoint != null) ? endpoint : "https://management.azure.com";
         AzureEnvironment localEnvironment = (environment != null) ? environment : AzureEnvironment.AZURE;
         HttpPipeline localPipeline = (pipeline != null)
@@ -131,8 +131,8 @@ public final class ImpactReportingManagementClientBuilder {
         SerializerAdapter localSerializerAdapter = (serializerAdapter != null)
             ? serializerAdapter
             : SerializerFactory.createDefaultManagementSerializerAdapter();
-        ImpactReportingManagementClientImpl client = new ImpactReportingManagementClientImpl(localPipeline,
-            localSerializerAdapter, localDefaultPollInterval, localEnvironment, localEndpoint, this.subscriptionId);
+        ImpactReportingMgmtClientImpl client = new ImpactReportingMgmtClientImpl(localPipeline, localSerializerAdapter,
+            localDefaultPollInterval, localEnvironment, localEndpoint, this.subscriptionId);
         return client;
     }
 }

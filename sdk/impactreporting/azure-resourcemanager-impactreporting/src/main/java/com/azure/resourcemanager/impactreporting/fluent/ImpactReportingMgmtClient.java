@@ -8,9 +8,9 @@ import com.azure.core.http.HttpPipeline;
 import java.time.Duration;
 
 /**
- * The interface for ImpactReportingManagementClient class.
+ * The interface for ImpactReportingMgmtClient class.
  */
-public interface ImpactReportingManagementClient {
+public interface ImpactReportingMgmtClient {
     /**
      * Gets Service host.
      * 

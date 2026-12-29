@@ -29,7 +29,7 @@ import com.azure.core.util.serializer.SerializerAdapter;
 import com.azure.core.util.serializer.SerializerEncoding;
 import com.azure.resourcemanager.impactreporting.fluent.ConnectorsClient;
 import com.azure.resourcemanager.impactreporting.fluent.ImpactCategoriesClient;
-import com.azure.resourcemanager.impactreporting.fluent.ImpactReportingManagementClient;
+import com.azure.resourcemanager.impactreporting.fluent.ImpactReportingMgmtClient;
 import com.azure.resourcemanager.impactreporting.fluent.InsightsClient;
 import com.azure.resourcemanager.impactreporting.fluent.OperationsClient;
 import com.azure.resourcemanager.impactreporting.fluent.WorkloadImpactsClient;
@@ -43,10 +43,10 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 /**
- * Initializes a new instance of the ImpactReportingManagementClientImpl type.
+ * Initializes a new instance of the ImpactReportingMgmtClientImpl type.
  */
-@ServiceClient(builder = ImpactReportingManagementClientBuilder.class)
-public final class ImpactReportingManagementClientImpl implements ImpactReportingManagementClient {
+@ServiceClient(builder = ImpactReportingMgmtClientBuilder.class)
+public final class ImpactReportingMgmtClientImpl implements ImpactReportingMgmtClient {
     /**
      * Service host.
      */
@@ -202,7 +202,7 @@ public final class ImpactReportingManagementClientImpl implements ImpactReportin
     }
 
     /**
-     * Initializes an instance of ImpactReportingManagementClient client.
+     * Initializes an instance of ImpactReportingMgmtClient client.
      * 
      * @param httpPipeline The HTTP pipeline to send requests through.
      * @param serializerAdapter The serializer to serialize an object into a string.
@@ -211,7 +211,7 @@ public final class ImpactReportingManagementClientImpl implements ImpactReportin
      * @param endpoint Service host.
      * @param subscriptionId The ID of the target subscription. The value must be an UUID.
      */
-    ImpactReportingManagementClientImpl(HttpPipeline httpPipeline, SerializerAdapter serializerAdapter,
+    ImpactReportingMgmtClientImpl(HttpPipeline httpPipeline, SerializerAdapter serializerAdapter,
         Duration defaultPollInterval, AzureEnvironment environment, String endpoint, String subscriptionId) {
         this.httpPipeline = httpPipeline;
         this.serializerAdapter = serializerAdapter;
@@ -394,5 +394,5 @@ public final class ImpactReportingManagementClientImpl implements ImpactReportin
         }
     }
 
-    private static final ClientLogger LOGGER = new ClientLogger(ImpactReportingManagementClientImpl.class);
+    private static final ClientLogger LOGGER = new ClientLogger(ImpactReportingMgmtClientImpl.class);
 }

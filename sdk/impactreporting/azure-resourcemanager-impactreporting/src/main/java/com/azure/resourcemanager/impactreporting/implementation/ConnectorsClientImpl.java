@@ -54,25 +54,25 @@ public final class ConnectorsClientImpl implements ConnectorsClient {
     /**
      * The service client containing this operation class.
      */
-    private final ImpactReportingManagementClientImpl client;
+    private final ImpactReportingMgmtClientImpl client;
 
     /**
      * Initializes an instance of ConnectorsClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    ConnectorsClientImpl(ImpactReportingManagementClientImpl client) {
+    ConnectorsClientImpl(ImpactReportingMgmtClientImpl client) {
         this.service
             = RestProxy.create(ConnectorsService.class, client.getHttpPipeline(), client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for ImpactReportingManagementClientConnectors to be used by the proxy
-     * service to perform REST calls.
+     * The interface defining all the services for ImpactReportingMgmtClientConnectors to be used by the proxy service
+     * to perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "ImpactReportingManagementClientConnectors")
+    @ServiceInterface(name = "ImpactReportingMgmtClientConnectors")
     public interface ConnectorsService {
         @Headers({ "Content-Type: application/json" })
         @Get("/subscriptions/{subscriptionId}/providers/Microsoft.Impact/connectors/{connectorName}")

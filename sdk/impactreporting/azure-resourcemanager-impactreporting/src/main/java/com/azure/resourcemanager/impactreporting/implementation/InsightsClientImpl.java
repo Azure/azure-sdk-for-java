@@ -46,24 +46,24 @@ public final class InsightsClientImpl implements InsightsClient {
     /**
      * The service client containing this operation class.
      */
-    private final ImpactReportingManagementClientImpl client;
+    private final ImpactReportingMgmtClientImpl client;
 
     /**
      * Initializes an instance of InsightsClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    InsightsClientImpl(ImpactReportingManagementClientImpl client) {
+    InsightsClientImpl(ImpactReportingMgmtClientImpl client) {
         this.service = RestProxy.create(InsightsService.class, client.getHttpPipeline(), client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for ImpactReportingManagementClientInsights to be used by the proxy
-     * service to perform REST calls.
+     * The interface defining all the services for ImpactReportingMgmtClientInsights to be used by the proxy service to
+     * perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "ImpactReportingManagementClientInsights")
+    @ServiceInterface(name = "ImpactReportingMgmtClientInsights")
     public interface InsightsService {
         @Headers({ "Content-Type: application/json" })
         @Get("/subscriptions/{subscriptionId}/providers/Microsoft.Impact/workloadImpacts/{workloadImpactName}/insights/{insightName}")
