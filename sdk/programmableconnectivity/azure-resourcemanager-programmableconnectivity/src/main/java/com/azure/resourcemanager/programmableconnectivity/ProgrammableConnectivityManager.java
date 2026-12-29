@@ -24,12 +24,12 @@ import com.azure.core.management.profile.AzureProfile;
 import com.azure.core.util.Configuration;
 import com.azure.core.util.CoreUtils;
 import com.azure.core.util.logging.ClientLogger;
-import com.azure.resourcemanager.programmableconnectivity.fluent.ProgrammableConnectivityManagementClient;
+import com.azure.resourcemanager.programmableconnectivity.fluent.ProgrammableConnectivityMgmtClient;
 import com.azure.resourcemanager.programmableconnectivity.implementation.GatewaysImpl;
 import com.azure.resourcemanager.programmableconnectivity.implementation.OperationsImpl;
 import com.azure.resourcemanager.programmableconnectivity.implementation.OperatorApiConnectionsImpl;
 import com.azure.resourcemanager.programmableconnectivity.implementation.OperatorApiPlansImpl;
-import com.azure.resourcemanager.programmableconnectivity.implementation.ProgrammableConnectivityManagementClientBuilder;
+import com.azure.resourcemanager.programmableconnectivity.implementation.ProgrammableConnectivityMgmtClientBuilder;
 import com.azure.resourcemanager.programmableconnectivity.models.Gateways;
 import com.azure.resourcemanager.programmableconnectivity.models.Operations;
 import com.azure.resourcemanager.programmableconnectivity.models.OperatorApiConnections;
@@ -55,13 +55,13 @@ public final class ProgrammableConnectivityManager {
 
     private OperatorApiPlans operatorApiPlans;
 
-    private final ProgrammableConnectivityManagementClient clientObject;
+    private final ProgrammableConnectivityMgmtClient clientObject;
 
     private ProgrammableConnectivityManager(HttpPipeline httpPipeline, AzureProfile profile,
         Duration defaultPollInterval) {
         Objects.requireNonNull(httpPipeline, "'httpPipeline' cannot be null.");
         Objects.requireNonNull(profile, "'profile' cannot be null.");
-        this.clientObject = new ProgrammableConnectivityManagementClientBuilder().pipeline(httpPipeline)
+        this.clientObject = new ProgrammableConnectivityMgmtClientBuilder().pipeline(httpPipeline)
             .endpoint(profile.getEnvironment().getResourceManagerEndpoint())
             .subscriptionId(profile.getSubscriptionId())
             .defaultPollInterval(defaultPollInterval)
@@ -322,12 +322,12 @@ public final class ProgrammableConnectivityManager {
     }
 
     /**
-     * Gets wrapped service client ProgrammableConnectivityManagementClient providing direct access to the underlying
+     * Gets wrapped service client ProgrammableConnectivityMgmtClient providing direct access to the underlying
      * auto-generated API implementation, based on Azure REST API.
      * 
-     * @return Wrapped service client ProgrammableConnectivityManagementClient.
+     * @return Wrapped service client ProgrammableConnectivityMgmtClient.
      */
-    public ProgrammableConnectivityManagementClient serviceClient() {
+    public ProgrammableConnectivityMgmtClient serviceClient() {
         return this.clientObject;
     }
 }

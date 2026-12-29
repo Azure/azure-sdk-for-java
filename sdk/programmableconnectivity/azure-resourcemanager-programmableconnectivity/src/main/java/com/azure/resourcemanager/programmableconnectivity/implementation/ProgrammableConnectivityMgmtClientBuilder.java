@@ -15,10 +15,10 @@ import com.azure.core.util.serializer.SerializerAdapter;
 import java.time.Duration;
 
 /**
- * A builder for creating a new instance of the ProgrammableConnectivityManagementClientImpl type.
+ * A builder for creating a new instance of the ProgrammableConnectivityMgmtClientImpl type.
  */
-@ServiceClientBuilder(serviceClients = { ProgrammableConnectivityManagementClientImpl.class })
-public final class ProgrammableConnectivityManagementClientBuilder {
+@ServiceClientBuilder(serviceClients = { ProgrammableConnectivityMgmtClientImpl.class })
+public final class ProgrammableConnectivityMgmtClientBuilder {
     /*
      * Service host
      */
@@ -28,9 +28,9 @@ public final class ProgrammableConnectivityManagementClientBuilder {
      * Sets Service host.
      * 
      * @param endpoint the endpoint value.
-     * @return the ProgrammableConnectivityManagementClientBuilder.
+     * @return the ProgrammableConnectivityMgmtClientBuilder.
      */
-    public ProgrammableConnectivityManagementClientBuilder endpoint(String endpoint) {
+    public ProgrammableConnectivityMgmtClientBuilder endpoint(String endpoint) {
         this.endpoint = endpoint;
         return this;
     }
@@ -44,9 +44,9 @@ public final class ProgrammableConnectivityManagementClientBuilder {
      * Sets The ID of the target subscription. The value must be an UUID.
      * 
      * @param subscriptionId the subscriptionId value.
-     * @return the ProgrammableConnectivityManagementClientBuilder.
+     * @return the ProgrammableConnectivityMgmtClientBuilder.
      */
-    public ProgrammableConnectivityManagementClientBuilder subscriptionId(String subscriptionId) {
+    public ProgrammableConnectivityMgmtClientBuilder subscriptionId(String subscriptionId) {
         this.subscriptionId = subscriptionId;
         return this;
     }
@@ -60,9 +60,9 @@ public final class ProgrammableConnectivityManagementClientBuilder {
      * Sets The environment to connect to.
      * 
      * @param environment the environment value.
-     * @return the ProgrammableConnectivityManagementClientBuilder.
+     * @return the ProgrammableConnectivityMgmtClientBuilder.
      */
-    public ProgrammableConnectivityManagementClientBuilder environment(AzureEnvironment environment) {
+    public ProgrammableConnectivityMgmtClientBuilder environment(AzureEnvironment environment) {
         this.environment = environment;
         return this;
     }
@@ -76,9 +76,9 @@ public final class ProgrammableConnectivityManagementClientBuilder {
      * Sets The HTTP pipeline to send requests through.
      * 
      * @param pipeline the pipeline value.
-     * @return the ProgrammableConnectivityManagementClientBuilder.
+     * @return the ProgrammableConnectivityMgmtClientBuilder.
      */
-    public ProgrammableConnectivityManagementClientBuilder pipeline(HttpPipeline pipeline) {
+    public ProgrammableConnectivityMgmtClientBuilder pipeline(HttpPipeline pipeline) {
         this.pipeline = pipeline;
         return this;
     }
@@ -92,9 +92,9 @@ public final class ProgrammableConnectivityManagementClientBuilder {
      * Sets The default poll interval for long-running operation.
      * 
      * @param defaultPollInterval the defaultPollInterval value.
-     * @return the ProgrammableConnectivityManagementClientBuilder.
+     * @return the ProgrammableConnectivityMgmtClientBuilder.
      */
-    public ProgrammableConnectivityManagementClientBuilder defaultPollInterval(Duration defaultPollInterval) {
+    public ProgrammableConnectivityMgmtClientBuilder defaultPollInterval(Duration defaultPollInterval) {
         this.defaultPollInterval = defaultPollInterval;
         return this;
     }
@@ -108,19 +108,19 @@ public final class ProgrammableConnectivityManagementClientBuilder {
      * Sets The serializer to serialize an object into a string.
      * 
      * @param serializerAdapter the serializerAdapter value.
-     * @return the ProgrammableConnectivityManagementClientBuilder.
+     * @return the ProgrammableConnectivityMgmtClientBuilder.
      */
-    public ProgrammableConnectivityManagementClientBuilder serializerAdapter(SerializerAdapter serializerAdapter) {
+    public ProgrammableConnectivityMgmtClientBuilder serializerAdapter(SerializerAdapter serializerAdapter) {
         this.serializerAdapter = serializerAdapter;
         return this;
     }
 
     /**
-     * Builds an instance of ProgrammableConnectivityManagementClientImpl with the provided parameters.
+     * Builds an instance of ProgrammableConnectivityMgmtClientImpl with the provided parameters.
      * 
-     * @return an instance of ProgrammableConnectivityManagementClientImpl.
+     * @return an instance of ProgrammableConnectivityMgmtClientImpl.
      */
-    public ProgrammableConnectivityManagementClientImpl buildClient() {
+    public ProgrammableConnectivityMgmtClientImpl buildClient() {
         String localEndpoint = (endpoint != null) ? endpoint : "https://management.azure.com";
         AzureEnvironment localEnvironment = (environment != null) ? environment : AzureEnvironment.AZURE;
         HttpPipeline localPipeline = (pipeline != null)
@@ -131,9 +131,8 @@ public final class ProgrammableConnectivityManagementClientBuilder {
         SerializerAdapter localSerializerAdapter = (serializerAdapter != null)
             ? serializerAdapter
             : SerializerFactory.createDefaultManagementSerializerAdapter();
-        ProgrammableConnectivityManagementClientImpl client
-            = new ProgrammableConnectivityManagementClientImpl(localPipeline, localSerializerAdapter,
-                localDefaultPollInterval, localEnvironment, localEndpoint, this.subscriptionId);
+        ProgrammableConnectivityMgmtClientImpl client = new ProgrammableConnectivityMgmtClientImpl(localPipeline,
+            localSerializerAdapter, localDefaultPollInterval, localEnvironment, localEndpoint, this.subscriptionId);
         return client;
     }
 }

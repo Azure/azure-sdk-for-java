@@ -31,7 +31,7 @@ import com.azure.resourcemanager.programmableconnectivity.fluent.GatewaysClient;
 import com.azure.resourcemanager.programmableconnectivity.fluent.OperationsClient;
 import com.azure.resourcemanager.programmableconnectivity.fluent.OperatorApiConnectionsClient;
 import com.azure.resourcemanager.programmableconnectivity.fluent.OperatorApiPlansClient;
-import com.azure.resourcemanager.programmableconnectivity.fluent.ProgrammableConnectivityManagementClient;
+import com.azure.resourcemanager.programmableconnectivity.fluent.ProgrammableConnectivityMgmtClient;
 import java.io.IOException;
 import java.lang.reflect.Type;
 import java.nio.ByteBuffer;
@@ -42,10 +42,10 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 /**
- * Initializes a new instance of the ProgrammableConnectivityManagementClientImpl type.
+ * Initializes a new instance of the ProgrammableConnectivityMgmtClientImpl type.
  */
-@ServiceClient(builder = ProgrammableConnectivityManagementClientBuilder.class)
-public final class ProgrammableConnectivityManagementClientImpl implements ProgrammableConnectivityManagementClient {
+@ServiceClient(builder = ProgrammableConnectivityMgmtClientBuilder.class)
+public final class ProgrammableConnectivityMgmtClientImpl implements ProgrammableConnectivityMgmtClient {
     /**
      * Service host.
      */
@@ -187,7 +187,7 @@ public final class ProgrammableConnectivityManagementClientImpl implements Progr
     }
 
     /**
-     * Initializes an instance of ProgrammableConnectivityManagementClient client.
+     * Initializes an instance of ProgrammableConnectivityMgmtClient client.
      * 
      * @param httpPipeline The HTTP pipeline to send requests through.
      * @param serializerAdapter The serializer to serialize an object into a string.
@@ -196,7 +196,7 @@ public final class ProgrammableConnectivityManagementClientImpl implements Progr
      * @param endpoint Service host.
      * @param subscriptionId The ID of the target subscription. The value must be an UUID.
      */
-    ProgrammableConnectivityManagementClientImpl(HttpPipeline httpPipeline, SerializerAdapter serializerAdapter,
+    ProgrammableConnectivityMgmtClientImpl(HttpPipeline httpPipeline, SerializerAdapter serializerAdapter,
         Duration defaultPollInterval, AzureEnvironment environment, String endpoint, String subscriptionId) {
         this.httpPipeline = httpPipeline;
         this.serializerAdapter = serializerAdapter;
@@ -378,5 +378,5 @@ public final class ProgrammableConnectivityManagementClientImpl implements Progr
         }
     }
 
-    private static final ClientLogger LOGGER = new ClientLogger(ProgrammableConnectivityManagementClientImpl.class);
+    private static final ClientLogger LOGGER = new ClientLogger(ProgrammableConnectivityMgmtClientImpl.class);
 }

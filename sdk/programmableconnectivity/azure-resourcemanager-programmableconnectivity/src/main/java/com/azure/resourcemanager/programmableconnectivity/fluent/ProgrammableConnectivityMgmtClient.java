@@ -8,9 +8,9 @@ import com.azure.core.http.HttpPipeline;
 import java.time.Duration;
 
 /**
- * The interface for ProgrammableConnectivityManagementClient class.
+ * The interface for ProgrammableConnectivityMgmtClient class.
  */
-public interface ProgrammableConnectivityManagementClient {
+public interface ProgrammableConnectivityMgmtClient {
     /**
      * Gets Service host.
      * 
