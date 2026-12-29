@@ -27,7 +27,7 @@ import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.core.util.serializer.SerializerAdapter;
 import com.azure.core.util.serializer.SerializerEncoding;
-import com.azure.resourcemanager.arizeaiobservabilityeval.fluent.ArizeAIObservabilityEvalManagementClient;
+import com.azure.resourcemanager.arizeaiobservabilityeval.fluent.ArizeAIObservabilityEvalMgmtClient;
 import com.azure.resourcemanager.arizeaiobservabilityeval.fluent.OperationsClient;
 import com.azure.resourcemanager.arizeaiobservabilityeval.fluent.OrganizationsClient;
 import java.io.IOException;
@@ -40,10 +40,10 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 /**
- * Initializes a new instance of the ArizeAIObservabilityEvalManagementClientImpl type.
+ * Initializes a new instance of the ArizeAIObservabilityEvalMgmtClientImpl type.
  */
-@ServiceClient(builder = ArizeAIObservabilityEvalManagementClientBuilder.class)
-public final class ArizeAIObservabilityEvalManagementClientImpl implements ArizeAIObservabilityEvalManagementClient {
+@ServiceClient(builder = ArizeAIObservabilityEvalMgmtClientBuilder.class)
+public final class ArizeAIObservabilityEvalMgmtClientImpl implements ArizeAIObservabilityEvalMgmtClient {
     /**
      * Service host.
      */
@@ -157,7 +157,7 @@ public final class ArizeAIObservabilityEvalManagementClientImpl implements Arize
     }
 
     /**
-     * Initializes an instance of ArizeAIObservabilityEvalManagementClient client.
+     * Initializes an instance of ArizeAIObservabilityEvalMgmtClient client.
      * 
      * @param httpPipeline The HTTP pipeline to send requests through.
      * @param serializerAdapter The serializer to serialize an object into a string.
@@ -166,7 +166,7 @@ public final class ArizeAIObservabilityEvalManagementClientImpl implements Arize
      * @param endpoint Service host.
      * @param subscriptionId The ID of the target subscription. The value must be an UUID.
      */
-    ArizeAIObservabilityEvalManagementClientImpl(HttpPipeline httpPipeline, SerializerAdapter serializerAdapter,
+    ArizeAIObservabilityEvalMgmtClientImpl(HttpPipeline httpPipeline, SerializerAdapter serializerAdapter,
         Duration defaultPollInterval, AzureEnvironment environment, String endpoint, String subscriptionId) {
         this.httpPipeline = httpPipeline;
         this.serializerAdapter = serializerAdapter;
@@ -346,5 +346,5 @@ public final class ArizeAIObservabilityEvalManagementClientImpl implements Arize
         }
     }
 
-    private static final ClientLogger LOGGER = new ClientLogger(ArizeAIObservabilityEvalManagementClientImpl.class);
+    private static final ClientLogger LOGGER = new ClientLogger(ArizeAIObservabilityEvalMgmtClientImpl.class);
 }

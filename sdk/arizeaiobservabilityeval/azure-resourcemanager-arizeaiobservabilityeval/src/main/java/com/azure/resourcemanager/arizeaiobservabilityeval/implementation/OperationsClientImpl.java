@@ -43,25 +43,25 @@ public final class OperationsClientImpl implements OperationsClient {
     /**
      * The service client containing this operation class.
      */
-    private final ArizeAIObservabilityEvalManagementClientImpl client;
+    private final ArizeAIObservabilityEvalMgmtClientImpl client;
 
     /**
      * Initializes an instance of OperationsClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    OperationsClientImpl(ArizeAIObservabilityEvalManagementClientImpl client) {
+    OperationsClientImpl(ArizeAIObservabilityEvalMgmtClientImpl client) {
         this.service
             = RestProxy.create(OperationsService.class, client.getHttpPipeline(), client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for ArizeAIObservabilityEvalManagementClientOperations to be used by the
-     * proxy service to perform REST calls.
+     * The interface defining all the services for ArizeAIObservabilityEvalMgmtClientOperations to be used by the proxy
+     * service to perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "ArizeAIObservabilityEvalManagementClientOperations")
+    @ServiceInterface(name = "ArizeAIObservabilityEvalMgmtClientOperations")
     public interface OperationsService {
         @Headers({ "Content-Type: application/json" })
         @Get("/providers/ArizeAi.ObservabilityEval/operations")

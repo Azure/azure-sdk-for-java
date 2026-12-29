@@ -8,9 +8,9 @@ import com.azure.core.http.HttpPipeline;
 import java.time.Duration;
 
 /**
- * The interface for ArizeAIObservabilityEvalManagementClient class.
+ * The interface for ArizeAIObservabilityEvalMgmtClient class.
  */
-public interface ArizeAIObservabilityEvalManagementClient {
+public interface ArizeAIObservabilityEvalMgmtClient {
     /**
      * Gets Service host.
      * 

@@ -15,10 +15,10 @@ import com.azure.core.util.serializer.SerializerAdapter;
 import java.time.Duration;
 
 /**
- * A builder for creating a new instance of the ArizeAIObservabilityEvalManagementClientImpl type.
+ * A builder for creating a new instance of the ArizeAIObservabilityEvalMgmtClientImpl type.
  */
-@ServiceClientBuilder(serviceClients = { ArizeAIObservabilityEvalManagementClientImpl.class })
-public final class ArizeAIObservabilityEvalManagementClientBuilder {
+@ServiceClientBuilder(serviceClients = { ArizeAIObservabilityEvalMgmtClientImpl.class })
+public final class ArizeAIObservabilityEvalMgmtClientBuilder {
     /*
      * Service host
      */
@@ -28,9 +28,9 @@ public final class ArizeAIObservabilityEvalManagementClientBuilder {
      * Sets Service host.
      * 
      * @param endpoint the endpoint value.
-     * @return the ArizeAIObservabilityEvalManagementClientBuilder.
+     * @return the ArizeAIObservabilityEvalMgmtClientBuilder.
      */
-    public ArizeAIObservabilityEvalManagementClientBuilder endpoint(String endpoint) {
+    public ArizeAIObservabilityEvalMgmtClientBuilder endpoint(String endpoint) {
         this.endpoint = endpoint;
         return this;
     }
@@ -44,9 +44,9 @@ public final class ArizeAIObservabilityEvalManagementClientBuilder {
      * Sets The ID of the target subscription. The value must be an UUID.
      * 
      * @param subscriptionId the subscriptionId value.
-     * @return the ArizeAIObservabilityEvalManagementClientBuilder.
+     * @return the ArizeAIObservabilityEvalMgmtClientBuilder.
      */
-    public ArizeAIObservabilityEvalManagementClientBuilder subscriptionId(String subscriptionId) {
+    public ArizeAIObservabilityEvalMgmtClientBuilder subscriptionId(String subscriptionId) {
         this.subscriptionId = subscriptionId;
         return this;
     }
@@ -60,9 +60,9 @@ public final class ArizeAIObservabilityEvalManagementClientBuilder {
      * Sets The environment to connect to.
      * 
      * @param environment the environment value.
-     * @return the ArizeAIObservabilityEvalManagementClientBuilder.
+     * @return the ArizeAIObservabilityEvalMgmtClientBuilder.
      */
-    public ArizeAIObservabilityEvalManagementClientBuilder environment(AzureEnvironment environment) {
+    public ArizeAIObservabilityEvalMgmtClientBuilder environment(AzureEnvironment environment) {
         this.environment = environment;
         return this;
     }
@@ -76,9 +76,9 @@ public final class ArizeAIObservabilityEvalManagementClientBuilder {
      * Sets The HTTP pipeline to send requests through.
      * 
      * @param pipeline the pipeline value.
-     * @return the ArizeAIObservabilityEvalManagementClientBuilder.
+     * @return the ArizeAIObservabilityEvalMgmtClientBuilder.
      */
-    public ArizeAIObservabilityEvalManagementClientBuilder pipeline(HttpPipeline pipeline) {
+    public ArizeAIObservabilityEvalMgmtClientBuilder pipeline(HttpPipeline pipeline) {
         this.pipeline = pipeline;
         return this;
     }
@@ -92,9 +92,9 @@ public final class ArizeAIObservabilityEvalManagementClientBuilder {
      * Sets The default poll interval for long-running operation.
      * 
      * @param defaultPollInterval the defaultPollInterval value.
-     * @return the ArizeAIObservabilityEvalManagementClientBuilder.
+     * @return the ArizeAIObservabilityEvalMgmtClientBuilder.
      */
-    public ArizeAIObservabilityEvalManagementClientBuilder defaultPollInterval(Duration defaultPollInterval) {
+    public ArizeAIObservabilityEvalMgmtClientBuilder defaultPollInterval(Duration defaultPollInterval) {
         this.defaultPollInterval = defaultPollInterval;
         return this;
     }
@@ -108,19 +108,19 @@ public final class ArizeAIObservabilityEvalManagementClientBuilder {
      * Sets The serializer to serialize an object into a string.
      * 
      * @param serializerAdapter the serializerAdapter value.
-     * @return the ArizeAIObservabilityEvalManagementClientBuilder.
+     * @return the ArizeAIObservabilityEvalMgmtClientBuilder.
      */
-    public ArizeAIObservabilityEvalManagementClientBuilder serializerAdapter(SerializerAdapter serializerAdapter) {
+    public ArizeAIObservabilityEvalMgmtClientBuilder serializerAdapter(SerializerAdapter serializerAdapter) {
         this.serializerAdapter = serializerAdapter;
         return this;
     }
 
     /**
-     * Builds an instance of ArizeAIObservabilityEvalManagementClientImpl with the provided parameters.
+     * Builds an instance of ArizeAIObservabilityEvalMgmtClientImpl with the provided parameters.
      * 
-     * @return an instance of ArizeAIObservabilityEvalManagementClientImpl.
+     * @return an instance of ArizeAIObservabilityEvalMgmtClientImpl.
      */
-    public ArizeAIObservabilityEvalManagementClientImpl buildClient() {
+    public ArizeAIObservabilityEvalMgmtClientImpl buildClient() {
         String localEndpoint = (endpoint != null) ? endpoint : "https://management.azure.com";
         AzureEnvironment localEnvironment = (environment != null) ? environment : AzureEnvironment.AZURE;
         HttpPipeline localPipeline = (pipeline != null)
@@ -131,9 +131,8 @@ public final class ArizeAIObservabilityEvalManagementClientBuilder {
         SerializerAdapter localSerializerAdapter = (serializerAdapter != null)
             ? serializerAdapter
             : SerializerFactory.createDefaultManagementSerializerAdapter();
-        ArizeAIObservabilityEvalManagementClientImpl client
-            = new ArizeAIObservabilityEvalManagementClientImpl(localPipeline, localSerializerAdapter,
-                localDefaultPollInterval, localEnvironment, localEndpoint, this.subscriptionId);
+        ArizeAIObservabilityEvalMgmtClientImpl client = new ArizeAIObservabilityEvalMgmtClientImpl(localPipeline,
+            localSerializerAdapter, localDefaultPollInterval, localEnvironment, localEndpoint, this.subscriptionId);
         return client;
     }
 }
