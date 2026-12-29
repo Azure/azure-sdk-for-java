@@ -38,16 +38,20 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import reactor.core.Disposable;
 import reactor.core.Exceptions;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+import reactor.core.publisher.Sinks;
 import reactor.core.scheduler.Scheduler;
+import reactor.core.scheduler.Schedulers;
 import reactor.test.StepVerifier;
 import reactor.test.publisher.TestPublisher;
 
@@ -55,9 +59,11 @@ import java.io.IOException;
 import java.time.Duration;
 import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -157,6 +163,7 @@ public class ReactorSenderTest {
         doNothing().when(reactor).update(selectable);
 
         when(reactorProvider.getReactorDispatcher()).thenReturn(reactorDispatcher);
+        when(reactorProvider.getReactorClosed()).thenReturn(Mono.empty());
         when(sender.getRemoteMaxMessageSize()).thenReturn(UnsignedLong.valueOf(1000));
 
         options = new AmqpRetryOptions().setTryTimeout(Duration.ofSeconds(2)).setMode(AmqpRetryMode.EXPONENTIAL);
@@ -709,39 +716,224 @@ public class ReactorSenderTest {
 
     @ParameterizedTest
     @ValueSource(booleans = { false, true })
-    void unacknowledgedCloseFinalizesLocally(boolean callerTimesOut) throws IOException {
+    void unacknowledgedCloseFinalizesOnDispatcher(boolean callerCancels) throws Exception {
         options.setTryTimeout(Duration.ofMillis(100));
-        doAnswer(invocation -> {
-            ((Runnable) invocation.getArgument(0)).run();
-            return null;
-        }).when(reactorDispatcher).invoke(any(Runnable.class));
+        final ReactorProvider liveProvider = new ReactorProvider();
+        final Reactor liveReactor = liveProvider.createReactor("close-test", 65536);
+        final Scheduler eventLoop = Schedulers.newSingle("sender-close-test");
+        final ReactorExecutor executor = new ReactorExecutor(liveReactor, eventLoop, "close-test",
+            mock(AmqpExceptionHandler.class), Duration.ZERO, HOSTNAME);
+        when(reactorProvider.getReactorClosed()).thenReturn(executor.isClosed());
+        final CountDownLatch localCloseStarted = new CountDownLatch(1);
+        final CountDownLatch releaseReactor = new CountDownLatch(1);
+        final CountDownLatch forcedCloseObserved = new CountDownLatch(1);
+        final CountDownLatch closeTerminated = new CountDownLatch(1);
+        final Sinks.Empty<Void> callerCancellation = Sinks.empty();
+        final AtomicBoolean firstWork = new AtomicBoolean(true);
+        final AtomicReference<Thread> reactorThread = new AtomicReference<>();
+        final AtomicReference<Thread> cleanupThread = new AtomicReference<>();
+        final AtomicReference<Throwable> closeError = new AtomicReference<>();
+        final TestPublisher<Delivery> deliveries = TestPublisher.create();
+        final TestPublisher<Integer> credits = TestPublisher.create();
+        when(handler.getDeliveredMessages()).thenReturn(deliveries.flux());
+        when(handler.getLinkCredits()).thenReturn(credits.flux());
+
         final org.apache.qpid.proton.engine.Session protonSession = Proton.connection().session();
         final Sender localSender = protonSession.sender("unacknowledged");
         localSender.open();
+        final Delivery lateDelivery = localSender.delivery(new byte[] { 1 });
+        doAnswer(invocation -> {
+            final Runnable work = invocation.getArgument(0);
+            final boolean initialClose = firstWork.getAndSet(false);
+            if (!initialClose) {
+                assertTrue(localCloseStarted.await(VERIFY_TIMEOUT.toMillis(), TimeUnit.MILLISECONDS));
+            }
+            liveProvider.getReactorDispatcher().invoke(() -> {
+                work.run();
+                if (initialClose) {
+                    reactorThread.set(Thread.currentThread());
+                    localCloseStarted.countDown();
+                    try {
+                        assertTrue(releaseReactor.await(VERIFY_TIMEOUT.toMillis(), TimeUnit.MILLISECONDS));
+                    } catch (InterruptedException error) {
+                        Thread.currentThread().interrupt();
+                        throw new AssertionError(error);
+                    }
+                    credits.next(1);
+                    deliveries.next(lateDelivery);
+                }
+            });
+            if (!initialClose) {
+                forcedCloseObserved.countDown();
+            }
+            return null;
+        }).when(reactorDispatcher).invoke(any(Runnable.class));
+        doAnswer(invocation -> {
+            cleanupThread.set(Thread.currentThread());
+            forcedCloseObserved.countDown();
+            return null;
+        }).when(handler).close();
         reactorSender = new ReactorSender(amqpConnection, ENTITY_PATH, localSender, handler, reactorProvider,
             tokenManager, messageSerializer, options, scheduler, AmqpMetricsProvider.noop());
         Mono<Void> close = reactorSender.closeAsync();
-        if (callerTimesOut) {
-            close = close.timeout(Duration.ofMillis(20), Mono.empty());
+        if (callerCancels) {
+            close = close.takeUntilOther(callerCancellation.asMono());
         }
 
-        StepVerifier.create(close).expectComplete().verify(VERIFY_TIMEOUT);
-        StepVerifier.create(reactorSender.isClosed()).expectComplete().verify(VERIFY_TIMEOUT);
-        StepVerifier.create(reactorSender.getEndpointStates())
-            .expectNext(AmqpEndpointState.ACTIVE)
-            .expectComplete()
-            .verify(VERIFY_TIMEOUT);
-        verify(tokenManager).close();
-        verify(handler).close();
-        endpointStatePublisher.assertNoSubscribers();
-        shutdownSignals.assertNoSubscribers();
-        authorizationResults.assertNoSubscribers();
-        assertEquals(EndpointState.CLOSED, localSender.getLocalState());
-        Assertions.assertNotSame(localSender, protonSession.sender("unacknowledged"));
+        Disposable closeSubscription = null;
+        try {
+            executor.start();
+            closeSubscription = close.subscribe(ignored -> {
+            }, error -> {
+                closeError.set(error);
+                closeTerminated.countDown();
+            }, closeTerminated::countDown);
+            assertTrue(localCloseStarted.await(VERIFY_TIMEOUT.toMillis(), TimeUnit.MILLISECONDS));
+            if (callerCancels) {
+                callerCancellation.tryEmitEmpty();
+            }
+            assertTrue(forcedCloseObserved.await(VERIFY_TIMEOUT.toMillis(), TimeUnit.MILLISECONDS));
+            Assertions.assertNull(cleanupThread.get(), "Teardown must wait for the reactor dispatcher.");
+            if (!callerCancels) {
+                assertFalse(closeTerminated.await(100, TimeUnit.MILLISECONDS),
+                    "Close must not complete before dispatched teardown.");
+            }
+            releaseReactor.countDown();
 
-        endpointStatePublisher.complete();
-        StepVerifier.create(reactorSender.closeAsync()).expectComplete().verify(VERIFY_TIMEOUT);
-        verify(tokenManager, times(1)).close();
+            StepVerifier.create(reactorSender.isClosed()).expectComplete().verify(VERIFY_TIMEOUT);
+            assertTrue(closeTerminated.await(VERIFY_TIMEOUT.toMillis(), TimeUnit.MILLISECONDS));
+            Assertions.assertNull(closeError.get());
+            Assertions.assertSame(reactorThread.get(), cleanupThread.get());
+            StepVerifier.create(reactorSender.getEndpointStates())
+                .expectNext(AmqpEndpointState.ACTIVE)
+                .expectComplete()
+                .verify(VERIFY_TIMEOUT);
+            verify(tokenManager).close();
+            verify(handler).close();
+            endpointStatePublisher.assertNoSubscribers();
+            shutdownSignals.assertNoSubscribers();
+            authorizationResults.assertNoSubscribers();
+            deliveries.assertNoSubscribers();
+            credits.assertNoSubscribers();
+            assertEquals(EndpointState.CLOSED, localSender.getLocalState());
+            Assertions.assertNotSame(localSender, protonSession.sender("unacknowledged"));
+
+            endpointStatePublisher.complete();
+            StepVerifier.create(reactorSender.closeAsync()).expectComplete().verify(VERIFY_TIMEOUT);
+            verify(tokenManager, times(1)).close();
+        } finally {
+            releaseReactor.countDown();
+            if (closeSubscription != null) {
+                closeSubscription.dispose();
+            }
+            try {
+                executor.closeAsync().block(VERIFY_TIMEOUT);
+            } finally {
+                eventLoop.dispose();
+            }
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = { false, true })
+    void queuedForcedCloseFinalizesAfterReactorShutdown(boolean callerCancels) throws Exception {
+        options.setTryTimeout(Duration.ofMillis(100));
+        final Sinks.Empty<Void> reactorClosed = Sinks.empty();
+        final CountDownLatch forcedCloseQueued = new CountDownLatch(1);
+        final CountDownLatch closeTerminated = new CountDownLatch(1);
+        final AtomicBoolean firstWork = new AtomicBoolean(true);
+        final AtomicReference<Throwable> closeError = new AtomicReference<>();
+        when(reactorProvider.getReactorClosed()).thenReturn(reactorClosed.asMono());
+        when(handler.getLinkCredits()).thenReturn(Flux.never());
+        doAnswer(invocation -> {
+            if (firstWork.getAndSet(false)) {
+                ((Runnable) invocation.getArgument(0)).run();
+            } else {
+                forcedCloseQueued.countDown();
+            }
+            return null;
+        }).when(reactorDispatcher).invoke(any(Runnable.class));
+        reactorSender = new ReactorSender(amqpConnection, ENTITY_PATH, sender, handler, reactorProvider, tokenManager,
+            messageSerializer, options, scheduler, AmqpMetricsProvider.noop());
+        final Disposable closeSubscription = reactorSender.closeAsync().subscribe(ignored -> {
+        }, error -> {
+            closeError.set(error);
+            closeTerminated.countDown();
+        }, closeTerminated::countDown);
+        try {
+            if (callerCancels) {
+                closeSubscription.dispose();
+            }
+            assertTrue(forcedCloseQueued.await(VERIFY_TIMEOUT.toMillis(), TimeUnit.MILLISECONDS));
+            verify(handler, Mockito.never()).close();
+            verify(sender, Mockito.never()).free();
+
+            reactorClosed.tryEmitEmpty();
+            StepVerifier.create(reactorSender.isClosed()).expectComplete().verify(VERIFY_TIMEOUT);
+            if (!callerCancels) {
+                assertTrue(closeTerminated.await(VERIFY_TIMEOUT.toMillis(), TimeUnit.MILLISECONDS));
+            }
+            Assertions.assertNull(closeError.get());
+            verify(handler).close();
+            verify(sender).free();
+        } finally {
+            reactorClosed.tryEmitEmpty();
+            closeSubscription.dispose();
+        }
+    }
+
+    @ParameterizedTest
+    @CsvSource({ "false,false,false", "false,true,false", "true,false,false", "true,true,false", "false,true,true" })
+    void dispatchFailureDefersCleanupUntilReactorShutdown(boolean failInitialClose, boolean ioFailure,
+        boolean cancelClose) throws Exception {
+        options.setTryTimeout(Duration.ofMillis(100));
+        final Sinks.Empty<Void> reactorClosed = Sinks.empty();
+        final CountDownLatch dispatchFailed = new CountDownLatch(1);
+        final CountDownLatch closeTerminated = new CountDownLatch(1);
+        final AtomicBoolean firstWork = new AtomicBoolean(true);
+        final AtomicReference<Throwable> closeError = new AtomicReference<>();
+        when(reactorProvider.getReactorClosed()).thenReturn(reactorClosed.asMono());
+        when(handler.getLinkCredits()).thenReturn(Flux.never());
+        doAnswer(invocation -> {
+            if (!failInitialClose && firstWork.getAndSet(false)) {
+                ((Runnable) invocation.getArgument(0)).run();
+                return null;
+            }
+            dispatchFailed.countDown();
+            if (ioFailure) {
+                throw new IOException("Dispatcher signaling failed.");
+            }
+            throw new RejectedExecutionException("Dispatcher unavailable.");
+        }).when(reactorDispatcher).invoke(any(Runnable.class));
+        reactorSender = new ReactorSender(amqpConnection, ENTITY_PATH, sender, handler, reactorProvider, tokenManager,
+            messageSerializer, options, scheduler, AmqpMetricsProvider.noop());
+        final Disposable closeSubscription = reactorSender.closeAsync().subscribe(ignored -> {
+        }, error -> {
+            closeError.set(error);
+            closeTerminated.countDown();
+        }, closeTerminated::countDown);
+        try {
+            assertTrue(dispatchFailed.await(VERIFY_TIMEOUT.toMillis(), TimeUnit.MILLISECONDS));
+            if (cancelClose) {
+                closeSubscription.dispose();
+            }
+            verify(handler, Mockito.never()).close();
+            verify(sender, Mockito.never()).free();
+            assertEquals(1, closeTerminated.getCount());
+
+            reactorClosed.tryEmitEmpty();
+            StepVerifier.create(reactorSender.isClosed()).expectComplete().verify(VERIFY_TIMEOUT);
+            if (!cancelClose) {
+                assertTrue(closeTerminated.await(VERIFY_TIMEOUT.toMillis(), TimeUnit.MILLISECONDS));
+            }
+            Assertions.assertNull(closeError.get());
+            verify(handler).close();
+            verify(sender).free();
+            verify(tokenManager).close();
+        } finally {
+            reactorClosed.tryEmitEmpty();
+            closeSubscription.dispose();
+        }
     }
 
     /**

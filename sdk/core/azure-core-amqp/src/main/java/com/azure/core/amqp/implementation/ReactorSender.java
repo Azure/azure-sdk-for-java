@@ -508,6 +508,9 @@ class ReactorSender implements AmqpSendLink, AsyncCloseable, AutoCloseable {
         addErrorCondition(logger.atVerbose(), errorCondition).log("Setting error condition and disposing. {}", message);
 
         final Runnable closeWork = () -> {
+            if (isCompleteCloseCalled.get()) {
+                return;
+            }
             if (errorCondition != null && sender.getCondition() == null) {
                 sender.setCondition(errorCondition);
             }
@@ -521,19 +524,12 @@ class ReactorSender implements AmqpSendLink, AsyncCloseable, AutoCloseable {
         return Mono.fromRunnable(() -> {
             try {
                 reactorProvider.getReactorDispatcher().invoke(closeWork);
-            } catch (IOException e) {
-                logger.warning("Could not schedule close work. Running manually. And completing close.", e);
-
-                closeWork.run();
-                handleClose();
-            } catch (RejectedExecutionException e) {
-                logger.info("RejectedExecutionException scheduling close work. And completing close.");
-
-                closeWork.run();
-                handleClose();
+            } catch (IOException | RejectedExecutionException e) {
+                logger.warning("Could not schedule close work. Waiting for reactor shutdown before cleanup.", e);
+                closeAfterReactorShutdown(closeWork);
             }
         }).then(isClosedMono.asMono())
-            .timeout(retryOptions.getTryTimeout(), Mono.fromRunnable(this::forceClose))
+            .timeout(retryOptions.getTryTimeout(), Mono.fromRunnable(this::forceClose).then(isClosedMono.asMono()))
             .doOnCancel(this::forceClose)
             .publishOn(Schedulers.boundedElastic());
         // @formatter:on
@@ -791,12 +787,44 @@ class ReactorSender implements AmqpSendLink, AsyncCloseable, AutoCloseable {
     }
 
     private void forceClose() {
+        if (isCompleteCloseCalled.get()) {
+            return;
+        }
         logger.warning("Close wait ended before remote acknowledgement. Finalizing send link locally.");
+        try {
+            reactorProvider.getReactorDispatcher().invoke(this::forceCloseWork);
+        } catch (IOException | RejectedExecutionException error) {
+            logger.warning("Could not dispatch forced close. Waiting for reactor shutdown before cleanup.", error);
+        }
+        closeAfterReactorShutdown(this::forceCloseWork);
+    }
+
+    private void closeAfterReactorShutdown(Runnable closeWork) {
+        if (isCompleteCloseCalled.get()) {
+            return;
+        }
+        reactorProvider.getReactorClosed().takeUntilOther(isClosedMono.asMono()).subscribe(null, error -> {
+            logger.warning("Error waiting for reactor shutdown before send-link cleanup.", error);
+            isClosedMono.emitError(error, Sinks.EmitFailureHandler.FAIL_FAST);
+        }, () -> {
+            if (!isCompleteCloseCalled.get()) {
+                closeWork.run();
+                forceCloseWork();
+            }
+        });
+    }
+
+    private void forceCloseWork() {
+        if (isCompleteCloseCalled.get()) {
+            return;
+        }
         terminateEndpointStates.emitEmpty((signalType, result) -> {
             addSignalTypeAndResult(logger.atVerbose(), signalType, result).log("Endpoint states already terminated.");
             return false;
         });
-        handleClose();
+        if (!isCompleteCloseCalled.get()) {
+            handleClose();
+        }
     }
 
     /**

@@ -195,6 +195,10 @@ public class ReactorExecutor implements AsyncCloseable {
         exceptionHandler.onConnectionShutdown(new AmqpShutdownSignal(false, initiatedByClient, reason));
     }
 
+    Mono<Void> isClosed() {
+        return isClosedMono.asMono();
+    }
+
     @Override
     public Mono<Void> closeAsync() {
         if (isDisposed.getAndSet(true)) {
