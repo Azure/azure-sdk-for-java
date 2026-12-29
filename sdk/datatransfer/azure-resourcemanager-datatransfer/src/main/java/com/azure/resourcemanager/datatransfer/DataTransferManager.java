@@ -324,7 +324,7 @@ public final class DataTransferManager {
 
     /**
      * Gets the resource collection API of Pipelines. It manages Pipeline.
-     * 
+     *
      * @return Resource collection API of Pipelines.
      */
     public Pipelines pipelines() {
@@ -336,7 +336,7 @@ public final class DataTransferManager {
 
     /**
      * Gets the resource collection API of FlowProfiles. It manages FlowProfile.
-     * 
+     *
      * @return Resource collection API of FlowProfiles.
      */
     public FlowProfiles flowProfiles() {
