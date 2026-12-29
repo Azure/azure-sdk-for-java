@@ -122,7 +122,7 @@ public final class VirtualApplianceSitesClientImpl implements VirtualApplianceSi
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    private static final String TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE = "2026-05-01";
+    private static final String TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE = "2026-07-01";
 
     private static final String APPLICATION_JSON = "application/json";
 
@@ -155,7 +155,7 @@ public final class VirtualApplianceSitesClientImpl implements VirtualApplianceSi
         if ((validationError = validateNotNull(siteName, "siteName")) != null) {
             return Mono.error(validationError);
         }
-        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkVirtualApplianceName, siteName, APPLICATION_JSON,
             context), () -> this.client.getContext());
     }
@@ -191,7 +191,7 @@ public final class VirtualApplianceSitesClientImpl implements VirtualApplianceSi
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkVirtualApplianceName, siteName, APPLICATION_JSON,
             context);
     }
@@ -241,7 +241,7 @@ public final class VirtualApplianceSitesClientImpl implements VirtualApplianceSi
             parameters.validate();
         }
         return withContext(context -> service.createOrUpdate(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
             networkVirtualApplianceName, siteName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
             () -> this.client.getContext());
     }
@@ -282,7 +282,7 @@ public final class VirtualApplianceSitesClientImpl implements VirtualApplianceSi
             parameters.validate();
         }
         context = this.client.mergeContext(context);
-        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkVirtualApplianceName, siteName, APPLICATION_JSON,
             APPLICATION_JSON, parameters, context);
     }
@@ -406,7 +406,7 @@ public final class VirtualApplianceSitesClientImpl implements VirtualApplianceSi
             return Mono.error(validationError);
         }
         return withContext(
-            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                 this.client.getSubscriptionId(), resourceGroupName, networkVirtualApplianceName, siteName, context),
             () -> this.client.getContext());
     }
@@ -441,7 +441,7 @@ public final class VirtualApplianceSitesClientImpl implements VirtualApplianceSi
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkVirtualApplianceName, siteName, context);
     }
 
@@ -557,7 +557,7 @@ public final class VirtualApplianceSitesClientImpl implements VirtualApplianceSi
         }
         return withContext(
             context -> service
-                .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(),
+                .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(),
                     resourceGroupName, networkVirtualApplianceName, APPLICATION_JSON, context)
                 .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
             () -> this.client.getContext());
@@ -590,7 +590,7 @@ public final class VirtualApplianceSitesClientImpl implements VirtualApplianceSi
         }
         context = this.client.mergeContext(context);
         return service
-            .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(),
+            .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(),
                 resourceGroupName, networkVirtualApplianceName, APPLICATION_JSON, context)
             .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }

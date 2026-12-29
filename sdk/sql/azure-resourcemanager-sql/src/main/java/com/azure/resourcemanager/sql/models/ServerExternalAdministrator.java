@@ -47,6 +47,11 @@ public final class ServerExternalAdministrator implements JsonSerializable<Serve
      */
     private Boolean azureADOnlyAuthentication;
 
+    /*
+     * The status of the external administrator.
+     */
+    private ExternalAdminStatus status;
+
     /**
      * Creates an instance of ServerExternalAdministrator class.
      */
@@ -174,6 +179,26 @@ public final class ServerExternalAdministrator implements JsonSerializable<Serve
     }
 
     /**
+     * Get the status property: The status of the external administrator.
+     * 
+     * @return the status value.
+     */
+    public ExternalAdminStatus status() {
+        return this.status;
+    }
+
+    /**
+     * Set the status property: The status of the external administrator.
+     * 
+     * @param status the status value to set.
+     * @return the ServerExternalAdministrator object itself.
+     */
+    public ServerExternalAdministrator withStatus(ExternalAdminStatus status) {
+        this.status = status;
+        return this;
+    }
+
+    /**
      * Validates the instance.
      * 
      * @throws IllegalArgumentException thrown if the instance is not valid.
@@ -194,6 +219,7 @@ public final class ServerExternalAdministrator implements JsonSerializable<Serve
         jsonWriter.writeStringField("sid", Objects.toString(this.sid, null));
         jsonWriter.writeStringField("tenantId", Objects.toString(this.tenantId, null));
         jsonWriter.writeBooleanField("azureADOnlyAuthentication", this.azureADOnlyAuthentication);
+        jsonWriter.writeStringField("status", this.status == null ? null : this.status.toString());
         return jsonWriter.writeEndObject();
     }
 
@@ -225,6 +251,8 @@ public final class ServerExternalAdministrator implements JsonSerializable<Serve
                 } else if ("azureADOnlyAuthentication".equals(fieldName)) {
                     deserializedServerExternalAdministrator.azureADOnlyAuthentication
                         = reader.getNullable(JsonReader::getBoolean);
+                } else if ("status".equals(fieldName)) {
+                    deserializedServerExternalAdministrator.status = ExternalAdminStatus.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }

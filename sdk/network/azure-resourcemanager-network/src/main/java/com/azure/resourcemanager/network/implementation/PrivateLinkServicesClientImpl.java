@@ -248,7 +248,7 @@ public final class PrivateLinkServicesClientImpl implements InnerSupportsGet<Pri
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    private static final String TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE = "2026-05-01";
+    private static final String TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE = "2026-07-01";
 
     private static final String APPLICATION_JSON = "application/json";
 
@@ -279,7 +279,7 @@ public final class PrivateLinkServicesClientImpl implements InnerSupportsGet<Pri
             return Mono.error(validationError);
         }
         return withContext(
-            context -> service.getByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            context -> service.getByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                 this.client.getSubscriptionId(), resourceGroupName, serviceName, expand, APPLICATION_JSON, context),
             () -> this.client.getContext());
     }
@@ -311,7 +311,7 @@ public final class PrivateLinkServicesClientImpl implements InnerSupportsGet<Pri
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.getByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.getByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, serviceName, expand, APPLICATION_JSON, context);
     }
 
@@ -357,7 +357,7 @@ public final class PrivateLinkServicesClientImpl implements InnerSupportsGet<Pri
             parameters.validate();
         }
         return withContext(context -> service.createOrUpdate(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, serviceName,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, serviceName,
             APPLICATION_JSON, APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
@@ -392,7 +392,7 @@ public final class PrivateLinkServicesClientImpl implements InnerSupportsGet<Pri
             parameters.validate();
         }
         context = this.client.mergeContext(context);
-        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, serviceName, APPLICATION_JSON, APPLICATION_JSON,
             parameters, context);
     }
@@ -499,7 +499,7 @@ public final class PrivateLinkServicesClientImpl implements InnerSupportsGet<Pri
             return Mono.error(validationError);
         }
         return withContext(
-            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                 this.client.getSubscriptionId(), resourceGroupName, serviceName, context),
             () -> this.client.getContext());
     }
@@ -529,7 +529,7 @@ public final class PrivateLinkServicesClientImpl implements InnerSupportsGet<Pri
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, serviceName, context);
     }
 
@@ -630,7 +630,7 @@ public final class PrivateLinkServicesClientImpl implements InnerSupportsGet<Pri
         }
         return withContext(
             context -> service
-                .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+                .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                     this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
                 .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
             () -> this.client.getContext());
@@ -659,7 +659,7 @@ public final class PrivateLinkServicesClientImpl implements InnerSupportsGet<Pri
         }
         context = this.client.mergeContext(context);
         return service
-            .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                 this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
             .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
@@ -715,7 +715,7 @@ public final class PrivateLinkServicesClientImpl implements InnerSupportsGet<Pri
         }
         return withContext(
             context -> service
-                .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(),
+                .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(),
                     APPLICATION_JSON, context)
                 .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
             () -> this.client.getContext());
@@ -739,7 +739,7 @@ public final class PrivateLinkServicesClientImpl implements InnerSupportsGet<Pri
         }
         context = this.client.mergeContext(context);
         return service
-            .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(),
+            .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(),
                 APPLICATION_JSON, context)
             .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
@@ -796,7 +796,7 @@ public final class PrivateLinkServicesClientImpl implements InnerSupportsGet<Pri
             return Mono.error(validationError);
         }
         return withContext(context -> service.getPrivateEndpointConnection(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, serviceName,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, serviceName,
             peConnectionName, expand, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
@@ -832,7 +832,7 @@ public final class PrivateLinkServicesClientImpl implements InnerSupportsGet<Pri
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.getPrivateEndpointConnection(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.getPrivateEndpointConnection(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, serviceName, peConnectionName, expand, APPLICATION_JSON,
             context);
     }
@@ -888,7 +888,7 @@ public final class PrivateLinkServicesClientImpl implements InnerSupportsGet<Pri
         }
         return withContext(
             context -> service.updatePrivateEndpointConnection(this.client.getEndpoint(),
-                TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, serviceName,
+                TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, serviceName,
                 peConnectionName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
             () -> this.client.getContext());
     }
@@ -930,7 +930,7 @@ public final class PrivateLinkServicesClientImpl implements InnerSupportsGet<Pri
             parameters.validate();
         }
         context = this.client.mergeContext(context);
-        return service.updatePrivateEndpointConnection(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.updatePrivateEndpointConnection(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, serviceName, peConnectionName, APPLICATION_JSON,
             APPLICATION_JSON, parameters, context);
     }
@@ -978,7 +978,7 @@ public final class PrivateLinkServicesClientImpl implements InnerSupportsGet<Pri
             return Mono.error(validationError);
         }
         return withContext(context -> service.deletePrivateEndpointConnection(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, serviceName,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, serviceName,
             peConnectionName, context), () -> this.client.getContext());
     }
 
@@ -1012,7 +1012,7 @@ public final class PrivateLinkServicesClientImpl implements InnerSupportsGet<Pri
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.deletePrivateEndpointConnection(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.deletePrivateEndpointConnection(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, serviceName, peConnectionName, context);
     }
 
@@ -1133,7 +1133,7 @@ public final class PrivateLinkServicesClientImpl implements InnerSupportsGet<Pri
         }
         return withContext(
             context -> service
-                .listPrivateEndpointConnections(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+                .listPrivateEndpointConnections(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                     this.client.getSubscriptionId(), resourceGroupName, serviceName, APPLICATION_JSON, context)
                 .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
             () -> this.client.getContext());
@@ -1166,7 +1166,7 @@ public final class PrivateLinkServicesClientImpl implements InnerSupportsGet<Pri
         }
         context = this.client.mergeContext(context);
         return service
-            .listPrivateEndpointConnections(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            .listPrivateEndpointConnections(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                 this.client.getSubscriptionId(), resourceGroupName, serviceName, APPLICATION_JSON, context)
             .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
@@ -1230,7 +1230,7 @@ public final class PrivateLinkServicesClientImpl implements InnerSupportsGet<Pri
             parameters.validate();
         }
         return withContext(context -> service.checkPrivateLinkServiceVisibility(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), location, APPLICATION_JSON,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), location, APPLICATION_JSON,
             APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
@@ -1262,8 +1262,9 @@ public final class PrivateLinkServicesClientImpl implements InnerSupportsGet<Pri
             parameters.validate();
         }
         context = this.client.mergeContext(context);
-        return service.checkPrivateLinkServiceVisibility(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-            this.client.getSubscriptionId(), location, APPLICATION_JSON, APPLICATION_JSON, parameters, context);
+        return service.checkPrivateLinkServiceVisibility(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), location, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context);
     }
 
     @Override
@@ -1376,7 +1377,7 @@ public final class PrivateLinkServicesClientImpl implements InnerSupportsGet<Pri
         }
         return withContext(
             context -> service.checkPrivateLinkServiceVisibilityByResourceGroup(this.client.getEndpoint(),
-                TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, location,
+                TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, location,
                 APPLICATION_JSON, APPLICATION_JSON, parameters, context),
             () -> this.client.getContext());
     }
@@ -1412,7 +1413,7 @@ public final class PrivateLinkServicesClientImpl implements InnerSupportsGet<Pri
         }
         context = this.client.mergeContext(context);
         return service.checkPrivateLinkServiceVisibilityByResourceGroup(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, location,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, location,
             APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
@@ -1541,7 +1542,7 @@ public final class PrivateLinkServicesClientImpl implements InnerSupportsGet<Pri
         }
         return withContext(
             context -> service
-                .listAutoApprovedPrivateLinkServices(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+                .listAutoApprovedPrivateLinkServices(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                     this.client.getSubscriptionId(), location, APPLICATION_JSON, context)
                 .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
             () -> this.client.getContext());
@@ -1571,7 +1572,7 @@ public final class PrivateLinkServicesClientImpl implements InnerSupportsGet<Pri
         }
         context = this.client.mergeContext(context);
         return service
-            .listAutoApprovedPrivateLinkServices(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            .listAutoApprovedPrivateLinkServices(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                 this.client.getSubscriptionId(), location, APPLICATION_JSON, context)
             .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
@@ -1640,7 +1641,7 @@ public final class PrivateLinkServicesClientImpl implements InnerSupportsGet<Pri
         return withContext(
             context -> service
                 .listAutoApprovedPrivateLinkServicesByResourceGroup(this.client.getEndpoint(),
-                    TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, location,
+                    TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, location,
                     APPLICATION_JSON, context)
                 .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
             () -> this.client.getContext());
@@ -1673,7 +1674,7 @@ public final class PrivateLinkServicesClientImpl implements InnerSupportsGet<Pri
         context = this.client.mergeContext(context);
         return service
             .listAutoApprovedPrivateLinkServicesByResourceGroup(this.client.getEndpoint(),
-                TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, location,
+                TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, location,
                 APPLICATION_JSON, context)
             .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
