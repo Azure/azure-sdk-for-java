@@ -80,22 +80,6 @@ public final class MessageTemplateClientBuilder
     }
 
     /*
-     * The HTTP client used to send the request.
-     */
-    @Generated
-    private HttpClient httpClient;
-
-    /**
-     * {@inheritDoc}.
-     */
-    @Generated
-    @Override
-    public MessageTemplateClientBuilder httpClient(HttpClient httpClient) {
-        this.httpClient = httpClient;
-        return this;
-    }
-
-    /*
      * The HTTP pipeline to send requests through.
      */
     @Generated
@@ -111,6 +95,22 @@ public final class MessageTemplateClientBuilder
             LOGGER.atInfo().log("HttpPipeline is being set to 'null' when it was previously configured.");
         }
         this.pipeline = pipeline;
+        return this;
+    }
+
+    /*
+     * The HTTP client used to send the request.
+     */
+    @Generated
+    private HttpClient httpClient;
+
+    /**
+     * {@inheritDoc}.
+     */
+    @Generated
+    @Override
+    public MessageTemplateClientBuilder httpClient(HttpClient httpClient) {
+        this.httpClient = httpClient;
         return this;
     }
 
@@ -353,13 +353,11 @@ public final class MessageTemplateClientBuilder
         return new MessageTemplateClient(buildInnerClient());
     }
 
-    private static final ClientLogger LOGGER = new ClientLogger(MessageTemplateClientBuilder.class);
-
     /**
      * Set a connection string for authorization.
      *
      * @param connectionString valid connectionString as a string.
-     * @return the updated MessageTemplateClientBuilder object.
+     * @return the updated NotificationMessagesClientBuilder object.
      */
     @Override
     public MessageTemplateClientBuilder connectionString(String connectionString) {
@@ -379,4 +377,6 @@ public final class MessageTemplateClientBuilder
                 new IllegalStateException("Missing credential information while building a client."));
         }
     }
+
+    private static final ClientLogger LOGGER = new ClientLogger(MessageTemplateClientBuilder.class);
 }

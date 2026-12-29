@@ -80,22 +80,6 @@ public final class NotificationMessagesClientBuilder
     }
 
     /*
-     * The HTTP client used to send the request.
-     */
-    @Generated
-    private HttpClient httpClient;
-
-    /**
-     * {@inheritDoc}.
-     */
-    @Generated
-    @Override
-    public NotificationMessagesClientBuilder httpClient(HttpClient httpClient) {
-        this.httpClient = httpClient;
-        return this;
-    }
-
-    /*
      * The HTTP pipeline to send requests through.
      */
     @Generated
@@ -111,6 +95,22 @@ public final class NotificationMessagesClientBuilder
             LOGGER.atInfo().log("HttpPipeline is being set to 'null' when it was previously configured.");
         }
         this.pipeline = pipeline;
+        return this;
+    }
+
+    /*
+     * The HTTP client used to send the request.
+     */
+    @Generated
+    private HttpClient httpClient;
+
+    /**
+     * {@inheritDoc}.
+     */
+    @Generated
+    @Override
+    public NotificationMessagesClientBuilder httpClient(HttpClient httpClient) {
+        this.httpClient = httpClient;
         return this;
     }
 
@@ -353,8 +353,6 @@ public final class NotificationMessagesClientBuilder
         return new NotificationMessagesClient(buildInnerClient());
     }
 
-    private static final ClientLogger LOGGER = new ClientLogger(NotificationMessagesClientBuilder.class);
-
     /**
      * Set a connection string for authorization.
      *
@@ -379,4 +377,6 @@ public final class NotificationMessagesClientBuilder
                 new IllegalStateException("Missing credential information while building a client."));
         }
     }
+
+    private static final ClientLogger LOGGER = new ClientLogger(NotificationMessagesClientBuilder.class);
 }
