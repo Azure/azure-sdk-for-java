@@ -10,11 +10,11 @@ import com.azure.json.JsonSerializable;
 import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.datafactory.models.IntegrationRuntimeReference;
-import com.azure.resourcemanager.datafactory.models.SSISExecutionCredential;
-import com.azure.resourcemanager.datafactory.models.SSISExecutionParameter;
-import com.azure.resourcemanager.datafactory.models.SSISLogLocation;
-import com.azure.resourcemanager.datafactory.models.SSISPackageLocation;
-import com.azure.resourcemanager.datafactory.models.SSISPropertyOverride;
+import com.azure.resourcemanager.datafactory.models.SsisExecutionCredential;
+import com.azure.resourcemanager.datafactory.models.SsisExecutionParameter;
+import com.azure.resourcemanager.datafactory.models.SsisLogLocation;
+import com.azure.resourcemanager.datafactory.models.SsisPackageLocation;
+import com.azure.resourcemanager.datafactory.models.SsisPropertyOverride;
 import java.io.IOException;
 import java.util.Map;
 
@@ -22,12 +22,12 @@ import java.util.Map;
  * Execute SSIS package activity properties.
  */
 @Fluent
-public final class ExecuteSSISPackageActivityTypeProperties
-    implements JsonSerializable<ExecuteSSISPackageActivityTypeProperties> {
+public final class ExecuteSsisPackageActivityTypeProperties
+    implements JsonSerializable<ExecuteSsisPackageActivityTypeProperties> {
     /*
      * SSIS package location.
      */
-    private SSISPackageLocation packageLocation;
+    private SsisPackageLocation packageLocation;
 
     /*
      * Specifies the runtime to execute SSIS package. The value should be "x86" or "x64". Type: string (or Expression
@@ -48,7 +48,7 @@ public final class ExecuteSSISPackageActivityTypeProperties
     /*
      * The package execution credential.
      */
-    private SSISExecutionCredential executionCredential;
+    private SsisExecutionCredential executionCredential;
 
     /*
      * The integration runtime reference.
@@ -58,37 +58,37 @@ public final class ExecuteSSISPackageActivityTypeProperties
     /*
      * The project level parameters to execute the SSIS package.
      */
-    private Map<String, SSISExecutionParameter> projectParameters;
+    private Map<String, SsisExecutionParameter> projectParameters;
 
     /*
      * The package level parameters to execute the SSIS package.
      */
-    private Map<String, SSISExecutionParameter> packageParameters;
+    private Map<String, SsisExecutionParameter> packageParameters;
 
     /*
      * The project level connection managers to execute the SSIS package.
      */
-    private Map<String, Map<String, SSISExecutionParameter>> projectConnectionManagers;
+    private Map<String, Map<String, SsisExecutionParameter>> projectConnectionManagers;
 
     /*
      * The package level connection managers to execute the SSIS package.
      */
-    private Map<String, Map<String, SSISExecutionParameter>> packageConnectionManagers;
+    private Map<String, Map<String, SsisExecutionParameter>> packageConnectionManagers;
 
     /*
      * The property overrides to execute the SSIS package.
      */
-    private Map<String, SSISPropertyOverride> propertyOverrides;
+    private Map<String, SsisPropertyOverride> propertyOverrides;
 
     /*
      * SSIS package execution log location.
      */
-    private SSISLogLocation logLocation;
+    private SsisLogLocation logLocation;
 
     /**
-     * Creates an instance of ExecuteSSISPackageActivityTypeProperties class.
+     * Creates an instance of ExecuteSsisPackageActivityTypeProperties class.
      */
-    public ExecuteSSISPackageActivityTypeProperties() {
+    public ExecuteSsisPackageActivityTypeProperties() {
     }
 
     /**
@@ -96,7 +96,7 @@ public final class ExecuteSSISPackageActivityTypeProperties
      * 
      * @return the packageLocation value.
      */
-    public SSISPackageLocation packageLocation() {
+    public SsisPackageLocation packageLocation() {
         return this.packageLocation;
     }
 
@@ -104,9 +104,9 @@ public final class ExecuteSSISPackageActivityTypeProperties
      * Set the packageLocation property: SSIS package location.
      * 
      * @param packageLocation the packageLocation value to set.
-     * @return the ExecuteSSISPackageActivityTypeProperties object itself.
+     * @return the ExecuteSsisPackageActivityTypeProperties object itself.
      */
-    public ExecuteSSISPackageActivityTypeProperties withPackageLocation(SSISPackageLocation packageLocation) {
+    public ExecuteSsisPackageActivityTypeProperties withPackageLocation(SsisPackageLocation packageLocation) {
         this.packageLocation = packageLocation;
         return this;
     }
@@ -126,9 +126,9 @@ public final class ExecuteSSISPackageActivityTypeProperties
      * Type: string (or Expression with resultType string).
      * 
      * @param runtime the runtime value to set.
-     * @return the ExecuteSSISPackageActivityTypeProperties object itself.
+     * @return the ExecuteSsisPackageActivityTypeProperties object itself.
      */
-    public ExecuteSSISPackageActivityTypeProperties withRuntime(Object runtime) {
+    public ExecuteSsisPackageActivityTypeProperties withRuntime(Object runtime) {
         this.runtime = runtime;
         return this;
     }
@@ -148,9 +148,9 @@ public final class ExecuteSSISPackageActivityTypeProperties
      * resultType string).
      * 
      * @param loggingLevel the loggingLevel value to set.
-     * @return the ExecuteSSISPackageActivityTypeProperties object itself.
+     * @return the ExecuteSsisPackageActivityTypeProperties object itself.
      */
-    public ExecuteSSISPackageActivityTypeProperties withLoggingLevel(Object loggingLevel) {
+    public ExecuteSsisPackageActivityTypeProperties withLoggingLevel(Object loggingLevel) {
         this.loggingLevel = loggingLevel;
         return this;
     }
@@ -170,9 +170,9 @@ public final class ExecuteSSISPackageActivityTypeProperties
      * with resultType string).
      * 
      * @param environmentPath the environmentPath value to set.
-     * @return the ExecuteSSISPackageActivityTypeProperties object itself.
+     * @return the ExecuteSsisPackageActivityTypeProperties object itself.
      */
-    public ExecuteSSISPackageActivityTypeProperties withEnvironmentPath(Object environmentPath) {
+    public ExecuteSsisPackageActivityTypeProperties withEnvironmentPath(Object environmentPath) {
         this.environmentPath = environmentPath;
         return this;
     }
@@ -182,7 +182,7 @@ public final class ExecuteSSISPackageActivityTypeProperties
      * 
      * @return the executionCredential value.
      */
-    public SSISExecutionCredential executionCredential() {
+    public SsisExecutionCredential executionCredential() {
         return this.executionCredential;
     }
 
@@ -190,10 +190,10 @@ public final class ExecuteSSISPackageActivityTypeProperties
      * Set the executionCredential property: The package execution credential.
      * 
      * @param executionCredential the executionCredential value to set.
-     * @return the ExecuteSSISPackageActivityTypeProperties object itself.
+     * @return the ExecuteSsisPackageActivityTypeProperties object itself.
      */
-    public ExecuteSSISPackageActivityTypeProperties
-        withExecutionCredential(SSISExecutionCredential executionCredential) {
+    public ExecuteSsisPackageActivityTypeProperties
+        withExecutionCredential(SsisExecutionCredential executionCredential) {
         this.executionCredential = executionCredential;
         return this;
     }
@@ -211,9 +211,9 @@ public final class ExecuteSSISPackageActivityTypeProperties
      * Set the connectVia property: The integration runtime reference.
      * 
      * @param connectVia the connectVia value to set.
-     * @return the ExecuteSSISPackageActivityTypeProperties object itself.
+     * @return the ExecuteSsisPackageActivityTypeProperties object itself.
      */
-    public ExecuteSSISPackageActivityTypeProperties withConnectVia(IntegrationRuntimeReference connectVia) {
+    public ExecuteSsisPackageActivityTypeProperties withConnectVia(IntegrationRuntimeReference connectVia) {
         this.connectVia = connectVia;
         return this;
     }
@@ -223,7 +223,7 @@ public final class ExecuteSSISPackageActivityTypeProperties
      * 
      * @return the projectParameters value.
      */
-    public Map<String, SSISExecutionParameter> projectParameters() {
+    public Map<String, SsisExecutionParameter> projectParameters() {
         return this.projectParameters;
     }
 
@@ -231,10 +231,10 @@ public final class ExecuteSSISPackageActivityTypeProperties
      * Set the projectParameters property: The project level parameters to execute the SSIS package.
      * 
      * @param projectParameters the projectParameters value to set.
-     * @return the ExecuteSSISPackageActivityTypeProperties object itself.
+     * @return the ExecuteSsisPackageActivityTypeProperties object itself.
      */
-    public ExecuteSSISPackageActivityTypeProperties
-        withProjectParameters(Map<String, SSISExecutionParameter> projectParameters) {
+    public ExecuteSsisPackageActivityTypeProperties
+        withProjectParameters(Map<String, SsisExecutionParameter> projectParameters) {
         this.projectParameters = projectParameters;
         return this;
     }
@@ -244,7 +244,7 @@ public final class ExecuteSSISPackageActivityTypeProperties
      * 
      * @return the packageParameters value.
      */
-    public Map<String, SSISExecutionParameter> packageParameters() {
+    public Map<String, SsisExecutionParameter> packageParameters() {
         return this.packageParameters;
     }
 
@@ -252,10 +252,10 @@ public final class ExecuteSSISPackageActivityTypeProperties
      * Set the packageParameters property: The package level parameters to execute the SSIS package.
      * 
      * @param packageParameters the packageParameters value to set.
-     * @return the ExecuteSSISPackageActivityTypeProperties object itself.
+     * @return the ExecuteSsisPackageActivityTypeProperties object itself.
      */
-    public ExecuteSSISPackageActivityTypeProperties
-        withPackageParameters(Map<String, SSISExecutionParameter> packageParameters) {
+    public ExecuteSsisPackageActivityTypeProperties
+        withPackageParameters(Map<String, SsisExecutionParameter> packageParameters) {
         this.packageParameters = packageParameters;
         return this;
     }
@@ -265,7 +265,7 @@ public final class ExecuteSSISPackageActivityTypeProperties
      * 
      * @return the projectConnectionManagers value.
      */
-    public Map<String, Map<String, SSISExecutionParameter>> projectConnectionManagers() {
+    public Map<String, Map<String, SsisExecutionParameter>> projectConnectionManagers() {
         return this.projectConnectionManagers;
     }
 
@@ -273,10 +273,10 @@ public final class ExecuteSSISPackageActivityTypeProperties
      * Set the projectConnectionManagers property: The project level connection managers to execute the SSIS package.
      * 
      * @param projectConnectionManagers the projectConnectionManagers value to set.
-     * @return the ExecuteSSISPackageActivityTypeProperties object itself.
+     * @return the ExecuteSsisPackageActivityTypeProperties object itself.
      */
-    public ExecuteSSISPackageActivityTypeProperties
-        withProjectConnectionManagers(Map<String, Map<String, SSISExecutionParameter>> projectConnectionManagers) {
+    public ExecuteSsisPackageActivityTypeProperties
+        withProjectConnectionManagers(Map<String, Map<String, SsisExecutionParameter>> projectConnectionManagers) {
         this.projectConnectionManagers = projectConnectionManagers;
         return this;
     }
@@ -286,7 +286,7 @@ public final class ExecuteSSISPackageActivityTypeProperties
      * 
      * @return the packageConnectionManagers value.
      */
-    public Map<String, Map<String, SSISExecutionParameter>> packageConnectionManagers() {
+    public Map<String, Map<String, SsisExecutionParameter>> packageConnectionManagers() {
         return this.packageConnectionManagers;
     }
 
@@ -294,10 +294,10 @@ public final class ExecuteSSISPackageActivityTypeProperties
      * Set the packageConnectionManagers property: The package level connection managers to execute the SSIS package.
      * 
      * @param packageConnectionManagers the packageConnectionManagers value to set.
-     * @return the ExecuteSSISPackageActivityTypeProperties object itself.
+     * @return the ExecuteSsisPackageActivityTypeProperties object itself.
      */
-    public ExecuteSSISPackageActivityTypeProperties
-        withPackageConnectionManagers(Map<String, Map<String, SSISExecutionParameter>> packageConnectionManagers) {
+    public ExecuteSsisPackageActivityTypeProperties
+        withPackageConnectionManagers(Map<String, Map<String, SsisExecutionParameter>> packageConnectionManagers) {
         this.packageConnectionManagers = packageConnectionManagers;
         return this;
     }
@@ -307,7 +307,7 @@ public final class ExecuteSSISPackageActivityTypeProperties
      * 
      * @return the propertyOverrides value.
      */
-    public Map<String, SSISPropertyOverride> propertyOverrides() {
+    public Map<String, SsisPropertyOverride> propertyOverrides() {
         return this.propertyOverrides;
     }
 
@@ -315,10 +315,10 @@ public final class ExecuteSSISPackageActivityTypeProperties
      * Set the propertyOverrides property: The property overrides to execute the SSIS package.
      * 
      * @param propertyOverrides the propertyOverrides value to set.
-     * @return the ExecuteSSISPackageActivityTypeProperties object itself.
+     * @return the ExecuteSsisPackageActivityTypeProperties object itself.
      */
-    public ExecuteSSISPackageActivityTypeProperties
-        withPropertyOverrides(Map<String, SSISPropertyOverride> propertyOverrides) {
+    public ExecuteSsisPackageActivityTypeProperties
+        withPropertyOverrides(Map<String, SsisPropertyOverride> propertyOverrides) {
         this.propertyOverrides = propertyOverrides;
         return this;
     }
@@ -328,7 +328,7 @@ public final class ExecuteSSISPackageActivityTypeProperties
      * 
      * @return the logLocation value.
      */
-    public SSISLogLocation logLocation() {
+    public SsisLogLocation logLocation() {
         return this.logLocation;
     }
 
@@ -336,9 +336,9 @@ public final class ExecuteSSISPackageActivityTypeProperties
      * Set the logLocation property: SSIS package execution log location.
      * 
      * @param logLocation the logLocation value to set.
-     * @return the ExecuteSSISPackageActivityTypeProperties object itself.
+     * @return the ExecuteSsisPackageActivityTypeProperties object itself.
      */
-    public ExecuteSSISPackageActivityTypeProperties withLogLocation(SSISLogLocation logLocation) {
+    public ExecuteSsisPackageActivityTypeProperties withLogLocation(SsisLogLocation logLocation) {
         this.logLocation = logLocation;
         return this;
     }
@@ -376,67 +376,67 @@ public final class ExecuteSSISPackageActivityTypeProperties
     }
 
     /**
-     * Reads an instance of ExecuteSSISPackageActivityTypeProperties from the JsonReader.
+     * Reads an instance of ExecuteSsisPackageActivityTypeProperties from the JsonReader.
      * 
      * @param jsonReader The JsonReader being read.
-     * @return An instance of ExecuteSSISPackageActivityTypeProperties if the JsonReader was pointing to an instance of
+     * @return An instance of ExecuteSsisPackageActivityTypeProperties if the JsonReader was pointing to an instance of
      * it, or null if it was pointing to JSON null.
      * @throws IllegalStateException If the deserialized JSON object was missing any required properties.
-     * @throws IOException If an error occurs while reading the ExecuteSSISPackageActivityTypeProperties.
+     * @throws IOException If an error occurs while reading the ExecuteSsisPackageActivityTypeProperties.
      */
-    public static ExecuteSSISPackageActivityTypeProperties fromJson(JsonReader jsonReader) throws IOException {
+    public static ExecuteSsisPackageActivityTypeProperties fromJson(JsonReader jsonReader) throws IOException {
         return jsonReader.readObject(reader -> {
-            ExecuteSSISPackageActivityTypeProperties deserializedExecuteSSISPackageActivityTypeProperties
-                = new ExecuteSSISPackageActivityTypeProperties();
+            ExecuteSsisPackageActivityTypeProperties deserializedExecuteSsisPackageActivityTypeProperties
+                = new ExecuteSsisPackageActivityTypeProperties();
             while (reader.nextToken() != JsonToken.END_OBJECT) {
                 String fieldName = reader.getFieldName();
                 reader.nextToken();
 
                 if ("packageLocation".equals(fieldName)) {
-                    deserializedExecuteSSISPackageActivityTypeProperties.packageLocation
-                        = SSISPackageLocation.fromJson(reader);
+                    deserializedExecuteSsisPackageActivityTypeProperties.packageLocation
+                        = SsisPackageLocation.fromJson(reader);
                 } else if ("connectVia".equals(fieldName)) {
-                    deserializedExecuteSSISPackageActivityTypeProperties.connectVia
+                    deserializedExecuteSsisPackageActivityTypeProperties.connectVia
                         = IntegrationRuntimeReference.fromJson(reader);
                 } else if ("runtime".equals(fieldName)) {
-                    deserializedExecuteSSISPackageActivityTypeProperties.runtime = reader.readUntyped();
+                    deserializedExecuteSsisPackageActivityTypeProperties.runtime = reader.readUntyped();
                 } else if ("loggingLevel".equals(fieldName)) {
-                    deserializedExecuteSSISPackageActivityTypeProperties.loggingLevel = reader.readUntyped();
+                    deserializedExecuteSsisPackageActivityTypeProperties.loggingLevel = reader.readUntyped();
                 } else if ("environmentPath".equals(fieldName)) {
-                    deserializedExecuteSSISPackageActivityTypeProperties.environmentPath = reader.readUntyped();
+                    deserializedExecuteSsisPackageActivityTypeProperties.environmentPath = reader.readUntyped();
                 } else if ("executionCredential".equals(fieldName)) {
-                    deserializedExecuteSSISPackageActivityTypeProperties.executionCredential
-                        = SSISExecutionCredential.fromJson(reader);
+                    deserializedExecuteSsisPackageActivityTypeProperties.executionCredential
+                        = SsisExecutionCredential.fromJson(reader);
                 } else if ("projectParameters".equals(fieldName)) {
-                    Map<String, SSISExecutionParameter> projectParameters
-                        = reader.readMap(reader1 -> SSISExecutionParameter.fromJson(reader1));
-                    deserializedExecuteSSISPackageActivityTypeProperties.projectParameters = projectParameters;
+                    Map<String, SsisExecutionParameter> projectParameters
+                        = reader.readMap(reader1 -> SsisExecutionParameter.fromJson(reader1));
+                    deserializedExecuteSsisPackageActivityTypeProperties.projectParameters = projectParameters;
                 } else if ("packageParameters".equals(fieldName)) {
-                    Map<String, SSISExecutionParameter> packageParameters
-                        = reader.readMap(reader1 -> SSISExecutionParameter.fromJson(reader1));
-                    deserializedExecuteSSISPackageActivityTypeProperties.packageParameters = packageParameters;
+                    Map<String, SsisExecutionParameter> packageParameters
+                        = reader.readMap(reader1 -> SsisExecutionParameter.fromJson(reader1));
+                    deserializedExecuteSsisPackageActivityTypeProperties.packageParameters = packageParameters;
                 } else if ("projectConnectionManagers".equals(fieldName)) {
-                    Map<String, Map<String, SSISExecutionParameter>> projectConnectionManagers = reader
-                        .readMap(reader1 -> reader1.readMap(reader2 -> SSISExecutionParameter.fromJson(reader2)));
-                    deserializedExecuteSSISPackageActivityTypeProperties.projectConnectionManagers
+                    Map<String, Map<String, SsisExecutionParameter>> projectConnectionManagers = reader
+                        .readMap(reader1 -> reader1.readMap(reader2 -> SsisExecutionParameter.fromJson(reader2)));
+                    deserializedExecuteSsisPackageActivityTypeProperties.projectConnectionManagers
                         = projectConnectionManagers;
                 } else if ("packageConnectionManagers".equals(fieldName)) {
-                    Map<String, Map<String, SSISExecutionParameter>> packageConnectionManagers = reader
-                        .readMap(reader1 -> reader1.readMap(reader2 -> SSISExecutionParameter.fromJson(reader2)));
-                    deserializedExecuteSSISPackageActivityTypeProperties.packageConnectionManagers
+                    Map<String, Map<String, SsisExecutionParameter>> packageConnectionManagers = reader
+                        .readMap(reader1 -> reader1.readMap(reader2 -> SsisExecutionParameter.fromJson(reader2)));
+                    deserializedExecuteSsisPackageActivityTypeProperties.packageConnectionManagers
                         = packageConnectionManagers;
                 } else if ("propertyOverrides".equals(fieldName)) {
-                    Map<String, SSISPropertyOverride> propertyOverrides
-                        = reader.readMap(reader1 -> SSISPropertyOverride.fromJson(reader1));
-                    deserializedExecuteSSISPackageActivityTypeProperties.propertyOverrides = propertyOverrides;
+                    Map<String, SsisPropertyOverride> propertyOverrides
+                        = reader.readMap(reader1 -> SsisPropertyOverride.fromJson(reader1));
+                    deserializedExecuteSsisPackageActivityTypeProperties.propertyOverrides = propertyOverrides;
                 } else if ("logLocation".equals(fieldName)) {
-                    deserializedExecuteSSISPackageActivityTypeProperties.logLocation = SSISLogLocation.fromJson(reader);
+                    deserializedExecuteSsisPackageActivityTypeProperties.logLocation = SsisLogLocation.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
             }
 
-            return deserializedExecuteSSISPackageActivityTypeProperties;
+            return deserializedExecuteSsisPackageActivityTypeProperties;
         });
     }
 }

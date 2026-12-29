@@ -55,8 +55,8 @@ public final class FactoryImpl implements Factory, Factory.Definition, Factory.U
         return this.innerModel().location();
     }
 
-    public String eTag() {
-        return this.innerModel().eTag();
+    public String etag() {
+        return this.innerModel().etag();
     }
 
     public FactoryIdentity identity() {

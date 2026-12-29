@@ -17,8 +17,8 @@ import java.util.Map;
  * DataLakeAnalyticsU-SQL activity properties.
  */
 @Fluent
-public final class DataLakeAnalyticsUSQLActivityTypeProperties
-    implements JsonSerializable<DataLakeAnalyticsUSQLActivityTypeProperties> {
+public final class DataLakeAnalyticsUsqlActivityTypeProperties
+    implements JsonSerializable<DataLakeAnalyticsUsqlActivityTypeProperties> {
     /*
      * Case-sensitive path to folder that contains the U-SQL script. Type: string (or Expression with resultType
      * string).
@@ -59,9 +59,9 @@ public final class DataLakeAnalyticsUSQLActivityTypeProperties
     private Object compilationMode;
 
     /**
-     * Creates an instance of DataLakeAnalyticsUSQLActivityTypeProperties class.
+     * Creates an instance of DataLakeAnalyticsUsqlActivityTypeProperties class.
      */
-    public DataLakeAnalyticsUSQLActivityTypeProperties() {
+    public DataLakeAnalyticsUsqlActivityTypeProperties() {
     }
 
     /**
@@ -79,9 +79,9 @@ public final class DataLakeAnalyticsUSQLActivityTypeProperties
      * Expression with resultType string).
      * 
      * @param scriptPath the scriptPath value to set.
-     * @return the DataLakeAnalyticsUSQLActivityTypeProperties object itself.
+     * @return the DataLakeAnalyticsUsqlActivityTypeProperties object itself.
      */
-    public DataLakeAnalyticsUSQLActivityTypeProperties withScriptPath(Object scriptPath) {
+    public DataLakeAnalyticsUsqlActivityTypeProperties withScriptPath(Object scriptPath) {
         this.scriptPath = scriptPath;
         return this;
     }
@@ -99,9 +99,9 @@ public final class DataLakeAnalyticsUSQLActivityTypeProperties
      * Set the scriptLinkedService property: Script linked service reference.
      * 
      * @param scriptLinkedService the scriptLinkedService value to set.
-     * @return the DataLakeAnalyticsUSQLActivityTypeProperties object itself.
+     * @return the DataLakeAnalyticsUsqlActivityTypeProperties object itself.
      */
-    public DataLakeAnalyticsUSQLActivityTypeProperties
+    public DataLakeAnalyticsUsqlActivityTypeProperties
         withScriptLinkedService(LinkedServiceReference scriptLinkedService) {
         this.scriptLinkedService = scriptLinkedService;
         return this;
@@ -122,9 +122,9 @@ public final class DataLakeAnalyticsUSQLActivityTypeProperties
      * value is 1. Type: integer (or Expression with resultType integer), minimum: 1.
      * 
      * @param degreeOfParallelism the degreeOfParallelism value to set.
-     * @return the DataLakeAnalyticsUSQLActivityTypeProperties object itself.
+     * @return the DataLakeAnalyticsUsqlActivityTypeProperties object itself.
      */
-    public DataLakeAnalyticsUSQLActivityTypeProperties withDegreeOfParallelism(Object degreeOfParallelism) {
+    public DataLakeAnalyticsUsqlActivityTypeProperties withDegreeOfParallelism(Object degreeOfParallelism) {
         this.degreeOfParallelism = degreeOfParallelism;
         return this;
     }
@@ -146,9 +146,9 @@ public final class DataLakeAnalyticsUSQLActivityTypeProperties
      * integer), minimum: 1.
      * 
      * @param priority the priority value to set.
-     * @return the DataLakeAnalyticsUSQLActivityTypeProperties object itself.
+     * @return the DataLakeAnalyticsUsqlActivityTypeProperties object itself.
      */
-    public DataLakeAnalyticsUSQLActivityTypeProperties withPriority(Object priority) {
+    public DataLakeAnalyticsUsqlActivityTypeProperties withPriority(Object priority) {
         this.priority = priority;
         return this;
     }
@@ -166,9 +166,9 @@ public final class DataLakeAnalyticsUSQLActivityTypeProperties
      * Set the parameters property: Parameters for U-SQL job request.
      * 
      * @param parameters the parameters value to set.
-     * @return the DataLakeAnalyticsUSQLActivityTypeProperties object itself.
+     * @return the DataLakeAnalyticsUsqlActivityTypeProperties object itself.
      */
-    public DataLakeAnalyticsUSQLActivityTypeProperties withParameters(Map<String, Object> parameters) {
+    public DataLakeAnalyticsUsqlActivityTypeProperties withParameters(Map<String, Object> parameters) {
         this.parameters = parameters;
         return this;
     }
@@ -188,9 +188,9 @@ public final class DataLakeAnalyticsUSQLActivityTypeProperties
      * resultType string).
      * 
      * @param runtimeVersion the runtimeVersion value to set.
-     * @return the DataLakeAnalyticsUSQLActivityTypeProperties object itself.
+     * @return the DataLakeAnalyticsUsqlActivityTypeProperties object itself.
      */
-    public DataLakeAnalyticsUSQLActivityTypeProperties withRuntimeVersion(Object runtimeVersion) {
+    public DataLakeAnalyticsUsqlActivityTypeProperties withRuntimeVersion(Object runtimeVersion) {
         this.runtimeVersion = runtimeVersion;
         return this;
     }
@@ -210,9 +210,9 @@ public final class DataLakeAnalyticsUSQLActivityTypeProperties
      * SingleBox. Type: string (or Expression with resultType string).
      * 
      * @param compilationMode the compilationMode value to set.
-     * @return the DataLakeAnalyticsUSQLActivityTypeProperties object itself.
+     * @return the DataLakeAnalyticsUsqlActivityTypeProperties object itself.
      */
-    public DataLakeAnalyticsUSQLActivityTypeProperties withCompilationMode(Object compilationMode) {
+    public DataLakeAnalyticsUsqlActivityTypeProperties withCompilationMode(Object compilationMode) {
         this.compilationMode = compilationMode;
         return this;
     }
@@ -242,44 +242,44 @@ public final class DataLakeAnalyticsUSQLActivityTypeProperties
     }
 
     /**
-     * Reads an instance of DataLakeAnalyticsUSQLActivityTypeProperties from the JsonReader.
+     * Reads an instance of DataLakeAnalyticsUsqlActivityTypeProperties from the JsonReader.
      * 
      * @param jsonReader The JsonReader being read.
-     * @return An instance of DataLakeAnalyticsUSQLActivityTypeProperties if the JsonReader was pointing to an instance
+     * @return An instance of DataLakeAnalyticsUsqlActivityTypeProperties if the JsonReader was pointing to an instance
      * of it, or null if it was pointing to JSON null.
      * @throws IllegalStateException If the deserialized JSON object was missing any required properties.
-     * @throws IOException If an error occurs while reading the DataLakeAnalyticsUSQLActivityTypeProperties.
+     * @throws IOException If an error occurs while reading the DataLakeAnalyticsUsqlActivityTypeProperties.
      */
-    public static DataLakeAnalyticsUSQLActivityTypeProperties fromJson(JsonReader jsonReader) throws IOException {
+    public static DataLakeAnalyticsUsqlActivityTypeProperties fromJson(JsonReader jsonReader) throws IOException {
         return jsonReader.readObject(reader -> {
-            DataLakeAnalyticsUSQLActivityTypeProperties deserializedDataLakeAnalyticsUSQLActivityTypeProperties
-                = new DataLakeAnalyticsUSQLActivityTypeProperties();
+            DataLakeAnalyticsUsqlActivityTypeProperties deserializedDataLakeAnalyticsUsqlActivityTypeProperties
+                = new DataLakeAnalyticsUsqlActivityTypeProperties();
             while (reader.nextToken() != JsonToken.END_OBJECT) {
                 String fieldName = reader.getFieldName();
                 reader.nextToken();
 
                 if ("scriptPath".equals(fieldName)) {
-                    deserializedDataLakeAnalyticsUSQLActivityTypeProperties.scriptPath = reader.readUntyped();
+                    deserializedDataLakeAnalyticsUsqlActivityTypeProperties.scriptPath = reader.readUntyped();
                 } else if ("scriptLinkedService".equals(fieldName)) {
-                    deserializedDataLakeAnalyticsUSQLActivityTypeProperties.scriptLinkedService
+                    deserializedDataLakeAnalyticsUsqlActivityTypeProperties.scriptLinkedService
                         = LinkedServiceReference.fromJson(reader);
                 } else if ("degreeOfParallelism".equals(fieldName)) {
-                    deserializedDataLakeAnalyticsUSQLActivityTypeProperties.degreeOfParallelism = reader.readUntyped();
+                    deserializedDataLakeAnalyticsUsqlActivityTypeProperties.degreeOfParallelism = reader.readUntyped();
                 } else if ("priority".equals(fieldName)) {
-                    deserializedDataLakeAnalyticsUSQLActivityTypeProperties.priority = reader.readUntyped();
+                    deserializedDataLakeAnalyticsUsqlActivityTypeProperties.priority = reader.readUntyped();
                 } else if ("parameters".equals(fieldName)) {
                     Map<String, Object> parameters = reader.readMap(reader1 -> reader1.readUntyped());
-                    deserializedDataLakeAnalyticsUSQLActivityTypeProperties.parameters = parameters;
+                    deserializedDataLakeAnalyticsUsqlActivityTypeProperties.parameters = parameters;
                 } else if ("runtimeVersion".equals(fieldName)) {
-                    deserializedDataLakeAnalyticsUSQLActivityTypeProperties.runtimeVersion = reader.readUntyped();
+                    deserializedDataLakeAnalyticsUsqlActivityTypeProperties.runtimeVersion = reader.readUntyped();
                 } else if ("compilationMode".equals(fieldName)) {
-                    deserializedDataLakeAnalyticsUSQLActivityTypeProperties.compilationMode = reader.readUntyped();
+                    deserializedDataLakeAnalyticsUsqlActivityTypeProperties.compilationMode = reader.readUntyped();
                 } else {
                     reader.skipChildren();
                 }
             }
 
-            return deserializedDataLakeAnalyticsUSQLActivityTypeProperties;
+            return deserializedDataLakeAnalyticsUsqlActivityTypeProperties;
         });
     }
 }

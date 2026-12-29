@@ -5,9 +5,9 @@
 package com.azure.resourcemanager.datafactory.generated;
 
 /**
- * Samples for PrivateEndpointConnectionResources CreateOrUpdate.
+ * Samples for PrivateEndpointConnectionOperations CreateOrUpdate.
  */
-public final class PrivateEndpointConnectionResourcesCreateOrUpdateSamples {
+public final class PrivateEndpointConnectionOperationsCreateOrUpdateSamples {
     /*
      * x-ms-original-file: 2018-06-01/ApproveRejectPrivateEndpointConnection.json
      */
@@ -18,7 +18,7 @@ public final class PrivateEndpointConnectionResourcesCreateOrUpdateSamples {
      */
     public static void approvesOrRejectsAPrivateEndpointConnectionForAFactory(
         com.azure.resourcemanager.datafactory.DataFactoryManager manager) {
-        manager.privateEndpointConnectionResources()
+        manager.privateEndpointConnectionOperations()
             .define("connection")
             .withExistingFactory("exampleResourceGroup", "exampleFactoryName")
             .create();

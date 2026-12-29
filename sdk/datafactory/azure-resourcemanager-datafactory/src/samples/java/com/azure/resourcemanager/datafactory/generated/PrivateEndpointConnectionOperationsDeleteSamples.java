@@ -5,9 +5,9 @@
 package com.azure.resourcemanager.datafactory.generated;
 
 /**
- * Samples for PrivateEndpointConnectionResources Delete.
+ * Samples for PrivateEndpointConnectionOperations Delete.
  */
-public final class PrivateEndpointConnectionResourcesDeleteSamples {
+public final class PrivateEndpointConnectionOperationsDeleteSamples {
     /*
      * x-ms-original-file: 2018-06-01/DeletePrivateEndpointConnection.json
      */
@@ -18,7 +18,7 @@ public final class PrivateEndpointConnectionResourcesDeleteSamples {
      */
     public static void deleteAPrivateEndpointConnectionForADatafactory(
         com.azure.resourcemanager.datafactory.DataFactoryManager manager) {
-        manager.privateEndpointConnectionResources()
+        manager.privateEndpointConnectionOperations()
             .deleteWithResponse("exampleResourceGroup", "exampleFactoryName", "connection",
                 com.azure.core.util.Context.NONE);
     }

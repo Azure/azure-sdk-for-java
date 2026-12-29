@@ -373,27 +373,27 @@ public final class HDInsightOnDemandLinkedService extends LinkedService {
     }
 
     /**
-     * Get the clusterUserName property: The username to access the cluster. Type: string (or Expression with resultType
+     * Get the clusterUsername property: The username to access the cluster. Type: string (or Expression with resultType
      * string).
      * 
-     * @return the clusterUserName value.
+     * @return the clusterUsername value.
      */
-    public Object clusterUserName() {
-        return this.innerTypeProperties() == null ? null : this.innerTypeProperties().clusterUserName();
+    public Object clusterUsername() {
+        return this.innerTypeProperties() == null ? null : this.innerTypeProperties().clusterUsername();
     }
 
     /**
-     * Set the clusterUserName property: The username to access the cluster. Type: string (or Expression with resultType
+     * Set the clusterUsername property: The username to access the cluster. Type: string (or Expression with resultType
      * string).
      * 
-     * @param clusterUserName the clusterUserName value to set.
+     * @param clusterUsername the clusterUsername value to set.
      * @return the HDInsightOnDemandLinkedService object itself.
      */
-    public HDInsightOnDemandLinkedService withClusterUserName(Object clusterUserName) {
+    public HDInsightOnDemandLinkedService withClusterUsername(Object clusterUsername) {
         if (this.innerTypeProperties() == null) {
             this.innerTypeProperties = new HDInsightOnDemandLinkedServiceTypeProperties();
         }
-        this.innerTypeProperties().withClusterUserName(clusterUserName);
+        this.innerTypeProperties().withClusterUsername(clusterUsername);
         return this;
     }
 
@@ -421,27 +421,27 @@ public final class HDInsightOnDemandLinkedService extends LinkedService {
     }
 
     /**
-     * Get the clusterSshUserName property: The username to SSH remotely connect to cluster’s node (for Linux). Type:
+     * Get the clusterSshUsername property: The username to SSH remotely connect to cluster’s node (for Linux). Type:
      * string (or Expression with resultType string).
      * 
-     * @return the clusterSshUserName value.
+     * @return the clusterSshUsername value.
      */
-    public Object clusterSshUserName() {
-        return this.innerTypeProperties() == null ? null : this.innerTypeProperties().clusterSshUserName();
+    public Object clusterSshUsername() {
+        return this.innerTypeProperties() == null ? null : this.innerTypeProperties().clusterSshUsername();
     }
 
     /**
-     * Set the clusterSshUserName property: The username to SSH remotely connect to cluster’s node (for Linux). Type:
+     * Set the clusterSshUsername property: The username to SSH remotely connect to cluster’s node (for Linux). Type:
      * string (or Expression with resultType string).
      * 
-     * @param clusterSshUserName the clusterSshUserName value to set.
+     * @param clusterSshUsername the clusterSshUsername value to set.
      * @return the HDInsightOnDemandLinkedService object itself.
      */
-    public HDInsightOnDemandLinkedService withClusterSshUserName(Object clusterSshUserName) {
+    public HDInsightOnDemandLinkedService withClusterSshUsername(Object clusterSshUsername) {
         if (this.innerTypeProperties() == null) {
             this.innerTypeProperties = new HDInsightOnDemandLinkedServiceTypeProperties();
         }
-        this.innerTypeProperties().withClusterSshUserName(clusterSshUserName);
+        this.innerTypeProperties().withClusterSshUsername(clusterSshUsername);
         return this;
     }
 

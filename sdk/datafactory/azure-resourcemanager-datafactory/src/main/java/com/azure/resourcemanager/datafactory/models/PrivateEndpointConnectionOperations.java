@@ -4,14 +4,13 @@
 
 package com.azure.resourcemanager.datafactory.models;
 
-import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.Response;
 import com.azure.core.util.Context;
 
 /**
- * Resource collection API of PrivateEndpointConnectionResources.
+ * Resource collection API of PrivateEndpointConnectionOperations.
  */
-public interface PrivateEndpointConnectionResources {
+public interface PrivateEndpointConnectionOperations {
     /**
      * Gets a private endpoint connection.
      * 
@@ -69,32 +68,6 @@ public interface PrivateEndpointConnectionResources {
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      */
     void delete(String resourceGroupName, String factoryName, String privateEndpointConnectionName);
-
-    /**
-     * Lists Private endpoint connections.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param factoryName The factory name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws com.azure.core.management.exception.ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of linked service resources as paginated response with {@link PagedIterable}.
-     */
-    PagedIterable<PrivateEndpointConnectionResource> listByFactory(String resourceGroupName, String factoryName);
-
-    /**
-     * Lists Private endpoint connections.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param factoryName The factory name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws com.azure.core.management.exception.ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of linked service resources as paginated response with {@link PagedIterable}.
-     */
-    PagedIterable<PrivateEndpointConnectionResource> listByFactory(String resourceGroupName, String factoryName,
-        Context context);
 
     /**
      * Gets a private endpoint connection.

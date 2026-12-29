@@ -128,27 +128,27 @@ public final class CommonDataServiceForAppsLinkedService extends LinkedService {
     }
 
     /**
-     * Get the hostName property: The host name of the on-premises Common Data Service for Apps server. The property is
+     * Get the hostname property: The host name of the on-premises Common Data Service for Apps server. The property is
      * required for on-prem and not allowed for online. Type: string (or Expression with resultType string).
      * 
-     * @return the hostName value.
+     * @return the hostname value.
      */
-    public Object hostName() {
-        return this.innerTypeProperties() == null ? null : this.innerTypeProperties().hostName();
+    public Object hostname() {
+        return this.innerTypeProperties() == null ? null : this.innerTypeProperties().hostname();
     }
 
     /**
-     * Set the hostName property: The host name of the on-premises Common Data Service for Apps server. The property is
+     * Set the hostname property: The host name of the on-premises Common Data Service for Apps server. The property is
      * required for on-prem and not allowed for online. Type: string (or Expression with resultType string).
      * 
-     * @param hostName the hostName value to set.
+     * @param hostname the hostname value to set.
      * @return the CommonDataServiceForAppsLinkedService object itself.
      */
-    public CommonDataServiceForAppsLinkedService withHostName(Object hostName) {
+    public CommonDataServiceForAppsLinkedService withHostname(Object hostname) {
         if (this.innerTypeProperties() == null) {
             this.innerTypeProperties = new CommonDataServiceForAppsLinkedServiceTypeProperties();
         }
-        this.innerTypeProperties().withHostName(hostName);
+        this.innerTypeProperties().withHostname(hostname);
         return this;
     }
 

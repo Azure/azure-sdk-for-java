@@ -34,7 +34,7 @@ public final class AzureSqlDWLinkedServiceTypeProperties extends SqlServerBaseLi
     /*
      * The user name to be used when connecting to server. Type: string (or Expression with resultType string).
      */
-    private Object userName;
+    private Object username;
 
     /*
      * The Azure key vault secret reference of password in connection string.
@@ -140,24 +140,24 @@ public final class AzureSqlDWLinkedServiceTypeProperties extends SqlServerBaseLi
     }
 
     /**
-     * Get the userName property: The user name to be used when connecting to server. Type: string (or Expression with
+     * Get the username property: The user name to be used when connecting to server. Type: string (or Expression with
      * resultType string).
      * 
-     * @return the userName value.
+     * @return the username value.
      */
-    public Object userName() {
-        return this.userName;
+    public Object username() {
+        return this.username;
     }
 
     /**
-     * Set the userName property: The user name to be used when connecting to server. Type: string (or Expression with
+     * Set the username property: The user name to be used when connecting to server. Type: string (or Expression with
      * resultType string).
      * 
-     * @param userName the userName value to set.
+     * @param username the username value to set.
      * @return the AzureSqlDWLinkedServiceTypeProperties object itself.
      */
-    public AzureSqlDWLinkedServiceTypeProperties withUserName(Object userName) {
-        this.userName = userName;
+    public AzureSqlDWLinkedServiceTypeProperties withUsername(Object username) {
+        this.username = username;
         return this;
     }
 
@@ -404,8 +404,8 @@ public final class AzureSqlDWLinkedServiceTypeProperties extends SqlServerBaseLi
      * {@inheritDoc}
      */
     @Override
-    public AzureSqlDWLinkedServiceTypeProperties withHostNameInCertificate(Object hostNameInCertificate) {
-        super.withHostNameInCertificate(hostNameInCertificate);
+    public AzureSqlDWLinkedServiceTypeProperties withHostnameInCertificate(Object hostnameInCertificate) {
+        super.withHostnameInCertificate(hostnameInCertificate);
         return this;
     }
 
@@ -553,8 +553,8 @@ public final class AzureSqlDWLinkedServiceTypeProperties extends SqlServerBaseLi
         if (trustServerCertificate() != null) {
             jsonWriter.writeUntypedField("trustServerCertificate", trustServerCertificate());
         }
-        if (hostNameInCertificate() != null) {
-            jsonWriter.writeUntypedField("hostNameInCertificate", hostNameInCertificate());
+        if (hostnameInCertificate() != null) {
+            jsonWriter.writeUntypedField("hostNameInCertificate", hostnameInCertificate());
         }
         if (applicationIntent() != null) {
             jsonWriter.writeUntypedField("applicationIntent", applicationIntent());
@@ -603,8 +603,8 @@ public final class AzureSqlDWLinkedServiceTypeProperties extends SqlServerBaseLi
         }
         jsonWriter.writeStringField("authenticationType",
             this.authenticationType == null ? null : this.authenticationType.toString());
-        if (this.userName != null) {
-            jsonWriter.writeUntypedField("userName", this.userName);
+        if (this.username != null) {
+            jsonWriter.writeUntypedField("userName", this.username);
         }
         jsonWriter.writeJsonField("password", this.password);
         if (this.servicePrincipalId != null) {
@@ -651,7 +651,7 @@ public final class AzureSqlDWLinkedServiceTypeProperties extends SqlServerBaseLi
                 } else if ("trustServerCertificate".equals(fieldName)) {
                     deserializedAzureSqlDWLinkedServiceTypeProperties.withTrustServerCertificate(reader.readUntyped());
                 } else if ("hostNameInCertificate".equals(fieldName)) {
-                    deserializedAzureSqlDWLinkedServiceTypeProperties.withHostNameInCertificate(reader.readUntyped());
+                    deserializedAzureSqlDWLinkedServiceTypeProperties.withHostnameInCertificate(reader.readUntyped());
                 } else if ("applicationIntent".equals(fieldName)) {
                     deserializedAzureSqlDWLinkedServiceTypeProperties.withApplicationIntent(reader.readUntyped());
                 } else if ("connectTimeout".equals(fieldName)) {
@@ -687,7 +687,7 @@ public final class AzureSqlDWLinkedServiceTypeProperties extends SqlServerBaseLi
                     deserializedAzureSqlDWLinkedServiceTypeProperties.authenticationType
                         = AzureSqlDWAuthenticationType.fromString(reader.getString());
                 } else if ("userName".equals(fieldName)) {
-                    deserializedAzureSqlDWLinkedServiceTypeProperties.userName = reader.readUntyped();
+                    deserializedAzureSqlDWLinkedServiceTypeProperties.username = reader.readUntyped();
                 } else if ("password".equals(fieldName)) {
                     deserializedAzureSqlDWLinkedServiceTypeProperties.password
                         = AzureKeyVaultSecretReference.fromJson(reader);

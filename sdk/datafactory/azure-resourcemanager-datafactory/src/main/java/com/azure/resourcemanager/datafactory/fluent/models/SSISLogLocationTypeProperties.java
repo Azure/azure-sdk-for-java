@@ -8,18 +8,18 @@ import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
 import com.azure.json.JsonWriter;
-import com.azure.resourcemanager.datafactory.models.SSISAccessCredential;
+import com.azure.resourcemanager.datafactory.models.SsisAccessCredential;
 import java.io.IOException;
 
 /**
  * SSIS package execution log location properties.
  */
 @Fluent
-public final class SSISLogLocationTypeProperties implements JsonSerializable<SSISLogLocationTypeProperties> {
+public final class SsisLogLocationTypeProperties implements JsonSerializable<SsisLogLocationTypeProperties> {
     /*
      * The package execution log access credential.
      */
-    private SSISAccessCredential accessCredential;
+    private SsisAccessCredential accessCredential;
 
     /*
      * Specifies the interval to refresh log. The default interval is 5 minutes. Type: string (or Expression with
@@ -28,9 +28,9 @@ public final class SSISLogLocationTypeProperties implements JsonSerializable<SSI
     private Object logRefreshInterval;
 
     /**
-     * Creates an instance of SSISLogLocationTypeProperties class.
+     * Creates an instance of SsisLogLocationTypeProperties class.
      */
-    public SSISLogLocationTypeProperties() {
+    public SsisLogLocationTypeProperties() {
     }
 
     /**
@@ -38,7 +38,7 @@ public final class SSISLogLocationTypeProperties implements JsonSerializable<SSI
      * 
      * @return the accessCredential value.
      */
-    public SSISAccessCredential accessCredential() {
+    public SsisAccessCredential accessCredential() {
         return this.accessCredential;
     }
 
@@ -46,9 +46,9 @@ public final class SSISLogLocationTypeProperties implements JsonSerializable<SSI
      * Set the accessCredential property: The package execution log access credential.
      * 
      * @param accessCredential the accessCredential value to set.
-     * @return the SSISLogLocationTypeProperties object itself.
+     * @return the SsisLogLocationTypeProperties object itself.
      */
-    public SSISLogLocationTypeProperties withAccessCredential(SSISAccessCredential accessCredential) {
+    public SsisLogLocationTypeProperties withAccessCredential(SsisAccessCredential accessCredential) {
         this.accessCredential = accessCredential;
         return this;
     }
@@ -70,9 +70,9 @@ public final class SSISLogLocationTypeProperties implements JsonSerializable<SSI
      * ((\d+)\.)?(\d\d):(60|([0-5][0-9])):(60|([0-5][0-9])).
      * 
      * @param logRefreshInterval the logRefreshInterval value to set.
-     * @return the SSISLogLocationTypeProperties object itself.
+     * @return the SsisLogLocationTypeProperties object itself.
      */
-    public SSISLogLocationTypeProperties withLogRefreshInterval(Object logRefreshInterval) {
+    public SsisLogLocationTypeProperties withLogRefreshInterval(Object logRefreshInterval) {
         this.logRefreshInterval = logRefreshInterval;
         return this;
     }
@@ -91,20 +91,20 @@ public final class SSISLogLocationTypeProperties implements JsonSerializable<SSI
     }
 
     /**
-     * Reads an instance of SSISLogLocationTypeProperties from the JsonReader.
+     * Reads an instance of SsisLogLocationTypeProperties from the JsonReader.
      * 
      * @param jsonReader The JsonReader being read.
-     * @return An instance of SSISLogLocationTypeProperties if the JsonReader was pointing to an instance of it, or null
+     * @return An instance of SsisLogLocationTypeProperties if the JsonReader was pointing to an instance of it, or null
      * if it was pointing to JSON null.
-     * @throws IOException If an error occurs while reading the SSISLogLocationTypeProperties.
+     * @throws IOException If an error occurs while reading the SsisLogLocationTypeProperties.
      */
-    public static SSISLogLocationTypeProperties fromJson(JsonReader jsonReader) throws IOException {
+    public static SsisLogLocationTypeProperties fromJson(JsonReader jsonReader) throws IOException {
         return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
-            SSISLogLocationTypeProperties::new, (deserializedSSISLogLocationTypeProperties, fieldName, reader) -> {
+            SsisLogLocationTypeProperties::new, (deserializedSsisLogLocationTypeProperties, fieldName, reader) -> {
                 if ("accessCredential".equals(fieldName)) {
-                    deserializedSSISLogLocationTypeProperties.accessCredential = SSISAccessCredential.fromJson(reader);
+                    deserializedSsisLogLocationTypeProperties.accessCredential = SsisAccessCredential.fromJson(reader);
                 } else if ("logRefreshInterval".equals(fieldName)) {
-                    deserializedSSISLogLocationTypeProperties.logRefreshInterval = reader.readUntyped();
+                    deserializedSsisLogLocationTypeProperties.logRefreshInterval = reader.readUntyped();
                 } else {
                     reader.skipChildren();
                 }

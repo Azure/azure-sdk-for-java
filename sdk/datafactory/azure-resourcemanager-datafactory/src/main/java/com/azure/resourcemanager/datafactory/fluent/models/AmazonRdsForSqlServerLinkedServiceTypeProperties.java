@@ -32,7 +32,7 @@ public final class AmazonRdsForSqlServerLinkedServiceTypeProperties extends SqlS
     /*
      * The on-premises Windows authentication user name. Type: string (or Expression with resultType string).
      */
-    private Object userName;
+    private Object username;
 
     /*
      * The on-premises Windows authentication password.
@@ -100,24 +100,24 @@ public final class AmazonRdsForSqlServerLinkedServiceTypeProperties extends SqlS
     }
 
     /**
-     * Get the userName property: The on-premises Windows authentication user name. Type: string (or Expression with
+     * Get the username property: The on-premises Windows authentication user name. Type: string (or Expression with
      * resultType string).
      * 
-     * @return the userName value.
+     * @return the username value.
      */
-    public Object userName() {
-        return this.userName;
+    public Object username() {
+        return this.username;
     }
 
     /**
-     * Set the userName property: The on-premises Windows authentication user name. Type: string (or Expression with
+     * Set the username property: The on-premises Windows authentication user name. Type: string (or Expression with
      * resultType string).
      * 
-     * @param userName the userName value to set.
+     * @param username the username value to set.
      * @return the AmazonRdsForSqlServerLinkedServiceTypeProperties object itself.
      */
-    public AmazonRdsForSqlServerLinkedServiceTypeProperties withUserName(Object userName) {
-        this.userName = userName;
+    public AmazonRdsForSqlServerLinkedServiceTypeProperties withUsername(Object username) {
+        this.username = username;
         return this;
     }
 
@@ -224,8 +224,8 @@ public final class AmazonRdsForSqlServerLinkedServiceTypeProperties extends SqlS
      * {@inheritDoc}
      */
     @Override
-    public AmazonRdsForSqlServerLinkedServiceTypeProperties withHostNameInCertificate(Object hostNameInCertificate) {
-        super.withHostNameInCertificate(hostNameInCertificate);
+    public AmazonRdsForSqlServerLinkedServiceTypeProperties withHostnameInCertificate(Object hostnameInCertificate) {
+        super.withHostnameInCertificate(hostnameInCertificate);
         return this;
     }
 
@@ -374,8 +374,8 @@ public final class AmazonRdsForSqlServerLinkedServiceTypeProperties extends SqlS
         if (trustServerCertificate() != null) {
             jsonWriter.writeUntypedField("trustServerCertificate", trustServerCertificate());
         }
-        if (hostNameInCertificate() != null) {
-            jsonWriter.writeUntypedField("hostNameInCertificate", hostNameInCertificate());
+        if (hostnameInCertificate() != null) {
+            jsonWriter.writeUntypedField("hostNameInCertificate", hostnameInCertificate());
         }
         if (applicationIntent() != null) {
             jsonWriter.writeUntypedField("applicationIntent", applicationIntent());
@@ -424,8 +424,8 @@ public final class AmazonRdsForSqlServerLinkedServiceTypeProperties extends SqlS
         }
         jsonWriter.writeStringField("authenticationType",
             this.authenticationType == null ? null : this.authenticationType.toString());
-        if (this.userName != null) {
-            jsonWriter.writeUntypedField("userName", this.userName);
+        if (this.username != null) {
+            jsonWriter.writeUntypedField("userName", this.username);
         }
         jsonWriter.writeJsonField("password", this.password);
         jsonWriter.writeStringField("encryptedCredential", this.encryptedCredential);
@@ -460,7 +460,7 @@ public final class AmazonRdsForSqlServerLinkedServiceTypeProperties extends SqlS
                         .withTrustServerCertificate(reader.readUntyped());
                 } else if ("hostNameInCertificate".equals(fieldName)) {
                     deserializedAmazonRdsForSqlServerLinkedServiceTypeProperties
-                        .withHostNameInCertificate(reader.readUntyped());
+                        .withHostnameInCertificate(reader.readUntyped());
                 } else if ("applicationIntent".equals(fieldName)) {
                     deserializedAmazonRdsForSqlServerLinkedServiceTypeProperties
                         .withApplicationIntent(reader.readUntyped());
@@ -506,7 +506,7 @@ public final class AmazonRdsForSqlServerLinkedServiceTypeProperties extends SqlS
                     deserializedAmazonRdsForSqlServerLinkedServiceTypeProperties.authenticationType
                         = AmazonRdsForSqlAuthenticationType.fromString(reader.getString());
                 } else if ("userName".equals(fieldName)) {
-                    deserializedAmazonRdsForSqlServerLinkedServiceTypeProperties.userName = reader.readUntyped();
+                    deserializedAmazonRdsForSqlServerLinkedServiceTypeProperties.username = reader.readUntyped();
                 } else if ("password".equals(fieldName)) {
                     deserializedAmazonRdsForSqlServerLinkedServiceTypeProperties.password = SecretBase.fromJson(reader);
                 } else if ("encryptedCredential".equals(fieldName)) {

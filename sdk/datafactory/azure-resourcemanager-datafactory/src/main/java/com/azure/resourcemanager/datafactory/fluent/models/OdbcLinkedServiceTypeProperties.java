@@ -37,7 +37,7 @@ public final class OdbcLinkedServiceTypeProperties implements JsonSerializable<O
     /*
      * User name for Basic authentication. Type: string (or Expression with resultType string).
      */
-    private Object userName;
+    private Object username;
 
     /*
      * Password for Basic authentication.
@@ -125,24 +125,24 @@ public final class OdbcLinkedServiceTypeProperties implements JsonSerializable<O
     }
 
     /**
-     * Get the userName property: User name for Basic authentication. Type: string (or Expression with resultType
+     * Get the username property: User name for Basic authentication. Type: string (or Expression with resultType
      * string).
      * 
-     * @return the userName value.
+     * @return the username value.
      */
-    public Object userName() {
-        return this.userName;
+    public Object username() {
+        return this.username;
     }
 
     /**
-     * Set the userName property: User name for Basic authentication. Type: string (or Expression with resultType
+     * Set the username property: User name for Basic authentication. Type: string (or Expression with resultType
      * string).
      * 
-     * @param userName the userName value to set.
+     * @param username the username value to set.
      * @return the OdbcLinkedServiceTypeProperties object itself.
      */
-    public OdbcLinkedServiceTypeProperties withUserName(Object userName) {
-        this.userName = userName;
+    public OdbcLinkedServiceTypeProperties withUsername(Object username) {
+        this.username = username;
         return this;
     }
 
@@ -199,8 +199,8 @@ public final class OdbcLinkedServiceTypeProperties implements JsonSerializable<O
             jsonWriter.writeUntypedField("authenticationType", this.authenticationType);
         }
         jsonWriter.writeJsonField("credential", this.credential);
-        if (this.userName != null) {
-            jsonWriter.writeUntypedField("userName", this.userName);
+        if (this.username != null) {
+            jsonWriter.writeUntypedField("userName", this.username);
         }
         jsonWriter.writeJsonField("password", this.password);
         jsonWriter.writeStringField("encryptedCredential", this.encryptedCredential);
@@ -231,7 +231,7 @@ public final class OdbcLinkedServiceTypeProperties implements JsonSerializable<O
                 } else if ("credential".equals(fieldName)) {
                     deserializedOdbcLinkedServiceTypeProperties.credential = SecretBase.fromJson(reader);
                 } else if ("userName".equals(fieldName)) {
-                    deserializedOdbcLinkedServiceTypeProperties.userName = reader.readUntyped();
+                    deserializedOdbcLinkedServiceTypeProperties.username = reader.readUntyped();
                 } else if ("password".equals(fieldName)) {
                     deserializedOdbcLinkedServiceTypeProperties.password = SecretBase.fromJson(reader);
                 } else if ("encryptedCredential".equals(fieldName)) {

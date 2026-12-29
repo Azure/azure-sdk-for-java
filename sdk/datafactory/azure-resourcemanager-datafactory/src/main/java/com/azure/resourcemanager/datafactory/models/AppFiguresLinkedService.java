@@ -100,27 +100,27 @@ public final class AppFiguresLinkedService extends LinkedService {
     }
 
     /**
-     * Get the userName property: The username of the Appfigures source. Type: string (or Expression with resultType
+     * Get the username property: The username of the Appfigures source. Type: string (or Expression with resultType
      * string).
      * 
-     * @return the userName value.
+     * @return the username value.
      */
-    public Object userName() {
-        return this.innerTypeProperties() == null ? null : this.innerTypeProperties().userName();
+    public Object username() {
+        return this.innerTypeProperties() == null ? null : this.innerTypeProperties().username();
     }
 
     /**
-     * Set the userName property: The username of the Appfigures source. Type: string (or Expression with resultType
+     * Set the username property: The username of the Appfigures source. Type: string (or Expression with resultType
      * string).
      * 
-     * @param userName the userName value to set.
+     * @param username the username value to set.
      * @return the AppFiguresLinkedService object itself.
      */
-    public AppFiguresLinkedService withUserName(Object userName) {
+    public AppFiguresLinkedService withUsername(Object username) {
         if (this.innerTypeProperties() == null) {
             this.innerTypeProperties = new AppFiguresLinkedServiceTypeProperties();
         }
-        this.innerTypeProperties().withUserName(userName);
+        this.innerTypeProperties().withUsername(username);
         return this;
     }
 

@@ -146,25 +146,25 @@ public final class ODataLinkedService extends LinkedService {
     }
 
     /**
-     * Get the userName property: User name of the OData service. Type: string (or Expression with resultType string).
+     * Get the username property: User name of the OData service. Type: string (or Expression with resultType string).
      * 
-     * @return the userName value.
+     * @return the username value.
      */
-    public Object userName() {
-        return this.innerTypeProperties() == null ? null : this.innerTypeProperties().userName();
+    public Object username() {
+        return this.innerTypeProperties() == null ? null : this.innerTypeProperties().username();
     }
 
     /**
-     * Set the userName property: User name of the OData service. Type: string (or Expression with resultType string).
+     * Set the username property: User name of the OData service. Type: string (or Expression with resultType string).
      * 
-     * @param userName the userName value to set.
+     * @param username the username value to set.
      * @return the ODataLinkedService object itself.
      */
-    public ODataLinkedService withUserName(Object userName) {
+    public ODataLinkedService withUsername(Object username) {
         if (this.innerTypeProperties() == null) {
             this.innerTypeProperties = new ODataLinkedServiceTypeProperties();
         }
-        this.innerTypeProperties().withUserName(userName);
+        this.innerTypeProperties().withUsername(username);
         return this;
     }
 

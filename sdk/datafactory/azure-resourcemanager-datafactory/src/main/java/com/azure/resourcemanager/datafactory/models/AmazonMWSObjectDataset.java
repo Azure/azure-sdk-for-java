@@ -18,7 +18,7 @@ import java.util.Map;
  * Amazon Marketplace Web Service dataset.
  */
 @Fluent
-public final class AmazonMWSObjectDataset extends Dataset {
+public final class AmazonMwsObjectDataset extends Dataset {
     /*
      * Type of dataset.
      */
@@ -30,9 +30,9 @@ public final class AmazonMWSObjectDataset extends Dataset {
     private GenericDatasetTypeProperties innerTypeProperties;
 
     /**
-     * Creates an instance of AmazonMWSObjectDataset class.
+     * Creates an instance of AmazonMwsObjectDataset class.
      */
-    public AmazonMWSObjectDataset() {
+    public AmazonMwsObjectDataset() {
     }
 
     /**
@@ -58,7 +58,7 @@ public final class AmazonMWSObjectDataset extends Dataset {
      * {@inheritDoc}
      */
     @Override
-    public AmazonMWSObjectDataset withDescription(String description) {
+    public AmazonMwsObjectDataset withDescription(String description) {
         super.withDescription(description);
         return this;
     }
@@ -67,7 +67,7 @@ public final class AmazonMWSObjectDataset extends Dataset {
      * {@inheritDoc}
      */
     @Override
-    public AmazonMWSObjectDataset withStructure(Object structure) {
+    public AmazonMwsObjectDataset withStructure(Object structure) {
         super.withStructure(structure);
         return this;
     }
@@ -76,7 +76,7 @@ public final class AmazonMWSObjectDataset extends Dataset {
      * {@inheritDoc}
      */
     @Override
-    public AmazonMWSObjectDataset withSchema(Object schema) {
+    public AmazonMwsObjectDataset withSchema(Object schema) {
         super.withSchema(schema);
         return this;
     }
@@ -85,7 +85,7 @@ public final class AmazonMWSObjectDataset extends Dataset {
      * {@inheritDoc}
      */
     @Override
-    public AmazonMWSObjectDataset withLinkedServiceName(LinkedServiceReference linkedServiceName) {
+    public AmazonMwsObjectDataset withLinkedServiceName(LinkedServiceReference linkedServiceName) {
         super.withLinkedServiceName(linkedServiceName);
         return this;
     }
@@ -94,7 +94,7 @@ public final class AmazonMWSObjectDataset extends Dataset {
      * {@inheritDoc}
      */
     @Override
-    public AmazonMWSObjectDataset withParameters(Map<String, ParameterSpecification> parameters) {
+    public AmazonMwsObjectDataset withParameters(Map<String, ParameterSpecification> parameters) {
         super.withParameters(parameters);
         return this;
     }
@@ -103,7 +103,7 @@ public final class AmazonMWSObjectDataset extends Dataset {
      * {@inheritDoc}
      */
     @Override
-    public AmazonMWSObjectDataset withAnnotations(List<Object> annotations) {
+    public AmazonMwsObjectDataset withAnnotations(List<Object> annotations) {
         super.withAnnotations(annotations);
         return this;
     }
@@ -112,7 +112,7 @@ public final class AmazonMWSObjectDataset extends Dataset {
      * {@inheritDoc}
      */
     @Override
-    public AmazonMWSObjectDataset withFolder(DatasetFolder folder) {
+    public AmazonMwsObjectDataset withFolder(DatasetFolder folder) {
         super.withFolder(folder);
         return this;
     }
@@ -130,9 +130,9 @@ public final class AmazonMWSObjectDataset extends Dataset {
      * Set the tableName property: The table name. Type: string (or Expression with resultType string).
      * 
      * @param tableName the tableName value to set.
-     * @return the AmazonMWSObjectDataset object itself.
+     * @return the AmazonMwsObjectDataset object itself.
      */
-    public AmazonMWSObjectDataset withTableName(Object tableName) {
+    public AmazonMwsObjectDataset withTableName(Object tableName) {
         if (this.innerTypeProperties() == null) {
             this.innerTypeProperties = new GenericDatasetTypeProperties();
         }
@@ -168,43 +168,43 @@ public final class AmazonMWSObjectDataset extends Dataset {
     }
 
     /**
-     * Reads an instance of AmazonMWSObjectDataset from the JsonReader.
+     * Reads an instance of AmazonMwsObjectDataset from the JsonReader.
      * 
      * @param jsonReader The JsonReader being read.
-     * @return An instance of AmazonMWSObjectDataset if the JsonReader was pointing to an instance of it, or null if it
+     * @return An instance of AmazonMwsObjectDataset if the JsonReader was pointing to an instance of it, or null if it
      * was pointing to JSON null.
      * @throws IllegalStateException If the deserialized JSON object was missing any required properties.
-     * @throws IOException If an error occurs while reading the AmazonMWSObjectDataset.
+     * @throws IOException If an error occurs while reading the AmazonMwsObjectDataset.
      */
-    public static AmazonMWSObjectDataset fromJson(JsonReader jsonReader) throws IOException {
+    public static AmazonMwsObjectDataset fromJson(JsonReader jsonReader) throws IOException {
         return jsonReader.readObject(reader -> {
-            AmazonMWSObjectDataset deserializedAmazonMWSObjectDataset = new AmazonMWSObjectDataset();
+            AmazonMwsObjectDataset deserializedAmazonMwsObjectDataset = new AmazonMwsObjectDataset();
             Map<String, Object> additionalProperties = null;
             while (reader.nextToken() != JsonToken.END_OBJECT) {
                 String fieldName = reader.getFieldName();
                 reader.nextToken();
 
                 if ("linkedServiceName".equals(fieldName)) {
-                    deserializedAmazonMWSObjectDataset.withLinkedServiceName(LinkedServiceReference.fromJson(reader));
+                    deserializedAmazonMwsObjectDataset.withLinkedServiceName(LinkedServiceReference.fromJson(reader));
                 } else if ("description".equals(fieldName)) {
-                    deserializedAmazonMWSObjectDataset.withDescription(reader.getString());
+                    deserializedAmazonMwsObjectDataset.withDescription(reader.getString());
                 } else if ("structure".equals(fieldName)) {
-                    deserializedAmazonMWSObjectDataset.withStructure(reader.readUntyped());
+                    deserializedAmazonMwsObjectDataset.withStructure(reader.readUntyped());
                 } else if ("schema".equals(fieldName)) {
-                    deserializedAmazonMWSObjectDataset.withSchema(reader.readUntyped());
+                    deserializedAmazonMwsObjectDataset.withSchema(reader.readUntyped());
                 } else if ("parameters".equals(fieldName)) {
                     Map<String, ParameterSpecification> parameters
                         = reader.readMap(reader1 -> ParameterSpecification.fromJson(reader1));
-                    deserializedAmazonMWSObjectDataset.withParameters(parameters);
+                    deserializedAmazonMwsObjectDataset.withParameters(parameters);
                 } else if ("annotations".equals(fieldName)) {
                     List<Object> annotations = reader.readArray(reader1 -> reader1.readUntyped());
-                    deserializedAmazonMWSObjectDataset.withAnnotations(annotations);
+                    deserializedAmazonMwsObjectDataset.withAnnotations(annotations);
                 } else if ("folder".equals(fieldName)) {
-                    deserializedAmazonMWSObjectDataset.withFolder(DatasetFolder.fromJson(reader));
+                    deserializedAmazonMwsObjectDataset.withFolder(DatasetFolder.fromJson(reader));
                 } else if ("type".equals(fieldName)) {
-                    deserializedAmazonMWSObjectDataset.type = reader.getString();
+                    deserializedAmazonMwsObjectDataset.type = reader.getString();
                 } else if ("typeProperties".equals(fieldName)) {
-                    deserializedAmazonMWSObjectDataset.innerTypeProperties
+                    deserializedAmazonMwsObjectDataset.innerTypeProperties
                         = GenericDatasetTypeProperties.fromJson(reader);
                 } else {
                     if (additionalProperties == null) {
@@ -214,9 +214,9 @@ public final class AmazonMWSObjectDataset extends Dataset {
                     additionalProperties.put(fieldName, reader.readUntyped());
                 }
             }
-            deserializedAmazonMWSObjectDataset.withAdditionalProperties(additionalProperties);
+            deserializedAmazonMwsObjectDataset.withAdditionalProperties(additionalProperties);
 
-            return deserializedAmazonMWSObjectDataset;
+            return deserializedAmazonMwsObjectDataset;
         });
     }
 }

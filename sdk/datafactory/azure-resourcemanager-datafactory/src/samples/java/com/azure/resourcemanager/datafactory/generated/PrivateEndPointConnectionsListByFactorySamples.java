@@ -5,9 +5,9 @@
 package com.azure.resourcemanager.datafactory.generated;
 
 /**
- * Samples for PrivateEndpointConnectionResources ListByFactory.
+ * Samples for PrivateEndPointConnections ListByFactory.
  */
-public final class PrivateEndpointConnectionResourcesListByFactorySamples {
+public final class PrivateEndPointConnectionsListByFactorySamples {
     /*
      * x-ms-original-file: 2018-06-01/PrivateEndPointConnections_ListByFactory.json
      */
@@ -18,7 +18,7 @@ public final class PrivateEndpointConnectionResourcesListByFactorySamples {
      */
     public static void
         privateEndPointConnectionsListByFactory(com.azure.resourcemanager.datafactory.DataFactoryManager manager) {
-        manager.privateEndpointConnectionResources()
+        manager.privateEndPointConnections()
             .listByFactory("exampleResourceGroup", "exampleFactoryName", com.azure.core.util.Context.NONE);
     }
 }

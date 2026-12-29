@@ -8,7 +8,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
-import com.azure.resourcemanager.datafactory.fluent.models.DataLakeAnalyticsUSQLActivityTypeProperties;
+import com.azure.resourcemanager.datafactory.fluent.models.DataLakeAnalyticsUsqlActivityTypeProperties;
 import java.io.IOException;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -18,7 +18,7 @@ import java.util.Map;
  * Data Lake Analytics U-SQL activity.
  */
 @Fluent
-public final class DataLakeAnalyticsUSQLActivity extends ExecutionActivity {
+public final class DataLakeAnalyticsUsqlActivity extends ExecutionActivity {
     /*
      * The type property.
      */
@@ -27,13 +27,13 @@ public final class DataLakeAnalyticsUSQLActivity extends ExecutionActivity {
     /*
      * Data Lake Analytics U-SQL activity properties.
      */
-    private DataLakeAnalyticsUSQLActivityTypeProperties innerTypeProperties
-        = new DataLakeAnalyticsUSQLActivityTypeProperties();
+    private DataLakeAnalyticsUsqlActivityTypeProperties innerTypeProperties
+        = new DataLakeAnalyticsUsqlActivityTypeProperties();
 
     /**
-     * Creates an instance of DataLakeAnalyticsUSQLActivity class.
+     * Creates an instance of DataLakeAnalyticsUsqlActivity class.
      */
-    public DataLakeAnalyticsUSQLActivity() {
+    public DataLakeAnalyticsUsqlActivity() {
     }
 
     /**
@@ -51,7 +51,7 @@ public final class DataLakeAnalyticsUSQLActivity extends ExecutionActivity {
      * 
      * @return the innerTypeProperties value.
      */
-    DataLakeAnalyticsUSQLActivityTypeProperties innerTypeProperties() {
+    DataLakeAnalyticsUsqlActivityTypeProperties innerTypeProperties() {
         return this.innerTypeProperties;
     }
 
@@ -59,7 +59,7 @@ public final class DataLakeAnalyticsUSQLActivity extends ExecutionActivity {
      * {@inheritDoc}
      */
     @Override
-    public DataLakeAnalyticsUSQLActivity withLinkedServiceName(LinkedServiceReference linkedServiceName) {
+    public DataLakeAnalyticsUsqlActivity withLinkedServiceName(LinkedServiceReference linkedServiceName) {
         super.withLinkedServiceName(linkedServiceName);
         return this;
     }
@@ -68,7 +68,7 @@ public final class DataLakeAnalyticsUSQLActivity extends ExecutionActivity {
      * {@inheritDoc}
      */
     @Override
-    public DataLakeAnalyticsUSQLActivity withPolicy(ActivityPolicy policy) {
+    public DataLakeAnalyticsUsqlActivity withPolicy(ActivityPolicy policy) {
         super.withPolicy(policy);
         return this;
     }
@@ -77,7 +77,7 @@ public final class DataLakeAnalyticsUSQLActivity extends ExecutionActivity {
      * {@inheritDoc}
      */
     @Override
-    public DataLakeAnalyticsUSQLActivity withName(String name) {
+    public DataLakeAnalyticsUsqlActivity withName(String name) {
         super.withName(name);
         return this;
     }
@@ -86,7 +86,7 @@ public final class DataLakeAnalyticsUSQLActivity extends ExecutionActivity {
      * {@inheritDoc}
      */
     @Override
-    public DataLakeAnalyticsUSQLActivity withDescription(String description) {
+    public DataLakeAnalyticsUsqlActivity withDescription(String description) {
         super.withDescription(description);
         return this;
     }
@@ -95,7 +95,7 @@ public final class DataLakeAnalyticsUSQLActivity extends ExecutionActivity {
      * {@inheritDoc}
      */
     @Override
-    public DataLakeAnalyticsUSQLActivity withState(ActivityState state) {
+    public DataLakeAnalyticsUsqlActivity withState(ActivityState state) {
         super.withState(state);
         return this;
     }
@@ -104,7 +104,7 @@ public final class DataLakeAnalyticsUSQLActivity extends ExecutionActivity {
      * {@inheritDoc}
      */
     @Override
-    public DataLakeAnalyticsUSQLActivity withOnInactiveMarkAs(ActivityOnInactiveMarkAs onInactiveMarkAs) {
+    public DataLakeAnalyticsUsqlActivity withOnInactiveMarkAs(ActivityOnInactiveMarkAs onInactiveMarkAs) {
         super.withOnInactiveMarkAs(onInactiveMarkAs);
         return this;
     }
@@ -113,7 +113,7 @@ public final class DataLakeAnalyticsUSQLActivity extends ExecutionActivity {
      * {@inheritDoc}
      */
     @Override
-    public DataLakeAnalyticsUSQLActivity withDependsOn(List<ActivityDependency> dependsOn) {
+    public DataLakeAnalyticsUsqlActivity withDependsOn(List<ActivityDependency> dependsOn) {
         super.withDependsOn(dependsOn);
         return this;
     }
@@ -122,7 +122,7 @@ public final class DataLakeAnalyticsUSQLActivity extends ExecutionActivity {
      * {@inheritDoc}
      */
     @Override
-    public DataLakeAnalyticsUSQLActivity withUserProperties(List<UserProperty> userProperties) {
+    public DataLakeAnalyticsUsqlActivity withUserProperties(List<UserProperty> userProperties) {
         super.withUserProperties(userProperties);
         return this;
     }
@@ -142,11 +142,11 @@ public final class DataLakeAnalyticsUSQLActivity extends ExecutionActivity {
      * Expression with resultType string).
      * 
      * @param scriptPath the scriptPath value to set.
-     * @return the DataLakeAnalyticsUSQLActivity object itself.
+     * @return the DataLakeAnalyticsUsqlActivity object itself.
      */
-    public DataLakeAnalyticsUSQLActivity withScriptPath(Object scriptPath) {
+    public DataLakeAnalyticsUsqlActivity withScriptPath(Object scriptPath) {
         if (this.innerTypeProperties() == null) {
-            this.innerTypeProperties = new DataLakeAnalyticsUSQLActivityTypeProperties();
+            this.innerTypeProperties = new DataLakeAnalyticsUsqlActivityTypeProperties();
         }
         this.innerTypeProperties().withScriptPath(scriptPath);
         return this;
@@ -165,11 +165,11 @@ public final class DataLakeAnalyticsUSQLActivity extends ExecutionActivity {
      * Set the scriptLinkedService property: Script linked service reference.
      * 
      * @param scriptLinkedService the scriptLinkedService value to set.
-     * @return the DataLakeAnalyticsUSQLActivity object itself.
+     * @return the DataLakeAnalyticsUsqlActivity object itself.
      */
-    public DataLakeAnalyticsUSQLActivity withScriptLinkedService(LinkedServiceReference scriptLinkedService) {
+    public DataLakeAnalyticsUsqlActivity withScriptLinkedService(LinkedServiceReference scriptLinkedService) {
         if (this.innerTypeProperties() == null) {
-            this.innerTypeProperties = new DataLakeAnalyticsUSQLActivityTypeProperties();
+            this.innerTypeProperties = new DataLakeAnalyticsUsqlActivityTypeProperties();
         }
         this.innerTypeProperties().withScriptLinkedService(scriptLinkedService);
         return this;
@@ -190,11 +190,11 @@ public final class DataLakeAnalyticsUSQLActivity extends ExecutionActivity {
      * value is 1. Type: integer (or Expression with resultType integer), minimum: 1.
      * 
      * @param degreeOfParallelism the degreeOfParallelism value to set.
-     * @return the DataLakeAnalyticsUSQLActivity object itself.
+     * @return the DataLakeAnalyticsUsqlActivity object itself.
      */
-    public DataLakeAnalyticsUSQLActivity withDegreeOfParallelism(Object degreeOfParallelism) {
+    public DataLakeAnalyticsUsqlActivity withDegreeOfParallelism(Object degreeOfParallelism) {
         if (this.innerTypeProperties() == null) {
-            this.innerTypeProperties = new DataLakeAnalyticsUSQLActivityTypeProperties();
+            this.innerTypeProperties = new DataLakeAnalyticsUsqlActivityTypeProperties();
         }
         this.innerTypeProperties().withDegreeOfParallelism(degreeOfParallelism);
         return this;
@@ -217,11 +217,11 @@ public final class DataLakeAnalyticsUSQLActivity extends ExecutionActivity {
      * integer), minimum: 1.
      * 
      * @param priority the priority value to set.
-     * @return the DataLakeAnalyticsUSQLActivity object itself.
+     * @return the DataLakeAnalyticsUsqlActivity object itself.
      */
-    public DataLakeAnalyticsUSQLActivity withPriority(Object priority) {
+    public DataLakeAnalyticsUsqlActivity withPriority(Object priority) {
         if (this.innerTypeProperties() == null) {
-            this.innerTypeProperties = new DataLakeAnalyticsUSQLActivityTypeProperties();
+            this.innerTypeProperties = new DataLakeAnalyticsUsqlActivityTypeProperties();
         }
         this.innerTypeProperties().withPriority(priority);
         return this;
@@ -240,11 +240,11 @@ public final class DataLakeAnalyticsUSQLActivity extends ExecutionActivity {
      * Set the parameters property: Parameters for U-SQL job request.
      * 
      * @param parameters the parameters value to set.
-     * @return the DataLakeAnalyticsUSQLActivity object itself.
+     * @return the DataLakeAnalyticsUsqlActivity object itself.
      */
-    public DataLakeAnalyticsUSQLActivity withParameters(Map<String, Object> parameters) {
+    public DataLakeAnalyticsUsqlActivity withParameters(Map<String, Object> parameters) {
         if (this.innerTypeProperties() == null) {
-            this.innerTypeProperties = new DataLakeAnalyticsUSQLActivityTypeProperties();
+            this.innerTypeProperties = new DataLakeAnalyticsUsqlActivityTypeProperties();
         }
         this.innerTypeProperties().withParameters(parameters);
         return this;
@@ -265,11 +265,11 @@ public final class DataLakeAnalyticsUSQLActivity extends ExecutionActivity {
      * resultType string).
      * 
      * @param runtimeVersion the runtimeVersion value to set.
-     * @return the DataLakeAnalyticsUSQLActivity object itself.
+     * @return the DataLakeAnalyticsUsqlActivity object itself.
      */
-    public DataLakeAnalyticsUSQLActivity withRuntimeVersion(Object runtimeVersion) {
+    public DataLakeAnalyticsUsqlActivity withRuntimeVersion(Object runtimeVersion) {
         if (this.innerTypeProperties() == null) {
-            this.innerTypeProperties = new DataLakeAnalyticsUSQLActivityTypeProperties();
+            this.innerTypeProperties = new DataLakeAnalyticsUsqlActivityTypeProperties();
         }
         this.innerTypeProperties().withRuntimeVersion(runtimeVersion);
         return this;
@@ -290,11 +290,11 @@ public final class DataLakeAnalyticsUSQLActivity extends ExecutionActivity {
      * SingleBox. Type: string (or Expression with resultType string).
      * 
      * @param compilationMode the compilationMode value to set.
-     * @return the DataLakeAnalyticsUSQLActivity object itself.
+     * @return the DataLakeAnalyticsUsqlActivity object itself.
      */
-    public DataLakeAnalyticsUSQLActivity withCompilationMode(Object compilationMode) {
+    public DataLakeAnalyticsUsqlActivity withCompilationMode(Object compilationMode) {
         if (this.innerTypeProperties() == null) {
-            this.innerTypeProperties = new DataLakeAnalyticsUSQLActivityTypeProperties();
+            this.innerTypeProperties = new DataLakeAnalyticsUsqlActivityTypeProperties();
         }
         this.innerTypeProperties().withCompilationMode(compilationMode);
         return this;
@@ -326,49 +326,49 @@ public final class DataLakeAnalyticsUSQLActivity extends ExecutionActivity {
     }
 
     /**
-     * Reads an instance of DataLakeAnalyticsUSQLActivity from the JsonReader.
+     * Reads an instance of DataLakeAnalyticsUsqlActivity from the JsonReader.
      * 
      * @param jsonReader The JsonReader being read.
-     * @return An instance of DataLakeAnalyticsUSQLActivity if the JsonReader was pointing to an instance of it, or null
+     * @return An instance of DataLakeAnalyticsUsqlActivity if the JsonReader was pointing to an instance of it, or null
      * if it was pointing to JSON null.
      * @throws IllegalStateException If the deserialized JSON object was missing any required properties.
-     * @throws IOException If an error occurs while reading the DataLakeAnalyticsUSQLActivity.
+     * @throws IOException If an error occurs while reading the DataLakeAnalyticsUsqlActivity.
      */
-    public static DataLakeAnalyticsUSQLActivity fromJson(JsonReader jsonReader) throws IOException {
+    public static DataLakeAnalyticsUsqlActivity fromJson(JsonReader jsonReader) throws IOException {
         return jsonReader.readObject(reader -> {
-            DataLakeAnalyticsUSQLActivity deserializedDataLakeAnalyticsUSQLActivity
-                = new DataLakeAnalyticsUSQLActivity();
+            DataLakeAnalyticsUsqlActivity deserializedDataLakeAnalyticsUsqlActivity
+                = new DataLakeAnalyticsUsqlActivity();
             Map<String, Object> additionalProperties = null;
             while (reader.nextToken() != JsonToken.END_OBJECT) {
                 String fieldName = reader.getFieldName();
                 reader.nextToken();
 
                 if ("name".equals(fieldName)) {
-                    deserializedDataLakeAnalyticsUSQLActivity.withName(reader.getString());
+                    deserializedDataLakeAnalyticsUsqlActivity.withName(reader.getString());
                 } else if ("description".equals(fieldName)) {
-                    deserializedDataLakeAnalyticsUSQLActivity.withDescription(reader.getString());
+                    deserializedDataLakeAnalyticsUsqlActivity.withDescription(reader.getString());
                 } else if ("state".equals(fieldName)) {
-                    deserializedDataLakeAnalyticsUSQLActivity.withState(ActivityState.fromString(reader.getString()));
+                    deserializedDataLakeAnalyticsUsqlActivity.withState(ActivityState.fromString(reader.getString()));
                 } else if ("onInactiveMarkAs".equals(fieldName)) {
-                    deserializedDataLakeAnalyticsUSQLActivity
+                    deserializedDataLakeAnalyticsUsqlActivity
                         .withOnInactiveMarkAs(ActivityOnInactiveMarkAs.fromString(reader.getString()));
                 } else if ("dependsOn".equals(fieldName)) {
                     List<ActivityDependency> dependsOn
                         = reader.readArray(reader1 -> ActivityDependency.fromJson(reader1));
-                    deserializedDataLakeAnalyticsUSQLActivity.withDependsOn(dependsOn);
+                    deserializedDataLakeAnalyticsUsqlActivity.withDependsOn(dependsOn);
                 } else if ("userProperties".equals(fieldName)) {
                     List<UserProperty> userProperties = reader.readArray(reader1 -> UserProperty.fromJson(reader1));
-                    deserializedDataLakeAnalyticsUSQLActivity.withUserProperties(userProperties);
+                    deserializedDataLakeAnalyticsUsqlActivity.withUserProperties(userProperties);
                 } else if ("linkedServiceName".equals(fieldName)) {
-                    deserializedDataLakeAnalyticsUSQLActivity
+                    deserializedDataLakeAnalyticsUsqlActivity
                         .withLinkedServiceName(LinkedServiceReference.fromJson(reader));
                 } else if ("policy".equals(fieldName)) {
-                    deserializedDataLakeAnalyticsUSQLActivity.withPolicy(ActivityPolicy.fromJson(reader));
+                    deserializedDataLakeAnalyticsUsqlActivity.withPolicy(ActivityPolicy.fromJson(reader));
                 } else if ("typeProperties".equals(fieldName)) {
-                    deserializedDataLakeAnalyticsUSQLActivity.innerTypeProperties
-                        = DataLakeAnalyticsUSQLActivityTypeProperties.fromJson(reader);
+                    deserializedDataLakeAnalyticsUsqlActivity.innerTypeProperties
+                        = DataLakeAnalyticsUsqlActivityTypeProperties.fromJson(reader);
                 } else if ("type".equals(fieldName)) {
-                    deserializedDataLakeAnalyticsUSQLActivity.type = reader.getString();
+                    deserializedDataLakeAnalyticsUsqlActivity.type = reader.getString();
                 } else {
                     if (additionalProperties == null) {
                         additionalProperties = new LinkedHashMap<>();
@@ -377,9 +377,9 @@ public final class DataLakeAnalyticsUSQLActivity extends ExecutionActivity {
                     additionalProperties.put(fieldName, reader.readUntyped());
                 }
             }
-            deserializedDataLakeAnalyticsUSQLActivity.withAdditionalProperties(additionalProperties);
+            deserializedDataLakeAnalyticsUsqlActivity.withAdditionalProperties(additionalProperties);
 
-            return deserializedDataLakeAnalyticsUSQLActivity;
+            return deserializedDataLakeAnalyticsUsqlActivity;
         });
     }
 }

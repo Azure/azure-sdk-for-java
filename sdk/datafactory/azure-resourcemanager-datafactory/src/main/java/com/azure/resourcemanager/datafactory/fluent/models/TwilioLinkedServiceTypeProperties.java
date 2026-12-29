@@ -20,7 +20,7 @@ public final class TwilioLinkedServiceTypeProperties implements JsonSerializable
     /*
      * The Account SID of Twilio service. Type: string (or Expression with resultType string).
      */
-    private Object userName;
+    private Object username;
 
     /*
      * The auth token of Twilio service.
@@ -34,24 +34,24 @@ public final class TwilioLinkedServiceTypeProperties implements JsonSerializable
     }
 
     /**
-     * Get the userName property: The Account SID of Twilio service. Type: string (or Expression with resultType
+     * Get the username property: The Account SID of Twilio service. Type: string (or Expression with resultType
      * string).
      * 
-     * @return the userName value.
+     * @return the username value.
      */
-    public Object userName() {
-        return this.userName;
+    public Object username() {
+        return this.username;
     }
 
     /**
-     * Set the userName property: The Account SID of Twilio service. Type: string (or Expression with resultType
+     * Set the username property: The Account SID of Twilio service. Type: string (or Expression with resultType
      * string).
      * 
-     * @param userName the userName value to set.
+     * @param username the username value to set.
      * @return the TwilioLinkedServiceTypeProperties object itself.
      */
-    public TwilioLinkedServiceTypeProperties withUserName(Object userName) {
-        this.userName = userName;
+    public TwilioLinkedServiceTypeProperties withUsername(Object username) {
+        this.username = username;
         return this;
     }
 
@@ -81,7 +81,7 @@ public final class TwilioLinkedServiceTypeProperties implements JsonSerializable
     @Override
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
-        jsonWriter.writeUntypedField("userName", this.userName);
+        jsonWriter.writeUntypedField("userName", this.username);
         jsonWriter.writeJsonField("password", this.password);
         return jsonWriter.writeEndObject();
     }
@@ -104,7 +104,7 @@ public final class TwilioLinkedServiceTypeProperties implements JsonSerializable
                 reader.nextToken();
 
                 if ("userName".equals(fieldName)) {
-                    deserializedTwilioLinkedServiceTypeProperties.userName = reader.readUntyped();
+                    deserializedTwilioLinkedServiceTypeProperties.username = reader.readUntyped();
                 } else if ("password".equals(fieldName)) {
                     deserializedTwilioLinkedServiceTypeProperties.password = SecretBase.fromJson(reader);
                 } else {

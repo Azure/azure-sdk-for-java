@@ -5,9 +5,9 @@
 package com.azure.resourcemanager.datafactory.generated;
 
 /**
- * Samples for PrivateEndpointConnectionResources Get.
+ * Samples for PrivateEndpointConnectionOperations Get.
  */
-public final class PrivateEndpointConnectionResourcesGetSamples {
+public final class PrivateEndpointConnectionOperationsGetSamples {
     /*
      * x-ms-original-file: 2018-06-01/GetPrivateEndpointConnection.json
      */
@@ -18,7 +18,7 @@ public final class PrivateEndpointConnectionResourcesGetSamples {
      */
     public static void
         getAPrivateEndpointConnectionForADatafactory(com.azure.resourcemanager.datafactory.DataFactoryManager manager) {
-        manager.privateEndpointConnectionResources()
+        manager.privateEndpointConnectionOperations()
             .getWithResponse("exampleResourceGroup", "exampleFactoryName", "connection", null,
                 com.azure.core.util.Context.NONE);
     }

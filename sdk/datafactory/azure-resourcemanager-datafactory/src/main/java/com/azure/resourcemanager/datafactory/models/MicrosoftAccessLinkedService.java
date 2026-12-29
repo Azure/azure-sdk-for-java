@@ -178,27 +178,27 @@ public final class MicrosoftAccessLinkedService extends LinkedService {
     }
 
     /**
-     * Get the userName property: User name for Basic authentication. Type: string (or Expression with resultType
+     * Get the username property: User name for Basic authentication. Type: string (or Expression with resultType
      * string).
      * 
-     * @return the userName value.
+     * @return the username value.
      */
-    public Object userName() {
-        return this.innerTypeProperties() == null ? null : this.innerTypeProperties().userName();
+    public Object username() {
+        return this.innerTypeProperties() == null ? null : this.innerTypeProperties().username();
     }
 
     /**
-     * Set the userName property: User name for Basic authentication. Type: string (or Expression with resultType
+     * Set the username property: User name for Basic authentication. Type: string (or Expression with resultType
      * string).
      * 
-     * @param userName the userName value to set.
+     * @param username the username value to set.
      * @return the MicrosoftAccessLinkedService object itself.
      */
-    public MicrosoftAccessLinkedService withUserName(Object userName) {
+    public MicrosoftAccessLinkedService withUsername(Object username) {
         if (this.innerTypeProperties() == null) {
             this.innerTypeProperties = new MicrosoftAccessLinkedServiceTypeProperties();
         }
-        this.innerTypeProperties().withUserName(userName);
+        this.innerTypeProperties().withUsername(username);
         return this;
     }
 

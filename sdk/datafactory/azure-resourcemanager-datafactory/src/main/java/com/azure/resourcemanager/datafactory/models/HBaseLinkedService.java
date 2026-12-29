@@ -294,27 +294,27 @@ public final class HBaseLinkedService extends LinkedService {
     }
 
     /**
-     * Get the allowHostNameCNMismatch property: Specifies whether to require a CA-issued SSL certificate name to match
+     * Get the allowHostnameCNMismatch property: Specifies whether to require a CA-issued SSL certificate name to match
      * the host name of the server when connecting over SSL. The default value is false.
      * 
-     * @return the allowHostNameCNMismatch value.
+     * @return the allowHostnameCNMismatch value.
      */
-    public Object allowHostNameCNMismatch() {
-        return this.innerTypeProperties() == null ? null : this.innerTypeProperties().allowHostNameCNMismatch();
+    public Object allowHostnameCNMismatch() {
+        return this.innerTypeProperties() == null ? null : this.innerTypeProperties().allowHostnameCNMismatch();
     }
 
     /**
-     * Set the allowHostNameCNMismatch property: Specifies whether to require a CA-issued SSL certificate name to match
+     * Set the allowHostnameCNMismatch property: Specifies whether to require a CA-issued SSL certificate name to match
      * the host name of the server when connecting over SSL. The default value is false.
      * 
-     * @param allowHostNameCNMismatch the allowHostNameCNMismatch value to set.
+     * @param allowHostnameCNMismatch the allowHostnameCNMismatch value to set.
      * @return the HBaseLinkedService object itself.
      */
-    public HBaseLinkedService withAllowHostNameCNMismatch(Object allowHostNameCNMismatch) {
+    public HBaseLinkedService withAllowHostnameCNMismatch(Object allowHostnameCNMismatch) {
         if (this.innerTypeProperties() == null) {
             this.innerTypeProperties = new HBaseLinkedServiceTypeProperties();
         }
-        this.innerTypeProperties().withAllowHostNameCNMismatch(allowHostNameCNMismatch);
+        this.innerTypeProperties().withAllowHostnameCNMismatch(allowHostnameCNMismatch);
         return this;
     }
 

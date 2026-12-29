@@ -15,7 +15,7 @@ import java.io.IOException;
  * SSIS embedded child package.
  */
 @Fluent
-public final class SSISChildPackage implements JsonSerializable<SSISChildPackage> {
+public final class SsisChildPackage implements JsonSerializable<SsisChildPackage> {
     /*
      * Path for embedded child package. Type: string (or Expression with resultType string).
      */
@@ -37,9 +37,9 @@ public final class SSISChildPackage implements JsonSerializable<SSISChildPackage
     private String packageLastModifiedDate;
 
     /**
-     * Creates an instance of SSISChildPackage class.
+     * Creates an instance of SsisChildPackage class.
      */
-    public SSISChildPackage() {
+    public SsisChildPackage() {
     }
 
     /**
@@ -57,9 +57,9 @@ public final class SSISChildPackage implements JsonSerializable<SSISChildPackage
      * string).
      * 
      * @param packagePath the packagePath value to set.
-     * @return the SSISChildPackage object itself.
+     * @return the SsisChildPackage object itself.
      */
-    public SSISChildPackage withPackagePath(Object packagePath) {
+    public SsisChildPackage withPackagePath(Object packagePath) {
         this.packagePath = packagePath;
         return this;
     }
@@ -77,9 +77,9 @@ public final class SSISChildPackage implements JsonSerializable<SSISChildPackage
      * Set the packageName property: Name for embedded child package.
      * 
      * @param packageName the packageName value to set.
-     * @return the SSISChildPackage object itself.
+     * @return the SsisChildPackage object itself.
      */
-    public SSISChildPackage withPackageName(String packageName) {
+    public SsisChildPackage withPackageName(String packageName) {
         this.packageName = packageName;
         return this;
     }
@@ -99,9 +99,9 @@ public final class SSISChildPackage implements JsonSerializable<SSISChildPackage
      * string).
      * 
      * @param packageContent the packageContent value to set.
-     * @return the SSISChildPackage object itself.
+     * @return the SsisChildPackage object itself.
      */
-    public SSISChildPackage withPackageContent(Object packageContent) {
+    public SsisChildPackage withPackageContent(Object packageContent) {
         this.packageContent = packageContent;
         return this;
     }
@@ -119,9 +119,9 @@ public final class SSISChildPackage implements JsonSerializable<SSISChildPackage
      * Set the packageLastModifiedDate property: Last modified date for embedded child package.
      * 
      * @param packageLastModifiedDate the packageLastModifiedDate value to set.
-     * @return the SSISChildPackage object itself.
+     * @return the SsisChildPackage object itself.
      */
-    public SSISChildPackage withPackageLastModifiedDate(String packageLastModifiedDate) {
+    public SsisChildPackage withPackageLastModifiedDate(String packageLastModifiedDate) {
         this.packageLastModifiedDate = packageLastModifiedDate;
         return this;
     }
@@ -140,35 +140,35 @@ public final class SSISChildPackage implements JsonSerializable<SSISChildPackage
     }
 
     /**
-     * Reads an instance of SSISChildPackage from the JsonReader.
+     * Reads an instance of SsisChildPackage from the JsonReader.
      * 
      * @param jsonReader The JsonReader being read.
-     * @return An instance of SSISChildPackage if the JsonReader was pointing to an instance of it, or null if it was
+     * @return An instance of SsisChildPackage if the JsonReader was pointing to an instance of it, or null if it was
      * pointing to JSON null.
      * @throws IllegalStateException If the deserialized JSON object was missing any required properties.
-     * @throws IOException If an error occurs while reading the SSISChildPackage.
+     * @throws IOException If an error occurs while reading the SsisChildPackage.
      */
-    public static SSISChildPackage fromJson(JsonReader jsonReader) throws IOException {
+    public static SsisChildPackage fromJson(JsonReader jsonReader) throws IOException {
         return jsonReader.readObject(reader -> {
-            SSISChildPackage deserializedSSISChildPackage = new SSISChildPackage();
+            SsisChildPackage deserializedSsisChildPackage = new SsisChildPackage();
             while (reader.nextToken() != JsonToken.END_OBJECT) {
                 String fieldName = reader.getFieldName();
                 reader.nextToken();
 
                 if ("packagePath".equals(fieldName)) {
-                    deserializedSSISChildPackage.packagePath = reader.readUntyped();
+                    deserializedSsisChildPackage.packagePath = reader.readUntyped();
                 } else if ("packageContent".equals(fieldName)) {
-                    deserializedSSISChildPackage.packageContent = reader.readUntyped();
+                    deserializedSsisChildPackage.packageContent = reader.readUntyped();
                 } else if ("packageName".equals(fieldName)) {
-                    deserializedSSISChildPackage.packageName = reader.getString();
+                    deserializedSsisChildPackage.packageName = reader.getString();
                 } else if ("packageLastModifiedDate".equals(fieldName)) {
-                    deserializedSSISChildPackage.packageLastModifiedDate = reader.getString();
+                    deserializedSsisChildPackage.packageLastModifiedDate = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
             }
 
-            return deserializedSSISChildPackage;
+            return deserializedSsisChildPackage;
         });
     }
 }

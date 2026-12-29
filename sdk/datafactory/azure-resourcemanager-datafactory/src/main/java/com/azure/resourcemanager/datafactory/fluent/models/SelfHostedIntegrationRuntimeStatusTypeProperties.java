@@ -102,7 +102,7 @@ public final class SelfHostedIntegrationRuntimeStatusTypeProperties
     /*
      * The estimated time when the self-hosted integration runtime will be updated.
      */
-    private OffsetDateTime autoUpdateETA;
+    private OffsetDateTime autoUpdateEta;
 
     /*
      * An alternative option to ensure interactive authoring function when your self-hosted integration runtime is
@@ -256,12 +256,12 @@ public final class SelfHostedIntegrationRuntimeStatusTypeProperties
     }
 
     /**
-     * Get the autoUpdateETA property: The estimated time when the self-hosted integration runtime will be updated.
+     * Get the autoUpdateEta property: The estimated time when the self-hosted integration runtime will be updated.
      * 
-     * @return the autoUpdateETA value.
+     * @return the autoUpdateEta value.
      */
-    public OffsetDateTime autoUpdateETA() {
-        return this.autoUpdateETA;
+    public OffsetDateTime autoUpdateEta() {
+        return this.autoUpdateEta;
     }
 
     /**
@@ -339,7 +339,7 @@ public final class SelfHostedIntegrationRuntimeStatusTypeProperties
                 } else if ("latestVersion".equals(fieldName)) {
                     deserializedSelfHostedIntegrationRuntimeStatusTypeProperties.latestVersion = reader.getString();
                 } else if ("autoUpdateETA".equals(fieldName)) {
-                    deserializedSelfHostedIntegrationRuntimeStatusTypeProperties.autoUpdateETA = reader
+                    deserializedSelfHostedIntegrationRuntimeStatusTypeProperties.autoUpdateEta = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else if ("selfContainedInteractiveAuthoringEnabled".equals(fieldName)) {
                     deserializedSelfHostedIntegrationRuntimeStatusTypeProperties.selfContainedInteractiveAuthoringEnabled

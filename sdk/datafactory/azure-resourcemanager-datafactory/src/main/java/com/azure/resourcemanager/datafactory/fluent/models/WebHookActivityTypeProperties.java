@@ -10,7 +10,7 @@ import com.azure.json.JsonSerializable;
 import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.datafactory.models.WebActivityAuthentication;
-import com.azure.resourcemanager.datafactory.models.WebHookActivityMethod;
+import com.azure.resourcemanager.datafactory.models.WebhookActivityMethod;
 import java.io.IOException;
 import java.util.Map;
 
@@ -22,7 +22,7 @@ public final class WebHookActivityTypeProperties implements JsonSerializable<Web
     /*
      * Rest API method for target endpoint.
      */
-    private WebHookActivityMethod method;
+    private WebhookActivityMethod method;
 
     /*
      * WebHook activity target endpoint and path. Type: string (or Expression with resultType string).
@@ -71,7 +71,7 @@ public final class WebHookActivityTypeProperties implements JsonSerializable<Web
      * 
      * @return the method value.
      */
-    public WebHookActivityMethod method() {
+    public WebhookActivityMethod method() {
         return this.method;
     }
 
@@ -81,7 +81,7 @@ public final class WebHookActivityTypeProperties implements JsonSerializable<Web
      * @param method the method value to set.
      * @return the WebHookActivityTypeProperties object itself.
      */
-    public WebHookActivityTypeProperties withMethod(WebHookActivityMethod method) {
+    public WebHookActivityTypeProperties withMethod(WebhookActivityMethod method) {
         this.method = method;
         return this;
     }
@@ -261,7 +261,7 @@ public final class WebHookActivityTypeProperties implements JsonSerializable<Web
 
                 if ("method".equals(fieldName)) {
                     deserializedWebHookActivityTypeProperties.method
-                        = WebHookActivityMethod.fromString(reader.getString());
+                        = WebhookActivityMethod.fromString(reader.getString());
                 } else if ("url".equals(fieldName)) {
                     deserializedWebHookActivityTypeProperties.url = reader.readUntyped();
                 } else if ("timeout".equals(fieldName)) {

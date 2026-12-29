@@ -171,25 +171,25 @@ public final class FtpServerLinkedService extends LinkedService {
     }
 
     /**
-     * Get the userName property: Username to logon the FTP server. Type: string (or Expression with resultType string).
+     * Get the username property: Username to logon the FTP server. Type: string (or Expression with resultType string).
      * 
-     * @return the userName value.
+     * @return the username value.
      */
-    public Object userName() {
-        return this.innerTypeProperties() == null ? null : this.innerTypeProperties().userName();
+    public Object username() {
+        return this.innerTypeProperties() == null ? null : this.innerTypeProperties().username();
     }
 
     /**
-     * Set the userName property: Username to logon the FTP server. Type: string (or Expression with resultType string).
+     * Set the username property: Username to logon the FTP server. Type: string (or Expression with resultType string).
      * 
-     * @param userName the userName value to set.
+     * @param username the username value to set.
      * @return the FtpServerLinkedService object itself.
      */
-    public FtpServerLinkedService withUserName(Object userName) {
+    public FtpServerLinkedService withUsername(Object username) {
         if (this.innerTypeProperties() == null) {
             this.innerTypeProperties = new FtpServerLinkedServiceTypeProperties();
         }
-        this.innerTypeProperties().withUserName(userName);
+        this.innerTypeProperties().withUsername(username);
         return this;
     }
 

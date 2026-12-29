@@ -80,7 +80,7 @@ public final class PrivateEndpointConnectionResourceImpl implements PrivateEndpo
 
     public PrivateEndpointConnectionResource create(Context context) {
         this.innerObject = serviceManager.serviceClient()
-            .getPrivateEndpointConnectionResources()
+            .getPrivateEndpointConnectionOperations()
             .createOrUpdateWithResponse(resourceGroupName, factoryName, privateEndpointConnectionName, createResource,
                 createIfMatch, context)
             .getValue();
@@ -107,7 +107,7 @@ public final class PrivateEndpointConnectionResourceImpl implements PrivateEndpo
 
     public PrivateEndpointConnectionResource apply(Context context) {
         this.innerObject = serviceManager.serviceClient()
-            .getPrivateEndpointConnectionResources()
+            .getPrivateEndpointConnectionOperations()
             .createOrUpdateWithResponse(resourceGroupName, factoryName, privateEndpointConnectionName, updateResource,
                 updateIfMatch, context)
             .getValue();
@@ -136,7 +136,7 @@ public final class PrivateEndpointConnectionResourceImpl implements PrivateEndpo
     public PrivateEndpointConnectionResource refresh(Context context) {
         String localIfNoneMatch = null;
         this.innerObject = serviceManager.serviceClient()
-            .getPrivateEndpointConnectionResources()
+            .getPrivateEndpointConnectionOperations()
             .getWithResponse(resourceGroupName, factoryName, privateEndpointConnectionName, localIfNoneMatch, context)
             .getValue();
         return this;

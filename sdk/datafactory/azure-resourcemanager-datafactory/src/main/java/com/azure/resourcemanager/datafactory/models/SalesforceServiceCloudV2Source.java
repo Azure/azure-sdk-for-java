@@ -25,7 +25,7 @@ public final class SalesforceServiceCloudV2Source extends CopySource {
     /*
      * Deprecating, please use 'query' property instead. Type: string (or Expression with resultType string).
      */
-    private Object sOQLQuery;
+    private Object soqlQuery;
 
     /*
      * You can only use Salesforce Object Query Language (SOQL) query with limitations. For SOQL limitations, see this
@@ -65,24 +65,24 @@ public final class SalesforceServiceCloudV2Source extends CopySource {
     }
 
     /**
-     * Get the sOQLQuery property: Deprecating, please use 'query' property instead. Type: string (or Expression with
+     * Get the soqlQuery property: Deprecating, please use 'query' property instead. Type: string (or Expression with
      * resultType string).
      * 
-     * @return the sOQLQuery value.
+     * @return the soqlQuery value.
      */
-    public Object sOQLQuery() {
-        return this.sOQLQuery;
+    public Object soqlQuery() {
+        return this.soqlQuery;
     }
 
     /**
-     * Set the sOQLQuery property: Deprecating, please use 'query' property instead. Type: string (or Expression with
+     * Set the soqlQuery property: Deprecating, please use 'query' property instead. Type: string (or Expression with
      * resultType string).
      * 
-     * @param sOQLQuery the sOQLQuery value to set.
+     * @param soqlQuery the soqlQuery value to set.
      * @return the SalesforceServiceCloudV2Source object itself.
      */
-    public SalesforceServiceCloudV2Source withSOQLQuery(Object sOQLQuery) {
-        this.sOQLQuery = sOQLQuery;
+    public SalesforceServiceCloudV2Source withSoqlQuery(Object soqlQuery) {
+        this.soqlQuery = soqlQuery;
         return this;
     }
 
@@ -213,8 +213,8 @@ public final class SalesforceServiceCloudV2Source extends CopySource {
             jsonWriter.writeUntypedField("disableMetricsCollection", disableMetricsCollection());
         }
         jsonWriter.writeStringField("type", this.type);
-        if (this.sOQLQuery != null) {
-            jsonWriter.writeUntypedField("SOQLQuery", this.sOQLQuery);
+        if (this.soqlQuery != null) {
+            jsonWriter.writeUntypedField("SOQLQuery", this.soqlQuery);
         }
         if (this.query != null) {
             jsonWriter.writeUntypedField("query", this.query);
@@ -261,7 +261,7 @@ public final class SalesforceServiceCloudV2Source extends CopySource {
                 } else if ("type".equals(fieldName)) {
                     deserializedSalesforceServiceCloudV2Source.type = reader.getString();
                 } else if ("SOQLQuery".equals(fieldName)) {
-                    deserializedSalesforceServiceCloudV2Source.sOQLQuery = reader.readUntyped();
+                    deserializedSalesforceServiceCloudV2Source.soqlQuery = reader.readUntyped();
                 } else if ("query".equals(fieldName)) {
                     deserializedSalesforceServiceCloudV2Source.query = reader.readUntyped();
                 } else if ("includeDeletedObjects".equals(fieldName)) {

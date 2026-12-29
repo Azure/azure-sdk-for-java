@@ -15,7 +15,7 @@ import java.io.IOException;
  * SSIS property override.
  */
 @Fluent
-public final class SSISPropertyOverride implements JsonSerializable<SSISPropertyOverride> {
+public final class SsisPropertyOverride implements JsonSerializable<SsisPropertyOverride> {
     /*
      * SSIS package property override value. Type: string (or Expression with resultType string).
      */
@@ -27,9 +27,9 @@ public final class SSISPropertyOverride implements JsonSerializable<SSISProperty
     private Boolean isSensitive;
 
     /**
-     * Creates an instance of SSISPropertyOverride class.
+     * Creates an instance of SsisPropertyOverride class.
      */
-    public SSISPropertyOverride() {
+    public SsisPropertyOverride() {
     }
 
     /**
@@ -47,9 +47,9 @@ public final class SSISPropertyOverride implements JsonSerializable<SSISProperty
      * string).
      * 
      * @param value the value value to set.
-     * @return the SSISPropertyOverride object itself.
+     * @return the SsisPropertyOverride object itself.
      */
-    public SSISPropertyOverride withValue(Object value) {
+    public SsisPropertyOverride withValue(Object value) {
         this.value = value;
         return this;
     }
@@ -69,9 +69,9 @@ public final class SSISPropertyOverride implements JsonSerializable<SSISProperty
      * encrypted in SSISDB if it is true.
      * 
      * @param isSensitive the isSensitive value to set.
-     * @return the SSISPropertyOverride object itself.
+     * @return the SsisPropertyOverride object itself.
      */
-    public SSISPropertyOverride withIsSensitive(Boolean isSensitive) {
+    public SsisPropertyOverride withIsSensitive(Boolean isSensitive) {
         this.isSensitive = isSensitive;
         return this;
     }
@@ -88,31 +88,31 @@ public final class SSISPropertyOverride implements JsonSerializable<SSISProperty
     }
 
     /**
-     * Reads an instance of SSISPropertyOverride from the JsonReader.
+     * Reads an instance of SsisPropertyOverride from the JsonReader.
      * 
      * @param jsonReader The JsonReader being read.
-     * @return An instance of SSISPropertyOverride if the JsonReader was pointing to an instance of it, or null if it
+     * @return An instance of SsisPropertyOverride if the JsonReader was pointing to an instance of it, or null if it
      * was pointing to JSON null.
      * @throws IllegalStateException If the deserialized JSON object was missing any required properties.
-     * @throws IOException If an error occurs while reading the SSISPropertyOverride.
+     * @throws IOException If an error occurs while reading the SsisPropertyOverride.
      */
-    public static SSISPropertyOverride fromJson(JsonReader jsonReader) throws IOException {
+    public static SsisPropertyOverride fromJson(JsonReader jsonReader) throws IOException {
         return jsonReader.readObject(reader -> {
-            SSISPropertyOverride deserializedSSISPropertyOverride = new SSISPropertyOverride();
+            SsisPropertyOverride deserializedSsisPropertyOverride = new SsisPropertyOverride();
             while (reader.nextToken() != JsonToken.END_OBJECT) {
                 String fieldName = reader.getFieldName();
                 reader.nextToken();
 
                 if ("value".equals(fieldName)) {
-                    deserializedSSISPropertyOverride.value = reader.readUntyped();
+                    deserializedSsisPropertyOverride.value = reader.readUntyped();
                 } else if ("isSensitive".equals(fieldName)) {
-                    deserializedSSISPropertyOverride.isSensitive = reader.getNullable(JsonReader::getBoolean);
+                    deserializedSsisPropertyOverride.isSensitive = reader.getNullable(JsonReader::getBoolean);
                 } else {
                     reader.skipChildren();
                 }
             }
 
-            return deserializedSSISPropertyOverride;
+            return deserializedSsisPropertyOverride;
         });
     }
 }

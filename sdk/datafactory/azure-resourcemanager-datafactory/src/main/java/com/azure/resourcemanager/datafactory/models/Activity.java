@@ -292,7 +292,7 @@ public class Activity implements JsonSerializable<Activity> {
                 } else if ("AppendVariable".equals(discriminatorValue)) {
                     return AppendVariableActivity.fromJson(readerToUse.reset());
                 } else if ("WebHook".equals(discriminatorValue)) {
-                    return WebHookActivity.fromJson(readerToUse.reset());
+                    return WebhookActivity.fromJson(readerToUse.reset());
                 } else if ("Execution".equals(discriminatorValue)) {
                     return ExecutionActivity.fromJsonKnownDiscriminator(readerToUse.reset());
                 } else if ("Copy".equals(discriminatorValue)) {
@@ -308,7 +308,7 @@ public class Activity implements JsonSerializable<Activity> {
                 } else if ("HDInsightSpark".equals(discriminatorValue)) {
                     return HDInsightSparkActivity.fromJson(readerToUse.reset());
                 } else if ("ExecuteSSISPackage".equals(discriminatorValue)) {
-                    return ExecuteSSISPackageActivity.fromJson(readerToUse.reset());
+                    return ExecuteSsisPackageActivity.fromJson(readerToUse.reset());
                 } else if ("Custom".equals(discriminatorValue)) {
                     return CustomActivity.fromJson(readerToUse.reset());
                 } else if ("SqlServerStoredProcedure".equals(discriminatorValue)) {
@@ -330,7 +330,7 @@ public class Activity implements JsonSerializable<Activity> {
                 } else if ("AzureMLExecutePipeline".equals(discriminatorValue)) {
                     return AzureMLExecutePipelineActivity.fromJson(readerToUse.reset());
                 } else if ("DataLakeAnalyticsU-SQL".equals(discriminatorValue)) {
-                    return DataLakeAnalyticsUSQLActivity.fromJson(readerToUse.reset());
+                    return DataLakeAnalyticsUsqlActivity.fromJson(readerToUse.reset());
                 } else if ("DatabricksNotebook".equals(discriminatorValue)) {
                     return DatabricksNotebookActivity.fromJson(readerToUse.reset());
                 } else if ("DatabricksSparkJar".equals(discriminatorValue)) {

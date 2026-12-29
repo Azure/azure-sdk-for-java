@@ -148,27 +148,27 @@ public final class HttpLinkedService extends LinkedService {
     }
 
     /**
-     * Get the userName property: User name for Basic, Digest, or Windows authentication. Type: string (or Expression
+     * Get the username property: User name for Basic, Digest, or Windows authentication. Type: string (or Expression
      * with resultType string).
      * 
-     * @return the userName value.
+     * @return the username value.
      */
-    public Object userName() {
-        return this.innerTypeProperties() == null ? null : this.innerTypeProperties().userName();
+    public Object username() {
+        return this.innerTypeProperties() == null ? null : this.innerTypeProperties().username();
     }
 
     /**
-     * Set the userName property: User name for Basic, Digest, or Windows authentication. Type: string (or Expression
+     * Set the username property: User name for Basic, Digest, or Windows authentication. Type: string (or Expression
      * with resultType string).
      * 
-     * @param userName the userName value to set.
+     * @param username the username value to set.
      * @return the HttpLinkedService object itself.
      */
-    public HttpLinkedService withUserName(Object userName) {
+    public HttpLinkedService withUsername(Object username) {
         if (this.innerTypeProperties() == null) {
             this.innerTypeProperties = new HttpLinkedServiceTypeProperties();
         }
-        this.innerTypeProperties().withUserName(userName);
+        this.innerTypeProperties().withUsername(username);
         return this;
     }
 

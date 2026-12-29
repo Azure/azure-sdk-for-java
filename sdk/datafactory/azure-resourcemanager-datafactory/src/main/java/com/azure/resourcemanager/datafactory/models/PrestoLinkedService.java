@@ -368,27 +368,27 @@ public final class PrestoLinkedService extends LinkedService {
     }
 
     /**
-     * Get the allowHostNameCNMismatch property: Specifies whether to require a CA-issued SSL certificate name to match
+     * Get the allowHostnameCNMismatch property: Specifies whether to require a CA-issued SSL certificate name to match
      * the host name of the server when connecting over SSL. The default value is false. Only used for Version 1.0.
      * 
-     * @return the allowHostNameCNMismatch value.
+     * @return the allowHostnameCNMismatch value.
      */
-    public Object allowHostNameCNMismatch() {
-        return this.innerTypeProperties() == null ? null : this.innerTypeProperties().allowHostNameCNMismatch();
+    public Object allowHostnameCNMismatch() {
+        return this.innerTypeProperties() == null ? null : this.innerTypeProperties().allowHostnameCNMismatch();
     }
 
     /**
-     * Set the allowHostNameCNMismatch property: Specifies whether to require a CA-issued SSL certificate name to match
+     * Set the allowHostnameCNMismatch property: Specifies whether to require a CA-issued SSL certificate name to match
      * the host name of the server when connecting over SSL. The default value is false. Only used for Version 1.0.
      * 
-     * @param allowHostNameCNMismatch the allowHostNameCNMismatch value to set.
+     * @param allowHostnameCNMismatch the allowHostnameCNMismatch value to set.
      * @return the PrestoLinkedService object itself.
      */
-    public PrestoLinkedService withAllowHostNameCNMismatch(Object allowHostNameCNMismatch) {
+    public PrestoLinkedService withAllowHostnameCNMismatch(Object allowHostnameCNMismatch) {
         if (this.innerTypeProperties() == null) {
             this.innerTypeProperties = new PrestoLinkedServiceTypeProperties();
         }
-        this.innerTypeProperties().withAllowHostNameCNMismatch(allowHostNameCNMismatch);
+        this.innerTypeProperties().withAllowHostnameCNMismatch(allowHostnameCNMismatch);
         return this;
     }
 
@@ -418,29 +418,29 @@ public final class PrestoLinkedService extends LinkedService {
     }
 
     /**
-     * Get the timeZoneID property: The local time zone used by the connection. Valid values for this option are
+     * Get the timeZoneId property: The local time zone used by the connection. Valid values for this option are
      * specified in the IANA Time Zone Database. The default value for Version 1.0 is the client system time zone. The
      * default value for Version 2.0 is server system timeZone.
      * 
-     * @return the timeZoneID value.
+     * @return the timeZoneId value.
      */
-    public Object timeZoneID() {
-        return this.innerTypeProperties() == null ? null : this.innerTypeProperties().timeZoneID();
+    public Object timeZoneId() {
+        return this.innerTypeProperties() == null ? null : this.innerTypeProperties().timeZoneId();
     }
 
     /**
-     * Set the timeZoneID property: The local time zone used by the connection. Valid values for this option are
+     * Set the timeZoneId property: The local time zone used by the connection. Valid values for this option are
      * specified in the IANA Time Zone Database. The default value for Version 1.0 is the client system time zone. The
      * default value for Version 2.0 is server system timeZone.
      * 
-     * @param timeZoneID the timeZoneID value to set.
+     * @param timeZoneId the timeZoneId value to set.
      * @return the PrestoLinkedService object itself.
      */
-    public PrestoLinkedService withTimeZoneID(Object timeZoneID) {
+    public PrestoLinkedService withTimeZoneId(Object timeZoneId) {
         if (this.innerTypeProperties() == null) {
             this.innerTypeProperties = new PrestoLinkedServiceTypeProperties();
         }
-        this.innerTypeProperties().withTimeZoneID(timeZoneID);
+        this.innerTypeProperties().withTimeZoneId(timeZoneId);
         return this;
     }
 

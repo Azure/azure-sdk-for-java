@@ -31,7 +31,7 @@ public final class ZendeskLinkedServiceTypeProperties implements JsonSerializabl
     /*
      * The username of the Zendesk source. Type: string (or Expression with resultType string).
      */
-    private Object userName;
+    private Object username;
 
     /*
      * The password of the Zendesk source.
@@ -96,24 +96,24 @@ public final class ZendeskLinkedServiceTypeProperties implements JsonSerializabl
     }
 
     /**
-     * Get the userName property: The username of the Zendesk source. Type: string (or Expression with resultType
+     * Get the username property: The username of the Zendesk source. Type: string (or Expression with resultType
      * string).
      * 
-     * @return the userName value.
+     * @return the username value.
      */
-    public Object userName() {
-        return this.userName;
+    public Object username() {
+        return this.username;
     }
 
     /**
-     * Set the userName property: The username of the Zendesk source. Type: string (or Expression with resultType
+     * Set the username property: The username of the Zendesk source. Type: string (or Expression with resultType
      * string).
      * 
-     * @param userName the userName value to set.
+     * @param username the username value to set.
      * @return the ZendeskLinkedServiceTypeProperties object itself.
      */
-    public ZendeskLinkedServiceTypeProperties withUserName(Object userName) {
-        this.userName = userName;
+    public ZendeskLinkedServiceTypeProperties withUsername(Object username) {
+        this.username = username;
         return this;
     }
 
@@ -188,8 +188,8 @@ public final class ZendeskLinkedServiceTypeProperties implements JsonSerializabl
         jsonWriter.writeStringField("authenticationType",
             this.authenticationType == null ? null : this.authenticationType.toString());
         jsonWriter.writeUntypedField("url", this.url);
-        if (this.userName != null) {
-            jsonWriter.writeUntypedField("userName", this.userName);
+        if (this.username != null) {
+            jsonWriter.writeUntypedField("userName", this.username);
         }
         jsonWriter.writeJsonField("password", this.password);
         jsonWriter.writeJsonField("apiToken", this.apiToken);
@@ -220,7 +220,7 @@ public final class ZendeskLinkedServiceTypeProperties implements JsonSerializabl
                 } else if ("url".equals(fieldName)) {
                     deserializedZendeskLinkedServiceTypeProperties.url = reader.readUntyped();
                 } else if ("userName".equals(fieldName)) {
-                    deserializedZendeskLinkedServiceTypeProperties.userName = reader.readUntyped();
+                    deserializedZendeskLinkedServiceTypeProperties.username = reader.readUntyped();
                 } else if ("password".equals(fieldName)) {
                     deserializedZendeskLinkedServiceTypeProperties.password = SecretBase.fromJson(reader);
                 } else if ("apiToken".equals(fieldName)) {

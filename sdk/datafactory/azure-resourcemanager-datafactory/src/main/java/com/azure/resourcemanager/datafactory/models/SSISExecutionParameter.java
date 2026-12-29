@@ -15,16 +15,16 @@ import java.io.IOException;
  * SSIS execution parameter.
  */
 @Fluent
-public final class SSISExecutionParameter implements JsonSerializable<SSISExecutionParameter> {
+public final class SsisExecutionParameter implements JsonSerializable<SsisExecutionParameter> {
     /*
      * SSIS package execution parameter value. Type: string (or Expression with resultType string).
      */
     private Object value;
 
     /**
-     * Creates an instance of SSISExecutionParameter class.
+     * Creates an instance of SsisExecutionParameter class.
      */
-    public SSISExecutionParameter() {
+    public SsisExecutionParameter() {
     }
 
     /**
@@ -42,9 +42,9 @@ public final class SSISExecutionParameter implements JsonSerializable<SSISExecut
      * string).
      * 
      * @param value the value value to set.
-     * @return the SSISExecutionParameter object itself.
+     * @return the SsisExecutionParameter object itself.
      */
-    public SSISExecutionParameter withValue(Object value) {
+    public SsisExecutionParameter withValue(Object value) {
         this.value = value;
         return this;
     }
@@ -60,29 +60,29 @@ public final class SSISExecutionParameter implements JsonSerializable<SSISExecut
     }
 
     /**
-     * Reads an instance of SSISExecutionParameter from the JsonReader.
+     * Reads an instance of SsisExecutionParameter from the JsonReader.
      * 
      * @param jsonReader The JsonReader being read.
-     * @return An instance of SSISExecutionParameter if the JsonReader was pointing to an instance of it, or null if it
+     * @return An instance of SsisExecutionParameter if the JsonReader was pointing to an instance of it, or null if it
      * was pointing to JSON null.
      * @throws IllegalStateException If the deserialized JSON object was missing any required properties.
-     * @throws IOException If an error occurs while reading the SSISExecutionParameter.
+     * @throws IOException If an error occurs while reading the SsisExecutionParameter.
      */
-    public static SSISExecutionParameter fromJson(JsonReader jsonReader) throws IOException {
+    public static SsisExecutionParameter fromJson(JsonReader jsonReader) throws IOException {
         return jsonReader.readObject(reader -> {
-            SSISExecutionParameter deserializedSSISExecutionParameter = new SSISExecutionParameter();
+            SsisExecutionParameter deserializedSsisExecutionParameter = new SsisExecutionParameter();
             while (reader.nextToken() != JsonToken.END_OBJECT) {
                 String fieldName = reader.getFieldName();
                 reader.nextToken();
 
                 if ("value".equals(fieldName)) {
-                    deserializedSSISExecutionParameter.value = reader.readUntyped();
+                    deserializedSsisExecutionParameter.value = reader.readUntyped();
                 } else {
                     reader.skipChildren();
                 }
             }
 
-            return deserializedSSISExecutionParameter;
+            return deserializedSsisExecutionParameter;
         });
     }
 }

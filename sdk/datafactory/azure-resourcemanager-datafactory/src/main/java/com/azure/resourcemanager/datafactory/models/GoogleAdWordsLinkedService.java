@@ -126,27 +126,27 @@ public final class GoogleAdWordsLinkedService extends LinkedService {
     }
 
     /**
-     * Get the clientCustomerID property: The Client customer ID of the AdWords account that you want to fetch report
+     * Get the clientCustomerId property: The Client customer ID of the AdWords account that you want to fetch report
      * data for. Type: string (or Expression with resultType string).
      * 
-     * @return the clientCustomerID value.
+     * @return the clientCustomerId value.
      */
-    public Object clientCustomerID() {
-        return this.innerTypeProperties() == null ? null : this.innerTypeProperties().clientCustomerID();
+    public Object clientCustomerId() {
+        return this.innerTypeProperties() == null ? null : this.innerTypeProperties().clientCustomerId();
     }
 
     /**
-     * Set the clientCustomerID property: The Client customer ID of the AdWords account that you want to fetch report
+     * Set the clientCustomerId property: The Client customer ID of the AdWords account that you want to fetch report
      * data for. Type: string (or Expression with resultType string).
      * 
-     * @param clientCustomerID the clientCustomerID value to set.
+     * @param clientCustomerId the clientCustomerId value to set.
      * @return the GoogleAdWordsLinkedService object itself.
      */
-    public GoogleAdWordsLinkedService withClientCustomerID(Object clientCustomerID) {
+    public GoogleAdWordsLinkedService withClientCustomerId(Object clientCustomerId) {
         if (this.innerTypeProperties() == null) {
             this.innerTypeProperties = new GoogleAdWordsLinkedServiceTypeProperties();
         }
-        this.innerTypeProperties().withClientCustomerID(clientCustomerID);
+        this.innerTypeProperties().withClientCustomerId(clientCustomerId);
         return this;
     }
 
@@ -407,27 +407,27 @@ public final class GoogleAdWordsLinkedService extends LinkedService {
     }
 
     /**
-     * Get the loginCustomerID property: The customer ID of the Google Ads Manager account through which you want to
+     * Get the loginCustomerId property: The customer ID of the Google Ads Manager account through which you want to
      * fetch report data of specific Customer. Type: string (or Expression with resultType string).
      * 
-     * @return the loginCustomerID value.
+     * @return the loginCustomerId value.
      */
-    public Object loginCustomerID() {
-        return this.innerTypeProperties() == null ? null : this.innerTypeProperties().loginCustomerID();
+    public Object loginCustomerId() {
+        return this.innerTypeProperties() == null ? null : this.innerTypeProperties().loginCustomerId();
     }
 
     /**
-     * Set the loginCustomerID property: The customer ID of the Google Ads Manager account through which you want to
+     * Set the loginCustomerId property: The customer ID of the Google Ads Manager account through which you want to
      * fetch report data of specific Customer. Type: string (or Expression with resultType string).
      * 
-     * @param loginCustomerID the loginCustomerID value to set.
+     * @param loginCustomerId the loginCustomerId value to set.
      * @return the GoogleAdWordsLinkedService object itself.
      */
-    public GoogleAdWordsLinkedService withLoginCustomerID(Object loginCustomerID) {
+    public GoogleAdWordsLinkedService withLoginCustomerId(Object loginCustomerId) {
         if (this.innerTypeProperties() == null) {
             this.innerTypeProperties = new GoogleAdWordsLinkedServiceTypeProperties();
         }
-        this.innerTypeProperties().withLoginCustomerID(loginCustomerID);
+        this.innerTypeProperties().withLoginCustomerId(loginCustomerId);
         return this;
     }
 

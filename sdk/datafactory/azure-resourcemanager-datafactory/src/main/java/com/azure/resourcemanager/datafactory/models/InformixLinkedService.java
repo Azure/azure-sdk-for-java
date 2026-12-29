@@ -177,27 +177,27 @@ public final class InformixLinkedService extends LinkedService {
     }
 
     /**
-     * Get the userName property: User name for Basic authentication. Type: string (or Expression with resultType
+     * Get the username property: User name for Basic authentication. Type: string (or Expression with resultType
      * string).
      * 
-     * @return the userName value.
+     * @return the username value.
      */
-    public Object userName() {
-        return this.innerTypeProperties() == null ? null : this.innerTypeProperties().userName();
+    public Object username() {
+        return this.innerTypeProperties() == null ? null : this.innerTypeProperties().username();
     }
 
     /**
-     * Set the userName property: User name for Basic authentication. Type: string (or Expression with resultType
+     * Set the username property: User name for Basic authentication. Type: string (or Expression with resultType
      * string).
      * 
-     * @param userName the userName value to set.
+     * @param username the username value to set.
      * @return the InformixLinkedService object itself.
      */
-    public InformixLinkedService withUserName(Object userName) {
+    public InformixLinkedService withUsername(Object username) {
         if (this.innerTypeProperties() == null) {
             this.innerTypeProperties = new InformixLinkedServiceTypeProperties();
         }
-        this.innerTypeProperties().withUserName(userName);
+        this.innerTypeProperties().withUsername(username);
         return this;
     }
 

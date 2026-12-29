@@ -146,25 +146,25 @@ public final class HDInsightLinkedService extends LinkedService {
     }
 
     /**
-     * Get the userName property: HDInsight cluster user name. Type: string (or Expression with resultType string).
+     * Get the username property: HDInsight cluster user name. Type: string (or Expression with resultType string).
      * 
-     * @return the userName value.
+     * @return the username value.
      */
-    public Object userName() {
-        return this.innerTypeProperties() == null ? null : this.innerTypeProperties().userName();
+    public Object username() {
+        return this.innerTypeProperties() == null ? null : this.innerTypeProperties().username();
     }
 
     /**
-     * Set the userName property: HDInsight cluster user name. Type: string (or Expression with resultType string).
+     * Set the username property: HDInsight cluster user name. Type: string (or Expression with resultType string).
      * 
-     * @param userName the userName value to set.
+     * @param username the username value to set.
      * @return the HDInsightLinkedService object itself.
      */
-    public HDInsightLinkedService withUserName(Object userName) {
+    public HDInsightLinkedService withUsername(Object username) {
         if (this.innerTypeProperties() == null) {
             this.innerTypeProperties = new HDInsightLinkedServiceTypeProperties();
         }
-        this.innerTypeProperties().withUserName(userName);
+        this.innerTypeProperties().withUsername(username);
         return this;
     }
 

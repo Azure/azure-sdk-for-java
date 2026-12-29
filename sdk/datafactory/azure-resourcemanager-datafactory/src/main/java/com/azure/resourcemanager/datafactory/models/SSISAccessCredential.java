@@ -15,7 +15,7 @@ import java.io.IOException;
  * SSIS access credential.
  */
 @Fluent
-public final class SSISAccessCredential implements JsonSerializable<SSISAccessCredential> {
+public final class SsisAccessCredential implements JsonSerializable<SsisAccessCredential> {
     /*
      * Domain for windows authentication. Type: string (or Expression with resultType string).
      */
@@ -24,7 +24,7 @@ public final class SSISAccessCredential implements JsonSerializable<SSISAccessCr
     /*
      * UseName for windows authentication. Type: string (or Expression with resultType string).
      */
-    private Object userName;
+    private Object username;
 
     /*
      * Password for windows authentication.
@@ -32,9 +32,9 @@ public final class SSISAccessCredential implements JsonSerializable<SSISAccessCr
     private SecretBase password;
 
     /**
-     * Creates an instance of SSISAccessCredential class.
+     * Creates an instance of SsisAccessCredential class.
      */
-    public SSISAccessCredential() {
+    public SsisAccessCredential() {
     }
 
     /**
@@ -50,32 +50,32 @@ public final class SSISAccessCredential implements JsonSerializable<SSISAccessCr
      * Set the domain property: Domain for windows authentication. Type: string (or Expression with resultType string).
      * 
      * @param domain the domain value to set.
-     * @return the SSISAccessCredential object itself.
+     * @return the SsisAccessCredential object itself.
      */
-    public SSISAccessCredential withDomain(Object domain) {
+    public SsisAccessCredential withDomain(Object domain) {
         this.domain = domain;
         return this;
     }
 
     /**
-     * Get the userName property: UseName for windows authentication. Type: string (or Expression with resultType
+     * Get the username property: UseName for windows authentication. Type: string (or Expression with resultType
      * string).
      * 
-     * @return the userName value.
+     * @return the username value.
      */
-    public Object userName() {
-        return this.userName;
+    public Object username() {
+        return this.username;
     }
 
     /**
-     * Set the userName property: UseName for windows authentication. Type: string (or Expression with resultType
+     * Set the username property: UseName for windows authentication. Type: string (or Expression with resultType
      * string).
      * 
-     * @param userName the userName value to set.
-     * @return the SSISAccessCredential object itself.
+     * @param username the username value to set.
+     * @return the SsisAccessCredential object itself.
      */
-    public SSISAccessCredential withUserName(Object userName) {
-        this.userName = userName;
+    public SsisAccessCredential withUsername(Object username) {
+        this.username = username;
         return this;
     }
 
@@ -92,9 +92,9 @@ public final class SSISAccessCredential implements JsonSerializable<SSISAccessCr
      * Set the password property: Password for windows authentication.
      * 
      * @param password the password value to set.
-     * @return the SSISAccessCredential object itself.
+     * @return the SsisAccessCredential object itself.
      */
-    public SSISAccessCredential withPassword(SecretBase password) {
+    public SsisAccessCredential withPassword(SecretBase password) {
         this.password = password;
         return this;
     }
@@ -106,39 +106,39 @@ public final class SSISAccessCredential implements JsonSerializable<SSISAccessCr
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
         jsonWriter.writeUntypedField("domain", this.domain);
-        jsonWriter.writeUntypedField("userName", this.userName);
+        jsonWriter.writeUntypedField("userName", this.username);
         jsonWriter.writeJsonField("password", this.password);
         return jsonWriter.writeEndObject();
     }
 
     /**
-     * Reads an instance of SSISAccessCredential from the JsonReader.
+     * Reads an instance of SsisAccessCredential from the JsonReader.
      * 
      * @param jsonReader The JsonReader being read.
-     * @return An instance of SSISAccessCredential if the JsonReader was pointing to an instance of it, or null if it
+     * @return An instance of SsisAccessCredential if the JsonReader was pointing to an instance of it, or null if it
      * was pointing to JSON null.
      * @throws IllegalStateException If the deserialized JSON object was missing any required properties.
-     * @throws IOException If an error occurs while reading the SSISAccessCredential.
+     * @throws IOException If an error occurs while reading the SsisAccessCredential.
      */
-    public static SSISAccessCredential fromJson(JsonReader jsonReader) throws IOException {
+    public static SsisAccessCredential fromJson(JsonReader jsonReader) throws IOException {
         return jsonReader.readObject(reader -> {
-            SSISAccessCredential deserializedSSISAccessCredential = new SSISAccessCredential();
+            SsisAccessCredential deserializedSsisAccessCredential = new SsisAccessCredential();
             while (reader.nextToken() != JsonToken.END_OBJECT) {
                 String fieldName = reader.getFieldName();
                 reader.nextToken();
 
                 if ("domain".equals(fieldName)) {
-                    deserializedSSISAccessCredential.domain = reader.readUntyped();
+                    deserializedSsisAccessCredential.domain = reader.readUntyped();
                 } else if ("userName".equals(fieldName)) {
-                    deserializedSSISAccessCredential.userName = reader.readUntyped();
+                    deserializedSsisAccessCredential.username = reader.readUntyped();
                 } else if ("password".equals(fieldName)) {
-                    deserializedSSISAccessCredential.password = SecretBase.fromJson(reader);
+                    deserializedSsisAccessCredential.password = SecretBase.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
             }
 
-            return deserializedSSISAccessCredential;
+            return deserializedSsisAccessCredential;
         });
     }
 }

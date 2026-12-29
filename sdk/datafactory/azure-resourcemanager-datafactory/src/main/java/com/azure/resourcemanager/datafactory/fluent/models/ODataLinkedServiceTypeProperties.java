@@ -32,7 +32,7 @@ public final class ODataLinkedServiceTypeProperties implements JsonSerializable<
     /*
      * User name of the OData service. Type: string (or Expression with resultType string).
      */
-    private Object userName;
+    private Object username;
 
     /*
      * Password of the OData service.
@@ -146,22 +146,22 @@ public final class ODataLinkedServiceTypeProperties implements JsonSerializable<
     }
 
     /**
-     * Get the userName property: User name of the OData service. Type: string (or Expression with resultType string).
+     * Get the username property: User name of the OData service. Type: string (or Expression with resultType string).
      * 
-     * @return the userName value.
+     * @return the username value.
      */
-    public Object userName() {
-        return this.userName;
+    public Object username() {
+        return this.username;
     }
 
     /**
-     * Set the userName property: User name of the OData service. Type: string (or Expression with resultType string).
+     * Set the username property: User name of the OData service. Type: string (or Expression with resultType string).
      * 
-     * @param userName the userName value to set.
+     * @param username the username value to set.
      * @return the ODataLinkedServiceTypeProperties object itself.
      */
-    public ODataLinkedServiceTypeProperties withUserName(Object userName) {
-        this.userName = userName;
+    public ODataLinkedServiceTypeProperties withUsername(Object username) {
+        this.username = username;
         return this;
     }
 
@@ -420,8 +420,8 @@ public final class ODataLinkedServiceTypeProperties implements JsonSerializable<
         jsonWriter.writeUntypedField("url", this.url);
         jsonWriter.writeStringField("authenticationType",
             this.authenticationType == null ? null : this.authenticationType.toString());
-        if (this.userName != null) {
-            jsonWriter.writeUntypedField("userName", this.userName);
+        if (this.username != null) {
+            jsonWriter.writeUntypedField("userName", this.username);
         }
         jsonWriter.writeJsonField("password", this.password);
         if (this.authHeaders != null) {
@@ -471,7 +471,7 @@ public final class ODataLinkedServiceTypeProperties implements JsonSerializable<
                     deserializedODataLinkedServiceTypeProperties.authenticationType
                         = ODataAuthenticationType.fromString(reader.getString());
                 } else if ("userName".equals(fieldName)) {
-                    deserializedODataLinkedServiceTypeProperties.userName = reader.readUntyped();
+                    deserializedODataLinkedServiceTypeProperties.username = reader.readUntyped();
                 } else if ("password".equals(fieldName)) {
                     deserializedODataLinkedServiceTypeProperties.password = SecretBase.fromJson(reader);
                 } else if ("authHeaders".equals(fieldName)) {

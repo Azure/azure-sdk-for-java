@@ -18,7 +18,7 @@ import java.util.Map;
  * WebHook activity.
  */
 @Fluent
-public final class WebHookActivity extends ControlActivity {
+public final class WebhookActivity extends ControlActivity {
     /*
      * The type property.
      */
@@ -35,9 +35,9 @@ public final class WebHookActivity extends ControlActivity {
     private SecureInputOutputPolicy policy;
 
     /**
-     * Creates an instance of WebHookActivity class.
+     * Creates an instance of WebhookActivity class.
      */
-    public WebHookActivity() {
+    public WebhookActivity() {
     }
 
     /**
@@ -72,9 +72,9 @@ public final class WebHookActivity extends ControlActivity {
      * Set the policy property: Activity policy.
      * 
      * @param policy the policy value to set.
-     * @return the WebHookActivity object itself.
+     * @return the WebhookActivity object itself.
      */
-    public WebHookActivity withPolicy(SecureInputOutputPolicy policy) {
+    public WebhookActivity withPolicy(SecureInputOutputPolicy policy) {
         this.policy = policy;
         return this;
     }
@@ -83,7 +83,7 @@ public final class WebHookActivity extends ControlActivity {
      * {@inheritDoc}
      */
     @Override
-    public WebHookActivity withName(String name) {
+    public WebhookActivity withName(String name) {
         super.withName(name);
         return this;
     }
@@ -92,7 +92,7 @@ public final class WebHookActivity extends ControlActivity {
      * {@inheritDoc}
      */
     @Override
-    public WebHookActivity withDescription(String description) {
+    public WebhookActivity withDescription(String description) {
         super.withDescription(description);
         return this;
     }
@@ -101,7 +101,7 @@ public final class WebHookActivity extends ControlActivity {
      * {@inheritDoc}
      */
     @Override
-    public WebHookActivity withState(ActivityState state) {
+    public WebhookActivity withState(ActivityState state) {
         super.withState(state);
         return this;
     }
@@ -110,7 +110,7 @@ public final class WebHookActivity extends ControlActivity {
      * {@inheritDoc}
      */
     @Override
-    public WebHookActivity withOnInactiveMarkAs(ActivityOnInactiveMarkAs onInactiveMarkAs) {
+    public WebhookActivity withOnInactiveMarkAs(ActivityOnInactiveMarkAs onInactiveMarkAs) {
         super.withOnInactiveMarkAs(onInactiveMarkAs);
         return this;
     }
@@ -119,7 +119,7 @@ public final class WebHookActivity extends ControlActivity {
      * {@inheritDoc}
      */
     @Override
-    public WebHookActivity withDependsOn(List<ActivityDependency> dependsOn) {
+    public WebhookActivity withDependsOn(List<ActivityDependency> dependsOn) {
         super.withDependsOn(dependsOn);
         return this;
     }
@@ -128,7 +128,7 @@ public final class WebHookActivity extends ControlActivity {
      * {@inheritDoc}
      */
     @Override
-    public WebHookActivity withUserProperties(List<UserProperty> userProperties) {
+    public WebhookActivity withUserProperties(List<UserProperty> userProperties) {
         super.withUserProperties(userProperties);
         return this;
     }
@@ -138,7 +138,7 @@ public final class WebHookActivity extends ControlActivity {
      * 
      * @return the method value.
      */
-    public WebHookActivityMethod method() {
+    public WebhookActivityMethod method() {
         return this.innerTypeProperties() == null ? null : this.innerTypeProperties().method();
     }
 
@@ -146,9 +146,9 @@ public final class WebHookActivity extends ControlActivity {
      * Set the method property: Rest API method for target endpoint.
      * 
      * @param method the method value to set.
-     * @return the WebHookActivity object itself.
+     * @return the WebhookActivity object itself.
      */
-    public WebHookActivity withMethod(WebHookActivityMethod method) {
+    public WebhookActivity withMethod(WebhookActivityMethod method) {
         if (this.innerTypeProperties() == null) {
             this.innerTypeProperties = new WebHookActivityTypeProperties();
         }
@@ -171,9 +171,9 @@ public final class WebHookActivity extends ControlActivity {
      * string).
      * 
      * @param url the url value to set.
-     * @return the WebHookActivity object itself.
+     * @return the WebhookActivity object itself.
      */
-    public WebHookActivity withUrl(Object url) {
+    public WebhookActivity withUrl(Object url) {
         if (this.innerTypeProperties() == null) {
             this.innerTypeProperties = new WebHookActivityTypeProperties();
         }
@@ -198,9 +198,9 @@ public final class WebHookActivity extends ControlActivity {
      * ((\d+)\.)?(\d\d):(60|([0-5][0-9])):(60|([0-5][0-9])).
      * 
      * @param timeout the timeout value to set.
-     * @return the WebHookActivity object itself.
+     * @return the WebhookActivity object itself.
      */
-    public WebHookActivity withTimeout(String timeout) {
+    public WebhookActivity withTimeout(String timeout) {
         if (this.innerTypeProperties() == null) {
             this.innerTypeProperties = new WebHookActivityTypeProperties();
         }
@@ -225,9 +225,9 @@ public final class WebHookActivity extends ControlActivity {
      * Type: string (or Expression with resultType string).
      * 
      * @param headers the headers value to set.
-     * @return the WebHookActivity object itself.
+     * @return the WebhookActivity object itself.
      */
-    public WebHookActivity withHeaders(Map<String, Object> headers) {
+    public WebhookActivity withHeaders(Map<String, Object> headers) {
         if (this.innerTypeProperties() == null) {
             this.innerTypeProperties = new WebHookActivityTypeProperties();
         }
@@ -250,9 +250,9 @@ public final class WebHookActivity extends ControlActivity {
      * not allowed for GET method Type: string (or Expression with resultType string).
      * 
      * @param body the body value to set.
-     * @return the WebHookActivity object itself.
+     * @return the WebhookActivity object itself.
      */
-    public WebHookActivity withBody(Object body) {
+    public WebhookActivity withBody(Object body) {
         if (this.innerTypeProperties() == null) {
             this.innerTypeProperties = new WebHookActivityTypeProperties();
         }
@@ -273,9 +273,9 @@ public final class WebHookActivity extends ControlActivity {
      * Set the authentication property: Authentication method used for calling the endpoint.
      * 
      * @param authentication the authentication value to set.
-     * @return the WebHookActivity object itself.
+     * @return the WebhookActivity object itself.
      */
-    public WebHookActivity withAuthentication(WebActivityAuthentication authentication) {
+    public WebhookActivity withAuthentication(WebActivityAuthentication authentication) {
         if (this.innerTypeProperties() == null) {
             this.innerTypeProperties = new WebHookActivityTypeProperties();
         }
@@ -300,9 +300,9 @@ public final class WebHookActivity extends ControlActivity {
      * request. Default is false. Type: boolean (or Expression with resultType boolean).
      * 
      * @param reportStatusOnCallBack the reportStatusOnCallBack value to set.
-     * @return the WebHookActivity object itself.
+     * @return the WebhookActivity object itself.
      */
-    public WebHookActivity withReportStatusOnCallBack(Object reportStatusOnCallBack) {
+    public WebhookActivity withReportStatusOnCallBack(Object reportStatusOnCallBack) {
         if (this.innerTypeProperties() == null) {
             this.innerTypeProperties = new WebHookActivityTypeProperties();
         }
@@ -335,44 +335,44 @@ public final class WebHookActivity extends ControlActivity {
     }
 
     /**
-     * Reads an instance of WebHookActivity from the JsonReader.
+     * Reads an instance of WebhookActivity from the JsonReader.
      * 
      * @param jsonReader The JsonReader being read.
-     * @return An instance of WebHookActivity if the JsonReader was pointing to an instance of it, or null if it was
+     * @return An instance of WebhookActivity if the JsonReader was pointing to an instance of it, or null if it was
      * pointing to JSON null.
      * @throws IllegalStateException If the deserialized JSON object was missing any required properties.
-     * @throws IOException If an error occurs while reading the WebHookActivity.
+     * @throws IOException If an error occurs while reading the WebhookActivity.
      */
-    public static WebHookActivity fromJson(JsonReader jsonReader) throws IOException {
+    public static WebhookActivity fromJson(JsonReader jsonReader) throws IOException {
         return jsonReader.readObject(reader -> {
-            WebHookActivity deserializedWebHookActivity = new WebHookActivity();
+            WebhookActivity deserializedWebhookActivity = new WebhookActivity();
             Map<String, Object> additionalProperties = null;
             while (reader.nextToken() != JsonToken.END_OBJECT) {
                 String fieldName = reader.getFieldName();
                 reader.nextToken();
 
                 if ("name".equals(fieldName)) {
-                    deserializedWebHookActivity.withName(reader.getString());
+                    deserializedWebhookActivity.withName(reader.getString());
                 } else if ("description".equals(fieldName)) {
-                    deserializedWebHookActivity.withDescription(reader.getString());
+                    deserializedWebhookActivity.withDescription(reader.getString());
                 } else if ("state".equals(fieldName)) {
-                    deserializedWebHookActivity.withState(ActivityState.fromString(reader.getString()));
+                    deserializedWebhookActivity.withState(ActivityState.fromString(reader.getString()));
                 } else if ("onInactiveMarkAs".equals(fieldName)) {
-                    deserializedWebHookActivity
+                    deserializedWebhookActivity
                         .withOnInactiveMarkAs(ActivityOnInactiveMarkAs.fromString(reader.getString()));
                 } else if ("dependsOn".equals(fieldName)) {
                     List<ActivityDependency> dependsOn
                         = reader.readArray(reader1 -> ActivityDependency.fromJson(reader1));
-                    deserializedWebHookActivity.withDependsOn(dependsOn);
+                    deserializedWebhookActivity.withDependsOn(dependsOn);
                 } else if ("userProperties".equals(fieldName)) {
                     List<UserProperty> userProperties = reader.readArray(reader1 -> UserProperty.fromJson(reader1));
-                    deserializedWebHookActivity.withUserProperties(userProperties);
+                    deserializedWebhookActivity.withUserProperties(userProperties);
                 } else if ("typeProperties".equals(fieldName)) {
-                    deserializedWebHookActivity.innerTypeProperties = WebHookActivityTypeProperties.fromJson(reader);
+                    deserializedWebhookActivity.innerTypeProperties = WebHookActivityTypeProperties.fromJson(reader);
                 } else if ("type".equals(fieldName)) {
-                    deserializedWebHookActivity.type = reader.getString();
+                    deserializedWebhookActivity.type = reader.getString();
                 } else if ("policy".equals(fieldName)) {
-                    deserializedWebHookActivity.policy = SecureInputOutputPolicy.fromJson(reader);
+                    deserializedWebhookActivity.policy = SecureInputOutputPolicy.fromJson(reader);
                 } else {
                     if (additionalProperties == null) {
                         additionalProperties = new LinkedHashMap<>();
@@ -381,9 +381,9 @@ public final class WebHookActivity extends ControlActivity {
                     additionalProperties.put(fieldName, reader.readUntyped());
                 }
             }
-            deserializedWebHookActivity.withAdditionalProperties(additionalProperties);
+            deserializedWebhookActivity.withAdditionalProperties(additionalProperties);
 
-            return deserializedWebHookActivity;
+            return deserializedWebhookActivity;
         });
     }
 }

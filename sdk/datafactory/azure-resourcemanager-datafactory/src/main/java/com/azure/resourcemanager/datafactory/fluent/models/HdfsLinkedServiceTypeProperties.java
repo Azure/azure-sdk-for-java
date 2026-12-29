@@ -38,7 +38,7 @@ public final class HdfsLinkedServiceTypeProperties implements JsonSerializable<H
     /*
      * User name for Windows authentication. Type: string (or Expression with resultType string).
      */
-    private Object userName;
+    private Object username;
 
     /*
      * Password for Windows authentication.
@@ -118,24 +118,24 @@ public final class HdfsLinkedServiceTypeProperties implements JsonSerializable<H
     }
 
     /**
-     * Get the userName property: User name for Windows authentication. Type: string (or Expression with resultType
+     * Get the username property: User name for Windows authentication. Type: string (or Expression with resultType
      * string).
      * 
-     * @return the userName value.
+     * @return the username value.
      */
-    public Object userName() {
-        return this.userName;
+    public Object username() {
+        return this.username;
     }
 
     /**
-     * Set the userName property: User name for Windows authentication. Type: string (or Expression with resultType
+     * Set the username property: User name for Windows authentication. Type: string (or Expression with resultType
      * string).
      * 
-     * @param userName the userName value to set.
+     * @param username the username value to set.
      * @return the HdfsLinkedServiceTypeProperties object itself.
      */
-    public HdfsLinkedServiceTypeProperties withUserName(Object userName) {
-        this.userName = userName;
+    public HdfsLinkedServiceTypeProperties withUsername(Object username) {
+        this.username = username;
         return this;
     }
 
@@ -170,8 +170,8 @@ public final class HdfsLinkedServiceTypeProperties implements JsonSerializable<H
             jsonWriter.writeUntypedField("authenticationType", this.authenticationType);
         }
         jsonWriter.writeStringField("encryptedCredential", this.encryptedCredential);
-        if (this.userName != null) {
-            jsonWriter.writeUntypedField("userName", this.userName);
+        if (this.username != null) {
+            jsonWriter.writeUntypedField("userName", this.username);
         }
         jsonWriter.writeJsonField("password", this.password);
         return jsonWriter.writeEndObject();
@@ -201,7 +201,7 @@ public final class HdfsLinkedServiceTypeProperties implements JsonSerializable<H
                 } else if ("encryptedCredential".equals(fieldName)) {
                     deserializedHdfsLinkedServiceTypeProperties.encryptedCredential = reader.getString();
                 } else if ("userName".equals(fieldName)) {
-                    deserializedHdfsLinkedServiceTypeProperties.userName = reader.readUntyped();
+                    deserializedHdfsLinkedServiceTypeProperties.username = reader.readUntyped();
                 } else if ("password".equals(fieldName)) {
                     deserializedHdfsLinkedServiceTypeProperties.password = SecretBase.fromJson(reader);
                 } else {

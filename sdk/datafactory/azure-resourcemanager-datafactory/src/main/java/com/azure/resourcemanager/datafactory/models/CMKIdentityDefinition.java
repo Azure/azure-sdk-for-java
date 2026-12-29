@@ -14,16 +14,16 @@ import java.io.IOException;
  * Managed Identity used for CMK.
  */
 @Fluent
-public final class CMKIdentityDefinition implements JsonSerializable<CMKIdentityDefinition> {
+public final class CmkIdentityDefinition implements JsonSerializable<CmkIdentityDefinition> {
     /*
      * The resource id of the user assigned identity to authenticate to customer's key vault.
      */
     private String userAssignedIdentity;
 
     /**
-     * Creates an instance of CMKIdentityDefinition class.
+     * Creates an instance of CmkIdentityDefinition class.
      */
-    public CMKIdentityDefinition() {
+    public CmkIdentityDefinition() {
     }
 
     /**
@@ -41,9 +41,9 @@ public final class CMKIdentityDefinition implements JsonSerializable<CMKIdentity
      * customer's key vault.
      * 
      * @param userAssignedIdentity the userAssignedIdentity value to set.
-     * @return the CMKIdentityDefinition object itself.
+     * @return the CmkIdentityDefinition object itself.
      */
-    public CMKIdentityDefinition withUserAssignedIdentity(String userAssignedIdentity) {
+    public CmkIdentityDefinition withUserAssignedIdentity(String userAssignedIdentity) {
         this.userAssignedIdentity = userAssignedIdentity;
         return this;
     }
@@ -59,18 +59,18 @@ public final class CMKIdentityDefinition implements JsonSerializable<CMKIdentity
     }
 
     /**
-     * Reads an instance of CMKIdentityDefinition from the JsonReader.
+     * Reads an instance of CmkIdentityDefinition from the JsonReader.
      * 
      * @param jsonReader The JsonReader being read.
-     * @return An instance of CMKIdentityDefinition if the JsonReader was pointing to an instance of it, or null if it
+     * @return An instance of CmkIdentityDefinition if the JsonReader was pointing to an instance of it, or null if it
      * was pointing to JSON null.
-     * @throws IOException If an error occurs while reading the CMKIdentityDefinition.
+     * @throws IOException If an error occurs while reading the CmkIdentityDefinition.
      */
-    public static CMKIdentityDefinition fromJson(JsonReader jsonReader) throws IOException {
+    public static CmkIdentityDefinition fromJson(JsonReader jsonReader) throws IOException {
         return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
-            CMKIdentityDefinition::new, (deserializedCMKIdentityDefinition, fieldName, reader) -> {
+            CmkIdentityDefinition::new, (deserializedCmkIdentityDefinition, fieldName, reader) -> {
                 if ("userAssignedIdentity".equals(fieldName)) {
-                    deserializedCMKIdentityDefinition.userAssignedIdentity = reader.getString();
+                    deserializedCmkIdentityDefinition.userAssignedIdentity = reader.getString();
                 } else {
                     reader.skipChildren();
                 }

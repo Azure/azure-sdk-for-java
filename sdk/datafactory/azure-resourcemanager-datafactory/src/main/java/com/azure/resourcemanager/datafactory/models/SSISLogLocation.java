@@ -9,14 +9,14 @@ import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
 import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
-import com.azure.resourcemanager.datafactory.fluent.models.SSISLogLocationTypeProperties;
+import com.azure.resourcemanager.datafactory.fluent.models.SsisLogLocationTypeProperties;
 import java.io.IOException;
 
 /**
  * SSIS package execution log location.
  */
 @Fluent
-public final class SSISLogLocation implements JsonSerializable<SSISLogLocation> {
+public final class SsisLogLocation implements JsonSerializable<SsisLogLocation> {
     /*
      * The SSIS package execution log path. Type: string (or Expression with resultType string).
      */
@@ -30,12 +30,12 @@ public final class SSISLogLocation implements JsonSerializable<SSISLogLocation> 
     /*
      * SSIS package execution log location properties.
      */
-    private SSISLogLocationTypeProperties innerTypeProperties = new SSISLogLocationTypeProperties();
+    private SsisLogLocationTypeProperties innerTypeProperties = new SsisLogLocationTypeProperties();
 
     /**
-     * Creates an instance of SSISLogLocation class.
+     * Creates an instance of SsisLogLocation class.
      */
-    public SSISLogLocation() {
+    public SsisLogLocation() {
     }
 
     /**
@@ -53,9 +53,9 @@ public final class SSISLogLocation implements JsonSerializable<SSISLogLocation> 
      * string).
      * 
      * @param logPath the logPath value to set.
-     * @return the SSISLogLocation object itself.
+     * @return the SsisLogLocation object itself.
      */
-    public SSISLogLocation withLogPath(Object logPath) {
+    public SsisLogLocation withLogPath(Object logPath) {
         this.logPath = logPath;
         return this;
     }
@@ -73,9 +73,9 @@ public final class SSISLogLocation implements JsonSerializable<SSISLogLocation> 
      * Set the type property: The type of SSIS log location.
      * 
      * @param type the type value to set.
-     * @return the SSISLogLocation object itself.
+     * @return the SsisLogLocation object itself.
      */
-    public SSISLogLocation withType(SsisLogLocationType type) {
+    public SsisLogLocation withType(SsisLogLocationType type) {
         this.type = type;
         return this;
     }
@@ -85,7 +85,7 @@ public final class SSISLogLocation implements JsonSerializable<SSISLogLocation> 
      * 
      * @return the innerTypeProperties value.
      */
-    private SSISLogLocationTypeProperties innerTypeProperties() {
+    private SsisLogLocationTypeProperties innerTypeProperties() {
         return this.innerTypeProperties;
     }
 
@@ -94,7 +94,7 @@ public final class SSISLogLocation implements JsonSerializable<SSISLogLocation> 
      * 
      * @return the accessCredential value.
      */
-    public SSISAccessCredential accessCredential() {
+    public SsisAccessCredential accessCredential() {
         return this.innerTypeProperties() == null ? null : this.innerTypeProperties().accessCredential();
     }
 
@@ -102,11 +102,11 @@ public final class SSISLogLocation implements JsonSerializable<SSISLogLocation> 
      * Set the accessCredential property: The package execution log access credential.
      * 
      * @param accessCredential the accessCredential value to set.
-     * @return the SSISLogLocation object itself.
+     * @return the SsisLogLocation object itself.
      */
-    public SSISLogLocation withAccessCredential(SSISAccessCredential accessCredential) {
+    public SsisLogLocation withAccessCredential(SsisAccessCredential accessCredential) {
         if (this.innerTypeProperties() == null) {
-            this.innerTypeProperties = new SSISLogLocationTypeProperties();
+            this.innerTypeProperties = new SsisLogLocationTypeProperties();
         }
         this.innerTypeProperties().withAccessCredential(accessCredential);
         return this;
@@ -129,11 +129,11 @@ public final class SSISLogLocation implements JsonSerializable<SSISLogLocation> 
      * ((\d+)\.)?(\d\d):(60|([0-5][0-9])):(60|([0-5][0-9])).
      * 
      * @param logRefreshInterval the logRefreshInterval value to set.
-     * @return the SSISLogLocation object itself.
+     * @return the SsisLogLocation object itself.
      */
-    public SSISLogLocation withLogRefreshInterval(Object logRefreshInterval) {
+    public SsisLogLocation withLogRefreshInterval(Object logRefreshInterval) {
         if (this.innerTypeProperties() == null) {
-            this.innerTypeProperties = new SSISLogLocationTypeProperties();
+            this.innerTypeProperties = new SsisLogLocationTypeProperties();
         }
         this.innerTypeProperties().withLogRefreshInterval(logRefreshInterval);
         return this;
@@ -152,33 +152,33 @@ public final class SSISLogLocation implements JsonSerializable<SSISLogLocation> 
     }
 
     /**
-     * Reads an instance of SSISLogLocation from the JsonReader.
+     * Reads an instance of SsisLogLocation from the JsonReader.
      * 
      * @param jsonReader The JsonReader being read.
-     * @return An instance of SSISLogLocation if the JsonReader was pointing to an instance of it, or null if it was
+     * @return An instance of SsisLogLocation if the JsonReader was pointing to an instance of it, or null if it was
      * pointing to JSON null.
      * @throws IllegalStateException If the deserialized JSON object was missing any required properties.
-     * @throws IOException If an error occurs while reading the SSISLogLocation.
+     * @throws IOException If an error occurs while reading the SsisLogLocation.
      */
-    public static SSISLogLocation fromJson(JsonReader jsonReader) throws IOException {
+    public static SsisLogLocation fromJson(JsonReader jsonReader) throws IOException {
         return jsonReader.readObject(reader -> {
-            SSISLogLocation deserializedSSISLogLocation = new SSISLogLocation();
+            SsisLogLocation deserializedSsisLogLocation = new SsisLogLocation();
             while (reader.nextToken() != JsonToken.END_OBJECT) {
                 String fieldName = reader.getFieldName();
                 reader.nextToken();
 
                 if ("logPath".equals(fieldName)) {
-                    deserializedSSISLogLocation.logPath = reader.readUntyped();
+                    deserializedSsisLogLocation.logPath = reader.readUntyped();
                 } else if ("type".equals(fieldName)) {
-                    deserializedSSISLogLocation.type = SsisLogLocationType.fromString(reader.getString());
+                    deserializedSsisLogLocation.type = SsisLogLocationType.fromString(reader.getString());
                 } else if ("typeProperties".equals(fieldName)) {
-                    deserializedSSISLogLocation.innerTypeProperties = SSISLogLocationTypeProperties.fromJson(reader);
+                    deserializedSsisLogLocation.innerTypeProperties = SsisLogLocationTypeProperties.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
             }
 
-            return deserializedSSISLogLocation;
+            return deserializedSsisLogLocation;
         });
     }
 }

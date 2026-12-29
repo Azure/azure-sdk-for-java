@@ -48,7 +48,7 @@ public final class SapOdpLinkedServiceTypeProperties implements JsonSerializable
      * Username to access the SAP server where the table is located. Type: string (or Expression with resultType
      * string).
      */
-    private Object userName;
+    private Object username;
 
     /*
      * Password to access the SAP server where the table is located.
@@ -233,24 +233,24 @@ public final class SapOdpLinkedServiceTypeProperties implements JsonSerializable
     }
 
     /**
-     * Get the userName property: Username to access the SAP server where the table is located. Type: string (or
+     * Get the username property: Username to access the SAP server where the table is located. Type: string (or
      * Expression with resultType string).
      * 
-     * @return the userName value.
+     * @return the username value.
      */
-    public Object userName() {
-        return this.userName;
+    public Object username() {
+        return this.username;
     }
 
     /**
-     * Set the userName property: Username to access the SAP server where the table is located. Type: string (or
+     * Set the username property: Username to access the SAP server where the table is located. Type: string (or
      * Expression with resultType string).
      * 
-     * @param userName the userName value to set.
+     * @param username the username value to set.
      * @return the SapOdpLinkedServiceTypeProperties object itself.
      */
-    public SapOdpLinkedServiceTypeProperties withUserName(Object userName) {
-        this.userName = userName;
+    public SapOdpLinkedServiceTypeProperties withUsername(Object username) {
+        this.username = username;
         return this;
     }
 
@@ -535,8 +535,8 @@ public final class SapOdpLinkedServiceTypeProperties implements JsonSerializable
         if (this.systemId != null) {
             jsonWriter.writeUntypedField("systemId", this.systemId);
         }
-        if (this.userName != null) {
-            jsonWriter.writeUntypedField("userName", this.userName);
+        if (this.username != null) {
+            jsonWriter.writeUntypedField("userName", this.username);
         }
         jsonWriter.writeJsonField("password", this.password);
         if (this.messageServer != null) {
@@ -596,7 +596,7 @@ public final class SapOdpLinkedServiceTypeProperties implements JsonSerializable
                 } else if ("systemId".equals(fieldName)) {
                     deserializedSapOdpLinkedServiceTypeProperties.systemId = reader.readUntyped();
                 } else if ("userName".equals(fieldName)) {
-                    deserializedSapOdpLinkedServiceTypeProperties.userName = reader.readUntyped();
+                    deserializedSapOdpLinkedServiceTypeProperties.username = reader.readUntyped();
                 } else if ("password".equals(fieldName)) {
                     deserializedSapOdpLinkedServiceTypeProperties.password = SecretBase.fromJson(reader);
                 } else if ("messageServer".equals(fieldName)) {

@@ -148,27 +148,27 @@ public final class AzureSqlDWLinkedService extends LinkedService {
     }
 
     /**
-     * Get the userName property: The user name to be used when connecting to server. Type: string (or Expression with
+     * Get the username property: The user name to be used when connecting to server. Type: string (or Expression with
      * resultType string).
      * 
-     * @return the userName value.
+     * @return the username value.
      */
-    public Object userName() {
-        return this.innerTypeProperties() == null ? null : this.innerTypeProperties().userName();
+    public Object username() {
+        return this.innerTypeProperties() == null ? null : this.innerTypeProperties().username();
     }
 
     /**
-     * Set the userName property: The user name to be used when connecting to server. Type: string (or Expression with
+     * Set the username property: The user name to be used when connecting to server. Type: string (or Expression with
      * resultType string).
      * 
-     * @param userName the userName value to set.
+     * @param username the username value to set.
      * @return the AzureSqlDWLinkedService object itself.
      */
-    public AzureSqlDWLinkedService withUserName(Object userName) {
+    public AzureSqlDWLinkedService withUsername(Object username) {
         if (this.innerTypeProperties() == null) {
             this.innerTypeProperties = new AzureSqlDWLinkedServiceTypeProperties();
         }
-        this.innerTypeProperties().withUserName(userName);
+        this.innerTypeProperties().withUsername(username);
         return this;
     }
 
@@ -506,29 +506,29 @@ public final class AzureSqlDWLinkedService extends LinkedService {
     }
 
     /**
-     * Get the hostNameInCertificate property: The host name to use when validating the server certificate for the
+     * Get the hostnameInCertificate property: The host name to use when validating the server certificate for the
      * connection. When not specified, the server name from the Data Source is used for certificate validation, used by
      * recommended version. Type: string (or Expression with resultType string).
      * 
-     * @return the hostNameInCertificate value.
+     * @return the hostnameInCertificate value.
      */
-    public Object hostNameInCertificate() {
-        return this.innerTypeProperties() == null ? null : this.innerTypeProperties().hostNameInCertificate();
+    public Object hostnameInCertificate() {
+        return this.innerTypeProperties() == null ? null : this.innerTypeProperties().hostnameInCertificate();
     }
 
     /**
-     * Set the hostNameInCertificate property: The host name to use when validating the server certificate for the
+     * Set the hostnameInCertificate property: The host name to use when validating the server certificate for the
      * connection. When not specified, the server name from the Data Source is used for certificate validation, used by
      * recommended version. Type: string (or Expression with resultType string).
      * 
-     * @param hostNameInCertificate the hostNameInCertificate value to set.
+     * @param hostnameInCertificate the hostnameInCertificate value to set.
      * @return the AzureSqlDWLinkedService object itself.
      */
-    public AzureSqlDWLinkedService withHostNameInCertificate(Object hostNameInCertificate) {
+    public AzureSqlDWLinkedService withHostnameInCertificate(Object hostnameInCertificate) {
         if (this.innerTypeProperties() == null) {
             this.innerTypeProperties = new AzureSqlDWLinkedServiceTypeProperties();
         }
-        this.innerTypeProperties().withHostNameInCertificate(hostNameInCertificate);
+        this.innerTypeProperties().withHostnameInCertificate(hostnameInCertificate);
         return this;
     }
 

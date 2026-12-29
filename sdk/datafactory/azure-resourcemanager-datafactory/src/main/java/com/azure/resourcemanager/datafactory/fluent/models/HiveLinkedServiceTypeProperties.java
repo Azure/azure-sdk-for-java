@@ -104,7 +104,7 @@ public final class HiveLinkedServiceTypeProperties implements JsonSerializable<H
      * Specifies whether to require a CA-issued SSL certificate name to match the host name of the server when
      * connecting over SSL. The default value is false.
      */
-    private Object allowHostNameCNMismatch;
+    private Object allowHostnameCNMismatch;
 
     /*
      * Specifies whether to allow self-signed certificates from the server. The default value is false.
@@ -440,24 +440,24 @@ public final class HiveLinkedServiceTypeProperties implements JsonSerializable<H
     }
 
     /**
-     * Get the allowHostNameCNMismatch property: Specifies whether to require a CA-issued SSL certificate name to match
+     * Get the allowHostnameCNMismatch property: Specifies whether to require a CA-issued SSL certificate name to match
      * the host name of the server when connecting over SSL. The default value is false.
      * 
-     * @return the allowHostNameCNMismatch value.
+     * @return the allowHostnameCNMismatch value.
      */
-    public Object allowHostNameCNMismatch() {
-        return this.allowHostNameCNMismatch;
+    public Object allowHostnameCNMismatch() {
+        return this.allowHostnameCNMismatch;
     }
 
     /**
-     * Set the allowHostNameCNMismatch property: Specifies whether to require a CA-issued SSL certificate name to match
+     * Set the allowHostnameCNMismatch property: Specifies whether to require a CA-issued SSL certificate name to match
      * the host name of the server when connecting over SSL. The default value is false.
      * 
-     * @param allowHostNameCNMismatch the allowHostNameCNMismatch value to set.
+     * @param allowHostnameCNMismatch the allowHostnameCNMismatch value to set.
      * @return the HiveLinkedServiceTypeProperties object itself.
      */
-    public HiveLinkedServiceTypeProperties withAllowHostNameCNMismatch(Object allowHostNameCNMismatch) {
-        this.allowHostNameCNMismatch = allowHostNameCNMismatch;
+    public HiveLinkedServiceTypeProperties withAllowHostnameCNMismatch(Object allowHostnameCNMismatch) {
+        this.allowHostnameCNMismatch = allowHostnameCNMismatch;
         return this;
     }
 
@@ -548,8 +548,8 @@ public final class HiveLinkedServiceTypeProperties implements JsonSerializable<H
         if (this.useSystemTrustStore != null) {
             jsonWriter.writeUntypedField("useSystemTrustStore", this.useSystemTrustStore);
         }
-        if (this.allowHostNameCNMismatch != null) {
-            jsonWriter.writeUntypedField("allowHostNameCNMismatch", this.allowHostNameCNMismatch);
+        if (this.allowHostnameCNMismatch != null) {
+            jsonWriter.writeUntypedField("allowHostNameCNMismatch", this.allowHostnameCNMismatch);
         }
         if (this.allowSelfSignedServerCert != null) {
             jsonWriter.writeUntypedField("allowSelfSignedServerCert", this.allowSelfSignedServerCert);
@@ -610,7 +610,7 @@ public final class HiveLinkedServiceTypeProperties implements JsonSerializable<H
                 } else if ("useSystemTrustStore".equals(fieldName)) {
                     deserializedHiveLinkedServiceTypeProperties.useSystemTrustStore = reader.readUntyped();
                 } else if ("allowHostNameCNMismatch".equals(fieldName)) {
-                    deserializedHiveLinkedServiceTypeProperties.allowHostNameCNMismatch = reader.readUntyped();
+                    deserializedHiveLinkedServiceTypeProperties.allowHostnameCNMismatch = reader.readUntyped();
                 } else if ("allowSelfSignedServerCert".equals(fieldName)) {
                     deserializedHiveLinkedServiceTypeProperties.allowSelfSignedServerCert = reader.readUntyped();
                 } else if ("encryptedCredential".equals(fieldName)) {

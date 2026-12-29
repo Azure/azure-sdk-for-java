@@ -173,27 +173,27 @@ public final class RestServiceLinkedService extends LinkedService {
     }
 
     /**
-     * Get the userName property: The user name used in Basic authentication type. Type: string (or Expression with
+     * Get the username property: The user name used in Basic authentication type. Type: string (or Expression with
      * resultType string).
      * 
-     * @return the userName value.
+     * @return the username value.
      */
-    public Object userName() {
-        return this.innerTypeProperties() == null ? null : this.innerTypeProperties().userName();
+    public Object username() {
+        return this.innerTypeProperties() == null ? null : this.innerTypeProperties().username();
     }
 
     /**
-     * Set the userName property: The user name used in Basic authentication type. Type: string (or Expression with
+     * Set the username property: The user name used in Basic authentication type. Type: string (or Expression with
      * resultType string).
      * 
-     * @param userName the userName value to set.
+     * @param username the username value to set.
      * @return the RestServiceLinkedService object itself.
      */
-    public RestServiceLinkedService withUserName(Object userName) {
+    public RestServiceLinkedService withUsername(Object username) {
         if (this.innerTypeProperties() == null) {
             this.innerTypeProperties = new RestServiceLinkedServiceTypeProperties();
         }
-        this.innerTypeProperties().withUserName(userName);
+        this.innerTypeProperties().withUsername(username);
         return this;
     }
 

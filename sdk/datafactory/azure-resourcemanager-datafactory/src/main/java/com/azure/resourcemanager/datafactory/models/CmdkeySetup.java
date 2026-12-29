@@ -75,25 +75,25 @@ public final class CmdkeySetup extends CustomSetupBase {
     }
 
     /**
-     * Get the userName property: The user name of data source access. Type: string.
+     * Get the username property: The user name of data source access. Type: string.
      * 
-     * @return the userName value.
+     * @return the username value.
      */
-    public Object userName() {
-        return this.innerTypeProperties() == null ? null : this.innerTypeProperties().userName();
+    public Object username() {
+        return this.innerTypeProperties() == null ? null : this.innerTypeProperties().username();
     }
 
     /**
-     * Set the userName property: The user name of data source access. Type: string.
+     * Set the username property: The user name of data source access. Type: string.
      * 
-     * @param userName the userName value to set.
+     * @param username the username value to set.
      * @return the CmdkeySetup object itself.
      */
-    public CmdkeySetup withUserName(Object userName) {
+    public CmdkeySetup withUsername(Object username) {
         if (this.innerTypeProperties() == null) {
             this.innerTypeProperties = new CmdkeySetupTypeProperties();
         }
-        this.innerTypeProperties().withUserName(userName);
+        this.innerTypeProperties().withUsername(username);
         return this;
     }
 

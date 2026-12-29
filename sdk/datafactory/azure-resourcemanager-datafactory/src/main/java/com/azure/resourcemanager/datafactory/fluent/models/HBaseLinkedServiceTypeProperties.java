@@ -64,7 +64,7 @@ public final class HBaseLinkedServiceTypeProperties implements JsonSerializable<
      * Specifies whether to require a CA-issued SSL certificate name to match the host name of the server when
      * connecting over SSL. The default value is false.
      */
-    private Object allowHostNameCNMismatch;
+    private Object allowHostnameCNMismatch;
 
     /*
      * Specifies whether to allow self-signed certificates from the server. The default value is false.
@@ -254,24 +254,24 @@ public final class HBaseLinkedServiceTypeProperties implements JsonSerializable<
     }
 
     /**
-     * Get the allowHostNameCNMismatch property: Specifies whether to require a CA-issued SSL certificate name to match
+     * Get the allowHostnameCNMismatch property: Specifies whether to require a CA-issued SSL certificate name to match
      * the host name of the server when connecting over SSL. The default value is false.
      * 
-     * @return the allowHostNameCNMismatch value.
+     * @return the allowHostnameCNMismatch value.
      */
-    public Object allowHostNameCNMismatch() {
-        return this.allowHostNameCNMismatch;
+    public Object allowHostnameCNMismatch() {
+        return this.allowHostnameCNMismatch;
     }
 
     /**
-     * Set the allowHostNameCNMismatch property: Specifies whether to require a CA-issued SSL certificate name to match
+     * Set the allowHostnameCNMismatch property: Specifies whether to require a CA-issued SSL certificate name to match
      * the host name of the server when connecting over SSL. The default value is false.
      * 
-     * @param allowHostNameCNMismatch the allowHostNameCNMismatch value to set.
+     * @param allowHostnameCNMismatch the allowHostnameCNMismatch value to set.
      * @return the HBaseLinkedServiceTypeProperties object itself.
      */
-    public HBaseLinkedServiceTypeProperties withAllowHostNameCNMismatch(Object allowHostNameCNMismatch) {
-        this.allowHostNameCNMismatch = allowHostNameCNMismatch;
+    public HBaseLinkedServiceTypeProperties withAllowHostnameCNMismatch(Object allowHostnameCNMismatch) {
+        this.allowHostnameCNMismatch = allowHostnameCNMismatch;
         return this;
     }
 
@@ -344,8 +344,8 @@ public final class HBaseLinkedServiceTypeProperties implements JsonSerializable<
         if (this.trustedCertPath != null) {
             jsonWriter.writeUntypedField("trustedCertPath", this.trustedCertPath);
         }
-        if (this.allowHostNameCNMismatch != null) {
-            jsonWriter.writeUntypedField("allowHostNameCNMismatch", this.allowHostNameCNMismatch);
+        if (this.allowHostnameCNMismatch != null) {
+            jsonWriter.writeUntypedField("allowHostNameCNMismatch", this.allowHostnameCNMismatch);
         }
         if (this.allowSelfSignedServerCert != null) {
             jsonWriter.writeUntypedField("allowSelfSignedServerCert", this.allowSelfSignedServerCert);
@@ -389,7 +389,7 @@ public final class HBaseLinkedServiceTypeProperties implements JsonSerializable<
                 } else if ("trustedCertPath".equals(fieldName)) {
                     deserializedHBaseLinkedServiceTypeProperties.trustedCertPath = reader.readUntyped();
                 } else if ("allowHostNameCNMismatch".equals(fieldName)) {
-                    deserializedHBaseLinkedServiceTypeProperties.allowHostNameCNMismatch = reader.readUntyped();
+                    deserializedHBaseLinkedServiceTypeProperties.allowHostnameCNMismatch = reader.readUntyped();
                 } else if ("allowSelfSignedServerCert".equals(fieldName)) {
                     deserializedHBaseLinkedServiceTypeProperties.allowSelfSignedServerCert = reader.readUntyped();
                 } else if ("encryptedCredential".equals(fieldName)) {

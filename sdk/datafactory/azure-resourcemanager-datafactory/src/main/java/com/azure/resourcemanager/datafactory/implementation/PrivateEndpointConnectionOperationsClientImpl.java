@@ -4,7 +4,6 @@
 
 package com.azure.resourcemanager.datafactory.implementation;
 
-import static com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.createPagedResponse;
 import static com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.withContext;
 
 import com.azure.core.annotation.BodyParam;
@@ -22,27 +21,23 @@ import com.azure.core.annotation.ReturnType;
 import com.azure.core.annotation.ServiceInterface;
 import com.azure.core.annotation.ServiceMethod;
 import com.azure.core.annotation.UnexpectedResponseExceptionType;
-import com.azure.core.http.rest.PagedFlux;
-import com.azure.core.http.rest.PagedIterable;
-import com.azure.core.http.rest.PagedResponse;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.resourcemanager.datafactory.fluent.PrivateEndpointConnectionResourcesClient;
+import com.azure.resourcemanager.datafactory.fluent.PrivateEndpointConnectionOperationsClient;
 import com.azure.resourcemanager.datafactory.fluent.models.PrivateEndpointConnectionResourceInner;
-import com.azure.resourcemanager.datafactory.implementation.models.PrivateEndpointConnectionListResponse;
 import com.azure.resourcemanager.datafactory.models.PrivateLinkConnectionApprovalRequestResource;
 import reactor.core.publisher.Mono;
 
 /**
- * An instance of this class provides access to all the operations defined in PrivateEndpointConnectionResourcesClient.
+ * An instance of this class provides access to all the operations defined in PrivateEndpointConnectionOperationsClient.
  */
-public final class PrivateEndpointConnectionResourcesClientImpl implements PrivateEndpointConnectionResourcesClient {
+public final class PrivateEndpointConnectionOperationsClientImpl implements PrivateEndpointConnectionOperationsClient {
     /**
      * The proxy service used to perform REST calls.
      */
-    private final PrivateEndpointConnectionResourcesService service;
+    private final PrivateEndpointConnectionOperationsService service;
 
     /**
      * The service client containing this operation class.
@@ -50,23 +45,23 @@ public final class PrivateEndpointConnectionResourcesClientImpl implements Priva
     private final DataFactoryManagementClientImpl client;
 
     /**
-     * Initializes an instance of PrivateEndpointConnectionResourcesClientImpl.
+     * Initializes an instance of PrivateEndpointConnectionOperationsClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    PrivateEndpointConnectionResourcesClientImpl(DataFactoryManagementClientImpl client) {
-        this.service = RestProxy.create(PrivateEndpointConnectionResourcesService.class, client.getHttpPipeline(),
+    PrivateEndpointConnectionOperationsClientImpl(DataFactoryManagementClientImpl client) {
+        this.service = RestProxy.create(PrivateEndpointConnectionOperationsService.class, client.getHttpPipeline(),
             client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for DataFactoryManagementClientPrivateEndpointConnectionResources to be
+     * The interface defining all the services for DataFactoryManagementClientPrivateEndpointConnectionOperations to be
      * used by the proxy service to perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "DataFactoryManagementClientPrivateEndpointConnectionResources")
-    public interface PrivateEndpointConnectionResourcesService {
+    @ServiceInterface(name = "DataFactoryManagementClientPrivateEndpointConnectionOperations")
+    public interface PrivateEndpointConnectionOperationsService {
         @Headers({ "Content-Type: application/json" })
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DataFactory/factories/{factoryName}/privateEndpointConnections/{privateEndpointConnectionName}")
         @ExpectedResponses({ 200 })
@@ -126,40 +121,6 @@ public final class PrivateEndpointConnectionResourcesClientImpl implements Priva
             @PathParam("subscriptionId") String subscriptionId,
             @PathParam("resourceGroupName") String resourceGroupName, @PathParam("factoryName") String factoryName,
             @PathParam("privateEndpointConnectionName") String privateEndpointConnectionName, Context context);
-
-        @Headers({ "Content-Type: application/json" })
-        @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DataFactory/factories/{factoryName}/privateEndpointConnections")
-        @ExpectedResponses({ 200 })
-        @UnexpectedResponseExceptionType(ManagementException.class)
-        Mono<Response<PrivateEndpointConnectionListResponse>> listByFactory(@HostParam("endpoint") String endpoint,
-            @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
-            @PathParam("resourceGroupName") String resourceGroupName, @PathParam("factoryName") String factoryName,
-            @HeaderParam("Accept") String accept, Context context);
-
-        @Headers({ "Content-Type: application/json" })
-        @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DataFactory/factories/{factoryName}/privateEndpointConnections")
-        @ExpectedResponses({ 200 })
-        @UnexpectedResponseExceptionType(ManagementException.class)
-        Response<PrivateEndpointConnectionListResponse> listByFactorySync(@HostParam("endpoint") String endpoint,
-            @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
-            @PathParam("resourceGroupName") String resourceGroupName, @PathParam("factoryName") String factoryName,
-            @HeaderParam("Accept") String accept, Context context);
-
-        @Headers({ "Content-Type: application/json" })
-        @Get("{nextLink}")
-        @ExpectedResponses({ 200 })
-        @UnexpectedResponseExceptionType(ManagementException.class)
-        Mono<Response<PrivateEndpointConnectionListResponse>> listByFactoryNext(
-            @PathParam(value = "nextLink", encoded = true) String nextLink, @HostParam("endpoint") String endpoint,
-            @HeaderParam("Accept") String accept, Context context);
-
-        @Headers({ "Content-Type: application/json" })
-        @Get("{nextLink}")
-        @ExpectedResponses({ 200 })
-        @UnexpectedResponseExceptionType(ManagementException.class)
-        Response<PrivateEndpointConnectionListResponse> listByFactoryNextSync(
-            @PathParam(value = "nextLink", encoded = true) String nextLink, @HostParam("endpoint") String endpoint,
-            @HeaderParam("Accept") String accept, Context context);
     }
 
     private static final String APPLICATION_JSON = "application/json";
@@ -333,130 +294,5 @@ public final class PrivateEndpointConnectionResourcesClientImpl implements Priva
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String factoryName, String privateEndpointConnectionName) {
         deleteWithResponse(resourceGroupName, factoryName, privateEndpointConnectionName, Context.NONE);
-    }
-
-    /**
-     * Lists Private endpoint connections.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param factoryName The factory name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of linked service resources along with {@link PagedResponse} on successful completion of
-     * {@link Mono}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<PagedResponse<PrivateEndpointConnectionResourceInner>>
-        listByFactorySinglePageAsync(String resourceGroupName, String factoryName) {
-        return withContext(
-            context -> service
-                .listByFactory(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                    resourceGroupName, factoryName, APPLICATION_JSON, context)
-                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
-            () -> this.client.getContext());
-    }
-
-    /**
-     * Lists Private endpoint connections.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param factoryName The factory name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of linked service resources as paginated response with {@link PagedFlux}.
-     */
-    @ServiceMethod(returns = ReturnType.COLLECTION)
-    private PagedFlux<PrivateEndpointConnectionResourceInner> listByFactoryAsync(String resourceGroupName,
-        String factoryName) {
-        return new PagedFlux<>(() -> listByFactorySinglePageAsync(resourceGroupName, factoryName),
-            nextLink -> listByFactoryNextSinglePageAsync(nextLink));
-    }
-
-    /**
-     * Lists Private endpoint connections.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param factoryName The factory name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of linked service resources along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<PrivateEndpointConnectionResourceInner> listByFactorySinglePage(String resourceGroupName,
-        String factoryName, Context context) {
-        Response<PrivateEndpointConnectionListResponse> res
-            = service.listByFactorySync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, factoryName, APPLICATION_JSON, context);
-        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedIterable<PrivateEndpointConnectionResourceInner> listByFactory(String resourceGroupName,
-        String factoryName) {
-        return listByFactory(resourceGroupName, factoryName, Context.NONE);
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedIterable<PrivateEndpointConnectionResourceInner> listByFactory(String resourceGroupName,
-        String factoryName, Context context) {
-        return new PagedIterable<>(() -> listByFactorySinglePage(resourceGroupName, factoryName, context),
-            nextLink -> listByFactoryNextSinglePage(nextLink, context));
-    }
-
-    /**
-     * Get the next page of items.
-     * 
-     * @param nextLink The URL to get the next list of items.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of linked service resources along with {@link PagedResponse} on successful completion of
-     * {@link Mono}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<PagedResponse<PrivateEndpointConnectionResourceInner>>
-        listByFactoryNextSinglePageAsync(String nextLink) {
-        return withContext(
-            context -> service.listByFactoryNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
-                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
-            () -> this.client.getContext());
-    }
-
-    /**
-     * Get the next page of items.
-     * 
-     * @param nextLink The URL to get the next list of items.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of linked service resources along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<PrivateEndpointConnectionResourceInner> listByFactoryNextSinglePage(String nextLink) {
-        return listByFactoryNextSinglePage(nextLink, Context.NONE);
-    }
-
-    /**
-     * Get the next page of items.
-     * 
-     * @param nextLink The URL to get the next list of items.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of linked service resources along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<PrivateEndpointConnectionResourceInner> listByFactoryNextSinglePage(String nextLink,
-        Context context) {
-        Response<PrivateEndpointConnectionListResponse> res
-            = service.listByFactoryNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
-        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

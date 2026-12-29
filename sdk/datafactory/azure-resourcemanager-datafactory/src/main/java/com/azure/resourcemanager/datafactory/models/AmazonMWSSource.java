@@ -16,7 +16,7 @@ import java.util.Map;
  * A copy activity Amazon Marketplace Web Service source.
  */
 @Fluent
-public final class AmazonMWSSource extends TabularSource {
+public final class AmazonMwsSource extends TabularSource {
     /*
      * The type property.
      */
@@ -28,9 +28,9 @@ public final class AmazonMWSSource extends TabularSource {
     private Object query;
 
     /**
-     * Creates an instance of AmazonMWSSource class.
+     * Creates an instance of AmazonMwsSource class.
      */
-    public AmazonMWSSource() {
+    public AmazonMwsSource() {
     }
 
     /**
@@ -58,9 +58,9 @@ public final class AmazonMWSSource extends TabularSource {
      * string).
      * 
      * @param query the query value to set.
-     * @return the AmazonMWSSource object itself.
+     * @return the AmazonMwsSource object itself.
      */
-    public AmazonMWSSource withQuery(Object query) {
+    public AmazonMwsSource withQuery(Object query) {
         this.query = query;
         return this;
     }
@@ -69,7 +69,7 @@ public final class AmazonMWSSource extends TabularSource {
      * {@inheritDoc}
      */
     @Override
-    public AmazonMWSSource withQueryTimeout(Object queryTimeout) {
+    public AmazonMwsSource withQueryTimeout(Object queryTimeout) {
         super.withQueryTimeout(queryTimeout);
         return this;
     }
@@ -78,7 +78,7 @@ public final class AmazonMWSSource extends TabularSource {
      * {@inheritDoc}
      */
     @Override
-    public AmazonMWSSource withAdditionalColumns(Object additionalColumns) {
+    public AmazonMwsSource withAdditionalColumns(Object additionalColumns) {
         super.withAdditionalColumns(additionalColumns);
         return this;
     }
@@ -87,7 +87,7 @@ public final class AmazonMWSSource extends TabularSource {
      * {@inheritDoc}
      */
     @Override
-    public AmazonMWSSource withSourceRetryCount(Object sourceRetryCount) {
+    public AmazonMwsSource withSourceRetryCount(Object sourceRetryCount) {
         super.withSourceRetryCount(sourceRetryCount);
         return this;
     }
@@ -96,7 +96,7 @@ public final class AmazonMWSSource extends TabularSource {
      * {@inheritDoc}
      */
     @Override
-    public AmazonMWSSource withSourceRetryWait(Object sourceRetryWait) {
+    public AmazonMwsSource withSourceRetryWait(Object sourceRetryWait) {
         super.withSourceRetryWait(sourceRetryWait);
         return this;
     }
@@ -105,7 +105,7 @@ public final class AmazonMWSSource extends TabularSource {
      * {@inheritDoc}
      */
     @Override
-    public AmazonMWSSource withMaxConcurrentConnections(Object maxConcurrentConnections) {
+    public AmazonMwsSource withMaxConcurrentConnections(Object maxConcurrentConnections) {
         super.withMaxConcurrentConnections(maxConcurrentConnections);
         return this;
     }
@@ -114,7 +114,7 @@ public final class AmazonMWSSource extends TabularSource {
      * {@inheritDoc}
      */
     @Override
-    public AmazonMWSSource withDisableMetricsCollection(Object disableMetricsCollection) {
+    public AmazonMwsSource withDisableMetricsCollection(Object disableMetricsCollection) {
         super.withDisableMetricsCollection(disableMetricsCollection);
         return this;
     }
@@ -156,37 +156,37 @@ public final class AmazonMWSSource extends TabularSource {
     }
 
     /**
-     * Reads an instance of AmazonMWSSource from the JsonReader.
+     * Reads an instance of AmazonMwsSource from the JsonReader.
      * 
      * @param jsonReader The JsonReader being read.
-     * @return An instance of AmazonMWSSource if the JsonReader was pointing to an instance of it, or null if it was
+     * @return An instance of AmazonMwsSource if the JsonReader was pointing to an instance of it, or null if it was
      * pointing to JSON null.
-     * @throws IOException If an error occurs while reading the AmazonMWSSource.
+     * @throws IOException If an error occurs while reading the AmazonMwsSource.
      */
-    public static AmazonMWSSource fromJson(JsonReader jsonReader) throws IOException {
+    public static AmazonMwsSource fromJson(JsonReader jsonReader) throws IOException {
         return jsonReader.readObject(reader -> {
-            AmazonMWSSource deserializedAmazonMWSSource = new AmazonMWSSource();
+            AmazonMwsSource deserializedAmazonMwsSource = new AmazonMwsSource();
             Map<String, Object> additionalProperties = null;
             while (reader.nextToken() != JsonToken.END_OBJECT) {
                 String fieldName = reader.getFieldName();
                 reader.nextToken();
 
                 if ("sourceRetryCount".equals(fieldName)) {
-                    deserializedAmazonMWSSource.withSourceRetryCount(reader.readUntyped());
+                    deserializedAmazonMwsSource.withSourceRetryCount(reader.readUntyped());
                 } else if ("sourceRetryWait".equals(fieldName)) {
-                    deserializedAmazonMWSSource.withSourceRetryWait(reader.readUntyped());
+                    deserializedAmazonMwsSource.withSourceRetryWait(reader.readUntyped());
                 } else if ("maxConcurrentConnections".equals(fieldName)) {
-                    deserializedAmazonMWSSource.withMaxConcurrentConnections(reader.readUntyped());
+                    deserializedAmazonMwsSource.withMaxConcurrentConnections(reader.readUntyped());
                 } else if ("disableMetricsCollection".equals(fieldName)) {
-                    deserializedAmazonMWSSource.withDisableMetricsCollection(reader.readUntyped());
+                    deserializedAmazonMwsSource.withDisableMetricsCollection(reader.readUntyped());
                 } else if ("queryTimeout".equals(fieldName)) {
-                    deserializedAmazonMWSSource.withQueryTimeout(reader.readUntyped());
+                    deserializedAmazonMwsSource.withQueryTimeout(reader.readUntyped());
                 } else if ("additionalColumns".equals(fieldName)) {
-                    deserializedAmazonMWSSource.withAdditionalColumns(reader.readUntyped());
+                    deserializedAmazonMwsSource.withAdditionalColumns(reader.readUntyped());
                 } else if ("type".equals(fieldName)) {
-                    deserializedAmazonMWSSource.type = reader.getString();
+                    deserializedAmazonMwsSource.type = reader.getString();
                 } else if ("query".equals(fieldName)) {
-                    deserializedAmazonMWSSource.query = reader.readUntyped();
+                    deserializedAmazonMwsSource.query = reader.readUntyped();
                 } else {
                     if (additionalProperties == null) {
                         additionalProperties = new LinkedHashMap<>();
@@ -195,9 +195,9 @@ public final class AmazonMWSSource extends TabularSource {
                     additionalProperties.put(fieldName, reader.readUntyped());
                 }
             }
-            deserializedAmazonMWSSource.withAdditionalProperties(additionalProperties);
+            deserializedAmazonMwsSource.withAdditionalProperties(additionalProperties);
 
-            return deserializedAmazonMWSSource;
+            return deserializedAmazonMwsSource;
         });
     }
 }

@@ -8,7 +8,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
-import com.azure.resourcemanager.datafactory.fluent.models.ExecuteSSISPackageActivityTypeProperties;
+import com.azure.resourcemanager.datafactory.fluent.models.ExecuteSsisPackageActivityTypeProperties;
 import java.io.IOException;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -18,7 +18,7 @@ import java.util.Map;
  * Execute SSIS package activity.
  */
 @Fluent
-public final class ExecuteSSISPackageActivity extends ExecutionActivity {
+public final class ExecuteSsisPackageActivity extends ExecutionActivity {
     /*
      * The type property.
      */
@@ -27,13 +27,13 @@ public final class ExecuteSSISPackageActivity extends ExecutionActivity {
     /*
      * Execute SSIS package activity properties.
      */
-    private ExecuteSSISPackageActivityTypeProperties innerTypeProperties
-        = new ExecuteSSISPackageActivityTypeProperties();
+    private ExecuteSsisPackageActivityTypeProperties innerTypeProperties
+        = new ExecuteSsisPackageActivityTypeProperties();
 
     /**
-     * Creates an instance of ExecuteSSISPackageActivity class.
+     * Creates an instance of ExecuteSsisPackageActivity class.
      */
-    public ExecuteSSISPackageActivity() {
+    public ExecuteSsisPackageActivity() {
     }
 
     /**
@@ -51,7 +51,7 @@ public final class ExecuteSSISPackageActivity extends ExecutionActivity {
      * 
      * @return the innerTypeProperties value.
      */
-    ExecuteSSISPackageActivityTypeProperties innerTypeProperties() {
+    ExecuteSsisPackageActivityTypeProperties innerTypeProperties() {
         return this.innerTypeProperties;
     }
 
@@ -59,7 +59,7 @@ public final class ExecuteSSISPackageActivity extends ExecutionActivity {
      * {@inheritDoc}
      */
     @Override
-    public ExecuteSSISPackageActivity withLinkedServiceName(LinkedServiceReference linkedServiceName) {
+    public ExecuteSsisPackageActivity withLinkedServiceName(LinkedServiceReference linkedServiceName) {
         super.withLinkedServiceName(linkedServiceName);
         return this;
     }
@@ -68,7 +68,7 @@ public final class ExecuteSSISPackageActivity extends ExecutionActivity {
      * {@inheritDoc}
      */
     @Override
-    public ExecuteSSISPackageActivity withPolicy(ActivityPolicy policy) {
+    public ExecuteSsisPackageActivity withPolicy(ActivityPolicy policy) {
         super.withPolicy(policy);
         return this;
     }
@@ -77,7 +77,7 @@ public final class ExecuteSSISPackageActivity extends ExecutionActivity {
      * {@inheritDoc}
      */
     @Override
-    public ExecuteSSISPackageActivity withName(String name) {
+    public ExecuteSsisPackageActivity withName(String name) {
         super.withName(name);
         return this;
     }
@@ -86,7 +86,7 @@ public final class ExecuteSSISPackageActivity extends ExecutionActivity {
      * {@inheritDoc}
      */
     @Override
-    public ExecuteSSISPackageActivity withDescription(String description) {
+    public ExecuteSsisPackageActivity withDescription(String description) {
         super.withDescription(description);
         return this;
     }
@@ -95,7 +95,7 @@ public final class ExecuteSSISPackageActivity extends ExecutionActivity {
      * {@inheritDoc}
      */
     @Override
-    public ExecuteSSISPackageActivity withState(ActivityState state) {
+    public ExecuteSsisPackageActivity withState(ActivityState state) {
         super.withState(state);
         return this;
     }
@@ -104,7 +104,7 @@ public final class ExecuteSSISPackageActivity extends ExecutionActivity {
      * {@inheritDoc}
      */
     @Override
-    public ExecuteSSISPackageActivity withOnInactiveMarkAs(ActivityOnInactiveMarkAs onInactiveMarkAs) {
+    public ExecuteSsisPackageActivity withOnInactiveMarkAs(ActivityOnInactiveMarkAs onInactiveMarkAs) {
         super.withOnInactiveMarkAs(onInactiveMarkAs);
         return this;
     }
@@ -113,7 +113,7 @@ public final class ExecuteSSISPackageActivity extends ExecutionActivity {
      * {@inheritDoc}
      */
     @Override
-    public ExecuteSSISPackageActivity withDependsOn(List<ActivityDependency> dependsOn) {
+    public ExecuteSsisPackageActivity withDependsOn(List<ActivityDependency> dependsOn) {
         super.withDependsOn(dependsOn);
         return this;
     }
@@ -122,7 +122,7 @@ public final class ExecuteSSISPackageActivity extends ExecutionActivity {
      * {@inheritDoc}
      */
     @Override
-    public ExecuteSSISPackageActivity withUserProperties(List<UserProperty> userProperties) {
+    public ExecuteSsisPackageActivity withUserProperties(List<UserProperty> userProperties) {
         super.withUserProperties(userProperties);
         return this;
     }
@@ -132,7 +132,7 @@ public final class ExecuteSSISPackageActivity extends ExecutionActivity {
      * 
      * @return the packageLocation value.
      */
-    public SSISPackageLocation packageLocation() {
+    public SsisPackageLocation packageLocation() {
         return this.innerTypeProperties() == null ? null : this.innerTypeProperties().packageLocation();
     }
 
@@ -140,11 +140,11 @@ public final class ExecuteSSISPackageActivity extends ExecutionActivity {
      * Set the packageLocation property: SSIS package location.
      * 
      * @param packageLocation the packageLocation value to set.
-     * @return the ExecuteSSISPackageActivity object itself.
+     * @return the ExecuteSsisPackageActivity object itself.
      */
-    public ExecuteSSISPackageActivity withPackageLocation(SSISPackageLocation packageLocation) {
+    public ExecuteSsisPackageActivity withPackageLocation(SsisPackageLocation packageLocation) {
         if (this.innerTypeProperties() == null) {
-            this.innerTypeProperties = new ExecuteSSISPackageActivityTypeProperties();
+            this.innerTypeProperties = new ExecuteSsisPackageActivityTypeProperties();
         }
         this.innerTypeProperties().withPackageLocation(packageLocation);
         return this;
@@ -165,11 +165,11 @@ public final class ExecuteSSISPackageActivity extends ExecutionActivity {
      * Type: string (or Expression with resultType string).
      * 
      * @param runtime the runtime value to set.
-     * @return the ExecuteSSISPackageActivity object itself.
+     * @return the ExecuteSsisPackageActivity object itself.
      */
-    public ExecuteSSISPackageActivity withRuntime(Object runtime) {
+    public ExecuteSsisPackageActivity withRuntime(Object runtime) {
         if (this.innerTypeProperties() == null) {
-            this.innerTypeProperties = new ExecuteSSISPackageActivityTypeProperties();
+            this.innerTypeProperties = new ExecuteSsisPackageActivityTypeProperties();
         }
         this.innerTypeProperties().withRuntime(runtime);
         return this;
@@ -190,11 +190,11 @@ public final class ExecuteSSISPackageActivity extends ExecutionActivity {
      * resultType string).
      * 
      * @param loggingLevel the loggingLevel value to set.
-     * @return the ExecuteSSISPackageActivity object itself.
+     * @return the ExecuteSsisPackageActivity object itself.
      */
-    public ExecuteSSISPackageActivity withLoggingLevel(Object loggingLevel) {
+    public ExecuteSsisPackageActivity withLoggingLevel(Object loggingLevel) {
         if (this.innerTypeProperties() == null) {
-            this.innerTypeProperties = new ExecuteSSISPackageActivityTypeProperties();
+            this.innerTypeProperties = new ExecuteSsisPackageActivityTypeProperties();
         }
         this.innerTypeProperties().withLoggingLevel(loggingLevel);
         return this;
@@ -215,11 +215,11 @@ public final class ExecuteSSISPackageActivity extends ExecutionActivity {
      * with resultType string).
      * 
      * @param environmentPath the environmentPath value to set.
-     * @return the ExecuteSSISPackageActivity object itself.
+     * @return the ExecuteSsisPackageActivity object itself.
      */
-    public ExecuteSSISPackageActivity withEnvironmentPath(Object environmentPath) {
+    public ExecuteSsisPackageActivity withEnvironmentPath(Object environmentPath) {
         if (this.innerTypeProperties() == null) {
-            this.innerTypeProperties = new ExecuteSSISPackageActivityTypeProperties();
+            this.innerTypeProperties = new ExecuteSsisPackageActivityTypeProperties();
         }
         this.innerTypeProperties().withEnvironmentPath(environmentPath);
         return this;
@@ -230,7 +230,7 @@ public final class ExecuteSSISPackageActivity extends ExecutionActivity {
      * 
      * @return the executionCredential value.
      */
-    public SSISExecutionCredential executionCredential() {
+    public SsisExecutionCredential executionCredential() {
         return this.innerTypeProperties() == null ? null : this.innerTypeProperties().executionCredential();
     }
 
@@ -238,11 +238,11 @@ public final class ExecuteSSISPackageActivity extends ExecutionActivity {
      * Set the executionCredential property: The package execution credential.
      * 
      * @param executionCredential the executionCredential value to set.
-     * @return the ExecuteSSISPackageActivity object itself.
+     * @return the ExecuteSsisPackageActivity object itself.
      */
-    public ExecuteSSISPackageActivity withExecutionCredential(SSISExecutionCredential executionCredential) {
+    public ExecuteSsisPackageActivity withExecutionCredential(SsisExecutionCredential executionCredential) {
         if (this.innerTypeProperties() == null) {
-            this.innerTypeProperties = new ExecuteSSISPackageActivityTypeProperties();
+            this.innerTypeProperties = new ExecuteSsisPackageActivityTypeProperties();
         }
         this.innerTypeProperties().withExecutionCredential(executionCredential);
         return this;
@@ -261,11 +261,11 @@ public final class ExecuteSSISPackageActivity extends ExecutionActivity {
      * Set the connectVia property: The integration runtime reference.
      * 
      * @param connectVia the connectVia value to set.
-     * @return the ExecuteSSISPackageActivity object itself.
+     * @return the ExecuteSsisPackageActivity object itself.
      */
-    public ExecuteSSISPackageActivity withConnectVia(IntegrationRuntimeReference connectVia) {
+    public ExecuteSsisPackageActivity withConnectVia(IntegrationRuntimeReference connectVia) {
         if (this.innerTypeProperties() == null) {
-            this.innerTypeProperties = new ExecuteSSISPackageActivityTypeProperties();
+            this.innerTypeProperties = new ExecuteSsisPackageActivityTypeProperties();
         }
         this.innerTypeProperties().withConnectVia(connectVia);
         return this;
@@ -276,7 +276,7 @@ public final class ExecuteSSISPackageActivity extends ExecutionActivity {
      * 
      * @return the projectParameters value.
      */
-    public Map<String, SSISExecutionParameter> projectParameters() {
+    public Map<String, SsisExecutionParameter> projectParameters() {
         return this.innerTypeProperties() == null ? null : this.innerTypeProperties().projectParameters();
     }
 
@@ -284,11 +284,11 @@ public final class ExecuteSSISPackageActivity extends ExecutionActivity {
      * Set the projectParameters property: The project level parameters to execute the SSIS package.
      * 
      * @param projectParameters the projectParameters value to set.
-     * @return the ExecuteSSISPackageActivity object itself.
+     * @return the ExecuteSsisPackageActivity object itself.
      */
-    public ExecuteSSISPackageActivity withProjectParameters(Map<String, SSISExecutionParameter> projectParameters) {
+    public ExecuteSsisPackageActivity withProjectParameters(Map<String, SsisExecutionParameter> projectParameters) {
         if (this.innerTypeProperties() == null) {
-            this.innerTypeProperties = new ExecuteSSISPackageActivityTypeProperties();
+            this.innerTypeProperties = new ExecuteSsisPackageActivityTypeProperties();
         }
         this.innerTypeProperties().withProjectParameters(projectParameters);
         return this;
@@ -299,7 +299,7 @@ public final class ExecuteSSISPackageActivity extends ExecutionActivity {
      * 
      * @return the packageParameters value.
      */
-    public Map<String, SSISExecutionParameter> packageParameters() {
+    public Map<String, SsisExecutionParameter> packageParameters() {
         return this.innerTypeProperties() == null ? null : this.innerTypeProperties().packageParameters();
     }
 
@@ -307,11 +307,11 @@ public final class ExecuteSSISPackageActivity extends ExecutionActivity {
      * Set the packageParameters property: The package level parameters to execute the SSIS package.
      * 
      * @param packageParameters the packageParameters value to set.
-     * @return the ExecuteSSISPackageActivity object itself.
+     * @return the ExecuteSsisPackageActivity object itself.
      */
-    public ExecuteSSISPackageActivity withPackageParameters(Map<String, SSISExecutionParameter> packageParameters) {
+    public ExecuteSsisPackageActivity withPackageParameters(Map<String, SsisExecutionParameter> packageParameters) {
         if (this.innerTypeProperties() == null) {
-            this.innerTypeProperties = new ExecuteSSISPackageActivityTypeProperties();
+            this.innerTypeProperties = new ExecuteSsisPackageActivityTypeProperties();
         }
         this.innerTypeProperties().withPackageParameters(packageParameters);
         return this;
@@ -322,7 +322,7 @@ public final class ExecuteSSISPackageActivity extends ExecutionActivity {
      * 
      * @return the projectConnectionManagers value.
      */
-    public Map<String, Map<String, SSISExecutionParameter>> projectConnectionManagers() {
+    public Map<String, Map<String, SsisExecutionParameter>> projectConnectionManagers() {
         return this.innerTypeProperties() == null ? null : this.innerTypeProperties().projectConnectionManagers();
     }
 
@@ -330,12 +330,12 @@ public final class ExecuteSSISPackageActivity extends ExecutionActivity {
      * Set the projectConnectionManagers property: The project level connection managers to execute the SSIS package.
      * 
      * @param projectConnectionManagers the projectConnectionManagers value to set.
-     * @return the ExecuteSSISPackageActivity object itself.
+     * @return the ExecuteSsisPackageActivity object itself.
      */
-    public ExecuteSSISPackageActivity
-        withProjectConnectionManagers(Map<String, Map<String, SSISExecutionParameter>> projectConnectionManagers) {
+    public ExecuteSsisPackageActivity
+        withProjectConnectionManagers(Map<String, Map<String, SsisExecutionParameter>> projectConnectionManagers) {
         if (this.innerTypeProperties() == null) {
-            this.innerTypeProperties = new ExecuteSSISPackageActivityTypeProperties();
+            this.innerTypeProperties = new ExecuteSsisPackageActivityTypeProperties();
         }
         this.innerTypeProperties().withProjectConnectionManagers(projectConnectionManagers);
         return this;
@@ -346,7 +346,7 @@ public final class ExecuteSSISPackageActivity extends ExecutionActivity {
      * 
      * @return the packageConnectionManagers value.
      */
-    public Map<String, Map<String, SSISExecutionParameter>> packageConnectionManagers() {
+    public Map<String, Map<String, SsisExecutionParameter>> packageConnectionManagers() {
         return this.innerTypeProperties() == null ? null : this.innerTypeProperties().packageConnectionManagers();
     }
 
@@ -354,12 +354,12 @@ public final class ExecuteSSISPackageActivity extends ExecutionActivity {
      * Set the packageConnectionManagers property: The package level connection managers to execute the SSIS package.
      * 
      * @param packageConnectionManagers the packageConnectionManagers value to set.
-     * @return the ExecuteSSISPackageActivity object itself.
+     * @return the ExecuteSsisPackageActivity object itself.
      */
-    public ExecuteSSISPackageActivity
-        withPackageConnectionManagers(Map<String, Map<String, SSISExecutionParameter>> packageConnectionManagers) {
+    public ExecuteSsisPackageActivity
+        withPackageConnectionManagers(Map<String, Map<String, SsisExecutionParameter>> packageConnectionManagers) {
         if (this.innerTypeProperties() == null) {
-            this.innerTypeProperties = new ExecuteSSISPackageActivityTypeProperties();
+            this.innerTypeProperties = new ExecuteSsisPackageActivityTypeProperties();
         }
         this.innerTypeProperties().withPackageConnectionManagers(packageConnectionManagers);
         return this;
@@ -370,7 +370,7 @@ public final class ExecuteSSISPackageActivity extends ExecutionActivity {
      * 
      * @return the propertyOverrides value.
      */
-    public Map<String, SSISPropertyOverride> propertyOverrides() {
+    public Map<String, SsisPropertyOverride> propertyOverrides() {
         return this.innerTypeProperties() == null ? null : this.innerTypeProperties().propertyOverrides();
     }
 
@@ -378,11 +378,11 @@ public final class ExecuteSSISPackageActivity extends ExecutionActivity {
      * Set the propertyOverrides property: The property overrides to execute the SSIS package.
      * 
      * @param propertyOverrides the propertyOverrides value to set.
-     * @return the ExecuteSSISPackageActivity object itself.
+     * @return the ExecuteSsisPackageActivity object itself.
      */
-    public ExecuteSSISPackageActivity withPropertyOverrides(Map<String, SSISPropertyOverride> propertyOverrides) {
+    public ExecuteSsisPackageActivity withPropertyOverrides(Map<String, SsisPropertyOverride> propertyOverrides) {
         if (this.innerTypeProperties() == null) {
-            this.innerTypeProperties = new ExecuteSSISPackageActivityTypeProperties();
+            this.innerTypeProperties = new ExecuteSsisPackageActivityTypeProperties();
         }
         this.innerTypeProperties().withPropertyOverrides(propertyOverrides);
         return this;
@@ -393,7 +393,7 @@ public final class ExecuteSSISPackageActivity extends ExecutionActivity {
      * 
      * @return the logLocation value.
      */
-    public SSISLogLocation logLocation() {
+    public SsisLogLocation logLocation() {
         return this.innerTypeProperties() == null ? null : this.innerTypeProperties().logLocation();
     }
 
@@ -401,11 +401,11 @@ public final class ExecuteSSISPackageActivity extends ExecutionActivity {
      * Set the logLocation property: SSIS package execution log location.
      * 
      * @param logLocation the logLocation value to set.
-     * @return the ExecuteSSISPackageActivity object itself.
+     * @return the ExecuteSsisPackageActivity object itself.
      */
-    public ExecuteSSISPackageActivity withLogLocation(SSISLogLocation logLocation) {
+    public ExecuteSsisPackageActivity withLogLocation(SsisLogLocation logLocation) {
         if (this.innerTypeProperties() == null) {
-            this.innerTypeProperties = new ExecuteSSISPackageActivityTypeProperties();
+            this.innerTypeProperties = new ExecuteSsisPackageActivityTypeProperties();
         }
         this.innerTypeProperties().withLogLocation(logLocation);
         return this;
@@ -437,48 +437,48 @@ public final class ExecuteSSISPackageActivity extends ExecutionActivity {
     }
 
     /**
-     * Reads an instance of ExecuteSSISPackageActivity from the JsonReader.
+     * Reads an instance of ExecuteSsisPackageActivity from the JsonReader.
      * 
      * @param jsonReader The JsonReader being read.
-     * @return An instance of ExecuteSSISPackageActivity if the JsonReader was pointing to an instance of it, or null if
+     * @return An instance of ExecuteSsisPackageActivity if the JsonReader was pointing to an instance of it, or null if
      * it was pointing to JSON null.
      * @throws IllegalStateException If the deserialized JSON object was missing any required properties.
-     * @throws IOException If an error occurs while reading the ExecuteSSISPackageActivity.
+     * @throws IOException If an error occurs while reading the ExecuteSsisPackageActivity.
      */
-    public static ExecuteSSISPackageActivity fromJson(JsonReader jsonReader) throws IOException {
+    public static ExecuteSsisPackageActivity fromJson(JsonReader jsonReader) throws IOException {
         return jsonReader.readObject(reader -> {
-            ExecuteSSISPackageActivity deserializedExecuteSSISPackageActivity = new ExecuteSSISPackageActivity();
+            ExecuteSsisPackageActivity deserializedExecuteSsisPackageActivity = new ExecuteSsisPackageActivity();
             Map<String, Object> additionalProperties = null;
             while (reader.nextToken() != JsonToken.END_OBJECT) {
                 String fieldName = reader.getFieldName();
                 reader.nextToken();
 
                 if ("name".equals(fieldName)) {
-                    deserializedExecuteSSISPackageActivity.withName(reader.getString());
+                    deserializedExecuteSsisPackageActivity.withName(reader.getString());
                 } else if ("description".equals(fieldName)) {
-                    deserializedExecuteSSISPackageActivity.withDescription(reader.getString());
+                    deserializedExecuteSsisPackageActivity.withDescription(reader.getString());
                 } else if ("state".equals(fieldName)) {
-                    deserializedExecuteSSISPackageActivity.withState(ActivityState.fromString(reader.getString()));
+                    deserializedExecuteSsisPackageActivity.withState(ActivityState.fromString(reader.getString()));
                 } else if ("onInactiveMarkAs".equals(fieldName)) {
-                    deserializedExecuteSSISPackageActivity
+                    deserializedExecuteSsisPackageActivity
                         .withOnInactiveMarkAs(ActivityOnInactiveMarkAs.fromString(reader.getString()));
                 } else if ("dependsOn".equals(fieldName)) {
                     List<ActivityDependency> dependsOn
                         = reader.readArray(reader1 -> ActivityDependency.fromJson(reader1));
-                    deserializedExecuteSSISPackageActivity.withDependsOn(dependsOn);
+                    deserializedExecuteSsisPackageActivity.withDependsOn(dependsOn);
                 } else if ("userProperties".equals(fieldName)) {
                     List<UserProperty> userProperties = reader.readArray(reader1 -> UserProperty.fromJson(reader1));
-                    deserializedExecuteSSISPackageActivity.withUserProperties(userProperties);
+                    deserializedExecuteSsisPackageActivity.withUserProperties(userProperties);
                 } else if ("linkedServiceName".equals(fieldName)) {
-                    deserializedExecuteSSISPackageActivity
+                    deserializedExecuteSsisPackageActivity
                         .withLinkedServiceName(LinkedServiceReference.fromJson(reader));
                 } else if ("policy".equals(fieldName)) {
-                    deserializedExecuteSSISPackageActivity.withPolicy(ActivityPolicy.fromJson(reader));
+                    deserializedExecuteSsisPackageActivity.withPolicy(ActivityPolicy.fromJson(reader));
                 } else if ("typeProperties".equals(fieldName)) {
-                    deserializedExecuteSSISPackageActivity.innerTypeProperties
-                        = ExecuteSSISPackageActivityTypeProperties.fromJson(reader);
+                    deserializedExecuteSsisPackageActivity.innerTypeProperties
+                        = ExecuteSsisPackageActivityTypeProperties.fromJson(reader);
                 } else if ("type".equals(fieldName)) {
-                    deserializedExecuteSSISPackageActivity.type = reader.getString();
+                    deserializedExecuteSsisPackageActivity.type = reader.getString();
                 } else {
                     if (additionalProperties == null) {
                         additionalProperties = new LinkedHashMap<>();
@@ -487,9 +487,9 @@ public final class ExecuteSSISPackageActivity extends ExecutionActivity {
                     additionalProperties.put(fieldName, reader.readUntyped());
                 }
             }
-            deserializedExecuteSSISPackageActivity.withAdditionalProperties(additionalProperties);
+            deserializedExecuteSsisPackageActivity.withAdditionalProperties(additionalProperties);
 
-            return deserializedExecuteSSISPackageActivity;
+            return deserializedExecuteSsisPackageActivity;
         });
     }
 }

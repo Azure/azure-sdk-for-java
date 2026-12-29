@@ -35,7 +35,7 @@ public final class EncryptionConfiguration implements JsonSerializable<Encryptio
      * User assigned identity to use to authenticate to customer's key vault. If not provided Managed Service Identity
      * will be used.
      */
-    private CMKIdentityDefinition identity;
+    private CmkIdentityDefinition identity;
 
     /**
      * Creates an instance of EncryptionConfiguration class.
@@ -109,7 +109,7 @@ public final class EncryptionConfiguration implements JsonSerializable<Encryptio
      * 
      * @return the identity value.
      */
-    public CMKIdentityDefinition identity() {
+    public CmkIdentityDefinition identity() {
         return this.identity;
     }
 
@@ -120,7 +120,7 @@ public final class EncryptionConfiguration implements JsonSerializable<Encryptio
      * @param identity the identity value to set.
      * @return the EncryptionConfiguration object itself.
      */
-    public EncryptionConfiguration withIdentity(CMKIdentityDefinition identity) {
+    public EncryptionConfiguration withIdentity(CmkIdentityDefinition identity) {
         this.identity = identity;
         return this;
     }
@@ -161,7 +161,7 @@ public final class EncryptionConfiguration implements JsonSerializable<Encryptio
                 } else if ("keyVersion".equals(fieldName)) {
                     deserializedEncryptionConfiguration.keyVersion = reader.getString();
                 } else if ("identity".equals(fieldName)) {
-                    deserializedEncryptionConfiguration.identity = CMKIdentityDefinition.fromJson(reader);
+                    deserializedEncryptionConfiguration.identity = CmkIdentityDefinition.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }

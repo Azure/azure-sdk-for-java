@@ -14,7 +14,7 @@ import java.io.IOException;
  * Factory's VSTS repo information.
  */
 @Fluent
-public final class FactoryVSTSConfiguration extends FactoryRepoConfiguration {
+public final class FactoryVstsConfiguration extends FactoryRepoConfiguration {
     /*
      * Type of repo configuration.
      */
@@ -31,9 +31,9 @@ public final class FactoryVSTSConfiguration extends FactoryRepoConfiguration {
     private String tenantId;
 
     /**
-     * Creates an instance of FactoryVSTSConfiguration class.
+     * Creates an instance of FactoryVstsConfiguration class.
      */
-    public FactoryVSTSConfiguration() {
+    public FactoryVstsConfiguration() {
     }
 
     /**
@@ -59,9 +59,9 @@ public final class FactoryVSTSConfiguration extends FactoryRepoConfiguration {
      * Set the projectName property: VSTS project name.
      * 
      * @param projectName the projectName value to set.
-     * @return the FactoryVSTSConfiguration object itself.
+     * @return the FactoryVstsConfiguration object itself.
      */
-    public FactoryVSTSConfiguration withProjectName(String projectName) {
+    public FactoryVstsConfiguration withProjectName(String projectName) {
         this.projectName = projectName;
         return this;
     }
@@ -79,9 +79,9 @@ public final class FactoryVSTSConfiguration extends FactoryRepoConfiguration {
      * Set the tenantId property: VSTS tenant id.
      * 
      * @param tenantId the tenantId value to set.
-     * @return the FactoryVSTSConfiguration object itself.
+     * @return the FactoryVstsConfiguration object itself.
      */
-    public FactoryVSTSConfiguration withTenantId(String tenantId) {
+    public FactoryVstsConfiguration withTenantId(String tenantId) {
         this.tenantId = tenantId;
         return this;
     }
@@ -90,7 +90,7 @@ public final class FactoryVSTSConfiguration extends FactoryRepoConfiguration {
      * {@inheritDoc}
      */
     @Override
-    public FactoryVSTSConfiguration withAccountName(String accountName) {
+    public FactoryVstsConfiguration withAccountName(String accountName) {
         super.withAccountName(accountName);
         return this;
     }
@@ -99,7 +99,7 @@ public final class FactoryVSTSConfiguration extends FactoryRepoConfiguration {
      * {@inheritDoc}
      */
     @Override
-    public FactoryVSTSConfiguration withRepositoryName(String repositoryName) {
+    public FactoryVstsConfiguration withRepositoryName(String repositoryName) {
         super.withRepositoryName(repositoryName);
         return this;
     }
@@ -108,7 +108,7 @@ public final class FactoryVSTSConfiguration extends FactoryRepoConfiguration {
      * {@inheritDoc}
      */
     @Override
-    public FactoryVSTSConfiguration withCollaborationBranch(String collaborationBranch) {
+    public FactoryVstsConfiguration withCollaborationBranch(String collaborationBranch) {
         super.withCollaborationBranch(collaborationBranch);
         return this;
     }
@@ -117,7 +117,7 @@ public final class FactoryVSTSConfiguration extends FactoryRepoConfiguration {
      * {@inheritDoc}
      */
     @Override
-    public FactoryVSTSConfiguration withRootFolder(String rootFolder) {
+    public FactoryVstsConfiguration withRootFolder(String rootFolder) {
         super.withRootFolder(rootFolder);
         return this;
     }
@@ -126,7 +126,7 @@ public final class FactoryVSTSConfiguration extends FactoryRepoConfiguration {
      * {@inheritDoc}
      */
     @Override
-    public FactoryVSTSConfiguration withLastCommitId(String lastCommitId) {
+    public FactoryVstsConfiguration withLastCommitId(String lastCommitId) {
         super.withLastCommitId(lastCommitId);
         return this;
     }
@@ -135,7 +135,7 @@ public final class FactoryVSTSConfiguration extends FactoryRepoConfiguration {
      * {@inheritDoc}
      */
     @Override
-    public FactoryVSTSConfiguration withDisablePublish(Boolean disablePublish) {
+    public FactoryVstsConfiguration withDisablePublish(Boolean disablePublish) {
         super.withDisablePublish(disablePublish);
         return this;
     }
@@ -159,45 +159,45 @@ public final class FactoryVSTSConfiguration extends FactoryRepoConfiguration {
     }
 
     /**
-     * Reads an instance of FactoryVSTSConfiguration from the JsonReader.
+     * Reads an instance of FactoryVstsConfiguration from the JsonReader.
      * 
      * @param jsonReader The JsonReader being read.
-     * @return An instance of FactoryVSTSConfiguration if the JsonReader was pointing to an instance of it, or null if
+     * @return An instance of FactoryVstsConfiguration if the JsonReader was pointing to an instance of it, or null if
      * it was pointing to JSON null.
      * @throws IllegalStateException If the deserialized JSON object was missing any required properties.
-     * @throws IOException If an error occurs while reading the FactoryVSTSConfiguration.
+     * @throws IOException If an error occurs while reading the FactoryVstsConfiguration.
      */
-    public static FactoryVSTSConfiguration fromJson(JsonReader jsonReader) throws IOException {
+    public static FactoryVstsConfiguration fromJson(JsonReader jsonReader) throws IOException {
         return jsonReader.readObject(reader -> {
-            FactoryVSTSConfiguration deserializedFactoryVSTSConfiguration = new FactoryVSTSConfiguration();
+            FactoryVstsConfiguration deserializedFactoryVstsConfiguration = new FactoryVstsConfiguration();
             while (reader.nextToken() != JsonToken.END_OBJECT) {
                 String fieldName = reader.getFieldName();
                 reader.nextToken();
 
                 if ("accountName".equals(fieldName)) {
-                    deserializedFactoryVSTSConfiguration.withAccountName(reader.getString());
+                    deserializedFactoryVstsConfiguration.withAccountName(reader.getString());
                 } else if ("repositoryName".equals(fieldName)) {
-                    deserializedFactoryVSTSConfiguration.withRepositoryName(reader.getString());
+                    deserializedFactoryVstsConfiguration.withRepositoryName(reader.getString());
                 } else if ("collaborationBranch".equals(fieldName)) {
-                    deserializedFactoryVSTSConfiguration.withCollaborationBranch(reader.getString());
+                    deserializedFactoryVstsConfiguration.withCollaborationBranch(reader.getString());
                 } else if ("rootFolder".equals(fieldName)) {
-                    deserializedFactoryVSTSConfiguration.withRootFolder(reader.getString());
+                    deserializedFactoryVstsConfiguration.withRootFolder(reader.getString());
                 } else if ("lastCommitId".equals(fieldName)) {
-                    deserializedFactoryVSTSConfiguration.withLastCommitId(reader.getString());
+                    deserializedFactoryVstsConfiguration.withLastCommitId(reader.getString());
                 } else if ("disablePublish".equals(fieldName)) {
-                    deserializedFactoryVSTSConfiguration.withDisablePublish(reader.getNullable(JsonReader::getBoolean));
+                    deserializedFactoryVstsConfiguration.withDisablePublish(reader.getNullable(JsonReader::getBoolean));
                 } else if ("projectName".equals(fieldName)) {
-                    deserializedFactoryVSTSConfiguration.projectName = reader.getString();
+                    deserializedFactoryVstsConfiguration.projectName = reader.getString();
                 } else if ("type".equals(fieldName)) {
-                    deserializedFactoryVSTSConfiguration.type = reader.getString();
+                    deserializedFactoryVstsConfiguration.type = reader.getString();
                 } else if ("tenantId".equals(fieldName)) {
-                    deserializedFactoryVSTSConfiguration.tenantId = reader.getString();
+                    deserializedFactoryVstsConfiguration.tenantId = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
             }
 
-            return deserializedFactoryVSTSConfiguration;
+            return deserializedFactoryVstsConfiguration;
         });
     }
 }

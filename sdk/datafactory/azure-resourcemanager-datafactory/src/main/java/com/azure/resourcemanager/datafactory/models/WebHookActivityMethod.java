@@ -10,37 +10,37 @@ import java.util.Collection;
 /**
  * The list of HTTP methods supported by a WebHook activity.
  */
-public final class WebHookActivityMethod extends ExpandableStringEnum<WebHookActivityMethod> {
+public final class WebhookActivityMethod extends ExpandableStringEnum<WebhookActivityMethod> {
     /**
      * POST.
      */
-    public static final WebHookActivityMethod POST = fromString("POST");
+    public static final WebhookActivityMethod POST = fromString("POST");
 
     /**
-     * Creates a new instance of WebHookActivityMethod value.
+     * Creates a new instance of WebhookActivityMethod value.
      * 
      * @deprecated Use the {@link #fromString(String)} factory method.
      */
     @Deprecated
-    public WebHookActivityMethod() {
+    public WebhookActivityMethod() {
     }
 
     /**
-     * Creates or finds a WebHookActivityMethod from its string representation.
+     * Creates or finds a WebhookActivityMethod from its string representation.
      * 
      * @param name a name to look for.
-     * @return the corresponding WebHookActivityMethod.
+     * @return the corresponding WebhookActivityMethod.
      */
-    public static WebHookActivityMethod fromString(String name) {
-        return fromString(name, WebHookActivityMethod.class);
+    public static WebhookActivityMethod fromString(String name) {
+        return fromString(name, WebhookActivityMethod.class);
     }
 
     /**
-     * Gets known WebHookActivityMethod values.
+     * Gets known WebhookActivityMethod values.
      * 
-     * @return known WebHookActivityMethod values.
+     * @return known WebhookActivityMethod values.
      */
-    public static Collection<WebHookActivityMethod> values() {
-        return values(WebHookActivityMethod.class);
+    public static Collection<WebhookActivityMethod> values() {
+        return values(WebhookActivityMethod.class);
     }
 }

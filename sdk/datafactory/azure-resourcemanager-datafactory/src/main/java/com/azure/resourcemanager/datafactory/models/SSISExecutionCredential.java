@@ -15,7 +15,7 @@ import java.io.IOException;
  * SSIS package execution credential.
  */
 @Fluent
-public final class SSISExecutionCredential implements JsonSerializable<SSISExecutionCredential> {
+public final class SsisExecutionCredential implements JsonSerializable<SsisExecutionCredential> {
     /*
      * Domain for windows authentication. Type: string (or Expression with resultType string).
      */
@@ -24,7 +24,7 @@ public final class SSISExecutionCredential implements JsonSerializable<SSISExecu
     /*
      * UseName for windows authentication. Type: string (or Expression with resultType string).
      */
-    private Object userName;
+    private Object username;
 
     /*
      * Password for windows authentication.
@@ -32,9 +32,9 @@ public final class SSISExecutionCredential implements JsonSerializable<SSISExecu
     private SecureString password;
 
     /**
-     * Creates an instance of SSISExecutionCredential class.
+     * Creates an instance of SsisExecutionCredential class.
      */
-    public SSISExecutionCredential() {
+    public SsisExecutionCredential() {
     }
 
     /**
@@ -50,32 +50,32 @@ public final class SSISExecutionCredential implements JsonSerializable<SSISExecu
      * Set the domain property: Domain for windows authentication. Type: string (or Expression with resultType string).
      * 
      * @param domain the domain value to set.
-     * @return the SSISExecutionCredential object itself.
+     * @return the SsisExecutionCredential object itself.
      */
-    public SSISExecutionCredential withDomain(Object domain) {
+    public SsisExecutionCredential withDomain(Object domain) {
         this.domain = domain;
         return this;
     }
 
     /**
-     * Get the userName property: UseName for windows authentication. Type: string (or Expression with resultType
+     * Get the username property: UseName for windows authentication. Type: string (or Expression with resultType
      * string).
      * 
-     * @return the userName value.
+     * @return the username value.
      */
-    public Object userName() {
-        return this.userName;
+    public Object username() {
+        return this.username;
     }
 
     /**
-     * Set the userName property: UseName for windows authentication. Type: string (or Expression with resultType
+     * Set the username property: UseName for windows authentication. Type: string (or Expression with resultType
      * string).
      * 
-     * @param userName the userName value to set.
-     * @return the SSISExecutionCredential object itself.
+     * @param username the username value to set.
+     * @return the SsisExecutionCredential object itself.
      */
-    public SSISExecutionCredential withUserName(Object userName) {
-        this.userName = userName;
+    public SsisExecutionCredential withUsername(Object username) {
+        this.username = username;
         return this;
     }
 
@@ -92,9 +92,9 @@ public final class SSISExecutionCredential implements JsonSerializable<SSISExecu
      * Set the password property: Password for windows authentication.
      * 
      * @param password the password value to set.
-     * @return the SSISExecutionCredential object itself.
+     * @return the SsisExecutionCredential object itself.
      */
-    public SSISExecutionCredential withPassword(SecureString password) {
+    public SsisExecutionCredential withPassword(SecureString password) {
         this.password = password;
         return this;
     }
@@ -106,39 +106,39 @@ public final class SSISExecutionCredential implements JsonSerializable<SSISExecu
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
         jsonWriter.writeUntypedField("domain", this.domain);
-        jsonWriter.writeUntypedField("userName", this.userName);
+        jsonWriter.writeUntypedField("userName", this.username);
         jsonWriter.writeJsonField("password", this.password);
         return jsonWriter.writeEndObject();
     }
 
     /**
-     * Reads an instance of SSISExecutionCredential from the JsonReader.
+     * Reads an instance of SsisExecutionCredential from the JsonReader.
      * 
      * @param jsonReader The JsonReader being read.
-     * @return An instance of SSISExecutionCredential if the JsonReader was pointing to an instance of it, or null if it
+     * @return An instance of SsisExecutionCredential if the JsonReader was pointing to an instance of it, or null if it
      * was pointing to JSON null.
      * @throws IllegalStateException If the deserialized JSON object was missing any required properties.
-     * @throws IOException If an error occurs while reading the SSISExecutionCredential.
+     * @throws IOException If an error occurs while reading the SsisExecutionCredential.
      */
-    public static SSISExecutionCredential fromJson(JsonReader jsonReader) throws IOException {
+    public static SsisExecutionCredential fromJson(JsonReader jsonReader) throws IOException {
         return jsonReader.readObject(reader -> {
-            SSISExecutionCredential deserializedSSISExecutionCredential = new SSISExecutionCredential();
+            SsisExecutionCredential deserializedSsisExecutionCredential = new SsisExecutionCredential();
             while (reader.nextToken() != JsonToken.END_OBJECT) {
                 String fieldName = reader.getFieldName();
                 reader.nextToken();
 
                 if ("domain".equals(fieldName)) {
-                    deserializedSSISExecutionCredential.domain = reader.readUntyped();
+                    deserializedSsisExecutionCredential.domain = reader.readUntyped();
                 } else if ("userName".equals(fieldName)) {
-                    deserializedSSISExecutionCredential.userName = reader.readUntyped();
+                    deserializedSsisExecutionCredential.username = reader.readUntyped();
                 } else if ("password".equals(fieldName)) {
-                    deserializedSSISExecutionCredential.password = SecureString.fromJson(reader);
+                    deserializedSsisExecutionCredential.password = SecureString.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
             }
 
-            return deserializedSSISExecutionCredential;
+            return deserializedSsisExecutionCredential;
         });
     }
 }

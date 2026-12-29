@@ -225,27 +225,27 @@ public final class SapTableLinkedService extends LinkedService {
     }
 
     /**
-     * Get the userName property: Username to access the SAP server where the table is located. Type: string (or
+     * Get the username property: Username to access the SAP server where the table is located. Type: string (or
      * Expression with resultType string).
      * 
-     * @return the userName value.
+     * @return the username value.
      */
-    public Object userName() {
-        return this.innerTypeProperties() == null ? null : this.innerTypeProperties().userName();
+    public Object username() {
+        return this.innerTypeProperties() == null ? null : this.innerTypeProperties().username();
     }
 
     /**
-     * Set the userName property: Username to access the SAP server where the table is located. Type: string (or
+     * Set the username property: Username to access the SAP server where the table is located. Type: string (or
      * Expression with resultType string).
      * 
-     * @param userName the userName value to set.
+     * @param username the username value to set.
      * @return the SapTableLinkedService object itself.
      */
-    public SapTableLinkedService withUserName(Object userName) {
+    public SapTableLinkedService withUsername(Object username) {
         if (this.innerTypeProperties() == null) {
             this.innerTypeProperties = new SapTableLinkedServiceTypeProperties();
         }
-        this.innerTypeProperties().withUserName(userName);
+        this.innerTypeProperties().withUsername(username);
         return this;
     }
 

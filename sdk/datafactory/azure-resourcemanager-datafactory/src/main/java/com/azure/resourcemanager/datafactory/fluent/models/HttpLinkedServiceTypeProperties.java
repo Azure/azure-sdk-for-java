@@ -32,7 +32,7 @@ public final class HttpLinkedServiceTypeProperties implements JsonSerializable<H
     /*
      * User name for Basic, Digest, or Windows authentication. Type: string (or Expression with resultType string).
      */
-    private Object userName;
+    private Object username;
 
     /*
      * Password for Basic, Digest, Windows, or ClientCertificate with EmbeddedCertData authentication.
@@ -120,24 +120,24 @@ public final class HttpLinkedServiceTypeProperties implements JsonSerializable<H
     }
 
     /**
-     * Get the userName property: User name for Basic, Digest, or Windows authentication. Type: string (or Expression
+     * Get the username property: User name for Basic, Digest, or Windows authentication. Type: string (or Expression
      * with resultType string).
      * 
-     * @return the userName value.
+     * @return the username value.
      */
-    public Object userName() {
-        return this.userName;
+    public Object username() {
+        return this.username;
     }
 
     /**
-     * Set the userName property: User name for Basic, Digest, or Windows authentication. Type: string (or Expression
+     * Set the username property: User name for Basic, Digest, or Windows authentication. Type: string (or Expression
      * with resultType string).
      * 
-     * @param userName the userName value to set.
+     * @param username the username value to set.
      * @return the HttpLinkedServiceTypeProperties object itself.
      */
-    public HttpLinkedServiceTypeProperties withUserName(Object userName) {
-        this.userName = userName;
+    public HttpLinkedServiceTypeProperties withUsername(Object username) {
+        this.username = username;
         return this;
     }
 
@@ -287,8 +287,8 @@ public final class HttpLinkedServiceTypeProperties implements JsonSerializable<H
         jsonWriter.writeUntypedField("url", this.url);
         jsonWriter.writeStringField("authenticationType",
             this.authenticationType == null ? null : this.authenticationType.toString());
-        if (this.userName != null) {
-            jsonWriter.writeUntypedField("userName", this.userName);
+        if (this.username != null) {
+            jsonWriter.writeUntypedField("userName", this.username);
         }
         jsonWriter.writeJsonField("password", this.password);
         if (this.authHeaders != null) {
@@ -330,7 +330,7 @@ public final class HttpLinkedServiceTypeProperties implements JsonSerializable<H
                     deserializedHttpLinkedServiceTypeProperties.authenticationType
                         = HttpAuthenticationType.fromString(reader.getString());
                 } else if ("userName".equals(fieldName)) {
-                    deserializedHttpLinkedServiceTypeProperties.userName = reader.readUntyped();
+                    deserializedHttpLinkedServiceTypeProperties.username = reader.readUntyped();
                 } else if ("password".equals(fieldName)) {
                     deserializedHttpLinkedServiceTypeProperties.password = SecretBase.fromJson(reader);
                 } else if ("authHeaders".equals(fieldName)) {

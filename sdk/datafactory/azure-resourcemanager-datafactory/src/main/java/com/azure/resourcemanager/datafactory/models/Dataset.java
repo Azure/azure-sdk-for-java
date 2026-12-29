@@ -423,7 +423,7 @@ public class Dataset implements JsonSerializable<Dataset> {
                 } else if ("HttpFile".equals(discriminatorValue)) {
                     return HttpDataset.fromJson(readerToUse.reset());
                 } else if ("AmazonMWSObject".equals(discriminatorValue)) {
-                    return AmazonMWSObjectDataset.fromJson(readerToUse.reset());
+                    return AmazonMwsObjectDataset.fromJson(readerToUse.reset());
                 } else if ("AzurePostgreSqlTable".equals(discriminatorValue)) {
                     return AzurePostgreSqlTableDataset.fromJson(readerToUse.reset());
                 } else if ("ConcurObject".equals(discriminatorValue)) {

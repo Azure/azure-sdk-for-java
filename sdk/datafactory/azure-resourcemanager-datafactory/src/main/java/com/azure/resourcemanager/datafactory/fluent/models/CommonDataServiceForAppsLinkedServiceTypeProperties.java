@@ -29,7 +29,7 @@ public final class CommonDataServiceForAppsLinkedServiceTypeProperties
      * The host name of the on-premises Common Data Service for Apps server. The property is required for on-prem and
      * not allowed for online. Type: string (or Expression with resultType string).
      */
-    private Object hostName;
+    private Object hostname;
 
     /*
      * The port of on-premises Common Data Service for Apps server. The property is required for on-prem and not allowed
@@ -131,24 +131,24 @@ public final class CommonDataServiceForAppsLinkedServiceTypeProperties
     }
 
     /**
-     * Get the hostName property: The host name of the on-premises Common Data Service for Apps server. The property is
+     * Get the hostname property: The host name of the on-premises Common Data Service for Apps server. The property is
      * required for on-prem and not allowed for online. Type: string (or Expression with resultType string).
      * 
-     * @return the hostName value.
+     * @return the hostname value.
      */
-    public Object hostName() {
-        return this.hostName;
+    public Object hostname() {
+        return this.hostname;
     }
 
     /**
-     * Set the hostName property: The host name of the on-premises Common Data Service for Apps server. The property is
+     * Set the hostname property: The host name of the on-premises Common Data Service for Apps server. The property is
      * required for on-prem and not allowed for online. Type: string (or Expression with resultType string).
      * 
-     * @param hostName the hostName value to set.
+     * @param hostname the hostname value to set.
      * @return the CommonDataServiceForAppsLinkedServiceTypeProperties object itself.
      */
-    public CommonDataServiceForAppsLinkedServiceTypeProperties withHostName(Object hostName) {
-        this.hostName = hostName;
+    public CommonDataServiceForAppsLinkedServiceTypeProperties withHostname(Object hostname) {
+        this.hostname = hostname;
         return this;
     }
 
@@ -416,8 +416,8 @@ public final class CommonDataServiceForAppsLinkedServiceTypeProperties
         jsonWriter.writeStartObject();
         jsonWriter.writeUntypedField("deploymentType", this.deploymentType);
         jsonWriter.writeUntypedField("authenticationType", this.authenticationType);
-        if (this.hostName != null) {
-            jsonWriter.writeUntypedField("hostName", this.hostName);
+        if (this.hostname != null) {
+            jsonWriter.writeUntypedField("hostName", this.hostname);
         }
         if (this.port != null) {
             jsonWriter.writeUntypedField("port", this.port);
@@ -471,7 +471,7 @@ public final class CommonDataServiceForAppsLinkedServiceTypeProperties
                     deserializedCommonDataServiceForAppsLinkedServiceTypeProperties.authenticationType
                         = reader.readUntyped();
                 } else if ("hostName".equals(fieldName)) {
-                    deserializedCommonDataServiceForAppsLinkedServiceTypeProperties.hostName = reader.readUntyped();
+                    deserializedCommonDataServiceForAppsLinkedServiceTypeProperties.hostname = reader.readUntyped();
                 } else if ("port".equals(fieldName)) {
                     deserializedCommonDataServiceForAppsLinkedServiceTypeProperties.port = reader.readUntyped();
                 } else if ("serviceUri".equals(fieldName)) {

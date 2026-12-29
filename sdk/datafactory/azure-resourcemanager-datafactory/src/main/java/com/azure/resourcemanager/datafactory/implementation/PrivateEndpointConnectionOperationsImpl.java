@@ -4,24 +4,23 @@
 
 package com.azure.resourcemanager.datafactory.implementation;
 
-import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.SimpleResponse;
 import com.azure.core.util.Context;
 import com.azure.core.util.logging.ClientLogger;
-import com.azure.resourcemanager.datafactory.fluent.PrivateEndpointConnectionResourcesClient;
+import com.azure.resourcemanager.datafactory.fluent.PrivateEndpointConnectionOperationsClient;
 import com.azure.resourcemanager.datafactory.fluent.models.PrivateEndpointConnectionResourceInner;
+import com.azure.resourcemanager.datafactory.models.PrivateEndpointConnectionOperations;
 import com.azure.resourcemanager.datafactory.models.PrivateEndpointConnectionResource;
-import com.azure.resourcemanager.datafactory.models.PrivateEndpointConnectionResources;
 
-public final class PrivateEndpointConnectionResourcesImpl implements PrivateEndpointConnectionResources {
-    private static final ClientLogger LOGGER = new ClientLogger(PrivateEndpointConnectionResourcesImpl.class);
+public final class PrivateEndpointConnectionOperationsImpl implements PrivateEndpointConnectionOperations {
+    private static final ClientLogger LOGGER = new ClientLogger(PrivateEndpointConnectionOperationsImpl.class);
 
-    private final PrivateEndpointConnectionResourcesClient innerClient;
+    private final PrivateEndpointConnectionOperationsClient innerClient;
 
     private final com.azure.resourcemanager.datafactory.DataFactoryManager serviceManager;
 
-    public PrivateEndpointConnectionResourcesImpl(PrivateEndpointConnectionResourcesClient innerClient,
+    public PrivateEndpointConnectionOperationsImpl(PrivateEndpointConnectionOperationsClient innerClient,
         com.azure.resourcemanager.datafactory.DataFactoryManager serviceManager) {
         this.innerClient = innerClient;
         this.serviceManager = serviceManager;
@@ -54,19 +53,6 @@ public final class PrivateEndpointConnectionResourcesImpl implements PrivateEndp
 
     public void delete(String resourceGroupName, String factoryName, String privateEndpointConnectionName) {
         this.deleteWithResponse(resourceGroupName, factoryName, privateEndpointConnectionName, Context.NONE);
-    }
-
-    public PagedIterable<PrivateEndpointConnectionResource> listByFactory(String resourceGroupName,
-        String factoryName) {
-        return this.listByFactory(resourceGroupName, factoryName, Context.NONE);
-    }
-
-    public PagedIterable<PrivateEndpointConnectionResource> listByFactory(String resourceGroupName, String factoryName,
-        Context context) {
-        PagedIterable<PrivateEndpointConnectionResourceInner> inner
-            = this.serviceClient().listByFactory(resourceGroupName, factoryName, context);
-        return ResourceManagerUtils.mapPage(inner,
-            inner1 -> new PrivateEndpointConnectionResourceImpl(inner1, this.manager()));
     }
 
     public PrivateEndpointConnectionResource getById(String id) {
@@ -106,7 +92,7 @@ public final class PrivateEndpointConnectionResourcesImpl implements PrivateEndp
         return this.deleteWithResponse(resourceGroupName, factoryName, privateEndpointConnectionName, context);
     }
 
-    private PrivateEndpointConnectionResourcesClient serviceClient() {
+    private PrivateEndpointConnectionOperationsClient serviceClient() {
         return this.innerClient;
     }
 

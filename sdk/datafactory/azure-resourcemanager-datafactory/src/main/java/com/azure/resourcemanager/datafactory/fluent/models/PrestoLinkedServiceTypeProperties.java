@@ -83,7 +83,7 @@ public final class PrestoLinkedServiceTypeProperties implements JsonSerializable
      * Specifies whether to require a CA-issued SSL certificate name to match the host name of the server when
      * connecting over SSL. The default value is false. Only used for Version 1.0.
      */
-    private Object allowHostNameCNMismatch;
+    private Object allowHostnameCNMismatch;
 
     /*
      * Specifies whether to allow self-signed certificates from the server. The default value is false. Only used for
@@ -96,7 +96,7 @@ public final class PrestoLinkedServiceTypeProperties implements JsonSerializable
      * Database. The default value for Version 1.0 is the client system time zone. The default value for Version 2.0 is
      * server system timeZone
      */
-    private Object timeZoneID;
+    private Object timeZoneId;
 
     /*
      * The encrypted credential used for authentication. Credentials are encrypted using the integration runtime
@@ -344,24 +344,24 @@ public final class PrestoLinkedServiceTypeProperties implements JsonSerializable
     }
 
     /**
-     * Get the allowHostNameCNMismatch property: Specifies whether to require a CA-issued SSL certificate name to match
+     * Get the allowHostnameCNMismatch property: Specifies whether to require a CA-issued SSL certificate name to match
      * the host name of the server when connecting over SSL. The default value is false. Only used for Version 1.0.
      * 
-     * @return the allowHostNameCNMismatch value.
+     * @return the allowHostnameCNMismatch value.
      */
-    public Object allowHostNameCNMismatch() {
-        return this.allowHostNameCNMismatch;
+    public Object allowHostnameCNMismatch() {
+        return this.allowHostnameCNMismatch;
     }
 
     /**
-     * Set the allowHostNameCNMismatch property: Specifies whether to require a CA-issued SSL certificate name to match
+     * Set the allowHostnameCNMismatch property: Specifies whether to require a CA-issued SSL certificate name to match
      * the host name of the server when connecting over SSL. The default value is false. Only used for Version 1.0.
      * 
-     * @param allowHostNameCNMismatch the allowHostNameCNMismatch value to set.
+     * @param allowHostnameCNMismatch the allowHostnameCNMismatch value to set.
      * @return the PrestoLinkedServiceTypeProperties object itself.
      */
-    public PrestoLinkedServiceTypeProperties withAllowHostNameCNMismatch(Object allowHostNameCNMismatch) {
-        this.allowHostNameCNMismatch = allowHostNameCNMismatch;
+    public PrestoLinkedServiceTypeProperties withAllowHostnameCNMismatch(Object allowHostnameCNMismatch) {
+        this.allowHostnameCNMismatch = allowHostnameCNMismatch;
         return this;
     }
 
@@ -388,26 +388,26 @@ public final class PrestoLinkedServiceTypeProperties implements JsonSerializable
     }
 
     /**
-     * Get the timeZoneID property: The local time zone used by the connection. Valid values for this option are
+     * Get the timeZoneId property: The local time zone used by the connection. Valid values for this option are
      * specified in the IANA Time Zone Database. The default value for Version 1.0 is the client system time zone. The
      * default value for Version 2.0 is server system timeZone.
      * 
-     * @return the timeZoneID value.
+     * @return the timeZoneId value.
      */
-    public Object timeZoneID() {
-        return this.timeZoneID;
+    public Object timeZoneId() {
+        return this.timeZoneId;
     }
 
     /**
-     * Set the timeZoneID property: The local time zone used by the connection. Valid values for this option are
+     * Set the timeZoneId property: The local time zone used by the connection. Valid values for this option are
      * specified in the IANA Time Zone Database. The default value for Version 1.0 is the client system time zone. The
      * default value for Version 2.0 is server system timeZone.
      * 
-     * @param timeZoneID the timeZoneID value to set.
+     * @param timeZoneId the timeZoneId value to set.
      * @return the PrestoLinkedServiceTypeProperties object itself.
      */
-    public PrestoLinkedServiceTypeProperties withTimeZoneID(Object timeZoneID) {
-        this.timeZoneID = timeZoneID;
+    public PrestoLinkedServiceTypeProperties withTimeZoneId(Object timeZoneId) {
+        this.timeZoneId = timeZoneId;
         return this;
     }
 
@@ -465,14 +465,14 @@ public final class PrestoLinkedServiceTypeProperties implements JsonSerializable
         if (this.useSystemTrustStore != null) {
             jsonWriter.writeUntypedField("useSystemTrustStore", this.useSystemTrustStore);
         }
-        if (this.allowHostNameCNMismatch != null) {
-            jsonWriter.writeUntypedField("allowHostNameCNMismatch", this.allowHostNameCNMismatch);
+        if (this.allowHostnameCNMismatch != null) {
+            jsonWriter.writeUntypedField("allowHostNameCNMismatch", this.allowHostnameCNMismatch);
         }
         if (this.allowSelfSignedServerCert != null) {
             jsonWriter.writeUntypedField("allowSelfSignedServerCert", this.allowSelfSignedServerCert);
         }
-        if (this.timeZoneID != null) {
-            jsonWriter.writeUntypedField("timeZoneID", this.timeZoneID);
+        if (this.timeZoneId != null) {
+            jsonWriter.writeUntypedField("timeZoneID", this.timeZoneId);
         }
         jsonWriter.writeStringField("encryptedCredential", this.encryptedCredential);
         return jsonWriter.writeEndObject();
@@ -520,11 +520,11 @@ public final class PrestoLinkedServiceTypeProperties implements JsonSerializable
                 } else if ("useSystemTrustStore".equals(fieldName)) {
                     deserializedPrestoLinkedServiceTypeProperties.useSystemTrustStore = reader.readUntyped();
                 } else if ("allowHostNameCNMismatch".equals(fieldName)) {
-                    deserializedPrestoLinkedServiceTypeProperties.allowHostNameCNMismatch = reader.readUntyped();
+                    deserializedPrestoLinkedServiceTypeProperties.allowHostnameCNMismatch = reader.readUntyped();
                 } else if ("allowSelfSignedServerCert".equals(fieldName)) {
                     deserializedPrestoLinkedServiceTypeProperties.allowSelfSignedServerCert = reader.readUntyped();
                 } else if ("timeZoneID".equals(fieldName)) {
-                    deserializedPrestoLinkedServiceTypeProperties.timeZoneID = reader.readUntyped();
+                    deserializedPrestoLinkedServiceTypeProperties.timeZoneId = reader.readUntyped();
                 } else if ("encryptedCredential".equals(fieldName)) {
                     deserializedPrestoLinkedServiceTypeProperties.encryptedCredential = reader.getString();
                 } else {

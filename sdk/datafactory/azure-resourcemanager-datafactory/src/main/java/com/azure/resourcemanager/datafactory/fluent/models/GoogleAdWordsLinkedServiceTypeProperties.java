@@ -28,7 +28,7 @@ public final class GoogleAdWordsLinkedServiceTypeProperties
      * The Client customer ID of the AdWords account that you want to fetch report data for. Type: string (or Expression
      * with resultType string).
      */
-    private Object clientCustomerID;
+    private Object clientCustomerId;
 
     /*
      * The developer token associated with the manager account that you use to grant access to the AdWords API.
@@ -92,7 +92,7 @@ public final class GoogleAdWordsLinkedServiceTypeProperties
      * The customer ID of the Google Ads Manager account through which you want to fetch report data of specific
      * Customer. Type: string (or Expression with resultType string).
      */
-    private Object loginCustomerID;
+    private Object loginCustomerId;
 
     /*
      * The Google Ads API major version such as v14. The supported major versions could be found on
@@ -143,24 +143,24 @@ public final class GoogleAdWordsLinkedServiceTypeProperties
     }
 
     /**
-     * Get the clientCustomerID property: The Client customer ID of the AdWords account that you want to fetch report
+     * Get the clientCustomerId property: The Client customer ID of the AdWords account that you want to fetch report
      * data for. Type: string (or Expression with resultType string).
      * 
-     * @return the clientCustomerID value.
+     * @return the clientCustomerId value.
      */
-    public Object clientCustomerID() {
-        return this.clientCustomerID;
+    public Object clientCustomerId() {
+        return this.clientCustomerId;
     }
 
     /**
-     * Set the clientCustomerID property: The Client customer ID of the AdWords account that you want to fetch report
+     * Set the clientCustomerId property: The Client customer ID of the AdWords account that you want to fetch report
      * data for. Type: string (or Expression with resultType string).
      * 
-     * @param clientCustomerID the clientCustomerID value to set.
+     * @param clientCustomerId the clientCustomerId value to set.
      * @return the GoogleAdWordsLinkedServiceTypeProperties object itself.
      */
-    public GoogleAdWordsLinkedServiceTypeProperties withClientCustomerID(Object clientCustomerID) {
-        this.clientCustomerID = clientCustomerID;
+    public GoogleAdWordsLinkedServiceTypeProperties withClientCustomerId(Object clientCustomerId) {
+        this.clientCustomerId = clientCustomerId;
         return this;
     }
 
@@ -392,24 +392,24 @@ public final class GoogleAdWordsLinkedServiceTypeProperties
     }
 
     /**
-     * Get the loginCustomerID property: The customer ID of the Google Ads Manager account through which you want to
+     * Get the loginCustomerId property: The customer ID of the Google Ads Manager account through which you want to
      * fetch report data of specific Customer. Type: string (or Expression with resultType string).
      * 
-     * @return the loginCustomerID value.
+     * @return the loginCustomerId value.
      */
-    public Object loginCustomerID() {
-        return this.loginCustomerID;
+    public Object loginCustomerId() {
+        return this.loginCustomerId;
     }
 
     /**
-     * Set the loginCustomerID property: The customer ID of the Google Ads Manager account through which you want to
+     * Set the loginCustomerId property: The customer ID of the Google Ads Manager account through which you want to
      * fetch report data of specific Customer. Type: string (or Expression with resultType string).
      * 
-     * @param loginCustomerID the loginCustomerID value to set.
+     * @param loginCustomerId the loginCustomerId value to set.
      * @return the GoogleAdWordsLinkedServiceTypeProperties object itself.
      */
-    public GoogleAdWordsLinkedServiceTypeProperties withLoginCustomerID(Object loginCustomerID) {
-        this.loginCustomerID = loginCustomerID;
+    public GoogleAdWordsLinkedServiceTypeProperties withLoginCustomerId(Object loginCustomerId) {
+        this.loginCustomerId = loginCustomerId;
         return this;
     }
 
@@ -492,8 +492,8 @@ public final class GoogleAdWordsLinkedServiceTypeProperties
         if (this.connectionProperties != null) {
             jsonWriter.writeUntypedField("connectionProperties", this.connectionProperties);
         }
-        if (this.clientCustomerID != null) {
-            jsonWriter.writeUntypedField("clientCustomerID", this.clientCustomerID);
+        if (this.clientCustomerId != null) {
+            jsonWriter.writeUntypedField("clientCustomerID", this.clientCustomerId);
         }
         jsonWriter.writeJsonField("developerToken", this.developerToken);
         jsonWriter.writeStringField("authenticationType",
@@ -516,8 +516,8 @@ public final class GoogleAdWordsLinkedServiceTypeProperties
             jsonWriter.writeUntypedField("useSystemTrustStore", this.useSystemTrustStore);
         }
         jsonWriter.writeJsonField("privateKey", this.privateKey);
-        if (this.loginCustomerID != null) {
-            jsonWriter.writeUntypedField("loginCustomerID", this.loginCustomerID);
+        if (this.loginCustomerId != null) {
+            jsonWriter.writeUntypedField("loginCustomerID", this.loginCustomerId);
         }
         if (this.googleAdsApiVersion != null) {
             jsonWriter.writeUntypedField("googleAdsApiVersion", this.googleAdsApiVersion);
@@ -544,7 +544,7 @@ public final class GoogleAdWordsLinkedServiceTypeProperties
                 if ("connectionProperties".equals(fieldName)) {
                     deserializedGoogleAdWordsLinkedServiceTypeProperties.connectionProperties = reader.readUntyped();
                 } else if ("clientCustomerID".equals(fieldName)) {
-                    deserializedGoogleAdWordsLinkedServiceTypeProperties.clientCustomerID = reader.readUntyped();
+                    deserializedGoogleAdWordsLinkedServiceTypeProperties.clientCustomerId = reader.readUntyped();
                 } else if ("developerToken".equals(fieldName)) {
                     deserializedGoogleAdWordsLinkedServiceTypeProperties.developerToken = SecretBase.fromJson(reader);
                 } else if ("authenticationType".equals(fieldName)) {
@@ -567,7 +567,7 @@ public final class GoogleAdWordsLinkedServiceTypeProperties
                 } else if ("privateKey".equals(fieldName)) {
                     deserializedGoogleAdWordsLinkedServiceTypeProperties.privateKey = SecretBase.fromJson(reader);
                 } else if ("loginCustomerID".equals(fieldName)) {
-                    deserializedGoogleAdWordsLinkedServiceTypeProperties.loginCustomerID = reader.readUntyped();
+                    deserializedGoogleAdWordsLinkedServiceTypeProperties.loginCustomerId = reader.readUntyped();
                 } else if ("googleAdsApiVersion".equals(fieldName)) {
                     deserializedGoogleAdWordsLinkedServiceTypeProperties.googleAdsApiVersion = reader.readUntyped();
                 } else if ("supportLegacyDataTypes".equals(fieldName)) {

@@ -8,7 +8,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
-import com.azure.resourcemanager.datafactory.fluent.models.AmazonMWSLinkedServiceTypeProperties;
+import com.azure.resourcemanager.datafactory.fluent.models.AmazonMwsLinkedServiceTypeProperties;
 import java.io.IOException;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -18,7 +18,7 @@ import java.util.Map;
  * Amazon Marketplace Web Service linked service.
  */
 @Fluent
-public final class AmazonMWSLinkedService extends LinkedService {
+public final class AmazonMwsLinkedService extends LinkedService {
     /*
      * Type of linked service.
      */
@@ -27,12 +27,12 @@ public final class AmazonMWSLinkedService extends LinkedService {
     /*
      * Amazon Marketplace Web Service linked service properties.
      */
-    private AmazonMWSLinkedServiceTypeProperties innerTypeProperties = new AmazonMWSLinkedServiceTypeProperties();
+    private AmazonMwsLinkedServiceTypeProperties innerTypeProperties = new AmazonMwsLinkedServiceTypeProperties();
 
     /**
-     * Creates an instance of AmazonMWSLinkedService class.
+     * Creates an instance of AmazonMwsLinkedService class.
      */
-    public AmazonMWSLinkedService() {
+    public AmazonMwsLinkedService() {
     }
 
     /**
@@ -50,7 +50,7 @@ public final class AmazonMWSLinkedService extends LinkedService {
      * 
      * @return the innerTypeProperties value.
      */
-    AmazonMWSLinkedServiceTypeProperties innerTypeProperties() {
+    AmazonMwsLinkedServiceTypeProperties innerTypeProperties() {
         return this.innerTypeProperties;
     }
 
@@ -58,7 +58,7 @@ public final class AmazonMWSLinkedService extends LinkedService {
      * {@inheritDoc}
      */
     @Override
-    public AmazonMWSLinkedService withVersion(String version) {
+    public AmazonMwsLinkedService withVersion(String version) {
         super.withVersion(version);
         return this;
     }
@@ -67,7 +67,7 @@ public final class AmazonMWSLinkedService extends LinkedService {
      * {@inheritDoc}
      */
     @Override
-    public AmazonMWSLinkedService withConnectVia(IntegrationRuntimeReference connectVia) {
+    public AmazonMwsLinkedService withConnectVia(IntegrationRuntimeReference connectVia) {
         super.withConnectVia(connectVia);
         return this;
     }
@@ -76,7 +76,7 @@ public final class AmazonMWSLinkedService extends LinkedService {
      * {@inheritDoc}
      */
     @Override
-    public AmazonMWSLinkedService withDescription(String description) {
+    public AmazonMwsLinkedService withDescription(String description) {
         super.withDescription(description);
         return this;
     }
@@ -85,7 +85,7 @@ public final class AmazonMWSLinkedService extends LinkedService {
      * {@inheritDoc}
      */
     @Override
-    public AmazonMWSLinkedService withParameters(Map<String, ParameterSpecification> parameters) {
+    public AmazonMwsLinkedService withParameters(Map<String, ParameterSpecification> parameters) {
         super.withParameters(parameters);
         return this;
     }
@@ -94,7 +94,7 @@ public final class AmazonMWSLinkedService extends LinkedService {
      * {@inheritDoc}
      */
     @Override
-    public AmazonMWSLinkedService withAnnotations(List<Object> annotations) {
+    public AmazonMwsLinkedService withAnnotations(List<Object> annotations) {
         super.withAnnotations(annotations);
         return this;
     }
@@ -112,61 +112,61 @@ public final class AmazonMWSLinkedService extends LinkedService {
      * Set the endpoint property: The endpoint of the Amazon MWS server, (i.e. mws.amazonservices.com).
      * 
      * @param endpoint the endpoint value to set.
-     * @return the AmazonMWSLinkedService object itself.
+     * @return the AmazonMwsLinkedService object itself.
      */
-    public AmazonMWSLinkedService withEndpoint(Object endpoint) {
+    public AmazonMwsLinkedService withEndpoint(Object endpoint) {
         if (this.innerTypeProperties() == null) {
-            this.innerTypeProperties = new AmazonMWSLinkedServiceTypeProperties();
+            this.innerTypeProperties = new AmazonMwsLinkedServiceTypeProperties();
         }
         this.innerTypeProperties().withEndpoint(endpoint);
         return this;
     }
 
     /**
-     * Get the marketplaceID property: The Amazon Marketplace ID you want to retrieve data from. To retrieve data from
+     * Get the marketplaceId property: The Amazon Marketplace ID you want to retrieve data from. To retrieve data from
      * multiple Marketplace IDs, separate them with a comma (,). (i.e. A2EUQ1WTGCTBG2).
      * 
-     * @return the marketplaceID value.
+     * @return the marketplaceId value.
      */
-    public Object marketplaceID() {
-        return this.innerTypeProperties() == null ? null : this.innerTypeProperties().marketplaceID();
+    public Object marketplaceId() {
+        return this.innerTypeProperties() == null ? null : this.innerTypeProperties().marketplaceId();
     }
 
     /**
-     * Set the marketplaceID property: The Amazon Marketplace ID you want to retrieve data from. To retrieve data from
+     * Set the marketplaceId property: The Amazon Marketplace ID you want to retrieve data from. To retrieve data from
      * multiple Marketplace IDs, separate them with a comma (,). (i.e. A2EUQ1WTGCTBG2).
      * 
-     * @param marketplaceID the marketplaceID value to set.
-     * @return the AmazonMWSLinkedService object itself.
+     * @param marketplaceId the marketplaceId value to set.
+     * @return the AmazonMwsLinkedService object itself.
      */
-    public AmazonMWSLinkedService withMarketplaceID(Object marketplaceID) {
+    public AmazonMwsLinkedService withMarketplaceId(Object marketplaceId) {
         if (this.innerTypeProperties() == null) {
-            this.innerTypeProperties = new AmazonMWSLinkedServiceTypeProperties();
+            this.innerTypeProperties = new AmazonMwsLinkedServiceTypeProperties();
         }
-        this.innerTypeProperties().withMarketplaceID(marketplaceID);
+        this.innerTypeProperties().withMarketplaceId(marketplaceId);
         return this;
     }
 
     /**
-     * Get the sellerID property: The Amazon seller ID.
+     * Get the sellerId property: The Amazon seller ID.
      * 
-     * @return the sellerID value.
+     * @return the sellerId value.
      */
-    public Object sellerID() {
-        return this.innerTypeProperties() == null ? null : this.innerTypeProperties().sellerID();
+    public Object sellerId() {
+        return this.innerTypeProperties() == null ? null : this.innerTypeProperties().sellerId();
     }
 
     /**
-     * Set the sellerID property: The Amazon seller ID.
+     * Set the sellerId property: The Amazon seller ID.
      * 
-     * @param sellerID the sellerID value to set.
-     * @return the AmazonMWSLinkedService object itself.
+     * @param sellerId the sellerId value to set.
+     * @return the AmazonMwsLinkedService object itself.
      */
-    public AmazonMWSLinkedService withSellerID(Object sellerID) {
+    public AmazonMwsLinkedService withSellerId(Object sellerId) {
         if (this.innerTypeProperties() == null) {
-            this.innerTypeProperties = new AmazonMWSLinkedServiceTypeProperties();
+            this.innerTypeProperties = new AmazonMwsLinkedServiceTypeProperties();
         }
-        this.innerTypeProperties().withSellerID(sellerID);
+        this.innerTypeProperties().withSellerId(sellerId);
         return this;
     }
 
@@ -183,11 +183,11 @@ public final class AmazonMWSLinkedService extends LinkedService {
      * Set the mwsAuthToken property: The Amazon MWS authentication token.
      * 
      * @param mwsAuthToken the mwsAuthToken value to set.
-     * @return the AmazonMWSLinkedService object itself.
+     * @return the AmazonMwsLinkedService object itself.
      */
-    public AmazonMWSLinkedService withMwsAuthToken(SecretBase mwsAuthToken) {
+    public AmazonMwsLinkedService withMwsAuthToken(SecretBase mwsAuthToken) {
         if (this.innerTypeProperties() == null) {
-            this.innerTypeProperties = new AmazonMWSLinkedServiceTypeProperties();
+            this.innerTypeProperties = new AmazonMwsLinkedServiceTypeProperties();
         }
         this.innerTypeProperties().withMwsAuthToken(mwsAuthToken);
         return this;
@@ -206,11 +206,11 @@ public final class AmazonMWSLinkedService extends LinkedService {
      * Set the accessKeyId property: The access key id used to access data.
      * 
      * @param accessKeyId the accessKeyId value to set.
-     * @return the AmazonMWSLinkedService object itself.
+     * @return the AmazonMwsLinkedService object itself.
      */
-    public AmazonMWSLinkedService withAccessKeyId(Object accessKeyId) {
+    public AmazonMwsLinkedService withAccessKeyId(Object accessKeyId) {
         if (this.innerTypeProperties() == null) {
-            this.innerTypeProperties = new AmazonMWSLinkedServiceTypeProperties();
+            this.innerTypeProperties = new AmazonMwsLinkedServiceTypeProperties();
         }
         this.innerTypeProperties().withAccessKeyId(accessKeyId);
         return this;
@@ -229,11 +229,11 @@ public final class AmazonMWSLinkedService extends LinkedService {
      * Set the secretKey property: The secret key used to access data.
      * 
      * @param secretKey the secretKey value to set.
-     * @return the AmazonMWSLinkedService object itself.
+     * @return the AmazonMwsLinkedService object itself.
      */
-    public AmazonMWSLinkedService withSecretKey(SecretBase secretKey) {
+    public AmazonMwsLinkedService withSecretKey(SecretBase secretKey) {
         if (this.innerTypeProperties() == null) {
-            this.innerTypeProperties = new AmazonMWSLinkedServiceTypeProperties();
+            this.innerTypeProperties = new AmazonMwsLinkedServiceTypeProperties();
         }
         this.innerTypeProperties().withSecretKey(secretKey);
         return this;
@@ -254,11 +254,11 @@ public final class AmazonMWSLinkedService extends LinkedService {
      * The default value is true.
      * 
      * @param useEncryptedEndpoints the useEncryptedEndpoints value to set.
-     * @return the AmazonMWSLinkedService object itself.
+     * @return the AmazonMwsLinkedService object itself.
      */
-    public AmazonMWSLinkedService withUseEncryptedEndpoints(Object useEncryptedEndpoints) {
+    public AmazonMwsLinkedService withUseEncryptedEndpoints(Object useEncryptedEndpoints) {
         if (this.innerTypeProperties() == null) {
-            this.innerTypeProperties = new AmazonMWSLinkedServiceTypeProperties();
+            this.innerTypeProperties = new AmazonMwsLinkedServiceTypeProperties();
         }
         this.innerTypeProperties().withUseEncryptedEndpoints(useEncryptedEndpoints);
         return this;
@@ -279,11 +279,11 @@ public final class AmazonMWSLinkedService extends LinkedService {
      * match the host name of the server when connecting over SSL. The default value is true.
      * 
      * @param useHostVerification the useHostVerification value to set.
-     * @return the AmazonMWSLinkedService object itself.
+     * @return the AmazonMwsLinkedService object itself.
      */
-    public AmazonMWSLinkedService withUseHostVerification(Object useHostVerification) {
+    public AmazonMwsLinkedService withUseHostVerification(Object useHostVerification) {
         if (this.innerTypeProperties() == null) {
-            this.innerTypeProperties = new AmazonMWSLinkedServiceTypeProperties();
+            this.innerTypeProperties = new AmazonMwsLinkedServiceTypeProperties();
         }
         this.innerTypeProperties().withUseHostVerification(useHostVerification);
         return this;
@@ -304,11 +304,11 @@ public final class AmazonMWSLinkedService extends LinkedService {
      * SSL. The default value is true.
      * 
      * @param usePeerVerification the usePeerVerification value to set.
-     * @return the AmazonMWSLinkedService object itself.
+     * @return the AmazonMwsLinkedService object itself.
      */
-    public AmazonMWSLinkedService withUsePeerVerification(Object usePeerVerification) {
+    public AmazonMwsLinkedService withUsePeerVerification(Object usePeerVerification) {
         if (this.innerTypeProperties() == null) {
-            this.innerTypeProperties = new AmazonMWSLinkedServiceTypeProperties();
+            this.innerTypeProperties = new AmazonMwsLinkedServiceTypeProperties();
         }
         this.innerTypeProperties().withUsePeerVerification(usePeerVerification);
         return this;
@@ -329,11 +329,11 @@ public final class AmazonMWSLinkedService extends LinkedService {
      * using the integration runtime credential manager. Type: string.
      * 
      * @param encryptedCredential the encryptedCredential value to set.
-     * @return the AmazonMWSLinkedService object itself.
+     * @return the AmazonMwsLinkedService object itself.
      */
-    public AmazonMWSLinkedService withEncryptedCredential(String encryptedCredential) {
+    public AmazonMwsLinkedService withEncryptedCredential(String encryptedCredential) {
         if (this.innerTypeProperties() == null) {
-            this.innerTypeProperties = new AmazonMWSLinkedServiceTypeProperties();
+            this.innerTypeProperties = new AmazonMwsLinkedServiceTypeProperties();
         }
         this.innerTypeProperties().withEncryptedCredential(encryptedCredential);
         return this;
@@ -361,40 +361,40 @@ public final class AmazonMWSLinkedService extends LinkedService {
     }
 
     /**
-     * Reads an instance of AmazonMWSLinkedService from the JsonReader.
+     * Reads an instance of AmazonMwsLinkedService from the JsonReader.
      * 
      * @param jsonReader The JsonReader being read.
-     * @return An instance of AmazonMWSLinkedService if the JsonReader was pointing to an instance of it, or null if it
+     * @return An instance of AmazonMwsLinkedService if the JsonReader was pointing to an instance of it, or null if it
      * was pointing to JSON null.
      * @throws IllegalStateException If the deserialized JSON object was missing any required properties.
-     * @throws IOException If an error occurs while reading the AmazonMWSLinkedService.
+     * @throws IOException If an error occurs while reading the AmazonMwsLinkedService.
      */
-    public static AmazonMWSLinkedService fromJson(JsonReader jsonReader) throws IOException {
+    public static AmazonMwsLinkedService fromJson(JsonReader jsonReader) throws IOException {
         return jsonReader.readObject(reader -> {
-            AmazonMWSLinkedService deserializedAmazonMWSLinkedService = new AmazonMWSLinkedService();
+            AmazonMwsLinkedService deserializedAmazonMwsLinkedService = new AmazonMwsLinkedService();
             Map<String, Object> additionalProperties = null;
             while (reader.nextToken() != JsonToken.END_OBJECT) {
                 String fieldName = reader.getFieldName();
                 reader.nextToken();
 
                 if ("version".equals(fieldName)) {
-                    deserializedAmazonMWSLinkedService.withVersion(reader.getString());
+                    deserializedAmazonMwsLinkedService.withVersion(reader.getString());
                 } else if ("connectVia".equals(fieldName)) {
-                    deserializedAmazonMWSLinkedService.withConnectVia(IntegrationRuntimeReference.fromJson(reader));
+                    deserializedAmazonMwsLinkedService.withConnectVia(IntegrationRuntimeReference.fromJson(reader));
                 } else if ("description".equals(fieldName)) {
-                    deserializedAmazonMWSLinkedService.withDescription(reader.getString());
+                    deserializedAmazonMwsLinkedService.withDescription(reader.getString());
                 } else if ("parameters".equals(fieldName)) {
                     Map<String, ParameterSpecification> parameters
                         = reader.readMap(reader1 -> ParameterSpecification.fromJson(reader1));
-                    deserializedAmazonMWSLinkedService.withParameters(parameters);
+                    deserializedAmazonMwsLinkedService.withParameters(parameters);
                 } else if ("annotations".equals(fieldName)) {
                     List<Object> annotations = reader.readArray(reader1 -> reader1.readUntyped());
-                    deserializedAmazonMWSLinkedService.withAnnotations(annotations);
+                    deserializedAmazonMwsLinkedService.withAnnotations(annotations);
                 } else if ("typeProperties".equals(fieldName)) {
-                    deserializedAmazonMWSLinkedService.innerTypeProperties
-                        = AmazonMWSLinkedServiceTypeProperties.fromJson(reader);
+                    deserializedAmazonMwsLinkedService.innerTypeProperties
+                        = AmazonMwsLinkedServiceTypeProperties.fromJson(reader);
                 } else if ("type".equals(fieldName)) {
-                    deserializedAmazonMWSLinkedService.type = reader.getString();
+                    deserializedAmazonMwsLinkedService.type = reader.getString();
                 } else {
                     if (additionalProperties == null) {
                         additionalProperties = new LinkedHashMap<>();
@@ -403,9 +403,9 @@ public final class AmazonMWSLinkedService extends LinkedService {
                     additionalProperties.put(fieldName, reader.readUntyped());
                 }
             }
-            deserializedAmazonMWSLinkedService.withAdditionalProperties(additionalProperties);
+            deserializedAmazonMwsLinkedService.withAdditionalProperties(additionalProperties);
 
-            return deserializedAmazonMWSLinkedService;
+            return deserializedAmazonMwsLinkedService;
         });
     }
 }

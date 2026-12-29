@@ -61,13 +61,6 @@ public interface DataFactoryManagementClient {
     FactoriesClient getFactories();
 
     /**
-     * Gets the PrivateEndpointConnectionResourcesClient object to access its operations.
-     * 
-     * @return the PrivateEndpointConnectionResourcesClient object.
-     */
-    PrivateEndpointConnectionResourcesClient getPrivateEndpointConnectionResources();
-
-    /**
      * Gets the ExposureControlsClient object to access its operations.
      * 
      * @return the ExposureControlsClient object.
@@ -192,6 +185,20 @@ public interface DataFactoryManagementClient {
      * @return the CredentialOperationsClient object.
      */
     CredentialOperationsClient getCredentialOperations();
+
+    /**
+     * Gets the PrivateEndpointConnectionOperationsClient object to access its operations.
+     * 
+     * @return the PrivateEndpointConnectionOperationsClient object.
+     */
+    PrivateEndpointConnectionOperationsClient getPrivateEndpointConnectionOperations();
+
+    /**
+     * Gets the PrivateEndPointConnectionsClient object to access its operations.
+     * 
+     * @return the PrivateEndPointConnectionsClient object.
+     */
+    PrivateEndPointConnectionsClient getPrivateEndPointConnections();
 
     /**
      * Gets the GlobalParametersClient object to access its operations.

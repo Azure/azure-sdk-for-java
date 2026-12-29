@@ -16,7 +16,7 @@ import java.util.List;
  * SSIS package location.
  */
 @Fluent
-public final class SSISPackageLocation implements JsonSerializable<SSISPackageLocation> {
+public final class SsisPackageLocation implements JsonSerializable<SsisPackageLocation> {
     /*
      * The SSIS package path. Type: string (or Expression with resultType string).
      */
@@ -33,9 +33,9 @@ public final class SSISPackageLocation implements JsonSerializable<SSISPackageLo
     private SSISPackageLocationTypeProperties innerTypeProperties;
 
     /**
-     * Creates an instance of SSISPackageLocation class.
+     * Creates an instance of SsisPackageLocation class.
      */
-    public SSISPackageLocation() {
+    public SsisPackageLocation() {
     }
 
     /**
@@ -51,9 +51,9 @@ public final class SSISPackageLocation implements JsonSerializable<SSISPackageLo
      * Set the packagePath property: The SSIS package path. Type: string (or Expression with resultType string).
      * 
      * @param packagePath the packagePath value to set.
-     * @return the SSISPackageLocation object itself.
+     * @return the SsisPackageLocation object itself.
      */
-    public SSISPackageLocation withPackagePath(Object packagePath) {
+    public SsisPackageLocation withPackagePath(Object packagePath) {
         this.packagePath = packagePath;
         return this;
     }
@@ -71,9 +71,9 @@ public final class SSISPackageLocation implements JsonSerializable<SSISPackageLo
      * Set the type property: The type of SSIS package location.
      * 
      * @param type the type value to set.
-     * @return the SSISPackageLocation object itself.
+     * @return the SsisPackageLocation object itself.
      */
-    public SSISPackageLocation withType(SsisPackageLocationType type) {
+    public SsisPackageLocation withType(SsisPackageLocationType type) {
         this.type = type;
         return this;
     }
@@ -100,9 +100,9 @@ public final class SSISPackageLocation implements JsonSerializable<SSISPackageLo
      * Set the packagePassword property: Password of the package.
      * 
      * @param packagePassword the packagePassword value to set.
-     * @return the SSISPackageLocation object itself.
+     * @return the SsisPackageLocation object itself.
      */
-    public SSISPackageLocation withPackagePassword(SecretBase packagePassword) {
+    public SsisPackageLocation withPackagePassword(SecretBase packagePassword) {
         if (this.innerTypeProperties() == null) {
             this.innerTypeProperties = new SSISPackageLocationTypeProperties();
         }
@@ -115,7 +115,7 @@ public final class SSISPackageLocation implements JsonSerializable<SSISPackageLo
      * 
      * @return the accessCredential value.
      */
-    public SSISAccessCredential accessCredential() {
+    public SsisAccessCredential accessCredential() {
         return this.innerTypeProperties() == null ? null : this.innerTypeProperties().accessCredential();
     }
 
@@ -123,9 +123,9 @@ public final class SSISPackageLocation implements JsonSerializable<SSISPackageLo
      * Set the accessCredential property: The package access credential.
      * 
      * @param accessCredential the accessCredential value to set.
-     * @return the SSISPackageLocation object itself.
+     * @return the SsisPackageLocation object itself.
      */
-    public SSISPackageLocation withAccessCredential(SSISAccessCredential accessCredential) {
+    public SsisPackageLocation withAccessCredential(SsisAccessCredential accessCredential) {
         if (this.innerTypeProperties() == null) {
             this.innerTypeProperties = new SSISPackageLocationTypeProperties();
         }
@@ -148,9 +148,9 @@ public final class SSISPackageLocation implements JsonSerializable<SSISPackageLo
      * with resultType string).
      * 
      * @param configurationPath the configurationPath value to set.
-     * @return the SSISPackageLocation object itself.
+     * @return the SsisPackageLocation object itself.
      */
-    public SSISPackageLocation withConfigurationPath(Object configurationPath) {
+    public SsisPackageLocation withConfigurationPath(Object configurationPath) {
         if (this.innerTypeProperties() == null) {
             this.innerTypeProperties = new SSISPackageLocationTypeProperties();
         }
@@ -163,7 +163,7 @@ public final class SSISPackageLocation implements JsonSerializable<SSISPackageLo
      * 
      * @return the configurationAccessCredential value.
      */
-    public SSISAccessCredential configurationAccessCredential() {
+    public SsisAccessCredential configurationAccessCredential() {
         return this.innerTypeProperties() == null ? null : this.innerTypeProperties().configurationAccessCredential();
     }
 
@@ -171,9 +171,9 @@ public final class SSISPackageLocation implements JsonSerializable<SSISPackageLo
      * Set the configurationAccessCredential property: The configuration file access credential.
      * 
      * @param configurationAccessCredential the configurationAccessCredential value to set.
-     * @return the SSISPackageLocation object itself.
+     * @return the SsisPackageLocation object itself.
      */
-    public SSISPackageLocation withConfigurationAccessCredential(SSISAccessCredential configurationAccessCredential) {
+    public SsisPackageLocation withConfigurationAccessCredential(SsisAccessCredential configurationAccessCredential) {
         if (this.innerTypeProperties() == null) {
             this.innerTypeProperties = new SSISPackageLocationTypeProperties();
         }
@@ -194,9 +194,9 @@ public final class SSISPackageLocation implements JsonSerializable<SSISPackageLo
      * Set the packageName property: The package name.
      * 
      * @param packageName the packageName value to set.
-     * @return the SSISPackageLocation object itself.
+     * @return the SsisPackageLocation object itself.
      */
-    public SSISPackageLocation withPackageName(String packageName) {
+    public SsisPackageLocation withPackageName(String packageName) {
         if (this.innerTypeProperties() == null) {
             this.innerTypeProperties = new SSISPackageLocationTypeProperties();
         }
@@ -219,9 +219,9 @@ public final class SSISPackageLocation implements JsonSerializable<SSISPackageLo
      * string).
      * 
      * @param packageContent the packageContent value to set.
-     * @return the SSISPackageLocation object itself.
+     * @return the SsisPackageLocation object itself.
      */
-    public SSISPackageLocation withPackageContent(Object packageContent) {
+    public SsisPackageLocation withPackageContent(Object packageContent) {
         if (this.innerTypeProperties() == null) {
             this.innerTypeProperties = new SSISPackageLocationTypeProperties();
         }
@@ -242,9 +242,9 @@ public final class SSISPackageLocation implements JsonSerializable<SSISPackageLo
      * Set the packageLastModifiedDate property: The embedded package last modified date.
      * 
      * @param packageLastModifiedDate the packageLastModifiedDate value to set.
-     * @return the SSISPackageLocation object itself.
+     * @return the SsisPackageLocation object itself.
      */
-    public SSISPackageLocation withPackageLastModifiedDate(String packageLastModifiedDate) {
+    public SsisPackageLocation withPackageLastModifiedDate(String packageLastModifiedDate) {
         if (this.innerTypeProperties() == null) {
             this.innerTypeProperties = new SSISPackageLocationTypeProperties();
         }
@@ -257,7 +257,7 @@ public final class SSISPackageLocation implements JsonSerializable<SSISPackageLo
      * 
      * @return the childPackages value.
      */
-    public List<SSISChildPackage> childPackages() {
+    public List<SsisChildPackage> childPackages() {
         return this.innerTypeProperties() == null ? null : this.innerTypeProperties().childPackages();
     }
 
@@ -265,9 +265,9 @@ public final class SSISPackageLocation implements JsonSerializable<SSISPackageLo
      * Set the childPackages property: The embedded child package list.
      * 
      * @param childPackages the childPackages value to set.
-     * @return the SSISPackageLocation object itself.
+     * @return the SsisPackageLocation object itself.
      */
-    public SSISPackageLocation withChildPackages(List<SSISChildPackage> childPackages) {
+    public SsisPackageLocation withChildPackages(List<SsisChildPackage> childPackages) {
         if (this.innerTypeProperties() == null) {
             this.innerTypeProperties = new SSISPackageLocationTypeProperties();
         }
@@ -290,22 +290,22 @@ public final class SSISPackageLocation implements JsonSerializable<SSISPackageLo
     }
 
     /**
-     * Reads an instance of SSISPackageLocation from the JsonReader.
+     * Reads an instance of SsisPackageLocation from the JsonReader.
      * 
      * @param jsonReader The JsonReader being read.
-     * @return An instance of SSISPackageLocation if the JsonReader was pointing to an instance of it, or null if it was
+     * @return An instance of SsisPackageLocation if the JsonReader was pointing to an instance of it, or null if it was
      * pointing to JSON null.
-     * @throws IOException If an error occurs while reading the SSISPackageLocation.
+     * @throws IOException If an error occurs while reading the SsisPackageLocation.
      */
-    public static SSISPackageLocation fromJson(JsonReader jsonReader) throws IOException {
+    public static SsisPackageLocation fromJson(JsonReader jsonReader) throws IOException {
         return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
-            SSISPackageLocation::new, (deserializedSSISPackageLocation, fieldName, reader) -> {
+            SsisPackageLocation::new, (deserializedSsisPackageLocation, fieldName, reader) -> {
                 if ("packagePath".equals(fieldName)) {
-                    deserializedSSISPackageLocation.packagePath = reader.readUntyped();
+                    deserializedSsisPackageLocation.packagePath = reader.readUntyped();
                 } else if ("type".equals(fieldName)) {
-                    deserializedSSISPackageLocation.type = SsisPackageLocationType.fromString(reader.getString());
+                    deserializedSsisPackageLocation.type = SsisPackageLocationType.fromString(reader.getString());
                 } else if ("typeProperties".equals(fieldName)) {
-                    deserializedSSISPackageLocation.innerTypeProperties
+                    deserializedSsisPackageLocation.innerTypeProperties
                         = SSISPackageLocationTypeProperties.fromJson(reader);
                 } else {
                     reader.skipChildren();

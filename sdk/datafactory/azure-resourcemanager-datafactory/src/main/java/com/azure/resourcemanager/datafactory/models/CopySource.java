@@ -292,7 +292,7 @@ public class CopySource implements JsonSerializable<CopySource> {
                 } else if ("CassandraSource".equals(discriminatorValue)) {
                     return CassandraSource.fromJson(readerToUse.reset());
                 } else if ("AmazonMWSSource".equals(discriminatorValue)) {
-                    return AmazonMWSSource.fromJson(readerToUse.reset());
+                    return AmazonMwsSource.fromJson(readerToUse.reset());
                 } else if ("AzurePostgreSqlSource".equals(discriminatorValue)) {
                     return AzurePostgreSqlSource.fromJson(readerToUse.reset());
                 } else if ("ConcurSource".equals(discriminatorValue)) {

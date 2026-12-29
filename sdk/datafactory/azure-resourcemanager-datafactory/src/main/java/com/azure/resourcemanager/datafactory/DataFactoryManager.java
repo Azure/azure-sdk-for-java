@@ -45,7 +45,8 @@ import com.azure.resourcemanager.datafactory.implementation.ManagedVirtualNetwor
 import com.azure.resourcemanager.datafactory.implementation.OperationsImpl;
 import com.azure.resourcemanager.datafactory.implementation.PipelineRunsImpl;
 import com.azure.resourcemanager.datafactory.implementation.PipelinesImpl;
-import com.azure.resourcemanager.datafactory.implementation.PrivateEndpointConnectionResourcesImpl;
+import com.azure.resourcemanager.datafactory.implementation.PrivateEndPointConnectionsImpl;
+import com.azure.resourcemanager.datafactory.implementation.PrivateEndpointConnectionOperationsImpl;
 import com.azure.resourcemanager.datafactory.implementation.PrivateLinkResourcesImpl;
 import com.azure.resourcemanager.datafactory.implementation.TriggerRunsImpl;
 import com.azure.resourcemanager.datafactory.implementation.TriggersImpl;
@@ -68,7 +69,8 @@ import com.azure.resourcemanager.datafactory.models.ManagedVirtualNetworks;
 import com.azure.resourcemanager.datafactory.models.Operations;
 import com.azure.resourcemanager.datafactory.models.PipelineRuns;
 import com.azure.resourcemanager.datafactory.models.Pipelines;
-import com.azure.resourcemanager.datafactory.models.PrivateEndpointConnectionResources;
+import com.azure.resourcemanager.datafactory.models.PrivateEndPointConnections;
+import com.azure.resourcemanager.datafactory.models.PrivateEndpointConnectionOperations;
 import com.azure.resourcemanager.datafactory.models.PrivateLinkResources;
 import com.azure.resourcemanager.datafactory.models.TriggerRuns;
 import com.azure.resourcemanager.datafactory.models.Triggers;
@@ -87,8 +89,6 @@ public final class DataFactoryManager {
     private Operations operations;
 
     private Factories factories;
-
-    private PrivateEndpointConnectionResources privateEndpointConnectionResources;
 
     private ExposureControls exposureControls;
 
@@ -125,6 +125,10 @@ public final class DataFactoryManager {
     private ManagedPrivateEndpoints managedPrivateEndpoints;
 
     private CredentialOperations credentialOperations;
+
+    private PrivateEndpointConnectionOperations privateEndpointConnectionOperations;
+
+    private PrivateEndPointConnections privateEndPointConnections;
 
     private GlobalParameters globalParameters;
 
@@ -370,20 +374,6 @@ public final class DataFactoryManager {
     }
 
     /**
-     * Gets the resource collection API of PrivateEndpointConnectionResources. It manages
-     * PrivateEndpointConnectionResource.
-     * 
-     * @return Resource collection API of PrivateEndpointConnectionResources.
-     */
-    public PrivateEndpointConnectionResources privateEndpointConnectionResources() {
-        if (this.privateEndpointConnectionResources == null) {
-            this.privateEndpointConnectionResources = new PrivateEndpointConnectionResourcesImpl(
-                clientObject.getPrivateEndpointConnectionResources(), this);
-        }
-        return privateEndpointConnectionResources;
-    }
-
-    /**
      * Gets the resource collection API of ExposureControls.
      * 
      * @return Resource collection API of ExposureControls.
@@ -602,6 +592,33 @@ public final class DataFactoryManager {
             this.credentialOperations = new CredentialOperationsImpl(clientObject.getCredentialOperations(), this);
         }
         return credentialOperations;
+    }
+
+    /**
+     * Gets the resource collection API of PrivateEndpointConnectionOperations. It manages
+     * PrivateEndpointConnectionResource.
+     * 
+     * @return Resource collection API of PrivateEndpointConnectionOperations.
+     */
+    public PrivateEndpointConnectionOperations privateEndpointConnectionOperations() {
+        if (this.privateEndpointConnectionOperations == null) {
+            this.privateEndpointConnectionOperations = new PrivateEndpointConnectionOperationsImpl(
+                clientObject.getPrivateEndpointConnectionOperations(), this);
+        }
+        return privateEndpointConnectionOperations;
+    }
+
+    /**
+     * Gets the resource collection API of PrivateEndPointConnections.
+     * 
+     * @return Resource collection API of PrivateEndPointConnections.
+     */
+    public PrivateEndPointConnections privateEndPointConnections() {
+        if (this.privateEndPointConnections == null) {
+            this.privateEndPointConnections
+                = new PrivateEndPointConnectionsImpl(clientObject.getPrivateEndPointConnections(), this);
+        }
+        return privateEndPointConnections;
     }
 
     /**

@@ -228,27 +228,27 @@ public final class SapOpenHubLinkedService extends LinkedService {
     }
 
     /**
-     * Get the userName property: Username to access the SAP BW server where the open hub destination is located. Type:
+     * Get the username property: Username to access the SAP BW server where the open hub destination is located. Type:
      * string (or Expression with resultType string).
      * 
-     * @return the userName value.
+     * @return the username value.
      */
-    public Object userName() {
-        return this.innerTypeProperties() == null ? null : this.innerTypeProperties().userName();
+    public Object username() {
+        return this.innerTypeProperties() == null ? null : this.innerTypeProperties().username();
     }
 
     /**
-     * Set the userName property: Username to access the SAP BW server where the open hub destination is located. Type:
+     * Set the username property: Username to access the SAP BW server where the open hub destination is located. Type:
      * string (or Expression with resultType string).
      * 
-     * @param userName the userName value to set.
+     * @param username the username value to set.
      * @return the SapOpenHubLinkedService object itself.
      */
-    public SapOpenHubLinkedService withUserName(Object userName) {
+    public SapOpenHubLinkedService withUsername(Object username) {
         if (this.innerTypeProperties() == null) {
             this.innerTypeProperties = new SapOpenHubLinkedServiceTypeProperties();
         }
-        this.innerTypeProperties().withUserName(userName);
+        this.innerTypeProperties().withUsername(username);
         return this;
     }
 
