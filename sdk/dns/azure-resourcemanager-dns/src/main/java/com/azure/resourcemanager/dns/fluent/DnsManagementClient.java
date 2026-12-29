@@ -8,9 +8,9 @@ import com.azure.core.http.HttpPipeline;
 import java.time.Duration;
 
 /**
- * The interface for DnsZoneManagementClient class.
+ * The interface for DnsManagementClient class.
  */
-public interface DnsZoneManagementClient {
+public interface DnsManagementClient {
     /**
      * Gets Service host.
      * 

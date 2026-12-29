@@ -40,25 +40,25 @@ public final class DnsResourceReferencesClientImpl implements DnsResourceReferen
     /**
      * The service client containing this operation class.
      */
-    private final DnsZoneManagementClientImpl client;
+    private final DnsManagementClientImpl client;
 
     /**
      * Initializes an instance of DnsResourceReferencesClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    DnsResourceReferencesClientImpl(DnsZoneManagementClientImpl client) {
+    DnsResourceReferencesClientImpl(DnsManagementClientImpl client) {
         this.service = RestProxy.create(DnsResourceReferencesService.class, client.getHttpPipeline(),
             client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for DnsZoneManagementClientDnsResourceReferences to be used by the proxy
+     * The interface defining all the services for DnsManagementClientDnsResourceReferences to be used by the proxy
      * service to perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "DnsZoneManagementClientDnsResourceReferences")
+    @ServiceInterface(name = "DnsManagementClientDnsResourceReferences")
     public interface DnsResourceReferencesService {
         @Post("/subscriptions/{subscriptionId}/providers/Microsoft.Network/getDnsResourceReference")
         @ExpectedResponses({ 200 })

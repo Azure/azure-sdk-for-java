@@ -8,8 +8,8 @@ import com.azure.core.annotation.ServiceClient;
 import com.azure.core.http.HttpPipeline;
 import com.azure.core.management.AzureEnvironment;
 import com.azure.core.util.serializer.SerializerAdapter;
+import com.azure.resourcemanager.dns.fluent.DnsManagementClient;
 import com.azure.resourcemanager.dns.fluent.DnsResourceReferencesClient;
-import com.azure.resourcemanager.dns.fluent.DnsZoneManagementClient;
 import com.azure.resourcemanager.dns.fluent.DnssecConfigsClient;
 import com.azure.resourcemanager.dns.fluent.RecordSetsClient;
 import com.azure.resourcemanager.dns.fluent.ZonesClient;
@@ -17,10 +17,10 @@ import com.azure.resourcemanager.resources.fluentcore.AzureServiceClient;
 import java.time.Duration;
 
 /**
- * Initializes a new instance of the DnsZoneManagementClientImpl type.
+ * Initializes a new instance of the DnsManagementClientImpl type.
  */
-@ServiceClient(builder = DnsZoneManagementClientBuilder.class)
-public final class DnsZoneManagementClientImpl extends AzureServiceClient implements DnsZoneManagementClient {
+@ServiceClient(builder = DnsManagementClientBuilder.class)
+public final class DnsManagementClientImpl extends AzureServiceClient implements DnsManagementClient {
     /**
      * Service host.
      */
@@ -162,7 +162,7 @@ public final class DnsZoneManagementClientImpl extends AzureServiceClient implem
     }
 
     /**
-     * Initializes an instance of DnsZoneManagementClient client.
+     * Initializes an instance of DnsManagementClient client.
      * 
      * @param httpPipeline The HTTP pipeline to send requests through.
      * @param serializerAdapter The serializer to serialize an object into a string.
@@ -171,7 +171,7 @@ public final class DnsZoneManagementClientImpl extends AzureServiceClient implem
      * @param endpoint Service host.
      * @param subscriptionId The ID of the target subscription. The value must be an UUID.
      */
-    DnsZoneManagementClientImpl(HttpPipeline httpPipeline, SerializerAdapter serializerAdapter,
+    DnsManagementClientImpl(HttpPipeline httpPipeline, SerializerAdapter serializerAdapter,
         Duration defaultPollInterval, AzureEnvironment environment, String endpoint, String subscriptionId) {
         super(httpPipeline, serializerAdapter, environment);
         this.httpPipeline = httpPipeline;

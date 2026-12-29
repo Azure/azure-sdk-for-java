@@ -49,25 +49,25 @@ public final class RecordSetsClientImpl implements RecordSetsClient {
     /**
      * The service client containing this operation class.
      */
-    private final DnsZoneManagementClientImpl client;
+    private final DnsManagementClientImpl client;
 
     /**
      * Initializes an instance of RecordSetsClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    RecordSetsClientImpl(DnsZoneManagementClientImpl client) {
+    RecordSetsClientImpl(DnsManagementClientImpl client) {
         this.service
             = RestProxy.create(RecordSetsService.class, client.getHttpPipeline(), client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for DnsZoneManagementClientRecordSets to be used by the proxy service to
+     * The interface defining all the services for DnsManagementClientRecordSets to be used by the proxy service to
      * perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "DnsZoneManagementClientRecordSets")
+    @ServiceInterface(name = "DnsManagementClientRecordSets")
     public interface RecordSetsService {
         @Headers({ "Content-Type: application/json" })
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Network/dnsZones/{zoneName}/{recordType}/{relativeRecordSetName}")

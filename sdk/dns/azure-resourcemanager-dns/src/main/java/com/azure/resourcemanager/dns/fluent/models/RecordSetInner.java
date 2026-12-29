@@ -161,25 +161,25 @@ public final class RecordSetInner extends ProxyResource {
     }
 
     /**
-     * Get the tTL property: The TTL (time-to-live) of the records in the record set.
+     * Get the ttl property: The TTL (time-to-live) of the records in the record set.
      * 
-     * @return the tTL value.
+     * @return the ttl value.
      */
-    public Long tTL() {
-        return this.innerProperties() == null ? null : this.innerProperties().tTL();
+    public Long ttl() {
+        return this.innerProperties() == null ? null : this.innerProperties().ttl();
     }
 
     /**
-     * Set the tTL property: The TTL (time-to-live) of the records in the record set.
+     * Set the ttl property: The TTL (time-to-live) of the records in the record set.
      * 
-     * @param tTL the tTL value to set.
+     * @param ttl the ttl value to set.
      * @return the RecordSetInner object itself.
      */
-    public RecordSetInner withTTL(Long tTL) {
+    public RecordSetInner withTtl(Long ttl) {
         if (this.innerProperties() == null) {
             this.innerProperties = new RecordSetProperties();
         }
-        this.innerProperties().withTTL(tTL);
+        this.innerProperties().withTtl(ttl);
         return this;
     }
 

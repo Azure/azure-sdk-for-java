@@ -15,10 +15,10 @@ import com.azure.core.util.serializer.SerializerAdapter;
 import java.time.Duration;
 
 /**
- * A builder for creating a new instance of the DnsZoneManagementClientImpl type.
+ * A builder for creating a new instance of the DnsManagementClientImpl type.
  */
-@ServiceClientBuilder(serviceClients = { DnsZoneManagementClientImpl.class })
-public final class DnsZoneManagementClientBuilder {
+@ServiceClientBuilder(serviceClients = { DnsManagementClientImpl.class })
+public final class DnsManagementClientBuilder {
     /*
      * Service host
      */
@@ -28,9 +28,9 @@ public final class DnsZoneManagementClientBuilder {
      * Sets Service host.
      * 
      * @param endpoint the endpoint value.
-     * @return the DnsZoneManagementClientBuilder.
+     * @return the DnsManagementClientBuilder.
      */
-    public DnsZoneManagementClientBuilder endpoint(String endpoint) {
+    public DnsManagementClientBuilder endpoint(String endpoint) {
         this.endpoint = endpoint;
         return this;
     }
@@ -44,9 +44,9 @@ public final class DnsZoneManagementClientBuilder {
      * Sets The ID of the target subscription. The value must be an UUID.
      * 
      * @param subscriptionId the subscriptionId value.
-     * @return the DnsZoneManagementClientBuilder.
+     * @return the DnsManagementClientBuilder.
      */
-    public DnsZoneManagementClientBuilder subscriptionId(String subscriptionId) {
+    public DnsManagementClientBuilder subscriptionId(String subscriptionId) {
         this.subscriptionId = subscriptionId;
         return this;
     }
@@ -60,9 +60,9 @@ public final class DnsZoneManagementClientBuilder {
      * Sets The environment to connect to.
      * 
      * @param environment the environment value.
-     * @return the DnsZoneManagementClientBuilder.
+     * @return the DnsManagementClientBuilder.
      */
-    public DnsZoneManagementClientBuilder environment(AzureEnvironment environment) {
+    public DnsManagementClientBuilder environment(AzureEnvironment environment) {
         this.environment = environment;
         return this;
     }
@@ -76,9 +76,9 @@ public final class DnsZoneManagementClientBuilder {
      * Sets The HTTP pipeline to send requests through.
      * 
      * @param pipeline the pipeline value.
-     * @return the DnsZoneManagementClientBuilder.
+     * @return the DnsManagementClientBuilder.
      */
-    public DnsZoneManagementClientBuilder pipeline(HttpPipeline pipeline) {
+    public DnsManagementClientBuilder pipeline(HttpPipeline pipeline) {
         this.pipeline = pipeline;
         return this;
     }
@@ -92,9 +92,9 @@ public final class DnsZoneManagementClientBuilder {
      * Sets The default poll interval for long-running operation.
      * 
      * @param defaultPollInterval the defaultPollInterval value.
-     * @return the DnsZoneManagementClientBuilder.
+     * @return the DnsManagementClientBuilder.
      */
-    public DnsZoneManagementClientBuilder defaultPollInterval(Duration defaultPollInterval) {
+    public DnsManagementClientBuilder defaultPollInterval(Duration defaultPollInterval) {
         this.defaultPollInterval = defaultPollInterval;
         return this;
     }
@@ -108,19 +108,19 @@ public final class DnsZoneManagementClientBuilder {
      * Sets The serializer to serialize an object into a string.
      * 
      * @param serializerAdapter the serializerAdapter value.
-     * @return the DnsZoneManagementClientBuilder.
+     * @return the DnsManagementClientBuilder.
      */
-    public DnsZoneManagementClientBuilder serializerAdapter(SerializerAdapter serializerAdapter) {
+    public DnsManagementClientBuilder serializerAdapter(SerializerAdapter serializerAdapter) {
         this.serializerAdapter = serializerAdapter;
         return this;
     }
 
     /**
-     * Builds an instance of DnsZoneManagementClientImpl with the provided parameters.
+     * Builds an instance of DnsManagementClientImpl with the provided parameters.
      * 
-     * @return an instance of DnsZoneManagementClientImpl.
+     * @return an instance of DnsManagementClientImpl.
      */
-    public DnsZoneManagementClientImpl buildClient() {
+    public DnsManagementClientImpl buildClient() {
         String localEndpoint = (endpoint != null) ? endpoint : "https://management.azure.com";
         AzureEnvironment localEnvironment = (environment != null) ? environment : AzureEnvironment.AZURE;
         HttpPipeline localPipeline = (pipeline != null)
@@ -131,7 +131,7 @@ public final class DnsZoneManagementClientBuilder {
         SerializerAdapter localSerializerAdapter = (serializerAdapter != null)
             ? serializerAdapter
             : SerializerFactory.createDefaultManagementSerializerAdapter();
-        DnsZoneManagementClientImpl client = new DnsZoneManagementClientImpl(localPipeline, localSerializerAdapter,
+        DnsManagementClientImpl client = new DnsManagementClientImpl(localPipeline, localSerializerAdapter,
             localDefaultPollInterval, localEnvironment, localEndpoint, this.subscriptionId);
         return client;
     }

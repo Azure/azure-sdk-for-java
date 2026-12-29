@@ -39,7 +39,7 @@ public final class RecordSetProperties implements JsonSerializable<RecordSetProp
     /*
      * The TTL (time-to-live) of the records in the record set.
      */
-    private Long tTL;
+    private Long ttl;
 
     /*
      * Fully qualified domain name of the record set.
@@ -153,22 +153,22 @@ public final class RecordSetProperties implements JsonSerializable<RecordSetProp
     }
 
     /**
-     * Get the tTL property: The TTL (time-to-live) of the records in the record set.
+     * Get the ttl property: The TTL (time-to-live) of the records in the record set.
      * 
-     * @return the tTL value.
+     * @return the ttl value.
      */
-    public Long tTL() {
-        return this.tTL;
+    public Long ttl() {
+        return this.ttl;
     }
 
     /**
-     * Set the tTL property: The TTL (time-to-live) of the records in the record set.
+     * Set the ttl property: The TTL (time-to-live) of the records in the record set.
      * 
-     * @param tTL the tTL value to set.
+     * @param ttl the ttl value to set.
      * @return the RecordSetProperties object itself.
      */
-    public RecordSetProperties withTTL(Long tTL) {
-        this.tTL = tTL;
+    public RecordSetProperties withTtl(Long ttl) {
+        this.ttl = ttl;
         return this;
     }
 
@@ -546,7 +546,7 @@ public final class RecordSetProperties implements JsonSerializable<RecordSetProp
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
         jsonWriter.writeMapField("metadata", this.metadata, (writer, element) -> writer.writeString(element));
-        jsonWriter.writeNumberField("TTL", this.tTL);
+        jsonWriter.writeNumberField("TTL", this.ttl);
         jsonWriter.writeJsonField("targetResource", this.targetResource);
         jsonWriter.writeJsonField("trafficManagementProfile", this.trafficManagementProfile);
         jsonWriter.writeArrayField("ARecords", this.aRecords, (writer, element) -> writer.writeJson(element));
@@ -580,7 +580,7 @@ public final class RecordSetProperties implements JsonSerializable<RecordSetProp
                     Map<String, String> metadata = reader.readMap(reader1 -> reader1.getString());
                     deserializedRecordSetProperties.metadata = metadata;
                 } else if ("TTL".equals(fieldName)) {
-                    deserializedRecordSetProperties.tTL = reader.getNullable(JsonReader::getLong);
+                    deserializedRecordSetProperties.ttl = reader.getNullable(JsonReader::getLong);
                 } else if ("fqdn".equals(fieldName)) {
                     deserializedRecordSetProperties.fqdn = reader.getString();
                 } else if ("provisioningState".equals(fieldName)) {

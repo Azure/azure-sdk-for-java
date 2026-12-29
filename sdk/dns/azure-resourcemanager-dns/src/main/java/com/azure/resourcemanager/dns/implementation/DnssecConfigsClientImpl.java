@@ -52,25 +52,25 @@ public final class DnssecConfigsClientImpl implements InnerSupportsDelete<Void>,
     /**
      * The service client containing this operation class.
      */
-    private final DnsZoneManagementClientImpl client;
+    private final DnsManagementClientImpl client;
 
     /**
      * Initializes an instance of DnssecConfigsClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    DnssecConfigsClientImpl(DnsZoneManagementClientImpl client) {
+    DnssecConfigsClientImpl(DnsManagementClientImpl client) {
         this.service
             = RestProxy.create(DnssecConfigsService.class, client.getHttpPipeline(), client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for DnsZoneManagementClientDnssecConfigs to be used by the proxy service
-     * to perform REST calls.
+     * The interface defining all the services for DnsManagementClientDnssecConfigs to be used by the proxy service to
+     * perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "DnsZoneManagementClientDnssecConfigs")
+    @ServiceInterface(name = "DnsManagementClientDnssecConfigs")
     public interface DnssecConfigsService {
         @Headers({ "Content-Type: application/json" })
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Network/dnsZones/{zoneName}/dnssecConfigs/default")
