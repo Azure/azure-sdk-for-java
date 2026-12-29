@@ -31,8 +31,8 @@ import com.azure.resourcemanager.managednetworkfabric.models.ControlPlaneAclTtlM
 import com.azure.resourcemanager.managednetworkfabric.models.ControlPlaneAclTtlMatchType;
 import com.azure.resourcemanager.managednetworkfabric.models.DeviceRole;
 import com.azure.resourcemanager.managednetworkfabric.models.GlobalAccessControlListActionProperties;
-import com.azure.resourcemanager.managednetworkfabric.models.IPAddressType;
 import com.azure.resourcemanager.managednetworkfabric.models.IcmpConfigurationProperties;
+import com.azure.resourcemanager.managednetworkfabric.models.IpAddressType;
 import com.azure.resourcemanager.managednetworkfabric.models.IpGroupProperties;
 import com.azure.resourcemanager.managednetworkfabric.models.IpMatchCondition;
 import com.azure.resourcemanager.managednetworkfabric.models.Layer4Protocol;
@@ -73,7 +73,7 @@ public final class AccessControlListsCreateSamples {
             .withMatchConfigurations(
                 Arrays.asList(new AccessControlListMatchConfiguration().withMatchConfigurationName("example-match")
                     .withSequenceNumber(123L)
-                    .withIpAddressType(IPAddressType.IPV4)
+                    .withIpAddressType(IpAddressType.IPV4)
                     .withMatchConditions(Arrays.asList(new AccessControlListMatchCondition()
                         .withProtocolTypes(Arrays.asList("TCP"))
                         .withVlanMatchCondition(new VlanMatchCondition().withVlans(Arrays.asList("20-30"))
@@ -103,7 +103,7 @@ public final class AccessControlListsCreateSamples {
                             .withBurstSize(new BurstSize().withSize(2L).withUnit(BurstSizeUnit.BYTES)))))))
             .withDynamicMatchConfigurations(Arrays.asList(new CommonDynamicMatchConfiguration()
                 .withIpGroups(Arrays.asList(new IpGroupProperties().withName("example-ipGroup")
-                    .withIpAddressType(IPAddressType.IPV4)
+                    .withIpAddressType(IpAddressType.IPV4)
                     .withIpPrefixes(Arrays.asList("10.20.3.1/20"))))
                 .withVlanGroups(Arrays
                     .asList(new VlanGroupProperties().withName("example-vlanGroup").withVlans(Arrays.asList("20-30"))))
@@ -138,7 +138,7 @@ public final class AccessControlListsCreateSamples {
             .withAclType(AclType.CP)
             .withDeviceRole(DeviceRole.CE)
             .withControlPlaneAclConfiguration(
-                Arrays.asList(new ControlPlaneAclProperties().withIpAddressType(IPAddressType.IPV4)
+                Arrays.asList(new ControlPlaneAclProperties().withIpAddressType(IpAddressType.IPV4)
                     .withMatchConfigurations(Arrays.asList(new ControlPlaneAclMatchConfigurationProperties()
                         .withMatchConfigurationName("example-match-config")
                         .withSequenceNumber(3779271459L)

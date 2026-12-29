@@ -19,7 +19,7 @@ public final class OptionBLayer3Configuration extends Layer3IpPrefixProperties {
     /*
      * ASN of PE devices for CE/PE connectivity.Example : 28
      */
-    private long peerASN;
+    private long peerAsn;
 
     /*
      * VLAN for CE/PE Layer 3 connectivity.Example : 501
@@ -29,7 +29,7 @@ public final class OptionBLayer3Configuration extends Layer3IpPrefixProperties {
     /*
      * ASN of CE devices for CE/PE connectivity.
      */
-    private Long fabricASN;
+    private Long fabricAsn;
 
     /*
      * Provider Edge (PE) Loopback IP Address.
@@ -53,22 +53,22 @@ public final class OptionBLayer3Configuration extends Layer3IpPrefixProperties {
     }
 
     /**
-     * Get the peerASN property: ASN of PE devices for CE/PE connectivity.Example : 28.
+     * Get the peerAsn property: ASN of PE devices for CE/PE connectivity.Example : 28.
      * 
-     * @return the peerASN value.
+     * @return the peerAsn value.
      */
-    public long peerASN() {
-        return this.peerASN;
+    public long peerAsn() {
+        return this.peerAsn;
     }
 
     /**
-     * Set the peerASN property: ASN of PE devices for CE/PE connectivity.Example : 28.
+     * Set the peerAsn property: ASN of PE devices for CE/PE connectivity.Example : 28.
      * 
-     * @param peerASN the peerASN value to set.
+     * @param peerAsn the peerAsn value to set.
      * @return the OptionBLayer3Configuration object itself.
      */
-    public OptionBLayer3Configuration withPeerASN(long peerASN) {
-        this.peerASN = peerASN;
+    public OptionBLayer3Configuration withPeerAsn(long peerAsn) {
+        this.peerAsn = peerAsn;
         return this;
     }
 
@@ -93,12 +93,12 @@ public final class OptionBLayer3Configuration extends Layer3IpPrefixProperties {
     }
 
     /**
-     * Get the fabricASN property: ASN of CE devices for CE/PE connectivity.
+     * Get the fabricAsn property: ASN of CE devices for CE/PE connectivity.
      * 
-     * @return the fabricASN value.
+     * @return the fabricAsn value.
      */
-    public Long fabricASN() {
-        return this.fabricASN;
+    public Long fabricAsn() {
+        return this.fabricAsn;
     }
 
     /**
@@ -207,7 +207,7 @@ public final class OptionBLayer3Configuration extends Layer3IpPrefixProperties {
         jsonWriter.writeStringField("primaryIpv6Prefix", primaryIpv6Prefix());
         jsonWriter.writeStringField("secondaryIpv4Prefix", secondaryIpv4Prefix());
         jsonWriter.writeStringField("secondaryIpv6Prefix", secondaryIpv6Prefix());
-        jsonWriter.writeLongField("peerASN", this.peerASN);
+        jsonWriter.writeLongField("peerASN", this.peerAsn);
         jsonWriter.writeIntField("vlanId", this.vlanId);
         jsonWriter.writeArrayField("peLoopbackIpAddress", this.peLoopbackIpAddress,
             (writer, element) -> writer.writeString(element));
@@ -241,11 +241,11 @@ public final class OptionBLayer3Configuration extends Layer3IpPrefixProperties {
                 } else if ("secondaryIpv6Prefix".equals(fieldName)) {
                     deserializedOptionBLayer3Configuration.withSecondaryIpv6Prefix(reader.getString());
                 } else if ("peerASN".equals(fieldName)) {
-                    deserializedOptionBLayer3Configuration.peerASN = reader.getLong();
+                    deserializedOptionBLayer3Configuration.peerAsn = reader.getLong();
                 } else if ("vlanId".equals(fieldName)) {
                     deserializedOptionBLayer3Configuration.vlanId = reader.getInt();
                 } else if ("fabricASN".equals(fieldName)) {
-                    deserializedOptionBLayer3Configuration.fabricASN = reader.getNullable(JsonReader::getLong);
+                    deserializedOptionBLayer3Configuration.fabricAsn = reader.getNullable(JsonReader::getLong);
                 } else if ("peLoopbackIpAddress".equals(fieldName)) {
                     List<String> peLoopbackIpAddress = reader.readArray(reader1 -> reader1.getString());
                     deserializedOptionBLayer3Configuration.peLoopbackIpAddress = peLoopbackIpAddress;

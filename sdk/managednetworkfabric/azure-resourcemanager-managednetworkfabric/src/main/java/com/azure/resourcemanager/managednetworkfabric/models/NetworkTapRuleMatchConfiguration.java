@@ -29,7 +29,7 @@ public final class NetworkTapRuleMatchConfiguration implements JsonSerializable<
     /*
      * Type of IP Address. IPv4 or IPv6
      */
-    private IPAddressType ipAddressType;
+    private IpAddressType ipAddressType;
 
     /*
      * List of the match conditions.
@@ -92,7 +92,7 @@ public final class NetworkTapRuleMatchConfiguration implements JsonSerializable<
      * 
      * @return the ipAddressType value.
      */
-    public IPAddressType ipAddressType() {
+    public IpAddressType ipAddressType() {
         return this.ipAddressType;
     }
 
@@ -102,7 +102,7 @@ public final class NetworkTapRuleMatchConfiguration implements JsonSerializable<
      * @param ipAddressType the ipAddressType value to set.
      * @return the NetworkTapRuleMatchConfiguration object itself.
      */
-    public NetworkTapRuleMatchConfiguration withIpAddressType(IPAddressType ipAddressType) {
+    public NetworkTapRuleMatchConfiguration withIpAddressType(IpAddressType ipAddressType) {
         this.ipAddressType = ipAddressType;
         return this;
     }
@@ -181,7 +181,7 @@ public final class NetworkTapRuleMatchConfiguration implements JsonSerializable<
                         = reader.getNullable(JsonReader::getLong);
                 } else if ("ipAddressType".equals(fieldName)) {
                     deserializedNetworkTapRuleMatchConfiguration.ipAddressType
-                        = IPAddressType.fromString(reader.getString());
+                        = IpAddressType.fromString(reader.getString());
                 } else if ("matchConditions".equals(fieldName)) {
                     List<NetworkTapRuleMatchCondition> matchConditions
                         = reader.readArray(reader1 -> NetworkTapRuleMatchCondition.fromJson(reader1));

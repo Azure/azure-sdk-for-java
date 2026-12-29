@@ -143,8 +143,8 @@ public final class NetworkFabricImpl implements NetworkFabric, NetworkFabric.Def
         return this.innerModel().ipv6Prefix();
     }
 
-    public long fabricASN() {
-        return this.innerModel().fabricASN();
+    public long fabricAsn() {
+        return this.innerModel().fabricAsn();
     }
 
     public TerminalServerConfiguration terminalServerConfiguration() {
@@ -537,8 +537,8 @@ public final class NetworkFabricImpl implements NetworkFabric, NetworkFabric.Def
         }
     }
 
-    public NetworkFabricImpl withFabricASN(long fabricASN) {
-        this.innerModel().withFabricASN(fabricASN);
+    public NetworkFabricImpl withFabricAsn(long fabricAsn) {
+        this.innerModel().withFabricAsn(fabricAsn);
         return this;
     }
 
@@ -678,8 +678,8 @@ public final class NetworkFabricImpl implements NetworkFabric, NetworkFabric.Def
         return this;
     }
 
-    public NetworkFabricImpl withFabricASN(Long fabricASN) {
-        this.updateBody.withFabricASN(fabricASN);
+    public NetworkFabricImpl withFabricAsn(Long fabricAsn) {
+        this.updateBody.withFabricAsn(fabricAsn);
         return this;
     }
 

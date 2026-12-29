@@ -45,7 +45,7 @@ public final class NetworkToNetworkInterconnectsUpdateSamples {
                 .withPrimaryIpv6Prefix("4FFE:FFFF:0:CD30::a8/127")
                 .withSecondaryIpv4Prefix("20.0.0.14/29")
                 .withSecondaryIpv6Prefix("6FFE:FFFF:0:CD30::ac/127")
-                .withPeerASN(2345L)
+                .withPeerAsn(2345L)
                 .withVlanId(1235)
                 .withPeLoopbackIpAddress(Arrays.asList("10.0.0.1"))
                 .withBmpConfiguration(new NniBmpPatchProperties().withConfigurationState(BmpConfigurationState.ENABLED))

@@ -70,7 +70,7 @@ public final class InternalNetworksCreateSamples {
                 .withDefaultRouteOriginate(BooleanEnumProperty.TRUE)
                 .withAllowAS(10)
                 .withAllowASOverride(AllowASOverride.ENABLE)
-                .withPeerASN(61234L)
+                .withPeerAsn(61234L)
                 .withIpv4ListenRangePrefixes(Arrays.asList("10.1.0.0/25"))
                 .withIpv6ListenRangePrefixes(Arrays.asList("2fff::/66"))
                 .withIpv4NeighborAddress(Arrays.asList(new NeighborAddress().withAddress("10.1.0.0")))

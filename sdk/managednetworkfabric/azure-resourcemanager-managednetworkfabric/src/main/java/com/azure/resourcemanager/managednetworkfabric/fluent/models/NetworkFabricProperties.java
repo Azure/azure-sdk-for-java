@@ -85,7 +85,7 @@ public final class NetworkFabricProperties extends AnnotationResource {
     /*
      * ASN of CE devices for CE/PE connectivity.
      */
-    private long fabricASN;
+    private long fabricAsn;
 
     /*
      * Network and credentials configuration currently applied to terminal server.
@@ -376,22 +376,22 @@ public final class NetworkFabricProperties extends AnnotationResource {
     }
 
     /**
-     * Get the fabricASN property: ASN of CE devices for CE/PE connectivity.
+     * Get the fabricAsn property: ASN of CE devices for CE/PE connectivity.
      * 
-     * @return the fabricASN value.
+     * @return the fabricAsn value.
      */
-    public long fabricASN() {
-        return this.fabricASN;
+    public long fabricAsn() {
+        return this.fabricAsn;
     }
 
     /**
-     * Set the fabricASN property: ASN of CE devices for CE/PE connectivity.
+     * Set the fabricAsn property: ASN of CE devices for CE/PE connectivity.
      * 
-     * @param fabricASN the fabricASN value to set.
+     * @param fabricAsn the fabricAsn value to set.
      * @return the NetworkFabricProperties object itself.
      */
-    public NetworkFabricProperties withFabricASN(long fabricASN) {
-        this.fabricASN = fabricASN;
+    public NetworkFabricProperties withFabricAsn(long fabricAsn) {
+        this.fabricAsn = fabricAsn;
         return this;
     }
 
@@ -703,7 +703,7 @@ public final class NetworkFabricProperties extends AnnotationResource {
         jsonWriter.writeStringField("networkFabricControllerId", this.networkFabricControllerId);
         jsonWriter.writeIntField("serverCountPerRack", this.serverCountPerRack);
         jsonWriter.writeStringField("ipv4Prefix", this.ipv4Prefix);
-        jsonWriter.writeLongField("fabricASN", this.fabricASN);
+        jsonWriter.writeLongField("fabricASN", this.fabricAsn);
         jsonWriter.writeJsonField("terminalServerConfiguration", this.terminalServerConfiguration);
         jsonWriter.writeJsonField("managementNetworkConfiguration", this.managementNetworkConfiguration);
         jsonWriter.writeStringField("fabricVersion", this.fabricVersion);
@@ -750,7 +750,7 @@ public final class NetworkFabricProperties extends AnnotationResource {
                 } else if ("ipv4Prefix".equals(fieldName)) {
                     deserializedNetworkFabricProperties.ipv4Prefix = reader.getString();
                 } else if ("fabricASN".equals(fieldName)) {
-                    deserializedNetworkFabricProperties.fabricASN = reader.getLong();
+                    deserializedNetworkFabricProperties.fabricAsn = reader.getLong();
                 } else if ("terminalServerConfiguration".equals(fieldName)) {
                     deserializedNetworkFabricProperties.terminalServerConfiguration
                         = TerminalServerConfiguration.fromJson(reader);

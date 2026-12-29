@@ -19,7 +19,7 @@ public final class OptionBLayer3ConfigurationPatchProperties extends Layer3IpPre
     /*
      * ASN of PE devices for CE/PE connectivity.Example : 28
      */
-    private Long peerASN;
+    private Long peerAsn;
 
     /*
      * VLAN for CE/PE Layer 3 connectivity.Example : 501
@@ -29,7 +29,7 @@ public final class OptionBLayer3ConfigurationPatchProperties extends Layer3IpPre
     /*
      * ASN of CE devices for CE/PE connectivity.
      */
-    private Long fabricASN;
+    private Long fabricAsn;
 
     /*
      * Provider Edge (PE) Loopback IP Address.
@@ -53,22 +53,22 @@ public final class OptionBLayer3ConfigurationPatchProperties extends Layer3IpPre
     }
 
     /**
-     * Get the peerASN property: ASN of PE devices for CE/PE connectivity.Example : 28.
+     * Get the peerAsn property: ASN of PE devices for CE/PE connectivity.Example : 28.
      * 
-     * @return the peerASN value.
+     * @return the peerAsn value.
      */
-    public Long peerASN() {
-        return this.peerASN;
+    public Long peerAsn() {
+        return this.peerAsn;
     }
 
     /**
-     * Set the peerASN property: ASN of PE devices for CE/PE connectivity.Example : 28.
+     * Set the peerAsn property: ASN of PE devices for CE/PE connectivity.Example : 28.
      * 
-     * @param peerASN the peerASN value to set.
+     * @param peerAsn the peerAsn value to set.
      * @return the OptionBLayer3ConfigurationPatchProperties object itself.
      */
-    public OptionBLayer3ConfigurationPatchProperties withPeerASN(Long peerASN) {
-        this.peerASN = peerASN;
+    public OptionBLayer3ConfigurationPatchProperties withPeerAsn(Long peerAsn) {
+        this.peerAsn = peerAsn;
         return this;
     }
 
@@ -93,12 +93,12 @@ public final class OptionBLayer3ConfigurationPatchProperties extends Layer3IpPre
     }
 
     /**
-     * Get the fabricASN property: ASN of CE devices for CE/PE connectivity.
+     * Get the fabricAsn property: ASN of CE devices for CE/PE connectivity.
      * 
-     * @return the fabricASN value.
+     * @return the fabricAsn value.
      */
-    public Long fabricASN() {
-        return this.fabricASN;
+    public Long fabricAsn() {
+        return this.fabricAsn;
     }
 
     /**
@@ -208,7 +208,7 @@ public final class OptionBLayer3ConfigurationPatchProperties extends Layer3IpPre
         jsonWriter.writeStringField("primaryIpv6Prefix", primaryIpv6Prefix());
         jsonWriter.writeStringField("secondaryIpv4Prefix", secondaryIpv4Prefix());
         jsonWriter.writeStringField("secondaryIpv6Prefix", secondaryIpv6Prefix());
-        jsonWriter.writeNumberField("peerASN", this.peerASN);
+        jsonWriter.writeNumberField("peerASN", this.peerAsn);
         jsonWriter.writeNumberField("vlanId", this.vlanId);
         jsonWriter.writeArrayField("peLoopbackIpAddress", this.peLoopbackIpAddress,
             (writer, element) -> writer.writeString(element));
@@ -242,13 +242,13 @@ public final class OptionBLayer3ConfigurationPatchProperties extends Layer3IpPre
                 } else if ("secondaryIpv6Prefix".equals(fieldName)) {
                     deserializedOptionBLayer3ConfigurationPatchProperties.withSecondaryIpv6Prefix(reader.getString());
                 } else if ("peerASN".equals(fieldName)) {
-                    deserializedOptionBLayer3ConfigurationPatchProperties.peerASN
+                    deserializedOptionBLayer3ConfigurationPatchProperties.peerAsn
                         = reader.getNullable(JsonReader::getLong);
                 } else if ("vlanId".equals(fieldName)) {
                     deserializedOptionBLayer3ConfigurationPatchProperties.vlanId
                         = reader.getNullable(JsonReader::getInt);
                 } else if ("fabricASN".equals(fieldName)) {
-                    deserializedOptionBLayer3ConfigurationPatchProperties.fabricASN
+                    deserializedOptionBLayer3ConfigurationPatchProperties.fabricAsn
                         = reader.getNullable(JsonReader::getLong);
                 } else if ("peLoopbackIpAddress".equals(fieldName)) {
                     List<String> peLoopbackIpAddress = reader.readArray(reader1 -> reader1.getString());

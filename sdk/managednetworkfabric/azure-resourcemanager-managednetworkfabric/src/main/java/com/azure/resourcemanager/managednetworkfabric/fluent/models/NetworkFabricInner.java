@@ -364,25 +364,25 @@ public final class NetworkFabricInner extends Resource {
     }
 
     /**
-     * Get the fabricASN property: ASN of CE devices for CE/PE connectivity.
+     * Get the fabricAsn property: ASN of CE devices for CE/PE connectivity.
      * 
-     * @return the fabricASN value.
+     * @return the fabricAsn value.
      */
-    public long fabricASN() {
-        return this.innerProperties() == null ? 0L : this.innerProperties().fabricASN();
+    public long fabricAsn() {
+        return this.innerProperties() == null ? 0L : this.innerProperties().fabricAsn();
     }
 
     /**
-     * Set the fabricASN property: ASN of CE devices for CE/PE connectivity.
+     * Set the fabricAsn property: ASN of CE devices for CE/PE connectivity.
      * 
-     * @param fabricASN the fabricASN value to set.
+     * @param fabricAsn the fabricAsn value to set.
      * @return the NetworkFabricInner object itself.
      */
-    public NetworkFabricInner withFabricASN(long fabricASN) {
+    public NetworkFabricInner withFabricAsn(long fabricAsn) {
         if (this.innerProperties() == null) {
             this.innerProperties = new NetworkFabricProperties();
         }
-        this.innerProperties().withFabricASN(fabricASN);
+        this.innerProperties().withFabricAsn(fabricAsn);
         return this;
     }
 

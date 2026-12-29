@@ -30,7 +30,7 @@ public final class AccessControlListMatchConfigurationPatch
     /*
      * Type of IP Address. IPv4 or IPv6
      */
-    private IPAddressType ipAddressType;
+    private IpAddressType ipAddressType;
 
     /*
      * List of the match conditions.
@@ -93,7 +93,7 @@ public final class AccessControlListMatchConfigurationPatch
      * 
      * @return the ipAddressType value.
      */
-    public IPAddressType ipAddressType() {
+    public IpAddressType ipAddressType() {
         return this.ipAddressType;
     }
 
@@ -103,7 +103,7 @@ public final class AccessControlListMatchConfigurationPatch
      * @param ipAddressType the ipAddressType value to set.
      * @return the AccessControlListMatchConfigurationPatch object itself.
      */
-    public AccessControlListMatchConfigurationPatch withIpAddressType(IPAddressType ipAddressType) {
+    public AccessControlListMatchConfigurationPatch withIpAddressType(IpAddressType ipAddressType) {
         this.ipAddressType = ipAddressType;
         return this;
     }
@@ -183,7 +183,7 @@ public final class AccessControlListMatchConfigurationPatch
                         = reader.getNullable(JsonReader::getLong);
                 } else if ("ipAddressType".equals(fieldName)) {
                     deserializedAccessControlListMatchConfigurationPatch.ipAddressType
-                        = IPAddressType.fromString(reader.getString());
+                        = IpAddressType.fromString(reader.getString());
                 } else if ("matchConditions".equals(fieldName)) {
                     List<AccessControlListMatchConditionPatch> matchConditions
                         = reader.readArray(reader1 -> AccessControlListMatchConditionPatch.fromJson(reader1));

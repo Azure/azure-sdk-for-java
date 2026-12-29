@@ -73,7 +73,7 @@ public final class NetworkFabricsUpdateSamples {
             .withServerCountPerRack(10)
             .withIpv4Prefix("10.18.0.0/17")
             .withIpv6Prefix("3FFE:FFFF:0:CD40::/60")
-            .withFabricASN(12345L)
+            .withFabricAsn(12345L)
             .withTerminalServerConfiguration(new TerminalServerPatchConfiguration().withUsername("username1")
                 .withPassword("fakeTokenPlaceholder")
                 .withSerialNumber("1234567")

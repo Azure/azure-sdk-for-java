@@ -40,12 +40,12 @@ public final class BgpPatchConfiguration extends AnnotationResource {
     /*
      * ASN of Network Fabric. Example: 65048.
      */
-    private Long fabricASN;
+    private Long fabricAsn;
 
     /*
      * Peer ASN. Example: 65047.
      */
-    private Long peerASN;
+    private Long peerAsn;
 
     /*
      * List of BGP IPv4 Listen Range prefixes.
@@ -171,31 +171,31 @@ public final class BgpPatchConfiguration extends AnnotationResource {
     }
 
     /**
-     * Get the fabricASN property: ASN of Network Fabric. Example: 65048.
+     * Get the fabricAsn property: ASN of Network Fabric. Example: 65048.
      * 
-     * @return the fabricASN value.
+     * @return the fabricAsn value.
      */
-    public Long fabricASN() {
-        return this.fabricASN;
+    public Long fabricAsn() {
+        return this.fabricAsn;
     }
 
     /**
-     * Get the peerASN property: Peer ASN. Example: 65047.
+     * Get the peerAsn property: Peer ASN. Example: 65047.
      * 
-     * @return the peerASN value.
+     * @return the peerAsn value.
      */
-    public Long peerASN() {
-        return this.peerASN;
+    public Long peerAsn() {
+        return this.peerAsn;
     }
 
     /**
-     * Set the peerASN property: Peer ASN. Example: 65047.
+     * Set the peerAsn property: Peer ASN. Example: 65047.
      * 
-     * @param peerASN the peerASN value to set.
+     * @param peerAsn the peerAsn value to set.
      * @return the BgpPatchConfiguration object itself.
      */
-    public BgpPatchConfiguration withPeerASN(Long peerASN) {
-        this.peerASN = peerASN;
+    public BgpPatchConfiguration withPeerAsn(Long peerAsn) {
+        this.peerAsn = peerAsn;
         return this;
     }
 
@@ -361,7 +361,7 @@ public final class BgpPatchConfiguration extends AnnotationResource {
         jsonWriter.writeNumberField("allowAS", this.allowAS);
         jsonWriter.writeStringField("allowASOverride",
             this.allowASOverride == null ? null : this.allowASOverride.toString());
-        jsonWriter.writeNumberField("peerASN", this.peerASN);
+        jsonWriter.writeNumberField("peerASN", this.peerAsn);
         jsonWriter.writeArrayField("ipv4ListenRangePrefixes", this.ipv4ListenRangePrefixes,
             (writer, element) -> writer.writeString(element));
         jsonWriter.writeArrayField("ipv6ListenRangePrefixes", this.ipv6ListenRangePrefixes,
@@ -405,9 +405,9 @@ public final class BgpPatchConfiguration extends AnnotationResource {
                 } else if ("allowASOverride".equals(fieldName)) {
                     deserializedBgpPatchConfiguration.allowASOverride = AllowASOverride.fromString(reader.getString());
                 } else if ("fabricASN".equals(fieldName)) {
-                    deserializedBgpPatchConfiguration.fabricASN = reader.getNullable(JsonReader::getLong);
+                    deserializedBgpPatchConfiguration.fabricAsn = reader.getNullable(JsonReader::getLong);
                 } else if ("peerASN".equals(fieldName)) {
-                    deserializedBgpPatchConfiguration.peerASN = reader.getNullable(JsonReader::getLong);
+                    deserializedBgpPatchConfiguration.peerAsn = reader.getNullable(JsonReader::getLong);
                 } else if ("ipv4ListenRangePrefixes".equals(fieldName)) {
                     List<String> ipv4ListenRangePrefixes = reader.readArray(reader1 -> reader1.getString());
                     deserializedBgpPatchConfiguration.ipv4ListenRangePrefixes = ipv4ListenRangePrefixes;

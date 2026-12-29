@@ -21,8 +21,8 @@ import com.azure.resourcemanager.managednetworkfabric.models.CommunityActionType
 import com.azure.resourcemanager.managednetworkfabric.models.ConfigurationType;
 import com.azure.resourcemanager.managednetworkfabric.models.DeviceRole;
 import com.azure.resourcemanager.managednetworkfabric.models.GlobalAccessControlListActionPatchProperties;
-import com.azure.resourcemanager.managednetworkfabric.models.IPAddressType;
 import com.azure.resourcemanager.managednetworkfabric.models.IcmpConfigurationPatchProperties;
+import com.azure.resourcemanager.managednetworkfabric.models.IpAddressType;
 import com.azure.resourcemanager.managednetworkfabric.models.IpGroupPatchProperties;
 import com.azure.resourcemanager.managednetworkfabric.models.IpMatchConditionPatch;
 import com.azure.resourcemanager.managednetworkfabric.models.Layer4Protocol;
@@ -62,7 +62,7 @@ public final class AccessControlListsUpdateSamples {
             .withMatchConfigurationsForUpdate(
                 Arrays.asList(new AccessControlListMatchConfigurationPatch().withMatchConfigurationName("example-match")
                     .withSequenceNumber(123L)
-                    .withIpAddressType(IPAddressType.IPV4)
+                    .withIpAddressType(IpAddressType.IPV4)
                     .withMatchConditions(Arrays.asList(new AccessControlListMatchConditionPatch()
                         .withProtocolTypes(Arrays.asList("TCP"))
                         .withVlanMatchCondition(new VlanMatchConditionPatch().withVlans(Arrays.asList("20-30"))
@@ -91,7 +91,7 @@ public final class AccessControlListsUpdateSamples {
                             .withBurstSize(new BurstSize().withSize(2L).withUnit(BurstSizeUnit.BYTES)))))))
             .withDynamicMatchConfigurationsForUpdate(Arrays.asList(new CommonDynamicMatchConfigurationPatch()
                 .withIpGroups(Arrays.asList(new IpGroupPatchProperties().withName("example-ipGroup")
-                    .withIpAddressType(IPAddressType.IPV4)
+                    .withIpAddressType(IpAddressType.IPV4)
                     .withIpPrefixes(Arrays.asList("10.20.3.1/20"))))
                 .withVlanGroups(Arrays.asList(
                     new VlanGroupPatchProperties().withName("example-vlanGroup").withVlans(Arrays.asList("20-30"))))

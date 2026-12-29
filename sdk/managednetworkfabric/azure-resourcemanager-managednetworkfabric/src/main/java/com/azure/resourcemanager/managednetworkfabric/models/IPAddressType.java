@@ -10,42 +10,42 @@ import java.util.Collection;
 /**
  * IP Address type.
  */
-public final class IPAddressType extends ExpandableStringEnum<IPAddressType> {
+public final class IpAddressType extends ExpandableStringEnum<IpAddressType> {
     /**
      * IPv4 IP address.
      */
-    public static final IPAddressType IPV4 = fromString("IPv4");
+    public static final IpAddressType IPV4 = fromString("IPv4");
 
     /**
      * IPv6 IP address.
      */
-    public static final IPAddressType IPV6 = fromString("IPv6");
+    public static final IpAddressType IPV6 = fromString("IPv6");
 
     /**
-     * Creates a new instance of IPAddressType value.
+     * Creates a new instance of IpAddressType value.
      * 
      * @deprecated Use the {@link #fromString(String)} factory method.
      */
     @Deprecated
-    public IPAddressType() {
+    public IpAddressType() {
     }
 
     /**
-     * Creates or finds a IPAddressType from its string representation.
+     * Creates or finds a IpAddressType from its string representation.
      * 
      * @param name a name to look for.
-     * @return the corresponding IPAddressType.
+     * @return the corresponding IpAddressType.
      */
-    public static IPAddressType fromString(String name) {
-        return fromString(name, IPAddressType.class);
+    public static IpAddressType fromString(String name) {
+        return fromString(name, IpAddressType.class);
     }
 
     /**
-     * Gets known IPAddressType values.
+     * Gets known IpAddressType values.
      * 
-     * @return known IPAddressType values.
+     * @return known IpAddressType values.
      */
-    public static Collection<IPAddressType> values() {
-        return values(IPAddressType.class);
+    public static Collection<IpAddressType> values() {
+        return values(IpAddressType.class);
     }
 }
