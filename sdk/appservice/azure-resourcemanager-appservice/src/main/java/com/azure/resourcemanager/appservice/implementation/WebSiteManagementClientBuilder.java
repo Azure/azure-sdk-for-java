@@ -15,10 +15,10 @@ import com.azure.core.util.serializer.SerializerAdapter;
 import java.time.Duration;
 
 /**
- * A builder for creating a new instance of the AppServiceManagementClientImpl type.
+ * A builder for creating a new instance of the WebSiteManagementClientImpl type.
  */
-@ServiceClientBuilder(serviceClients = { AppServiceManagementClientImpl.class })
-public final class AppServiceManagementClientBuilder {
+@ServiceClientBuilder(serviceClients = { WebSiteManagementClientImpl.class })
+public final class WebSiteManagementClientBuilder {
     /*
      * Service host
      */
@@ -28,9 +28,9 @@ public final class AppServiceManagementClientBuilder {
      * Sets Service host.
      * 
      * @param endpoint the endpoint value.
-     * @return the AppServiceManagementClientBuilder.
+     * @return the WebSiteManagementClientBuilder.
      */
-    public AppServiceManagementClientBuilder endpoint(String endpoint) {
+    public WebSiteManagementClientBuilder endpoint(String endpoint) {
         this.endpoint = endpoint;
         return this;
     }
@@ -44,9 +44,9 @@ public final class AppServiceManagementClientBuilder {
      * Sets The ID of the target subscription. The value must be an UUID.
      * 
      * @param subscriptionId the subscriptionId value.
-     * @return the AppServiceManagementClientBuilder.
+     * @return the WebSiteManagementClientBuilder.
      */
-    public AppServiceManagementClientBuilder subscriptionId(String subscriptionId) {
+    public WebSiteManagementClientBuilder subscriptionId(String subscriptionId) {
         this.subscriptionId = subscriptionId;
         return this;
     }
@@ -60,9 +60,9 @@ public final class AppServiceManagementClientBuilder {
      * Sets The environment to connect to.
      * 
      * @param environment the environment value.
-     * @return the AppServiceManagementClientBuilder.
+     * @return the WebSiteManagementClientBuilder.
      */
-    public AppServiceManagementClientBuilder environment(AzureEnvironment environment) {
+    public WebSiteManagementClientBuilder environment(AzureEnvironment environment) {
         this.environment = environment;
         return this;
     }
@@ -76,9 +76,9 @@ public final class AppServiceManagementClientBuilder {
      * Sets The HTTP pipeline to send requests through.
      * 
      * @param pipeline the pipeline value.
-     * @return the AppServiceManagementClientBuilder.
+     * @return the WebSiteManagementClientBuilder.
      */
-    public AppServiceManagementClientBuilder pipeline(HttpPipeline pipeline) {
+    public WebSiteManagementClientBuilder pipeline(HttpPipeline pipeline) {
         this.pipeline = pipeline;
         return this;
     }
@@ -92,9 +92,9 @@ public final class AppServiceManagementClientBuilder {
      * Sets The default poll interval for long-running operation.
      * 
      * @param defaultPollInterval the defaultPollInterval value.
-     * @return the AppServiceManagementClientBuilder.
+     * @return the WebSiteManagementClientBuilder.
      */
-    public AppServiceManagementClientBuilder defaultPollInterval(Duration defaultPollInterval) {
+    public WebSiteManagementClientBuilder defaultPollInterval(Duration defaultPollInterval) {
         this.defaultPollInterval = defaultPollInterval;
         return this;
     }
@@ -108,19 +108,19 @@ public final class AppServiceManagementClientBuilder {
      * Sets The serializer to serialize an object into a string.
      * 
      * @param serializerAdapter the serializerAdapter value.
-     * @return the AppServiceManagementClientBuilder.
+     * @return the WebSiteManagementClientBuilder.
      */
-    public AppServiceManagementClientBuilder serializerAdapter(SerializerAdapter serializerAdapter) {
+    public WebSiteManagementClientBuilder serializerAdapter(SerializerAdapter serializerAdapter) {
         this.serializerAdapter = serializerAdapter;
         return this;
     }
 
     /**
-     * Builds an instance of AppServiceManagementClientImpl with the provided parameters.
+     * Builds an instance of WebSiteManagementClientImpl with the provided parameters.
      * 
-     * @return an instance of AppServiceManagementClientImpl.
+     * @return an instance of WebSiteManagementClientImpl.
      */
-    public AppServiceManagementClientImpl buildClient() {
+    public WebSiteManagementClientImpl buildClient() {
         String localEndpoint = (endpoint != null) ? endpoint : "https://management.azure.com";
         AzureEnvironment localEnvironment = (environment != null) ? environment : AzureEnvironment.AZURE;
         HttpPipeline localPipeline = (pipeline != null)
@@ -131,8 +131,8 @@ public final class AppServiceManagementClientBuilder {
         SerializerAdapter localSerializerAdapter = (serializerAdapter != null)
             ? serializerAdapter
             : SerializerFactory.createDefaultManagementSerializerAdapter();
-        AppServiceManagementClientImpl client = new AppServiceManagementClientImpl(localPipeline,
-            localSerializerAdapter, localDefaultPollInterval, localEnvironment, localEndpoint, this.subscriptionId);
+        WebSiteManagementClientImpl client = new WebSiteManagementClientImpl(localPipeline, localSerializerAdapter,
+            localDefaultPollInterval, localEnvironment, localEndpoint, this.subscriptionId);
         return client;
     }
 }

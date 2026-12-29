@@ -89,25 +89,25 @@ public final class StaticSitesClientImpl implements InnerSupportsGet<StaticSiteA
     /**
      * The service client containing this operation class.
      */
-    private final AppServiceManagementClientImpl client;
+    private final WebSiteManagementClientImpl client;
 
     /**
      * Initializes an instance of StaticSitesClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    StaticSitesClientImpl(AppServiceManagementClientImpl client) {
+    StaticSitesClientImpl(WebSiteManagementClientImpl client) {
         this.service
             = RestProxy.create(StaticSitesService.class, client.getHttpPipeline(), client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for AppServiceManagementClientStaticSites to be used by the proxy service
-     * to perform REST calls.
+     * The interface defining all the services for WebSiteManagementClientStaticSites to be used by the proxy service to
+     * perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "AppServiceManagementClientStaticSites")
+    @ServiceInterface(name = "WebSiteManagementClientStaticSites")
     public interface StaticSitesService {
         @Headers({ "Content-Type: application/json" })
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Web/staticSites/{name}/privateEndpointConnections/{privateEndpointConnectionName}")

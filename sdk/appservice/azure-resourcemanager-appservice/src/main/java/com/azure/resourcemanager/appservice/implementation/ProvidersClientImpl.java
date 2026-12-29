@@ -52,25 +52,25 @@ public final class ProvidersClientImpl implements ProvidersClient {
     /**
      * The service client containing this operation class.
      */
-    private final AppServiceManagementClientImpl client;
+    private final WebSiteManagementClientImpl client;
 
     /**
      * Initializes an instance of ProvidersClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    ProvidersClientImpl(AppServiceManagementClientImpl client) {
+    ProvidersClientImpl(WebSiteManagementClientImpl client) {
         this.service
             = RestProxy.create(ProvidersService.class, client.getHttpPipeline(), client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for AppServiceManagementClientProviders to be used by the proxy service
-     * to perform REST calls.
+     * The interface defining all the services for WebSiteManagementClientProviders to be used by the proxy service to
+     * perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "AppServiceManagementClientProviders")
+    @ServiceInterface(name = "WebSiteManagementClientProviders")
     public interface ProvidersService {
         @Headers({ "Content-Type: application/json" })
         @Get("/providers/Microsoft.Web/operations")

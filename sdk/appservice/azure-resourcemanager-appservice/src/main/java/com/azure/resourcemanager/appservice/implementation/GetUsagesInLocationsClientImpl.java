@@ -44,25 +44,25 @@ public final class GetUsagesInLocationsClientImpl implements GetUsagesInLocation
     /**
      * The service client containing this operation class.
      */
-    private final AppServiceManagementClientImpl client;
+    private final WebSiteManagementClientImpl client;
 
     /**
      * Initializes an instance of GetUsagesInLocationsClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    GetUsagesInLocationsClientImpl(AppServiceManagementClientImpl client) {
+    GetUsagesInLocationsClientImpl(WebSiteManagementClientImpl client) {
         this.service = RestProxy.create(GetUsagesInLocationsService.class, client.getHttpPipeline(),
             client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for AppServiceManagementClientGetUsagesInLocations to be used by the
-     * proxy service to perform REST calls.
+     * The interface defining all the services for WebSiteManagementClientGetUsagesInLocations to be used by the proxy
+     * service to perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "AppServiceManagementClientGetUsagesInLocations")
+    @ServiceInterface(name = "WebSiteManagementClientGetUsagesInLocations")
     public interface GetUsagesInLocationsService {
         @Headers({ "Content-Type: application/json" })
         @Get("/subscriptions/{subscriptionId}/providers/Microsoft.Web/locations/{location}/usages")

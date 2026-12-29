@@ -44,25 +44,25 @@ public final class DeletedWebAppsClientImpl implements DeletedWebAppsClient {
     /**
      * The service client containing this operation class.
      */
-    private final AppServiceManagementClientImpl client;
+    private final WebSiteManagementClientImpl client;
 
     /**
      * Initializes an instance of DeletedWebAppsClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    DeletedWebAppsClientImpl(AppServiceManagementClientImpl client) {
+    DeletedWebAppsClientImpl(WebSiteManagementClientImpl client) {
         this.service
             = RestProxy.create(DeletedWebAppsService.class, client.getHttpPipeline(), client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for AppServiceManagementClientDeletedWebApps to be used by the proxy
-     * service to perform REST calls.
+     * The interface defining all the services for WebSiteManagementClientDeletedWebApps to be used by the proxy service
+     * to perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "AppServiceManagementClientDeletedWebApps")
+    @ServiceInterface(name = "WebSiteManagementClientDeletedWebApps")
     public interface DeletedWebAppsService {
         @Headers({ "Content-Type: application/json" })
         @Get("/subscriptions/{subscriptionId}/providers/Microsoft.Web/locations/{location}/deletedSites/{deletedSiteId}")

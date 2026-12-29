@@ -50,25 +50,25 @@ public final class WorkflowTriggerHistoriesClientImpl implements WorkflowTrigger
     /**
      * The service client containing this operation class.
      */
-    private final AppServiceManagementClientImpl client;
+    private final WebSiteManagementClientImpl client;
 
     /**
      * Initializes an instance of WorkflowTriggerHistoriesClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    WorkflowTriggerHistoriesClientImpl(AppServiceManagementClientImpl client) {
+    WorkflowTriggerHistoriesClientImpl(WebSiteManagementClientImpl client) {
         this.service = RestProxy.create(WorkflowTriggerHistoriesService.class, client.getHttpPipeline(),
             client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for AppServiceManagementClientWorkflowTriggerHistories to be used by the
+     * The interface defining all the services for WebSiteManagementClientWorkflowTriggerHistories to be used by the
      * proxy service to perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "AppServiceManagementClientWorkflowTriggerHistories")
+    @ServiceInterface(name = "WebSiteManagementClientWorkflowTriggerHistories")
     public interface WorkflowTriggerHistoriesService {
         @Headers({ "Content-Type: application/json" })
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Web/sites/{name}/hostruntime/runtime/webhooks/workflow/api/management/workflows/{workflowName}/triggers/{triggerName}/histories/{historyName}")

@@ -9,7 +9,6 @@ import com.azure.core.http.HttpPipeline;
 import com.azure.core.management.AzureEnvironment;
 import com.azure.core.util.serializer.SerializerAdapter;
 import com.azure.resourcemanager.appservice.fluent.AppServiceEnvironmentsClient;
-import com.azure.resourcemanager.appservice.fluent.AppServiceManagementClient;
 import com.azure.resourcemanager.appservice.fluent.AppServicePlansClient;
 import com.azure.resourcemanager.appservice.fluent.CertificatesClient;
 import com.azure.resourcemanager.appservice.fluent.DeletedWebAppsClient;
@@ -24,6 +23,7 @@ import com.azure.resourcemanager.appservice.fluent.ResourceProvidersClient;
 import com.azure.resourcemanager.appservice.fluent.SiteCertificatesClient;
 import com.azure.resourcemanager.appservice.fluent.StaticSitesClient;
 import com.azure.resourcemanager.appservice.fluent.WebAppsClient;
+import com.azure.resourcemanager.appservice.fluent.WebSiteManagementClient;
 import com.azure.resourcemanager.appservice.fluent.WorkflowRunActionRepetitionsClient;
 import com.azure.resourcemanager.appservice.fluent.WorkflowRunActionRepetitionsRequestHistoriesClient;
 import com.azure.resourcemanager.appservice.fluent.WorkflowRunActionScopeRepetitionsClient;
@@ -37,10 +37,10 @@ import com.azure.resourcemanager.resources.fluentcore.AzureServiceClient;
 import java.time.Duration;
 
 /**
- * Initializes a new instance of the AppServiceManagementClientImpl type.
+ * Initializes a new instance of the WebSiteManagementClientImpl type.
  */
-@ServiceClient(builder = AppServiceManagementClientBuilder.class)
-public final class AppServiceManagementClientImpl extends AzureServiceClient implements AppServiceManagementClient {
+@ServiceClient(builder = WebSiteManagementClientBuilder.class)
+public final class WebSiteManagementClientImpl extends AzureServiceClient implements WebSiteManagementClient {
     /**
      * Service host.
      */
@@ -462,7 +462,7 @@ public final class AppServiceManagementClientImpl extends AzureServiceClient imp
     }
 
     /**
-     * Initializes an instance of AppServiceManagementClient client.
+     * Initializes an instance of WebSiteManagementClient client.
      * 
      * @param httpPipeline The HTTP pipeline to send requests through.
      * @param serializerAdapter The serializer to serialize an object into a string.
@@ -471,7 +471,7 @@ public final class AppServiceManagementClientImpl extends AzureServiceClient imp
      * @param endpoint Service host.
      * @param subscriptionId The ID of the target subscription. The value must be an UUID.
      */
-    AppServiceManagementClientImpl(HttpPipeline httpPipeline, SerializerAdapter serializerAdapter,
+    WebSiteManagementClientImpl(HttpPipeline httpPipeline, SerializerAdapter serializerAdapter,
         Duration defaultPollInterval, AzureEnvironment environment, String endpoint, String subscriptionId) {
         super(httpPipeline, serializerAdapter, environment);
         this.httpPipeline = httpPipeline;

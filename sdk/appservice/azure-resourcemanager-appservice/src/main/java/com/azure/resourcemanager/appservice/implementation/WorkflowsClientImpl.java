@@ -41,25 +41,25 @@ public final class WorkflowsClientImpl implements WorkflowsClient {
     /**
      * The service client containing this operation class.
      */
-    private final AppServiceManagementClientImpl client;
+    private final WebSiteManagementClientImpl client;
 
     /**
      * Initializes an instance of WorkflowsClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    WorkflowsClientImpl(AppServiceManagementClientImpl client) {
+    WorkflowsClientImpl(WebSiteManagementClientImpl client) {
         this.service
             = RestProxy.create(WorkflowsService.class, client.getHttpPipeline(), client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for AppServiceManagementClientWorkflows to be used by the proxy service
-     * to perform REST calls.
+     * The interface defining all the services for WebSiteManagementClientWorkflows to be used by the proxy service to
+     * perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "AppServiceManagementClientWorkflows")
+    @ServiceInterface(name = "WebSiteManagementClientWorkflows")
     public interface WorkflowsService {
         @Headers({ "Accept: application/json;q=0.9" })
         @Post("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Web/sites/{name}/hostruntime/runtime/webhooks/workflow/api/management/workflows/{workflowName}/regenerateAccessKey")

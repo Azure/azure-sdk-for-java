@@ -53,25 +53,25 @@ public final class CertificatesClientImpl implements InnerSupportsGet<Certificat
     /**
      * The service client containing this operation class.
      */
-    private final AppServiceManagementClientImpl client;
+    private final WebSiteManagementClientImpl client;
 
     /**
      * Initializes an instance of CertificatesClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    CertificatesClientImpl(AppServiceManagementClientImpl client) {
+    CertificatesClientImpl(WebSiteManagementClientImpl client) {
         this.service
             = RestProxy.create(CertificatesService.class, client.getHttpPipeline(), client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for AppServiceManagementClientCertificates to be used by the proxy
-     * service to perform REST calls.
+     * The interface defining all the services for WebSiteManagementClientCertificates to be used by the proxy service
+     * to perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "AppServiceManagementClientCertificates")
+    @ServiceInterface(name = "WebSiteManagementClientCertificates")
     public interface CertificatesService {
         @Headers({ "Content-Type: application/json" })
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Web/certificates/{name}")

@@ -20,7 +20,7 @@ public final class WebAppsDeletePrivateEndpointConnectionSlotSamples {
         deleteAPrivateEndpointConnectionForASite(com.azure.resourcemanager.appservice.AppServiceManager manager) {
         manager.serviceClient()
             .getWebApps()
-            .deletePrivateEndpointConnectionSlot("rg", "testSite", "stage", "connection",
+            .deletePrivateEndpointConnectionSlot("rg", "testSite", "connection", "stage",
                 com.azure.core.util.Context.NONE);
     }
 }

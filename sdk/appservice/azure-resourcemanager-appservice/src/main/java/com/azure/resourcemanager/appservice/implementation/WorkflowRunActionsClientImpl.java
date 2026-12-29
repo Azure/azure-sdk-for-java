@@ -47,25 +47,25 @@ public final class WorkflowRunActionsClientImpl implements WorkflowRunActionsCli
     /**
      * The service client containing this operation class.
      */
-    private final AppServiceManagementClientImpl client;
+    private final WebSiteManagementClientImpl client;
 
     /**
      * Initializes an instance of WorkflowRunActionsClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    WorkflowRunActionsClientImpl(AppServiceManagementClientImpl client) {
+    WorkflowRunActionsClientImpl(WebSiteManagementClientImpl client) {
         this.service = RestProxy.create(WorkflowRunActionsService.class, client.getHttpPipeline(),
             client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for AppServiceManagementClientWorkflowRunActions to be used by the proxy
+     * The interface defining all the services for WebSiteManagementClientWorkflowRunActions to be used by the proxy
      * service to perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "AppServiceManagementClientWorkflowRunActions")
+    @ServiceInterface(name = "WebSiteManagementClientWorkflowRunActions")
     public interface WorkflowRunActionsService {
         @Headers({ "Content-Type: application/json" })
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Web/sites/{name}/hostruntime/runtime/webhooks/workflow/api/management/workflows/{workflowName}/runs/{runName}/actions/{actionName}")

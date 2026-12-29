@@ -20,7 +20,7 @@ public final class WebAppsGetAppSettingKeyVaultReferenceSlotSamples {
         getAzureKeyVaultSlotAppSettingReference(com.azure.resourcemanager.appservice.AppServiceManager manager) {
         manager.serviceClient()
             .getWebApps()
-            .getAppSettingKeyVaultReferenceSlotWithResponse("testrg123", "testc6282", "stage", "setting",
+            .getAppSettingKeyVaultReferenceSlotWithResponse("testrg123", "testc6282", "setting", "stage",
                 com.azure.core.util.Context.NONE);
     }
 }

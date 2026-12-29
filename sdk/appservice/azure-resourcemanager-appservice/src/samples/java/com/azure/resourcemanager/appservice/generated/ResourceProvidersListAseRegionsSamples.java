@@ -5,9 +5,9 @@
 package com.azure.resourcemanager.appservice.generated;
 
 /**
- * Samples for ResourceProviders List.
+ * Samples for ResourceProviders ListAseRegions.
  */
-public final class ResourceProvidersListSamples {
+public final class ResourceProvidersListAseRegionsSamples {
     /*
      * x-ms-original-file: 2025-05-01/ListAseRegions.json
      */
@@ -17,6 +17,6 @@ public final class ResourceProvidersListSamples {
      * @param manager Entry point to AppServiceManager.
      */
     public static void listAseregions(com.azure.resourcemanager.appservice.AppServiceManager manager) {
-        manager.serviceClient().getResourceProviders().list(com.azure.core.util.Context.NONE);
+        manager.serviceClient().getResourceProviders().listAseRegions(com.azure.core.util.Context.NONE);
     }
 }

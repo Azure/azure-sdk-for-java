@@ -19,8 +19,8 @@ public final class DiagnosticsGetSiteDetectorSlotSamples {
     public static void getAppDetector(com.azure.resourcemanager.appservice.AppServiceManager manager) {
         manager.serviceClient()
             .getDiagnostics()
-            .getSiteDetectorSlotWithResponse("Sample-WestUSResourceGroup", "SampleApp", "Production", "availability",
-                "sitecrashes", com.azure.core.util.Context.NONE);
+            .getSiteDetectorSlotWithResponse("Sample-WestUSResourceGroup", "SampleApp", "availability", "sitecrashes",
+                "Production", com.azure.core.util.Context.NONE);
     }
 
     /*
@@ -34,7 +34,7 @@ public final class DiagnosticsGetSiteDetectorSlotSamples {
     public static void getAppSlotDetector(com.azure.resourcemanager.appservice.AppServiceManager manager) {
         manager.serviceClient()
             .getDiagnostics()
-            .getSiteDetectorSlotWithResponse("Sample-WestUSResourceGroup", "SampleApp", "staging", "availability",
-                "sitecrashes", com.azure.core.util.Context.NONE);
+            .getSiteDetectorSlotWithResponse("Sample-WestUSResourceGroup", "SampleApp", "availability", "sitecrashes",
+                "staging", com.azure.core.util.Context.NONE);
     }
 }

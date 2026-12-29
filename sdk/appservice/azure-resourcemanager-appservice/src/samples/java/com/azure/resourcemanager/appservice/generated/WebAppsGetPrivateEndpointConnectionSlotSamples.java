@@ -20,7 +20,7 @@ public final class WebAppsGetPrivateEndpointConnectionSlotSamples {
         getAPrivateEndpointConnectionForASite(com.azure.resourcemanager.appservice.AppServiceManager manager) {
         manager.serviceClient()
             .getWebApps()
-            .getPrivateEndpointConnectionSlotWithResponse("rg", "testSite", "stage", "connection",
+            .getPrivateEndpointConnectionSlotWithResponse("rg", "testSite", "connection", "stage",
                 com.azure.core.util.Context.NONE);
     }
 }

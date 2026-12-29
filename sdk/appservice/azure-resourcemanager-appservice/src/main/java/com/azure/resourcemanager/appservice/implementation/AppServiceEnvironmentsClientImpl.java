@@ -89,25 +89,25 @@ public final class AppServiceEnvironmentsClientImpl implements InnerSupportsGet<
     /**
      * The service client containing this operation class.
      */
-    private final AppServiceManagementClientImpl client;
+    private final WebSiteManagementClientImpl client;
 
     /**
      * Initializes an instance of AppServiceEnvironmentsClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    AppServiceEnvironmentsClientImpl(AppServiceManagementClientImpl client) {
+    AppServiceEnvironmentsClientImpl(WebSiteManagementClientImpl client) {
         this.service = RestProxy.create(AppServiceEnvironmentsService.class, client.getHttpPipeline(),
             client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for AppServiceManagementClientAppServiceEnvironments to be used by the
-     * proxy service to perform REST calls.
+     * The interface defining all the services for WebSiteManagementClientAppServiceEnvironments to be used by the proxy
+     * service to perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "AppServiceManagementClientAppServiceEnvironments")
+    @ServiceInterface(name = "WebSiteManagementClientAppServiceEnvironments")
     public interface AppServiceEnvironmentsService {
         @Headers({ "Content-Type: application/json" })
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Web/hostingEnvironments/{name}/workerPools/{workerPoolName}")

@@ -8,9 +8,9 @@ import com.azure.core.http.HttpPipeline;
 import java.time.Duration;
 
 /**
- * The interface for AppServiceManagementClient class.
+ * The interface for WebSiteManagementClient class.
  */
-public interface AppServiceManagementClient {
+public interface WebSiteManagementClient {
     /**
      * Gets Service host.
      * 

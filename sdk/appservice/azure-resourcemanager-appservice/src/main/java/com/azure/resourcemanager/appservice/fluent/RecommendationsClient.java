@@ -595,9 +595,9 @@ public interface RecommendationsClient {
      * Description for Disables the specific rule for a web site permanently.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hostingEnvironmentName Name of the hosting environment.
-     * @param name Name of the recommendation.
      * @param environmentName Site name.
+     * @param name Name of the recommendation.
+     * @param hostingEnvironmentName Name of the hosting environment.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -606,7 +606,7 @@ public interface RecommendationsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<Void>> disableRecommendationForHostingEnvironmentWithResponseAsync(String resourceGroupName,
-        String hostingEnvironmentName, String name, String environmentName);
+        String environmentName, String name, String hostingEnvironmentName);
 
     /**
      * Disables the specific rule for a web site permanently.
@@ -614,9 +614,9 @@ public interface RecommendationsClient {
      * Description for Disables the specific rule for a web site permanently.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hostingEnvironmentName Name of the hosting environment.
-     * @param name Name of the recommendation.
      * @param environmentName Site name.
+     * @param name Name of the recommendation.
+     * @param hostingEnvironmentName Name of the hosting environment.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -624,8 +624,8 @@ public interface RecommendationsClient {
      * @return A {@link Mono} that completes when a successful response is received.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<Void> disableRecommendationForHostingEnvironmentAsync(String resourceGroupName, String hostingEnvironmentName,
-        String name, String environmentName);
+    Mono<Void> disableRecommendationForHostingEnvironmentAsync(String resourceGroupName, String environmentName,
+        String name, String hostingEnvironmentName);
 
     /**
      * Disables the specific rule for a web site permanently.
@@ -633,9 +633,9 @@ public interface RecommendationsClient {
      * Description for Disables the specific rule for a web site permanently.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hostingEnvironmentName Name of the hosting environment.
-     * @param name Name of the recommendation.
      * @param environmentName Site name.
+     * @param name Name of the recommendation.
+     * @param hostingEnvironmentName Name of the hosting environment.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -645,7 +645,7 @@ public interface RecommendationsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Response<Void> disableRecommendationForHostingEnvironmentWithResponse(String resourceGroupName,
-        String hostingEnvironmentName, String name, String environmentName, Context context);
+        String environmentName, String name, String hostingEnvironmentName, Context context);
 
     /**
      * Disables the specific rule for a web site permanently.
@@ -653,17 +653,17 @@ public interface RecommendationsClient {
      * Description for Disables the specific rule for a web site permanently.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hostingEnvironmentName Name of the hosting environment.
-     * @param name Name of the recommendation.
      * @param environmentName Site name.
+     * @param name Name of the recommendation.
+     * @param hostingEnvironmentName Name of the hosting environment.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    void disableRecommendationForHostingEnvironment(String resourceGroupName, String hostingEnvironmentName,
-        String name, String environmentName);
+    void disableRecommendationForHostingEnvironment(String resourceGroupName, String environmentName, String name,
+        String hostingEnvironmentName);
 
     /**
      * Get past recommendations for an app, optionally specified by the time range.

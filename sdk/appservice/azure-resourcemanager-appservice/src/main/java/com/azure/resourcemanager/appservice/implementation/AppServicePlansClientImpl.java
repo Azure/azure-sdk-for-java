@@ -77,25 +77,25 @@ public final class AppServicePlansClientImpl implements InnerSupportsGet<AppServ
     /**
      * The service client containing this operation class.
      */
-    private final AppServiceManagementClientImpl client;
+    private final WebSiteManagementClientImpl client;
 
     /**
      * Initializes an instance of AppServicePlansClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    AppServicePlansClientImpl(AppServiceManagementClientImpl client) {
+    AppServicePlansClientImpl(WebSiteManagementClientImpl client) {
         this.service
             = RestProxy.create(AppServicePlansService.class, client.getHttpPipeline(), client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for AppServiceManagementClientAppServicePlans to be used by the proxy
+     * The interface defining all the services for WebSiteManagementClientAppServicePlans to be used by the proxy
      * service to perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "AppServiceManagementClientAppServicePlans")
+    @ServiceInterface(name = "WebSiteManagementClientAppServicePlans")
     public interface AppServicePlansService {
         @Headers({ "Content-Type: application/json" })
         @Post("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Web/serverfarms/{name}/getrdppassword")
