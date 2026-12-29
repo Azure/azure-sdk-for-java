@@ -7,6 +7,10 @@
 ### Breaking Changes
 
 ### Bugs Fixed
+- Fixed a bug where `EncryptedBlobClient` and `EncryptedBlobAsyncClient` uploads added the blob's encryption data to the
+  metadata map passed by the caller. Concurrent uploads sharing a metadata map could store the wrong encryption data,
+  leaving blobs that could not be decrypted. As the map no longer contains the encryption data after an upload, use the
+  metadata from `getProperties` when updating an encrypted blob's metadata with `setMetadata`.
 
 ### Other Changes
 
