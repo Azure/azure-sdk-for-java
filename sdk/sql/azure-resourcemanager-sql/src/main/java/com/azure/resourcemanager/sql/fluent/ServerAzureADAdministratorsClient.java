@@ -347,4 +347,220 @@ public interface ServerAzureADAdministratorsClient {
     @ServiceMethod(returns = ReturnType.COLLECTION)
     PagedIterable<ServerAzureADAdministratorInner> listByServer(String resourceGroupName, String serverName,
         Context context);
+
+    /**
+     * Enables the Azure Active Directory administrator on the server.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param administratorName The name of server active directory administrator.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws com.azure.core.management.exception.ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return azure Active Directory administrator along with {@link Response} on successful completion of
+     * {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    Mono<Response<Flux<ByteBuffer>>> enableWithResponseAsync(String resourceGroupName, String serverName,
+        AdministratorName administratorName);
+
+    /**
+     * Enables the Azure Active Directory administrator on the server.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param administratorName The name of server active directory administrator.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws com.azure.core.management.exception.ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of azure Active Directory administrator.
+     */
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    PollerFlux<PollResult<ServerAzureADAdministratorInner>, ServerAzureADAdministratorInner>
+        beginEnableAsync(String resourceGroupName, String serverName, AdministratorName administratorName);
+
+    /**
+     * Enables the Azure Active Directory administrator on the server.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param administratorName The name of server active directory administrator.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws com.azure.core.management.exception.ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of azure Active Directory administrator.
+     */
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    SyncPoller<PollResult<ServerAzureADAdministratorInner>, ServerAzureADAdministratorInner>
+        beginEnable(String resourceGroupName, String serverName, AdministratorName administratorName);
+
+    /**
+     * Enables the Azure Active Directory administrator on the server.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param administratorName The name of server active directory administrator.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws com.azure.core.management.exception.ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of azure Active Directory administrator.
+     */
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    SyncPoller<PollResult<ServerAzureADAdministratorInner>, ServerAzureADAdministratorInner>
+        beginEnable(String resourceGroupName, String serverName, AdministratorName administratorName, Context context);
+
+    /**
+     * Enables the Azure Active Directory administrator on the server.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param administratorName The name of server active directory administrator.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws com.azure.core.management.exception.ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return azure Active Directory administrator on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    Mono<ServerAzureADAdministratorInner> enableAsync(String resourceGroupName, String serverName,
+        AdministratorName administratorName);
+
+    /**
+     * Enables the Azure Active Directory administrator on the server.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param administratorName The name of server active directory administrator.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws com.azure.core.management.exception.ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return azure Active Directory administrator.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    ServerAzureADAdministratorInner enable(String resourceGroupName, String serverName,
+        AdministratorName administratorName);
+
+    /**
+     * Enables the Azure Active Directory administrator on the server.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param administratorName The name of server active directory administrator.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws com.azure.core.management.exception.ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return azure Active Directory administrator.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    ServerAzureADAdministratorInner enable(String resourceGroupName, String serverName,
+        AdministratorName administratorName, Context context);
+
+    /**
+     * Disables the Azure Active Directory administrator on the server.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param administratorName The name of server active directory administrator.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws com.azure.core.management.exception.ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return azure Active Directory administrator along with {@link Response} on successful completion of
+     * {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    Mono<Response<Flux<ByteBuffer>>> disableWithResponseAsync(String resourceGroupName, String serverName,
+        AdministratorName administratorName);
+
+    /**
+     * Disables the Azure Active Directory administrator on the server.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param administratorName The name of server active directory administrator.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws com.azure.core.management.exception.ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of azure Active Directory administrator.
+     */
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    PollerFlux<PollResult<ServerAzureADAdministratorInner>, ServerAzureADAdministratorInner>
+        beginDisableAsync(String resourceGroupName, String serverName, AdministratorName administratorName);
+
+    /**
+     * Disables the Azure Active Directory administrator on the server.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param administratorName The name of server active directory administrator.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws com.azure.core.management.exception.ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of azure Active Directory administrator.
+     */
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    SyncPoller<PollResult<ServerAzureADAdministratorInner>, ServerAzureADAdministratorInner>
+        beginDisable(String resourceGroupName, String serverName, AdministratorName administratorName);
+
+    /**
+     * Disables the Azure Active Directory administrator on the server.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param administratorName The name of server active directory administrator.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws com.azure.core.management.exception.ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of azure Active Directory administrator.
+     */
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    SyncPoller<PollResult<ServerAzureADAdministratorInner>, ServerAzureADAdministratorInner>
+        beginDisable(String resourceGroupName, String serverName, AdministratorName administratorName, Context context);
+
+    /**
+     * Disables the Azure Active Directory administrator on the server.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param administratorName The name of server active directory administrator.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws com.azure.core.management.exception.ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return azure Active Directory administrator on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    Mono<ServerAzureADAdministratorInner> disableAsync(String resourceGroupName, String serverName,
+        AdministratorName administratorName);
+
+    /**
+     * Disables the Azure Active Directory administrator on the server.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param administratorName The name of server active directory administrator.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws com.azure.core.management.exception.ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return azure Active Directory administrator.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    ServerAzureADAdministratorInner disable(String resourceGroupName, String serverName,
+        AdministratorName administratorName);
+
+    /**
+     * Disables the Azure Active Directory administrator on the server.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param administratorName The name of server active directory administrator.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws com.azure.core.management.exception.ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return azure Active Directory administrator.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    ServerAzureADAdministratorInner disable(String resourceGroupName, String serverName,
+        AdministratorName administratorName, Context context);
 }
