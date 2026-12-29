@@ -284,7 +284,7 @@ public final class AssistantsAsyncClient {
     /**
      * Creates a new assistant.
      *
-     * @param body The request details to use when creating a new assistant.
+     * @param assistantCreationOptions The request details to use when creating a new assistant.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -295,10 +295,11 @@ public final class AssistantsAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Assistant> createAssistant(AssistantCreationOptions body) {
+    public Mono<Assistant> createAssistant(AssistantCreationOptions assistantCreationOptions) {
         // Generated convenience method for createAssistantWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return createAssistantWithResponse(BinaryData.fromObject(body), requestOptions).flatMap(FluxUtil::toMono)
+        return createAssistantWithResponse(BinaryData.fromObject(assistantCreationOptions), requestOptions)
+            .flatMap(FluxUtil::toMono)
             .map(protocolMethodData -> protocolMethodData.toObject(Assistant.class));
     }
 
@@ -1520,7 +1521,7 @@ public final class AssistantsAsyncClient {
     /**
      * Creates a new thread. Threads contain messages and can be run by assistants.
      *
-     * @param body The details used to create a new assistant thread.
+     * @param assistantThreadCreationOptions The details used to create a new assistant thread.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -1531,10 +1532,11 @@ public final class AssistantsAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<AssistantThread> createThread(AssistantThreadCreationOptions body) {
+    public Mono<AssistantThread> createThread(AssistantThreadCreationOptions assistantThreadCreationOptions) {
         // Generated convenience method for createThreadWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return createThreadWithResponse(BinaryData.fromObject(body), requestOptions).flatMap(FluxUtil::toMono)
+        return createThreadWithResponse(BinaryData.fromObject(assistantThreadCreationOptions), requestOptions)
+            .flatMap(FluxUtil::toMono)
             .map(protocolMethodData -> protocolMethodData.toObject(AssistantThread.class));
     }
 
@@ -1780,7 +1782,7 @@ public final class AssistantsAsyncClient {
     /**
      * Creates a new assistant thread and immediately starts a run using that new thread.
      *
-     * @param body The details used when creating and immediately running a new assistant thread.
+     * @param createAndRunThreadOptions The details used when creating and immediately running a new assistant thread.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -1792,10 +1794,11 @@ public final class AssistantsAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<ThreadRun> createThreadAndRun(CreateAndRunThreadOptions body) {
+    public Mono<ThreadRun> createThreadAndRun(CreateAndRunThreadOptions createAndRunThreadOptions) {
         // Generated convenience method for createThreadAndRunWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return createThreadAndRunWithResponse(BinaryData.fromObject(body), requestOptions).flatMap(FluxUtil::toMono)
+        return createThreadAndRunWithResponse(BinaryData.fromObject(createAndRunThreadOptions), requestOptions)
+            .flatMap(FluxUtil::toMono)
             .map(protocolMethodData -> protocolMethodData.toObject(ThreadRun.class));
     }
 
@@ -2335,7 +2338,7 @@ public final class AssistantsAsyncClient {
      * Modifies an existing assistant.
      *
      * @param assistantId The ID of the assistant to modify.
-     * @param body The request details to use when modifying an existing assistant.
+     * @param updateAssistantOptions The request details to use when modifying an existing assistant.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -2346,10 +2349,10 @@ public final class AssistantsAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Assistant> updateAssistant(String assistantId, UpdateAssistantOptions body) {
+    public Mono<Assistant> updateAssistant(String assistantId, UpdateAssistantOptions updateAssistantOptions) {
         // Generated convenience method for updateAssistantWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return updateAssistantWithResponse(assistantId, BinaryData.fromObject(body), requestOptions)
+        return updateAssistantWithResponse(assistantId, BinaryData.fromObject(updateAssistantOptions), requestOptions)
             .flatMap(FluxUtil::toMono)
             .map(protocolMethodData -> protocolMethodData.toObject(Assistant.class));
     }
@@ -2411,7 +2414,7 @@ public final class AssistantsAsyncClient {
      * Creates a new run for an assistant thread.
      *
      * @param threadId The ID of the thread to run.
-     * @param body The details used when creating a new run of an assistant thread.
+     * @param createRunOptions The details used when creating a new run of an assistant thread.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -2423,10 +2426,11 @@ public final class AssistantsAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<ThreadRun> createRun(String threadId, CreateRunOptions body) {
+    public Mono<ThreadRun> createRun(String threadId, CreateRunOptions createRunOptions) {
         // Generated convenience method for createRunWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return createRunWithResponse(threadId, BinaryData.fromObject(body), requestOptions).flatMap(FluxUtil::toMono)
+        return createRunWithResponse(threadId, BinaryData.fromObject(createRunOptions), requestOptions)
+            .flatMap(FluxUtil::toMono)
             .map(protocolMethodData -> protocolMethodData.toObject(ThreadRun.class));
     }
 
@@ -3460,7 +3464,7 @@ public final class AssistantsAsyncClient {
      * Modifies an existing thread.
      *
      * @param threadId The ID of the thread to modify.
-     * @param body The details used to update an existing assistant thread.
+     * @param updateAssistantThreadOptions The details used to update an existing assistant thread.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -3471,10 +3475,12 @@ public final class AssistantsAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<AssistantThread> updateThread(String threadId, UpdateAssistantThreadOptions body) {
+    public Mono<AssistantThread> updateThread(String threadId,
+        UpdateAssistantThreadOptions updateAssistantThreadOptions) {
         // Generated convenience method for updateThreadWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return updateThreadWithResponse(threadId, BinaryData.fromObject(body), requestOptions).flatMap(FluxUtil::toMono)
+        return updateThreadWithResponse(threadId, BinaryData.fromObject(updateAssistantThreadOptions), requestOptions)
+            .flatMap(FluxUtil::toMono)
             .map(protocolMethodData -> protocolMethodData.toObject(AssistantThread.class));
     }
 
@@ -3482,8 +3488,8 @@ public final class AssistantsAsyncClient {
      * Creates a new message on a specified thread.
      *
      * @param threadId The ID of the thread to create the new message on.
-     * @param body A single message within an assistant thread, as provided during that thread's creation for its
-     * initial state.
+     * @param threadMessageOptions A single message within an assistant thread, as provided during that thread's
+     * creation for its initial state.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -3494,10 +3500,10 @@ public final class AssistantsAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<ThreadMessage> createMessage(String threadId, ThreadMessageOptions body) {
+    public Mono<ThreadMessage> createMessage(String threadId, ThreadMessageOptions threadMessageOptions) {
         // Generated convenience method for createMessageWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return createMessageWithResponse(threadId, BinaryData.fromObject(body), requestOptions)
+        return createMessageWithResponse(threadId, BinaryData.fromObject(threadMessageOptions), requestOptions)
             .flatMap(FluxUtil::toMono)
             .map(protocolMethodData -> protocolMethodData.toObject(ThreadMessage.class));
     }
@@ -3567,7 +3573,7 @@ public final class AssistantsAsyncClient {
     /**
      * Creates a vector store.
      *
-     * @param body Request object for creating a vector store.
+     * @param vectorStoreOptions Request object for creating a vector store.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -3579,10 +3585,11 @@ public final class AssistantsAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<VectorStore> createVectorStore(VectorStoreOptions body) {
+    public Mono<VectorStore> createVectorStore(VectorStoreOptions vectorStoreOptions) {
         // Generated convenience method for createVectorStoreWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return createVectorStoreWithResponse(BinaryData.fromObject(body), requestOptions).flatMap(FluxUtil::toMono)
+        return createVectorStoreWithResponse(BinaryData.fromObject(vectorStoreOptions), requestOptions)
+            .flatMap(FluxUtil::toMono)
             .map(protocolMethodData -> protocolMethodData.toObject(VectorStore.class));
     }
 
@@ -3612,7 +3619,7 @@ public final class AssistantsAsyncClient {
      * The ID of the vector store to modify.
      *
      * @param vectorStoreId The ID of the vector store to modify.
-     * @param body Request object for updating a vector store.
+     * @param vectorStoreUpdateOptions Request object for updating a vector store.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -3624,12 +3631,13 @@ public final class AssistantsAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<VectorStore> modifyVectorStore(String vectorStoreId, VectorStoreUpdateOptions body) {
+    public Mono<VectorStore> modifyVectorStore(String vectorStoreId,
+        VectorStoreUpdateOptions vectorStoreUpdateOptions) {
         // Generated convenience method for modifyVectorStoreWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return modifyVectorStoreWithResponse(vectorStoreId, BinaryData.fromObject(body), requestOptions)
-            .flatMap(FluxUtil::toMono)
-            .map(protocolMethodData -> protocolMethodData.toObject(VectorStore.class));
+        return modifyVectorStoreWithResponse(vectorStoreId, BinaryData.fromObject(vectorStoreUpdateOptions),
+            requestOptions).flatMap(FluxUtil::toMono)
+                .map(protocolMethodData -> protocolMethodData.toObject(VectorStore.class));
     }
 
     /**
