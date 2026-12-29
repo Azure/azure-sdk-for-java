@@ -1,3 +1,4 @@
-directory: specification/monitor/data-plane/OperationalInsights
-commit: 4ebefe2eac1269ba03c4bc5820b3f222f71d9707
+directory: specification/monitor/Monitor.Query.Logs
+commit: 6267b64842af3d744c5b092a3f3beef49729ad6d
+entrypointFile: client.tsp
 repo: Azure/azure-rest-api-specs

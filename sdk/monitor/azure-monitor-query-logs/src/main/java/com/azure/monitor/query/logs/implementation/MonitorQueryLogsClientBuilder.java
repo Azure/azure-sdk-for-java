@@ -219,18 +219,6 @@ public final class MonitorQueryLogsClientBuilder
     @Generated
     private LogsQueryServiceVersion serviceVersion;
 
-    /**
-     * Sets Service version.
-     *
-     * @param serviceVersion the serviceVersion value.
-     * @return the MonitorQueryLogsClientBuilder.
-     */
-    @Generated
-    public MonitorQueryLogsClientBuilder serviceVersion(LogsQueryServiceVersion serviceVersion) {
-        this.serviceVersion = serviceVersion;
-        return this;
-    }
-
     /*
      * The retry policy that will attempt to retry failed requests, if applicable.
      */
@@ -333,4 +321,16 @@ public final class MonitorQueryLogsClientBuilder
     }
 
     private static final ClientLogger LOGGER = new ClientLogger(MonitorQueryLogsClientBuilder.class);
+
+    /**
+     * Sets Service version.
+     *
+     * @param serviceVersion the serviceVersion value.
+     * @return the MonitorQueryLogsClientBuilder.
+     */
+    @Generated
+    public MonitorQueryLogsClientBuilder serviceVersion(LogsQueryServiceVersion serviceVersion) {
+        this.serviceVersion = serviceVersion;
+        return this;
+    }
 }
